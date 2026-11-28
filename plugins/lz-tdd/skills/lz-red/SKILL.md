@@ -48,13 +48,15 @@ question or a command: pick the next failing test, write it, run it, and confirm
 right reason (step 5). Give the reason for the choice in one or two sentences. Asked whether a test
 is a good test, give the verdict; when the test has a defect, fix that test and run it again. A
 request that limits you to advice ("just suggest", "don't change the code") gets the recommendation
-with no edits; for explaining the red step, or for teaching a person through the cycle while they
+with no edits; for explaining the red step, or for teaching a person through the whole cycle while they
 make the edits, use the lz-tdd-coach skill.
 
 Edit test files only, with one exception: when the test calls a function, class or module that does
 not exist yet, create the smallest stand-in for it -- the export with its signature and a body that
 throws a not-implemented error -- so the test compiles and fails inside the code under test (step 5).
-Never give the stand-in a body that computes anything; that is the green step's first move.
+Never give the stand-in a body that computes anything; that is the green step's first move. The
+stand-in goes in its own module, never in the test file. Some reference samples define the production
+function beside the test to stay short; in a project the test imports it.
 
 Run the new test with the project's own test command, found in the package scripts or the runner
 config, narrowed to that one test, as one plain command -- no pipe, no redirect, no chained `cd`, and
@@ -86,7 +88,8 @@ with no report line.
 The request sets where you stop. A request for the failing test is done at its RED line, which is the
 last line of the reply. A request for a behavior, a test list or a test-first bug fix -- including
 "write a test for X and then implement it" -- is the behavior loop: after each RED line, load the
-lz-tpp skill and follow it to make that test pass, then take the next test, until every test the goal
+lz-tpp skill and follow it to make that test pass, load the lz-refactor skill when the green code
+or the tests need tidying, then take the next test, until every test the goal
 needs passes or the test list is empty. Each step ends with its own line, and the last step's line
 ends the reply.
 
@@ -109,9 +112,8 @@ loop owns it; say so plainly and answer directly.
 
 RED guidance is a heuristic and a thinking aid, not a law. When a test is hard to write -- heavy
 setup, many doubles, an awkward assertion -- treat that pain as design feedback about the code
-under test, not as a cue to mock more. Give the one- or two-sentence reason a test is the next one
-to write, and allow a reasoned deviation. Do not frame any single test-selection or structuring rule as
-mandatory.
+under test, not as a cue to mock more. A reasoned deviation from any test-selection or structuring
+rule is allowed; state the reason.
 
 ## Decision procedure
 
@@ -127,7 +129,8 @@ reference leaf that carries the detail; do not restate a leaf's content here.
    answer rather than routed as a second hop. A request for a behavior that names both its test and
    its implementation is one ask, branch (c), and runs the behavior loop.
    a. Asking which test to write next -- what test comes next, what a test should assert, how to
-      name it, or whether this is a good test: that is the red step, and the red step is lz-red.
+      name it, whether this is a good test, or which tests to add to code that already works (each
+      such test is a pin): that is the red step, and the red step is lz-red.
    b. Asking to make a failing test pass -- which minimal change turns this red test green: that
       is the green step, and the green step is lz-tpp.
    c. Asking to add a new behavior, or to change what working code does, before any test covers

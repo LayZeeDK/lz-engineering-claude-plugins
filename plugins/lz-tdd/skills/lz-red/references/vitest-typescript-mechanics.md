@@ -113,7 +113,9 @@ function throws because it is not a constructor. Value-returning arrow mocks are
   line -- in both cases the test body RAN. Such a red is blunter than an AssertionError, because it
   names no expected value, but it is not invalid. What is not the red you hand forward is a failure
   that happens before the body runs at all: a missing MODULE fails at collection with zero tests run,
-  and a build or import error never reaches the body either.
+  and a build or import error never reaches the body either. The red step still creates the
+  not-implemented stand-in for a missing symbol, because the type checker rejects the missing export
+  even where the runner does not.
 - When-to-use: the instant a new test goes red, before you write any production code to make it pass.
 - Distilled note: a valid red fails for the right reason -- in the code under test -- so the green step
   has a precise target. Locate the failure before judging it: a red at the act line is real evidence

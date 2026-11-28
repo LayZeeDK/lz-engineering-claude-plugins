@@ -9,7 +9,7 @@ description: >-
   pattern; asks what a red-step idea means -- choosing the next test, the test list, the starter
   case, triangulation, arrange-act-assert or given-when-then, naming a test, the codebase's
   testing stance, or a test anti-pattern; asks how the red-green-refactor cycle works as a whole;
-  or wants to be taught or walked through the cycle one step at a time while making the changes
+  or wants to be taught or walked through the whole cycle one step at a time while making the changes
   themselves. Do NOT use it when the agent should write the failing test, make a failing test
   pass, or refactor code -- lz-red, lz-tpp and lz-refactor do those steps -- or for advice on a
   single step without edits, which that step's own skill gives.
@@ -118,7 +118,7 @@ it belongs to the refactor step.
 
 ## Guiding without edits
 
-Use this when a person wants to write the code themselves and be walked through the cycle, step after
+Use this when a person wants to write the code themselves and be walked through the whole cycle, step after
 step.
 
 Walk the cycle one step at a time: red, green, refactor, then the next test. For each step, read the

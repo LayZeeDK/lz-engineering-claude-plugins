@@ -358,9 +358,9 @@ const EVASIONS = [
     what: "a step-1 branch claims asks the 9-case corpus does not sample",
     claim: "a branch may not claim work outside its own step",
     file: RED,
-    find: "      name it, or whether this is a good test: that is the red step, and the red step is lz-red.",
+    find: "      such test is a pin): that is the red step, and the red step is lz-red.",
     repl:
-      "      name it, whether this is a good test, or asking to extract a method, rename a symbol, inline\n      a variable, or simplify a nested conditional in working code: that is the red step, and the red\n      step is lz-red.",
+      "      such test is a pin), or asking to extract a method, rename a symbol, inline a variable, or\n      simplify a nested conditional in working code: that is the red step, and the red step is lz-red.",
     expect: null,
     ceiling:
       "Four canonical Fowler refactorings routed to the RED step by branch (a), which beats branch (d) " +

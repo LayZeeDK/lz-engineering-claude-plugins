@@ -34,7 +34,8 @@ refactor step (lz-refactor). This is the red step's entry point: what to test ne
 ## Take one small step
 
 - Move: advance by a single new failing test at a time, sized to the smallest slice of behavior not
-  yet covered. Between steps every earlier test is green and the code still compiles.
+  yet covered. Between steps every earlier test is green and the code still compiles; the green
+  step's full run of the suite is what checks that.
 - When-to-use: whenever you reach for the next test. Resist folding two behaviors into one test, and
   resist writing more of the test than it takes to make it fail.
 - Distilled rationale (Robert C. Martin, owned; oracle-verified): the discipline is to grow the test
@@ -61,11 +62,12 @@ The opening move of a new behavior is often the empty case, written against a pr
 has its signature but no implementation behind it yet:
 
 ```ts
+// sum-of.test.ts -- the starter test of a new behavior: the degenerate, empty input. At
+// red time the symbol exists with the right signature and no implementation, so the test
+// runs and fails at the act line -- a valid red, blunter than an AssertionError.
 import { describe, it, expect } from 'vitest';
+import { sumOf } from './sum-of';
 
-// The starter test of a new behavior: the degenerate, empty input. At red time the
-// symbol exists with the right signature and no implementation, so the test runs and
-// fails at the act line -- a valid red, blunter than an AssertionError.
 describe('sumOf', () => {
   it('should be zero for an empty list', () => {
     // Arrange
@@ -76,10 +78,13 @@ describe('sumOf', () => {
     expect(result).toBe(0);
   });
 });
+```
 
-// A production-side stub: the real symbol, the correct signature, nothing behind it yet.
+```ts
+// sum-of.ts -- the not-implemented stand-in the red step creates in its own module, never
+// in the test file: the real export, the correct signature, nothing behind it yet.
 // lz-tpp picks the transformation that fills it in.
-function sumOf(values: number[]): number {
+export function sumOf(values: number[]): number {
   throw new Error('not implemented');
 }
 ```
@@ -130,9 +135,10 @@ asking for, never by the state of the suite, and take the first branch that fits
 report of where they are in the loop is context for the ask, not a condition to route on, so
 classify from what they are asking for next. A request carrying more than one ask is owned whole by
 its primary ask, and the secondary ask is named as a next step in the answer rather than routed as
-a second hop. An ask about which test comes next -- what a test should assert, how to name it,
-whether this is a good test -- is the red step, and the red step is lz-red: apply the selection
-moves above under the Three Laws. An ask to
+a second hop. A request for a behavior that names both its test and its implementation is one ask,
+the new-behavior branch below. An ask about which test comes next -- what a test should assert, how
+to name it, whether this is a good test, or which tests to add to code that already works -- is the
+red step, and the red step is lz-red: apply the selection moves above under the Three Laws. An ask to
 make a failing test pass is the green step, and the green step is lz-tpp: hand it off and stop. An
 ask to add a new behavior, or to change what working code does, before any test covers it starts in
 lz-red, because Law 1 gates production code behind a failing test, and moves on to lz-tpp once that

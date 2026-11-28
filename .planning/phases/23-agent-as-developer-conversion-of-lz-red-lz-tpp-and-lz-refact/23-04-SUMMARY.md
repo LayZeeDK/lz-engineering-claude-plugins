@@ -21,7 +21,7 @@ key-files:
   modified:
     - plugins/lz-tdd/skills/lz-tpp/SKILL.md
 decisions:
-  - "The green step runs the new test alone, then the whole suite (the orchestrator brief), not only the touched module's tests (D-04 and the plan's wording)"
+  - "The green step runs the new test alone, then the touched module's tests (D-04); the executor first shipped the whole suite from the orchestrator brief, and the orchestrator reverted that to D-04 in cbd7eaf"
   - "lz-tpp edits production code only and leaves the failing test as written; a simpler test from step 7 goes to lz-red"
   - "A change that turns another test red is reworked, or undone with a stop when no transformation keeps every test passing"
   - "A stopped step ends with one sentence and no GREEN line, carried over from Plan 02"
@@ -143,6 +143,13 @@ Test-first: not applicable, no code changed (Markdown only), so there is no cycl
    with `git rev-list --count 1d9edb6..HEAD` before this SUMMARY's commit.
 6. **Gate pending:** the plan's G1 reviewer gate (contract reviewer and one unprimed reviewer) is the orchestrator's;
    this executor has no Agent tool.
+
+## Orchestrator corrections after merge
+
+- cbd7eaf: the brief's "whole suite" overrode Phase 23 D-04 by mistake. `## Doing the step` and step 8 now run the
+  new test, then the tests of the changed module, as D-04 says. Deviation 1 above and the "whole suite" wording in
+  the task notes describe the executor's commits, not the shipped text.
+- The reviewer gate (contract and unprimed) ran after the merge; its fixes are listed in the commit that closes it.
 
 ## Known Stubs
 

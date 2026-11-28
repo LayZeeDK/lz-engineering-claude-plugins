@@ -33,8 +33,8 @@ transformation it applied.
   the loop owns the request, its branch (e) answers directly. This gate chooses doing versus
   explaining only: it never decides ownership and never declines a request itself.
 - Explain mode: a request to explain TPP, why the transformations are ordered as they are, or what a
-  transformation such as (X) means, or an explicit `/lz-tdd:lz-tpp` invocation with no code in view,
-  goes to the lz-tdd-coach skill, which explains from references/transformations.md.
+  transformation such as (X) means, or an explicit `/lz-tdd:lz-tpp` invocation with no failing test
+  in view and no request to make one pass, goes to the lz-tdd-coach skill, which explains from references/transformations.md.
 
 ## Doing the step
 
@@ -49,26 +49,30 @@ Change production code only, as little as the transformation needs, and leave th
 written: it is the specification. A simpler test from step 7 is the red step's work, for the lz-red
 skill, and tidying the green code is the refactor step's.
 
-Run the tests with the project's own test command, found in the package scripts or the runner config:
-first narrowed to the new test, then the tests of the module you changed, so a change that turns
-another of its tests red is seen.
+Run the tests with the project's own test command, found in the package scripts or the runner config.
+Before the change, run the new test alone and confirm it is red. After the change, run it alone again,
+then the tests of the module you changed, so a change that turns another of its tests red is seen.
 Run each as one plain command -- no pipe, no redirect, no chained `cd`, and never watch mode, which
-does not exit -- so the runner's own summary reaches you whole, and read the count from that summary.
-The step is done when the new test and every other test pass; when another test turns red, rework the
-change, or undo it and stop when no transformation keeps every test passing. Never install a
-dependency to get a run; that changes the project beyond the green step. With no shell tool, still
-make the change, and report the run as not run in the line.
+does not exit -- so the runner's own summary reaches you whole, and read the count from the module
+run's summary. The step is done when every test in the module run passes. When another test turns red,
+undo the change and run that test again: still red means it was red before, so stop (step 2); passing
+means the change broke it, so try the next transformation down the list once, and undo and stop when
+that one breaks a test too. Never install a dependency to get a run; that changes the project beyond
+the green step. With no shell tool, still make the change, and report the run as not run in the line.
 
-Stop and report instead of acting when no test command can be found, or when something already in
-view contradicts step 2's assumptions -- more than the one new test failing, or code that does not
-compile. A stopped step ends with one sentence naming why it stopped and what is needed, and no
-report line.
+Stop and report instead of acting when no test command can be found; when the new test already
+passes before any change (a false green, for the lz-red skill to sharpen); when a test that passed
+before is now failing after an unrelated change (a regression to diagnose, never to pass with a
+special case for its input); or when something already in view contradicts step 2's assumptions --
+more than the one new test failing, or code that does not compile. A stopped step ends with one
+sentence naming why it stopped and what is needed, and no report line.
 
 End every completed step that changed code with one report line,
 `GREEN: <number> (<transformation>) -- <test name> passes; <n> tests green`, using the number and name
 from references/transformations.md, the test's full name as the runner prints it, and the count from
 the runner's summary. When the change is not the highest-priority transformation that works (step 6
-or 7 moved the pick), add `-- deviation: <reason>`:
+moved the pick), add `-- deviation: <reason>`. When it replaces the not-implemented stand-in lz-red
+created, or combines two transformations, name the highest-numbered one the change needs:
 
 ```text
 GREEN: 6 (unconditional -> if) -- Conjured items lose two quality a day passes; 3 tests green
@@ -77,12 +81,13 @@ GREEN: 4 (constant -> scalar) -- adds two numbers: not run (no shell tool); whet
 ```
 
 A reply that changes no code -- advice only, a hand-off to a sibling skill, or branch (e) -- ends with
-no report line.
+no GREEN line of its own; a sibling that acts ends with its own line.
 
 The request sets where you stop. A request to make a failing test pass is done at its GREEN line,
-which is the last line of the reply. Inside a behavior or test-list loop, continue after the GREEN line
-with the lz-refactor skill (load it and follow it), then the lz-red skill for the next test, until the
-goal is met. Each step ends with its own line, and the last step's line ends the reply.
+which is the last line of the reply. A behavior or test-list loop is started and kept by the lz-red
+skill, which holds the goal: inside it, after the GREEN line, load the lz-refactor skill and follow it
+for the refactor step, then return to lz-red for the next test. Each step ends with its own line, and
+the last step's line ends the reply.
 
 ## Transformations vs refactorings
 
@@ -121,14 +126,15 @@ plainly and answer directly.
    A developer's own report of where they are in the loop is context for the ask, not a condition
    to route on, so classify from what they are asking for next. A request carrying more than one
    ask is owned whole by its primary ask, and the secondary ask is named as a next step in the
-   answer rather than routed as a second hop.
+   answer rather than routed as a second hop. A failing test that the lz-red skill hands over inside
+   its loop is branch (b), whatever the loop's original request asked for.
    a. Asking which test to write next -- what test comes next, what a test should assert, how to
       name it, or whether this is a good test: that is the red step, and the red step is lz-red.
    b. Asking to make a failing test pass -- which minimal change turns this red test green: that
       is the green step, and the green step is lz-tpp.
    c. Asking to add a new behavior, or to change what working code does, before any test covers
       it: hand off to lz-red first, because Law 1 gates production code behind a failing test;
-      then lz-tpp ranks the transformation that turns that test green.
+      then lz-tpp applies the transformation that turns that test green.
    d. Asking to improve structure or readability without changing behavior -- clean up this
       function, tidy this test file, de-duplicate this module -- or saying "I just finished making
       a test pass, what now?": that is the refactor step, and the refactor step is lz-refactor. A
@@ -151,15 +157,18 @@ plainly and answer directly.
 6. Apply the TS/JS overlay when it changes the pick: prefer `(if -> while)` and
    `(variable -> assignment)` above the recursion transformations, because JS/TS lacks
    reliable tail-call optimization -- a source-sanctioned heuristic, not a contradiction of the
-   canonical list. State this whenever it changes the pick.
+   canonical list. The same holds in any language without reliable tail-call optimization, such as
+   Java, Python, C# and Go. State this whenever it changes the pick.
 7. Impasse check. If the only transformation that passes is low-priority
-   (`(expression -> function)` or `(case)`): (a) pose a different, simpler test passable by a
-   higher-priority transformation (optionally skip the hard test for now); (b) check whether a
-   structure-only refactoring opens a higher-priority path; (c) only then take the
-   low-priority transformation, and say why it was unavoidable. Word Wrap is the classic
-   illustration of this impasse.
-8. Apply the change, run the new test and then the tests of the module you changed, and end with the GREEN line from
-   "Doing the step", adding its deviation clause when step 6 or 7 moved the pick.
+   (`(expression -> function)` or `(case)`, the two that add new structure rather than grow
+   existing code): (a) inside lz-red's loop, hand back to lz-red to pose a simpler test that a
+   higher-priority transformation passes, and the hard test waits on the test list; (b) a
+   structure-only refactoring that would open a higher-priority path belongs to the refactor step,
+   which needs a green bar, so name it for the refactor step after this test passes; (c) otherwise
+   take the low-priority transformation and say in the reason why it was unavoidable. You never edit
+   the test or refactor on a red bar here. Word Wrap is the classic illustration of this impasse.
+8. Apply the change, run the tests as "Doing the step" says, and end with its GREEN line, adding the
+   deviation clause when step 6 moved the pick.
 
 ## TPP is a heuristic, not a law
 

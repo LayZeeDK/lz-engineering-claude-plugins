@@ -122,11 +122,15 @@ tail-recursive, and JS/TS engines do not reliably optimize tail calls, so deep i
 overflow the stack. Preferring a higher-priority transformation here is what avoids that
 trap.
 
+Steps 4 and 5 show the ordering itself, not a live cycle. No new failing test drives them, so in a
+real cycle they are refactorings for the refactor step, and an agent following the skill's TypeScript
+overlay (decision step 6) picks the loop form directly when the tests first ask for the general case.
+
 ## Step 4 -- prefer tail recursion
 
 The revised FibTPP list inserts `(statement -> tail-recursion)` #9 ABOVE `(if -> while)` #10
 precisely so that, when recursion is warranted, the tail-recursive form is preferred over
-arbitrary recursion. Reach for #9 with an accumulator helper that carries the running pair
+arbitrary recursion. Reach for #9 with an accumulator function that carries the running pair
 of Fibonacci values in tail position:
 
 ```ts
@@ -148,7 +152,7 @@ function ofAcc(a: number, b: number, n: number): number {
 ```
 
 Transformation applied: `(statement -> tail-recursion)` #9. The recursive call is now the
-last thing the helper does, so no work is pending after it returns.
+last thing the accumulator function does, so no work is pending after it returns.
 
 The outer `if (n <= 1)` guard is now redundant -- `ofAcc(0, 1, 0)` already returns `0` and
 `ofAcc(0, 1, 1)` already returns `1`. Dropping it is a structure-only REFACTORING (behavior
@@ -172,7 +176,7 @@ function ofAcc(a: number, b: number, n: number): number {
 ## Step 5 -- unwind to a loop for stack safety
 
 On the canonical list the walk could stop at tail recursion. But because JS/TS lacks
-reliable tail-call optimization, the tail-recursive helper still grows the call stack and
+reliable tail-call optimization, the tail-recursive function still grows the call stack and
 overflows on large `n`. Following FibTPP's own language-specificity note, unwind the
 recursion into iteration: convert the recursive `if` into a loop with `(if -> while)` #10,
 and reassign the carried values with `(variable -> assignment)` #13:

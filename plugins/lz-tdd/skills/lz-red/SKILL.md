@@ -83,13 +83,13 @@ code that already does what the test asks, is a pin: keep it and report
 anyway is a false green: sharpen it until it fails, or, when the code already does what was asked,
 keep it as a pin and pick the next test from the list. A reply that writes and runs no test -- advice
 only, a verdict on a test with nothing to fix, a hand-off to a sibling skill, or branch (e) -- ends
-with no report line.
+with no report line of its own; a sibling that acts ends with its own line.
 
 The request sets where you stop. A request for the failing test is done at its RED line, which is the
 last line of the reply. A request for a behavior, a test list or a test-first bug fix -- including
 "write a test for X and then implement it" -- is the behavior loop: after each RED line, load the
-lz-tpp skill and follow it to make that test pass, load the lz-refactor skill when the green code
-or the tests need tidying, then take the next test, until every test the goal
+lz-tpp skill and follow it to make that test pass, load the lz-refactor skill for the refactor step,
+then take the next test, until every test the goal
 needs passes or the test list is empty. Each step ends with its own line, and the last step's line
 ends the reply.
 

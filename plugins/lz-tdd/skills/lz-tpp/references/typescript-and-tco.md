@@ -361,7 +361,7 @@ This is not an exotic pattern; it is the two transformations `(if -> while)` #10
 accumulator loop (see `sumIterative` in Kata 1). For tree recursion, "iteration" means
 walking an EXPLICIT stack (an array used as a LIFO) instead of the native call stack (see
 `flattenIterative` in Kata 2). Fastest and lowest-allocation of all options, with zero
-dependency on any helper; it is the idiomatic, portable answer in TS/JS and the one the
+dependency on any utility; it is the idiomatic, portable answer in TS/JS and the one the
 language overlay defaults to.
 
 ### Pattern 5: Fold / reduce (TEACH, secondary)
@@ -387,7 +387,7 @@ generator (Pattern 2). Not applicable to tree recursion without first flattening
 
 Two or more functions that tail-call each other (`isEven`/`isOdd`, state machines) still
 overflow; the fix is the same trampoline -- each function returns a thunk for the other and
-one driver loop bounces between them (same `Thunk`/`Bounce` helper as Pattern 1).
+one driver loop bounces between them (same `Thunk`/`Bounce` types as Pattern 1).
 
 ## Transformation vs refactoring, and the decision guide
 

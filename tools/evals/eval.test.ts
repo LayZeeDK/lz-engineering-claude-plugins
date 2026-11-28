@@ -240,11 +240,20 @@ test('stage prints the case target of a ref for the committed cases, and a ref t
   assert.match(missing.output, /no-such-ref names no commit/);
 });
 
-test('a command line the harness cannot read prints a usage line that names every command and the lock flags', () => {
+test('a command line the harness cannot read prints a usage line that names every command with the flags it reads', () => {
   const { status, output } = evalCli([], {});
+  const line = output.split('\n').find((text) => text.includes('usage: eval.ts ')) ?? '';
+  const [commands = '', shared = ''] = line.slice(line.indexOf('usage: eval.ts ') + 'usage: eval.ts '.length).split('; ');
 
   assert.equal(status, 1, output);
-  assert.match(output, /template <name>/);
-  assert.match(output, /--lock-minutes <1-1440>/);
-  assert.match(output, /--lock-note <text>/);
+  assert.deepEqual(commands.split(' | '), [
+    'run <run set dir> [--concurrency 3]',
+    'rerun <run set dir> <run dir>... [--concurrency 3]',
+    'resume <run set dir> <run dir>...',
+    'aggregate <run set dir> [--allow-stub]',
+    'crosscheck <run set dir>',
+    'stage <ref>',
+    'template <name>',
+  ]);
+  assert.equal(shared.trim(), 'run, rerun and resume also take [--lock-minutes <1-1440>] [--lock-note <text>]');
 });

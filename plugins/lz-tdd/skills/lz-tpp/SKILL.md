@@ -1,13 +1,13 @@
 ---
 name: lz-tpp
 description: >-
-  This skill should be used during red-green-refactor TDD to recommend the next code
-  transformation by Transformation Priority Premise (TPP) priority, and to explain the
-  transformations and their ordering on demand. Use it as a coach when the ask is which minimal
+  This skill should be used during red-green-refactor TDD to apply the next code
+  transformation by Transformation Priority Premise (TPP) priority, run the tests, and name the
+  transformation it applied. Use it when the ask is which minimal
   change makes a failing (red) test pass, and when the user mentions TPP, transformation
   priority, the transformation priority
-  list, the next transformation, or asks what a transformation such as (constant -> scalar) or
-  ({} -> nil) means or why the ordering is what it is. Do not use it to choose or write the next
+  list, or the next transformation. To explain a transformation or the ordering, use lz-tdd-coach.
+  Do not use it to choose or write the next
   failing test, or to judge whether a test is a good test -- that is the red step; use lz-red
   instead. Do not use it to clean up, tidy, restructure, or de-duplicate working code without
   changing what it does -- that is the refactor step; use lz-refactor instead. An ask to add a new

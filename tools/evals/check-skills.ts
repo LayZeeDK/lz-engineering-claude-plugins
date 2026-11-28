@@ -199,8 +199,9 @@ function subfolders(dir: string): string[] {
 function readLineGraders(repo: string, kinds: readonly Kind[], problems: string[]): Map<string, LineGrader[]> {
   const groups = new Map<string, Map<string, LineGrader>>();
   const names = new Set(kinds.map((kind) => `${kind}-line`));
+  const roots = kinds.length === 0 ? [] : evalsRoots(repo).filter((dir) => existsSync(dir));
 
-  for (const root of evalsRoots(repo).filter((dir) => existsSync(dir))) {
+  for (const root of roots) {
     for (const name of subfolders(root).filter((folder) => existsSync(`${root}/${folder}/suite.json`))) {
       try {
         const suite = readSuite(`${root}/${name}`);
@@ -253,7 +254,7 @@ function checkStance(repo: string, tree: string, problems: string[]): void {
 
 // The form a report line takes when the session has no shell, so the tests did not run.
 function isNoShell(line: string): boolean {
-  return line.includes('not run');
+  return /\bnot run\b/.test(line);
 }
 
 function passes(def: GraderDef, line: string): boolean {
@@ -321,8 +322,13 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
       problems.push(`${path}:${String(index + 1)}: coach outside ${coachSkill}: ${line.trim()}`);
     }
   });
-  const [doingStart] = sectionStarts(lines, doingHeading);
+  const doingStarts = sectionStarts(lines, doingHeading);
+  const [doingStart] = doingStarts;
   const [procedureStart] = sectionStarts(lines, procedureHeading);
+
+  if (doingStarts.length > 1) {
+    problems.push(`${path}: ${String(doingStarts.length)} ${doingHeading} sections, expected one`);
+  }
 
   if (procedureStart === undefined) {
     problems.push(`${path}: no ${procedureHeading} heading`);

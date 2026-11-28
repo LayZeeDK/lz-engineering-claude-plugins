@@ -165,6 +165,12 @@ test('a doing section after the decision procedure gives one problem', () => {
   assert.deepEqual(problems, ['plugins/lz-tdd/skills/lz-red/SKILL.md: ## Doing the step must come before ## Decision procedure']);
 });
 
+test('a doing skill with two doing sections gives one problem', () => {
+  const problems = problemsWith([doingText(red), doingText(red), procedureText]);
+
+  assert.deepEqual(problems, ['plugins/lz-tdd/skills/lz-red/SKILL.md: 2 ## Doing the step sections, expected one']);
+});
+
 test('a doing skill without a decision procedure heading gives one problem', () => {
   const problems = problemsWith([doingText(red), '## Old decision procedure', '']);
 
@@ -226,6 +232,12 @@ test('a doing section without a no-shell line of its own kind gives one floor pr
   const problems = problemsOf(refactor, [refactor.lines[0] ?? '', red.lines[1] ?? '']);
 
   assert.deepEqual(problems, ['plugins/lz-tdd/skills/lz-refactor/SKILL.md: ## Doing the step shows no no-shell REFACTOR: line (one that says not run)']);
+});
+
+test('a shell-form line that says not running does not count as the no-shell line', () => {
+  const problems = problemsOf(red, [red.lines[0] ?? '', 'RED: rejects a stopped job -- fails: job is not running']);
+
+  assert.deepEqual(problems, ['plugins/lz-tdd/skills/lz-red/SKILL.md: ## Doing the step shows no no-shell RED: line (one that says not run)']);
 });
 
 test('a kind with no grader for a backend gives one floor problem', () => {
@@ -379,6 +391,13 @@ test('the command line with an unknown skill name prints the usage line and exit
 
   assert.equal(run.status, 2);
   assert.match(run.stderr, /^usage: node tools\/evals\/check-skills\.ts \[skill\.\.\.\]/m);
+});
+
+test('a coach-only check reads no grader, so an unreadable one changes nothing', () => {
+  const repo = cleanRepo();
+  put(`${repo}/evals/lz-tdd/doing-x/doing-x-01/graders/red-line.md`, ['---', 'type: llm', '---', ''].join('\n'));
+
+  assert.deepEqual(lintSkills(repo, ['lz-tdd-coach']).problems, []);
 });
 
 test('a grader the harness cannot read gives a problem naming it, never a skipped file', () => {

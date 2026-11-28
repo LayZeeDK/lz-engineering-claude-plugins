@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { basename } from 'node:path';
 import { readRecordedGraders } from './grade.ts';
 import { isRecord, isStringArray, readJson } from './guards.ts';
-import { resultPath, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
+import { recheckRuns, resultPath, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
 
 export interface ResultFacts {
   readonly binary: string;
@@ -193,8 +193,8 @@ export function recheckCases(summary: Summary): Record<string, number> {
     const [arm, model, caseName] = key.split('/');
     const onSonnet = rateOf(`${String(arm)}/${sonnet}/${String(caseName)}`);
 
-    return model === opus && passed / runs < 0.5 && runs < 5 && onSonnet !== undefined && onSonnet.passed / onSonnet.runs >= 0.5
-      ? [[key, 5] as const]
+    return model === opus && passed / runs < 0.5 && runs < recheckRuns && onSonnet !== undefined && onSonnet.passed / onSonnet.runs >= 0.5
+      ? [[key, recheckRuns] as const]
       : [];
   });
 
@@ -202,7 +202,7 @@ export function recheckCases(summary: Summary): Record<string, number> {
 }
 
 // recheck.json only grows: a case once listed keeps its extra runs in the plan, so their results stay counted, and a
-// count set higher by hand is never lowered.
+// count is never lowered. planRuns refuses a count above recheckRuns, so a hand-raised one stops the next run.
 export function mergeRecheck(before: Readonly<Record<string, unknown>>, listed: Readonly<Record<string, number>>): Record<string, unknown> {
   const grown = Object.entries(listed).map(([key, runs]) => {
     const earlier = before[key];

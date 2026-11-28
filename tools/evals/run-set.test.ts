@@ -502,6 +502,23 @@ test('planRuns plans up to the recheck count for a case listed in recheck.json',
   );
 });
 
+test('planRuns refuses a recheck count above the 5 runs aggregate writes and names the file and the case', () => {
+  const { repo, setDir } = scenario('recheck-cap', { [sonnet]: 2, [opus]: 3 });
+
+  for (const runs of [6, 1e9]) {
+    put(`${setDir}/recheck.json`, JSON.stringify({ [`head/${opus}/demo-01`]: 5, [`head/${opus}/demo-02`]: runs }));
+
+    assert.throws(
+      () => plan(repo, setDir),
+      (error) =>
+        error instanceof Error &&
+        error.message.includes(`${setDir}/recheck.json`) &&
+        error.message.includes(`head/${opus}/demo-02`) &&
+        !error.message.includes(`head/${opus}/demo-01`),
+    );
+  }
+});
+
 test('run starts only new runs, leaves a died run alone and names it with rerun; rerun sets runs aside; raising n keeps old results', () => {
   const { repo, ref, setDir, env } = scenario('cli', { [sonnet]: 2, [opus]: 2 });
   const all = plan(repo, setDir);

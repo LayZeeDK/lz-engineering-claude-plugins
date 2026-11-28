@@ -260,6 +260,9 @@ function inFile<T>(file: string, read: () => T): T {
   }
 }
 
+// The run count `aggregate` lists a case at in recheck.json, and the most that file may hold.
+export const recheckRuns = 5;
+
 // recheck.json, written by `aggregate`: {"<arm>/<model>/<case>": runs}.
 function readRecheck(runSetDir: string): Map<string, number> {
   const file = `${runSetDir}/recheck.json`;
@@ -272,6 +275,15 @@ function readRecheck(runSetDir: string): Map<string, number> {
 
   if (!isRecord(value) || !Object.values(value).every((runs) => isCount(runs))) {
     throw new Error(`${file} must map <arm>/<model>/<case> to a run count`);
+  }
+
+  // Each count plans that many paid runs, so a hand-raised or tampered count stops the plan.
+  const tooMany = Object.entries(value).filter(([, runs]) => typeof runs === 'number' && runs > recheckRuns);
+
+  if (tooMany.length > 0) {
+    throw new Error(
+      `${file}: ${tooMany.map(([key, runs]) => `${key} asks for ${String(runs)} runs`).join(', ')}; aggregate lists a case at ${String(recheckRuns)} runs, the most a recheck count may be`,
+    );
   }
 
   return new Map(Object.entries(value).flatMap(([key, runs]) => (typeof runs === 'number' ? [[key, runs]] : [])));

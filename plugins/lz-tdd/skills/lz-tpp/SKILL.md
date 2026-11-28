@@ -54,10 +54,10 @@ Before the change, run the new test alone and confirm it is red. After the chang
 then the tests of the module you changed, so a change that turns another of its tests red is seen.
 Run each as one plain command -- no pipe, no redirect, no chained `cd`, and never watch mode, which
 does not exit -- so the runner's own summary reaches you whole, and read the count from the module
-run's summary. The step is done when every test in the module run passes. When another test turns red,
-undo the change and run that test again: still red means it was red before, so stop (step 2); passing
-means the change broke it, so try the next transformation down the list once, and undo and stop when
-that one breaks a test too. Never install a dependency to get a run; that changes the project beyond
+run's summary. The step is done when every test in the module run passes. When other tests turn red,
+undo the change and run them again: any still red was red before, so stop (step 2). Otherwise -- the
+change broke a test, or the new test is still red after it -- try the next candidate from step 3 once,
+and undo and stop when that one does not pass every test in the module run either. Never install a dependency to get a run; that changes the project beyond
 the green step. With no shell tool, still make the change, and report the run as not run in the line.
 
 Stop and report instead of acting when no test command can be found; when the new test already
@@ -146,8 +146,8 @@ plainly and answer directly.
 2. Once branch (b) has settled this as the green step, ASSUME the phase is sound before ranking:
    one new test failing for the right reason, no unrelated test red, and the code compiles. State
    it as an assumption rather than interrogating the developer -- a make-this-test-pass ask almost
-   never supplies any of the three. Stop and report only when something already in view contradicts
-   it. This is a precondition on ranking, never a condition for routing: step 1 has already decided
+   never supplies any of the three. Still make the pre-change run that "Doing the step" names, and
+   stop and report when that run or something already in view contradicts the assumption. This is a precondition on ranking, never a condition for routing: step 1 has already decided
    ownership from the ask alone.
 3. Enumerate the candidate minimal changes that would make the red test pass.
 4. Classify and map each candidate to the canonical 14-item list
@@ -161,11 +161,11 @@ plainly and answer directly.
    Java, Python, C# and Go. State this whenever it changes the pick.
 7. Impasse check. If the only transformation that passes is low-priority
    (`(expression -> function)` or `(case)`, the two that add new structure rather than grow
-   existing code): (a) inside lz-red's loop, hand back to lz-red to pose a simpler test that a
-   higher-priority transformation passes, and the hard test waits on the test list; (b) a
-   structure-only refactoring that would open a higher-priority path belongs to the refactor step,
-   which needs a green bar, so name it for the refactor step after this test passes; (c) otherwise
-   take the low-priority transformation and say in the reason why it was unavoidable. You never edit
+   existing code): (a) inside lz-red's loop, hand back to lz-red, which sets the hard test aside
+   (skipped, and kept on the test list) and poses a simpler test that a higher-priority
+   transformation passes; (b) outside that loop, take the low-priority transformation and say in the
+   reason why it was unavoidable, and when a structure-only refactoring would have opened a
+   higher-priority path, name it for the refactor step that follows on the green bar. You never edit
    the test or refactor on a red bar here. Word Wrap is the classic illustration of this impasse.
 8. Apply the change, run the tests as "Doing the step" says, and end with its GREEN line, adding the
    deviation clause when step 6 moved the pick.

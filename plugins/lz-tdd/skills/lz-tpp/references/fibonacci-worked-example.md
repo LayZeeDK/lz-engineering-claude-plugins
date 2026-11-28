@@ -4,9 +4,10 @@ This is the canonical Transformation Priority Premise (TPP) worked example, take
 Robert C. Martin's "Fib. The T-P Premise." post (the FibTPP post) and translated from its
 Java into TypeScript. It walks the Fibonacci function one failing test at a time, and at
 each step it names the single transformation applied and that transformation's position on
-the canonical 14-item list. The walk is monotonic: at every step it takes the
+the canonical 14-item list. Through step 3 the walk is monotonic: each step takes the
 highest-priority (lowest-numbered) transformation that passes the then-current test, which
-is exactly the discipline the premise asks for.
+is exactly the discipline the premise asks for. Steps 4 and 5 then show the ordering on code
+that already passes; the note before step 4 says how a live cycle treats them.
 
 Priority-number convention used throughout: a LOWER number means a HIGHER priority (a
 simpler, less risky change). "#9" means list position 9. This file is reached one level

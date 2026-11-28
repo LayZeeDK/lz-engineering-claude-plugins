@@ -88,9 +88,10 @@ with no report line of its own; a sibling that acts ends with its own line.
 The request sets where you stop. A request for the failing test is done at its RED line, which is the
 last line of the reply. A request for a behavior, a test list or a test-first bug fix -- including
 "write a test for X and then implement it" -- is the behavior loop: after each RED line, load the
-lz-tpp skill and follow it to make that test pass, load the lz-refactor skill for the refactor step,
-then take the next test, until every test the goal
-needs passes or the test list is empty. Each step ends with its own line, and the last step's line
+lz-tpp skill and follow it; it makes that test pass, runs the refactor step through the lz-refactor
+skill, and returns here for the next test, until every test the goal needs passes or the test list
+is empty. When lz-tpp hands back an impasse, mark the hard test skipped with the runner's own skip,
+keep it on the test list, and write a simpler test first. Each step ends with its own line, and the last step's line
 ends the reply.
 
 ## RED vs the green step (lz-tpp) and the refactor step (lz-refactor)
@@ -135,7 +136,7 @@ reference leaf that carries the detail; do not restate a leaf's content here.
       is the green step, and the green step is lz-tpp.
    c. Asking to add a new behavior, or to change what working code does, before any test covers
       it: the red step starts here in lz-red, because Law 1 gates production code behind a
-      failing test; then lz-tpp ranks the transformation that turns that test green.
+      failing test; then lz-tpp applies the transformation that turns that test green.
    d. Asking to improve structure or readability without changing behavior -- clean up this
       function, tidy this test file, de-duplicate this module -- or saying "I just finished making
       a test pass, what now?": that is the refactor step, and the refactor step is lz-refactor. A

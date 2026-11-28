@@ -510,11 +510,11 @@ place of coach mode. Placing the conversion of the three existing skills here an
 Claude's reading, stated to Lars.
 **Requirements**: AGD-01, AGD-02, AGD-03, AGD-04, AGD-05, AGD-06, AGD-07, AGD-08, AGD-09, AGD-10, AGD-11, AGD-12
 **Depends on:** Phase 22.1
-**Plans:** 8 plans
+**Plans:** 1/8 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 23-01-PLAN.md -- (wave 1) skill-contract check `tools/evals/check-skills.ts`, RED at HEAD; shared heading renames
+- [x] 23-01-PLAN.md -- (wave 1) skill-contract check `tools/evals/check-skills.ts`, RED at HEAD; shared heading renames
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 23-02-PLAN.md -- (wave 2) lz-red writes and runs the failing test by default, the phase tracer

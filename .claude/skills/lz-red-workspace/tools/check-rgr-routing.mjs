@@ -200,7 +200,7 @@ const affirmsBehaviorChangeAsk = (cond) => {
 // step 4's prose pointer must name so the cross-reference resolves.
 const ANCHOR_HEADING = "QUESTION vs COMMAND intent routing";
 const SWEEP_HEADING = "Whole-package / directory sweeps";
-const PROCEDURE_HEADING = "Coach decision procedure";
+const PROCEDURE_HEADING = "Decision procedure";
 const STEP1_CITATION_RE = /\(step\s*1\)/i;
 
 let failures = 0;
@@ -237,7 +237,7 @@ try {
 }
 
 const CASES = Array.isArray(corpus && corpus.cases) ? corpus.cases : [];
-// The three step-1 coach procedures: the router surfaces whose branches are lettered sub-items. The
+// The three step-1 decision procedures: the router surfaces whose branches are lettered sub-items. The
 // exhaustive and at-most-one assertions iterate these, which is why the corpus floor asserts there
 // are three of them -- an empty set would make both assertions vacuous.
 const STEP1_SURFACES = ROUTING_SURFACES.filter((s) => s.kind === "router" && s.parseMode === "lettered");
@@ -414,7 +414,7 @@ console.log("");
 // [cls-01] NON-STEP-1 router surfaces -- correctness over what each surface actually CLAIMS.
 //
 // THE HOLE THIS CLOSES. The assertion above quantifies over STEP1_SURFACES, i.e. the three lettered
-// coach procedures. Five of the eight router surfaces were therefore reached only by the scan floor,
+// decision procedures. Five of the eight router surfaces were therefore reached only by the scan floor,
 // the catch-all check and the single-axis check -- none of which reads a destination. Flipping a
 // routing destination in any of them was undetected, which matters because each step-1 procedure
 // DELEGATES to its narrative ("See ... above; do not restate it"), making the narrative the
@@ -497,7 +497,7 @@ console.log("");
 // step", so step 1 is what settles ownership and it only runs on a request the gate admitted. A gate
 // that declines first makes its own step 1's route-away branches unreachable.
 //
-// SETTLED SEMANTICS (owner decision): the gate decides coach versus reference ONLY; ownership is
+// SETTLED SEMANTICS (owner decision): the gate decides doing versus explaining ONLY; ownership is
 // step 1's job. So each gate is held to two things -- it admits every case its own skill owns, and it
 // DELEGATES the rest to step 1 rather than declining them itself. It is deliberately NOT required to
 // enumerate all nine asks: three gates each restating the full corpus would duplicate step 1 and
@@ -860,7 +860,7 @@ if (anchorBody === null) {
 }
 
 if (!pointerNamesAnchor) {
-  anchorReasons.push(`the coach procedure's prose pointer does not name "${ANCHOR_HEADING}" verbatim`);
+  anchorReasons.push(`the decision procedure's prose pointer does not name "${ANCHOR_HEADING}" verbatim`);
 }
 
 report(
@@ -1030,9 +1030,9 @@ for (const skill of SKILLS) {
   const text = readOrEmpty(path.join(repoRoot, "plugins", "lz-tdd", "skills", skill, "SKILL.md"));
   const folded = foldedDescription(text);
   const intro = introBody(text);
-  // Prose between the `## Coach decision procedure` heading and item 1. numberedItem discards it and
+  // Prose between the `## Decision procedure` heading and item 1. numberedItem discards it and
   // step1LeadIn starts inside item 1, so nothing else reaches it.
-  const body = sectionBody(text, "Coach decision procedure");
+  const body = sectionBody(text, PROCEDURE_HEADING);
   const preItem1 = body === null ? null : body.split(/^1\.[ \t]+/m)[0];
 
   sweepRegions.push(

@@ -88,18 +88,18 @@ Requirements for milestone lz-tdd@0.0.3. Each maps to a roadmap phase. Grounded 
 
 ### Eval harness (EVH)
 
-- [ ] **EVH-01**: A run set is resumable: `result.json` marks a run done; `run` starts only runs without one; a run folder with outputs and no result is refused until `rerun`; `rerun` sets the old run aside in `set-aside-<n>`; raising n adds runs and keeps old ones (D-01, D-02)
-- [ ] **EVH-02**: A slim run that stopped resumes its own session (`run-slim.ts --resume <id>`) into `result-resume-<n>.json`, with the session id found even when the session printed nothing (D-01)
-- [ ] **EVH-03**: A usage-limit stop counts as failed, never done, on both backends (D-01)
-- [ ] **EVH-04**: A free dry run against a stub `claude` and a stub run-slim, killed partway, restarts only the unfinished runs (D-03 step 1)
-- [ ] **EVH-05**: Staging packages `git archive <ref>:plugins/lz-tdd` plus the cases into a git-ignored folder; one `plugin eval` invocation per arm x model x case x run, `--no-publish`, `--trust-plugin`, traces copied into the run folder (D-02, D-06, D-07, D-16)
-- [ ] **EVH-06**: The model that ran, cost, tokens, turns and wall clock come from the CLI's own output (trace `system/init.model`, `result.modelUsage`); a run whose model differs from the one asked for is refused as a result (D-10)
-- [ ] **EVH-07**: Graders: plugin-eval grader files per D-13 and TypeScript slim graders for the same facts plus "a Bash call ran the tests"; every grader has a known-pass and a known-fail fixture checked for free (D-13, D-14)
-- [ ] **EVH-08**: Suites ported per D-11 option B with the D-15 arms: one trigger suite per skill, one doing-behaviour suite per skill, the routing corpus, one slim apply suite per skill (D-11, D-15)
-- [ ] **EVH-09**: One recorded cell per carried-over suite reproduces inside the 95% Wilson interval (paid) (D-12)
-- [ ] **EVH-10**: Pilot (interrupted and resumed, both models) then the baseline run set on this phase's last commit; `RESULTS.md` names commit, models from CLI output, n, cost, wall clock; n rechecked against pilot cost (D-03 step 2, D-17, D-10)
-- [ ] **EVH-11**: The skill-creator-derived runners are retired with every workspace `npm run check` still exit 0 (D-09)
-- [ ] **EVH-12**: `tools/evals` meets the script bar: erasable TS, `.test.ts` per script on Node 22 and 24, `tsc` clean, Stryker with the pinned lz-node-test runner, code and security review; a case lint keeps committed cases ASCII and email-allowlisted (D-08, AGENTS.md)
+- [x] **EVH-01**: A run set is resumable: `result.json` marks a run done; `run` starts only runs without one; a run folder with outputs and no result is refused until `rerun`; `rerun` sets the old run aside in `set-aside-<n>`; raising n adds runs and keeps old ones (D-01, D-02)
+- [x] **EVH-02**: A slim run that stopped resumes its own session (`run-slim.ts --resume <id>`) into `result-resume-<n>.json`, with the session id found even when the session printed nothing (D-01)
+- [x] **EVH-03**: A usage-limit stop counts as failed, never done, on both backends (D-01)
+- [x] **EVH-04**: A free dry run against a stub `claude` and a stub run-slim, killed partway, restarts only the unfinished runs (D-03 step 1)
+- [x] **EVH-05**: Staging packages `git archive <ref>:plugins/lz-tdd` plus the cases into a git-ignored folder; one `plugin eval` invocation per arm x model x case x run, `--no-publish`, `--trust-plugin`, traces copied into the run folder (D-02, D-06, D-07, D-16)
+- [x] **EVH-06**: The model that ran, cost, tokens, turns and wall clock come from the CLI's own output (trace `system/init.model`, `result.modelUsage`); a run whose model differs from the one asked for is refused as a result (D-10)
+- [x] **EVH-07**: Graders: plugin-eval grader files per D-13 and TypeScript slim graders for the same facts plus "a Bash call ran the tests"; every grader has a known-pass and a known-fail fixture checked for free (D-13, D-14)
+- [x] **EVH-08**: Suites ported per D-11 option B with the D-15 arms: one trigger suite per skill, one doing-behaviour suite per skill, the routing corpus, one slim apply suite per skill (D-11, D-15)
+- [x] **EVH-09**: One recorded cell per carried-over suite reproduces inside the 95% Wilson interval (paid) (D-12)
+- [x] **EVH-10**: Pilot (interrupted and resumed, both models) then the baseline run set on this phase's last commit; `RESULTS.md` names commit, models from CLI output, n, cost, wall clock; n rechecked against pilot cost (D-03 step 2, D-17, D-10)
+- [x] **EVH-11**: The skill-creator-derived runners are retired with every workspace `npm run check` still exit 0 (D-09)
+- [x] **EVH-12**: `tools/evals` meets the script bar: erasable TS, `.test.ts` per script on Node 22 and 24, `tsc` clean, Stryker with the pinned lz-node-test runner, code and security review; a case lint keeps committed cases ASCII and email-allowlisted (D-08, AGENTS.md)
 
 ### Agent as developer (AGD)
 
@@ -253,18 +253,18 @@ Which phases cover which requirements. Populated during roadmap creation.
 | CLS-03 | Phase 22 | Pending |
 | CLS-04 | Phase 22 | Pending |
 | CLS-05 | Phase 22 | Pending (build complete at phase close; both metered rounds gated) |
-| EVH-01 | Phase 22.1 | Pending |
-| EVH-02 | Phase 22.1 | Pending |
-| EVH-03 | Phase 22.1 | Pending |
-| EVH-04 | Phase 22.1 | Pending |
-| EVH-05 | Phase 22.1 | Pending |
-| EVH-06 | Phase 22.1 | Pending |
-| EVH-07 | Phase 22.1 | Pending |
-| EVH-08 | Phase 22.1 | Pending |
-| EVH-09 | Phase 22.1 | Pending |
-| EVH-10 | Phase 22.1 | Pending |
-| EVH-11 | Phase 22.1 | Pending |
-| EVH-12 | Phase 22.1 | Pending |
+| EVH-01 | Phase 22.1 | Complete |
+| EVH-02 | Phase 22.1 | Complete |
+| EVH-03 | Phase 22.1 | Complete |
+| EVH-04 | Phase 22.1 | Complete |
+| EVH-05 | Phase 22.1 | Complete |
+| EVH-06 | Phase 22.1 | Complete |
+| EVH-07 | Phase 22.1 | Complete |
+| EVH-08 | Phase 22.1 | Complete |
+| EVH-09 | Phase 22.1 | Complete |
+| EVH-10 | Phase 22.1 | Complete |
+| EVH-11 | Phase 22.1 | Complete |
+| EVH-12 | Phase 22.1 | Complete |
 | AGD-01 | Phase 23 | Pending |
 | AGD-02 | Phase 23 | Pending |
 | AGD-03 | Phase 23 | Pending |

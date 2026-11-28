@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: lz-tdd@0.0.3
 milestone_name: lz-red Skill (RED phase) (Phases 15-22)
-current_phase: "22.1"
-current_phase_name: Eval harness on claude plugin eval and slim claude -p, plus a baseline on today's skill text
-status: verifying
-stopped_at: "Phase 22.1 executed: Plans 01-08 merged. Plan 08 baseline merged fbd6c55: 456/456 runs, models-ok, crosscheck 1032/0, $48.22 (phase $71.42). Only doing-lz-tpp-invoke discriminates with/without; srvx edited-test grader misses Write-created test files (Blocked on Lars in 22.1-08-SUMMARY). Next: gsd-verifier, then code review, secure, validate, extract learnings."
-last_updated: "2026-11-28T11:48:18.703Z"
-last_activity: 2026-11-26
-last_activity_desc: Phase 22.1 Plan 08 (paid baseline) merged; all three check batteries green on the merge
-state_head: 1604b75bf37fc25a8991a4c29f322317494a8547
+current_phase: 23
+current_phase_name: Agent-as-developer conversion of lz-red, lz-tpp and lz-refactor, plus the new lz-tdd-coach skill
+status: executing
+stopped_at: Phase 22.1 complete, ready to execute Phase 23
+last_updated: "2026-11-28T15:50:54.883Z"
+last_activity: 2026-11-28
+last_activity_desc: Phase 22.1 complete, transitioned to Phase 23
+state_head: 8192aa634570c98e01119eba076d62aac5c2973b
 progress:
   total_phases: 13
-  completed_phases: 9
-  total_plans: 51
-  completed_plans: 43
-  percent: 69
+  completed_phases: 10
+  total_plans: 52
+  completed_plans: 44
+  percent: 77
 ---
 
 # Project State
@@ -50,13 +50,17 @@ measured against it and does NOT catch it. The standing lesson now extends one l
 written by a previous session is the author's reading too, so measure the PREMISE, not just the fix.
 
 
-Phase: 22.1 (Eval harness on claude plugin eval and slim claude -p, plus a baseline on today's skill text) -- EXECUTING
-(started 2026-11-25): 8 plans in 8 waves, checker passed on iteration 2. Paid runs in Plans 04, 06, 08 only after
-Plan 01's free dry-run gate commit.
+Phase: 23 -- Agent-as-developer conversion of lz-red, lz-tpp and lz-refactor, plus the new lz-tdd-coach skill:
+8 plans, not executed. Plan 23-08's paid run is pre-approved by Lars (core-loop, cap 60 USD, conditions in its
+Task 2).
 
-Previous phase: 22 (three-way-classifier-correctness-lz-refactor-lz-red) -- 8 of 8 plans executed and merged;
+Previous phase: 22.1 (eval-harness-on-claude-plugin-eval-and-slim-claude-p) -- 9 of 9 plans merged, completed
+2026-11-28: verification pass 5 passed 13/13 (8192aa6), code review fixed (REVIEW.md), security verified with
+threats_open 0 (2ca0123), validation nyquist-compliant (b28befd), learnings extracted (fe98585). Mutation score
+77.43; 100 owed at milestone end (Pending Todos).
+Earlier phase: 22 (three-way-classifier-correctness-lz-refactor-lz-red) -- 8 of 8 plans executed and merged;
 `gsd-verifier` passed 8/8. HALTED at the blocking-human gate; PR #3 stays held (D-24).
-Plan: 8 of 8
+Plan: Not started
 **THE ROUND THAT MATTERED:** the acceptance review BLOCKED the first close. `lz-refactor/SKILL.md`'s
 intro paragraph still routed behavior changes straight to `lz-tpp`, omitting the two-hop its own
 frontmatter, narrative and branch (c) all state -- the exact dead end ROADMAP SC1 names, surviving in
@@ -77,7 +81,7 @@ PASS at the wave-1 RED baseline to 2 FAIL / 52 PASS after wave 2, and the two su
 22-04's targets (`beck-seam` scan floor; `laws-classify` bare catch-all). All nine corpus cases now
 have exactly one owner, c6 is not regressed, and descriptions sit at lz-red 1439 / lz-tpp 840 /
 lz-refactor 1369 against the 1536 cap.
-Status: Phase 22.1 executed (Plans 01-08 merged; Plan 08 fbd6c55) -- ready for verification
+Status: Ready to execute
 Artifacts:
 22-CONTEXT.md + 22-DISCUSSION-LOG.md (d0a8b03), 22-RESEARCH.md (de101bf), 22-VALIDATION.md +
 context amendments (17173c2), 22-PATTERNS.md (3bf4d3b), 7 plans (2dcc1af) + targeted revision
@@ -119,7 +123,8 @@ and the unprimed reviewer on quick 260803-53q showed the loop's own classifier i
 -- the canonical post-green request falls through lz-refactor and lz-red's catch-all takes it.
 Pre-existing since lz-tdd@0.0.2, not a 0.0.3 regression, and the owner chose to fix the classifier
 as a unit rather than take the available two-line patch. Next: `/gsd-plan-phase 22`.
-Last activity: 2026-11-25 -- Phase 22.1 execution started.
+Last activity: 2026-11-28 -- Phase 22.1 complete, transitioned to Phase 23.
+Prior activity: 2026-11-25 -- Phase 22.1 execution started.
 Prior activity: 2026-08-03 -- **WAVES 1 AND 2 EXECUTED AND MERGED (4/7 plans); PAUSED before wave 3
 at owner request.** The instrument-first sequencing is now vindicated by measurement rather than
 argument: wave 1 authored the gate and asserted it RED (20 FAIL / 34 PASS) touching zero shipped
@@ -241,6 +246,7 @@ Prior entry: 2026-07-29 -- **THE FIX LOOP IS STOPPED, AWAITING AN OWNER DECISION
 | 19 | 3 | - | - |
 | 20 | 3 | - | - |
 | 21 | 4 | - | - |
+| 22.1 | 9 | - | - |
 
 **Recent Trend:**
 
@@ -721,8 +727,7 @@ Items acknowledged and carried forward from previous milestone close:
 ## Session Continuity
 
 Last session: 2026-11-25 (AFK run, `/gsd-plan-phase 22.1`; log in .planning/afk/afk-run-2026-11-25.md)
-Stopped at: Phase 22.1 planned: 8 plans, checker passed on iteration 2. Next: /gsd-execute-phase 22.1. No paid run
-has started.
+Stopped at: Phase 22.1 complete, ready to execute Phase 23.
 Resume file: .planning/phases/22.1-eval-harness-on-claude-plugin-eval-and-slim-claude-p/22.1-01-PLAN.md
 Earlier: Phase 22.1 context gathered (31d105d); D-11 settled by Lars ("D-11, which suites get ported: OK", option B).
 Prior last session: 2026-08-04 (resume-work -- BOTH zero-spend items DONE, plus a cascaded third task; the

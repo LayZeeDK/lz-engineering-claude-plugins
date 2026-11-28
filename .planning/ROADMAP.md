@@ -66,7 +66,7 @@ validation deps live only in a dev-only eval workspace.
 - [x] **Phase 20: Skill-Effectiveness Evals** - Trigger eval (incl. the cross-skill boundary) + RED-behavior eval vs baseline (completed 2026-07-21)
 - [x] **Phase 21: Applied RED Eval in Real OSS Repos (multi-dimensional, 3-arm)** - APPLY the next failing test in real OSS TypeScript repos with short human prompts; no_skill / with_skill / invoke_skill arms (+ optional mattpocock tdd competitor); grade on many lift dimensions -- mirrors the lz-refactor Phase 13/14 apply evals (INSERTED 2026-07-22) (completed 2026-07-23)
 - [x] **Phase 22: Three-way classifier correctness (lz-refactor + lz-red)** - Make the three skills' request classifiers exhaustive, mutually exclusive, and keyed on one axis, so no request in the red-green-refactor loop falls through or is claimed by two skills (ADDED 2026-08-03) (completed 2026-08-03)
-- [ ] **Phase 22.1: Eval harness on claude plugin eval and slim claude -p, plus a baseline on today's skill text** (INSERTED 2026-11-24, moved from Phase 24)
+- [x] **Phase 22.1: Eval harness on claude plugin eval and slim claude -p, plus a baseline on today's skill text** (INSERTED 2026-11-24, moved from Phase 24) (completed 2026-11-28)
 - [ ] **Phase 23: Agent-as-developer conversion of lz-red, lz-tpp and lz-refactor, plus the new lz-tdd-coach skill**
 - [ ] **Phase 23.1: Source-name sweep of lz-tdd** (INSERTED 2026-11-24)
 - [ ] **Phase 23.2: TDDux identity** (INSERTED 2026-11-26)
@@ -466,7 +466,7 @@ that passes on Sonnet but fails on Opus reruns on Opus at n=5 before it counts. 
 from this phase's dry run; if a suite is too expensive, cut cases before cutting Sonnet's n.
 **Requirements**: EVH-01, EVH-02, EVH-03, EVH-04, EVH-05, EVH-06, EVH-07, EVH-08, EVH-09, EVH-10, EVH-11, EVH-12
 **Depends on:** Phase 22
-**Plans:** 7/8 plans executed
+**Plans:** 9/9 plans complete
 
 Plans:
 **Wave 1**
@@ -491,10 +491,10 @@ Plans:
 - [x] 22.1-07-PLAN.md -- retirement of the skill-creator-derived runners, per workspace only where its reproduction landed inside, plus grade-red, arm-anchor and selfcheck-red (Lars 2026-11-25)
 
 **Wave 8** *(blocked on Wave 7 completion)*
-- [ ] 22.1-08-PLAN.md -- with-without section and Stryker config, then the baseline in stages under the 100 USD cap, srvx last after the analysis (paid)
+- [x] 22.1-08-PLAN.md -- with-without section and Stryker config, then the baseline in stages under the 100 USD cap, srvx last after the analysis (paid)
 
 **Wave 9** *(blocked on Wave 8 completion)*
-- [ ] 22.1-09-PLAN.md -- gap closure for the verifier's third pass: ran-tests counts a test-runner invocation (free re-grade of the 96 saved slim runs, Notes corrected), no cast besides as const in tools/evals, and a recorded state for each Info finding IN-01 to IN-14 (no paid run)
+- [x] 22.1-09-PLAN.md -- gap closure for the verifier's third pass: ran-tests counts a test-runner invocation (free re-grade of the 96 saved slim runs, Notes corrected), no cast besides as const in tools/evals, and a recorded state for each Info finding IN-01 to IN-14 (no paid run)
 
 ### Phase 23: Agent-as-developer conversion of lz-red, lz-tpp and lz-refactor, plus the new lz-tdd-coach skill
 

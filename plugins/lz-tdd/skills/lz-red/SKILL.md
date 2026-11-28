@@ -18,7 +18,7 @@ description: >-
   is the refactor step; use lz-refactor instead.
 ---
 
-# lz-red: RED-phase TDD coach
+# lz-red: Red step of TDD
 
 This skill drives the red step of red-green-refactor TDD: it helps choose and write the next
 FAILING (red) unit test well, and explains RED-step concepts on demand. It runs in two modes and
@@ -64,7 +64,7 @@ under test, not as a cue to mock more. Explain WHY a given test is the next one 
 allow a reasoned deviation. Do not frame any single test-selection or structuring rule as
 mandatory.
 
-## Coach decision procedure
+## Decision procedure
 
 Run these steps in order on a coach-mode request. Each step is a move plus a pointer to the
 reference leaf that carries the detail; do not restate a leaf's content here.

@@ -81,7 +81,7 @@ const flatten = (s) => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
 const PRISTINE_LINES = [
   "# Fixture coach",
   "",
-  "## Coach decision procedure",
+  "## Decision procedure",
   "",
   "1. Classify the request by what the developer is asking for. Take the first branch that matches:",
   "   a. Asking what test to write next, how to shape or name a test, or whether a test is a good",
@@ -98,7 +98,7 @@ const PRISTINE_LINES = [
   "## Two modes",
   "",
   "- Coach mode: the request names code and asks which refactoring to apply. Present it via the",
-  "  coach decision procedure above.",
+  "  decision procedure above.",
   "- Reference mode: the request asks to explain a refactoring, a smell, or a principle. Answer from",
   "  the fixture reference leaf; do not restate its content here.",
   "",
@@ -114,7 +114,7 @@ const PRISTINE = PRISTINE_LINES.join("\n");
 const ROUTER = Object.freeze({
   id: "fixture-router",
   file: "fixture/coach.md",
-  heading: "Coach decision procedure",
+  heading: "Decision procedure",
   kind: "router",
   owner: "lz-refactor",
   parseMode: "lettered",
@@ -362,7 +362,7 @@ console.log("");
 // ---------------------------------------------------------------------------------------------
 console.log("mutation 4 -- a RENAMED heading fails closed (the F-1 closure)");
 
-const m4 = mutate(PRISTINE, "## Coach decision procedure", "## Coach routing procedure");
+const m4 = mutate(PRISTINE, "## Decision procedure", "## Routing procedure");
 const m4Router = parseRoutingBranches(m4, ROUTER);
 
 check("mutation 4 the parse reports NOT ok", m4Router.ok, false);

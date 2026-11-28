@@ -43,10 +43,10 @@ const SKILL_NAMES = Object.freeze(["lz-red", "lz-tpp", "lz-refactor"]);
 // The eleven classifier surfaces, AS DATA.
 //
 // kind:         "router"    -- decides which skill owns the request.
-//               "mode-gate" -- decides coach vs reference mode WITHIN one skill. It names no
+//               "mode-gate" -- decides doing versus explaining WITHIN one skill. It names no
 //                              destination by design, and D-03 still forbids it from keying on test
 //                              state, which is why mode gates are in this table at all.
-// parseMode:    "lettered"  -- numbered item 1 of a coach procedure, split into a./b./c. branches.
+// parseMode:    "lettered"  -- numbered item 1 of a decision procedure, split into a./b./c. branches.
 //               "sentences" -- prose, split on sentence boundaries.
 // owner:        the skill whose file the surface lives in ("plugin" for the plugin-wide reference).
 // variantScope: "all"       -- present in every placement variant.
@@ -69,7 +69,7 @@ export const ROUTING_SURFACES = Object.freeze(
     {
       id: "refactor-step1",
       file: "plugins/lz-tdd/skills/lz-refactor/SKILL.md",
-      heading: "Coach decision procedure",
+      heading: "Decision procedure",
       kind: "router",
       owner: "lz-refactor",
       parseMode: "lettered",
@@ -96,7 +96,7 @@ export const ROUTING_SURFACES = Object.freeze(
     {
       id: "red-step1",
       file: "plugins/lz-tdd/skills/lz-red/SKILL.md",
-      heading: "Coach decision procedure",
+      heading: "Decision procedure",
       kind: "router",
       owner: "lz-red",
       parseMode: "lettered",
@@ -123,7 +123,7 @@ export const ROUTING_SURFACES = Object.freeze(
     {
       id: "tpp-step1",
       file: "plugins/lz-tdd/skills/lz-tpp/SKILL.md",
-      heading: "Coach decision procedure",
+      heading: "Decision procedure",
       kind: "router",
       owner: "lz-tpp",
       parseMode: "lettered",
@@ -172,8 +172,7 @@ export const ROUTING_SURFACES = Object.freeze(
 // The test-state predicate set, AS DATA (D-03).
 //
 // Every token pairs a STATE word with a CLAIM about the code or the suite, never a bare adverb.
-// That is deliberate and it is the lesson selfcheck-red.mjs's STATE_CLAIM_TOKENS comment records:
-// the ASK itself legitimately contains state words ("make this failing test pass" IS the request),
+// That is deliberate: the ASK itself legitimately contains state words ("make this failing test pass" IS the request),
 // so a bare `test pass` / `failing` token would fire on the ask and the guard would be measuring the
 // wrong axis. What D-03 forbids is a branch that decides OWNERSHIP from the suite's pass/fail state.
 //
@@ -283,13 +282,13 @@ const skillNameRe = (name, flags) => {
 
 export const matchesSkillName = (text, name) => skillNameRe(name, "i").test(String(text));
 
-// Clause-scoped, BIDIRECTIONAL negation awareness, ported from grade-run.mjs's occursAffirmed.
+// Clause-scoped, BIDIRECTIONAL negation awareness.
 // Essential here rather than optional: the classifier prose NAMES all three skills, and most
 // mentions sit inside EXCLUSION clauses ("Do NOT use it to ... use lz-tpp instead"). A bare
 // includes() would count an exclusion as a destination, which IS the F-1 ceiling.
-// ponytail: punctuation + conjunction + hedge heuristics, not a parser. Proven in grade-run's
-// selfcheck and re-proven here over fixtures; upgrade to a real clause splitter only if an authored
-// branch is provably mis-scored.
+// ponytail: punctuation + conjunction + hedge heuristics, not a parser. Proven over fixtures in
+// check-rgr-routing.selftest.mjs; upgrade to a real clause splitter only if an authored branch is
+// provably mis-scored.
 const NEG =
   /\b(?:not|no|never|neither|nor|without|isn't|aren't|wasn't|weren't|doesn't|don't|didn't|cannot|n't)\b/i;
 const CONTRAST = /\b(?:but|however|rather|instead|whereas|while|though|although|yet)\b/gi;
@@ -579,7 +578,7 @@ export const introBody = (text) => {
 
 const flatten = (s) => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
 
-// Text of top-level numbered item `n` from a coach-procedure body, or null. Anchored at column zero
+// Text of top-level numbered item `n` from a decision-procedure body, or null. Anchored at column zero
 // so an indented lettered sub-item or a nested bullet can never be mistaken for a new item.
 const numberedItem = (body, n) => {
   const parts = body.split(/^(\d+)\.[ \t]+/m);

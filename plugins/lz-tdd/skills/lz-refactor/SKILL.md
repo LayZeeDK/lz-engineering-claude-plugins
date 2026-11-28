@@ -19,7 +19,7 @@ description: >-
   about how to structure something that does not exist yet.
 ---
 
-# lz-refactor: Refactoring coach (Fowler + Kerievsky)
+# lz-refactor: Refactor step (Fowler + Kerievsky)
 
 This skill drives the refactor step of red-green-refactor TDD: when the ask is to improve the
 structure or readability of existing code without changing what it does, it recommends the next
@@ -61,7 +61,7 @@ tidy of code that happens to live in a test file, and including a target with no
 refactor step, and that is lz-refactor. Anything outside those is not a red-green-refactor-loop
 request and no skill in this loop owns it; say so plainly and answer directly.
 
-## Coach decision procedure
+## Decision procedure
 
 1. Classify the request by what the developer is asking for, never by the state of the suite. See
    "Refactoring vs the red step (lz-red) and the green step (lz-tpp)" above; do not restate it.
@@ -194,7 +194,7 @@ zero smells at any cost.
 When routing a mechanical smell or looking up a named Fowler refactoring, consult the catalog
 index: [references/fowler-catalog/README.md](references/fowler-catalog/README.md)
 
-## Smell taxonomy (coach trigger table)
+## Smell taxonomy (trigger table)
 
 To map a detected smell to candidate named refactorings, use the unified smell taxonomy:
 [references/smells.md](references/smells.md)

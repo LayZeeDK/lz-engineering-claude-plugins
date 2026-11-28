@@ -16,7 +16,7 @@ description: >-
   plain refactoring requests that are not about choosing the next transformation during TDD.
 ---
 
-# lz-tpp: Transformation Priority Premise coach
+# lz-tpp: Green step by Transformation Priority Premise
 
 This skill operationalizes Robert C. Martin's Transformation Priority Premise (TPP): during
 red-green-refactor TDD, prefer the simplest (highest-priority) code transformation that makes
@@ -62,7 +62,7 @@ plainly and answer directly.
 - When posing a test, choose one that can be passed with a higher-priority transformation.
 - When only a low-priority transformation seems to fit, backtrack: look for a simpler test.
 
-## Coach decision procedure
+## Decision procedure
 
 1. Classify the request by what the developer is asking for, never by the state of the suite. A
    cleanup ask is a structure-only refactoring that belongs to lz-refactor, so it is never

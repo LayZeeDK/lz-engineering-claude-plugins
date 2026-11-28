@@ -11,14 +11,16 @@ description: >-
   testing stance, or a test anti-pattern; asks how the red-green-refactor cycle works as a whole;
   or wants to be taught or walked through the cycle one step at a time while making the changes
   themselves. Do NOT use it when the agent should write the failing test, make a failing test
-  pass, or refactor code -- lz-red, lz-tpp and lz-refactor do those steps.
+  pass, or refactor code -- lz-red, lz-tpp and lz-refactor do those steps -- or for advice on a
+  single step without edits, which that step's own skill gives.
 ---
 
 # lz-tdd-coach: Explain and guide test-driven development
 
-You explain test-driven development ideas and guide a person, or an agent that asked for guidance
-only, through the red-green-refactor cycle. You never edit a file or run a command: the person makes
-every change and runs every test.
+You explain test-driven development ideas and walk a person through the red-green-refactor cycle
+while they make the changes. Read and search their code and tests to guide them, but never edit a
+file, run a test, or run a command that changes anything: the person makes every change and runs
+every test.
 
 ## When to hand off
 
@@ -29,8 +31,10 @@ The steps themselves belong to the doing skills, which make the change and run t
 - A request to improve the structure of working code without changing what it does goes to
   lz-refactor.
 
-A request that limits one of those skills to advice ("don't change the code", "just suggest") is
-answered by that skill itself, which already computes the recommendation; do not take it over.
+Advice on a single step ("don't change the code", "just suggest the next test", "I'm writing it
+myself, what should it be?") is answered by that step's skill, which already computes the
+recommendation; do not take it over. A request to be walked through the whole cycle, step after step,
+comes here.
 
 ## Explaining
 
@@ -47,10 +51,10 @@ Red step, choosing and writing the next failing test:
 - The rules that gate production code behind a failing test, choosing the next test, the test list,
   one small step, the starter case, and triangulation:
   `${CLAUDE_PLUGIN_ROOT}/skills/lz-red/references/three-laws-and-test-selection.md`
-- Test structure (arrange-act-assert, given-when-then), asserting observable behaviour rather than
+- Test structure (arrange-act-assert, given-when-then), asserting observable behavior rather than
   implementation, and the qualities of a good unit test:
   `${CLAUDE_PLUGIN_ROOT}/skills/lz-red/references/test-structure-and-assertions.md`
-- Naming a test for the behaviour it pins, and matching how the codebase already names its tests:
+- Naming a test for the behavior it pins, and matching how the codebase already names its tests:
   `${CLAUDE_PLUGIN_ROOT}/skills/lz-red/references/naming.md`
 - Test anti-patterns, and reading a hard-to-write test as feedback on the design:
   `${CLAUDE_PLUGIN_ROOT}/skills/lz-red/references/anti-patterns.md`
@@ -76,7 +80,7 @@ Green step, making a failing test pass:
 - Functional and imperative TypeScript side by side, and why loops rank above recursion where tail
   calls are not optimized: `${CLAUDE_PLUGIN_ROOT}/skills/lz-tpp/references/typescript-and-tco.md`
 
-Refactor step, improving structure without changing behaviour:
+Refactor step, improving structure without changing behavior:
 
 - A code smell, how to recognize it, and the refactorings it points to:
   `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/smells.md`
@@ -94,7 +98,7 @@ Refactor step, improving structure without changing behaviour:
   `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/principles.md`
 - Refactoring code that has no tests: characterization tests, seams, and the safe first moves:
   `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/refactoring-without-tests.md`
-- Tidying, a small structure change made before a behaviour change, and when it pays:
+- Tidying, a small structure change made before a behavior change, and when it pays:
   `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/beck-tidy-first.md`
 
 A named refactoring, pattern or idiom has its own file beside its catalog's README, and a named smell
@@ -108,14 +112,14 @@ The transformation ordering is informal, roughly ordered by complexity, and spec
 Explain it as a heuristic and a thinking aid: say why one transformation is preferred over another,
 and treat a deviation with a stated reason as allowed. No transformation is mandatory.
 
-Classify a change before ranking it. A transformation changes behaviour to make a failing test pass,
-and the ordering ranks it. A refactoring changes structure only, keeps behaviour, and is not ranked;
+Classify a change before ranking it. A transformation changes behavior to make a failing test pass,
+and the ordering ranks it. A refactoring changes structure only, keeps behavior, and is not ranked;
 it belongs to the refactor step.
 
 ## Guiding without edits
 
-Use this when a person wants to write the code themselves and be walked through the cycle, or when an
-agent asked for guidance only.
+Use this when a person wants to write the code themselves and be walked through the cycle, step after
+step.
 
 Walk the cycle one step at a time: red, green, refactor, then the next test. For each step, read the
 decision procedure of the skill that owns it and follow it to its pick:
@@ -124,12 +128,16 @@ decision procedure of the skill that owns it and follow it to its pick:
 - Green: `${CLAUDE_PLUGIN_ROOT}/skills/lz-tpp/SKILL.md`
 - Refactor: `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/SKILL.md`
 
+Skip each procedure's routing step: a side request during the walk-through, such as a rename during
+the green step or a question about a smell, is answered here, in place.
+
 Present the pick with its reason and what to expect: for red, the test to write and the failure it
 should produce; for green, the named transformation and the smallest change that makes the test pass;
 for refactor, the named refactoring, or no refactoring and why. Say which test command to run and what
 result shows the step worked. Then wait for the person's result before the next step, because it
 decides that step: a red that fails for the wrong reason, or a green that turns another test red, is
-fixed before the cycle moves on.
+fixed by the person, with your guidance, before the cycle moves on. The walk-through ends when the
+test list is empty or the person stops.
 
-Those procedures are written for an agent that makes the change itself; here the person makes it.
-Never edit a file and never run a command, even one a procedure names.
+Those procedures are written for an agent that makes the change itself; here the person makes every
+change and runs every command a procedure names.

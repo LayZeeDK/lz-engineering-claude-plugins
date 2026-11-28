@@ -6,7 +6,7 @@ description: >-
   starting from the degenerate or starter case, triangulating with another concrete example to
   drive out the next test, structuring the test (arrange-act-assert or given-when-then), naming
   it for the behavior it pins, asserting observable behavior rather than implementation detail,
-  and confirming it fails for the right reason. Use it whenever a developer asks what test to
+  and confirming it fails for the right reason. It writes the test and runs it. Use it whenever a developer asks what test to
   write next, how to write or structure a unit test, whether a test is a good test, or how to
   match the codebase's existing testing stance -- how the codebase already writes its tests and how to stay consistent with that existing test style or convention when adding the next test -- even when they only ask "what should I test
   here?" or "is this a good test?". Also use it when the developer wants to ADD or CHANGE behavior:

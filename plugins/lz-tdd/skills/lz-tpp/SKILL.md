@@ -50,7 +50,8 @@ written: it is the specification. A simpler test from step 7 is the red step's w
 skill, and tidying the green code is the refactor step's.
 
 Run the tests with the project's own test command, found in the package scripts or the runner config:
-first narrowed to the new test, then the whole suite, so a change that turns another test red is seen.
+first narrowed to the new test, then the tests of the module you changed, so a change that turns
+another of its tests red is seen.
 Run each as one plain command -- no pipe, no redirect, no chained `cd`, and never watch mode, which
 does not exit -- so the runner's own summary reaches you whole, and read the count from that summary.
 The step is done when the new test and every other test pass; when another test turns red, rework the
@@ -157,7 +158,7 @@ plainly and answer directly.
    structure-only refactoring opens a higher-priority path; (c) only then take the
    low-priority transformation, and say why it was unavoidable. Word Wrap is the classic
    illustration of this impasse.
-8. Apply the change, run the new test and then the whole suite, and end with the GREEN line from
+8. Apply the change, run the new test and then the tests of the module you changed, and end with the GREEN line from
    "Doing the step", adding its deviation clause when step 6 or 7 moved the pick.
 
 ## TPP is a heuristic, not a law

@@ -60,7 +60,7 @@ threats_open 0 (2ca0123), validation nyquist-compliant (b28befd), learnings extr
 77.43; 100 owed at milestone end (Pending Todos).
 Earlier phase: 22 (three-way-classifier-correctness-lz-refactor-lz-red) -- 8 of 8 plans executed and merged;
 `gsd-verifier` passed 8/8. HALTED at the blocking-human gate; PR #3 stays held (D-24).
-Plan: 1 of 8
+Plan: 3 of 8
 **THE ROUND THAT MATTERED:** the acceptance review BLOCKED the first close. `lz-refactor/SKILL.md`'s
 intro paragraph still routed behavior changes straight to `lz-tpp`, omitting the two-hop its own
 frontmatter, narrative and branch (c) all state -- the exact dead end ROADMAP SC1 names, surviving in
@@ -123,7 +123,10 @@ and the unprimed reviewer on quick 260803-53q showed the loop's own classifier i
 -- the canonical post-green request falls through lz-refactor and lz-red's catch-all takes it.
 Pre-existing since lz-tdd@0.0.2, not a 0.0.3 regression, and the owner chose to fix the classifier
 as a unit rather than take the available two-line patch. Next: `/gsd-plan-phase 22`.
-Last activity: 2026-11-28 -- Phase 23 execution started.
+Last activity: 2026-11-28 -- Phase 23 wave 2 complete (23-02 lz-red doing step, 23-03 lz-tdd-coach);
+both reviewer gates passed after fixes 986b412, 9aeb92d, 22d31e9. Claude's decision (not Lars's): lz-red
+edits test files only, except a not-implemented stand-in for a symbol or module that does not exist yet.
+Prior activity: 2026-11-28 -- Phase 23 execution started.
 Prior activity: 2026-11-28 -- Phase 22.1 complete, transitioned to Phase 23.
 Prior activity: 2026-11-25 -- Phase 22.1 execution started.
 Prior activity: 2026-08-03 -- **WAVES 1 AND 2 EXECUTED AND MERGED (4/7 plans); PAUSED before wave 3

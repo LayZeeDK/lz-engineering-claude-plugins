@@ -1,7 +1,7 @@
 # Tidy First? (Beck)
 
 Scope: the high-confidence core of Beck's Tidy First? It covers separating structural change from
-behavioral change, and the economics that decide when a small structural cleanup pays for itself. The coach cites
+behavioral change, and the economics that decide when a small structural cleanup pays for itself. The skill cites
 this when it recommends tidying before or after a behavior change, and when it weighs whether a
 cleanup is worth doing now. This is not the complete tidyings catalog (that is deferred); it
 covers only the core that overlaps refactorings this skill already carries.

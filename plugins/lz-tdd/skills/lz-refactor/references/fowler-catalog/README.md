@@ -1,7 +1,7 @@
 # Fowler Catalog (Refactoring, 2nd ed): index
 
-Scope: the 62 Fowler refactorings, grouped by their book chapter. Coach mode routes a mechanical
-smell here; reference mode looks up a named refactoring here. This is a THIN index: each row is a
+Scope: the 62 Fowler refactorings, grouped by their book chapter. The decision procedure routes a
+mechanical smell here; lz-tdd-coach looks up a named refactoring here. This is a THIN index: each row is a
 name, its 1st-ed alias(es), and the leaf's `Use when:` line; the mechanics and example live in the
 per-refactoring leaf file, never inlined here.
 

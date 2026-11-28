@@ -369,6 +369,8 @@ Recent decisions affecting current work:
   mutates) to a 100% mutation score, measured by the `Evals mutation` CI workflow, never by local heavy runs.
   Lars, verbatim: "1: The end result of milestone must have a 100% mutation test score. Heavy mutation test runs
   should be delegated to CI." First score 77.40 (CI run 46141636201 on 0533f88: 629 Survived, 177 NoCoverage).
+  stryker.config.ts sets `thresholds.break: null`, so a green CI run does not prove the score: read it from the
+  reports, and set `break: 100` once it reaches 100 (22.1-VALIDATION.md).
 
 Package-link gate follow-ups from quick 261107-jfm, triaged 2026-11-07. Lars, verbatim: "1-2: Approve recommendations."
 (fix the three silent-pass items in one quick task, decline the inline-code one, and record all four here). The

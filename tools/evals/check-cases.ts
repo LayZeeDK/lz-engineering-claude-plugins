@@ -33,8 +33,8 @@ const loaderKeys = [
 ];
 const caseKeys = new Set(loaderKeys.filter((key) => key !== 'model' && key !== 'runs'));
 
-const publicContact = 'larsbrinknielsen@gmail.com';
-const emailShaped = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}/g;
+export const publicContact = 'larsbrinknielsen@gmail.com';
+export const emailShaped =/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}/g;
 const drivePath = /(?<![A-Za-z0-9])[A-Za-z]:[\\/][^\s"'`)]*/g;
 const rootedPath = /(?<![\w.~:\\-])\/(?:home|Users|root|mnt|tmp|[A-Za-z])\//;
 

@@ -98,7 +98,7 @@ function applyCredit(balance: number, credit: number): number {
 - Property: a good unit test maximizes four properties -- protection against regressions (it catches
   a real break), resistance to refactoring (it stays green through a behavior-preserving change),
   fast feedback (it runs quickly), and maintainability (it is cheap to read and to run). Resistance
-  to refactoring is the LOAD-BEARING pillar for this skill: it is precisely "assert observable
+  to refactoring is the pillar this skill depends on most: it is precisely "assert observable
   behavior, not implementation."
 - When-to-use: every time you decide what an assertion checks. Pin the observable result a caller can
   see -- a returned value or a public state change -- never a private field, an internal call count,

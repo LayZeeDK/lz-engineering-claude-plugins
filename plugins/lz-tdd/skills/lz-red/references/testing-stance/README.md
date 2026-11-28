@@ -22,7 +22,9 @@ leaf that carries the assert-and-mock guidance for that stance.
 
 No default stance: match the detection signal to the code under test. A functional core is a design
 you achieve, not a property every codebase has, so no-seam legacy routes to seams-and-legacy.md
-rather than to functional-core.md.
+rather than to functional-core.md. Code that does not exist yet shows no signal: route by the shape the
+request asks for, a value-in / value-out function to functional-core.md and an object that talks to
+collaborators to message-matrix.md.
 
 ## Sources
 

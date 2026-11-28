@@ -45,7 +45,7 @@ change (Khorikov).
 - Anti-pattern: reaching a private method or field straight from a test, through reflection, a
   cast that strips the visibility, or an internal exported only so a test can call it.
 - Recognize by: a test that casts away private or any to poke at an internal; a test that breaks
-  the instant a helper is renamed, though the observable behavior is unchanged.
+  the instant a private function is renamed, though the observable behavior is unchanged.
 - Correction: exercise the private through the public API that uses it, so the test pins the
   guarantee rather than the mechanism. If the private is genuinely hard to reach that way, treat
   the difficulty as design feedback and extract the logic into a collaborator with its own public
@@ -69,7 +69,7 @@ change (Khorikov).
 - Recognize by: a fresh test that passes immediately on its first run; an assertion so loose, or
   aimed at code that already behaves that way, that nothing was actually driven out. Establish what
   the test is FOR before calling it: this recognizer applies to a test written to drive new behavior.
-- Carve-out: a characterization test is green by construction and is NOT this anti-pattern. It pins
+- Exception: a characterization test is green by construction and is NOT this anti-pattern. It pins
   what untested code already does, so that a later change becomes detectable -- a pin, not a driver.
   Demanding a red from it would have this skill condemn its own legacy stance; see
   [testing-stance/seams-and-legacy.md](testing-stance/seams-and-legacy.md).

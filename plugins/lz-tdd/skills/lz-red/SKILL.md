@@ -33,7 +33,7 @@ and its sibling skill lz-refactor.
   behavior, which the red step opens first before the green step takes it. Run the decision
   procedure below; step 1 classifies the ask. When step 1 settles the ask as the red step, pick,
   write and run the next failing (red) test. When it routes the ask to the green step or the refactor
-  step instead, hand the request to that sibling skill. When it finds no skill in the loop owns the
+  step instead, hand the request to that sibling skill: load it and follow it. When it finds no skill in the loop owns the
   request, its branch (e) answers directly. This gate chooses doing versus explaining only: it never
   decides ownership and never declines a request itself.
 - Explain mode: a request to explain a red-step concept (test selection, triangulation, test
@@ -51,9 +51,15 @@ request that limits you to advice ("just suggest", "don't change the code") gets
 with no edits; for explaining the red step, or for teaching a person through the cycle while they
 make the edits, use the lz-tdd-coach skill.
 
+Edit test files only, with one exception: when the test calls a function, class or module that does
+not exist yet, create the smallest stand-in for it -- the export with its signature and a body that
+throws a not-implemented error -- so the test compiles and fails inside the code under test (step 5).
+Never give the stand-in a body that computes anything; that is the green step's first move.
+
 Run the new test with the project's own test command, found in the package scripts or the runner
-config, and run it alone as one plain command -- no pipe, no redirect, no chained `cd` -- so the
-runner's own summary reaches you whole. Never install a dependency to get a run; that changes the
+config, narrowed to that one test, as one plain command -- no pipe, no redirect, no chained `cd`, and
+never watch mode, which does not exit -- so the runner's own summary reaches you whole. The mechanics
+reference shows how to narrow the command. Never install a dependency to get a run; that changes the
 project beyond the test. A compile, import or collection error is a prerequisite to clear, not the
 red. With no shell tool, still write the test, and report the run as not run in the line.
 
@@ -61,17 +67,28 @@ Stop and report instead of acting when no test command can be found, when the re
 second behavior, or when a seam is needed first (hand that to the lz-refactor skill). A stopped step
 ends with one sentence naming why it stopped and what is needed, and no report line.
 
-End every step with one report line, `RED: <test name> -- fails: <reason>`, as the last line of the
-reply:
+End every completed step that wrote or ran a test with one report line,
+`RED: <test name> -- fails: <reason>`, using the test's full name as the runner prints it:
 
 ```text
-RED: applyDiscount takes ten percent off a total -- fails: AssertionError, expected 90, received NaN
-RED: applyDiscount takes ten percent off a total -- fails: not run (no shell tool); expected an AssertionError on the returned total
+RED: applyDiscount should take ten percent off a total -- fails: AssertionError, expected 90, received NaN
+RED: applyDiscount should take ten percent off a total -- fails: not run (no shell tool); expected an AssertionError on the returned total
 ```
 
-The request sets where you stop. A request for the failing test is done at its RED line. A request
-for a behavior, a test list or a test-first bug fix continues with the lz-tpp skill after the RED
-line, and the loop runs until that goal is met, each step ending with its own line.
+A test that passes on its first run gets no RED line. A characterization test, or a test added to
+code that already does what the test asks, is a pin: keep it and report
+`PIN: <test name> -- passes: pins existing behavior`. A test meant to drive new behavior that passes
+anyway is a false green: sharpen it until it fails, or, when the code already does what was asked,
+keep it as a pin and pick the next test from the list. A reply that writes and runs no test -- advice
+only, a verdict on a test with nothing to fix, a hand-off to a sibling skill, or branch (e) -- ends
+with no report line.
+
+The request sets where you stop. A request for the failing test is done at its RED line, which is the
+last line of the reply. A request for a behavior, a test list or a test-first bug fix -- including
+"write a test for X and then implement it" -- is the behavior loop: after each RED line, load the
+lz-tpp skill and follow it to make that test pass, then take the next test, until every test the goal
+needs passes or the test list is empty. Each step ends with its own line, and the last step's line
+ends the reply.
 
 ## RED vs the green step (lz-tpp) and the refactor step (lz-refactor)
 
@@ -92,8 +109,8 @@ loop owns it; say so plainly and answer directly.
 
 RED guidance is a heuristic and a thinking aid, not a law. When a test is hard to write -- heavy
 setup, many doubles, an awkward assertion -- treat that pain as design feedback about the code
-under test, not as a cue to mock more. Explain WHY a given test is the next one to write, and
-allow a reasoned deviation. Do not frame any single test-selection or structuring rule as
+under test, not as a cue to mock more. Give the one- or two-sentence reason a test is the next one
+to write, and allow a reasoned deviation. Do not frame any single test-selection or structuring rule as
 mandatory.
 
 ## Decision procedure
@@ -107,7 +124,8 @@ reference leaf that carries the detail; do not restate a leaf's content here.
    A developer's own report of where they are in the loop is context for the ask, not a condition
    to route on, so classify from what they are asking for next. A request carrying more than one
    ask is owned whole by its primary ask, and the secondary ask is named as a next step in the
-   answer rather than routed as a second hop.
+   answer rather than routed as a second hop. A request for a behavior that names both its test and
+   its implementation is one ask, branch (c), and runs the behavior loop.
    a. Asking which test to write next -- what test comes next, what a test should assert, how to
       name it, or whether this is a good test: that is the red step, and the red step is lz-red.
    b. Asking to make a failing test pass -- which minimal change turns this red test green: that
@@ -150,35 +168,36 @@ reference leaf that carries the detail; do not restate a leaf's content here.
    the received value. A not-implemented throw, or an error raised inside the test body at the point of
    use, is a valid but blunter red -- a real signal about missing behavior, not a broken test. A build,
    import, module-resolution or collection failure is a prerequisite to CLEAR, not the red you hand
-   forward. A test that passes on its first run while driving new behavior is a false green -- with one
-   carve-out: a characterization test is green by construction, because it pins existing behavior
-   rather than driving new behavior, so it is a pin and not a driver. F.I.R.S.T. is the quality
-   baseline. Run the new test alone and read where its failure originates. The
+   forward. Finish the assertion before the run: the test you hand forward states the expected
+   result, even when an earlier line already fails. A test that passes on its first run while driving
+   new behavior is a false green -- with one exception: a characterization test is green by
+   construction, because it pins existing behavior rather than driving new behavior, so it is a pin
+   and not a driver. F.I.R.S.T. is the quality baseline. Run the new test alone and read where its
+   failure originates. The
    red-bar mechanics are in
    [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md) and the
    F.I.R.S.T. baseline in
    [references/test-structure-and-assertions.md](references/test-structure-and-assertions.md).
 6. Hand off forward to lz-tpp. Once the test is red for the right reason, making it pass is Law 3 --
-   the green step, and that is lz-tpp's job, not this skill's. Because a not-implemented throw now
-   counts as a valid red, lz-red no longer has to author a wrong-value production-side stub to reach
-   one, which shrinks the pressure on this seam without settling who owns that production-side stub.
-   Always qualify that contested word by side: a production-side stub is the symbol's own unwritten
-   implementation, while a collaborator-side stub stands in for something else entirely. Owned sources
-   assign the bare word to opposite sides, so when a developer uses it unqualified, establish
-   which side they mean before answering.
+   the green step, and that is lz-tpp's job, not this skill's. The only production code the red step
+   writes is the not-implemented stand-in from "Doing the step". Always qualify the word "stub" by
+   side: a production-side stub is the symbol's own unwritten implementation, while a
+   collaborator-side stub stands in for something else entirely. Owned sources assign the bare word to
+   opposite sides, so when a developer uses it unqualified, settle which side they mean from the code
+   and the request, and ask only when neither settles it.
 
 The RED path end to end (Vitest + TypeScript). Classify (step 1): this is new behavior, so the next
 failing test is lz-red's. Pick the starter case (step 2) and shape it arrange-act-assert (step 4),
-asserting the observable result (step 4). The production symbol already compiles with a wrong body, so
+asserting the observable result (step 4). The production symbol already exists with a wrong body, so
 the bar is red for the right reason (step 5) -- an AssertionError on the value, not a compile error -- and
-turning it green is lz-tpp's job (step 6):
+turning it green is lz-tpp's job (step 6). Had `applyDiscount` not existed, the red step would have
+created it with a body that throws a not-implemented error, a blunter but valid red.
 
 ```ts
+// apply-discount.test.ts -- the RED test, the starter case for a new behavior.
 import { describe, it, expect } from 'vitest';
+import { applyDiscount } from './apply-discount';
 
-// RED: the starter case for a new behavior. The production-side stub compiles, so the
-// bar is red for the right reason -- an AssertionError on the value, which is the
-// sharpest form of red. A not-implemented throw here would be valid too, just blunter.
 describe('applyDiscount', () => {
   it('should take ten percent off a total', () => {
     // Arrange
@@ -189,11 +208,11 @@ describe('applyDiscount', () => {
     expect(net).toBe(90);
   });
 });
+```
 
-// Production-side stub: correct type signature, wrong body -- a not-a-number sentinel,
-// so it is wrong for EVERY input rather than accidentally right for a zero-percent
-// discount. Not yet implemented; lz-tpp picks the transformation that turns this green.
-function applyDiscount(total: number, percent: number): number {
+```ts
+// apply-discount.ts -- existing production code, left as it is: correct signature, wrong body.
+export function applyDiscount(total: number, percent: number): number {
   return Number.NaN;
 }
 ```

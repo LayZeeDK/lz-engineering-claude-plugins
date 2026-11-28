@@ -15,6 +15,9 @@ pointers only.
 > (DST-04); API NAMES (it.todo, test.each, vi.fn, vi.spyOn, vi.mock) are kept as plain facts.
 > Version-pinned to Vitest 4.1.10 and tsc 6.0.3.
 
+The samples below define the production function in the test file to stay short. In a project, the
+test imports it from its own module, and the red step never copies production code into the test.
+
 ## it.todo: capture the running test list
 
 - Mechanic: it.todo (also test.todo) registers a named test with no body, which the runner reports
@@ -79,8 +82,11 @@ function throws because it is not a constructor. Value-returning arrow mocks are
 - Mechanic: run bare vitest in an interactive terminal and it watches the files and re-runs the
   affected tests on every save; vitest run is the single-shot run for CI; vitest --watch forces watch
   explicitly.
-- When-to-use: while writing the failing test. Watch mode closes the write-fail-read loop so the red
-  bar appears the moment you save, before you hand the pass off to lz-tpp.
+- When-to-use: for a person writing the failing test at a terminal. Watch mode never exits, so an
+  agent running a command in a tool shell uses the single-shot form instead, narrowed to the one test:
+  `vitest run <test file> -t "<test name>"`, or the same file and name filter passed through the
+  project's own test script. In a monorepo, select the package with the runner's or the package
+  manager's own flag (`--project`, `--root`, `--filter`, `--workspace`) rather than a chained `cd`.
 - Distilled note: the fast feedback is what makes the red step cheap. A test you watch go red tells
   you immediately whether it fails for the reason you intended.
 
@@ -138,7 +144,7 @@ not-implemented throw, or an error raised inside the test body at the point of u
 blunter red: it is real evidence that the behavior is missing, not a defect in the test setup. A build,
 import, module-resolution or collection failure is different in kind -- it is a prerequisite to clear
 before any red means anything. A test that passes the instant it is written while driving new behavior
-is a false green: it asserts what the code already does and drives nothing out. The one carve-out is
+is a false green: it asserts what the code already does and drives nothing out. The one exception is
 the characterization test, which is green by construction because it pins existing behavior rather than
 driving new behavior; it is a pin, not a driver, and it is not required to go red.
 

@@ -62,7 +62,7 @@ query/command split.
 ## Outgoing query and self-messages: do not test
 
 - Message type: an outgoing query is a value the object asks a collaborator for; a self-message is a
-  message the object sends to itself (a private helper).
+  message the object sends to itself (a private method).
 - Assert rule: assert nothing. An outgoing query is the collaborator's own incoming query -- test it
   there. A self-message is a private step on the way to a public result -- it is covered by the
   public query or command that drives it.

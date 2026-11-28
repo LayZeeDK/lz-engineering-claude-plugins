@@ -165,8 +165,8 @@ const EVASIONS = [
     what: "prose BETWEEN the `## ` heading and item 1, which numberedItem discards",
     claim: "[cls-03] no test-state token in a declared surface",
     file: RED,
-    find: "Run these steps in order on a coach-mode request.",
-    repl: "Run these steps in order on a coach-mode request, but only once the tests are green.",
+    find: "Run these steps in order on a doing request.",
+    repl: "Run these steps in order on a doing request, but only once the tests are green.",
     expect: "whole-section single-axis -- red-step1",
   },
   {

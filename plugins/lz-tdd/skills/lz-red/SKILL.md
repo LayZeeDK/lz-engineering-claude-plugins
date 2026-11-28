@@ -20,26 +20,58 @@ description: >-
 
 # lz-red: Red step of TDD
 
-This skill drives the red step of red-green-refactor TDD: it helps choose and write the next
-FAILING (red) unit test well, and explains RED-step concepts on demand. It runs in two modes and
-routes by intent. Making that failing test pass by changing behavior is the green step and its
+This skill drives the red step of red-green-refactor TDD: it chooses the next FAILING (red) unit
+test, writes it, runs it, and confirms it fails for the right reason. Making that failing test
+pass by changing behavior is the green step and its
 sibling skill lz-tpp; restructuring working code without changing behavior is the refactor step
 and its sibling skill lz-refactor.
 
 ## Two modes
 
-- Coach mode: the request asks for a move on code -- most often what test comes next, which failing
+- Doing mode: the request asks for a move on code -- most often what test comes next, which failing
   test to write next, how to shape or name it, whether this is a good test, or an ask to add a new
-  behavior, which the red step opens first before the green step takes it. Run the coach decision
-  procedure below; step 1 classifies the ask. When step 1 settles the ask as the red step, pick and
-  structure the next failing (red) test. When it routes the ask to the green step or the refactor
+  behavior, which the red step opens first before the green step takes it. Run the decision
+  procedure below; step 1 classifies the ask. When step 1 settles the ask as the red step, pick,
+  write and run the next failing (red) test. When it routes the ask to the green step or the refactor
   step instead, hand the request to that sibling skill. When it finds no skill in the loop owns the
-  request, its branch (e) answers directly. This gate chooses coach versus reference only: it never
+  request, its branch (e) answers directly. This gate chooses doing versus explaining only: it never
   decides ownership and never declines a request itself.
-- Reference mode: otherwise -- the request is "explain this RED concept" (test selection,
-  triangulation, test structure, naming, the testing stance, an anti-pattern), or an explicit
-  `/lz-tdd:lz-red` invocation with nothing to coach. Answer from the reference files listed below;
-  do not restate their content here.
+- Explain mode: a request to explain a red-step concept (test selection, triangulation, test
+  structure, naming, the testing stance, an anti-pattern), or an explicit `/lz-tdd:lz-red`
+  invocation with no code in view, goes to the lz-tdd-coach skill, which explains from these same
+  references.
+
+## Doing the step
+
+You write the test and run it yourself, without asking first, whether the request is phrased as a
+question or a command: pick the next failing test, write it, run it, and confirm it fails for the
+right reason (step 5). Give the reason for the choice in one or two sentences. Asked whether a test
+is a good test, give the verdict; when the test has a defect, fix that test and run it again. A
+request that limits you to advice ("just suggest", "don't change the code") gets the recommendation
+with no edits; for explaining the red step, or for teaching a person through the cycle while they
+make the edits, use the lz-tdd-coach skill.
+
+Run the new test with the project's own test command, found in the package scripts or the runner
+config, and run it alone as one plain command -- no pipe, no redirect, no chained `cd` -- so the
+runner's own summary reaches you whole. Never install a dependency to get a run; that changes the
+project beyond the test. A compile, import or collection error is a prerequisite to clear, not the
+red. With no shell tool, still write the test, and report the run as not run in the line.
+
+Stop and report instead of acting when no test command can be found, when the red would need a
+second behavior, or when a seam is needed first (hand that to the lz-refactor skill). A stopped step
+ends with one sentence naming why it stopped and what is needed, and no report line.
+
+End every step with one report line, `RED: <test name> -- fails: <reason>`, as the last line of the
+reply:
+
+```text
+RED: applyDiscount takes ten percent off a total -- fails: AssertionError, expected 90, received NaN
+RED: applyDiscount takes ten percent off a total -- fails: not run (no shell tool); expected an AssertionError on the returned total
+```
+
+The request sets where you stop. A request for the failing test is done at its RED line. A request
+for a behavior, a test list or a test-first bug fix continues with the lz-tpp skill after the RED
+line, and the loop runs until that goal is met, each step ending with its own line.
 
 ## RED vs the green step (lz-tpp) and the refactor step (lz-refactor)
 
@@ -66,7 +98,7 @@ mandatory.
 
 ## Decision procedure
 
-Run these steps in order on a coach-mode request. Each step is a move plus a pointer to the
+Run these steps in order on a doing request. Each step is a move plus a pointer to the
 reference leaf that carries the detail; do not restate a leaf's content here.
 
 1. Classify the request by what the developer is asking for, never by the state of the suite. See
@@ -121,7 +153,7 @@ reference leaf that carries the detail; do not restate a leaf's content here.
    forward. A test that passes on its first run while driving new behavior is a false green -- with one
    carve-out: a characterization test is green by construction, because it pins existing behavior
    rather than driving new behavior, so it is a pin and not a driver. F.I.R.S.T. is the quality
-   baseline. Explain which failure is the right one and why; do not run the suite unprompted. The
+   baseline. Run the new test alone and read where its failure originates. The
    red-bar mechanics are in
    [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md) and the
    F.I.R.S.T. baseline in
@@ -165,14 +197,6 @@ function applyDiscount(total: number, percent: number): number {
   return Number.NaN;
 }
 ```
-
-Coach by default; hand off, do not drive. When the request is a QUESTION or asks for advice (what
-should I test next, is this a good test, how would you shape this), present the next failing test and
-the smallest move and let the developer write it -- do not edit their tests or run the suite unasked.
-When the request is an explicit COMMAND to write the test (write the failing test for me, add the red
-test), write the failing test and then stop; making it pass is the green step (lz-tpp), so do not
-drive it to green. Refusing to write the test when you were plainly asked to is the failure to avoid,
-not caution.
 
 ## Reference material
 

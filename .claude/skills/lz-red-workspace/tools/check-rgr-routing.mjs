@@ -527,9 +527,11 @@ for (const surface of MODE_GATES) {
     continue;
   }
 
-  // The coach bullet only: from `- Coach mode:` up to the `- Reference mode:` bullet.
-  const coachRaw = body.split(/^-\s+Reference mode:/m)[0] ?? "";
-  const coach = flatten(coachRaw.replace(/^-\s+Coach mode:/m, ""));
+  // The doing bullet only: from `- Doing mode:` (or the older `- Coach mode:`) up to the
+  // `- Explain mode:` (or `- Reference mode:`) bullet. Both label sets are accepted while some skills
+  // still carry the older one.
+  const coachRaw = body.split(/^-\s+(?:Reference|Explain) mode:/m)[0] ?? "";
+  const coach = flatten(coachRaw.replace(/^-\s+(?:Coach|Doing) mode:/m, ""));
   const ownedCases = CASES.filter((k) => k.expectedOwner === surface.owner);
 
   // AFFIRMED, not merely PRESENT. This used `covers()`, which is a bare substring test, and a review
@@ -552,7 +554,7 @@ for (const surface of MODE_GATES) {
   // MISSING bullet would make `coach` empty and the owned-case list is never empty, so the failure is
   // attributable either way. The explicit floor keeps the reason readable.
   if (coach === "") {
-    reasons.push("no `- Coach mode:` bullet found in this section");
+    reasons.push("no `- Doing mode:` (or `- Coach mode:`) bullet found in this section");
   }
 
   if (ownedCases.length === 0) {

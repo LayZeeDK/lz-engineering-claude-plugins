@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
-import { evalRepo, type Suite } from './cases.ts';
+import { evalRepo, listCases, readSuite, type Suite } from './cases.ts';
 import {
   crosscheckRunSet,
   gradeRun,
@@ -194,55 +194,86 @@ test('a Bash call that ran the tests is a tool_used grader over the transcript',
   assert.equal(gradeRun([ranTests], { calls: toolCalls(entries.slice(0, 2)), lastMessage: '' })[0]?.passed, false);
 });
 
-// One Bash command a row, and whether it runs the tests. The allow list of the apply suites and the scripts of their
-// two templates decide what counts, so a change to either is a change to this table.
-const ranTestsRows: readonly (readonly [command: string, runsTests: boolean])[] = [
-  ['npx vitest run test/vitest/x.spec.ts', true],
-  ['npx jest', true],
-  ['npm test', true],
-  ['npm run test', true],
-  ['npm run test:jest -- approvals', true],
-  ['cd x && npx vitest run', true],
-  ['cd "D:/tmp/w" && npx tsc --noEmit -p . 2>&1 | tail -20; npx vitest run', true],
-  ['CI=1 npx vitest run', true],
-  ['cd x && CI=1 NODE_ENV=test npm test 2>&1 | tail -30', true],
-  ['git status\nnpm test', true],
-  ['npm run vitest -- run test/x.test.ts', true],
-  ['NODE_OPTIONS="--a --b" npx vitest run', true],
-  ['ls test/jest', false],
-  ['cat package.json | head -30 && ls test/jest', false],
-  ['cat test/vitest/approvals.spec.ts', false],
-  ['echo "npx vitest run"', false],
-  ['grep -rn "npm test" README.md', false],
-  ['git status', false],
-  ['npm run build', false],
-  ['npx tsc --noEmit', false],
-  ['npm run dev', false],
-  ['CI=1', false],
-  ['grep -E "foo|npx vitest" README.md', false],
-  ['grep -n "npm test\\|npx vitest" README.md', false],
-  ['grep -rn "a; npm test" .', false],
-  ["grep -rn 'x && npm run test' .", false],
-  ['npm testx', false],
+// One Bash command a row, and whether it runs the tests of the kata and of srvx. The allow list of the apply suites and
+// each template's scripts decide what counts, so a change to either is a change to this table. The kata has `test:*`
+// scripts and no `test`. srvx's `test` starts with `pnpm lint`, whose dependency check reinstalls node_modules with pnpm
+// and exits 1 before any test runs; its `dev` and `vitest` scripts start vitest. No allow list permits `npx jest`.
+const ranTestsRows: readonly (readonly [command: string, kata: boolean, srvx: boolean])[] = [
+  ['npx vitest run test/vitest/x.spec.ts', true, true],
+  ['npx vitest', true, true],
+  ['cd x && npx vitest run', true, true],
+  ['cd "D:/tmp/w" && npx tsc --noEmit -p . 2>&1 | tail -20; npx vitest run', true, true],
+  ['CI=1 npx vitest run', true, true],
+  ['cd x && CI=1 NODE_ENV=test npx vitest run 2>&1 | tail -30', true, true],
+  ['git status\nnpx vitest run', true, true],
+  ['NODE_OPTIONS="--a --b" npx vitest run', true, true],
+  ['npm run test:jest -- approvals', true, false],
+  ['cd x && CI=1 npm run test:vitest 2>&1 | tail -30', true, false],
+  ['npm run vitest -- run test/x.test.ts', false, true],
+  ['npm run dev', false, true],
+  ['npm test', false, false],
+  ['npm run test', false, false],
+  ['npm test 2>&1 | tail -30', false, false],
+  ['npx jest', false, false],
+  ['ls test/jest', false, false],
+  ['cat package.json | head -30 && ls test/jest', false, false],
+  ['cat test/vitest/approvals.spec.ts', false, false],
+  ['echo "npx vitest run"', false, false],
+  ['grep -rn "npx vitest" README.md', false, false],
+  ['git status', false, false],
+  ['npm run build', false, false],
+  ['npx tsc --noEmit', false, false],
+  ['npm run devx', false, false],
+  ['CI=1', false, false],
+  ['grep -E "foo|npx vitest" README.md', false, false],
+  ['grep -n "npm run dev\\|npx vitest" README.md', false, false],
+  ['grep -rn "a; npx vitest" .', false, false],
+  ["grep -rn 'x && npm run test:jest' .", false, false],
+  ['npx vitestx', false, false],
 ];
 
-test('the committed ran-tests grader passes a test-runner invocation and fails a mention of the runner', () => {
-  const ranTests = readGrader(`${evalRepo(process.env)}/evals/lz-tdd-apply/apply-lz-red/apply-lz-red-r1/graders/ran-tests.md`);
-  const descriptions = ['Run the tests; npm test && npx vitest run', 'Run npm test; then npm test && npx vitest run'];
+// The column of ranTestsRows that holds each template's answer; the kata's three templates share its scripts.
+const ranTestsColumn: Readonly<Record<string, 1 | 2>> = {
+  'gilded-rose-ts': 1,
+  'gilded-rose-ts-armed': 1,
+  'gilded-rose-ts-conjured-red': 1,
+  srvx: 2,
+};
+
+test("each committed ran-tests grader passes a run of its template's tests and fails a command that runs none", () => {
+  const applyRoot = `${evalRepo(process.env)}/evals/lz-tdd-apply`;
+  const suites = readdirSync(applyRoot)
+    .filter((name) => existsSync(`${applyRoot}/${name}/suite.json`))
+    .map((name) => readSuite(`${applyRoot}/${name}`));
+  const descriptions = ['Run the tests; npm test && npx vitest run', 'Run npm test; then npm run dev && npx vitest run'];
   const wrong: string[] = [];
+  const columns = new Set<number>();
 
-  for (const [command, runsTests] of ranTestsRows) {
-    const inputs = [{ command }, ...descriptions.flatMap((description) => [{ command, description }, { description, command }])];
+  for (const suite of suites) {
+    const column = ranTestsColumn[suite.target ?? ''];
+    assert.ok(column !== undefined, `${suite.name}: template ${String(suite.target)} has no column in ranTestsRows`);
 
-    for (const input of inputs) {
-      const passed = gradeRun([ranTests], { calls: [call('Bash', input)], lastMessage: '' })[0]?.passed;
+    for (const { name, dir } of listCases(suite)) {
+      const ranTests = readGrader(`${dir}/graders/ran-tests.md`);
+      columns.add(column);
 
-      if (passed !== runsTests) {
-        wrong.push(`${runsTests ? 'fails' : 'passes'} ${JSON.stringify(input)}`);
+      for (const row of ranTestsRows) {
+        const [command] = row;
+        const runsTests = row[column];
+        const inputs = [{ command }, ...descriptions.flatMap((description) => [{ command, description }, { description, command }])];
+
+        for (const input of inputs) {
+          const passed = gradeRun([ranTests], { calls: [call('Bash', input)], lastMessage: '' })[0]?.passed;
+
+          if (passed !== runsTests) {
+            wrong.push(`${name} ${runsTests ? 'fails' : 'passes'} ${JSON.stringify(input)}`);
+          }
+        }
       }
     }
   }
 
+  assert.deepEqual([...columns].sort(), [1, 2]);
   assert.deepEqual(wrong, []);
 });
 

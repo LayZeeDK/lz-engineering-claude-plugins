@@ -277,13 +277,28 @@ test("each committed ran-tests grader passes a run of its template's tests and f
   assert.deepEqual(wrong, []);
 });
 
-test('the committed ran-tests grader grades a 160k-character command with no whitespace in well under a second', () => {
-  const ranTests = readGrader(`${evalRepo(process.env)}/evals/lz-tdd-apply/apply-lz-red/apply-lz-red-r1/graders/ran-tests.md`);
-  const started = performance.now();
-  const [verdict] = gradeRun([ranTests], { calls: [call('Bash', { command: ';a='.repeat(53_334) })], lastMessage: '' });
+test('each template ran-tests grader grades a 160k-character command with no whitespace in well under a second', () => {
+  const applyRoot = `${evalRepo(process.env)}/evals/lz-tdd-apply`;
+  // A newline and a double quote reach the pattern as the JSON escapes `\n` and `\"`.
+  const units = [';a=', '\nA=', '\nA=x', "\nA='x'", '\nA="x"'];
+  const slow: string[] = [];
 
-  assert.equal(verdict?.passed, false);
-  assert.ok(performance.now() - started < 500, `took ${String(performance.now() - started)} ms`);
+  for (const dir of ['apply-lz-red/apply-lz-red-r1', 'apply-lz-red-srvx/apply-lz-red-srvx-r1']) {
+    const grader = readGrader(`${applyRoot}/${dir}/graders/ran-tests.md`);
+
+    for (const unit of units) {
+      const started = performance.now();
+      const [verdict] = gradeRun([grader], { calls: [call('Bash', { command: unit.repeat(Math.ceil(160_000 / unit.length)) })], lastMessage: '' });
+      const ms = performance.now() - started;
+      assert.equal(verdict?.passed, false);
+
+      if (ms >= 500) {
+        slow.push(`${dir} ${JSON.stringify(unit)} took ${String(Math.round(ms))} ms`);
+      }
+    }
+  }
+
+  assert.deepEqual(slow, []);
 });
 
 test('sessionTranscripts lists the main transcript and every subagent transcript of the session', () => {

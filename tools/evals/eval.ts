@@ -38,7 +38,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { aggregate, recheckCases, renderResults } from './aggregate.ts';
+import { aggregate, mergeRecheck, recheckCases, renderResults } from './aggregate.ts';
 import { evalRepo, evalsRoots } from './cases.ts';
 import { crosscheckRunSet } from './grade.ts';
 import { assertName, isRecord, readJson } from './guards.ts';
@@ -73,7 +73,7 @@ import { casesTree, git, resolveCommit, stageRef } from './stage.ts';
 import { buildTemplate } from './templates.ts';
 
 const usage =
-  'usage: eval.ts run <run set dir> [--concurrency 3] | rerun|resume <run set dir> <run dir>... | aggregate|crosscheck <run set dir> [--allow-stub] | stage <ref> | template <name>; run, rerun and resume also take [--lock-minutes <1-1440>] [--lock-note <text>]';
+  'usage: eval.ts run <run set dir> [--concurrency 3] | rerun <run set dir> <run dir>... [--concurrency 3] | resume <run set dir> <run dir>... | aggregate <run set dir> [--allow-stub] | crosscheck <run set dir> | stage <ref> | template <name>; run, rerun and resume also take [--lock-minutes <1-1440>] [--lock-note <text>]';
 
 function shortName(runSet: RunSet, run: PlannedRun): string {
   return relative(runSet.dir, run.runDir).replaceAll('\\', '/');
@@ -147,11 +147,10 @@ function reportOutcomes(runSet: RunSet, outcomes: readonly RunOutcomeEntry[]): b
   return notDone.length === 0;
 }
 
-// recheck.json only grows: a case once listed keeps its extra runs in the plan, so their results stay counted.
 function writeRecheck(runSet: RunSet, listed: Record<string, number>): void {
   const file = `${runSet.dir}/recheck.json`;
   const before = existsSync(file) ? readJson(file) : {};
-  const merged = { ...(isRecord(before) ? before : {}), ...listed };
+  const merged = mergeRecheck(isRecord(before) ? before : {}, listed);
 
   if (Object.keys(merged).length > 0) {
     writeFileSync(file, `${JSON.stringify(merged, null, 2)}\n`);

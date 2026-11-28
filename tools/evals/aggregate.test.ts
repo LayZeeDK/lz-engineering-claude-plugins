@@ -4,9 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
-import { aggregate, recheckCases, renderResults, wilson } from './aggregate.ts';
+import { aggregate, mergeRecheck, recheckCases, renderResults, wilson } from './aggregate.ts';
 import type { Suite } from './cases.ts';
 import { writeResult, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
+import { git } from './stage.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'lz-evals-aggregate-')).replaceAll('\\', '/');
 
@@ -129,6 +130,18 @@ test('recheckCases lists a case that passes on Sonnet and fails on Opus with few
   });
 });
 
+test('mergeRecheck never lowers a count recheck.json already holds and adds every newly listed case', () => {
+  const before = { [`head/${opus}/trigger-x-01`]: 7, [`head/${opus}/trigger-x-02`]: 3, [`head/${opus}/trigger-x-03`]: 5 };
+  const listed = { [`head/${opus}/trigger-x-01`]: 5, [`head/${opus}/trigger-x-02`]: 5, [`head/${opus}/trigger-x-04`]: 5 };
+
+  assert.deepEqual(mergeRecheck(before, listed), {
+    [`head/${opus}/trigger-x-01`]: 7,
+    [`head/${opus}/trigger-x-02`]: 5,
+    [`head/${opus}/trigger-x-03`]: 5,
+    [`head/${opus}/trigger-x-04`]: 5,
+  });
+});
+
 test('a recorded cell reports the reproduced k/m and whether it lies inside the recorded Wilson interval', () => {
   const { setDir, plan } = runSet('record', [
     ...runs(sonnet, 'trigger-x-01', [true, true, false], ['b']),
@@ -195,6 +208,9 @@ interface SideRun {
   readonly caseName: string;
   readonly with: readonly (readonly [string, boolean])[];
   readonly without?: readonly (readonly [string, boolean])[];
+  // Grader file texts for this run's case, by name, in place of graderText's.
+  readonly graders?: Readonly<Record<string, string>>;
+  readonly casesTree?: string;
 }
 
 const graderText: Record<string, string> = {
@@ -234,7 +250,7 @@ function sideRunSet(name: string, specs: readonly SideRun[]): { setDir: string; 
     mkdirSync(`${caseDir}/graders`, { recursive: true });
 
     for (const [grader] of [...spec.with, ...(spec.without ?? [])]) {
-      writeFileSync(`${caseDir}/graders/${grader}.md`, graderText[grader] ?? '');
+      writeFileSync(`${caseDir}/graders/${grader}.md`, spec.graders?.[grader] ?? graderText[grader] ?? '');
     }
 
     const verdicts = (list: readonly (readonly [string, boolean])[]): GraderVerdict[] =>
@@ -247,7 +263,7 @@ function sideRunSet(name: string, specs: readonly SideRun[]): { setDir: string; 
       arm: spec.arm,
       ref: spec.ref,
       pluginTree: null,
-      casesTree: null,
+      casesTree: spec.casesTree ?? null,
       suite: spec.suite.name,
       case: spec.caseName,
       k,
@@ -386,6 +402,81 @@ test('two plugin arms on one suite are compared with the without side apart, nev
       ['apply-y', 'head', 'ran-tests', 5, 5, 0, 5],
       ['apply-y', 'base', 'ran-tests', 0, 5, 0, 5],
     ],
+  );
+});
+
+test('a Skill grader leaves the with-without table only in its own case, not as a same-named grader of another case', () => {
+  const apply = suiteOf('apply-q', 'slim', 'none');
+  const trigger = suiteOf('trigger-q', 'plugin-eval', 'none');
+  const bash = { checked: '---\ntype: tool_used\ntool: Bash\n---\n' };
+  const skill = { checked: '---\ntype: tool_used\ntool: Skill\n---\n' };
+  const { setDir, plan } = sideRunSet('skill-per-case', [
+    ...times(5, () => ({ arm: 'head', ref: sha, model: opus, suite: apply, caseName: 'apply-q-01', with: [['checked', true]], graders: bash })),
+    ...times(5, () => ({ arm: 'no-plugin', ref: null, model: opus, suite: apply, caseName: 'apply-q-01', with: [['checked', false]], graders: bash })),
+    ...times(2, () => ({ arm: 'head', ref: sha, model: opus, suite: trigger, caseName: 'trigger-q-01', with: [['checked', true]], graders: skill })),
+  ]);
+  const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.deepEqual(
+    summary.withWithout.rows.map((row) => [row.suite, row.arm, row.grader, row.with.passed, row.without.passed]),
+    [['apply-q', 'head', 'checked', 5, 0]],
+  );
+});
+
+test('a grader that names Skill among several tools leaves the with-without table too', () => {
+  const apply = suiteOf('apply-r', 'slim', 'none');
+  const graders = { 'loaded-or-read': "---\ntype: tool_used\ntool: 'Read|Skill'\n---\n" };
+  const arm = (name: string, ref: string | null, passed: boolean): SideRun[] =>
+    times(5, () => ({
+      arm: name,
+      ref,
+      model: opus,
+      suite: apply,
+      caseName: 'apply-r-01',
+      with: [
+        ['loaded-or-read', passed],
+        ['ran-tests', true],
+      ],
+      graders,
+    }));
+  const { setDir, plan } = sideRunSet('skill-among-tools', [...arm('head', sha, true), ...arm('no-plugin', null, false)]);
+  const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.deepEqual(
+    summary.withWithout.rows.map((row) => [row.suite, row.grader]),
+    [['apply-r', 'ran-tests']],
+  );
+});
+
+test('the Skill graders come from the cases tree the results record, not from the working tree', () => {
+  const repo = `${root}/tree-repo`;
+  const graders = `${repo}/evals/lz-tdd-apply/apply-s/apply-s-01/graders`;
+  mkdirSync(graders, { recursive: true });
+  writeFileSync(`${graders}/checked.md`, '---\ntype: tool_used\ntool: Skill\n---\n');
+  git(repo, ['init', '-q']);
+  git(repo, ['add', '.']);
+  const casesTree = `none+${git(repo, ['write-tree', '--prefix=evals/lz-tdd-apply/'])}`;
+  const apply = { ...suiteOf('apply-s', 'slim', 'none'), dir: `${repo}/evals/lz-tdd-apply/apply-s` };
+  const arm = (name: string, ref: string | null, passed: boolean): SideRun[] =>
+    times(5, () => ({
+      arm: name,
+      ref,
+      model: opus,
+      suite: apply,
+      caseName: 'apply-s-01',
+      with: [
+        ['checked', passed],
+        ['ran-tests', true],
+      ],
+      graders: { checked: '---\ntype: tool_used\ntool: Bash\n---\n' },
+      casesTree,
+    }));
+  const { setDir, plan } = sideRunSet('recorded-tree', [...arm('head', sha, true), ...arm('no-plugin', null, false)]);
+  const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.deepEqual(
+    summary.withWithout.rows.map((row) => [row.suite, row.grader]),
+    [['apply-s', 'ran-tests']],
   );
 });
 

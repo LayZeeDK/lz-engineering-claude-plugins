@@ -3,7 +3,7 @@
 Scope: how to STRUCTURE a unit test and how to ASSERT well once the next test is chosen --
 the arrange-act-assert and given-when-then vocabularies (both, without imposing one), assert-first,
 evident test data, one concept per test, the F.I.R.S.T. properties, and the four pillars that make
-an assertion pin observable behavior rather than implementation detail. This is the coach's
+an assertion pin observable behavior rather than implementation detail. This is the red step's
 "now write it well" surface downstream of test selection.
 
 > Mixed-provenance reference. Two owned threads are oracle-verified against the clean-room source:
@@ -18,7 +18,7 @@ an assertion pin observable behavior rather than implementation detail. This is 
 >
 > Phase 16 filled the test-STRUCTURE slice (STR-01, STR-02); Phase 17 fills the assertion-design
 > slice (ASRT-01, ASRT-02). The F.I.R.S.T.-as-baseline PROCEDURE step (LAW-02) is filled below: the
-> coach reads a fresh red test against the F.I.R.S.T. properties as the baseline the
+> red step reads a fresh red test against the F.I.R.S.T. properties as the baseline the
 > fail-for-the-right-reason step sits on.
 
 ## One skeleton, two vocabularies
@@ -98,7 +98,7 @@ function applyCredit(balance: number, credit: number): number {
 - Property: a good unit test maximizes four properties -- protection against regressions (it catches
   a real break), resistance to refactoring (it stays green through a behavior-preserving change),
   fast feedback (it runs quickly), and maintainability (it is cheap to read and to run). Resistance
-  to refactoring is the LOAD-BEARING pillar for this coach: it is precisely "assert observable
+  to refactoring is the LOAD-BEARING pillar for this skill: it is precisely "assert observable
   behavior, not implementation."
 - When-to-use: every time you decide what an assertion checks. Pin the observable result a caller can
   see -- a returned value or a public state change -- never a private field, an internal call count,
@@ -171,8 +171,8 @@ function netOf(total: number, discount: number): number {
 ## F.I.R.S.T. as a red-step baseline
 
 The F.I.R.S.T. block above defines the five properties; this step puts them to work. They are the
-coach's standing test-quality baseline, not a one-time checklist. Once the next failing test is
-picked and given its arrange-act-assert shape, the coach reads it back against those five properties
+red step's standing test-quality baseline, not a one-time checklist. Once the next failing test is
+picked and given its arrange-act-assert shape, the skill reads it back against those five properties
 -- Fast, Independent, Repeatable, Self-validating, Timely -- before the red bar is trusted. A fresh
 test that already leans on a clock, a shared fixture, or a human eyeball is a weak red however sharp
 its assertion, so this red-step baseline is checked first.
@@ -183,9 +183,8 @@ behavior you asserted, whereas a flaky or order-dependent one can go red for a r
 the missing production code. Confirm the test is well-formed against the F.I.R.S.T. baseline here,
 then read WHY it is red in the fail-for-the-right-reason step.
 
-The coach questions rather than drives at this baseline. It names which property a fresh test is
-bending and why that weakens the red, and it leaves the fix to the developer -- it does not rewrite
-the test or run the suite unprompted.
+The skill acts on this baseline. It names which property a fresh test is bending and why that
+weakens the red, fixes the test so the property holds, and then runs it again.
 
 ## Sources
 

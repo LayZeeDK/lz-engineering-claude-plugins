@@ -4,7 +4,7 @@ Scope: the Three Laws of TDD spine plus how to choose the NEXT failing (red) uni
 the running test list, taking one step at a time, starting from the degenerate or starter
 case, and triangulating with another concrete example to drive out the next test. Also the
 classify-first framing that keeps the red step distinct from the green step (lz-tpp) and the
-refactor step (lz-refactor). This is the coach's entry point: what to test next, and why.
+refactor step (lz-refactor). This is the red step's entry point: what to test next, and why.
 
 > Mixed-provenance reference. The selection rationale that leans on Robert C. Martin's Clean Code
 > (the one-small-step / only-enough-to-fail thread) is owned and oracle-verified against the
@@ -95,7 +95,7 @@ function sumOf(values: number[]): number {
   the next failing test that the current code cannot satisfy -- that is all it does on the red side.
   Turning those examples into a general implementation (faking a constant and then generalizing, or
   writing the obvious implementation outright) is the GREEN step, and choosing that transformation by
-  priority is lz-tpp's job, not this coach's. Triangulation in this reference selects the next test;
+  priority is lz-tpp's job, not this skill's. Triangulation in this reference selects the next test;
   it never generalizes production code. lz-red picks the test; lz-tpp makes it pass.
 
 ## The Three Laws spine and classify-first
@@ -108,7 +108,7 @@ triangulation all operate inside the discipline these laws impose.
   failing unit test asks for it. The failing test comes first and the code that satisfies it comes
   second, so a red bar is the entry ticket to writing any behavior.
 - Law 2 -- size the test (Robert C. Martin, owned; oracle-verified): write only as much of a test as
-  it takes to fail, then stop. The coach then runs the test and watches it fail before trusting the
+  it takes to fail, then stop. The skill then runs the test and watches it fail before trusting the
   red (lz-red's own addition, no-oracle). A reference to a symbol that does not yet exist is a
   failure just as much as a wrong assertion is -- code that does not compile counts as the red bar.
   This is the same thread as "Take one small step" above: grow the test to the first failure and no

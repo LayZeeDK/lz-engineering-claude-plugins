@@ -18,7 +18,7 @@ is documentation of the behavior, not of the method under test.
 - Convention: name a test as a short sentence about what the code is supposed to do, conventionally
   opening with the word should, so the name reads as a small specification of observable behavior.
 - When-to-use: as the default for new tests and new codebases; this is the primary convention this
-  coach recommends.
+  skill writes.
 - Distilled rationale: a name that states the behavior tells a reader what broke straight from the
   test report, without opening the test body. The name becomes documentation of intent rather than a
   label for the function that happens to be called.
@@ -53,7 +53,7 @@ is documentation of the behavior, not of the method under test.
   stays consistent.
 - When-to-use: when adding tests to an existing codebase that already has an established naming style.
 - Distilled rationale: consistency within a suite matters more than the merits of any one convention.
-  A reader scans a uniform suite faster, and a coach that respects the house style is adopted rather
+  A reader scans a uniform suite faster, and a skill that respects the house style is adopted rather
   than resisted.
 
 A behavior-oriented name reads as a sentence about what the code should do. The production body below

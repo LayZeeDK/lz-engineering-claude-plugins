@@ -129,7 +129,7 @@ pointers:
 ## Fail-for-the-right-reason as a procedure
 
 The Read-the-red-bar mechanic above is where this step gets its evidence; here that mechanic becomes
-a fixed procedure step on the coach's Three-Laws spine (LAW-02). The rule: after a fresh test is
+a fixed procedure step on the red step's Three-Laws spine (LAW-02). The rule: after a fresh test is
 written and before a single line of production code is added, confirm the test is red for the reason
 you intended. The red you hand forward must have RUN and failed, and the failure must originate in the
 code under test rather than in module load, collection, or setup. An AssertionError -- expected X,
@@ -157,9 +157,9 @@ deliberate evaluation design -- one unambiguous signal is easier to grade mechan
 claim about doctrine, so it is left exactly as it is. A skill that silently diverges from its own
 instrument has a defect; one that writes the divergence down does not.
 
-The coach questions rather than drives here. It reads the failure with the developer and explains
-which red is the right one and why -- where the failure originated, and whether it is the sharpest
-form or a blunter one -- but it does not run the suite unprompted or edit the test to force the color.
+The skill runs the new test alone and reads the failure itself: which red it is and why -- where the
+failure originated, and whether it is the sharpest form or a blunter one. It never edits the test to
+force the color.
 
 ## Sources
 

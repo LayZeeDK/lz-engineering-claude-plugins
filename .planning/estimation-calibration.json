@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "samples": [
+    {
+      "estimateTokens": 190000,
+      "actualTokens": 43500
+    },
+    {
+      "estimateTokens": 170000,
+      "actualTokens": 31200
+    },
+    {
+      "estimateTokens": 150000,
+      "actualTokens": 58400
+    },
+    {
+      "estimateTokens": 120000,
+      "actualTokens": 11300
+    },
+    {
+      "estimateTokens": 240000,
+      "actualTokens": 103000
+    },
+    {
+      "estimateTokens": 60000,
+      "actualTokens": 9000
+    },
+    {
+      "estimateTokens": 90000,
+      "actualTokens": 6158
+    }
+  ]
+}

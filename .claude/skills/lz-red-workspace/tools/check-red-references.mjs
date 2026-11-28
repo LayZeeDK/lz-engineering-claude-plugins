@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Phase-18 content-completeness gate for the lz-red SKILL.md coach procedure + the RED references
+// Phase-18 content-completeness gate for the lz-red SKILL.md decision procedure + the RED references
 // (extended in place from the Phase-16 SEL/STR/NAME core gate and the Phase-17 ASRT/RTR/VIT/ANTI
 // slices; D-13 instrument-first, extend-in-place, no sibling checker). A mirror of check-backing.mjs
 // (per-file topic-token presence + SUMMARY + process.exit(0|1), accumulate-then-exit, run from
@@ -10,7 +10,7 @@
 // no-stale-marker guard (the D-14 inverse of `deferral`); filename-presence cross-link tokens folded
 // into `topics`; and a post-loop SEAM-02 block reading the shipped lz-tpp/SKILL.md.
 //
-// Eleven FILES entries: the SKILL.md router (dir-override entry -- coach-procedure tokens + a
+// Eleven FILES entries: the SKILL.md router (dir-override entry -- decision-procedure tokens + a
 // non-ignore ts fence + a no-stale-marker guard) plus the ten lz-red references. The four co-edited
 // Phase-18 slices (three-laws-and-test-selection, test-structure-and-assertions,
 // vitest-typescript-mechanics, principle-backing) had their must-REMAIN Phase-18 deferral guards
@@ -75,7 +75,7 @@
 // The SKILL.md placeholder trips /\bplaceholder\b/i, carries no bare ts fence, and still carries the
 // deferral marker; the four co-edited slices still carry their `/Phase 18/i` marker; and lz-tpp has
 // no reverse pointers yet -- so the gate is RED now and flips GREEN only when later waves author the
-// coach procedure + a tsc-strict Vitest fence, fill the four slices, remove every deferral marker,
+// decision procedure + a tsc-strict Vitest fence, fill the four slices, remove every deferral marker,
 // and add both lz-tpp reverse pointers. The Phase-17.1 D-05 honesty gate stays intact.
 //   node .claude/skills/lz-red-workspace/tools/check-red-references.mjs
 import fs from "node:fs";
@@ -335,7 +335,7 @@ const FILES = [
     absent: { label: "no stale deferral marker", re: /Phase 18/i },
   },
   {
-    // NET-NEW (D-13, Pitfall 2): the SKILL.md coach procedure sits at the skill ROOT, so it resolves
+    // NET-NEW (D-13, Pitfall 2): the SKILL.md decision procedure sits at the skill ROOT, so it resolves
     // via the `dir` override (the checker reads references/ only by default). requireNonIgnoreFence
     // demands a BARE ts fence the tsc extractor compiles (VIT-02), not a skipped `ts ignore` fence.
     name: "SKILL.md",
@@ -359,17 +359,17 @@ const FILES = [
       { label: "[j9m] valid but blunter red", re: /blunter/i },
       { label: "[j9m] prerequisite to clear", re: /prerequisite/i },
       { label: "[j9m] characterization carve-out", re: /characterization/i },
-      // [lc9] N9. The side-qualification rule must live IN the coach procedure, not in an appendix. The
+      // [lc9] N9. The side-qualification rule must live IN the decision procedure, not in an appendix. The
       // needle is REGION-SCOPED for exactly that reason: it requires the phrase to occur BEFORE the
-      // `## Reference material` heading, which is the stable key that closes the `## Coach decision
+      // `## Reference material` heading, which is the stable key that closes the `## Decision
       // procedure` slice. A file-wide needle would be satisfied by an appendix placement, which is the
       // placement this guard's own label says is wrong -- the "needle outlives its subject" class.
       //
       // This needle spans a newline, so it is the one topic in this file that opts into the whole-text
       // matcher above. Measured through the real evaluator, three ways: absent -> FAIL, rule in the
-      // coach procedure -> PASS, rule ONLY in the appendix -> FAIL.
+      // decision procedure -> PASS, rule ONLY in the appendix -> FAIL.
       {
-        label: "[lc9] side-qualification rule inline in the coach procedure",
+        label: "[lc9] side-qualification rule inline in the decision procedure",
         re: /which side they mean[\s\S]*?\n## Reference material/i,
         wholeText: true,
       },
@@ -422,7 +422,7 @@ const report = (ok, label, detail) => {
   console.log(`  [${ok ? "PASS" : "FAIL"}] ${label}${detail ? " -- " + detail : ""}`);
 };
 
-console.log("lz-red Phase-18 coach-procedure + reference completeness check (RED-on-stubs by design)");
+console.log("lz-red Phase-18 decision-procedure + reference completeness check (RED-on-stubs by design)");
 console.log(`  references dir: ${path.relative(repoRoot, REFERENCES)}`);
 console.log("");
 
@@ -1099,7 +1099,7 @@ const ROSTER_LABEL = "[2ig] roster integrity: exact emitted-check count";
 // the G17 proof does not cover them. G17: with its label value changed, the battery exits 0 before this
 // entry and 1 after. An [lc9] entry: with the side-qualification guard's own emission-site literal renamed,
 // the battery exits 1 and the roster reports `123 checks, equal to the PREDICTED literal; MISSING new
-// label(s): SKILL.md: [lc9] side-qualification rule inline in the coach procedure` -- the COUNT leg is blind
+// label(s): SKILL.md: [lc9] side-qualification rule inline in the decision procedure` -- the COUNT leg is blind
 // to a rename, exactly as described, and the LITERAL is what fires.
 //
 // Recorded so the true extent is not lost: the remaining 8 of these 13 entries are rename-BLIND, by TWO
@@ -1116,7 +1116,7 @@ const NEW_LABELS = [
   "testing-stance/message-matrix.md: [lc9] Test Spy named for the record-then-inspect double",
   "testing-stance/message-matrix.md: [lc9] no Mock rule label",
   "testing-stance/functional-core.md: [lc9] no Mock rule label",
-  "SKILL.md: [lc9] side-qualification rule inline in the coach procedure",
+  "SKILL.md: [lc9] side-qualification rule inline in the decision procedure",
   RAGGED_TABLE_LABEL,
   LINK_RESOLVES_LABEL,
   TAXONOMY_COPY_LABEL,
@@ -1147,7 +1147,7 @@ report(rosterOk, ROSTER_LABEL, rosterDetail);
 console.log("");
 
 if (failures === 0) {
-  console.log(`SUMMARY: RED-REFS GREEN -- ${filesPresent}/${FILES.length} lz-red surfaces authored (SKILL.md coach procedure + SEL/STR/NAME/ASRT/RTR/VIT/ANTI references) with topics + required ts fences + cross-links, no scaffold leak, no stale Phase-18 markers, the red criterion consistent across every surface that restates it, no ragged pipe table and no dead relative link anywhere in the shipped tree, no per-skill copy of the development-time vocabulary map, SEAM-02 lz-tpp reverse pointers present, TD-02 lz-refactor return pointer to lz-red present, D-05 honesty gate holds`);
+  console.log(`SUMMARY: RED-REFS GREEN -- ${filesPresent}/${FILES.length} lz-red surfaces authored (SKILL.md decision procedure + SEL/STR/NAME/ASRT/RTR/VIT/ANTI references) with topics + required ts fences + cross-links, no scaffold leak, no stale Phase-18 markers, the red criterion consistent across every surface that restates it, no ragged pipe table and no dead relative link anywhere in the shipped tree, no per-skill copy of the development-time vocabulary map, SEAM-02 lz-tpp reverse pointers present, TD-02 lz-refactor return pointer to lz-red present, D-05 honesty gate holds`);
   process.exit(0);
 }
 

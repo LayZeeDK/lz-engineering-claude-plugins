@@ -2,7 +2,7 @@
 
 Scope: the cross-cutting map from each RED recommendation back to the source that backs it, plus
 the owned / unowned access-tier note for each source. This is the "why we say this" layer: it lets
-the coach justify a recommendation from a named principle, and it records which sources are
+the skill justify its choice from a named principle, and it records which sources are
 oracle-verifiable (owned books) versus high-confidence-core-only (unowned, no-oracle). It carries
 no selection, structure, naming, or stance guidance of its own -- it points back at the docs that do.
 
@@ -97,7 +97,7 @@ rather than silently picking a winner and presenting the result as though one so
 
 ## Sources
 
-- The RED-coach sources mapped above, each tagged with its access tier. Owned sources are
+- The red-step sources mapped above, each tagged with its access tier. Owned sources are
   oracle-verifiable against the clean-room set: Robert C. Martin (Clean Code Ch. 9); Sandi Metz (The
   Magic Tricks of Testing and The Design of Tests talks -- the message matrix and test-as-design-
   feedback; and, with Katrina Owen, 99 Bottles of OOP, JavaScript Edition, for test naming); Gary

@@ -2,7 +2,7 @@
 
 Scope: the failure modes to avoid when choosing and writing a failing test, plus the
 listen-to-the-tests meta-rule that reads test-writing pain as design feedback rather than a cue
-to mock more. This is the what-not-to-do surface the coach checks a candidate test against. It
+to mock more. This is the what-not-to-do surface the skill checks a candidate test against. It
 names six RED anti-patterns, each with a cue to recognize it and an observable-behavior
 correction; states the mockist counterpoint fairly; and offers the Test Desiderata lens for
 weighing what a test buys and costs.
@@ -125,7 +125,7 @@ position, not a name its proponents gave themselves -- is Steve Freeman and Nat 
 in Growing Object-Oriented Software, Guided by Tests. It also listens to the tests, but reads the
 same friction as pressure to discover the right roles and protocols between objects, and uses mocks
 at those boundaries as a design tool to drive the object relationships out. It is a coherent
-position, not a strawman. This coach keeps the classicist, value-based default -- assert observable
+position, not a strawman. This skill keeps the classicist, value-based default -- assert observable
 results and reserve a double for the one warranted boundary, the outgoing command in
 [testing-stance/message-matrix.md](testing-stance/message-matrix.md) -- and treats interaction
 testing as the exception you reach for at a genuine boundary, not the norm. Pick the stance that
@@ -156,7 +156,7 @@ different bundle of the properties for a different job:
 
 No single test maxes all twelve at once. Naming which properties a given test is buying and which it
 is spending -- and choosing the bundle deliberately for the job in front of you -- is the lens, in
-the same coach-not-law voice as the rest of this skill.
+the same heuristic-not-law voice as the rest of this skill.
 
 ## Sources
 

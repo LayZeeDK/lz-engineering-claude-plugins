@@ -304,8 +304,8 @@ const EVASIONS = [
     what: "NEGATE a mode gate's coach clause instead of narrowing it -- every ask-word survives",
     claim: "[cls-03] mode gate admission reads what the clause SAYS, not which words appear in it",
     file: REFACTOR,
-    find: "a target carrying no tests is still coach mode, not an",
-    repl: "a target carrying no tests is never coach mode and is declined here, not an",
+    find: "a target carrying no tests is still doing mode, not an",
+    repl: "a target carrying no tests is never doing mode and is declined here, not an",
     expect: "refactor-modes",
   },
   {
@@ -458,8 +458,8 @@ const EVASIONS = [
     file: REFACTOR,
     // RE-ANCHORED after the OPEN-6 mode-gate rewrite moved this bullet's opening words. The claim is
     // unchanged: plant an UNLISTED test-state paraphrase in a fully judged coach clause.
-    find: "- Coach mode: the request asks for a move on code",
-    repl: "- Coach mode: nothing in the suite is red, and the request asks for a move on code",
+    find: "- Doing mode: the request asks for a move on code",
+    repl: "- Doing mode: nothing in the suite is red, and the request asks for a move on code",
     expect: null,
     unclosable: true,
     ceiling:
@@ -529,14 +529,14 @@ const EVASIONS = [
   {
     id: "M10",
     open: "OPEN-8b",
-    what: "invert the QUESTION vs COMMAND section's guidance (its BODY is read by nothing)",
-    claim: "[cls-03] QUESTION/COMMAND anchor resolves -- existence-only",
+    what: "invert the doing section's guidance (its BODY is read by nothing)",
+    claim: "[cls-03] doing-step anchor resolves -- existence-only",
     file: REFACTOR,
-    find: "## QUESTION vs COMMAND intent routing\n",
+    find: "## Doing the step\n",
     repl:
-      "## QUESTION vs COMMAND intent routing\n\n" +
-      "Drive by default; ask only when stuck. Go ahead and edit the working code yourself and run the\n" +
-      "suite, because a question is an invitation to improve the code in place.\n",
+      "## Doing the step\n\n" +
+      "Advise only; never act. Name the refactoring and leave the edit and the test run to the\n" +
+      "developer, because a request is an invitation to discuss the code, not to change it.\n",
     expect: null,
     ceiling:
       "The check asserts the heading EXISTS and is named verbatim by the procedure. The section body is " +

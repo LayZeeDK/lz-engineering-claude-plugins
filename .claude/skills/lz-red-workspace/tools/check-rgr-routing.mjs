@@ -196,9 +196,9 @@ const affirmsBehaviorChangeAsk = (cond) => {
   });
 };
 
-// The heading 22-03 authors over today's unnamed QUESTION/COMMAND paragraph, and the exact string
-// step 4's prose pointer must name so the cross-reference resolves.
-const ANCHOR_HEADING = "QUESTION vs COMMAND intent routing";
+// The heading of lz-refactor's doing section, and the exact string step 4's prose pointer must name
+// so the cross-reference resolves.
+const ANCHOR_HEADING = "Doing the step";
 const SWEEP_HEADING = "Whole-package / directory sweeps";
 const PROCEDURE_HEADING = "Decision procedure";
 const STEP1_CITATION_RE = /\(step\s*1\)/i;
@@ -867,7 +867,7 @@ if (!pointerNamesAnchor) {
 
 report(
   anchorReasons.length === 0,
-  "[cls-03] QUESTION/COMMAND anchor resolves",
+  "[cls-03] doing-step anchor resolves",
   anchorReasons.length === 0 ? "heading present and named verbatim by the procedure" : anchorReasons.join("; ")
 );
 

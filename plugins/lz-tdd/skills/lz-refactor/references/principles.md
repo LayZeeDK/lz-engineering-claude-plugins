@@ -1,7 +1,7 @@
 # Refactoring Principles (Fowler, Refactoring 2nd ed, Ch.2)
 
-Reference for the principles that back the coach's recommendations. Coach mode cites a principle when
-justifying a recommendation; reference mode explains one on demand. Distilled in original words; no
+Reference for the principles that back the skill's refactorings. The decision procedure cites a
+principle when it backs a step; lz-tdd-coach explains one on request. Distilled in original words; no
 verbatim book prose (DST-04).
 
 ## What refactoring is
@@ -113,4 +113,4 @@ spot with data. Do not obscure the whole codebase pre-emptively for speculative 
 
 Refactoring's practice grew from the Smalltalk community (Ward Cunningham, Kent Beck) and Bill
 Opdyke's thesis, and was brought to a wide audience by Martin Fowler; the two-hats framing is Kent
-Beck's. Many catalog refactorings are automated by modern IDEs. (Context only; not a coach decision.)
+Beck's. Many catalog refactorings are automated by modern IDEs. (Context only; not a decision-procedure step.)

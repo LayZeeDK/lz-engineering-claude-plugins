@@ -238,12 +238,8 @@ function treeFiles(repo: string, tree: string): string[] {
     : [];
 }
 
-function markdownFiles(repo: string, tree: string): string[] {
-  return treeFiles(repo, tree).filter((path) => path.endsWith('.md'));
-}
-
 function checkStance(repo: string, tree: string, problems: string[]): void {
-  for (const path of markdownFiles(repo, tree)) {
+  for (const path of treeFiles(repo, tree).filter((file) => file.endsWith('.md'))) {
     const folded = readFileSync(`${repo}/${path}`, 'utf8').replace(/\s+/g, ' ').toLowerCase();
 
     for (const phrase of stancePhrases.filter((candidate) => folded.includes(candidate))) {

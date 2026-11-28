@@ -6,10 +6,10 @@ current_phase: 23
 current_phase_name: Agent-as-developer conversion of lz-red, lz-tpp and lz-refactor, plus the new lz-tdd-coach skill
 status: executing
 stopped_at: Phase 22.1 complete, ready to execute Phase 23
-last_updated: "2026-11-28T15:50:54.883Z"
+last_updated: "2026-11-28T15:53:33.265Z"
 last_activity: 2026-11-28
-last_activity_desc: Phase 22.1 complete, transitioned to Phase 23
-state_head: 8192aa634570c98e01119eba076d62aac5c2973b
+last_activity_desc: Phase 23 execution started
+state_head: 7ec5875fc42446f3f6168b680c2af2027a7073e9
 progress:
   total_phases: 13
   completed_phases: 10
@@ -25,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-18 -- started milestone lz-tdd@0.0.3)
 
 **Core value:** `lz-tpp` helps Claude choose the next code transformation by TPP priority during red-green-refactor TDD, and explains the premise on demand. lz-tdd@0.0.2 added `lz-refactor` (refactor step); lz-tdd@0.0.3 adds `lz-red` (red step) to complete the loop.
-**Current focus:** Phase 22.1 -- Eval harness on claude plugin eval and slim claude -p, plus a baseline on today's skill text
+**Current focus:** Phase 23 -- Agent-as-developer conversion of lz-red, lz-tpp and lz-refactor, plus the new lz-tdd-coach skill
 **Milestone:** lz-tdd@0.0.3 (lz-red Skill, RED phase) -- planning (started 2026-07-18)
 
 ## Current Position
@@ -50,8 +50,8 @@ measured against it and does NOT catch it. The standing lesson now extends one l
 written by a previous session is the author's reading too, so measure the PREMISE, not just the fix.
 
 
-Phase: 23 -- Agent-as-developer conversion of lz-red, lz-tpp and lz-refactor, plus the new lz-tdd-coach skill:
-8 plans, not executed. Plan 23-08's paid run is pre-approved by Lars (core-loop, cap 60 USD, conditions in its
+Phase: 23 (Agent-as-developer conversion of lz-red, lz-tpp and lz-refactor, plus the new lz-tdd-coach skill) -- EXECUTING:
+8 plans in 6 waves, started 2026-11-28. Plan 23-08's paid run is pre-approved by Lars (core-loop, cap 60 USD, conditions in its
 Task 2).
 
 Previous phase: 22.1 (eval-harness-on-claude-plugin-eval-and-slim-claude-p) -- 9 of 9 plans merged, completed
@@ -60,7 +60,7 @@ threats_open 0 (2ca0123), validation nyquist-compliant (b28befd), learnings extr
 77.43; 100 owed at milestone end (Pending Todos).
 Earlier phase: 22 (three-way-classifier-correctness-lz-refactor-lz-red) -- 8 of 8 plans executed and merged;
 `gsd-verifier` passed 8/8. HALTED at the blocking-human gate; PR #3 stays held (D-24).
-Plan: Not started
+Plan: 1 of 8
 **THE ROUND THAT MATTERED:** the acceptance review BLOCKED the first close. `lz-refactor/SKILL.md`'s
 intro paragraph still routed behavior changes straight to `lz-tpp`, omitting the two-hop its own
 frontmatter, narrative and branch (c) all state -- the exact dead end ROADMAP SC1 names, surviving in
@@ -81,7 +81,7 @@ PASS at the wave-1 RED baseline to 2 FAIL / 52 PASS after wave 2, and the two su
 22-04's targets (`beck-seam` scan floor; `laws-classify` bare catch-all). All nine corpus cases now
 have exactly one owner, c6 is not regressed, and descriptions sit at lz-red 1439 / lz-tpp 840 /
 lz-refactor 1369 against the 1536 cap.
-Status: Ready to execute
+Status: Executing Phase 23
 Artifacts:
 22-CONTEXT.md + 22-DISCUSSION-LOG.md (d0a8b03), 22-RESEARCH.md (de101bf), 22-VALIDATION.md +
 context amendments (17173c2), 22-PATTERNS.md (3bf4d3b), 7 plans (2dcc1af) + targeted revision
@@ -123,7 +123,8 @@ and the unprimed reviewer on quick 260803-53q showed the loop's own classifier i
 -- the canonical post-green request falls through lz-refactor and lz-red's catch-all takes it.
 Pre-existing since lz-tdd@0.0.2, not a 0.0.3 regression, and the owner chose to fix the classifier
 as a unit rather than take the available two-line patch. Next: `/gsd-plan-phase 22`.
-Last activity: 2026-11-28 -- Phase 22.1 complete, transitioned to Phase 23.
+Last activity: 2026-11-28 -- Phase 23 execution started.
+Prior activity: 2026-11-28 -- Phase 22.1 complete, transitioned to Phase 23.
 Prior activity: 2026-11-25 -- Phase 22.1 execution started.
 Prior activity: 2026-08-03 -- **WAVES 1 AND 2 EXECUTED AND MERGED (4/7 plans); PAUSED before wave 3
 at owner request.** The instrument-first sequencing is now vindicated by measurement rather than

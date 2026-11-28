@@ -201,6 +201,18 @@ export function recheckCases(summary: Summary): Record<string, number> {
   return Object.fromEntries(listed);
 }
 
+// recheck.json only grows: a case once listed keeps its extra runs in the plan, so their results stay counted, and a
+// count set higher by hand is never lowered.
+export function mergeRecheck(before: Readonly<Record<string, unknown>>, listed: Readonly<Record<string, number>>): Record<string, unknown> {
+  const grown = Object.entries(listed).map(([key, runs]) => {
+    const earlier = before[key];
+
+    return [key, typeof earlier === 'number' ? Math.max(earlier, runs) : runs] as const;
+  });
+
+  return { ...before, ...Object.fromEntries(grown) };
+}
+
 function compare(rows: readonly RunRow[], record: RecordedCell): Comparison {
   const matching = rows.filter(
     ({ run }) =>

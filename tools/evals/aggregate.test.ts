@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
-import { aggregate, recheckCases, renderResults, wilson } from './aggregate.ts';
+import { aggregate, mergeRecheck, recheckCases, renderResults, wilson } from './aggregate.ts';
 import type { Suite } from './cases.ts';
 import { writeResult, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
 
@@ -126,6 +126,18 @@ test('recheckCases lists a case that passes on Sonnet and fails on Opus with few
 
   assert.deepEqual(recheckCases(aggregate(setDir, plan, { allowStub: false, record: [] })), {
     [`head/${opus}/trigger-x-01`]: 5,
+  });
+});
+
+test('mergeRecheck never lowers a count recheck.json already holds and adds every newly listed case', () => {
+  const before = { [`head/${opus}/trigger-x-01`]: 7, [`head/${opus}/trigger-x-02`]: 3, [`head/${opus}/trigger-x-03`]: 5 };
+  const listed = { [`head/${opus}/trigger-x-01`]: 5, [`head/${opus}/trigger-x-02`]: 5, [`head/${opus}/trigger-x-04`]: 5 };
+
+  assert.deepEqual(mergeRecheck(before, listed), {
+    [`head/${opus}/trigger-x-01`]: 7,
+    [`head/${opus}/trigger-x-02`]: 5,
+    [`head/${opus}/trigger-x-03`]: 5,
+    [`head/${opus}/trigger-x-04`]: 5,
   });
 });
 

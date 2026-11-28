@@ -38,7 +38,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { aggregate, recheckCases, renderResults } from './aggregate.ts';
+import { aggregate, mergeRecheck, recheckCases, renderResults } from './aggregate.ts';
 import { evalRepo, evalsRoots } from './cases.ts';
 import { crosscheckRunSet } from './grade.ts';
 import { assertName, isRecord, readJson } from './guards.ts';
@@ -147,11 +147,10 @@ function reportOutcomes(runSet: RunSet, outcomes: readonly RunOutcomeEntry[]): b
   return notDone.length === 0;
 }
 
-// recheck.json only grows: a case once listed keeps its extra runs in the plan, so their results stay counted.
 function writeRecheck(runSet: RunSet, listed: Record<string, number>): void {
   const file = `${runSet.dir}/recheck.json`;
   const before = existsSync(file) ? readJson(file) : {};
-  const merged = { ...(isRecord(before) ? before : {}), ...listed };
+  const merged = mergeRecheck(isRecord(before) ? before : {}, listed);
 
   if (Object.keys(merged).length > 0) {
     writeFileSync(file, `${JSON.stringify(merged, null, 2)}\n`);

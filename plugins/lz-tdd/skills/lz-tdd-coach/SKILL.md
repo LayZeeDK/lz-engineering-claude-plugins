@@ -29,15 +29,107 @@ The steps themselves belong to the doing skills, which make the change and run t
 - A request to improve the structure of working code without changing what it does goes to
   lz-refactor.
 
+A request that limits one of those skills to advice ("don't change the code", "just suggest") is
+answered by that skill itself, which already computes the recommendation; do not take it over.
+
 ## Explaining
 
 Open the reference for the topic and answer from it, in your own words and at the depth the question
 asks; do not restate a reference here. Each path starts at the plugin root.
 
-- A red-step idea (the rules that gate production code behind a failing test, choosing the next test,
-  the test list, the starter case, triangulation):
+The cycle as a whole:
+
+- The red-green-refactor loop, its two rules, the ways to reach a green bar, and which step owns
+  which rule: `${CLAUDE_PLUGIN_ROOT}/references/beck-tdd-by-example.md`
+
+Red step, choosing and writing the next failing test:
+
+- The rules that gate production code behind a failing test, choosing the next test, the test list,
+  one small step, the starter case, and triangulation:
   `${CLAUDE_PLUGIN_ROOT}/skills/lz-red/references/three-laws-and-test-selection.md`
-- A transformation, or why the transformations are ordered as they are:
+- Test structure (arrange-act-assert, given-when-then), asserting observable behaviour rather than
+  implementation, and the qualities of a good unit test:
+  `${CLAUDE_PLUGIN_ROOT}/skills/lz-red/references/test-structure-and-assertions.md`
+- Naming a test for the behaviour it pins, and matching how the codebase already names its tests:
+  `${CLAUDE_PLUGIN_ROOT}/skills/lz-red/references/naming.md`
+- Test anti-patterns, and reading a hard-to-write test as feedback on the design:
+  `${CLAUDE_PLUGIN_ROOT}/skills/lz-red/references/anti-patterns.md`
+- Failure versus error, failing for the right reason, and the runner mechanics (the running test
+  list, triangulating over examples, test doubles used with restraint, watch mode), with Vitest and
+  TypeScript: `${CLAUDE_PLUGIN_ROOT}/skills/lz-red/references/vitest-typescript-mechanics.md`
+- The reasoning behind each red-step recommendation:
+  `${CLAUDE_PLUGIN_ROOT}/skills/lz-red/references/principle-backing.md`
+- The codebase's testing stance, how to detect it, and how a stance is chosen:
+  `${CLAUDE_PLUGIN_ROOT}/skills/lz-red/references/testing-stance/README.md`, then the stance itself:
+  functional core and imperative shell
+  (`${CLAUDE_PLUGIN_ROOT}/skills/lz-red/references/testing-stance/functional-core.md`), the message
+  matrix of queries and commands
+  (`${CLAUDE_PLUGIN_ROOT}/skills/lz-red/references/testing-stance/message-matrix.md`), or seams in
+  legacy code (`${CLAUDE_PLUGIN_ROOT}/skills/lz-red/references/testing-stance/seams-and-legacy.md`)
+
+Green step, making a failing test pass:
+
+- The transformation list, what each transformation means, and why they are ordered as they are:
   `${CLAUDE_PLUGIN_ROOT}/skills/lz-tpp/references/transformations.md`
-- A code smell and the refactorings it points to:
+- One function grown test by test in priority order:
+  `${CLAUDE_PLUGIN_ROOT}/skills/lz-tpp/references/fibonacci-worked-example.md`
+- Functional and imperative TypeScript side by side, and why loops rank above recursion where tail
+  calls are not optimized: `${CLAUDE_PLUGIN_ROOT}/skills/lz-tpp/references/typescript-and-tco.md`
+
+Refactor step, improving structure without changing behaviour:
+
+- A code smell, how to recognize it, and the refactorings it points to:
   `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/smells.md`
+- A mechanical refactoring such as Extract Function:
+  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/fowler-catalog/README.md`
+- A pattern-directed refactoring, toward a design pattern or away from one:
+  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/kerievsky-catalog/README.md`
+- One of the 23 classic design patterns:
+  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/gof-catalog/README.md`
+- Null Object, Factory, Creation Method, Composed Method or Collecting Parameter:
+  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/extra-patterns-catalog/README.md`
+- A functional idiom, or how a design pattern dissolves into one:
+  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/functional-catalog/README.md`
+- What refactoring is, the two hats, when to refactor and when not to:
+  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/principles.md`
+- Refactoring code that has no tests: characterization tests, seams, and the safe first moves:
+  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/refactoring-without-tests.md`
+- Tidying, a small structure change made before a behaviour change, and when it pays:
+  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/beck-tidy-first.md`
+
+A named refactoring, pattern or idiom has its own file beside its catalog's README, and a named smell
+has its own file in the `smells/` folder beside the smell index. Open that file for the full
+explanation; when a name does not match a file, follow the link in the README or the index instead of
+guessing another name.
+
+## Transformations are a heuristic
+
+The transformation ordering is informal, roughly ordered by complexity, and specific to a language.
+Explain it as a heuristic and a thinking aid: say why one transformation is preferred over another,
+and treat a deviation with a stated reason as allowed. No transformation is mandatory.
+
+Classify a change before ranking it. A transformation changes behaviour to make a failing test pass,
+and the ordering ranks it. A refactoring changes structure only, keeps behaviour, and is not ranked;
+it belongs to the refactor step.
+
+## Guiding without edits
+
+Use this when a person wants to write the code themselves and be walked through the cycle, or when an
+agent asked for guidance only.
+
+Walk the cycle one step at a time: red, green, refactor, then the next test. For each step, read the
+decision procedure of the skill that owns it and follow it to its pick:
+
+- Red: `${CLAUDE_PLUGIN_ROOT}/skills/lz-red/SKILL.md`
+- Green: `${CLAUDE_PLUGIN_ROOT}/skills/lz-tpp/SKILL.md`
+- Refactor: `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/SKILL.md`
+
+Present the pick with its reason and what to expect: for red, the test to write and the failure it
+should produce; for green, the named transformation and the smallest change that makes the test pass;
+for refactor, the named refactoring, or no refactoring and why. Say which test command to run and what
+result shows the step worked. Then wait for the person's result before the next step, because it
+decides that step: a red that fails for the wrong reason, or a green that turns another test red, is
+fixed before the cycle moves on.
+
+Those procedures are written for an agent that makes the change itself; here the person makes it.
+Never edit a file and never run a command, even one a procedure names.

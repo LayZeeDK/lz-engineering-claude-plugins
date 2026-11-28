@@ -7,7 +7,7 @@ import { basename } from 'node:path';
 import { readFrontmatter } from './cases.ts';
 import { isRecord, jsonLines, readJson } from './guards.ts';
 import { resultPath, type GraderVerdict, type PlannedRun } from './run-set.ts';
-import { caseTarget } from './stage.ts';
+import { caseTarget, git } from './stage.ts';
 import { outFiles, resultFacts, slimOutput, toolCalls, traceResult, type ToolCall } from './trace.ts';
 
 export interface GraderDef {
@@ -36,8 +36,12 @@ function isGraderType(value: unknown): value is GraderDef['type'] {
 // file_exists and llm graders are not modelled, so a case that needs one fails here
 // instead of passing unchecked.
 export function readGrader(file: string): GraderDef {
+  return parseGrader(file, readFileSync(file, 'utf8'));
+}
+
+function parseGrader(file: string, source: string): GraderDef {
   const fail = (what: string): Error => new Error(`${file}: ${what}`);
-  const { data } = readFrontmatter(readFileSync(file, 'utf8'));
+  const { data } = readFrontmatter(source);
   const { type } = data;
 
   if (!isGraderType(type)) {
@@ -122,6 +126,35 @@ export function readGraders(caseDir: string): GraderDef[] {
         .sort()
         .map((name) => readGrader(`${dir}/${name}`))
     : [];
+}
+
+// A case's graders as the cases tree a result records holds them: stage.ts's casesTree, `<evals/lz-tdd tree>+<evals/
+// lz-tdd-apply tree>`, read from the repository's objects. A result that records no cases tree is read from the
+// working tree.
+export function readRecordedGraders(caseDir: string, casesTree: string | null): GraderDef[] {
+  if (casesTree === null) {
+    return readGraders(caseDir);
+  }
+
+  const found = /^(.+)\/evals\/(lz-tdd|lz-tdd-apply)\/([^/]+\/[^/]+)$/.exec(caseDir);
+  const trees = casesTree.split('+');
+  const tree = trees[found?.[2] === 'lz-tdd' ? 0 : 1];
+
+  if (found === null || trees.length !== 2 || tree === undefined) {
+    throw new Error(`${caseDir}: cannot read its graders from the cases tree ${casesTree}`);
+  }
+
+  if (tree === 'none') {
+    return [];
+  }
+
+  const [, repo = '', , relative = ''] = found;
+
+  return git(repo, ['ls-tree', '--name-only', tree, '--', `${relative}/graders/`])
+    .split('\n')
+    .filter((path) => path.endsWith('.md'))
+    .sort()
+    .map((path) => parseGrader(`${caseDir}/graders/${basename(path)}`, git(repo, ['cat-file', 'blob', `${tree}:${path}`])));
 }
 
 export interface Evidence {

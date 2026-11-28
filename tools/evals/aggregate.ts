@@ -2,7 +2,7 @@
 // graders and numbers only, never a path. Repository-only; nothing here ships with the plugin.
 import { existsSync } from 'node:fs';
 import { basename } from 'node:path';
-import { readGraders } from './grade.ts';
+import { readRecordedGraders } from './grade.ts';
 import { isRecord, isStringArray, readJson } from './guards.ts';
 import { resultPath, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
 
@@ -298,13 +298,15 @@ function graderCounts(rows: readonly RunRow[]): GraderCount[] {
 interface SideEntry {
   readonly model: string;
   readonly verdicts: readonly GraderVerdict[];
+  // The run's case's Skill graders, whose verdicts stay out of the table.
+  readonly excluded: ReadonlySet<string>;
 }
 
 // Per model and grader, the scored verdicts that passed.
-function tally(entries: readonly SideEntry[], excluded: ReadonlySet<string>): Map<string, Map<string, SideCount>> {
+function tally(entries: readonly SideEntry[]): Map<string, Map<string, SideCount>> {
   const byModel = new Map<string, Map<string, SideCount>>();
 
-  for (const { model, verdicts } of entries) {
+  for (const { model, verdicts, excluded } of entries) {
     const graders = byModel.get(model) ?? new Map<string, SideCount>();
     byModel.set(model, graders);
 
@@ -318,11 +320,28 @@ function tally(entries: readonly SideEntry[], excluded: ReadonlySet<string>): Ma
 }
 
 // A Skill grader says whether the plugin loaded, which the without side never can, so it says nothing about whether
-// the skill changes the outcome.
-function skillGraders(rows: readonly RunRow[]): Set<string> {
-  const dirs = unique(rows.map(({ run }) => run.caseInfo.dir));
+// the skill changes the outcome. Read once per case from the cases tree its results record, and excluded only in that
+// case.
+function skillGraders(): (dir: string, casesTree: string | null) => ReadonlySet<string> {
+  const byCase = new Map<string, ReadonlySet<string>>();
 
-  return new Set(dirs.flatMap((dir) => readGraders(dir).filter((def) => def.type === 'tool_used' && def.tool === 'Skill').map((def) => def.name)));
+  return (dir, casesTree) => {
+    const key = `${dir}\n${String(casesTree)}`;
+    const known = byCase.get(key);
+
+    if (known !== undefined) {
+      return known;
+    }
+
+    const names = new Set(
+      readRecordedGraders(dir, casesTree)
+        .filter((def) => def.type === 'tool_used' && (def.tool ?? '').split('|').includes('Skill'))
+        .map((def) => def.name),
+    );
+    byCase.set(key, names);
+
+    return names;
+  };
 }
 
 // Per suite and plugin arm: the with side is that arm's runs, never pooled with another arm's. The without side is the
@@ -330,15 +349,22 @@ function skillGraders(rows: readonly RunRow[]): Set<string> {
 // twin's natural suite's without side.
 function withWithout(rows: readonly RunRow[]): WithWithout {
   const suites = unique(rows.map(({ run }) => run.suite.name));
-  const excluded = skillGraders(rows);
+  const skillOf = skillGraders();
+  const entry = ({ run, facts }: RunRow, verdicts: readonly GraderVerdict[]): SideEntry => ({
+    model: run.model,
+    verdicts,
+    excluded: skillOf(run.caseInfo.dir, facts.casesTree),
+  });
   const inSuite = (name: string): RunRow[] => rows.filter(({ run }) => run.suite.name === name);
   const withoutOf = (name: string, arm: string): SideEntry[] =>
-    inSuite(name).flatMap(({ run, facts }): SideEntry[] => {
+    inSuite(name).flatMap((row): SideEntry[] => {
+      const { run, facts } = row;
+
       if (run.suite.ablation === 'with-without') {
-        return facts.without === null || run.arm !== arm ? [] : [{ model: run.model, verdicts: facts.without }];
+        return facts.without === null || run.arm !== arm ? [] : [entry(row, facts.without)];
       }
 
-      return run.ref === null ? [{ model: run.model, verdicts: facts.with }] : [];
+      return run.ref === null ? [entry(row, facts.with)] : [];
     });
   const verdicts: { suite: string; arm: string; verdict: Discrimination }[] = [];
   const table: WithWithoutRow[] = [];
@@ -348,11 +374,8 @@ function withWithout(rows: readonly RunRow[]): WithWithout {
     const pluginArms = unique(inSuite(suite).flatMap(({ run }) => (run.ref === null ? [] : [run.arm])));
 
     for (const arm of pluginArms) {
-      const without = tally(withoutOf(natural ?? suite, arm), excluded);
-      const withSide = tally(
-        inSuite(suite).flatMap(({ run, facts }) => (run.arm === arm ? [{ model: run.model, verdicts: facts.with }] : [])),
-        excluded,
-      );
+      const without = tally(withoutOf(natural ?? suite, arm));
+      const withSide = tally(inSuite(suite).flatMap((row) => (row.run.arm === arm ? [entry(row, row.facts.with)] : [])));
 
       if (without.size === 0) {
         verdicts.push({ suite, arm, verdict: 'no without arm' });

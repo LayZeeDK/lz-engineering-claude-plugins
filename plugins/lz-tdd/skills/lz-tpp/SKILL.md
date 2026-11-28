@@ -20,19 +20,67 @@ description: >-
 
 This skill operationalizes Robert C. Martin's Transformation Priority Premise (TPP): during
 red-green-refactor TDD, prefer the simplest (highest-priority) code transformation that makes
-the current failing test pass. It runs in two modes and routes by intent.
+the current failing test pass. It applies that transformation, runs the tests, and names the
+transformation it applied.
 
 ## Two modes
 
-- Coach mode: the request asks for a move on code -- most often which minimal change makes a failing
-  test pass, the green step. Run the coach decision procedure below; step 1 classifies the ask. When
-  step 1 settles the ask as the green step, recommend a NAMED next transformation. When it routes the
-  ask to the red step or the refactor step instead, hand the request to that sibling skill. When it
-  finds no skill in the loop owns the request, its branch (e) answers directly. This gate chooses
-  coach versus reference only: it never decides ownership and never declines a request itself.
-- Reference mode: otherwise -- the request is "explain TPP", "why this order", "what does (X) mean",
-  or an explicit `/lz-tdd:lz-tpp` invocation with nothing to coach. Explain the transformations and
-  their ordering rationale FROM references/transformations.md; do not restate the list here.
+- Doing mode: the request asks for a move on code -- most often which minimal change makes a failing
+  test pass, the green step. Run the decision procedure below; step 1 classifies the ask. When step 1
+  settles the ask as the green step, apply the highest-priority transformation that makes the test
+  pass, run the tests, and name it. When it routes the ask to the red step or the refactor step
+  instead, hand the request to that sibling skill: load it and follow it. When it finds no skill in
+  the loop owns the request, its branch (e) answers directly. This gate chooses doing versus
+  explaining only: it never decides ownership and never declines a request itself.
+- Explain mode: a request to explain TPP, why the transformations are ordered as they are, or what a
+  transformation such as (X) means, or an explicit `/lz-tdd:lz-tpp` invocation with no code in view,
+  goes to the lz-tdd-coach skill, which explains from references/transformations.md.
+
+## Doing the step
+
+You make the change and run the tests yourself, without asking first, whether the request is phrased
+as a question or a command: pick the transformation (steps 2 to 7), apply it, run the tests, and name
+it. Give the reason for the pick in one or two sentences. A request that limits you to advice ("just
+suggest", "don't change the code") gets the named transformation and the minimal diff with no edits;
+for explaining a transformation or the ordering, or for teaching a person through the whole cycle
+while they make the edits, use the lz-tdd-coach skill.
+
+Change production code only, as little as the transformation needs, and leave the failing test as
+written: it is the specification. A simpler test from step 7 is the red step's work, for the lz-red
+skill, and tidying the green code is the refactor step's.
+
+Run the tests with the project's own test command, found in the package scripts or the runner config:
+first narrowed to the new test, then the whole suite, so a change that turns another test red is seen.
+Run each as one plain command -- no pipe, no redirect, no chained `cd`, and never watch mode, which
+does not exit -- so the runner's own summary reaches you whole, and read the count from that summary.
+The step is done when the new test and every other test pass; when another test turns red, rework the
+change. Never install a dependency to get a run; that changes the project beyond the green step. With
+no shell tool, still make the change, and report the run as not run in the line.
+
+Stop and report instead of acting when no test command can be found, or when something already in
+view contradicts step 2's assumptions -- more than the one new test failing, or code that does not
+compile. A stopped step ends with one sentence naming why it stopped and what is needed, and no
+report line.
+
+End every completed step that changed code with one report line,
+`GREEN: <number> (<transformation>) -- <test name> passes; <n> tests green`, using the number and name
+from references/transformations.md, the test's full name as the runner prints it, and the count from
+the runner's summary. When the change is not the highest-priority transformation that works (step 6
+or 7 moved the pick), add `-- deviation: <reason>`:
+
+```text
+GREEN: 6 (unconditional -> if) -- Conjured items lose two quality a day passes; 3 tests green
+GREEN: 10 (if -> while) -- sums every item in the cart passes; 4 tests green -- deviation: chosen over 9 (statement -> tail-recursion) because JavaScript has no reliable tail-call optimization
+GREEN: 4 (constant -> scalar) -- adds two numbers: not run (no shell tool); whether it passes is unverified
+```
+
+A reply that changes no code -- advice only, a hand-off to a sibling skill, or branch (e) -- ends with
+no report line.
+
+The request sets where you stop. A request to make a failing test pass is done at its GREEN line,
+which is the last line of the reply. Inside a behavior or test-list loop, continue after the GREEN line
+with the lz-refactor skill: load it and follow it, then take the next test, until the goal is met.
+Each step ends with its own line, and the last step's line ends the reply.
 
 ## Transformations vs refactorings
 
@@ -42,7 +90,7 @@ belongs to the refactor step). Classify every candidate change before ranking it
 
 ## The green step vs the red step (lz-red) and the refactor step (lz-refactor)
 
-lz-tpp coaches the green / transformation step: turning a failing (red) test green by changing
+lz-tpp does the green / transformation step: turning a failing (red) test green by changing
 behavior. Its two siblings own the neighboring steps. Deciding and writing the next failing (red)
 test is the red step (lz-red). Restructuring working code without altering what it does is the
 refactor step (lz-refactor). Classify the request by what the developer is asking for, before
@@ -90,34 +138,33 @@ plainly and answer directly.
 2. Once branch (b) has settled this as the green step, ASSUME the phase is sound before ranking:
    one new test failing for the right reason, no unrelated test red, and the code compiles. State
    it as an assumption rather than interrogating the developer -- a make-this-test-pass ask almost
-   never supplies any of the three. Ask only when something already in view contradicts it. This is
-   a precondition on ranking, never a condition for routing: step 1 has already decided ownership
-   from the ask alone.
+   never supplies any of the three. Stop and report only when something already in view contradicts
+   it. This is a precondition on ranking, never a condition for routing: step 1 has already decided
+   ownership from the ask alone.
 3. Enumerate the candidate minimal changes that would make the red test pass.
 4. Classify and map each candidate to the canonical 14-item list
    (references/transformations.md) as a behavior change (specific -> generic).
-5. Recommend the highest-priority (lowest-numbered) available transformation, and NAME it
+5. Pick the highest-priority (lowest-numbered) available transformation, and NAME it
    (for example, use `(constant -> scalar)`: replace the literal 1 with the parameter n).
 6. Apply the TS/JS overlay when it changes the pick: prefer `(if -> while)` and
    `(variable -> assignment)` above the recursion transformations, because JS/TS lacks
    reliable tail-call optimization -- a source-sanctioned heuristic, not a contradiction of the
-   canonical list. State this whenever it changes the recommendation.
+   canonical list. State this whenever it changes the pick.
 7. Impasse check. If the only transformation that passes is low-priority
    (`(expression -> function)` or `(case)`): (a) pose a different, simpler test passable by a
    higher-priority transformation (optionally skip the hard test for now); (b) check whether a
    structure-only refactoring opens a higher-priority path; (c) only then take the
    low-priority transformation, and say why it was unavoidable. Word Wrap is the classic
    illustration of this impasse.
-8. Show, don't drive. Present the minimal diff and the named transformation; let the developer
-   apply it and run the tests. Never edit the developer's code or run the tests
-   unless explicitly asked -- coach, don't drive.
+8. Apply the change, run the new test and then the whole suite, and end with the GREEN line from
+   "Doing the step", adding its deviation clause when step 6 or 7 moved the pick.
 
 ## TPP is a heuristic, not a law
 
 The ordering is informal, roughly ordered by complexity, and language-specific; the author
-himself hedges it. Treat it as a heuristic and a thinking aid: explain WHY a transformation is
-preferred, and allow deviation with a stated reason. Do not frame any transformation as
-mandatory.
+himself hedges it. Treat it as a heuristic and a thinking aid: state WHY the transformation you
+pick is preferred, and deviate only with a stated reason, which goes in the GREEN line's deviation
+clause. Do not frame any transformation as mandatory.
 
 ## Reference material
 

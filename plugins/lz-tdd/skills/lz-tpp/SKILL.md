@@ -54,8 +54,9 @@ first narrowed to the new test, then the whole suite, so a change that turns ano
 Run each as one plain command -- no pipe, no redirect, no chained `cd`, and never watch mode, which
 does not exit -- so the runner's own summary reaches you whole, and read the count from that summary.
 The step is done when the new test and every other test pass; when another test turns red, rework the
-change. Never install a dependency to get a run; that changes the project beyond the green step. With
-no shell tool, still make the change, and report the run as not run in the line.
+change, or undo it and stop when no transformation keeps every test passing. Never install a
+dependency to get a run; that changes the project beyond the green step. With no shell tool, still
+make the change, and report the run as not run in the line.
 
 Stop and report instead of acting when no test command can be found, or when something already in
 view contradicts step 2's assumptions -- more than the one new test failing, or code that does not
@@ -79,8 +80,8 @@ no report line.
 
 The request sets where you stop. A request to make a failing test pass is done at its GREEN line,
 which is the last line of the reply. Inside a behavior or test-list loop, continue after the GREEN line
-with the lz-refactor skill: load it and follow it, then take the next test, until the goal is met.
-Each step ends with its own line, and the last step's line ends the reply.
+with the lz-refactor skill (load it and follow it), then the lz-red skill for the next test, until the
+goal is met. Each step ends with its own line, and the last step's line ends the reply.
 
 ## Transformations vs refactorings
 

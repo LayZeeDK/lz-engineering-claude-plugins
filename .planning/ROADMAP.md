@@ -510,7 +510,7 @@ place of coach mode. Placing the conversion of the three existing skills here an
 Claude's reading, stated to Lars.
 **Requirements**: AGD-01, AGD-02, AGD-03, AGD-04, AGD-05, AGD-06, AGD-07, AGD-08, AGD-09, AGD-10, AGD-11, AGD-12
 **Depends on:** Phase 22.1
-**Plans:** 3/8 plans executed
+**Plans:** 4/8 plans executed
 
 Plans:
 **Wave 1**
@@ -521,7 +521,7 @@ Plans:
 - [x] 23-03-PLAN.md -- (wave 2) new lz-tdd-coach skill: explains and guides, edits nothing
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 23-04-PLAN.md -- (wave 3) lz-tpp applies the transformation and runs the tests by default
+- [x] 23-04-PLAN.md -- (wave 3) lz-tpp applies the transformation and runs the tests by default
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 23-05-PLAN.md -- (wave 4) lz-refactor performs the refactoring by default; gate selectors and check script follow

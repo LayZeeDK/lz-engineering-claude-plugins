@@ -92,6 +92,10 @@ export function sourceStamp(sourceDir: string, builderFile: string, artifactFile
     .digest('hex');
 }
 
+export function treeStamp(dir: string): string {
+  return createHash('sha256').update(treeDigest(dir)).digest('hex');
+}
+
 export function variantAdditions(sourceText: string, variantText: string): string[] {
   const left = new Map<string, number>();
 
@@ -123,12 +127,14 @@ export interface VariantReport {
   linesChecked: number;
 }
 
-// A stamp file without a string `stamp` reads as undefined, which never equals a current stamp, so it counts as stale.
-function recordedStamp(stampFile: string): string | undefined {
+// A stamp file without a string `stamp` reads as undefined, which never equals a current stamp, so it counts as
+// stale; one without `trees` records no tree, so every tree counts as changed.
+function readStamp(stampFile: string): { stamp: string | undefined; trees: Record<string, unknown> } {
   const parsed: unknown = JSON.parse(readFileSync(stampFile, 'utf8'));
   const stamp = isRecord(parsed) ? parsed['stamp'] : undefined;
+  const trees = isRecord(parsed) ? parsed['trees'] : undefined;
 
-  return typeof stamp === 'string' ? stamp : undefined;
+  return { stamp: typeof stamp === 'string' ? stamp : undefined, trees: isRecord(trees) ? trees : {} };
 }
 
 function missingFrom(variant: { id: string; root: string }, rel: string): string {
@@ -139,9 +145,31 @@ export function checkVariants(layout: VariantLayout): VariantReport {
   const problems: string[] = [];
   let linesChecked = 0;
 
+  let recorded: ReturnType<typeof readStamp> | undefined;
+
+  if (layout.variants.length === 0) {
+    problems.push('no variants to check: build-variants.mjs exports an empty VARIANTS list');
+  }
+
+  if (layout.skillRels.length === 0) {
+    problems.push('no skills to check: build-variants.mjs exports an empty SKILL_RELS map');
+  }
+
   if (!existsSync(layout.stampFile)) {
     problems.push(`variant stamp is missing at ${layout.stampFile}; build the trees first: node tools/check-variants.ts build`);
-  } else if (recordedStamp(layout.stampFile) !== layout.currentStamp) {
+  } else {
+    try {
+      recorded = readStamp(layout.stampFile);
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) {
+        throw error;
+      }
+
+      problems.push(`variant stamp at ${layout.stampFile} is not valid JSON; rebuild: node tools/check-variants.ts build`);
+    }
+  }
+
+  if (recorded !== undefined && recorded.stamp !== layout.currentStamp) {
     problems.push(
       'variant trees are stale: the source tree, build-variants.mjs or rgr-routing.md changed since the build; ' +
         'rebuild: node tools/check-variants.ts build',
@@ -149,6 +177,10 @@ export function checkVariants(layout: VariantLayout): VariantReport {
   }
 
   for (const variant of layout.variants) {
+    if (recorded !== undefined && existsSync(variant.root) && recorded.trees[variant.id] !== treeStamp(variant.root)) {
+      problems.push(`${variant.id}: the tree at ${variant.root} changed since the build; rebuild: node tools/check-variants.ts build`);
+    }
+
     for (const rel of layout.skillRels) {
       const variantFile = join(variant.root, rel);
 
@@ -236,8 +268,13 @@ if (import.meta.main) {
 
     try {
       execFileSync(process.execPath, [builderPath], { stdio: 'inherit' });
+
+      const trees = Object.fromEntries(
+        builtLayout(stampFile, currentStamp).variants.map((variant) => [variant.id, treeStamp(variant.root)]),
+      );
+
       mkdirSync(dirname(stampFile), { recursive: true });
-      writeFileSync(stampFile, `${JSON.stringify({ stamp: currentStamp, builtAt: new Date().toISOString() }, null, 2)}\n`);
+      writeFileSync(stampFile, `${JSON.stringify({ stamp: currentStamp, trees, builtAt: new Date().toISOString() }, null, 2)}\n`);
       console.log(`check-variants: stamp written to ${stampFile}`);
     } catch (error) {
       const status = isRecord(error) ? error['status'] : undefined;

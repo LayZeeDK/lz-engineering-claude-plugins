@@ -21,7 +21,7 @@ label (D-12), never house vocabulary.
 | `variant_c` | `out/lz-tdd-variant-c` (generated) | shared routing table REPLACING the three per-skill narrative sections; the lettered branch lists stay inline. |
 
 Variant A needs no generated copy because the tracked tree IS variant A (D-24). That is also what
-makes it the composition anchor `selfcheck-red.mjs` already asserts.
+makes it the composition anchor that `selfcheck-routing.mjs`'s arm-composition check asserts.
 
 ---
 
@@ -69,8 +69,10 @@ Until approval, the phase is BUILD-complete and HALTED, and the held pull reques
 
    `check-variants.ts build` runs `variants/build-variants.mjs` and records a stamp of the source tree,
    the builder and `variants/rgr-routing.md`; `check-variants.ts` fails when that stamp is missing or
-   no longer matches, and when any line a variant adds keys on test state. A missing or stale stamp
-   blocks the run: rebuild, never launch an arm over trees the stamp does not vouch for.
+   no longer matches, when a built tree was edited after the build, and when any line a variant adds
+   keys on test state. A missing or stale stamp blocks the run: rebuild, never launch an arm over
+   trees the stamp does not vouch for. The build deletes and recopies `out/lz-tdd-variant-{b,c}`, and
+   so does `npm run check` in this workspace: never run either while an arm is loading those trees.
 
    This is not ceremony. Crux 3 re-asserts the per-skill `description` frontmatter is BYTE-IDENTICAL
    across all three trees at MEASUREMENT time, not merely at generation time -- and that assertion has
@@ -323,9 +325,9 @@ no captured runs under any of 3 RED suite(s) -- nothing to tabulate (run the gat
 Two independent causes, both in the tabulator's main path:
 
 1. `discoverSuiteDirs()` filters on `e2e-red-` as a directory-name prefix. This suite is deliberately
-   named `e2e-rgr-routing`, OUTSIDE that namespace, because `selfcheck-red.mjs` auto-discovers
-   `e2e-red-*` siblings and its crux 2 bans thirteen state-claim tokens in prompts -- while this
-   corpus MUST carry test-state facts by design (D-03 exists precisely because routing has to IGNORE
+   named `e2e-rgr-routing`, OUTSIDE that namespace, because `selfcheck-red.mjs` (since retired)
+   auto-discovered `e2e-red-*` siblings and its crux 2 banned thirteen state-claim tokens in
+   prompts -- while this corpus MUST carry test-state facts by design (D-03 exists precisely because routing has to IGNORE
    them). The name is correct; the discovery filter simply does not reach it.
 2. `walkAllSuites()` walks `results/apply` only. This suite is recommend-only and writes to
    `results/recommend`.
@@ -457,12 +459,8 @@ claude plugin validate .
 claude plugin validate . --strict
 ```
 
-`node .claude/skills/lz-red-workspace/selfcheck-red.mjs` belongs to the same zero-spend battery but is
-NOT in the list above, because it is a different kind of command: it takes roughly fifteen minutes and
-builds real git worktrees against three BORROWED external repos. **Run it in the BACKGROUND, never
-under a tool timeout, and never in a throwaway worktree that something may force-remove.** Killing it
-mid-run strands a grading worktree inside a borrowed repo -- that has happened on this project, and
-clearing it needed an out-of-project destructive removal.
+`selfcheck-red.mjs`, which used to sit beside this battery, was retired in 70db6a1 (Phase 22.1); do not
+look for it. Its routing-arm checks live on in `selfcheck-routing.mjs`.
 
 A fresh git worktree does not carry gitignored files, so `node_modules` is absent there. Restore it
 from the tracked, pinned lockfile before running anything that needs a compiler:

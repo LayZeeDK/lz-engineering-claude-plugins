@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
 
-import { checkVariants, sourceStamp, variantAdditions } from './check-variants.ts';
+import { checkVariants, sourceStamp, treeStamp, variantAdditions } from './check-variants.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'check-variants-'));
 
@@ -67,6 +67,18 @@ test('sourceStamp changes when one byte of the routing table changes', () => {
   assert.notEqual(inputs.stamp(), before);
 });
 
+test('treeStamp changes when one byte of a file in the tree changes', () => {
+  const dir = mkdtempSync(join(root, 'tree-'));
+
+  put(join(dir, 'skills', 'a', 'SKILL.md'), 'one\n');
+
+  const before = treeStamp(dir);
+
+  put(join(dir, 'skills', 'a', 'SKILL.md'), 'onE\n');
+
+  assert.notEqual(treeStamp(dir), before);
+});
+
 test('variantAdditions lists the lines the variant has and the source lacks', () => {
   assert.deepEqual(variantAdditions('keep\ndrop\n', 'keep\nnew one\nnew two\n'), ['new one', 'new two']);
 });
@@ -99,7 +111,14 @@ function variantTrees() {
     put(join(variant.root, artifactRel), '# table\nrow\n');
   }
 
-  put(stampFile, JSON.stringify({ stamp: 'fresh', builtAt: '2026-11-29T00:00:00.000Z' }));
+  // Records the trees as they are now, the way a build does after writing them.
+  function stampTrees(): void {
+    const trees = Object.fromEntries(variants.map((variant) => [variant.id, treeStamp(variant.root)]));
+
+    put(stampFile, JSON.stringify({ stamp: 'fresh', trees, builtAt: '2026-11-29T00:00:00.000Z' }));
+  }
+
+  stampTrees();
 
   return {
     dir,
@@ -107,6 +126,7 @@ function variantTrees() {
     artifactRel,
     variants,
     stampFile,
+    stampTrees,
     check(currentStamp = 'fresh') {
       return checkVariants({ sourceDir, variants, skillRels, artifactRel, stampFile, currentStamp });
     },
@@ -146,11 +166,43 @@ test('checkVariants reports one problem saying the trees are stale when the stam
   assert.match(problems[0] ?? '', /stale/);
 });
 
+test('checkVariants reports a layout with no variants or no skills instead of passing over nothing', () => {
+  const trees = variantTrees();
+  const layout = { sourceDir: trees.dir, artifactRel: trees.artifactRel, stampFile: trees.stampFile, currentStamp: 'fresh' };
+
+  assert.match(checkVariants({ ...layout, variants: [], skillRels: trees.skillRels }).problems.join('\n'), /no variants/);
+  assert.match(checkVariants({ ...layout, variants: trees.variants, skillRels: [] }).problems.join('\n'), /no skills/);
+});
+
+test('checkVariants reports one problem naming the build command when the stamp file is not JSON', () => {
+  const trees = variantTrees();
+
+  put(trees.stampFile, '{ not json');
+
+  const { problems } = trees.check();
+
+  assert.equal(problems.length, 1);
+  assert.match(problems[0] ?? '', /stamp.*not valid JSON.*node tools\/check-variants\.ts build/);
+});
+
+test('checkVariants reports a variant tree edited by hand after the build', () => {
+  const trees = variantTrees();
+  const [first] = trees.variants;
+
+  put(join(first?.root ?? '', trees.skillRels[0] ?? ''), 'shared\n');
+
+  const { problems } = trees.check();
+
+  assert.equal(problems.length, 1);
+  assert.match(problems[0] ?? '', /v1.*changed since the build.*node tools\/check-variants\.ts build/);
+});
+
 test('checkVariants reports a variant SKILL.md line that adds a test-state phrase, naming variant, file and phrase', () => {
   const trees = variantTrees();
   const [, second] = trees.variants;
 
   put(join(second?.root ?? '', trees.skillRels[1] ?? ''), 'shared\nnew b\nRank only when all prior tests green.\n');
+  trees.stampTrees();
 
   const { problems } = trees.check();
 
@@ -163,6 +215,7 @@ test('checkVariants catches a test-state phrase that a line wrap splits across t
   const [first] = trees.variants;
 
   put(join(first?.root ?? '', trees.skillRels[0] ?? ''), 'shared\nnew a\n   rank once the tests are\n   green and compiled\n');
+  trees.stampTrees();
 
   const { problems } = trees.check();
 
@@ -175,6 +228,7 @@ test('checkVariants reports a copied routing table that carries a test-state phr
   const [first] = trees.variants;
 
   put(join(first?.root ?? '', trees.artifactRel), '# table\nRoute here once the suite is green.\n');
+  trees.stampTrees();
 
   const { problems } = trees.check();
 
@@ -187,6 +241,7 @@ test('checkVariants reports a variant tree that is missing a SKILL.md', () => {
   const [, second] = trees.variants;
 
   rmSync(join(second?.root ?? '', trees.skillRels[0] ?? ''));
+  trees.stampTrees();
 
   const { problems } = trees.check();
 
@@ -199,6 +254,7 @@ test('checkVariants reports a variant tree that is missing the routing table', (
   const [first] = trees.variants;
 
   rmSync(join(first?.root ?? '', trees.artifactRel));
+  trees.stampTrees();
 
   const { problems } = trees.check();
 

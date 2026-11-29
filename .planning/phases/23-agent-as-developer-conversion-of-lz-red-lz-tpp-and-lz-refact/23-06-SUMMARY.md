@@ -196,3 +196,26 @@ skill and artifact (tests 15, 16), and mutation proof 1.
 - FOUND: .claude/skills/lz-red-workspace/tools/check-variants.test.ts
 - FOUND: 59c56d8 (ancestor of HEAD)
 - FOUND: ef958f7 (HEAD)
+
+## Reviewer gate (G1)
+
+One reviewer did the contract check and a fresh code review together (one agent slot was free while
+23-07 ran): 0 blocker, 2 warning, 7 info. Fixed by the orchestrator, test-first, one test per cycle:
+
+- V6-1: the stamp now records a digest of each built tree (`treeStamp`), and verify reports a tree
+  edited after the build. Measured on the real tree: a hand-added line in variant-b's lz-red SKILL.md
+  turned verify to exit 1 with "variant-b: the tree ... changed since the build"; a rebuild turned it
+  back to exit 0.
+- V6-4: a stamp file that is not JSON gives one problem line naming the build command, not a stack
+  trace.
+- V6-5: an empty variant list or skill map is a problem, not "OK - 0 variants".
+- V6-2: RUN-GATE says the build and `npm run check` delete and recopy the variant trees, so neither
+  runs while an arm loads them.
+- V6-7: RUN-GATE's three mentions of the retired `selfcheck-red.mjs` say it is retired; the one that
+  told the operator to run it is replaced.
+
+Left open: V6-3 (a test-state phrase split between an added line and an unchanged line; the whole-file
+comparison it needs is a larger change than this plan's check), V6-6 (the command-line block stays
+untested and excluded from Stryker; the real-tree runs prove it), V6-8 (a renamed routing table fails
+loudly), V6-9 (`[crux 1]` is the quoted label that selfcheck-routing.mjs prints, kept as it is).
+check-variants.test.ts: 20 tests pass.

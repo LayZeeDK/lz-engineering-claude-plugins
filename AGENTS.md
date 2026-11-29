@@ -52,3 +52,23 @@ only as an advisory step that never blocks, so treat it as a required gate here.
 code review -> secure -> validate -> extract learnings. The `gsd-code-reviewer` agent reaches the verdict, not the
 orchestrator. Fix findings that would block a merge through `/gsd-code-review <phase> --fix` (the `gsd-code-fixer`
 agent) before the chain moves on; record any finding left open, with its reason, in the phase's REVIEW.md.
+
+## Milestones merge to main through a PR
+
+Lars, 2026-11-29: "Every Milestone should be merged to `main` via a PR with a PR description created by combining
+the GSD template with the /mattpocock-skills:pr skill. `.planning/` artifacts also go into the merge to `main`."
+
+- The milestone branch merges to `main` through one pull request; nothing lands on `main` another way.
+- The PR description combines the GSD template (the `generate_pr_body` step of GSD Core's `ship` workflow) with the
+  `/mattpocock-skills:pr` skill.
+- The PR carries `.planning/` artifacts, so do not build it with `/gsd-pr-branch`, which filters them out.
+- Opening the PR, or changing an open PR's description, still waits for Lars's explicit yes.
+
+Lars, 2026-11-29: "Every milestone should receive a /lars-review round before being closed and merge with /thermos,
+/open-code-review:delegate-review for code review with /security-review and /security-audit:security-audit for
+security review"
+
+- Before a milestone closes and merges, run a `/lars-review` round over the milestone's changes.
+- Its code review uses `/thermos` and `/open-code-review:delegate-review`; its security review uses
+  `/security-review` and `/security-audit:security-audit`.
+- Resolve or record every finding before the milestone closes.

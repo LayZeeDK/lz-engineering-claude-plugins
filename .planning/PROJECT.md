@@ -10,28 +10,32 @@ Martin's Transformation Priority Premise for the green step, and `lz-refactor`
 (`/lz-tdd:lz-refactor`, added in lz-tdd@0.0.2) operationalizes Martin Fowler's
 *Refactoring* (2nd ed) and Joshua Kerievsky's *Refactoring to Patterns* for the refactor
 step. A third skill, `lz-red` (`/lz-tdd:lz-red`), for the red (failing-test) step is in
-progress under lz-tdd@0.0.3. It is for software engineers who use Claude Code and practice
-TDD.
+progress under lz-tdd@0.0.3. In 0.0.3 the three skills do their step: each edits the code,
+runs the tests and ends with one report line, and they hand off to each other until the
+request is done. Explaining TDD ideas and guiding a person through the cycle move to a
+fourth skill, `lz-tdd-coach` (`/lz-tdd:lz-tdd-coach`), which never edits. It is for
+software engineers who use Claude Code and practice TDD.
 
 ## Core Value
 
-`lz-tpp` helps Claude choose the next code transformation by TPP priority order
-during red-green-refactor TDD -- keeping the implementation at the simplest
-transformation that passes the failing test -- and explains the premise on demand.
-If everything else fails, this transformation-priority guidance must be correct and
+`lz-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next
+code transformation by TPP priority order -- the simplest transformation that passes the
+failing test -- and runs the tests. Explaining the premise lives in `lz-tdd-coach`.
+If everything else fails, this transformation-priority choice must be correct and
 usable.
 
 ## Current Milestone: lz-tdd@0.0.3 -- lz-red Skill (RED phase)
 
-**Goal:** Add a third dual-mode agent skill, `/lz-tdd:lz-red`, that coaches the RED step of
-red-green-refactor -- choosing and writing the next failing unit test well, adaptively
+**Goal:** Add a third agent skill, `/lz-tdd:lz-red`, that does the RED step of
+red-green-refactor -- choosing, writing and running the next failing unit test, adaptively
 matching the codebase's testing stance -- completing the RGR loop and handing off to `lz-tpp`
-at the green step.
+at the green step. Phase 23 changed the plan: all three skills do their step, and the
+explaining and guiding content moves to `lz-tdd-coach` (see Key Decisions).
 
 **Target features:**
 
-- Dual-mode `lz-red` skill (auto-triggering coach + on-demand reference) at
-  `plugins/lz-tdd/skills/lz-red/`, mirroring lz-tpp/lz-refactor progressive disclosure (lean
+- `lz-red` skill that writes and runs the next failing test (explaining moves to
+  `lz-tdd-coach`, Phase 23) at `plugins/lz-tdd/skills/lz-red/`, mirroring lz-tpp/lz-refactor progressive disclosure (lean
   `SKILL.md` + lazy `references/`).
 - RED decision procedure on the Three Laws of TDD spine: pick the next test (test list,
   one-step, starter/degenerate, triangulation) -> structure it (AAA / Given-When-Then,
@@ -83,10 +87,12 @@ starting backlog.
   original TS/JS re-rendered from Java), the To/Towards/Away directions, and the
   Ch.4 smells; cross-mapped to the Fowler primitives each composes.
 - Oracle-access convention (how copyrighted book content is sourced across phases): books
-  present as Markdown under git-ignored `.oracle/` (Fowler 2nd ed; Kerievsky) are accessed
-  ONLY via the clean-room `oracle`/`oracle-reviewer` agents -- the main context never reads
-  book prose; only own-words answers/verdicts cross back (DST-04). Books NOT in `.oracle/`
-  (GoF, Beck, RCM) use AskUserQuestion (the owner answers). See phase `07-ORACLE-MODEL.md`.
+  present as Markdown under git-ignored `.oracle/` (Fowler 2nd ed; Kerievsky; GoF, in
+  `.oracle/design-patterns/`; and, since 0.0.3, RCM *Clean Code*) are accessed ONLY via the
+  clean-room `oracle`/`oracle-reviewer` agents -- the main context never reads book prose;
+  only own-words answers/verdicts cross back (DST-04). Books with no copy in `.oracle/` --
+  Beck's books (`.oracle/beck-blog/` holds his essays only) -- are answered by the owner.
+  See phase `07-ORACLE-MODEL.md`.
 - Principle-backing cross-references (no oracle copy owned -- high-confidence core
   only): Beck *TDD by Example* + *Tidy First?* and Feathers *Working Effectively
   with Legacy Code* (refactoring safely without tests).
@@ -172,6 +178,7 @@ Active milestone: **lz-tdd@0.0.3 -- `lz-red` skill (RED phase)** (see Current Mi
 
 ## Context
 
+- **In progress (lz-tdd@0.0.3, Phase 23):** `lz-red`, `lz-tpp` and `lz-refactor` no longer only recommend: each does its step (edits the code, runs the tests, ends with a `RED:`, `GREEN:` or `REFACTOR:` line), and the three hand off to each other until the request is done. `lz-tdd-coach` explains the ideas and guides a person through the cycle without editing.
 - **Current state (lz-tdd@0.0.2 shipped 2026-07-17):** the `lz-tdd` plugin now ships two dual-mode skills -- `lz-tpp` (green step) and `lz-refactor` (refactor step). lz-refactor bundles five reference catalogs (Fowler 62 refactorings + 24 smells + Ch.2 principles; Kerievsky 27; GoF 23 + 5 extra; Functional 19 idioms) with a unified smell taxonomy, a coach decision procedure, and no-oracle principle backing -- 178 Markdown files, `tsc --strict`-clean TS samples, `claude plugin validate . --strict` clean. All 36 milestone requirements satisfied; audit passed; Nyquist 11/11. Books present under git-ignored `.oracle/` (Fowler 2nd ed, Kerievsky, GoF) were sourced ONLY via the clean-room oracle/oracle-reviewer agents (DST-04). Next: define the post-0.0.2 milestone via `/gsd-new-milestone`.
 - **Prior state (lz-tdd@0.0.1 shipped 2026-07-04):** first public release -- marketplace + `lz-tdd` plugin + dual-mode `lz-tpp` skill, ~909 LOC under `plugins/`, MIT-licensed. All 24 requirements satisfied; evals 100%/100% trigger recall/specificity, 29/30 coaching.
 - Authoritative sources (from the brief):
@@ -205,7 +212,7 @@ Active milestone: **lz-tdd@0.0.3 -- `lz-red` skill (RED phase)** (see Current Mi
 | Repo is a marketplace named `lz-engineering-claude-plugins` (plural) | Hosts multiple engineering plugins over time; name matches intent | Good -- shipped lz-tdd@0.0.1; marketplace resolves + validates from the public repo |
 | First plugin is `lz-tdd` (TDD-focused) | Groups TDD skills; `lz-tpp` is its first skill | Good -- `lz-tdd` ships with `lz-tpp`; additive layout ready for more TDD skills |
 | First skill is `lz-tpp` (`/lz-tdd:lz-tpp`) | TPP is the initial high-value TDD capability | Good -- shipped; evals confirm strong triggering + coaching accuracy |
-| Skill is coach + reference | Drives next-transformation choice during TDD and explains the premise on demand | Good -- dual-mode verified: auto-triggers as coach, answers on demand as reference |
+| Skill is coach + reference | Drives next-transformation choice during TDD and explains the premise on demand | Good -- dual-mode verified: auto-triggers as coach, answers on demand as reference. Superseded in Phase 23 |
 | Language-agnostic principles with TypeScript examples (functional + imperative) | Broad applicability, grounded in the user's primary stack; paradigm pairing shows how transformation priority shifts (recursion/expressions vs iteration/assignment), per Martin's language-specificity note | Good -- paired FP/imperative TS examples + Fibonacci walk + TCO guidance shipped, tsc-clean |
 | Public GitHub, MIT license | Open-source distribution via `/plugin marketplace add` | Good -- MIT LICENSE + public repo; marketplace-add install loop verified |
 | Build via `skill-creator` + `plugin-dev` | Follow first-party authoring workflows and guidelines | Good -- passed plugin-validator + skill-reviewer + `validate --strict` (exit 0) |
@@ -219,6 +226,7 @@ Active milestone: **lz-tdd@0.0.3 -- `lz-red` skill (RED phase)** (see Current Mi
 | `lz-red` source access model: owned sources live git-ignored in `.oracle/` clean-room (own-words only, DST-04) -- books (RCM *Clean Code*; Metz + Owen *99 Bottles JS Ed*, for test naming) plus a transcribed-talk + written-content library under `.oracle/videos/` and `.oracle/written-content/` (Metz *The Magic Tricks of Testing* for the message matrix, *The Design of Tests*, and other Metz talks; Gary Bernhardt *Boundaries*; Kent Beck *Test Desiderata* + essays; Ian Cooper); remaining unowned refs = no-oracle high-confidence core; DHH hard-banned | Copyright hygiene: never commit verbatim copyrighted transcripts/prose; ship own-words synthesis | Good -- 0.0.3 Phase 17 uses these owned sources (message-matrix source corrected 99 Bottles -> Magic Tricks 2026-07-19) |
 | Verbatim transcripts of copyrighted talks are never committed to this public repo (git-ignored `.oracle/` only) | Open-source copyright hygiene; recorded talks are all-rights-reserved by default | Good -- NDC-2011 TPP transcript removed from HEAD (b79adef), no history rewrite |
 | lz-tdd@0.0.3 scope = unit RED only; outside-in / acceptance / double-loop deferred | Keep `lz-red` lz-tpp-sized; avoid premature scope | Pending |
+| Skills perform their step; explaining and guiding move to `lz-tdd-coach` | Lars 2026-11-24 (D-01, D-14): "an agent using the skill makes the red/green/refactor step/changes automatically and keeps progressing between the TDD phases and cycles"; `lz-red`, `lz-tpp` and `lz-refactor` edit the code, run the tests and end with a `RED:` / `GREEN:` / `REFACTOR:` line, and `lz-tdd-coach` explains and guides without editing | Pending -- measured by the Phase 23 after run |
 
 ## Evolution
 

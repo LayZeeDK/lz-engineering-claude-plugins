@@ -11,10 +11,10 @@ plugin; its first skill is `lz-tpp` (invoked as `/lz-tdd:lz-tpp`), an agent skil
 that operationalizes Robert C. Martin's Transformation Priority Premise (TPP). It
 is for software engineers who use Claude Code and practice TDD.
 
-**Core Value:** `lz-tpp` helps Claude choose the next code transformation by TPP priority order
-during red-green-refactor TDD -- keeping the implementation at the simplest
-transformation that passes the failing test -- and explains the premise on demand.
-If everything else fails, this transformation-priority guidance must be correct and
+**Core Value:** `lz-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next
+code transformation by TPP priority order -- the simplest transformation that passes the
+failing test -- and runs the tests. Explaining the premise lives in `lz-tdd-coach`.
+If everything else fails, this transformation-priority choice must be correct and
 usable.
 
 ### Constraints

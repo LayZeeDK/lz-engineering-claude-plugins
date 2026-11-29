@@ -203,9 +203,8 @@ Explicitly excluded from lz-tdd@0.0.3. Documented to prevent scope creep.
 
 | Feature | Reason |
 |---------|--------|
-| Writing / running the implementation to make the test pass | That is the GREEN step -- lz-tpp's job; hand off, do not drive |
+| Writing / running the implementation to make the test pass | That is the GREEN step -- lz-tpp's job; lz-red hands off to it |
 | Refactoring / cleaning up working code | That is the REFACTOR step -- lz-refactor's job; classify-first and route there |
-| Auto-editing the developer's tests and running the suite unprompted | Breaks the coach-don't-drive contract; mirror lz-tpp/lz-refactor question-vs-command routing |
 | Imposing one testing school regardless of codebase | The whole point of the adaptive router; wrong on brownfield / mismatched-idiom code |
 | Mock-everything / test-per-class / testing private methods | Couples tests to implementation; Cooper / Metz / Khorikov steer against it |
 | Coverage-percentage targets as a RED goal | Coverage is an output, not a RED driver; trigger a new test on a new behavior |

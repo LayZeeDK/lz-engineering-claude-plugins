@@ -1,7 +1,7 @@
 {
   "name": "lz-tdd",
   "version": "0.0.3",
-  "description": "Test-driven development guidance for Claude Code across the red-green-refactor loop. Includes the lz-red skill for the red step (choosing and writing the next failing unit test), the lz-tpp skill for the green step (Robert C. Martin's Transformation Priority Premise), and the lz-refactor skill for the refactor step (Fowler and Kerievsky refactorings, code smells, and design patterns).",
+  "description": "Test-driven development skills for Claude Code that do the red, green and refactor steps themselves, editing the code and running the tests: the lz-red skill writes and runs the next failing unit test, the lz-tpp skill makes it pass with the highest-priority transformation from Robert C. Martin's Transformation Priority Premise, and the lz-refactor skill applies Fowler and Kerievsky refactorings for code smells and design patterns. The lz-tdd-coach skill explains the ideas and guides a person through the cycle without editing.",
   "author": {
     "name": "Lars Gyrup Brink Nielsen",
     "email": "larsbrinknielsen@gmail.com"

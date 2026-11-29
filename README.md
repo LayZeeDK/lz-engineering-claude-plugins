@@ -1,12 +1,14 @@
 # lz-engineering-claude-plugins
 
-Engineering-focused plugins for Claude Code. The first plugin, `lz-tdd`, bundles three
-test-driven-development skills that together complete the red-green-refactor loop:
-`lz-red` coaches the red step -- choosing and writing the next failing unit test --
-`lz-tpp` coaches the green step with Robert C. Martin's Transformation Priority Premise
-(TPP), and `lz-refactor` coaches the refactor step with Martin Fowler's and Joshua
-Kerievsky's refactorings. Each skill is both an auto-triggering coach and an on-demand
-reference.
+Engineering-focused plugins for Claude Code. The first plugin, `lz-tdd`, bundles four
+test-driven-development skills. Three of them do the steps of the red-green-refactor loop
+themselves: `lz-red` writes the next failing unit test and runs it, `lz-tpp` makes it pass
+with the highest-priority transformation from Robert C. Martin's Transformation Priority
+Premise (TPP) and runs the tests, and `lz-refactor` applies named refactorings from Martin
+Fowler's and Joshua Kerievsky's catalogs and runs the tests after each one. Asked for a
+behavior, they hand off to each other and keep going -- red, green, refactor, then the next
+test -- until the request is done. The fourth, `lz-tdd-coach`, explains the ideas behind
+each step and guides a person through the cycle without editing anything.
 
 ## What this is
 
@@ -17,6 +19,7 @@ This repository is a Claude Code plugin marketplace:
 - **Skill:** `lz-red` -- invoked as `/lz-tdd:lz-red`
 - **Skill:** `lz-tpp` -- invoked as `/lz-tdd:lz-tpp`
 - **Skill:** `lz-refactor` -- invoked as `/lz-tdd:lz-refactor`
+- **Skill:** `lz-tdd-coach` -- invoked as `/lz-tdd:lz-tdd-coach`
 
 The layout is extensible: a new skill under `lz-tdd` is auto-discovered from its
 `skills/` directory with no manifest changes, and a new plugin is added by
@@ -34,16 +37,23 @@ In Claude Code, add the marketplace and install the plugin:
 
 ## What lz-red does
 
-`lz-red` helps you choose and write the next failing (red) unit test well during
-red-green-refactor TDD -- which test to write next, how to shape it, and how to be sure
-it fails for the right reason.
+`lz-red` chooses and writes the next failing (red) unit test during red-green-refactor
+TDD -- which test to write next and how to shape it -- and runs it to confirm it fails for
+the right reason.
 
-- **Coach (auto-triggering):** at the red step, when the question is which failing test
-  to write next or how to shape it, it picks the next test, matches the testing stance
-  already in use in your codebase, structures the test, and confirms it fails for the
-  right reason. It coaches; it does not edit your code or run your tests.
-- **Reference (on demand):** invoke `/lz-tdd:lz-red` to have it explain test selection,
-  triangulation, test structure, naming, the testing stance, or a red-step anti-pattern.
+- **Does the red step:** when you ask which failing test comes next, or ask to add or
+  change a behavior, it picks the next test, matches the testing stance already in use in
+  your codebase, writes the test, and runs it alone with the project's own test command.
+  When the test calls code that does not exist yet, it adds the smallest stand-in that
+  throws a not-implemented error, so the test fails inside the code under test. It ends
+  with one line, `RED: <test name> -- fails: <reason>`. Asked for a behavior rather than a
+  single test, it hands the red test to `lz-tpp` and keeps the cycle going until every test
+  the goal needs passes.
+- **What it will not do:** edit production code beyond that stand-in, or install a
+  dependency to get a test run. A request that limits it to advice ("just suggest") gets
+  the recommendation with no edits.
+- **Explaining:** to have test selection, triangulation, test structure, naming, the
+  testing stance, or a red-step anti-pattern explained, use `lz-tdd-coach`.
 
 ## The red step
 
@@ -75,15 +85,23 @@ seams and legacy).
 
 ## What lz-tpp does
 
-`lz-tpp` helps you keep an implementation at the simplest transformation that
-passes the current failing test during red-green-refactor TDD.
+`lz-tpp` makes the current failing test pass with the simplest transformation that
+works during red-green-refactor TDD, keeping the implementation from taking bigger
+steps than the test asks for.
 
-- **Coach (auto-triggering):** when a failing test and the current code are
-  present, it recommends the next named code transformation by TPP priority --
-  the simplest change that makes the test pass -- with impasse and backtracking
-  guidance. It coaches; it does not edit your code or run your tests.
-- **Reference (on demand):** invoke `/lz-tdd:lz-tpp` to have it explain the
-  transformations and their priority ordering.
+- **Does the green step:** with a failing test in view, it picks the highest-priority
+  transformation by TPP that makes the test pass, applies it to the production code, and
+  runs the new test and then the tests of the module it changed with the project's own
+  test command. It ends with one line,
+  `GREEN: <number> (<transformation>) -- <test name> passes; <n> tests green`, adding
+  `-- deviation: <reason>` when it picked a lower-priority transformation on purpose.
+  When only a low-priority transformation fits, it says why it was unavoidable, or,
+  inside the cycle, hands back to `lz-red` for a simpler test.
+- **What it will not do:** edit the failing test, which is the specification, or install
+  a dependency to get a test run. When its change turns another test red and the next
+  candidate does not fix that, it undoes the change and stops.
+- **Explaining:** to have the transformations and their priority ordering explained, use
+  `lz-tdd-coach`.
 
 ## Transformation Priority Premise
 
@@ -109,16 +127,23 @@ For the canonical transformation list and ordering rationale, see
 
 ## What lz-refactor does
 
-`lz-refactor` helps you pick the next named refactoring for a code smell once the
-tests are green, drawing on Martin Fowler's mechanical refactorings and Joshua
-Kerievsky's pattern-directed refactorings.
+`lz-refactor` applies the next named refactoring for a code smell once the tests are
+green, drawing on Martin Fowler's mechanical refactorings and Joshua Kerievsky's
+pattern-directed refactorings.
 
-- **Coach (auto-triggering):** when the tests are green and the code has a smell,
-  it names the smell, routes it to a candidate named refactoring, and walks you
-  through the smallest behavior-preserving steps. It coaches; it does not edit your
-  code or run your tests.
-- **Reference (on demand):** invoke `/lz-tdd:lz-refactor` to have it explain a
-  refactoring, a code smell, a design pattern, or a refactoring principle.
+- **Does the refactor step:** it runs the tests and confirms they pass, names the smell,
+  routes it to a named refactoring, and applies it in small behavior-preserving steps,
+  running the tests after each one. A pattern-directed refactoring first gets a one-line
+  verdict on whether the pattern removes more than it adds; when it does not, the simpler
+  form stays. Code with no tests gets characterization tests first. It ends with one line,
+  `REFACTOR: <refactoring names> -- tests green`, or `REFACTOR: none -- <why>` when no
+  refactoring earns its keep.
+- **What it will not do:** change behavior, edit a test to make it pass, commit unless
+  asked, or install a dependency to get a test run. A refactoring that turns a test red is
+  undone by reversing its own edits, never through git, and the step stops. It also stops
+  before changing an exported symbol whose consumers the local tests do not cover.
+- **Explaining:** to have a refactoring, a code smell, a design pattern, or a refactoring
+  principle explained, use `lz-tdd-coach`.
 
 ## Refactoring
 
@@ -146,6 +171,21 @@ The catalogs are bundled as reference files, not inlined here. See
 Kerievsky pattern-directed refactorings, 23 Gang-of-Four patterns plus 5 extra
 patterns, 19 functional de-patterning idioms, and a unified taxonomy of 28 code
 smells.
+
+## What lz-tdd-coach does
+
+`lz-tdd-coach` (`/lz-tdd:lz-tdd-coach`) explains the ideas behind each step and walks a
+person through the cycle while they write the code themselves.
+
+- **Explaining:** it answers from the same bundled references the other three skills use:
+  the transformations and their ordering, refactorings, code smells, design patterns,
+  choosing and shaping a test, the testing stance, and how the red-green-refactor cycle
+  works as a whole.
+- **Guiding:** it takes the cycle one step at a time. For each step it gives the pick and
+  its reason, the test command to run, and the result to expect, then waits for your
+  result before the next step.
+- **What it will not do:** edit a file or run a test; you make every change. For advice on
+  a single step without edits ("just suggest the next test"), ask that step's skill.
 
 ## License
 

@@ -26,3 +26,4 @@ scattered behavior into one module turns the change into a single, local edit.
 - [Inline Function](../fowler-catalog/inline-function.md#inline-function): pick when the behavior was over-split; pull the pieces back together first, then re-divide cleanly.
 - [Inline Class](../fowler-catalog/inline-class.md#inline-class): pick alongside Inline Function when an over-split class should be merged back before the logic is re-divided.
 - [Split Phase](../fowler-catalog/split-phase.md#split-phase): pick when the gathered functions can combine their output for a later consuming phase.
+- [Normalized Store](../functional-catalog/normalized-store.md#normalized-store): pick when the scattered edits are copies of one entity embedded in many records; keep the entity once in a map keyed by its id and have each record hold only the id.

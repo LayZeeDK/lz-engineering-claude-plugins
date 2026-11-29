@@ -62,7 +62,9 @@ the GSD template with the /mattpocock-skills:pr skill. `.planning/` artifacts al
 - The PR description combines the GSD template (the `generate_pr_body` step of GSD Core's `ship` workflow) with the
   `/mattpocock-skills:pr` skill.
 - The PR carries `.planning/` artifacts, so do not build it with `/gsd-pr-branch`, which filters them out.
-- Opening the PR, or changing an open PR's description, still waits for Lars's explicit yes.
+- Lars, 2026-11-30: "I approve you changing PR descriptions and opening draft PRs. Block on me before merging a
+  PR." So agents may open a milestone PR as a draft and edit any PR's description; merging a PR waits for Lars's
+  explicit yes every time.
 
 Lars, 2026-11-29: "Every milestone should receive a /lars-review round before being closed and merge with /thermos,
 /open-code-review:delegate-review for code review with /security-review and /security-audit:security-audit for

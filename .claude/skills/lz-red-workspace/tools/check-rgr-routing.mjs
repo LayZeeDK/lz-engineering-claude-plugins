@@ -527,11 +527,11 @@ for (const surface of MODE_GATES) {
     continue;
   }
 
-  // The doing bullet only: from `- Doing mode:` (or the older `- Coach mode:`) up to the
-  // `- Explain mode:` (or `- Reference mode:`) bullet. Both label sets are accepted while some skills
-  // still carry the older one.
-  const coachRaw = body.split(/^-\s+(?:Reference|Explain) mode:/m)[0] ?? "";
-  const coach = flatten(coachRaw.replace(/^-\s+(?:Coach|Doing) mode:/m, ""));
+  // The doing bullet only: from `- Doing mode:` up to the `- Explain mode:` bullet. Only these labels
+  // are read, so a skill that goes back to an older label fails here instead of passing on the whole
+  // section.
+  const coachRaw = body.split(/^-\s+Explain mode:/m)[0] ?? "";
+  const coach = flatten(coachRaw.replace(/^-\s+Doing mode:/m, ""));
   const ownedCases = CASES.filter((k) => k.expectedOwner === surface.owner);
 
   // AFFIRMED, not merely PRESENT. This used `covers()`, which is a bare substring test, and a review
@@ -550,11 +550,17 @@ for (const surface of MODE_GATES) {
   const delegates = affirmedPhrasesIn(coach, DELEGATION_PHRASES);
   const reasons = [];
 
-  // Anti-vacuity: an empty or near-empty coach clause would admit nothing and fail below, but a
-  // MISSING bullet would make `coach` empty and the owned-case list is never empty, so the failure is
-  // attributable either way. The explicit floor keeps the reason readable.
-  if (coach === "") {
-    reasons.push("no `- Doing mode:` (or `- Coach mode:`) bullet found in this section");
+  // Anti-vacuity: without a `- Doing mode:` label the split above keeps the whole section, so the
+  // admission test below would pass on tokens from any bullet. Measured: giving lz-red's doing bullet
+  // its older label back left the gate GREEN until this label check existed.
+  if (!/^-\s+Doing mode:/m.test(body) || coach === "") {
+    reasons.push("no `- Doing mode:` bullet found in this section");
+  }
+
+  // The same hole from the other end: without an `- Explain mode:` label the doing bullet runs to the
+  // end of the section and takes in the explain bullet's tokens.
+  if (!/^-\s+Explain mode:/m.test(body)) {
+    reasons.push("no `- Explain mode:` bullet found in this section, so the doing bullet runs to its end");
   }
 
   if (ownedCases.length === 0) {

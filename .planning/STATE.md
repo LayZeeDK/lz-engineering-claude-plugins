@@ -60,7 +60,7 @@ threats_open 0 (2ca0123), validation nyquist-compliant (b28befd), learnings extr
 77.43; 100 owed at milestone end (Pending Todos).
 Earlier phase: 22 (three-way-classifier-correctness-lz-refactor-lz-red) -- 8 of 8 plans executed and merged;
 `gsd-verifier` passed 8/8. HALTED at the blocking-human gate; PR #3 stays held (D-24).
-Plan: 5 of 8
+Plan: 7 of 8
 **THE ROUND THAT MATTERED:** the acceptance review BLOCKED the first close. `lz-refactor/SKILL.md`'s
 intro paragraph still routed behavior changes straight to `lz-tpp`, omitting the two-hop its own
 frontmatter, narrative and branch (c) all state -- the exact dead end ROADMAP SC1 names, surviving in
@@ -123,7 +123,10 @@ and the unprimed reviewer on quick 260803-53q showed the loop's own classifier i
 -- the canonical post-green request falls through lz-refactor and lz-red's catch-all takes it.
 Pre-existing since lz-tdd@0.0.2, not a 0.0.3 regression, and the owner chose to fix the classifier
 as a unit rather than take the available two-line patch. Next: `/gsd-plan-phase 22`.
-Last activity: 2026-11-29 -- Phase 23 wave 4 complete (23-05 lz-refactor doing step); reviewer gate passed
+Last activity: 2026-11-30 -- Phase 23 wave 5 complete (23-06 variant checks, 23-07 docs); reviewer gates
+passed after fixes 132dd72 and 271deb2. Next: `/gsd-code-review 23` before the 23-08 paid run (its plan
+asks for review fixes to land first).
+Prior activity: 2026-11-29 -- Phase 23 wave 4 complete (23-05 lz-refactor doing step); reviewer gate passed
 after fixes 59a3759 and 9a8e35d; open items in todo 2026-11-29-lz-refactor-gate-23-05-open-items.md. Wave 5
 (23-06 variants) executing.
 Prior activity: 2026-11-29 -- Resumed on Lars's word (AFK). 23-05 finished and merged (00fcc51).

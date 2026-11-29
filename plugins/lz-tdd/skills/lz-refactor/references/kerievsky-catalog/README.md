@@ -1,7 +1,7 @@
 # Kerievsky Catalog (Refactoring to Patterns): index
 
-Scope: all 27 Kerievsky pattern-directed refactorings, grouped by their book chapter. Coach mode
-routes a structural / pattern-directed smell here; reference mode looks up a named Kerievsky
+Scope: all 27 Kerievsky pattern-directed refactorings, grouped by their book chapter. The decision procedure
+routes a structural / pattern-directed smell here; lz-tdd-coach looks up a named Kerievsky
 refactoring here. This is a THIN index: entry content lives in per-refactoring leaf files, never
 inlined here (SKEL-04). Kerievsky refactorings compose named Fowler primitives, so this catalog builds
 on the Fowler catalog (`../fowler-catalog/`), authored first.

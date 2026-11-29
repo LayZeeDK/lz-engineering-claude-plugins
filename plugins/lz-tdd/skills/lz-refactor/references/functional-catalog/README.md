@@ -3,8 +3,8 @@
 Scope: the functional renderings of the OO patterns and pattern-directed refactorings (how a GoF
 pattern, a Kerievsky refactoring, or a Fowler FP-analog dissolves into a functional idiom) AND the
 native FP patterns offered alongside an OO alternative (Option/Either, functor/monad, lens/optics,
-currying/partial application, transducers). Coach mode routes a de-patterning or functional-alternative
-decision here; reference mode looks up a named idiom here. This is a THIN index: entry content lives
+currying/partial application, transducers). The decision procedure routes a de-patterning or
+functional-alternative decision here; lz-tdd-coach looks up a named idiom here. This is a THIN index: entry content lives
 in per-idiom leaf files, never inlined here (SKEL-04). Every TypeScript Example is `tsc --strict`-clean.
 
 N:1 contract: unlike the sibling catalogs (gof / kerievsky / extra-patterns), whose READMEs are 1:1

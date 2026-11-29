@@ -97,9 +97,9 @@ const PRISTINE_LINES = [
   "",
   "## Two modes",
   "",
-  "- Coach mode: the request names code and asks which refactoring to apply. Present it via the",
+  "- Doing mode: the request names code and asks which refactoring to apply. Present it via the",
   "  decision procedure above.",
-  "- Reference mode: the request asks to explain a refactoring, a smell, or a principle. Answer from",
+  "- Explain mode: the request asks to explain a refactoring, a smell, or a principle. Answer from",
   "  the fixture reference leaf; do not restate its content here.",
   "",
   "## Sources",
@@ -334,7 +334,7 @@ check("mutation 3 the matched token is NAMED so the report can attribute it", m3
 // POSITIVE control on the token set itself, using the live-shaped mode-gate phrasing D-03 names.
 check(
   "test-state POSITIVE control -- a live-shaped tests-are-green mode gate matches",
-  keysOnTestState("Coach mode: the tests are green and the code has a smell, and the question is which refactoring to apply."),
+  keysOnTestState("Doing mode: the tests are green and the code has a smell, and the question is which refactoring to apply."),
   ["tests are green", "has a smell"]
 );
 // NEGATIVE control: an ask-only condition must return nothing. Without this the token set could be
@@ -480,7 +480,7 @@ const INTRO_LINES = [
   "",
   "## Two modes",
   "",
-  "- Coach mode: the fixture request is handled here.",
+  "- Doing mode: the fixture request is handled here.",
 ].join("\n");
 
 const INTRO_HOP_SPAN =
@@ -568,7 +568,7 @@ const INTRO_WRAPPED_TEST_STATE = [
   "",
   "## Two modes",
   "",
-  "- Coach mode: the fixture request is handled here.",
+  "- Doing mode: the fixture request is handled here.",
 ].join("\n");
 
 const wrappedIntro = introBody(INTRO_WRAPPED_TEST_STATE);

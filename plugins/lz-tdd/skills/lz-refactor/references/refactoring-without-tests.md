@@ -1,7 +1,7 @@
 # Refactoring Safely Without Tests (Feathers)
 
 Scope: the core techniques for changing and refactoring code that has no tests, from Feathers (Working
-Effectively with Legacy Code). The coach falls back here when a smell must be addressed but the target
+Effectively with Legacy Code). The skill falls back here when a smell must be addressed but the target
 code lacks the test coverage that makes ordinary refactoring safe. Feathers treats code without tests
 as the hard case: untested code is risky to change because nothing catches a mistake, so the first job
 is to get a net in place before touching behavior.
@@ -88,7 +88,7 @@ Each technique carries:
   real collaborator implement it, change the client to depend on the interface, and pass a test double
   that implements the interface in tests.
 
-## Using this reference from the coach
+## Using this reference from the decision procedure
 
 When the target code has no tests, do not refactor blind. Pick a seam, pin the current behavior with
 characterization tests, and only then apply the smallest refactoring steps, running the tests after

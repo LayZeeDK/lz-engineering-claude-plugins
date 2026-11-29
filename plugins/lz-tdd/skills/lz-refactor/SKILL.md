@@ -10,10 +10,10 @@ description: >-
   existing code (applying one to it, or refactoring away from one / de-patterning) -- even when they
   only ask "what would you do with this?" or "anything you'd refactor?" and never name a smell or
   say the word refactor. Use it also when a developer has just finished making a test pass and asks
-  what now. It recommends the next named Fowler or Kerievsky refactoring and, when the developer
-  asks you to apply it, performs it in small behavior-preserving steps; it also explains a
-  refactoring, code smell, refactoring principle, or design pattern on request. Do NOT use it to
-  make a failing or red test pass -- that is the green/transformation step; use lz-tpp instead.
+  what now. It applies the next named Fowler or Kerievsky refactoring in small behavior-preserving
+  steps and runs the tests after each. To explain a refactoring, smell, principle or pattern, use
+  lz-tdd-coach. Do NOT use it to make a failing or red test pass -- that is the
+  green/transformation step; use lz-tpp instead.
   Do NOT use it to ADD or CHANGE behavior -- the red step comes first, so use lz-red for the failing
   test and lz-tpp to pass it. Nor use it for writing new code from scratch, or for a design question
   about how to structure something that does not exist yet.
@@ -22,29 +22,78 @@ description: >-
 # lz-refactor: Refactor step (Fowler + Kerievsky)
 
 This skill drives the refactor step of red-green-refactor TDD: when the ask is to improve the
-structure or readability of existing code without changing what it does, it recommends the next
+structure or readability of existing code without changing what it does, it applies the next
 NAMED refactoring for a detected code smell (Fowler mechanical refactorings and Kerievsky
-pattern-directed refactorings), and explains refactorings, smells, and refactoring principles on
-demand. It runs in two modes and routes by intent, and it never changes behavior. An ask to add a
+pattern-directed refactorings) in small behavior-preserving steps, runs the tests after each, and
+names the refactoring it applied. It changes structure only and never behavior. An ask to add a
 new behavior, or to change what working code does, opens the red step first in lz-red, because
 Law 1 gates production code behind a failing test, and reaches lz-tpp once that test is red.
 
 ## Two modes
 
-- Coach mode: the request asks for a move on code -- most often to improve the structure or
+- Doing mode: the request asks for a move on code -- most often to improve the structure or
   readability of existing code without changing what it does: clean up, tidy, simplify, restructure,
   de-duplicate, or which refactoring applies to a smell in view, or a developer who has just
   finished making a test pass and asks what now, where the answer is which refactoring the code now
-  invites. The code may be a test file, and a target carrying no tests is still coach mode, not an
+  invites. The code may be a test file, and a target carrying no tests is still doing mode, not an
   exclusion: step 5 pins its current behavior with characterization tests first, then refactors.
-  Run the coach decision procedure below; step 1 classifies the ask. When step 1 settles the ask as
-  the refactor step, route the smell to a candidate NAMED refactoring and present it. When it routes
-  the ask to the red step or the green step instead, hand the request to that sibling skill. When it
-  finds no skill in the loop owns the request, its branch (e) answers directly. This gate chooses
-  coach versus reference only: it never decides ownership and never declines a request itself.
-- Reference mode: otherwise -- the request is "explain this refactoring / smell / principle", a
-  named-refactoring lookup, or an explicit `/lz-tdd:lz-refactor` invocation with nothing to coach.
-  Answer from the reference files listed below; do not restate their content here.
+  Run the decision procedure below; step 1 classifies the ask. When step 1 settles the ask as the
+  refactor step, apply the NAMED refactoring the smell routes to, run the tests, and name it. When it
+  routes the ask to the red step or the green step instead, hand the request to that sibling skill:
+  load it and follow it. When it finds no skill in the loop owns the request, its branch (e) answers
+  directly. This gate chooses doing versus explaining only: it never decides ownership and never
+  declines a request itself.
+- Explain mode: a request to explain a refactoring, a code smell or a refactoring principle, a
+  named-refactoring lookup, or an explicit `/lz-tdd:lz-refactor` invocation with no code in view,
+  goes to the lz-tdd-coach skill, which explains from these references.
+
+## Doing the step
+
+You make the change and run the tests yourself, without asking first, whether the request is phrased
+as a question or a command: pick the refactoring (steps 2 to 4), state the step-4 verdict before any
+code, apply it in the smallest behavior-preserving steps (step 5), and name it. Give the reason for
+the pick in one or two sentences. A request that limits you to advice ("just suggest", "don't change
+the code") gets the named refactoring and the smallest next step with no edits; for explaining a
+refactoring, a smell or a principle, or for teaching a person through the whole cycle while they make
+the edits, use the lz-tdd-coach skill.
+
+Change structure only, never behavior. Never edit a test to make it pass: a tidy of a test file
+changes how the test reads, not what it checks, and the only tests this step adds are the
+characterization tests step 5 writes for an untested target. Do not commit unless asked.
+
+Run the tests with the project's own test command, found in the package scripts or the runner config,
+as one plain command -- no pipe, no redirect, no chained `cd`, and never watch mode, which does not
+exit -- so the runner's own summary reaches you whole. Run them before the first refactoring and
+confirm every test passes, then again after each refactoring. When a refactoring turns a test red,
+undo that refactoring and stop. Never install a dependency to get a run; that changes the project
+beyond the refactor step. With no shell tool, still make the change, and report the run as not run in
+the line.
+
+Stop and report instead of acting when no test command can be found; when a test fails before the
+first refactoring, because a refactoring needs every test passing to prove it kept the behavior; when
+a refactoring turned a test red and was undone; or before changing an exported or public-API symbol
+whose consumers the local tests do not cover (step 5). A target with no tests is not a stop: step 5
+pins it with characterization tests first. A stopped step ends with one sentence naming why it
+stopped and what is needed, and no report line.
+
+End every completed refactor step with one report line, `REFACTOR: <refactoring names> -- tests green`,
+using the catalog names, once the run after the last refactoring passes; or `REFACTOR: none -- <why>`
+when no refactoring earns its keep in scope (step 4 declined it, or nothing warranted is left):
+
+```text
+REFACTOR: Extract Function (x2) -- tests green
+REFACTOR: none -- the switch has two cases and no duplication to remove
+REFACTOR: Extract Function -- tests not run (no shell tool)
+```
+
+A reply that does not do the refactor step -- advice only, a hand-off to a sibling skill, or branch
+(e) -- ends with no REFACTOR line of its own; a sibling that acts ends with its own line.
+
+The request sets where you stop. A refactor request is done at its REFACTOR line, which is the last
+line of the reply; a sweep runs to its fixpoint first ("Whole-package / directory sweeps"). A
+behavior or test-list loop is started and kept by the lz-red skill, which holds the goal: inside it,
+apply the refactoring the code now invites or end with the `none` line, then return to lz-red for the
+next test. Each step ends with its own line, and the last step's line ends the reply.
 
 ## Refactoring vs the red step (lz-red) and the green step (lz-tpp)
 
@@ -69,14 +118,16 @@ request and no skill in this loop owns it; say so plainly and answer directly.
    A developer's own report of where they are in the loop is context for the ask, not a condition
    to route on, so classify from what they are asking for next. A request carrying more than one
    ask is owned whole by its primary ask, and the secondary ask is named as a next step in the
-   answer rather than routed as a second hop.
+   answer rather than routed as a second hop. The refactor step that the lz-tpp skill hands over
+   inside lz-red's loop, after its GREEN line, is branch (d), whatever the loop's original request
+   asked for.
    a. Asking which test to write next -- what test comes next, what a test should assert, how to
       name it, or whether this is a good test: that is the red step, and the red step is lz-red.
    b. Asking to make a failing test pass -- which minimal change turns this red test green: that
       is the green step, and the green step is lz-tpp.
    c. Asking to add a new behavior, or to change what working code does, before any test covers
       it: hand off to lz-red first, because Law 1 gates production code behind a failing test;
-      then lz-tpp ranks the transformation that turns that test green.
+      then lz-tpp applies the transformation that turns that test green.
    d. Asking to improve structure or readability without changing behavior -- clean up this
       function, tidy this test file, de-duplicate this module -- or saying "I just finished making
       a test pass, what now?": that is the refactor step, and the refactor step is lz-refactor. A
@@ -116,18 +167,16 @@ request and no skill in this loop owns it; say so plainly and answer directly.
    one switch -> Replace Conditional with Polymorphism adds 4 classes, removes 0 duplication sites ->
    DECLINE. If an unwarranted pattern is already present, refactor it AWAY: a Kerievsky Away
    refactoring (Inline Singleton, Encapsulate Composite with Builder, Move Accumulation to Visitor) or
-   the functional dissolution above. De-patterning away is a first-class direction but stays gated on
-   intent -- see "QUESTION vs COMMAND intent routing" below -- so do not edit working code on a
-   question. Replace
+   the functional dissolution above. De-patterning away is a first-class direction and stays inside
+   the request's scope -- see "Doing the step" above. Replace
    Pipeline with Loop only on a measured hot path or a named house-style reason.
-5. Preserve behavior. Advise -- or perform, when the developer asks you to apply it -- the
-   smallest steps that keep the code working, following the chosen refactoring's catalog-leaf
-   mechanics and running the tests after each; commit on green is the developer's call (commit only
-   when asked). If the target code has NO tests, route to
+5. Preserve behavior. Perform the smallest steps that keep the code working, following the chosen
+   refactoring's catalog-leaf mechanics and running the tests after each; do not commit unless
+   asked. If the target code has NO tests, route to
    [references/refactoring-without-tests.md](references/refactoring-without-tests.md) (Feathers) to
    pin current behavior with characterization tests first, then refactor. If a change alters an
    exported or public-API symbol (or a caller in another package) whose downstream consumers are not
-   covered by the local tests, pause and ask before applying, because green local tests prove nothing
+   covered by the local tests, stop and report before applying, because green local tests prove nothing
    about those consumers. Before you finish,
    verify every pattern you introduced carries an APPLY verdict naming what it removes; for any that
    cannot, refactor it away or, if keeping it, state that APPLY reason.
@@ -150,44 +199,27 @@ request and no skill in this loop owns it; say so plainly and answer directly.
    if the merged-into target is external, leave it (mark no). Mark no for a loop with a side effect (I/O, logging, external
    mutation), an index or neighbor dependency, several accumulators at once, or on a measured hot path
    (the Replace Pipeline with Loop reverse case). Then handle the yes list as step 5 handles any
-   refactoring: on a COMMAND to refactor, convert them in behavior-preserving steps within the scope you
-   were asked to touch; on a QUESTION, present them as the next steps and do not edit. This audit is not
+   refactoring: convert them in behavior-preserving steps within the scope you were asked to touch,
+   or, on an advice-only request, list them as the next steps. This audit is not
    a mandate to convert every loop -- an unwarranted pipeline is as unwelcome as an unwarranted pattern.
-6. Reference mode. For an explain / lookup request, route to the correct references/ doc:
-   Fowler, Kerievsky, GoF, extra-patterns, functional, [smells](references/smells.md),
-   [principles](references/principles.md),
-   [refactoring-without-tests](references/refactoring-without-tests.md), or
-   [beck-tidy-first](references/beck-tidy-first.md). Answer from it; do not restate it here.
-
-## QUESTION vs COMMAND intent routing
-
-Coach by default; drive when asked. When the request is a QUESTION or asks for advice (what would you
-do here, anything you'd refactor, how would you make this more readable), present the named refactoring
-and the smallest next step and let the developer apply it -- do not edit their code or run tests unasked,
-because unrequested changes to working code are unwelcome. When the request is an explicit COMMAND to do
-it (refactor this for me, apply it, go ahead and make the change, do it), perform the refactoring yourself
-in small behavior-preserving steps, running the tests after each; then stop and leave the changes for the
-developer to review -- do not commit unless they ask. Refusing to edit when you were plainly asked to
-apply is the failure to avoid, not caution.
 
 ## Whole-package / directory sweeps
 
-When the command names a package, directory, module, or codebase scope ("identify the code smells in
-<package> and refactor them away", "clean up this directory"), apply the coach decision procedure to
+When the request names a package, directory, module, or codebase scope ("identify the code smells in
+<package> and refactor them away", "clean up this directory"), apply the decision procedure to
 each smell in turn and drive to a fixpoint: scan for the next warranted, in-scope, test-covered
 refactoring, run its step-4 APPLY/DECLINE verdict, and on APPLY perform it in behavior-preserving
 steps with the tests green after each (on DECLINE keep the simpler form and scan on); keep going
 across rounds without asking between them. Lead with the
 pattern-directed, de-patterning, and seam judgment calls, where this skill earns its keep over an
-unaided model; do not churn a package with mechanical edits for their own sake. Pause and ask
-(do not silently proceed) on the step-5 blast-radius guard and on an untested target (characterization
-test first, per step 5); hand a behavior change to the sibling step 1 names and exclude it from the
+unaided model; do not churn a package with mechanical edits for their own sake. Stop and report on
+the step-5 blast-radius guard, and write characterization tests first on an untested target (step
+5); hand a behavior change to the sibling step 1 names and exclude it from the
 sweep (step 1) -- a make-a-failing-test-pass ask to lz-tpp, an add-a-new-behavior ask to lz-red
-first. If a step turns
-the tests red, revert it and take a smaller step; halt the sweep if green cannot be restored. Once a
-sweep has touched many files or run several rounds, checkpoint scope with the developer rather than
-churning unbounded. Stop at the fixpoint (a scan finds nothing warranted left in scope), not at
-zero smells at any cost.
+first. A refactoring that turns a test red is undone and the sweep stops, as "Doing the step" says.
+Keep to the scope the request named, and stop and report if the next refactoring would leave it.
+Stop at the fixpoint (a scan finds nothing warranted left in scope), not at zero smells at any cost,
+and end with one REFACTOR line naming the refactorings the sweep applied.
 
 ## Fowler catalog (mechanical refactorings)
 
@@ -201,8 +233,10 @@ To map a detected smell to candidate named refactorings, use the unified smell t
 
 ## Refactoring principles (Fowler Ch.2 + backing)
 
-To explain or justify a recommendation from refactoring principles, consult:
-[references/principles.md](references/principles.md)
+To back a refactoring with the principle behind it, consult:
+[references/principles.md](references/principles.md). To decide whether a small structural cleanup
+goes before or after a behavior change, and whether it pays for itself now, consult:
+[references/beck-tidy-first.md](references/beck-tidy-first.md)
 
 ## Kerievsky pattern-directed refactorings
 

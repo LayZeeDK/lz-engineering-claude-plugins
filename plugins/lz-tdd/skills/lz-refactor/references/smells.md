@@ -3,7 +3,7 @@
 Scope: the unified bad-smell taxonomy. It gathers Fowler's 24 smells (Refactoring, 2nd ed, Ch.3) with
 Kerievsky's Ch.4 smells (Refactoring to Patterns) folded in and deduplicated against them. This index
 is NAVIGATION ONLY: per smell, a recognize-by cue and a link to its leaf. It deliberately carries NO
-candidate refactorings, so a coach must open the smell leaf to confirm the match and see the
+candidate refactorings, so the skill must open the smell leaf to confirm the match and see the
 smell-to-refactoring map. Scan the recognize-by cues for a fuzzy match, then follow the link to
 confirm.
 

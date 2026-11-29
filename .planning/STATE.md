@@ -123,8 +123,10 @@ and the unprimed reviewer on quick 260803-53q showed the loop's own classifier i
 -- the canonical post-green request falls through lz-refactor and lz-red's catch-all takes it.
 Pre-existing since lz-tdd@0.0.2, not a 0.0.3 regression, and the owner chose to fix the classifier
 as a unit rather than take the available two-line patch. Next: `/gsd-plan-phase 22`.
-Last activity: 2026-11-29 -- Resumed on Lars's word (AFK). 23-05 finished and merged (00fcc51); all four
-checks exit 0; reviewer gate (contract + unprimed) running.
+Last activity: 2026-11-29 -- Phase 23 wave 4 complete (23-05 lz-refactor doing step); reviewer gate passed
+after fixes 59a3759 and 9a8e35d; open items in todo 2026-11-29-lz-refactor-gate-23-05-open-items.md. Wave 5
+(23-06 variants) executing.
+Prior activity: 2026-11-29 -- Resumed on Lars's word (AFK). 23-05 finished and merged (00fcc51).
 Prior activity: 2026-11-28 -- PAUSED by Lars ("Pause for the rest of the week when possible"). Wave 4
 (23-05 lz-refactor) stopped mid-plan: worktree agent-af913653be9c0d908 kept with 3 commits and uncommitted
 checker edits; not merged, no reviewer gate yet. Resume only on Lars's word.

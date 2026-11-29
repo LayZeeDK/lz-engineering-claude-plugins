@@ -38,20 +38,20 @@ Law 1 gates production code behind a failing test, and reaches lz-tpp once that 
   invites. The code may be a test file, and a target carrying no tests is still doing mode, not an
   exclusion: step 5 pins its current behavior with characterization tests first, then refactors.
   Run the decision procedure below; step 1 classifies the ask. When step 1 settles the ask as the
-  refactor step, apply the NAMED refactoring the smell routes to, run the tests, and name it. When it
-  routes the ask to the red step or the green step instead, hand the request to that sibling skill:
-  load it and follow it. When it finds no skill in the loop owns the request, its branch (e) answers
-  directly. This gate chooses doing versus explaining only: it never decides ownership and never
-  declines a request itself.
-- Explain mode: a request to explain a refactoring, a code smell or a refactoring principle, a
-  named-refactoring lookup, or an explicit `/lz-tdd:lz-refactor` invocation with no code in view,
-  goes to the lz-tdd-coach skill, which explains from these references.
+  refactor step, apply the NAMED refactoring the smell routes to, run the tests, and name it, or end
+  with the `none` line when step 4 declines it. When it routes the ask to the red step or the green
+  step instead, hand the request to that sibling skill: load it and follow it. When it finds no skill
+  in the loop owns the request, its branch (e) answers directly. This gate chooses doing versus
+  explaining only: it never decides ownership and never declines a request itself.
+- Explain mode: a request to explain a refactoring, a code smell, a design pattern or a refactoring
+  principle, a named-refactoring lookup, or an explicit `/lz-tdd:lz-refactor` invocation with no code
+  in view, goes to the lz-tdd-coach skill, which explains from these references.
 
 ## Doing the step
 
 You make the change and run the tests yourself, without asking first, whether the request is phrased
 as a question or a command: pick the refactoring (steps 2 to 4), state the step-4 verdict before any
-code, apply it in the smallest behavior-preserving steps (step 5), and name it. Give the reason for
+code when the pick is pattern-directed (a mechanical Fowler move needs none), apply it in the smallest behavior-preserving steps (step 5), and name it. Give the reason for
 the pick in one or two sentences. A request that limits you to advice ("just suggest", "don't change
 the code") gets the named refactoring and the smallest next step with no edits; for explaining a
 refactoring, a smell or a principle, or for teaching a person through the whole cycle while they make
@@ -65,7 +65,8 @@ Run the tests with the project's own test command, found in the package scripts 
 as one plain command -- no pipe, no redirect, no chained `cd`, and never watch mode, which does not
 exit -- so the runner's own summary reaches you whole. Run them before the first refactoring and
 confirm every test passes, then again after each refactoring. When a refactoring turns a test red,
-undo that refactoring and stop. Never install a dependency to get a run; that changes the project
+undo that refactoring by reversing your own edits and stop; never undo through git (`checkout`,
+`restore`, `stash`, `reset`), which also discards the developer's uncommitted work. Never install a dependency to get a run; that changes the project
 beyond the refactor step. With no shell tool, still make the change, and report the run as not run in
 the line.
 
@@ -74,10 +75,12 @@ first refactoring, because a refactoring needs every test passing to prove it ke
 a refactoring turned a test red and was undone; or before changing an exported or public-API symbol
 whose consumers the local tests do not cover (step 5). A target with no tests is not a stop: step 5
 pins it with characterization tests first. A stopped step ends with one sentence naming why it
-stopped and what is needed, and no report line.
+stopped, what is needed, and any refactorings it already applied and kept green, and no report line.
+Inside lz-red's loop a stop also ends the loop, since the next test needs a green suite.
 
 End every completed refactor step with one report line, `REFACTOR: <refactoring names> -- tests green`,
-using the catalog names, once the run after the last refactoring passes; or `REFACTOR: none -- <why>`
+using the catalog names, once the run after the last refactoring passes; `REFACTOR: <refactoring
+names> -- tests not run (no shell tool)` when no shell tool can run them; or `REFACTOR: none -- <why>`
 when no refactoring earns its keep in scope (step 4 declined it, or nothing warranted is left):
 
 ```text
@@ -219,7 +222,9 @@ sweep (step 1) -- a make-a-failing-test-pass ask to lz-tpp, an add-a-new-behavio
 first. A refactoring that turns a test red is undone and the sweep stops, as "Doing the step" says.
 Keep to the scope the request named, and stop and report if the next refactoring would leave it.
 Stop at the fixpoint (a scan finds nothing warranted left in scope), not at zero smells at any cost,
-and end with one REFACTOR line naming the refactorings the sweep applied.
+and end with one REFACTOR line naming the refactorings the sweep applied, or the `none` line when it
+applied none. A sweep that stops before its fixpoint ends as a stopped step does: one sentence, no
+REFACTOR line.
 
 ## Fowler catalog (mechanical refactorings)
 

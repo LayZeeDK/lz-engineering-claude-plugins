@@ -212,6 +212,26 @@ const EVASIONS = [
       "  Do NOT use it to ADD or CHANGE behavior",
     expect: "description",
   },
+  {
+    id: "M18a",
+    open: "closed",
+    what: "give the doing bullet its older label back -- the split used to keep the whole section",
+    claim: "[cls-03] mode gate admission reads only the new labels",
+    file: REFACTOR,
+    find: "- Doing mode: the request asks for a move on code",
+    repl: "- Coach mode: the request asks for a move on code",
+    expect: "no `- Doing mode:` bullet found",
+  },
+  {
+    id: "M18b",
+    open: "closed",
+    what: "give the explain bullet its older label back -- the doing bullet then runs to the section end",
+    claim: "[cls-03] mode gate admission reads only the new labels",
+    file: REFACTOR,
+    find: "- Explain mode: a request to explain a refactoring",
+    repl: "- Reference mode: a request to explain a refactoring",
+    expect: "no `- Explain mode:` bullet found",
+  },
 
   // -- OPEN: recorded, expected to EVADE until each is closed ----------------------------------
   {

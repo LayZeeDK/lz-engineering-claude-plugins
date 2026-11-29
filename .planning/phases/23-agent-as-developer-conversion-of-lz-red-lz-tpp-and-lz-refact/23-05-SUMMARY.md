@@ -49,7 +49,7 @@ commits: 4
 plan_head_before: 0e33a6688b1a7e7bc234b36778274afa4262e038
 plan_head_after: dca36707ef989332e7d038ea0f82a6a04cd92a77
 actuals:
-  tokens: 9300
+  tokens: unmeasured (the executor's 9300 was an estimate)
   tasks: 3
   commits: 4
 ---
@@ -202,8 +202,11 @@ gate exit=1
 restored: scratch copy removed (gone)
 ```
 
-Restore: the real tree was never touched (`git status` showed only the intended edits), and the gate on
-the real tree exits 0.
+Restore: the executor's two proofs never touched the real tree (`git status` showed only the intended
+edits), and the gate on the real tree exits 0. The orchestrator's later positive control (see Commits)
+did edit the real lz-refactor SKILL.md and restored it with `git checkout`, after which `git status`
+was clean. The reviewer gate later turned both label checks into evasion entries M18a and M18b, so the
+proof now runs in the workspace check (22 CAUGHT).
 
 ## D-09 note
 
@@ -211,5 +214,37 @@ No coach-era grader was edited. `.claude/skills/lz-refactor-workspace/e2e-nx/run
 tracked coach-era runner left (with its prompts and `behavior-baseline.json`), and it expects the old
 behaviour: its `recommend` mode says "The skill coaches; nothing is applied" (line 16) and its preambles
 split advise from apply by the phrasing of the request (lines 149-163).
+
+## Reviewer gate (G1)
+
+Contract reviewer: 0 blocker, 2 warning, 7 info. Unprimed reviewer: 0 blocker, 9 warning, 6 info.
+Fixed after merge (Claude's triage):
+
+- U5-1, C5-5: the step-4 verdict is stated for a pattern-directed pick only (a mechanical Fowler move
+  needs none); the doing bullet names the `none` ending when step 4 declines.
+- U5-2: principles.md no longer says to commit after each green run or redo in smaller steps; it
+  matches "do not commit unless asked" and "undo and stop".
+- U5-3: undo means reversing Claude's own edits, never `git checkout`, `restore`, `stash` or `reset`,
+  which would discard the developer's uncommitted work.
+- U5-4 (part): a stop inside lz-red's loop ends the loop.
+- U5-8, C5-1: a stopped step names the refactorings it already applied; a sweep ends with its REFACTOR
+  line (or `none`) only at the fixpoint, and a sweep that stops early ends as a stopped step does.
+- U5-11: the no-shell form is part of the stated REFACTOR grammar.
+- C5-2: evasion entries M18a and M18b exercise both label checks (tally 22 CAUGHT).
+- C5-6: the explain bullet lists design patterns. C5-8: beck-tidy-first.md says "tidies".
+- C5-9: the two SUMMARY statements above are corrected.
+
+Left open, with reasons:
+
+- U5-4 (scope): D-04 sets the refactor run as the project's own command before and after each
+  refactoring; narrowing it to the module, as lz-tpp's green run is, would go past the locked decision.
+- U5-5, U5-6, U5-13: characterization tests and seams in the no-tests path predate this plan; a PIN
+  line for lz-refactor and the seam order belong with the Phase 24 graders, not here.
+- U5-7: rejected. Inline Singleton, Encapsulate Composite with Builder and Move Accumulation to Visitor
+  each carry an Away direction in the Kerievsky direction table, which this repo treats as
+  authoritative; a refactoring can move away from one pattern while moving to another.
+- U5-9: branch (c)'s wording is shared by all three step-1 procedures and pinned by the routing corpus;
+  a change there needs its own routing round.
+- U5-10, U5-12, U5-14, U5-15, C5-3, C5-4, C5-7: info, recorded with no change.
 
 <!-- gsd:write-continue -->

@@ -64,9 +64,10 @@ pays for itself, see the Beck backing: [Tidy First?](beck-tidy-first.md).
 ## How to refactor safely
 
 - Take the smallest steps that keep the code working; run the tests after each step.
-- Commit after each green run, so there is always a known-good state to return to.
-- On a failure you cannot immediately explain, revert to the last green commit and redo in smaller
-  steps. Do not debug forward from a broken refactoring.
+- Keep a known-good state after each green run to return to. Commit only when the developer asks;
+  otherwise the last green state is the code as it stood at the last passing run.
+- On a red run, undo your own edits back to the last green state and stop. Do not debug forward
+  from a broken refactoring.
 - Rest the loop on self-testing code: tests that check themselves and run fast enough to run
   constantly. Never refactor on a red suite: get to green first.
 - Prefer your IDE's automated refactoring for a move where one exists; a syntax-tree-based automated

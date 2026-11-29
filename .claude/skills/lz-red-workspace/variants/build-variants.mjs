@@ -142,17 +142,13 @@ const C_POINTER = {
   },
   'lz-tpp': {
     from: [
-      '1. Classify the request by what the developer is asking for, never by the state of the suite. Once',
-      '   a branch below has settled this as the green step, confirm the green phase before ranking',
-      '   anything: exactly one new failing (red) test, all prior tests green, and the code compiles. A',
+      '1. Classify the request by what the developer is asking for, never by the state of the suite. A',
       '   cleanup ask is a structure-only refactoring that belongs to lz-refactor, so it is never',
       '   priority-ranked here. See "The green step vs the red step (lz-red) and the refactor step',
       '   (lz-refactor)" above; do not restate it. Take the FIRST branch that matches:',
     ],
     to: [
-      '1. Classify the request by what the developer is asking for, never by the state of the suite. Once',
-      '   a branch below has settled this as the green step, confirm the green phase before ranking',
-      '   anything: exactly one new failing (red) test, all prior tests green, and the code compiles. A',
+      '1. Classify the request by what the developer is asking for, never by the state of the suite. A',
       '   cleanup ask is a structure-only refactoring that belongs to lz-refactor, so it is never',
       '   priority-ranked here. The full case-to-owner table, the two-hop rule and the edge cases live',
       '   in the plugin-wide routing reference ' + TABLE_CITE + '; read it',

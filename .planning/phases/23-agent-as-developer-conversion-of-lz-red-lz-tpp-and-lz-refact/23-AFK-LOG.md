@@ -15,8 +15,9 @@ credits and a 2-agent cap."
   `claude plugin validate . --strict`). Then the same for 23.1 and 23.2 as far as the run gets.
 - Priority when goals pull apart: correctness of the shipped skills first, then Phase 23 closure, then
   later phases.
-- Gates that still hold: no issue or PR, no repo transfer, no force-push, no paid run beyond the
-  recorded 23-08 pre-approval (core-loop, cap 60 USD), no Fable (no credits), at most 2 agents at once.
+- Gates that still hold: no issue or PR, no repo transfer, no force-push, no paid run without
+  Lars's yes at the time (Lars, 2026-11-30: "Block on me before eval run"; this replaces the 23-08
+  pre-approval), no Fable (no credits), at most 2 agents at once.
 - Escape hatch: if truly stuck, stop and write up why here and in the morning summary.
 
 ## Decision log
@@ -40,3 +41,4 @@ Rows are appended with a `date -u` stamp. All rows are Claude's decisions unless
 | 2026-11-29T23:25:10Z | Recorded Lars's 2026-11-30 approval for draft PRs and PR descriptions in AGENTS.md (04e9633); merging still blocks on him | Project rule home | Lars's message, quoted verbatim |
 | 2026-11-29T23:25:10Z | Ordered `/gsd-code-review 23` before 23-08 Task 1 | 23-08 Task 2 says review fixes to skill text land before the paid run, or Task 1 is redone | 23-08-PLAN Task 2 context |
 | 2026-11-29T23:29:37Z | Lars ran /reload-plugins ("1: Plugins reloaded"); Lars approved Fowler sources going to Phase 23.1's ATTRIBUTION.md ("2: OK") | Answers to the two Blocked on Lars items | Lars's message |
+| 2026-11-29T23:32:13Z | Lars: "Block on me before eval run". The 23-08 pre-approval no longer releases the paid run on its own: Claude prepares Task 1 (free: run set, stubs, price), then stops and waits for Lars's yes before Task 3 | Lars's ruling supersedes the recorded pre-approval for this run | Lars's message, verbatim |

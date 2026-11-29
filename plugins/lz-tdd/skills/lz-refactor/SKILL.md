@@ -51,10 +51,11 @@ Law 1 gates production code behind a failing test, and reaches lz-tpp once that 
 
 You make the change and run the tests yourself, without asking first, whether the request is phrased
 as a question or a command: pick the refactoring (steps 2 to 4), state the step-4 verdict before any
-code when the pick is pattern-directed (a mechanical Fowler move needs none), apply it in the smallest behavior-preserving steps (step 5), and name it. Give the reason for
-the pick in one or two sentences. A request that limits you to advice ("just suggest", "don't change
-the code") gets the named refactoring and the smallest next step with no edits; for explaining a
-refactoring, a smell or a principle, or for teaching a person through the whole cycle while they make
+code when the pick is pattern-directed (a mechanical Fowler move needs none), apply it in the
+smallest behavior-preserving steps (step 5), and name it. Give the reason for the pick in one or two
+sentences. A request that limits you to advice ("just suggest", "don't change the code") gets the
+named refactoring and the smallest next step with no edits; for explaining a refactoring, a smell, a
+design pattern or a principle, or for teaching a person through the whole cycle while they make
 the edits, use the lz-tdd-coach skill.
 
 Change structure only, never behavior. Never edit a test to make it pass: a tidy of a test file
@@ -66,9 +67,9 @@ as one plain command -- no pipe, no redirect, no chained `cd`, and never watch m
 exit -- so the runner's own summary reaches you whole. Run them before the first refactoring and
 confirm every test passes, then again after each refactoring. When a refactoring turns a test red,
 undo that refactoring by reversing your own edits and stop; never undo through git (`checkout`,
-`restore`, `stash`, `reset`), which also discards the developer's uncommitted work. Never install a dependency to get a run; that changes the project
-beyond the refactor step. With no shell tool, still make the change, and report the run as not run in
-the line.
+`restore`, `stash`, `reset`), which also discards the developer's uncommitted work. Never install a
+dependency to get a run; that changes the project beyond the refactor step. With no shell tool,
+still make the change, and report the run as not run in the line.
 
 Stop and report instead of acting when no test command can be found; when a test fails before the
 first refactoring, because a refactoring needs every test passing to prove it kept the behavior; when
@@ -76,12 +77,13 @@ a refactoring turned a test red and was undone; or before changing an exported o
 whose consumers the local tests do not cover (step 5). A target with no tests is not a stop: step 5
 pins it with characterization tests first. A stopped step ends with one sentence naming why it
 stopped, what is needed, and any refactorings it already applied and kept green, and no report line.
-Inside lz-red's loop a stop also ends the loop, since the next test needs a green suite.
+Inside lz-red's loop a stop also ends the loop: report it instead of returning to lz-red.
 
 End every completed refactor step with one report line, `REFACTOR: <refactoring names> -- tests green`,
-using the catalog names, once the run after the last refactoring passes; `REFACTOR: <refactoring
-names> -- tests not run (no shell tool)` when no shell tool can run them; or `REFACTOR: none -- <why>`
-when no refactoring earns its keep in scope (step 4 declined it, or nothing warranted is left):
+using the catalog names, once the run after the last refactoring passes;
+`REFACTOR: <refactoring names> -- tests not run (no shell tool)` when no shell tool can run them; or
+`REFACTOR: none -- <why>` when no refactoring earns its keep in scope (step 4 declined it, or nothing
+warranted is left):
 
 ```text
 REFACTOR: Extract Function (x2) -- tests green
@@ -157,9 +159,10 @@ request and no skill in this loop owns it; say so plainly and answer directly.
      `extra-patterns-catalog`, `functional-catalog`) and `references/smells/<kebab-case-name>.md`.
      For a Kerievsky candidate, that is its kerievsky-catalog leaf. If a built path does not exist,
      follow the link in the smell leaf or the catalog README instead of guessing another name.
-4. Decide whether the pattern earns its keep by one net-cost count, and STATE the verdict before any
-   code. Count what it REMOVES (duplication sites collapsed, obscurity clarified)
-   against what it ADDS (new classes, types, files, indirection). A branch relocated into its own
+4. For a pattern-directed refactoring (a Kerievsky candidate, or a GoF or extra pattern it routes
+   to), decide whether the pattern earns its keep by one net-cost count, and STATE the verdict before
+   any code; a mechanical Fowler move skips this step. Count what it REMOVES (duplication sites
+   collapsed, obscurity clarified) against what it ADDS (new classes, types, files, indirection). A branch relocated into its own
    class or method is added structure, not a removal, so never count it on both sides. Emit one line:
    `Pattern: <name> | APPLY: removes <cost + count> > adds <structure + count>` or
    `Pattern: <name> | DECLINE: adds <structure + count> >= removes <cost + count>; keep <simpler form>`.
@@ -211,7 +214,8 @@ request and no skill in this loop owns it; say so plainly and answer directly.
 When the request names a package, directory, module, or codebase scope ("identify the code smells in
 <package> and refactor them away", "clean up this directory"), apply the decision procedure to
 each smell in turn and drive to a fixpoint: scan for the next warranted, in-scope, test-covered
-refactoring, run its step-4 APPLY/DECLINE verdict, and on APPLY perform it in behavior-preserving
+refactoring, run its step-4 APPLY/DECLINE verdict when it is pattern-directed, and on APPLY (or for
+a mechanical Fowler move) perform it in behavior-preserving
 steps with the tests green after each (on DECLINE keep the simpler form and scan on); keep going
 across rounds without asking between them. Lead with the
 pattern-directed, de-patterning, and seam judgment calls, where this skill earns its keep over an

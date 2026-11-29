@@ -236,15 +236,27 @@ Fixed after merge (Claude's triage):
 
 Left open, with reasons:
 
-- U5-4 (scope): D-04 sets the refactor run as the project's own command before and after each
-  refactoring; narrowing it to the module, as lz-tpp's green run is, would go past the locked decision.
-- U5-5, U5-6, U5-13: characterization tests and seams in the no-tests path predate this plan; a PIN
-  line for lz-refactor and the seam order belong with the Phase 24 graders, not here.
-- U5-7: rejected. Inline Singleton, Encapsulate Composite with Builder and Move Accumulation to Visitor
-  each carry an Away direction in the Kerievsky direction table, which this repo treats as
-  authoritative; a refactoring can move away from one pattern while moving to another.
-- U5-9: branch (c)'s wording is shared by all three step-1 procedures and pinned by the routing corpus;
-  a change there needs its own routing round.
+- U5-4 (scope): D-04 does not name a scope for the refactor run. Kept as the project's own command
+  on purpose: a refactoring can break callers outside the changed module, so a module-only run would
+  miss what the refactor step most needs to catch.
+- U5-5, U5-6, U5-13, U5-9 and the D-12 deviation below: no phase owns them; carried to
+  `.planning/todos/pending/2026-11-29-lz-refactor-gate-23-05-open-items.md` for the milestone audit.
+- U5-7: rejected. The finding is that Encapsulate Composite with Builder and Move Accumulation to
+  Visitor introduce a pattern while step 4 cites them for refactoring a pattern away. Each removes the
+  unwarranted structure it names (hand-built composite construction, accumulation spread over the
+  classes) while it adds another, which is why the Kerievsky direction table lists both as Away and
+  why step 4's net-cost count still applies to what they add.
 - U5-10, U5-12, U5-14, U5-15, C5-3, C5-4, C5-7: info, recorded with no change.
+- D-12 deviation (C5-2): dca3670 added two conditions to `check-rgr-routing.mjs`, an edit beyond a
+  selector change. Porting the gate to TypeScript was outside this plan; the evasion entries M18a and
+  M18b now prove the two conditions, and the port is carried in the todo above.
+
+Re-check (2026-11-29, third reviewer): 10 of the 12 fixes closed, U5-1 and U5-4 partly, and three new
+warnings: R5-1 (step 4 and the sweep still asked every pick for a verdict), R5-2 (the stop-ends-loop
+rule was in lz-refactor only) and R5-6 (deferrals pointed at the removed Phase 24). Closed by the
+follow-up commit: step 4 and the sweep now apply to pattern-directed picks only; lz-red and lz-tpp
+each say a step that stops and reports ends the loop; the deferrals point to the todo above. Info
+R5-3 (design patterns in the advice sentence) and R5-5 (line widths) fixed; R5-4 (principles.md now
+states the skill's rule rather than Fowler's practice) recorded, since the rule is the skill's.
 
 <!-- gsd:write-continue -->

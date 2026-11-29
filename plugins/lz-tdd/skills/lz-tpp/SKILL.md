@@ -86,8 +86,9 @@ no GREEN line of its own; a sibling that acts ends with its own line.
 The request sets where you stop. A request to make a failing test pass is done at its GREEN line,
 which is the last line of the reply. A behavior or test-list loop is started and kept by the lz-red
 skill, which holds the goal: inside it, after the GREEN line, load the lz-refactor skill and follow it
-for the refactor step, then return to lz-red for the next test. Each step ends with its own line, and
-the last step's line ends the reply.
+for the refactor step, then return to lz-red for the next test, unless that step stopped and
+reported, which ends the loop. Each step ends with its own line, and the last step's line ends the
+reply.
 
 ## Transformations vs refactorings
 

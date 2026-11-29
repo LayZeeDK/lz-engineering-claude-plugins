@@ -58,13 +58,19 @@ Until approval, the phase is BUILD-complete and HALTED, and the held pull reques
    that applies to Round B directly, and to Round A's per-arm auto-trigger reading too.
 
 2. **The variant trees are freshly built and the routing selfcheck is GREEN.** The generated trees
-   live under gitignored `out/` and do not survive a fresh checkout. Rebuild and re-prove, in this
-   order:
+   live under gitignored `out/` and do not survive a fresh checkout. From the lz-red workspace
+   (`.claude/skills/lz-red-workspace`), rebuild and re-prove, in this order, before any arm launches:
 
    ```
-   node .claude/skills/lz-red-workspace/variants/build-variants.mjs
-   node .claude/skills/lz-red-workspace/selfcheck-routing.mjs
+   node tools/check-variants.ts build
+   node tools/check-variants.ts
+   node selfcheck-routing.mjs
    ```
+
+   `check-variants.ts build` runs `variants/build-variants.mjs` and records a stamp of the source tree,
+   the builder and `variants/rgr-routing.md`; `check-variants.ts` fails when that stamp is missing or
+   no longer matches, and when any line a variant adds keys on test state. A missing or stale stamp
+   blocks the run: rebuild, never launch an arm over trees the stamp does not vouch for.
 
    This is not ceremony. Crux 3 re-asserts the per-skill `description` frontmatter is BYTE-IDENTICAL
    across all three trees at MEASUREMENT time, not merely at generation time -- and that assertion has

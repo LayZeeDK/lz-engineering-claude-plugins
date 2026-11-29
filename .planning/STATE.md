@@ -60,7 +60,7 @@ threats_open 0 (2ca0123), validation nyquist-compliant (b28befd), learnings extr
 77.43; 100 owed at milestone end (Pending Todos).
 Earlier phase: 22 (three-way-classifier-correctness-lz-refactor-lz-red) -- 8 of 8 plans executed and merged;
 `gsd-verifier` passed 8/8. HALTED at the blocking-human gate; PR #3 stays held (D-24).
-Plan: 4 of 8
+Plan: 5 of 8
 **THE ROUND THAT MATTERED:** the acceptance review BLOCKED the first close. `lz-refactor/SKILL.md`'s
 intro paragraph still routed behavior changes straight to `lz-tpp`, omitting the two-hop its own
 frontmatter, narrative and branch (c) all state -- the exact dead end ROADMAP SC1 names, surviving in
@@ -123,7 +123,9 @@ and the unprimed reviewer on quick 260803-53q showed the loop's own classifier i
 -- the canonical post-green request falls through lz-refactor and lz-red's catch-all takes it.
 Pre-existing since lz-tdd@0.0.2, not a 0.0.3 regression, and the owner chose to fix the classifier
 as a unit rather than take the available two-line patch. Next: `/gsd-plan-phase 22`.
-Last activity: 2026-11-28 -- PAUSED by Lars ("Pause for the rest of the week when possible"). Wave 4
+Last activity: 2026-11-29 -- Resumed on Lars's word (AFK). 23-05 finished and merged (00fcc51); all four
+checks exit 0; reviewer gate (contract + unprimed) running.
+Prior activity: 2026-11-28 -- PAUSED by Lars ("Pause for the rest of the week when possible"). Wave 4
 (23-05 lz-refactor) stopped mid-plan: worktree agent-af913653be9c0d908 kept with 3 commits and uncommitted
 checker edits; not merged, no reviewer gate yet. Resume only on Lars's word.
 Prior activity: 2026-11-28 -- Phase 23 wave 3 complete (23-04 lz-tpp doing step); reviewer gate passed
@@ -736,9 +738,11 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-11-25 (AFK run, `/gsd-plan-phase 22.1`; log in .planning/afk/afk-run-2026-11-25.md)
-Stopped at: Phase 22.1 complete, ready to execute Phase 23.
-Resume file: .planning/phases/22.1-eval-harness-on-claude-plugin-eval-and-slim-claude-p/22.1-01-PLAN.md
+Last session: 2026-11-29 (resumed on Lars's word, AFK; log in
+.planning/phases/23-agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact/23-AFK-LOG.md)
+Stopped at: Session resumed, proceeding to the 23-05 reviewer gate, then wave 5 (23-06, 23-07).
+Resume file: none (HANDOFF.json and .continue-here.md retired at resume)
+Earlier session: 2026-11-25 (AFK run, `/gsd-plan-phase 22.1`; log in .planning/afk/afk-run-2026-11-25.md)
 Earlier: Phase 22.1 context gathered (31d105d); D-11 settled by Lars ("D-11, which suites get ported: OK", option B).
 Prior last session: 2026-08-04 (resume-work -- BOTH zero-spend items DONE, plus a cascaded third task; the
 two metered rounds are the ONLY remaining blockers and neither is approved)

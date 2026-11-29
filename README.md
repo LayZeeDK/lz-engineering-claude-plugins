@@ -49,8 +49,8 @@ the right reason.
   with one line, `RED: <test name> -- fails: <reason>`. Asked for a behavior rather than a
   single test, it hands the red test to `lz-tpp` and keeps the cycle going until every test
   the goal needs passes.
-- **What it will not do:** edit production code beyond that stand-in, or install a
-  dependency to get a test run. A request that limits it to advice ("just suggest") gets
+- **What it will not do:** edit production code itself beyond that stand-in (in the cycle,
+  `lz-tpp` makes the production change), or install a dependency to get a test run. A request that limits it to advice ("just suggest") gets
   the recommendation with no edits.
 - **Explaining:** to have test selection, triangulation, test structure, naming, the
   testing stance, or a red-step anti-pattern explained, use `lz-tdd-coach`.
@@ -63,7 +63,8 @@ case, grow the test list one small step at a time, and triangulate with a second
 concrete example when you need to drive out the general case. Shape the test
 arrange-act-assert (or given-when-then), assert the observable behavior rather than how
 the code produces it, name it for the behavior it pins, and confirm it fails for the
-right reason -- an assertion failure on that behavior, not a compile or setup error.
+right reason -- ideally an assertion failure on that behavior; a not-implemented error from
+a stand-in also counts, but a compile, import or setup error does not.
 `lz-red` also matches the testing stance already present in your codebase instead of
 imposing a single style.
 

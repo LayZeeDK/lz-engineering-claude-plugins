@@ -7,9 +7,17 @@
 
 A public Claude Code plugin marketplace repository that hosts engineering-focused
 plugins for Claude Code. The first plugin is `lz-tdd`, a test-driven-development
-plugin; its first skill is `lz-tpp` (invoked as `/lz-tdd:lz-tpp`), an agent skill
-that operationalizes Robert C. Martin's Transformation Priority Premise (TPP). It
-is for software engineers who use Claude Code and practice TDD.
+plugin. lz-tdd@0.0.2 shipped two skills covering the green and refactor steps of the
+red-green-refactor loop: `lz-tpp` (`/lz-tdd:lz-tpp`) operationalizes Robert C.
+Martin's Transformation Priority Premise for the green step, and `lz-refactor`
+(`/lz-tdd:lz-refactor`, added in lz-tdd@0.0.2) operationalizes Martin Fowler's
+*Refactoring* (2nd ed) and Joshua Kerievsky's *Refactoring to Patterns* for the refactor
+step. A third skill, `lz-red` (`/lz-tdd:lz-red`), for the red (failing-test) step is in
+progress under lz-tdd@0.0.3. In 0.0.3 the three skills do their step: each edits the code,
+runs the tests and ends with one report line, and they hand off to each other until the
+request is done. Explaining TDD ideas and guiding a person through the cycle move to a
+fourth skill, `lz-tdd-coach` (`/lz-tdd:lz-tdd-coach`), which never edits. It is for
+software engineers who use Claude Code and practice TDD.
 
 **Core Value:** `lz-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next
 code transformation by TPP priority order -- the simplest transformation that passes the

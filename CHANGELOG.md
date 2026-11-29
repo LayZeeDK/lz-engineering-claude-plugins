@@ -5,11 +5,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [lz-tdd@0.0.3] - 2026-07-20
+## [lz-tdd@0.0.3] - Unreleased
 
 Adds the `lz-red` skill (`/lz-tdd:lz-red`) to the `lz-tdd` plugin for the red step of
-red-green-refactor TDD, and changes the three step skills so they do their step: each one
-edits the code, runs the tests, and ends with one report line. Asked for a behavior,
+red-green-refactor TDD, and changes `lz-tpp` and `lz-refactor` so that all three step skills
+do their step: each one edits the code, runs the tests, and ends with one report line. Asked for a behavior,
 `lz-red`, `lz-tpp` and `lz-refactor` hand off to each other -- red, green, refactor, then
 the next test -- until the request is done. Explaining the ideas and guiding a person
 through the cycle move to the new `lz-tdd-coach` skill (`/lz-tdd:lz-tdd-coach`). The
@@ -69,6 +69,10 @@ plugin manifest moves to version 0.0.3.
 - **Explaining moves to `lz-tdd-coach`**: `lz-red`, `lz-tpp` and `lz-refactor` no longer
   answer on-demand explanation requests themselves; a question about an idea, or a request
   to be walked through the cycle while making the changes yourself, goes to `lz-tdd-coach`.
+- **More refactorings reachable from smells**: Mutable Data, Duplicated Code, Message
+  Chains, Loops and Shotgun Surgery now point to Encapsulate Collection, Return Modified
+  Value, Parameterize Function, Functor and Monad, Lens and Optics, Transducers and
+  Normalized Store.
 
 ## [lz-tdd@0.0.2] - 2026-07-09
 

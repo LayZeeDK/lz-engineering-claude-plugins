@@ -4,8 +4,8 @@
 
 A public Claude Code plugin marketplace repository that hosts engineering-focused
 plugins for Claude Code. The first plugin is `lz-tdd`, a test-driven-development
-plugin. It ships two dual-mode agent skills covering the green and refactor steps of
-the red-green-refactor loop: `lz-tpp` (`/lz-tdd:lz-tpp`) operationalizes Robert C.
+plugin. lz-tdd@0.0.2 shipped two skills covering the green and refactor steps of the
+red-green-refactor loop: `lz-tpp` (`/lz-tdd:lz-tpp`) operationalizes Robert C.
 Martin's Transformation Priority Premise for the green step, and `lz-refactor`
 (`/lz-tdd:lz-refactor`, added in lz-tdd@0.0.2) operationalizes Martin Fowler's
 *Refactoring* (2nd ed) and Joshua Kerievsky's *Refactoring to Patterns* for the refactor
@@ -68,9 +68,7 @@ refactor step). All 36 milestone requirements satisfied; milestone audit passed;
 Nyquist 11/11 compliant. Full detail archived at
 `.planning/milestones/lz-tdd@0.0.2-{ROADMAP,REQUIREMENTS,MILESTONE-AUDIT}.md`.
 
-**Next milestone:** define via `/gsd-new-milestone` (fresh requirements). Deferred
-candidates below (Future Requirements in the archived REQUIREMENTS) remain the
-starting backlog.
+**Next milestone:** lz-tdd@0.0.3, in progress (see Current Milestone).
 
 **Delivered:**
 
@@ -88,10 +86,11 @@ starting backlog.
   Ch.4 smells; cross-mapped to the Fowler primitives each composes.
 - Oracle-access convention (how copyrighted book content is sourced across phases): books
   present as Markdown under git-ignored `.oracle/` (Fowler 2nd ed; Kerievsky; GoF, in
-  `.oracle/design-patterns/`; and, since 0.0.3, RCM *Clean Code*) are accessed ONLY via the
-  clean-room `oracle`/`oracle-reviewer` agents -- the main context never reads book prose;
-  only own-words answers/verdicts cross back (DST-04). Books with no copy in `.oracle/` --
-  Beck's books (`.oracle/beck-blog/` holds his essays only) -- are answered by the owner.
+  `.oracle/design-patterns/`; since 0.0.3 also RCM *Clean Code* and Metz and Owen *99 Bottles*)
+  are accessed ONLY via the clean-room `oracle`/`oracle-reviewer` agents -- the main context never
+  reads book prose; only own-words answers/verdicts cross back (DST-04). Books with no copy in
+  `.oracle/` -- Beck's books (`.oracle/beck-blog/` holds his essays only) and Feathers -- are
+  answered by the owner or backed by the high-confidence core only (next bullet).
   See phase `07-ORACLE-MODEL.md`.
 - Principle-backing cross-references (no oracle copy owned -- high-confidence core
   only): Beck *TDD by Example* + *Tidy First?* and Feathers *Working Effectively
@@ -179,7 +178,7 @@ Active milestone: **lz-tdd@0.0.3 -- `lz-red` skill (RED phase)** (see Current Mi
 ## Context
 
 - **In progress (lz-tdd@0.0.3, Phase 23):** `lz-red`, `lz-tpp` and `lz-refactor` no longer only recommend: each does its step (edits the code, runs the tests, ends with a `RED:`, `GREEN:` or `REFACTOR:` line), and the three hand off to each other until the request is done. `lz-tdd-coach` explains the ideas and guides a person through the cycle without editing.
-- **Current state (lz-tdd@0.0.2 shipped 2026-07-17):** the `lz-tdd` plugin now ships two dual-mode skills -- `lz-tpp` (green step) and `lz-refactor` (refactor step). lz-refactor bundles five reference catalogs (Fowler 62 refactorings + 24 smells + Ch.2 principles; Kerievsky 27; GoF 23 + 5 extra; Functional 19 idioms) with a unified smell taxonomy, a coach decision procedure, and no-oracle principle backing -- 178 Markdown files, `tsc --strict`-clean TS samples, `claude plugin validate . --strict` clean. All 36 milestone requirements satisfied; audit passed; Nyquist 11/11. Books present under git-ignored `.oracle/` (Fowler 2nd ed, Kerievsky, GoF) were sourced ONLY via the clean-room oracle/oracle-reviewer agents (DST-04). Next: define the post-0.0.2 milestone via `/gsd-new-milestone`.
+- **Last release (lz-tdd@0.0.2, shipped 2026-07-17):** the `lz-tdd` plugin shipped two dual-mode skills -- `lz-tpp` (green step) and `lz-refactor` (refactor step). lz-refactor bundles five reference catalogs (Fowler 62 refactorings + 24 smells + Ch.2 principles; Kerievsky 27; GoF 23 + 5 extra; Functional 19 idioms) with a unified smell taxonomy, a coach decision procedure, and no-oracle principle backing -- 178 Markdown files, `tsc --strict`-clean TS samples, `claude plugin validate . --strict` clean. All 36 milestone requirements satisfied; audit passed; Nyquist 11/11. Books present under git-ignored `.oracle/` (Fowler 2nd ed, Kerievsky, GoF) were sourced ONLY via the clean-room oracle/oracle-reviewer agents (DST-04).
 - **Prior state (lz-tdd@0.0.1 shipped 2026-07-04):** first public release -- marketplace + `lz-tdd` plugin + dual-mode `lz-tpp` skill, ~909 LOC under `plugins/`, MIT-licensed. All 24 requirements satisfied; evals 100%/100% trigger recall/specificity, 29/30 coaching.
 - Authoritative sources (from the brief):
   - The Transformation Priority Premise -- https://blog.cleancoder.com/uncle-bob/2013/05/27/TheTransformationPriorityPremise.html

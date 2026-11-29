@@ -225,3 +225,24 @@ scan's three hits are older lines in PROJECT.md and indecent-exposure.md, outsid
 
 1. Fowler Sources (D-11 item C9) are not added to shipped references; they go to Phase 23.1's
    ATTRIBUTION.md per D-16. Recommendation: confirm. The move stands unless Lars rules otherwise.
+
+## Reviewer gate (G1)
+
+One reviewer checked the docs against the four shipped skills and the plan: 0 blocker, 3 warning,
+9 info. Fixed by the orchestrator after merge:
+
+- D7-1, D7-12: PROJECT.md "What This Is" opens with what lz-tdd@0.0.2 shipped, so the 0.0.3 sentences
+  after it no longer sit beside "dual-mode" as current.
+- D7-2: CLAUDE.md's generated project block carries the same "What This Is" paragraph as PROJECT.md.
+- D7-3: the Normalized Store bullet stays in Shotgun Surgery (one change to an entity means editing
+  every copy) with its condition reworded to name that code edit; the reviewer's alternative, moving it
+  to Mutable Data, was not taken.
+- D7-4, D7-5, D7-6: the 0.0.3 CHANGELOG heading says Unreleased; the summary says lz-red is added and
+  lz-tpp and lz-refactor changed; a Changed bullet lists the seven new smell links.
+- D7-7, D7-8: README's red-step paragraph counts a not-implemented error from a stand-in as a valid red;
+  "will not do" says lz-tpp makes the production change in the cycle.
+- D7-9, D7-10: PROJECT.md's stale "Next milestone" lines are replaced, the 0.0.2 state reads as the
+  last release, and the oracle line names *99 Bottles* and says Feathers has no copy.
+
+Left open: D7-11 (CLAUDE.md's stack block, generated from research/STACK.md, still says coach and
+reference; it changes when that research record is refreshed).

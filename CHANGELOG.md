@@ -7,18 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [lz-tdd@0.0.3] - 2026-07-20
 
-Adds the `lz-red` skill (`/lz-tdd:lz-red`) to the `lz-tdd` plugin: a dual-mode coach and
-reference for the red step of red-green-refactor TDD, guiding which failing unit test to
-write next and how to shape it so it fails for the right reason. With `lz-red` at the red
-step, `lz-tpp` at the green step, and `lz-refactor` at the refactor step, the plugin now
-spans the whole red-green-refactor loop. The plugin manifest moves to version 0.0.3.
+Adds the `lz-red` skill (`/lz-tdd:lz-red`) to the `lz-tdd` plugin for the red step of
+red-green-refactor TDD, and changes the three step skills so they do their step: each one
+edits the code, runs the tests, and ends with one report line. Asked for a behavior,
+`lz-red`, `lz-tpp` and `lz-refactor` hand off to each other -- red, green, refactor, then
+the next test -- until the request is done. Explaining the ideas and guiding a person
+through the cycle move to the new `lz-tdd-coach` skill (`/lz-tdd:lz-tdd-coach`). The
+plugin manifest moves to version 0.0.3.
 
 ### Added
 
-- **`lz-red` skill** (`/lz-tdd:lz-red`): dual-mode red-step coach and reference.
-  Auto-triggers when the question is which failing test to write next or how to shape it,
-  and answers test-selection, structure, naming, and testing-stance questions on demand.
-  It coaches only -- it never edits code or runs tests.
+- **`lz-red` skill** (`/lz-tdd:lz-red`): does the red step. It picks the next failing unit
+  test, writes it, runs it alone with the project's own test command, and confirms it
+  fails for the right reason; when the test calls code that does not exist yet, it adds a
+  stand-in that throws a not-implemented error. It ends with
+  `RED: <test name> -- fails: <reason>`, or with
+  `PIN: <test name> -- passes: pins existing behavior` for a test that pins what the code
+  already does. Asked for a behavior, it hands each red test to `lz-tpp` and keeps the
+  cycle going until every test the goal needs passes.
+- **`lz-tdd-coach` skill** (`/lz-tdd:lz-tdd-coach`): explains test-driven development
+  ideas -- the transformations and their ordering, refactorings, code smells, design
+  patterns, choosing and shaping a test, and the cycle as a whole -- and walks a person
+  through the cycle one step at a time while they make the changes. It never edits a file
+  or runs a test.
 - **RED decision procedure on the Three Laws of TDD spine**: a step-by-step routine that
   classifies the request against the `lz-tpp` and `lz-refactor` seams, chooses the next
   test (running test list, one small step, degenerate starter case, triangulation),
@@ -31,14 +42,33 @@ spans the whole red-green-refactor loop. The plugin manifest moves to version 0.
   the test list, triangulation, type-level assertions, and confirming an assertion failure
   rather than a compile or setup error -- with `tsc --strict`-clean examples.
 - **`lz-tpp` seam**: the red step hands off to `lz-tpp` at the green step (Law 3), and
-  `lz-tpp` gained a reverse pointer back to `lz-red` so the coach classifies the step
+  `lz-tpp` gained a reverse pointer back to `lz-red` so each skill classifies the step
   before acting.
 - **Anti-pattern and Test Desiderata references**: the over-mocking and test-per-class
   anti-pattern and a Test Desiderata tradeoff lens, each bundled as a reference file and
   linked, not inlined.
-- **Manifest and docs**: `lz-tdd` manifest bumped to 0.0.3 with a three-skill description
-  and RED-phase keywords; `README.md` documents `lz-red` alongside `lz-tpp` and
-  `lz-refactor`.
+- **Manifest and docs**: `lz-tdd` manifest bumped to 0.0.3 with a description of the four
+  skills and RED-phase keywords; `README.md` documents `lz-red` and `lz-tdd-coach`
+  alongside `lz-tpp` and `lz-refactor`.
+
+### Changed
+
+- **`lz-tpp` does the green step**: it applies the highest-priority transformation that
+  makes the failing test pass, runs the new test and then the tests of the module it
+  changed, and ends with
+  `GREEN: <number> (<transformation>) -- <test name> passes; <n> tests green`, adding a
+  deviation clause when it picks a lower-priority transformation on purpose. It no longer
+  stops at recommending the transformation.
+- **`lz-refactor` does the refactor step**: it confirms the tests pass, applies the named
+  refactoring in behavior-preserving steps with a test run after each one, undoes a step
+  that turns a test red and stops, and ends with
+  `REFACTOR: <refactoring names> -- tests green` or `REFACTOR: none -- <why>`. It no
+  longer stops at recommending the refactoring.
+- **Advice only on request**: a request that limits a step skill to advice ("just
+  suggest", "don't change the code") gets the recommendation with no edits.
+- **Explaining moves to `lz-tdd-coach`**: `lz-red`, `lz-tpp` and `lz-refactor` no longer
+  answer on-demand explanation requests themselves; a question about an idea, or a request
+  to be walked through the cycle while making the changes yourself, goes to `lz-tdd-coach`.
 
 ## [lz-tdd@0.0.2] - 2026-07-09
 

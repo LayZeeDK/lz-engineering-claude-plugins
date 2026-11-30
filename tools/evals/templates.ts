@@ -1,6 +1,6 @@
 // Slim run templates: a kata at a pinned commit with its toolchain installed from a sha256-checked
-// lockfile, optionally armed (an approvals snapshot written and proved) and given a known-red overlay, committed as
-// one git repository. Each slim run starts in a fresh copy of one. Repository-only; nothing here ships with the plugin.
+// lockfile, optionally given overlays (copied in order, before the arm) and armed (an approvals snapshot written and
+// proved), committed as one git repository. Each slim run starts in a fresh copy of one. Repository-only; nothing here ships with the plugin.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';

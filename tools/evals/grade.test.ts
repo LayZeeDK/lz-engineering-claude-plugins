@@ -232,7 +232,7 @@ const ranTestsRows: readonly (readonly [command: string, kata: boolean, srvx: bo
   ['npx vitestx', false, false],
 ];
 
-// The column of ranTestsRows that holds each template's answer; the kata's three templates share its scripts.
+// The column of ranTestsRows that holds each template's answer; the kata's templates share its scripts.
 const ranTestsColumn: Readonly<Record<string, 1 | 2>> = {
   'gilded-rose-ts': 1,
   'gilded-rose-ts-armed': 1,

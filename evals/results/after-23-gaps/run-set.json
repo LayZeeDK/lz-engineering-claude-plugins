@@ -7,11 +7,7 @@
       "suites": [
         { "suite": "trigger-lz-red", "tags": ["baseline"] },
         { "suite": "trigger-lz-refactor", "tags": ["baseline"] },
-        { "suite": "apply-lz-tpp", "cases": ["apply-lz-tpp-conjured"] },
-        { "suite": "apply-lz-tpp-invoke", "cases": ["apply-lz-tpp-invoke-conjured"] },
-        { "suite": "apply-lz-tpp-prior-red" },
-        { "suite": "apply-lz-refactor", "cases": ["apply-lz-refactor-gr4"] },
-        { "suite": "apply-lz-refactor-invoke", "cases": ["apply-lz-refactor-invoke-gr4"] }
+        { "suite": "apply-lz-tpp", "cases": ["apply-lz-tpp-conjured"] }
       ]
     },
     {
@@ -22,18 +18,6 @@
         { "suite": "trigger-lz-red", "tags": ["boundary"] },
         { "suite": "trigger-lz-refactor", "tags": ["boundary"] }
       ]
-    },
-    {
-      "arm": "gaps-loop",
-      "ref": "d1e342f237624b5ce26895485b16456dfaefb2cc",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "apply-loop" }]
-    },
-    {
-      "arm": "gaps-loop-no-plugin",
-      "ref": null,
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "apply-loop" }]
     }
   ],
   "record": [

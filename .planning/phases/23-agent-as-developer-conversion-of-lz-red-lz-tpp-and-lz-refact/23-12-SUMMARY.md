@@ -451,3 +451,81 @@ Blocked on Lars
 
 Lars's own message naming an option id and a USD cap (for example "gaps, cap 55"), quoted verbatim in the Task 3
 executor's brief and recorded in 23-AFK-LOG.md.
+
+## Task 2 resolution
+
+Lars answered the checkpoint, whose recommendation was `gaps, cap 55`, with his own words: "1: OK" (23-AFK-LOG.md row
+2026-11-30T22:05:00Z). That approves option `gaps` with a 55 USD cap and nothing more; the 23-08 pre-approvals do not
+cover this run, and any spend beyond the plan's stop rule is not approved. Question A was settled earlier ("1: OK",
+2026-11-30T19:20Z, step 5d); Question B was not needed.
+
+## Task 3: paid run
+
+Started 2026-11-30T22:09Z in a fresh executor (worktree `agent-aa8a5c6e718fc8e24`, branch
+`worktree-agent-aa8a5c6e718fc8e24`, base 7db838f).
+
+### Precondition
+
+- Task 2 resolved on Lars's words above; `## Grader review` has no open item.
+- `git log -1 --format=%H -- plugins/lz-tdd` = d1e342f237624b5ce26895485b16456dfaefb2cc, and
+  `git show 0b58e4d:evals/results/after-23-gaps/run-set.json | rg -c '"ref": *"<that full sha>"'` prints 3.
+
+### Setup
+
+- tools/evals had no `node_modules` (no link into the main checkout); `npm.cmd --prefix tools/evals ci
+  --ignore-scripts` from the committed lockfile installed it.
+- Units are launched by the orchestrator's `t3-23-12-run-unit.sh` (owner `gsd-23-12`, `--concurrency 2`,
+  `--lock-minutes` per unit from the plan). The budget check is a scratch script (`t3-23-12-budget.ts`) that reads
+  RESULTS.md's cost lines, every result.json (costUsd plus judgeCostUsd per cell and suite), run folders without a
+  result.json (raw `total_cost_usd`) and recheck.json. Projections per cell, suite and model are Task 1's step-4 means;
+  the ratio is the actual cost of every finished unit over its projection, floor 1.
+
+### Lock-slot ruling (received 2026-11-30T22:20Z, during unit 1)
+
+Lars, verbatim as the orchestrator relayed it: "Next time, follow the /lars-shared-machine protocol. Heavy work should
+be in chunks of at most 30 minutes". Applied to every unit after the trigger unit (already running on its 35-minute
+slot when the ruling arrived):
+
+- `--lock-minutes` at most 30 for every unit, rerun, resume and recheck; the plan's figure where it is already under
+  30 (apply units 15, loop no-plugin 20); the loop plugin arm at 30, split into two parts when a three-cycle run may
+  overrun.
+- Each unit sized from the trigger unit's measured wall clock per run (and, for slim units, from the measured slim
+  runs before it) plus about a quarter margin; the runs and the rate go into the `--lock-note`.
+- One unit at a time, each started only after the previous unit's slot is released.
+- If the guard stops the trigger unit at its slot end (22:49Z), the remaining trigger runs go through `run` again as
+  a new part booked at most 30 minutes.
+
+### Budget checks, one line per unit, written before the unit started
+
+Formula: `spent + 1.10 x ratio x (this unit + rechecks listed + every later unit) <= 55`.
+
+1. 2026-11-30T22:12Z, before unit 1 (trigger): spent 0.00; ratio 1.000 (nothing finished); unit 19.60; rechecks
+   listed 0; later units 24.47; 0.00 + 1.10 x 1.000 x (19.60 + 0.00 + 24.47) = 48.48 <= 55: PASS. On disk then: cell
+   `gaps` with trigger-lz-red [baseline] and trigger-lz-refactor [baseline], cell `gaps-boundary`; the record list
+   complete.
+   Ran: lock acquired at once, held 22:14:06-22:42:15Z (booked 35 min, before the ruling; concurrency 2); 224 of 224
+   done, exit 0; 28.1 minutes, 7.5 s of wall clock per run. After `aggregate`: spent 20.94 (cost lines `gaps` 14.38,
+   `gaps-boundary` 6.56); unit ratio 20.94 / 19.60 = 1.068 (trigger-lz-red 7.00 vs 6.76, trigger-lz-refactor 7.38 vs
+   7.25, boundary lz-red 3.01 vs 2.70, boundary lz-refactor 3.54 vs 2.90); models-ok 224/224, pluginTree 224/224; no
+   recheck.json written (no case listed).
+2. 2026-11-30T22:43Z, before unit 2 (apply-lz-tpp): spent 20.94; ratio 1.068 (trigger unit); unit 1.30; rechecks
+   listed 0; later units 23.17; 20.94 + 1.10 x 1.068 x (1.30 + 0.00 + 23.17) = 49.69 <= 55: PASS. Added:
+   apply-lz-tpp [apply-lz-tpp-conjured]. Slot: 8 slim runs one at a time; after-23's apply-lz-tpp held its slot 4.4
+   minutes (about 33 s per run), plus a quarter is about 6 minutes; booked the plan's 15 (under 30).
+   Ran: lock acquired at once, held about 22:43:10-22:48:06Z (booked 15 min); 8 of 8 done, exit 0. After
+   `aggregate`: spent 22.06 (cost lines `gaps` 15.50, `gaps-boundary` 6.56); apply-lz-tpp 1.12 against 1.30;
+   models-ok 232/232, pluginTree 232/232; no recheck.json. green-line 5/5 Sonnet, 3/3 Opus.
+3. 2026-11-30T22:48Z, before unit 3 (apply-lz-tpp-invoke), pre-check only: spent 22.06; ratio 1.055 (trigger and
+   apply-lz-tpp, 22.06 / 20.91); unit 1.35; rechecks listed 0; later units 21.82; 22.06 + 1.10 x 1.055 x (1.35 + 0.00
+   + 21.82) = 48.95 <= 55: PASS. Not started: the orchestrator held unit 3 for Lars's account switch (no eval process
+   may run while he switches) and a harness change (below). run-set.json unchanged (units 1 and 2); this check is
+   redone after the "go".
+
+### Hold after unit 2 (2026-11-30T22:48Z)
+
+Orchestrator, relaying Lars: (1) Lars approved dropping the timing-sensitive lock for the rest of 23-12, his words "1:
+OK" to the question "Should the rest of 23-12 drop the timing-sensitive flag? Recommendation: yes, through a
+per-run-set `timing` setting, default off, with the wall-clock column of units 3 to 9 marked as not measured." The
+orchestrator makes that harness change on the phase branch and names the commit to merge before unit 3. (2) Lars
+switches the Claude account between units; no eval process runs while he does. From unit 3 on, wall clock is not
+measured: other sessions' load can overlap those units (recorded here and in RESULTS.md).

@@ -165,6 +165,8 @@ test('readTemplates reads the recipes and refuses unknown keys, absolute or pare
   refuse(recipe(f.commit, { arm: { spec: 'a.spec.ts', snapshot: 's.snap' } }), /arm blob must be 40/);
   refuse(recipe(f.commit, { red: { spec: 'r.spec.ts', reporter: 'json' } }), /red: unknown keys reporter/);
   refuse(recipe(f.commit, { overlay: [] }), /overlay must be a relative path or a non-empty list of them/);
+  refuse(recipe(f.commit, { overlay: ['overlays/a', '../x'] }), /overlay must be a relative path of plain names/);
+  refuse(recipe(f.commit, { overlay: ['overlays/a', 1] }), /overlay must be a relative path of plain names/);
 });
 
 test('buildTemplate builds a committed copy of the kata with its toolchain, and reuses it on the next call', () => {

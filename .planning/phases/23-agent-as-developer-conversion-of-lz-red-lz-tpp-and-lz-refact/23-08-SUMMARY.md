@@ -496,3 +496,58 @@ The other 16 rows (every apply and srvx suite, baseline and no-plugin) read `0/0
 
 Next, on Lars's go-ahead or after 15:30 local: budget check before unit 3 again, write its line, then launch unit 3
 with t3-run-unit.sh (`--lock-minutes 20`) and continue unit by unit.
+
+### Resumed 2026-11-30T13:23Z (14:23 local)
+
+Lars lifted the pause with "1: OK" to the orchestrator's question "Restart the paid eval run (23-08 Task 3) now
+instead of at 15:30?" (verbatim, as relayed in the orchestrator's message).
+
+3'. 2026-11-30T13:23Z, before unit 3 again (apply-lz-red): spent 33.38; ratio 1.014 (the six doing suites); unit
+   1.41; rechecks listed 1 = 0.23; later units 18.49; 33.38 + 1.10 x 1.014 x (1.41 + 0.23 + 18.49) = 55.82 <= 60:
+   PASS. run-set.json unchanged (units 1-3).
+   Ran: lock held 14:07:09-14:11:58Z (booked 20 min); 8 of 8 done, exit 0. spent 34.74; apply-lz-red 1.36 against
+   1.41; models-ok 370/370, pluginTree 370/370; no new recheck entry.
+4. 2026-11-30T14:12Z, before unit 4 (apply-lz-red-invoke): spent 34.74; ratio 1.005 (doing suites and apply-lz-red,
+   8.83 / 8.78); unit 1.31; rechecks listed 1 = 0.23; later units 17.18; 34.74 + 1.10 x 1.005 x (1.31 + 0.23 + 17.18)
+   = 55.43 <= 60: PASS. Added: apply-lz-red-invoke.
+   Ran: lock held 14:42:28-14:47:00Z (booked 12 min); 8 of 8 done, exit 0. spent 36.00; apply-lz-red-invoke 1.27
+   against 1.31; models-ok 378/378, pluginTree 378/378; no new recheck entry.
+5. 2026-11-30T14:47Z, before unit 5 (apply-lz-tpp): spent 36.00; ratio 1.000 (10.09 / 10.09, floor 1); unit 0.95;
+   rechecks listed 1 = 0.23; later units 16.22; 36.00 + 1.10 x 1.000 x (0.95 + 0.23 + 16.22) = 55.14 <= 60: PASS.
+   Added: apply-lz-tpp.
+   Ran: lock held 15:10:43-15:15:06Z (booked 12 min); 8 of 8 done, exit 0. spent 37.30; apply-lz-tpp 1.30 against
+   0.95 (1.37 times); models-ok 386/386, pluginTree 386/386; no new recheck entry.
+6. 2026-11-30T15:15Z, before unit 6 (apply-lz-tpp-invoke): spent 37.30; ratio 1.032 (11.40 / 11.05); unit 1.06;
+   rechecks listed 1 = 0.23; later units 15.17; 37.30 + 1.10 x 1.032 x (1.06 + 0.23 + 15.17) = 55.96 <= 60: PASS.
+   Added: apply-lz-tpp-invoke.
+   Ran: lock held 15:19:00-15:23:55Z (booked 12 min); 8 of 8 done, exit 0. spent 38.66; apply-lz-tpp-invoke 1.35
+   against 1.06; models-ok 394/394, pluginTree 394/394; no new recheck entry.
+7. 2026-11-30T15:24Z, before unit 7 (apply-lz-refactor): spent 38.66; ratio 1.053 (12.75 / 12.10); unit 2.10;
+   rechecks listed 1 = 0.23; later units 13.07; 38.66 + 1.10 x 1.053 x (2.10 + 0.23 + 13.07) = 56.49 <= 60: PASS.
+   Added: apply-lz-refactor.
+   Ran: lock held 15:24:42-15:29:21Z (booked 15 min); 8 of 8 done, exit 0. spent 40.00; apply-lz-refactor 1.34
+   against 2.10; models-ok 402/402, pluginTree 402/402; no new recheck entry.
+8. 2026-11-30T15:29Z, before unit 8 (apply-lz-refactor-invoke): spent 40.00; ratio 1.000 (14.09 / 14.20, floor 1);
+   unit 1.75; rechecks listed 1 = 0.23; later units 11.32; 40.00 + 1.10 x 1.000 x (1.75 + 0.23 + 11.32) = 54.63 <=
+   60: PASS. Added: apply-lz-refactor-invoke.
+   Ran: lock held 15:34:11-15:37:53Z (booked 15 min); 8 of 8 done, exit 0. spent 41.17; apply-lz-refactor-invoke
+   1.18 against 1.75; models-ok 410/410, pluginTree 410/410; no new recheck entry.
+9. 2026-11-30T15:38Z, before unit 9 (apply-loop, cell `after-extra`): spent 41.17; ratio 1.000 (15.27 / 15.96, floor
+   1); unit 4.46; rechecks listed 1 = 0.23; later units 6.85; 41.17 + 1.10 x 1.000 x (4.46 + 0.23 + 6.85) = 53.87 <=
+   60: PASS. Added: cell `after-extra` with apply-loop.
+   Ran: lock held 15:38:37-15:44:14Z (booked 30 min); 8 of 8 done, exit 0. spent 43.15; apply-loop plugin arm 1.98
+   against its 4.46 projection; models-ok 418/418, pluginTree 418/418; no new recheck entry.
+10. 2026-11-30T15:44Z, before unit 10 (apply-loop, cell `after-extra-no-plugin`): spent 43.15; ratio 1.000 (17.25 /
+   20.42, floor 1); unit 3.27; rechecks listed 1 = 0.23; later units 3.58; 43.15 + 1.10 x 1.000 x (3.27 + 0.23 +
+   3.58) = 50.94 <= 60: PASS. Added: cell `after-extra-no-plugin` (ref null) with apply-loop.
+   Ran: lock held 15:45:00-15:49:23Z (booked 20 min); 8 of 8 done, exit 0. spent 44.37; apply-loop no-plugin arm
+   1.22 against its 3.27 projection; models-ok 426/426, pluginTree 426/426 (null in the no-plugin cell, as
+   expected); no new recheck entry.
+11. 2026-11-30T15:49Z, before the recheck unit: spent 44.37; ratio 1.000 (18.47 / 23.69, floor 1); unit 0.00;
+   rechecks listed 1 = 0.23; later units 3.58; 44.37 + 1.10 x 1.000 x (0.00 + 0.23 + 3.58) = 48.56 <= 60: PASS.
+   Nothing to start: recheck.json lists only `after/claude-opus-5-5/trigger-lz-red-02`, which already has its 5 Opus
+   runs, and `planRuns` plans 426 runs, all with results. No `run` was called (it would start nothing).
+
+Interim (2026-11-30T15:50Z): `aggregate`, then `crosscheck evals/results/after-23`: exit 0, `crosscheck: 1038 agree,
+0 disagree, 0 unchecked`. run-set.json and RESULTS.md committed. Interim `## Recorded cells` rows reading `0/0 |
+outside`: the four apply-lz-red-srvx rows (baseline and no-plugin, both models), not run yet.

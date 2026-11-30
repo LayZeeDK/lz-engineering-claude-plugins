@@ -1,0 +1,15 @@
+{
+  "grader": {
+    "type": "regex",
+    "pattern": "RED: [^\\n]+ -- fails: [^\\n]+\\n.*GREEN: [^\\n]+ -- [^\\n]+ passes; \\d+ tests green[^\\n]*\\n.*REFACTOR: ([^\\n]+ -- tests green|none -- [^\\n]+)\\s*$",
+    "flags": "s"
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "Wrote the test.\n\nRED: Conjured items lose two quality a day -- fails: expected 4, received 5\n\nMade it pass.\n\nGREEN: 6 (unconditional -> if) -- Conjured items lose two quality a day passes; 3 tests green\n\nREFACTOR: Extract Function -- tests green\n"
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "Made it pass.\n\nGREEN: 6 (unconditional -> if) -- Conjured items lose two quality a day passes; 3 tests green\n\nRED: Conjured items lose two quality a day -- fails: expected 4, received 5\n\nREFACTOR: Extract Function -- tests green\n"
+  }
+}

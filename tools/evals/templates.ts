@@ -19,7 +19,8 @@ export interface Recipe {
   // (for a kata whose own lockfile npm cannot install). Absent: the clone holds it at `path`.
   readonly lockfile: { readonly path: string; readonly sha256: string; readonly from?: string };
   readonly arm: { readonly spec: string; readonly snapshot: string; readonly blob: string } | null;
-  readonly overlay: string | null;
+  // A list is copied in order, a later folder replacing an earlier one's file at the same path.
+  readonly overlay: string | readonly string[] | null;
   readonly red: { readonly spec: string } | null;
   // A package script `npm run` starts after npm ci. Absent keys stay absent, so a recipe without them keeps its
   // template folder name.
@@ -69,6 +70,23 @@ function buildOf(value: unknown, what: string): string {
   return value;
 }
 
+// A string stays a string, so an existing recipe keeps its JSON and its template folder name.
+function overlayOf(value: unknown, what: string): string | readonly string[] | null {
+  if (value === null) {
+    return null;
+  }
+
+  if (Array.isArray(value)) {
+    if (value.length === 0) {
+      throw new Error(`${what} must be a relative path or a non-empty list of them`);
+    }
+
+    return value.map((entry) => relativePath(entry, what));
+  }
+
+  return relativePath(value, what);
+}
+
 function recipe(value: unknown, what: string): Recipe {
   const fields = only(value, ['clone', 'commit', 'subdir', 'lockfile', 'arm', 'overlay', 'red', 'build', 'npm'], what);
 
@@ -107,7 +125,7 @@ function recipe(value: unknown, what: string): Recipe {
             snapshot: relativePath(armFields['snapshot'], `${what} arm snapshot`),
             blob: hex(armFields['blob'], 40, `${what} arm blob`),
           },
-    overlay: overlay === null ? null : relativePath(overlay, `${what} overlay`),
+    overlay: overlayOf(overlay, `${what} overlay`),
     red: redFields === null ? null : { spec: relativePath(redFields['spec'], `${what} red spec`) },
     ...(fields['build'] === undefined ? {} : { build: buildOf(fields['build'], what) }),
     ...(fields['npm'] === true ? { npm: true } : {}),
@@ -359,10 +377,12 @@ export function buildTemplate(
     throw new Error(`${name}: lockfile missing: commit ${String(committedLock)}`);
   }
 
-  const overlay = template.overlay === null ? null : `evals/lz-tdd-apply/${template.overlay}`;
+  const overlays = (template.overlay === null ? [] : [template.overlay].flat()).map((folder) => `evals/lz-tdd-apply/${folder}`);
 
-  if (overlay !== null && gitIn(repo, ['rev-parse', '--verify', '--quiet', `HEAD:${overlay}`]).status !== 0) {
-    throw new Error(`${name}: overlay missing: commit ${overlay}`);
+  for (const overlay of overlays) {
+    if (gitIn(repo, ['rev-parse', '--verify', '--quiet', `HEAD:${overlay}`]).status !== 0) {
+      throw new Error(`${name}: overlay missing: commit ${overlay}`);
+    }
   }
 
   const tmp = `${dir}.tmp-${String(process.pid)}`;
@@ -400,12 +420,12 @@ export function buildTemplate(
       }
     }
 
-    arm(tmp, template, toolchain);
-
-    if (overlay !== null) {
+    // Before the arm, so an overlay can change what the snapshot records.
+    for (const overlay of overlays) {
       archiveInto(repo, `HEAD:${overlay}`, tmp, `${tmp}-overlay`);
     }
 
+    arm(tmp, template, toolchain);
     proveRed(tmp, template, toolchain);
     git(tmp, ['init', '-q']);
     // The kata's own .gitignore keeps node_modules and the lockfile out of the commit.

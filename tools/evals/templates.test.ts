@@ -164,6 +164,7 @@ test('readTemplates reads the recipes and refuses unknown keys, absolute or pare
   refuse(recipe(f.commit.slice(0, 12)), /commit must be 40 lowercase hex digits/);
   refuse(recipe(f.commit, { arm: { spec: 'a.spec.ts', snapshot: 's.snap' } }), /arm blob must be 40/);
   refuse(recipe(f.commit, { red: { spec: 'r.spec.ts', reporter: 'json' } }), /red: unknown keys reporter/);
+  refuse(recipe(f.commit, { overlay: [] }), /overlay must be a relative path or a non-empty list of them/);
 });
 
 test('buildTemplate builds a committed copy of the kata with its toolchain, and reuses it on the next call', () => {
@@ -203,17 +204,74 @@ test('an armed template writes the snapshot with the update flag, proves it with
   assert.equal(readdirSync(`${f.slimRoot}/templates`).length, 1);
 });
 
+test('an armed template copies its overlay in before the update run writes the snapshot', () => {
+  const f = fixture('armed-overlay', (commit, blob) => ({
+    armed: recipe(commit, { arm: { spec: 'test/approvals.spec.ts', snapshot: 'test/__snapshots__/approvals.spec.ts.snap', blob }, overlay: 'overlays/master' }),
+  }));
+  put(`${f.repo}/evals/lz-tdd-apply/overlays/master/test/master.txt`, 'golden master\n');
+  commitAll(f.repo);
+  const calls: Calls = { installs: 0, vitest: [] };
+  const seen: (string | null)[] = [];
+  const fake = fakeToolchain(calls);
+  const toolchain: Toolchain = {
+    ...fake,
+    vitest: (dir, args) => {
+      if (args.includes('-u')) {
+        seen.push(existsSync(`${dir}/test/master.txt`) ? readFileSync(`${dir}/test/master.txt`, 'utf8') : null);
+      }
+
+      return fake.vitest(dir, args);
+    },
+  };
+
+  const dir = buildTemplate(f.repo, f.slimRoot, f.clones, 'armed', toolchain);
+  assert.deepEqual(seen, ['golden master\n']);
+  assert.equal(git(dir, ['show', 'HEAD:test/master.txt']), 'golden master');
+});
+
+test('a recipe overlay may be a list of folders, copied in order before the arm, a later folder winning a shared path', () => {
+  const f = fixture('overlay-list', (commit, blob) => ({
+    listed: recipe(commit, { arm: { spec: 'test/approvals.spec.ts', snapshot: 'test/__snapshots__/approvals.spec.ts.snap', blob }, overlay: ['overlays/a', 'overlays/b'] }),
+  }));
+  put(`${f.repo}/evals/lz-tdd-apply/overlays/a/test/shared.txt`, 'from a\n');
+  put(`${f.repo}/evals/lz-tdd-apply/overlays/a/test/only-a.txt`, 'only a\n');
+  put(`${f.repo}/evals/lz-tdd-apply/overlays/b/test/shared.txt`, 'from b\n');
+  commitAll(f.repo);
+  const calls: Calls = { installs: 0, vitest: [] };
+  const seen: string[][] = [];
+  const fake = fakeToolchain(calls);
+  const toolchain: Toolchain = {
+    ...fake,
+    vitest: (dir, args) => {
+      if (args.includes('-u')) {
+        seen.push(['shared.txt', 'only-a.txt'].map((file) => (existsSync(`${dir}/test/${file}`) ? readFileSync(`${dir}/test/${file}`, 'utf8') : '')));
+      }
+
+      return fake.vitest(dir, args);
+    },
+  };
+
+  const dir = buildTemplate(f.repo, f.slimRoot, f.clones, 'listed', toolchain);
+  assert.deepEqual(seen, [['from b\n', 'only a\n']]);
+  assert.deepEqual([git(dir, ['show', 'HEAD:test/shared.txt']), git(dir, ['show', 'HEAD:test/only-a.txt'])], ['from b', 'only a']);
+  assert.equal(git(dir, ['status', '--porcelain']), '');
+});
+
 test('buildTemplate refuses a missing commit, a changed lockfile and a missing overlay before any install', () => {
   const f = fixture('refuse', (commit) => ({
     gone: recipe('e'.repeat(40)),
     changed: recipe(commit, { lockfile: { path: 'ts/package-lock.json', sha256: 'a'.repeat(64) } }),
     overlaid: recipe(commit, { overlay: 'overlays/red' }),
+    listed: recipe(commit, { overlay: ['overlays/here', 'overlays/gone'] }),
   }));
+  put(`${f.repo}/evals/lz-tdd-apply/overlays/here/test/here.txt`, 'here\n');
+  commitAll(f.repo);
   const calls: Calls = { installs: 0, vitest: [] };
 
   assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'gone', fakeToolchain(calls)), new RegExp(`fetch e{40} into ${f.clones}/demo/kata`));
   assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'changed', fakeToolchain(calls)), /has sha256 [0-9a-f]{64}, not the pinned a{64}/);
   assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'overlaid', fakeToolchain(calls)), /overlay missing/);
+  assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'listed', fakeToolchain(calls)), /overlay missing: commit evals\/lz-tdd-apply\/overlays\/gone$/);
   assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'nope', fakeToolchain(calls)), /has no template nope/);
   assert.equal(calls.installs, 0);
   assert.equal(existsSync(`${f.slimRoot}/templates`) ? readdirSync(`${f.slimRoot}/templates`).length : 0, 0);
@@ -296,13 +354,33 @@ test('npmCliPath finds npm-cli.js in <prefix>/lib/node_modules when node is in <
   assert.equal(npmCliPath('/opt/hostedtoolcache/node/24.22.3/x64/bin/node', 'linux'), '/opt/hostedtoolcache/node/24.22.3/x64/lib/node_modules/npm/bin/npm-cli.js');
 });
 
-test('the committed templates.json pins three GildedRose recipes with clone-relative paths and the srvx recipe with its committed npm lockfile', () => {
+test('the committed templates.json pins six GildedRose recipes with clone-relative paths and the srvx recipe with its committed npm lockfile', () => {
   const repo = evalRepo(process.env);
   const recipes = readTemplates(repo);
   const kata = (name: string): Recipe | undefined => recipes.get(name);
   const gildedRose = ['gilded-rose-ts', 'gilded-rose-ts-armed', 'gilded-rose-ts-conjured-red'];
 
-  assert.deepEqual([...recipes.keys()], [...gildedRose, 'srvx']);
+  assert.deepEqual([...recipes.keys()], [...gildedRose, 'gilded-rose-ts-armed-green', 'gilded-rose-ts-conjured-red-green', 'gilded-rose-ts-green', 'srvx']);
+  // The kata, its lockfile and its arm as gilded-rose-ts-armed has them; the overlays make every test pass first.
+  const armed = kata('gilded-rose-ts-armed');
+  const armedGreen = kata('gilded-rose-ts-armed-green');
+  assert.deepEqual(
+    [armedGreen?.clone, armedGreen?.commit, armedGreen?.subdir, armedGreen?.lockfile, armedGreen?.arm?.spec, armedGreen?.arm?.snapshot],
+    [armed?.clone, armed?.commit, armed?.subdir, armed?.lockfile, armed?.arm?.spec, armed?.arm?.snapshot],
+  );
+  assert.deepEqual([armedGreen?.overlay, armedGreen?.red], [['overlays/placeholders-green', 'overlays/golden-master-no-conjured'], null]);
+  // The snapshot written from the golden master without the Conjured item.
+  assert.equal(armedGreen?.arm?.blob, '46cf244b1c8b23d3cd8bd002ce85678a66ae374d');
+  // The same kata, green apart from the step's own red test (conjured-red-green) or green throughout and unarmed (green).
+  const kataOf = (entry: Recipe | undefined): unknown[] => [entry?.clone, entry?.commit, entry?.subdir, entry?.lockfile];
+  const conjuredRedGreen = kata('gilded-rose-ts-conjured-red-green');
+  const green = kata('gilded-rose-ts-green');
+  assert.deepEqual([kataOf(conjuredRedGreen), kataOf(green)], [kataOf(armed), kataOf(armed)]);
+  assert.deepEqual(
+    [conjuredRedGreen?.arm, conjuredRedGreen?.overlay, conjuredRedGreen?.red],
+    [armedGreen?.arm, ['overlays/placeholders-green', 'overlays/golden-master-no-conjured', 'overlays/conjured-red'], { spec: 'test/vitest/conjured.spec.ts' }],
+  );
+  assert.deepEqual([green?.arm, green?.overlay, green?.red], [null, 'overlays/placeholders-green', null]);
   assert.deepEqual(
     gildedRose.map((name) => kata(name)).map((entry) => `${String(entry?.clone)}@${String(entry?.commit)}:${String(entry?.subdir)}`),
     Array.from({ length: 3 }, () => 'emilybache/GildedRose-Refactoring-Kata@3e0085bfd0da7ca9cc2db23129eb882b9d7184fa:TypeScript'),

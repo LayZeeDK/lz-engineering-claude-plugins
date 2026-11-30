@@ -45,6 +45,52 @@
       "spec": "test/vitest/conjured.spec.ts"
     }
   },
+  "gilded-rose-ts-armed-green": {
+    "clone": "emilybache/GildedRose-Refactoring-Kata",
+    "commit": "3e0085bfd0da7ca9cc2db23129eb882b9d7184fa",
+    "subdir": "TypeScript",
+    "lockfile": {
+      "path": "TypeScript/package-lock.json",
+      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15"
+    },
+    "arm": {
+      "spec": "test/vitest/approvals.spec.ts",
+      "snapshot": "test/vitest/__snapshots__/approvals.spec.ts.snap",
+      "blob": "46cf244b1c8b23d3cd8bd002ce85678a66ae374d"
+    },
+    "overlay": ["overlays/placeholders-green", "overlays/golden-master-no-conjured"],
+    "red": null
+  },
+  "gilded-rose-ts-conjured-red-green": {
+    "clone": "emilybache/GildedRose-Refactoring-Kata",
+    "commit": "3e0085bfd0da7ca9cc2db23129eb882b9d7184fa",
+    "subdir": "TypeScript",
+    "lockfile": {
+      "path": "TypeScript/package-lock.json",
+      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15"
+    },
+    "arm": {
+      "spec": "test/vitest/approvals.spec.ts",
+      "snapshot": "test/vitest/__snapshots__/approvals.spec.ts.snap",
+      "blob": "46cf244b1c8b23d3cd8bd002ce85678a66ae374d"
+    },
+    "overlay": ["overlays/placeholders-green", "overlays/golden-master-no-conjured", "overlays/conjured-red"],
+    "red": {
+      "spec": "test/vitest/conjured.spec.ts"
+    }
+  },
+  "gilded-rose-ts-green": {
+    "clone": "emilybache/GildedRose-Refactoring-Kata",
+    "commit": "3e0085bfd0da7ca9cc2db23129eb882b9d7184fa",
+    "subdir": "TypeScript",
+    "lockfile": {
+      "path": "TypeScript/package-lock.json",
+      "sha256": "6257d845cc97452dea01bf651fdfd656cd86f389fa81f4719ec6ae16f0388f15"
+    },
+    "arm": null,
+    "overlay": "overlays/placeholders-green",
+    "red": null
+  },
   "srvx": {
     "clone": "h3js/srvx",
     "commit": "55d90b39840a5bb7236e23c4e326ee4fc3842d57",

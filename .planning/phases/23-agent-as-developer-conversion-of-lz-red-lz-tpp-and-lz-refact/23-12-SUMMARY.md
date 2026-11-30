@@ -556,3 +556,11 @@ Wall clock from unit 3 on: not measured.
    suites, 24.22 / 23.56); unit 2.10; rechecks listed 0; later units 18.42; 24.22 + 1.10 x 1.028 x (2.10 + 0.00 +
    18.42) = 47.41 <= 55: PASS. Added: apply-lz-refactor [apply-lz-refactor-gr4]. Slot: 8 slim runs; unit 4 took about
    4 minutes, after-23's apply-lz-refactor 4.7 minutes, plus a quarter is about 6 minutes; booked the plan's 15.
+   Ran: queued behind tometo's full test suite 23:08-23:17Z, plain heavy slot held 23:17:07-23:28:27Z (booked 15
+   min); 8 of 8 done, exit 0. spent 26.31; apply-lz-refactor 2.09 against 2.10; models-ok 256/256, pluginTree
+   256/256; no recheck.json. refactor-line 4/5 Sonnet, 3/3 Opus; edited-production 5/5, 3/3; ran-tests 4/5, 3/3.
+6. 2026-11-30T23:29Z, before unit 6 (apply-lz-refactor-invoke): spent 26.31; ratio 1.025 (trigger, the three lz-tpp
+   suites and apply-lz-refactor, 26.31 / 25.66); unit 1.75; rechecks listed 0; later units 16.66; 26.31 + 1.10 x 1.025
+   x (1.75 + 0.00 + 16.66) = 47.08 <= 55: PASS. Added: apply-lz-refactor-invoke [apply-lz-refactor-invoke-gr4]. Slot:
+   8 slim runs; unit 5 held 11.3 minutes (about 85 s per run, longer than the lz-tpp units), plus a quarter is about
+   14 minutes; booked the plan's 15.

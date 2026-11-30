@@ -148,6 +148,24 @@ The items the G1 gates left open (U5-4 scope, U5-5, U5-6, U5-9, U5-13, V6-3, V6-
 D7-11) were not touched. D-04 is unchanged: lz-tpp still runs only the new test and its module's
 tests.
 
+## Independent review of the fixes (orchestrator)
+
+An unprimed reviewer read the merged fixes (2c8f937): 0 blocker, 6 warning, 9 info. The orchestrator
+fixed W-01..W-06 and I-03 in f9b85cd (check-skills.ts, test-first, 40 tests) and 26ca662 (skill
+wording). The reviewer's re-check closed W-01..W-05 and I-03, and found W-06 partly closed and five new
+info items. Then fdf02b4 fixed I-01, N-01 (lz-tpp ranks again after a second impasse instead of being
+told the outcome) and N-04.
+
+Left open (info, recorded for the milestone audit):
+- W-06 rest: the undo check misses inflections ("reverted", "rolled back", "undoes"), `git clean`,
+  and a ban spelled "never undo through GitHub"; it reads SKILL.md, not references/.
+- N-02: the rule that a stop names a still-skipped test lives in lz-red, while inside the loop the stop
+  sentence is often written by lz-tpp or lz-refactor.
+- N-03: the git-command check also fires inside a ban sentence that spells out `git checkout`; no
+  shipped skill does that today.
+- N-05: some branches of the undo patterns have no test; the milestone's 100% mutation run covers it.
+- I-02, I-04..I-09 from that review are info and stay as recorded in its file.
+
 ---
 
 _Fixed: 2026-11-30T01:34:05Z_

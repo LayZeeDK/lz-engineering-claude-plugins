@@ -360,7 +360,15 @@ test('the committed templates.json pins three GildedRose recipes with clone-rela
   const kata = (name: string): Recipe | undefined => recipes.get(name);
   const gildedRose = ['gilded-rose-ts', 'gilded-rose-ts-armed', 'gilded-rose-ts-conjured-red'];
 
-  assert.deepEqual([...recipes.keys()], [...gildedRose, 'srvx']);
+  assert.deepEqual([...recipes.keys()], [...gildedRose, 'gilded-rose-ts-armed-green', 'srvx']);
+  // The kata, its lockfile and its arm as gilded-rose-ts-armed has them; the overlays make every test pass first.
+  const armed = kata('gilded-rose-ts-armed');
+  const armedGreen = kata('gilded-rose-ts-armed-green');
+  assert.deepEqual(
+    [armedGreen?.clone, armedGreen?.commit, armedGreen?.subdir, armedGreen?.lockfile, armedGreen?.arm?.spec, armedGreen?.arm?.snapshot],
+    [armed?.clone, armed?.commit, armed?.subdir, armed?.lockfile, armed?.arm?.spec, armed?.arm?.snapshot],
+  );
+  assert.deepEqual([armedGreen?.overlay, armedGreen?.red], [['overlays/placeholders-green', 'overlays/golden-master-no-conjured'], null]);
   assert.deepEqual(
     gildedRose.map((name) => kata(name)).map((entry) => `${String(entry?.clone)}@${String(entry?.commit)}:${String(entry?.subdir)}`),
     Array.from({ length: 3 }, () => 'emilybache/GildedRose-Refactoring-Kata@3e0085bfd0da7ca9cc2db23129eb882b9d7184fa:TypeScript'),

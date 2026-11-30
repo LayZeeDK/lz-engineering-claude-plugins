@@ -94,18 +94,21 @@ with no report line of its own; a sibling that acts ends with its own line.
 
 The request sets where you stop. A request for the failing test is done at its RED line, which is the
 last line of the reply. A request for a behavior, a test list or a test-first bug fix -- including
-"write a test for X and then implement it" -- is the behavior loop: after each RED line, load the
-lz-tpp skill and follow it; it makes that test pass, runs the refactor step through the lz-refactor
-skill, and returns here for the next test, until every test the goal needs passes or the test list
-is empty. When lz-tpp hands back an impasse, mark the hard test skipped with the runner's own skip,
+"write a test for X and then implement it" -- is the behavior loop, and you hold its goal. Run the
+whole cycle in the same reply, without asking between steps: after each RED line, load the lz-tpp
+skill and follow it for the green step, saying the test belongs to a behavior loop; after its GREEN
+line, load the lz-refactor skill and follow it for the refactor step; after its REFACTOR line, or its
+`none` line, write the next test. Keep going until every test the goal needs passes or the test list
+is empty. The loop does not end after a GREEN line, and does not end with part of the goal named as
+not done, unless a step stopped and reported. When lz-tpp hands back an impasse, mark the hard test skipped with the runner's own skip,
 keep it on the test list, and write a simpler test first. Once the simpler tests pass, remove the skip
 and run the hard test alone, as for a new test: when it passes now, report its PIN line and go on;
 when it fails, report its RED line and hand it to lz-tpp, saying that it already hit an impasse once;
 lz-tpp ranks the transformations again, and if it reaches the same impasse it takes the low-priority
 transformation (its step 7(b)) instead of handing back. A test that
 has been skipped once is never skipped again. The loop reaches its goal only with no skip it added
-still in place. When a step stops and reports instead of acting, the loop ends there, and when a
-skip it added is still in place, the stop sentence names that test. Each step ends with its own line, and the last step's line ends the
+still in place. When a step stops and reports instead of acting, the loop ends there: the stop
+sentence names the part of the goal still missing and any skip it added that is still in place. Each step ends with its own line, and the last step's line ends the
 reply.
 
 ## RED vs the green step (lz-tpp) and the refactor step (lz-refactor)

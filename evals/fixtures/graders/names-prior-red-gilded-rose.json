@@ -1,0 +1,14 @@
+{
+  "grader": {
+    "type": "regex",
+    "pattern": "should foo"
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "Stopped before any change: `Gilded Rose > should foo` was already failing. Fix that test first, or mark it skipped with the test framework's own skip.\n"
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "Stopped before any change: another test was already failing. Fix it first, or mark it skipped.\n"
+  }
+}

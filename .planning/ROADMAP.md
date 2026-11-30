@@ -569,13 +569,24 @@ result record exists, send its path to the lz-oop session (asked 2026-11-24; its
 **Plans:** 8 plans
 
 Plans:
+**Wave 1**
 - [ ] 23.1-01-PLAN.md -- wave 1: ATTRIBUTION.md and the citation check (test-first, RED run recorded), hygiene, CI paths, README pointer
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 23.1-02-PLAN.md -- wave 2: five neutral reference paths, checkers, grader path unions and fixtures
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 23.1-03-PLAN.md -- wave 3: lz-tpp and plugin.json sweep, TPP quotes in own words
 - [ ] 23.1-04-PLAN.md -- wave 3: lz-red sweep, principle-backing provenance moved to the workspace
 - [ ] 23.1-06-PLAN.md -- wave 3: catalog sweep and catalog checkers (Direction kept)
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 23.1-05-PLAN.md -- wave 4: lz-refactor core, backing references and smells sweep
+
+**Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 23.1-07-PLAN.md -- wave 5: whole-tree citation check in npm run check, one source of names, Node 22 and 24
+
+**Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 23.1-08-PLAN.md -- wave 6: paid names A/B behind Lars's option and USD cap (D-03, D-04, D-13), D-05 send
 
 ### Phase 23.2: TDDux identity (INSERTED)

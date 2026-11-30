@@ -22,6 +22,12 @@
         { "suite": "trigger-lz-red", "tags": ["boundary"] },
         { "suite": "trigger-lz-refactor", "tags": ["boundary"] }
       ]
+    },
+    {
+      "arm": "gaps-loop",
+      "ref": "d1e342f237624b5ce26895485b16456dfaefb2cc",
+      "models": { "claude-sonnet-5-5": 3 },
+      "suites": [{ "suite": "apply-loop" }]
     }
   ],
   "record": [

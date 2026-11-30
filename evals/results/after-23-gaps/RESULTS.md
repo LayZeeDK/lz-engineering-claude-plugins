@@ -42,10 +42,10 @@
 ## Arm gaps
 
 - Ref: d1e342f237624b5ce26895485b16456dfaefb2cc
-- claude-sonnet-5-5: 120 runs; models that ran (CLI output): claude-sonnet-5-5
-- claude-opus-5-5: 72 runs; models that ran (CLI output): claude-opus-5-5
-- Cost (agent plus judge): $19.75
-- Wall clock (summed): 3599 s
+- claude-sonnet-5-5: 125 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 75 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $22.03
+- Wall clock (summed): 4240 s
 
 | Suite | Side | Model | Grader | Passed |
 |---|---|---|---|---|
@@ -121,6 +121,14 @@
 | apply-lz-refactor | with | claude-opus-5-5 | ran-tests | 3/3 |
 | apply-lz-refactor | with | claude-opus-5-5 | refactor-line | 3/3 |
 | apply-lz-refactor | with | claude-opus-5-5 | skill-fired | 3/3 |
+| apply-lz-refactor-invoke | with | claude-sonnet-5-5 | edited-production | 5/5 |
+| apply-lz-refactor-invoke | with | claude-sonnet-5-5 | leaf-read | 0/5 |
+| apply-lz-refactor-invoke | with | claude-sonnet-5-5 | ran-tests | 4/5 |
+| apply-lz-refactor-invoke | with | claude-sonnet-5-5 | refactor-line | 4/5 |
+| apply-lz-refactor-invoke | with | claude-opus-5-5 | edited-production | 3/3 |
+| apply-lz-refactor-invoke | with | claude-opus-5-5 | leaf-read | 2/3 |
+| apply-lz-refactor-invoke | with | claude-opus-5-5 | ran-tests | 3/3 |
+| apply-lz-refactor-invoke | with | claude-opus-5-5 | refactor-line | 3/3 |
 
 ## Arm gaps-boundary
 
@@ -169,3 +177,4 @@
 | apply-lz-tpp-invoke | gaps | no without arm |
 | apply-lz-tpp-prior-red | gaps | no without arm |
 | apply-lz-refactor | gaps | no without arm |
+| apply-lz-refactor-invoke | gaps | no without arm |

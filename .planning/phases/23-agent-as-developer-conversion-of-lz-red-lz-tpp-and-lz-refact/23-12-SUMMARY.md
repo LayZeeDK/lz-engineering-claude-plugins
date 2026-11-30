@@ -564,3 +564,15 @@ Wall clock from unit 3 on: not measured.
    x (1.75 + 0.00 + 16.66) = 47.08 <= 55: PASS. Added: apply-lz-refactor-invoke [apply-lz-refactor-invoke-gr4]. Slot:
    8 slim runs; unit 5 held 11.3 minutes (about 85 s per run, longer than the lz-tpp units), plus a quarter is about
    14 minutes; booked the plan's 15.
+   Ran: plain heavy slot held 23:29:39-23:40:55Z (booked 15 min); 8 of 8 done, exit 0. spent 28.59;
+   apply-lz-refactor-invoke 2.28 against 1.75 (1.31 times); models-ok 264/264, pluginTree 264/264; no recheck.json.
+   refactor-line 4/5 Sonnet, 3/3 Opus; edited-production 5/5, 3/3.
+7. 2026-11-30T23:42Z, before unit 7 (apply-loop, cell `gaps-loop`, all 8 runs): spent 28.59; ratio 1.043 (trigger,
+   the three lz-tpp suites and both apply-lz-refactor suites, 28.59 / 27.41); unit 13.39; rechecks listed 0; later
+   units 3.27; 28.59 + 1.10 x 1.043 x (13.39 + 0.00 + 3.27) = 47.70 <= 55: PASS.
+   Slot sizing under Lars's 30-minute ruling: the measured slim rates (apply-lz-refactor and -invoke about 60 s per
+   Sonnet run, 113 s per Opus run; lz-red and lz-tpp steps about 35 to 45 s) put one three-cycle loop run at about
+   6.5 minutes on Sonnet and 9.5 on Opus, 61 minutes for the 8 runs, 76 with a quarter added. The harness has no run
+   subset option, so the unit goes in parts by the cell's model counts, raised part by part to the Task 1 values
+   (Sonnet 5, Opus 3); each part is booked at most 30 minutes and resized from the part before it. Part A: cell
+   `gaps-loop` added with `claude-sonnet-5-5: 3` (about 20 minutes, 24 with a quarter), booked 30.

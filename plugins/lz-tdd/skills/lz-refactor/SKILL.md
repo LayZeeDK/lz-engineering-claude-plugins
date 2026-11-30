@@ -77,6 +77,11 @@ a refactoring turned a test red and was undone; or before changing an exported o
 whose consumers the local tests do not cover (step 5). A target with no tests is not a stop: step 5
 pins it with characterization tests first. A stopped step ends with one sentence naming why it
 stopped, what is needed, and any refactorings it already applied and kept green, and no report line.
+Inside lz-red's loop, a test that fails in the first run right after lz-tpp's GREEN line may be that
+green change breaking a module lz-tpp did not run: undo lz-tpp's change by reversing its edits and run
+the tests again. When the failure is gone, the green change caused it: leave the change undone and
+stop, naming the transformation and the test it broke. When the failure remains, it was red before:
+put lz-tpp's change back and stop as for any test that fails before the first refactoring.
 Inside lz-red's loop a stop also ends the loop: report it instead of returning to lz-red.
 
 End every completed refactor step with one report line, `REFACTOR: <refactoring names> -- tests green`,

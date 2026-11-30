@@ -21,13 +21,14 @@
 // every ref their runs need (dist/eval/<sha12>/plugin from `git archive`, and lz-tdd-<cases key>/ = plugin/ plus the committed
 // plugin-eval cases), so a run never tests the working tree.
 // <run set dir>/run-set.json names the cells: {"cells": [{"arm", "ref", "models": {"<model>": <runs>}, "suites":
-// [{"suite", "tags"?, "cases"?}]}], "record"?: [...]}. A run is done when its result.json exists, and `run` never
+// [{"suite", "tags"?, "cases"?}]}], "record"?: [...], "timing"?: true}. A run is done when its result.json exists, and `run` never
 // starts it again; a run folder without one is a run that died, which `run` leaves alone and names. `rerun` moves
 // the named runs into set-aside-<n> and starts them fresh; `resume` continues a slim run's own session into
 // raw/result-resume-<n>.json (plugin eval has no resume). Both refuse a run that has a result. A <run dir> is a path
 // relative to the run set (head/claude-sonnet-5-5/<case>/run-1) or an absolute one. `run` starts plugin-eval runs on
 // --concurrency workers, then slim runs one at a time. A paid run (any backend but stubs.ts) holds the machine's
-// heavy-run lock as a timing-sensitive slot for all its suites; a stub run holds it only for a slim suite marked heavy.
+// heavy-run lock for all its suites, as a timing-sensitive slot only when the run set sets "timing": true (wall clock
+// is then a measured result); a stub run holds it only for a slim suite marked heavy.
 // Environment: LZ_EVAL_REPO (the repository whose evals/ the harness reads; default this repository),
 // LZ_EVAL_CLAUDE (the claude binary; a .ts file runs under this Node.js), LZ_EVAL_RUN_SLIM (default
 // ~/.claude/references/slim-claude-p/run-slim.ts), LZ_EVAL_STAGE_ROOT (default <repo>/dist/eval), LZ_EVAL_SLIM_ROOT
@@ -159,8 +160,8 @@ function writeRecheck(runSet: RunSet, listed: Record<string, number>): void {
 
 interface Context extends PluginEvalContext, SlimContext {}
 
-// A paid run measures cost and wall clock, so every suite in it holds a timing-sensitive slot.
-function lockMode(runs: readonly PlannedRun[], env: NodeJS.ProcessEnv): LockMode {
+// A paid run holds a heavy slot; it holds a timing-sensitive one only when its run set measures wall clock.
+function lockMode(runSet: RunSet, runs: readonly PlannedRun[], env: NodeJS.ProcessEnv): LockMode {
   const paid = runs.some((run) => {
     const command = isSlim(run) ? runSlimCommand(env) : claudeCommand(env);
 
@@ -168,7 +169,7 @@ function lockMode(runs: readonly PlannedRun[], env: NodeJS.ProcessEnv): LockMode
   });
 
   if (paid) {
-    return 'timing';
+    return runSet.timing ? 'timing' : 'heavy';
   }
 
   return runs.some((run) => isSlim(run) && run.suite.heavy) ? 'heavy' : 'none';
@@ -189,7 +190,7 @@ async function startRuns(
   const slimRuns = runs.filter(isSlim);
 
   return withHeavyLock(
-    lockMode(runs, process.env),
+    lockMode(runSet, runs, process.env),
     `lz-tdd eval ${runSet.name}: ${String(pluginRuns.length)} plugin eval runs, ${String(concurrency)} at a time, then ${String(slimRuns.length)} slim claude -p runs, one at a time${note}`,
     minutes,
     async () => {
@@ -303,7 +304,7 @@ if (import.meta.main) {
       throw new Error(`each of these runs has a result, which ${String(command)} never replaces: ${done.map((run) => shortName(runSet, run)).join(', ')}`);
     }
 
-    if (lockMode(todo, process.env) !== 'none') {
+    if (lockMode(runSet, todo, process.env) !== 'none') {
       required('LZ_EVAL_HEAVY_LOCK', process.env);
       required('LZ_EVAL_LOCK_OWNER', process.env);
 
@@ -351,7 +352,7 @@ if (import.meta.main) {
       }
 
       outcomes = await withHeavyLock(
-        lockMode(todo, process.env),
+        lockMode(runSet, todo, process.env),
         `lz-tdd eval ${runSet.name}: resume ${String(todo.length)} slim claude -p runs${note}`,
         lockMinutes(todo),
         () => runAll(todo, 1, (run) => resumeSlimRun(run, ctx, sessions.get(run.runDir) ?? '')),

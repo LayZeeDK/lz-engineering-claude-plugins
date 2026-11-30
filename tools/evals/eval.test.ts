@@ -178,7 +178,7 @@ test('a slim run starts in a copy of its suite template, after its case scaffold
   assert.deepEqual([result['backend'], result['graded'], result['pluginTree']], ['slim', true, pluginTree(repo, sha)]);
 });
 
-test('a paid run books the timing-sensitive lock for a plugin-eval suite, and refuses before any spawn without it', () => {
+test('a paid run books the heavy lock for a plugin-eval suite, not timing-sensitive by default, and refuses before any spawn without it', () => {
   const repo = `${root}/paid`;
   const stubDir = `${root}/paid-stub`;
   const setDir = `${root}/sets/paid`;
@@ -218,10 +218,45 @@ test('a paid run books the timing-sensitive lock for a plugin-eval suite, and re
     calls.map((call) =>
       Array.isArray(call) ? [call[0], call.includes('--timing'), call.includes('--minutes') ? call[call.indexOf('--minutes') + 1] : null] : null,
     ),
-    [['wait', false, '7'], ['acquire', true, '7'], ['release', false, null]],
+    [['wait', false, '7'], ['acquire', false, '7'], ['release', false, null]],
   );
   const acquired = calls[1];
   assert.match(Array.isArray(acquired) ? String(acquired[acquired.indexOf('--task') + 1]) : '', /^lz-tdd eval .*\(part 1 of 3\)$/);
+});
+
+test('a paid run of a run set that sets timing books a timing-sensitive slot', () => {
+  const repo = `${root}/paid-timing`;
+  const setDir = `${root}/sets/paid-timing`;
+  const sha = demoRepo(repo);
+  put(
+    `${setDir}/run-set.json`,
+    JSON.stringify({ timing: true, cells: [{ arm: 'head', ref: sha, models: { 'claude-sonnet-5-5': 1 }, suites: [{ suite: 'demo' }] }] }),
+  );
+  const claude = `${root}/paid-timing-claude.ts`;
+  const stub = join(import.meta.dirname, 'stubs.ts');
+  put(
+    claude,
+    `import { spawnSync } from 'node:child_process';\nconst ran = spawnSync(process.execPath, [${JSON.stringify(stub)}, ...process.argv.slice(2)], { stdio: 'inherit' });\nprocess.exit(ran.status ?? 1);\n`,
+  );
+  const log = `${root}/paid-timing-lock.jsonl`;
+  const lock = `${root}/paid-timing-lock.ts`;
+  put(lock, `import { appendFileSync } from 'node:fs';\nappendFileSync(${JSON.stringify(log)}, JSON.stringify(process.argv.slice(2)) + '\\n');\n`);
+  const env = {
+    LZ_EVAL_REPO: repo,
+    LZ_EVAL_STAGE_ROOT: `${root}/paid-timing-stage`,
+    LZ_EVAL_CLAUDE: claude,
+    LZ_EVAL_STUB_DIR: `${root}/paid-timing-stub`,
+    LZ_EVAL_HEAVY_LOCK: lock,
+    LZ_EVAL_LOCK_OWNER: 'eval-test',
+  };
+
+  const ran = evalCli(['run', setDir, '--lock-minutes', '7'], env);
+  assert.equal(ran.status, 0, ran.output);
+  const calls = readFileSync(log, 'utf8').split('\n').filter((line) => line !== '').map((line): unknown => JSON.parse(line));
+  assert.deepEqual(
+    calls.map((call) => (Array.isArray(call) ? [call[0], call.includes('--timing')] : null)),
+    [['wait', false], ['acquire', true], ['release', false]],
+  );
 });
 
 test('stage prints the case target of a ref for the committed cases, and a ref that is no commit fails', () => {

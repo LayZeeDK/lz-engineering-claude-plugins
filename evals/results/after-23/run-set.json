@@ -14,20 +14,8 @@
         { "suite": "doing-lz-tpp", "cases": ["doing-lz-tpp-01"] },
         { "suite": "doing-lz-tpp-invoke", "cases": ["doing-lz-tpp-invoke-01"] },
         { "suite": "doing-lz-refactor", "cases": ["doing-lz-refactor-00"] },
-        { "suite": "doing-lz-refactor-invoke", "cases": ["doing-lz-refactor-invoke-00"] },
-        { "suite": "apply-lz-red", "cases": ["apply-lz-red-r1"] },
-        { "suite": "apply-lz-red-invoke", "cases": ["apply-lz-red-invoke-r1"] },
-        { "suite": "apply-lz-tpp", "cases": ["apply-lz-tpp-conjured"] },
-        { "suite": "apply-lz-tpp-invoke", "cases": ["apply-lz-tpp-invoke-conjured"] },
-        { "suite": "apply-lz-refactor", "cases": ["apply-lz-refactor-gr4"] },
-        { "suite": "apply-lz-refactor-invoke", "cases": ["apply-lz-refactor-invoke-gr4"] }
+        { "suite": "doing-lz-refactor-invoke", "cases": ["doing-lz-refactor-invoke-00"] }
       ]
-    },
-    {
-      "arm": "after-srvx",
-      "ref": "fdf02b49987e936374e31c673c14b81b9a76eec0",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "apply-lz-red-srvx" }, { "suite": "apply-lz-red-srvx-invoke" }]
     }
   ],
   "record": [

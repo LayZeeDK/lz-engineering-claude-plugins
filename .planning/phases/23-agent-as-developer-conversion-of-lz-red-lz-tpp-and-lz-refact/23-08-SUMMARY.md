@@ -416,3 +416,24 @@ evals/results/after-23 (costUsd plus judgeCostUsd per suite), run folders withou
 2. 2026-11-30T05:46Z, before unit 2 (doing): spent 25.54; ratio 1.071 (trigger and routing unit, no doing, apply
    or srvx suite finished); unit 7.37; rechecks listed 1 = 0.23 (2 Opus runs of trigger-lz-red); later units 19.90;
    25.54 + 1.10 x 1.071 x (7.37 + 0.23 + 19.90) = 57.94 <= 60: PASS. Added: the six doing suites.
+   Ran: waited behind tometo 05:46-06:36Z, acquired 06:36:39Z (booked 20 min). The two Opus recheck runs of
+   trigger-lz-red-02 (run-4, run-5) started first and were refused at once: "usage limit: You've hit your 5-hour
+   limit - resets 10:40am (Europe/Copenhagen)" (raw/refused.txt). The harness stopped the run set before any doing
+   run started (no doing run folder exists), released the lock at 06:36:43Z, exit 1.
+
+### Usage-limit stop (2026-11-30T06:36Z, 07:36 local)
+
+State: unit 1 complete (312 of 312); unit 2 not run. run-set.json on disk (committed with this stop) holds unit 1
+and unit 2 (the six doing suites), and `planRuns` plans 362 runs: 312 done, 48 doing runs with no folder, and the 2
+limit-stopped recheck runs. spent 25.54 USD of 60 (RESULTS.md cost line); the two refused runs left no
+`total_cost_usd`, at most 0.23 USD at the suite's Opus mean, very likely 0 since they were refused before any turn.
+models-ok 312/312, pluginTree 312/312. RESULTS.md committed as interim: every `## Recorded cells` row reads `0/0 |
+outside` and is `not run` (all 22 rows: the doing, apply and srvx suites have not run yet); it is no finding.
+
+What to run next, after the limit resets (10:40 local), from this worktree:
+1. Budget check before unit 2 again (scratch `budget.ts <run set> 2`; expected unchanged, 57.94 or 58.19 with the
+   refused runs counted at the suite mean); write its line here.
+2. `rerun evals/results/after-23 after/claude-opus-5-5/trigger-lz-red-02/run-4 after/claude-opus-5-5/trigger-lz-red-02/run-5`
+   and `run evals/results/after-23`, each with `LZ_EVAL_HEAVY_LOCK`, `LZ_EVAL_LOCK_OWNER=gsd-23-08`, `--concurrency
+   2`, `--lock-minutes 20` (scratchpad `t3-run-unit.sh`).
+3. Then `aggregate`, record spent and ratio, and go on with unit 3 (apply-lz-red) per the unit order.

@@ -55,7 +55,9 @@ Edit test files only, with one exception: when the test calls a function, class 
 not exist yet, create the smallest stand-in for it -- the export with its signature and a body that
 throws a not-implemented error -- so the test compiles and fails inside the code under test (step 5).
 Never give the stand-in a body that computes anything; that is the green step's first move. The
-stand-in goes in its own module, never in the test file. Some reference samples define the production
+stand-in goes where the real code will live -- the module the test imports, created only when it does
+not exist yet, or the existing class for a missing method -- never in the test file, and adding it
+never removes or rewrites anything already there. Some reference samples define the production
 function beside the test to stay short; in a project the test imports it.
 
 Run the new test with the project's own test command, found in the package scripts or the runner

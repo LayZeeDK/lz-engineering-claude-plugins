@@ -576,3 +576,9 @@ Wall clock from unit 3 on: not measured.
    subset option, so the unit goes in parts by the cell's model counts, raised part by part to the Task 1 values
    (Sonnet 5, Opus 3); each part is booked at most 30 minutes and resized from the part before it. Part A: cell
    `gaps-loop` added with `claude-sonnet-5-5: 3` (about 20 minutes, 24 with a quarter), booked 30.
+   Part A ran: plain heavy slot held 23:42:16-23:47:06Z (booked 30 min); 3 of 3 done, exit 0; 91 s per run on
+   average, 0.80 USD for the 3 runs (spent then 29.39). Each run loaded lz-red, lz-tpp and lz-refactor and wrote the
+   three goal behaviours' tests in one red step, so the run is far shorter than the three-cycle estimate.
+   Part B (resized from part A: 2 Sonnet runs at about 1.5 minutes and 3 Opus runs at about twice that, about 12
+   minutes, 15 with a quarter): counts raised to the Task 1 values, `claude-sonnet-5-5: 5, claude-opus-5-5: 3`,
+   booked 20.

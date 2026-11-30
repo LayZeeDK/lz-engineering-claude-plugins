@@ -318,8 +318,14 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
   checkDescription(path, text, problems);
   const folded = text.replace(/\s+/g, ' ').toLowerCase();
 
-  if (/\bundo/.test(folded) && !folded.includes(undoRule)) {
+  if (/\b(undo|undoing|undone|revert|roll back)\b/.test(folded) && !folded.includes(undoRule)) {
     problems.push(`${path}: says undo but not "${undoRule}"`);
+  }
+
+  const gitUndo = /\bgit (checkout|restore|stash|reset|revert)\b/.exec(folded);
+
+  if (gitUndo !== null) {
+    problems.push(`${path}: names "${gitUndo[0]}" outside the ban on undoing through git`);
   }
 
   lines.forEach((line, index) => {

@@ -277,6 +277,26 @@ test('a doing SKILL.md that says undo without forbidding git gives one problem',
   assert.deepEqual(problems, ['plugins/lz-tdd/skills/lz-tpp/SKILL.md: says undo but not "never undo through git"']);
 });
 
+test('a doing SKILL.md that says revert with git checkout and no ban gives one problem', () => {
+  const problems = problemsAfter((repo) => {
+    put(skillPath(repo, 'lz-tpp'), skillText('lz-tpp', [doingText(tpp), procedureText, 'Revert the change with git checkout.', '']));
+  }, ['lz-tpp']);
+
+  assert.deepEqual(problems, [
+    'plugins/lz-tdd/skills/lz-tpp/SKILL.md: says undo but not "never undo through git"',
+    'plugins/lz-tdd/skills/lz-tpp/SKILL.md: names "git checkout" outside the ban on undoing through git',
+  ]);
+});
+
+test('a doing SKILL.md that forbids git yet tells the agent to run git restore gives one problem', () => {
+  const problems = problemsAfter((repo) => {
+    const rule = 'Undo the change. Never undo through git. Then run git restore on the file.';
+    put(skillPath(repo, 'lz-tpp'), skillText('lz-tpp', [doingText(tpp), procedureText, rule, '']));
+  }, ['lz-tpp']);
+
+  assert.deepEqual(problems, ['plugins/lz-tdd/skills/lz-tpp/SKILL.md: names "git restore" outside the ban on undoing through git']);
+});
+
 test('a doing SKILL.md that says undo and forbids git, wrapped across lines, gives no problem', () => {
   const problems = problemsAfter((repo) => {
     const rule = 'When a test turns red, undo the change. Never undo\n  through git.';

@@ -70,8 +70,9 @@ more than the one new test failing, or code that does not compile. A stopped ste
 sentence naming why it stopped and what is needed, and no report line.
 
 End every completed step that changed code with one report line,
-`GREEN: <number> (<transformation>) -- <test name> passes; <n> tests green`, using the number and name
-from references/transformations.md, the test's full name as the runner prints it, and the count from
+`GREEN: <number> (<transformation>) -- <test name> passes; <n> tests green`, or with no shell tool
+`GREEN: <number> (<transformation>) -- <test name> passes: not run (no shell tool)`, using the number
+and name from references/transformations.md, the test's full name as the runner prints it, and the count from
 the runner's summary. When the change is not the highest-priority transformation that works (step 6
 moved the pick), add `-- deviation: <reason>`. When it replaces the not-implemented stand-in lz-red
 created, or combines two transformations, name the highest-numbered one the change needs:
@@ -79,7 +80,7 @@ created, or combines two transformations, name the highest-numbered one the chan
 ```text
 GREEN: 6 (unconditional -> if) -- Conjured items lose two quality a day passes; 3 tests green
 GREEN: 10 (if -> while) -- sums every item in the cart passes; 4 tests green -- deviation: chosen over 9 (statement -> tail-recursion) because JavaScript has no reliable tail-call optimization
-GREEN: 4 (constant -> scalar) -- adds two numbers: not run (no shell tool); whether it passes is unverified
+GREEN: 4 (constant -> scalar) -- adds two numbers passes: not run (no shell tool)
 ```
 
 A reply that changes no code -- advice only, a hand-off to a sibling skill, or branch (e) -- ends with

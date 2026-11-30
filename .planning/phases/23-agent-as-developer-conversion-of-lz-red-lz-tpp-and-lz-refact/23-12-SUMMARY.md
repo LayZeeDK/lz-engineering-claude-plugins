@@ -549,3 +549,10 @@ Wall clock from unit 3 on: not measured.
    apply-lz-tpp-invoke: 23.20 / 22.26); unit 1.30; rechecks listed 0; later units 20.51; 23.20 + 1.10 x 1.042 x (1.30 +
    0.00 + 20.51) = 48.21 <= 55: PASS. Added: apply-lz-tpp-prior-red. Slot: 8 slim runs; unit 3 took about 6 minutes
    for 8 runs (wall clock not measured), plus a quarter is about 8 minutes; booked the plan's 15.
+   Ran: plain heavy slot, held about 23:01-23:05:14Z (booked 15 min); 8 of 8 done, exit 0. spent 24.22;
+   apply-lz-tpp-prior-red 1.02 against 1.30; models-ok 248/248, pluginTree 248/248; no recheck.json. Every one of its
+   ten graders passed 5/5 Sonnet and 3/3 Opus.
+5. 2026-11-30T23:06Z, before unit 5 (apply-lz-refactor): spent 24.22; ratio 1.028 (trigger and the three lz-tpp
+   suites, 24.22 / 23.56); unit 2.10; rechecks listed 0; later units 18.42; 24.22 + 1.10 x 1.028 x (2.10 + 0.00 +
+   18.42) = 47.41 <= 55: PASS. Added: apply-lz-refactor [apply-lz-refactor-gr4]. Slot: 8 slim runs; unit 4 took about
+   4 minutes, after-23's apply-lz-refactor 4.7 minutes, plus a quarter is about 6 minutes; booked the plan's 15.

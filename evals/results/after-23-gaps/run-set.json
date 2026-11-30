@@ -9,7 +9,8 @@
         { "suite": "trigger-lz-refactor", "tags": ["baseline"] },
         { "suite": "apply-lz-tpp", "cases": ["apply-lz-tpp-conjured"] },
         { "suite": "apply-lz-tpp-invoke", "cases": ["apply-lz-tpp-invoke-conjured"] },
-        { "suite": "apply-lz-tpp-prior-red" }
+        { "suite": "apply-lz-tpp-prior-red" },
+        { "suite": "apply-lz-refactor", "cases": ["apply-lz-refactor-gr4"] }
       ]
     },
     {

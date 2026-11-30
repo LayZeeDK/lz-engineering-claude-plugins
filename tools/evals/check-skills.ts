@@ -67,6 +67,10 @@ const stancePhrases = [
   "never edit the developer's code",
 ];
 
+// A doing SKILL.md that tells the agent to undo must also forbid undoing through git, which discards the developer's
+// uncommitted work. Matched like the stance phrases.
+const undoRule = 'never undo through git';
+
 type Kind = 'red' | 'green' | 'refactor';
 
 const backends: readonly Backend[] = ['plugin-eval', 'slim'];
@@ -312,6 +316,11 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
   const lines = textLines(text);
   const section = doingSection(text);
   checkDescription(path, text, problems);
+  const folded = text.replace(/\s+/g, ' ').toLowerCase();
+
+  if (/\bundo/.test(folded) && !folded.includes(undoRule)) {
+    problems.push(`${path}: says undo but not "${undoRule}"`);
+  }
 
   lines.forEach((line, index) => {
     if (/coach/i.test(line.replaceAll(coachSkill, ''))) {

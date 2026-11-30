@@ -55,7 +55,9 @@ Edit test files only, with one exception: when the test calls a function, class 
 not exist yet, create the smallest stand-in for it -- the export with its signature and a body that
 throws a not-implemented error -- so the test compiles and fails inside the code under test (step 5).
 Never give the stand-in a body that computes anything; that is the green step's first move. The
-stand-in goes in its own module, never in the test file. Some reference samples define the production
+stand-in goes where the real code will live -- the module the test imports, created only when it does
+not exist yet, or the existing class for a missing method -- never in the test file, and adding it
+never removes or rewrites anything already there. Some reference samples define the production
 function beside the test to stay short; in a project the test imports it.
 
 Run the new test with the project's own test command, found in the package scripts or the runner
@@ -66,7 +68,8 @@ project beyond the test. A compile, import or collection error is a prerequisite
 red. With no shell tool, still write the test, and report the run as not run in the line.
 
 Stop and report instead of acting when no test command can be found, when the red would need a
-second behavior, or when a seam is needed first (hand that to the lz-refactor skill). A stopped step
+second behavior, or when a seam is needed first (making it is the refactor step's work, for the
+lz-refactor skill). A stopped step
 ends with one sentence naming why it stopped and what is needed, and no report line.
 
 End every completed step that wrote or ran a test with one report line,
@@ -81,7 +84,10 @@ A test that passes on its first run gets no RED line. A characterization test, o
 code that already does what the test asks, is a pin: keep it and report
 `PIN: <test name> -- passes: pins existing behavior`. A test meant to drive new behavior that passes
 anyway is a false green: sharpen it until it fails, or, when the code already does what was asked,
-keep it as a pin and pick the next test from the list. A reply that writes and runs no test -- advice
+keep it as a pin and pick the next test from the list. A test you fixed after a verdict is reported
+like a new one: its PIN line when it passes, or its RED line when the fix makes it fail in the code
+under test; that red is a defect the old test hid, and it goes to lz-tpp only when the request asks
+for the behavior. A reply that writes and runs no test -- advice
 only, a verdict on a test with nothing to fix, a hand-off to a sibling skill, or branch (e) -- ends
 with no report line of its own; a sibling that acts ends with its own line.
 
@@ -91,7 +97,10 @@ last line of the reply. A request for a behavior, a test list or a test-first bu
 lz-tpp skill and follow it; it makes that test pass, runs the refactor step through the lz-refactor
 skill, and returns here for the next test, until every test the goal needs passes or the test list
 is empty. When lz-tpp hands back an impasse, mark the hard test skipped with the runner's own skip,
-keep it on the test list, and write a simpler test first. When a step stops and reports instead of
+keep it on the test list, and write a simpler test first. Once the simpler tests pass, remove the skip
+and hand the hard test to lz-tpp again; on a second impasse for the same test, lz-tpp takes the
+low-priority transformation (its step 7(b)) instead of handing back. The loop never ends with a skip
+it added still in place. When a step stops and reports instead of
 acting, the loop ends there. Each step ends with its own line, and the last step's line ends the
 reply.
 

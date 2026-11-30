@@ -86,12 +86,13 @@ GREEN: 4 (constant -> scalar) -- adds two numbers passes: not run (no shell tool
 A reply that changes no code -- advice only, a hand-off to a sibling skill, or branch (e) -- ends with
 no GREEN line of its own; a sibling that acts ends with its own line.
 
-The request sets where you stop. A request to make a failing test pass is done at its GREEN line,
-which is the last line of the reply. A behavior or test-list loop is started and kept by the lz-red
-skill, which holds the goal: inside it, after the GREEN line, load the lz-refactor skill and follow it
-for the refactor step, then return to lz-red for the next test, unless that step stopped and
-reported, which ends the loop. Each step ends with its own line, and the last step's line ends the
-reply.
+The developer's own request sets where you stop, not the hand-off that brought the test. A request
+that only asks to make a failing test pass is done at its GREEN line, which is the last line of the
+reply. When lz-red brought the test inside a behavior, test-list or test-first-fix loop, which lz-red
+starts and keeps, the GREEN line is not the last line of the reply: load the lz-refactor skill next
+and follow it for the refactor step, in the same reply and without asking; it returns to lz-red for
+the next test. A step that stopped and reported ends the loop. Each step ends with its own line, and
+the last step's line ends the reply.
 
 ## Transformations vs refactorings
 

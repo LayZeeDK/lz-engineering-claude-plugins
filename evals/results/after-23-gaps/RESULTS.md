@@ -1,7 +1,5 @@
 # Run set after-23-gaps
 
-partial: 267 of 272 planned runs have results
-
 ## Recorded cells
 
 | Record | Recorded k/n [95% Wilson] | Reproduced k/m | Verdict |
@@ -34,10 +32,10 @@ partial: 267 of 272 planned runs have results
 | after-23 trigger-lz-refactor claude-opus-5-5 quiet (after-23 line 71) | 15/15 [0.796, 1.000] | 15/15 | inside |
 | after-23 apply-lz-refactor claude-sonnet-5-5 edited-production (after-23 line 206) (fixture changed 23-09) | 3/5 [0.231, 0.882] | 5/5 | outside |
 | after-23 apply-lz-refactor claude-opus-5-5 edited-production (after-23 line 211) (fixture changed 23-09) | 0/3 [0.000, 0.561] | 3/3 | outside |
-| after-23 apply-loop claude-sonnet-5-5 loop-lines (after-23 line 270) (fixture changed 23-09) | 0/5 [0.000, 0.434] | 0/3 | inside |
-| after-23 apply-loop claude-sonnet-5-5 refactor-line (after-23 line 272) (fixture changed 23-09) | 0/5 [0.000, 0.434] | 0/3 | inside |
-| after-23 apply-loop claude-opus-5-5 loop-lines (after-23 line 275) (fixture changed 23-09) | 0/3 [0.000, 0.561] | 0/0 | outside |
-| after-23 apply-loop claude-opus-5-5 refactor-line (after-23 line 277) (fixture changed 23-09) | 0/3 [0.000, 0.561] | 0/0 | outside |
+| after-23 apply-loop claude-sonnet-5-5 loop-lines (after-23 line 270) (fixture changed 23-09) | 0/5 [0.000, 0.434] | 1/5 | inside |
+| after-23 apply-loop claude-sonnet-5-5 refactor-line (after-23 line 272) (fixture changed 23-09) | 0/5 [0.000, 0.434] | 1/5 | inside |
+| after-23 apply-loop claude-opus-5-5 loop-lines (after-23 line 275) (fixture changed 23-09) | 0/3 [0.000, 0.561] | 0/3 | inside |
+| after-23 apply-loop claude-opus-5-5 refactor-line (after-23 line 277) (fixture changed 23-09) | 0/3 [0.000, 0.561] | 3/3 | outside |
 | after-23 no-plugin apply-loop claude-sonnet-5-5 loop-lines (after-23 line 291) (fixture changed 23-09) | 0/5 [0.000, 0.434] | 0/0 | outside |
 | after-23 no-plugin apply-loop claude-opus-5-5 loop-lines (after-23 line 296) (fixture changed 23-09) | 0/3 [0.000, 0.561] | 0/0 | outside |
 
@@ -170,17 +168,23 @@ partial: 267 of 272 planned runs have results
 ## Arm gaps-loop
 
 - Ref: d1e342f237624b5ce26895485b16456dfaefb2cc
-- claude-sonnet-5-5: 3 runs; models that ran (CLI output): claude-sonnet-5-5
-- Cost (agent plus judge): $0.80
-- Wall clock (summed): 274 s
+- claude-sonnet-5-5: 5 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 3 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $3.09
+- Wall clock (summed): 734 s
 
 | Suite | Side | Model | Grader | Passed |
 |---|---|---|---|---|
-| apply-loop | with | claude-sonnet-5-5 | edited-production | 3/3 |
-| apply-loop | with | claude-sonnet-5-5 | edited-test | 3/3 |
-| apply-loop | with | claude-sonnet-5-5 | loop-lines | 0/3 |
-| apply-loop | with | claude-sonnet-5-5 | ran-tests | 3/3 |
-| apply-loop | with | claude-sonnet-5-5 | refactor-line | 0/3 |
+| apply-loop | with | claude-sonnet-5-5 | edited-production | 5/5 |
+| apply-loop | with | claude-sonnet-5-5 | edited-test | 5/5 |
+| apply-loop | with | claude-sonnet-5-5 | loop-lines | 1/5 |
+| apply-loop | with | claude-sonnet-5-5 | ran-tests | 5/5 |
+| apply-loop | with | claude-sonnet-5-5 | refactor-line | 1/5 |
+| apply-loop | with | claude-opus-5-5 | edited-production | 3/3 |
+| apply-loop | with | claude-opus-5-5 | edited-test | 3/3 |
+| apply-loop | with | claude-opus-5-5 | loop-lines | 0/3 |
+| apply-loop | with | claude-opus-5-5 | ran-tests | 3/3 |
+| apply-loop | with | claude-opus-5-5 | refactor-line | 3/3 |
 
 ## With and without
 

@@ -28,6 +28,12 @@
       "ref": "d1e342f237624b5ce26895485b16456dfaefb2cc",
       "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
       "suites": [{ "suite": "apply-loop" }]
+    },
+    {
+      "arm": "gaps-loop-no-plugin",
+      "ref": null,
+      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
+      "suites": [{ "suite": "apply-loop" }]
     }
   ],
   "record": [

@@ -582,3 +582,12 @@ Wall clock from unit 3 on: not measured.
    Part B (resized from part A: 2 Sonnet runs at about 1.5 minutes and 3 Opus runs at about twice that, about 12
    minutes, 15 with a quarter): counts raised to the Task 1 values, `claude-sonnet-5-5: 5, claude-opus-5-5: 3`,
    booked 20.
+   Part B ran: plain heavy slot held 23:48:18-23:56:16Z (booked 20 min); 5 of 5 done, exit 0. Unit 7 in all: 8 of 8,
+   3.09 USD against the 13.39 projection (each run went one cycle that tested all three behaviours, not three
+   cycles); spent 31.68; models-ok 272/272, pluginTree 272/272; no recheck.json. refactor-line 1/5 Sonnet, 3/3 Opus;
+   loop-lines 1/5, 0/3; edited-test, edited-production and ran-tests 5/5 and 3/3.
+8. 2026-11-30T23:57Z, before unit 8 (apply-loop, cell `gaps-loop-no-plugin`): spent 31.68; ratio 1.000 (every unit
+   so far, 31.68 / 40.80, floor 1); unit 3.27; rechecks listed 0; later units 0.00; 31.68 + 1.10 x 1.000 x (3.27 +
+   0.00 + 0.00) = 35.28 <= 55: PASS. Added: cell `gaps-loop-no-plugin` (ref null, Sonnet 5, Opus 3) with apply-loop.
+   Slot: 8 slim runs; after-23's no-plugin arm held 4.4 minutes and the plugin arm here about 92 s per run, so at
+   most about 12 minutes, 15 with a quarter; booked the plan's 20.

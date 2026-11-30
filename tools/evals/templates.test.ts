@@ -259,6 +259,22 @@ test('a recipe overlay may be a list of folders, copied in order before the arm,
   assert.equal(git(dir, ['status', '--porcelain']), '');
 });
 
+test('a template is rebuilt under the same folder name when a committed overlay changes, and reused while it does not', () => {
+  const f = fixture('overlay-changed', (commit) => ({ overlaid: recipe(commit, { overlay: 'overlays/o' }) }));
+  put(`${f.repo}/evals/lz-tdd-apply/overlays/o/test/o.txt`, 'one\n');
+  commitAll(f.repo);
+  const calls: Calls = { installs: 0, vitest: [] };
+  const dir = buildTemplate(f.repo, f.slimRoot, f.clones, 'overlaid', fakeToolchain(calls));
+  assert.equal(git(dir, ['show', 'HEAD:test/o.txt']), 'one');
+
+  put(`${f.repo}/evals/lz-tdd-apply/overlays/o/test/o.txt`, 'two\n');
+  commitAll(f.repo);
+  assert.equal(buildTemplate(f.repo, f.slimRoot, f.clones, 'overlaid', fakeToolchain(calls)), dir);
+  assert.equal(git(dir, ['show', 'HEAD:test/o.txt']), 'two');
+  assert.equal(buildTemplate(f.repo, f.slimRoot, f.clones, 'overlaid', fakeToolchain(calls)), dir);
+  assert.equal(calls.installs, 2);
+});
+
 test('buildTemplate refuses a missing commit, a changed lockfile and a missing overlay before any install', () => {
   const f = fixture('refuse', (commit) => ({
     gone: recipe('e'.repeat(40)),

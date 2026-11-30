@@ -42,7 +42,8 @@ techniques already live in the lz-refactor skill.
   only then write the red test that drives the new behavior you actually want.
 - When-to-use: every red step against legacy code that arrives with no tests around it. A seam that
   already exists is used here; making a new one changes the code's structure, so that is the refactor
-  step (lz-refactor), and the red step resumes at the characterization test once the seam is in.
+  step (lz-refactor): the red step stops and names the seam as what is needed, and a later red step
+  starts at the characterization test once the seam is in.
 - Distilled note: the characterization test is the safety net that makes the new red test safe to
   chase. Skipping straight to the new behavior leaves you changing code with nothing watching it.
 

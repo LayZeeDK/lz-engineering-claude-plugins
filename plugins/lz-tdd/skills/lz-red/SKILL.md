@@ -66,7 +66,8 @@ project beyond the test. A compile, import or collection error is a prerequisite
 red. With no shell tool, still write the test, and report the run as not run in the line.
 
 Stop and report instead of acting when no test command can be found, when the red would need a
-second behavior, or when a seam is needed first (hand that to the lz-refactor skill). A stopped step
+second behavior, or when a seam is needed first (making it is the refactor step's work, for the
+lz-refactor skill). A stopped step
 ends with one sentence naming why it stopped and what is needed, and no report line.
 
 End every completed step that wrote or ran a test with one report line,

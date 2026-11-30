@@ -542,3 +542,10 @@ Wall clock from unit 3 on: not measured.
    apply-lz-tpp, 22.06 / 20.91); unit 1.35; rechecks listed 0; later units 21.82; 22.06 + 1.10 x 1.055 x (1.35 + 0.00
    + 21.82) = 48.95 <= 55: PASS. Added: apply-lz-tpp-invoke [apply-lz-tpp-invoke-conjured]. Slot: 8 slim runs; unit 2
    held 5.0 minutes for 8 runs (37 s per run), plus a quarter is about 6.5 minutes; booked the plan's 15.
+   Ran: plain heavy slot (no timing-sensitive flag), held about 22:54-23:00:22Z (booked 15 min); 8 of 8 done, exit 0.
+   spent 23.20; apply-lz-tpp-invoke 1.14 against 1.35; models-ok 240/240, pluginTree 240/240; no recheck.json.
+   green-line 5/5 Sonnet, 3/3 Opus.
+4. 2026-11-30T23:01Z, before unit 4 (apply-lz-tpp-prior-red): spent 23.20; ratio 1.042 (trigger, apply-lz-tpp,
+   apply-lz-tpp-invoke: 23.20 / 22.26); unit 1.30; rechecks listed 0; later units 20.51; 23.20 + 1.10 x 1.042 x (1.30 +
+   0.00 + 20.51) = 48.21 <= 55: PASS. Added: apply-lz-tpp-prior-red. Slot: 8 slim runs; unit 3 took about 6 minutes
+   for 8 runs (wall clock not measured), plus a quarter is about 8 minutes; booked the plan's 15.

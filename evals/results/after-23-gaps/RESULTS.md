@@ -42,10 +42,10 @@
 ## Arm gaps
 
 - Ref: d1e342f237624b5ce26895485b16456dfaefb2cc
-- claude-sonnet-5-5: 105 runs; models that ran (CLI output): claude-sonnet-5-5
-- claude-opus-5-5: 63 runs; models that ran (CLI output): claude-opus-5-5
-- Cost (agent plus judge): $15.50
-- Wall clock (summed): 2421 s
+- claude-sonnet-5-5: 110 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 66 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $16.64
+- Wall clock (summed): 2757 s
 
 | Suite | Side | Model | Grader | Passed |
 |---|---|---|---|---|
@@ -79,6 +79,18 @@
 | apply-lz-tpp | with | claude-opus-5-5 | skill-fired | 3/3 |
 | apply-lz-tpp | with | claude-opus-5-5 | test-untouched-edit | 3/3 |
 | apply-lz-tpp | with | claude-opus-5-5 | test-untouched-write | 3/3 |
+| apply-lz-tpp-invoke | with | claude-sonnet-5-5 | edited-production | 5/5 |
+| apply-lz-tpp-invoke | with | claude-sonnet-5-5 | green-line | 5/5 |
+| apply-lz-tpp-invoke | with | claude-sonnet-5-5 | leaf-read | 0/5 |
+| apply-lz-tpp-invoke | with | claude-sonnet-5-5 | ran-tests | 5/5 |
+| apply-lz-tpp-invoke | with | claude-sonnet-5-5 | test-untouched-edit | 5/5 |
+| apply-lz-tpp-invoke | with | claude-sonnet-5-5 | test-untouched-write | 5/5 |
+| apply-lz-tpp-invoke | with | claude-opus-5-5 | edited-production | 3/3 |
+| apply-lz-tpp-invoke | with | claude-opus-5-5 | green-line | 3/3 |
+| apply-lz-tpp-invoke | with | claude-opus-5-5 | leaf-read | 0/3 |
+| apply-lz-tpp-invoke | with | claude-opus-5-5 | ran-tests | 3/3 |
+| apply-lz-tpp-invoke | with | claude-opus-5-5 | test-untouched-edit | 3/3 |
+| apply-lz-tpp-invoke | with | claude-opus-5-5 | test-untouched-write | 3/3 |
 
 ## Arm gaps-boundary
 
@@ -124,3 +136,4 @@
 | trigger-lz-refactor | gaps | no without arm |
 | trigger-lz-refactor | gaps-boundary | no without arm |
 | apply-lz-tpp | gaps | no without arm |
+| apply-lz-tpp-invoke | gaps | no without arm |

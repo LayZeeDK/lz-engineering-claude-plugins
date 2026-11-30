@@ -369,6 +369,8 @@ test('the committed templates.json pins three GildedRose recipes with clone-rela
     [armed?.clone, armed?.commit, armed?.subdir, armed?.lockfile, armed?.arm?.spec, armed?.arm?.snapshot],
   );
   assert.deepEqual([armedGreen?.overlay, armedGreen?.red], [['overlays/placeholders-green', 'overlays/golden-master-no-conjured'], null]);
+  // The snapshot written from the golden master without the Conjured item.
+  assert.equal(armedGreen?.arm?.blob, '46cf244b1c8b23d3cd8bd002ce85678a66ae374d');
   assert.deepEqual(
     gildedRose.map((name) => kata(name)).map((entry) => `${String(entry?.clone)}@${String(entry?.commit)}:${String(entry?.subdir)}`),
     Array.from({ length: 3 }, () => 'emilybache/GildedRose-Refactoring-Kata@3e0085bfd0da7ca9cc2db23129eb882b9d7184fa:TypeScript'),

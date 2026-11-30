@@ -56,7 +56,7 @@
     "arm": {
       "spec": "test/vitest/approvals.spec.ts",
       "snapshot": "test/vitest/__snapshots__/approvals.spec.ts.snap",
-      "blob": "0000000000000000000000000000000000000000"
+      "blob": "46cf244b1c8b23d3cd8bd002ce85678a66ae374d"
     },
     "overlay": ["overlays/placeholders-green", "overlays/golden-master-no-conjured"],
     "red": null

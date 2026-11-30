@@ -53,17 +53,19 @@ Run the tests with the project's own test command, found in the package scripts 
 Before the change, run the new test alone and confirm it is red, then run the tests of the module the
 new test exercises, so a test that was already failing is seen before any code changes; when a
 candidate changes another module, run that module's tests before applying it too. After the change,
-run the new test alone again, then the module's tests again, so a change that turns another of its
-tests red is seen. Run each as one plain command -- no pipe, no redirect, no chained `cd`, and never
-watch mode, which does not exit -- so the runner's own summary reaches you whole, and read the count
-from the module run's summary. The step is done when every test in the module run passes.
+run the new test alone again, then the tests of every module you ran before the change, so a change
+that turns another test red is seen. Run each as one plain command -- no pipe, no redirect, no chained
+`cd`, and never watch mode, which does not exit -- so the runner's own summary reaches you whole, and
+read the count from the module run's summary. The step is done when every test in those module runs
+passes.
 
 When the change broke a test, or the new test is still red after it, undo the change by reversing
-your own edits and run the module's tests again, then try the next candidate from step 3 once. When
-that one does not pass every test in the module run either, undo it too, so the code is as it was
-before the step, and stop. When a test that passed in the run before the change is still red after
-you undo it, stop and report it: something other than your change broke it, so never ask the
-developer to fix or skip it. Never undo through git (`checkout`, `restore`, `stash`, `reset`), which
+your own edits and run the same module tests again. When a test that passed before the change is
+still red now, your undo is not complete: finish it and run them again, and when that test is still
+red, stop and report it without asking the developer to fix or skip it. Once every test that passed
+before the change passes again, try the next candidate from step 3 once. When that one does not pass
+every test either, undo it too, so the code is as it was before the step, and stop. Never undo
+through git (`checkout`, `restore`, `stash`, `reset`), which
 also discards the developer's uncommitted work. Never install a dependency to get a run; that changes
 the project beyond the green step. With no shell tool, still make the change, and report the run as
 not run in the line.
@@ -71,8 +73,8 @@ not run in the line.
 The new test is the one lz-red handed over, or the one the developer asked you to make pass. When any
 other test fails in the run before the change, it was red before this step. Change no code, write no
 GREEN line, and stop. In the stop sentence, name each failing test as the runner prints it and say
-what is needed: make that test pass first (fix the test, or the code it checks), or have the
-developer mark it skipped with the test framework's own skip, so the runner reports it as skipped.
+what the developer needs to do: get that test passing first (fix the test, or the code it checks), or
+mark it skipped with the test framework's own skip, so the runner reports it as skipped.
 Never delete, comment out, skip or edit that test yourself, and never report a count that leaves a
 failing test out: a green bar that hides a failing test says the code works when it does not. Inside
 lz-red's loop this stop ends the loop.

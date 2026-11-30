@@ -232,6 +232,19 @@ The executor cannot spawn subagents. The orchestrator runs the skill-text review
   and lz-refactor-workspace `npm run check` exit 0; tools/evals `npm run check` failed once on the known load-sensitive
   dry-run.test.ts resume test (a peer's Stryker run and the 23-09 builds were running) and passed alone, 3/3;
   `claude plugin validate . --strict` passed; no non-ASCII.
+- Re-review of the fixes (c971813) by the same unprimed reviewer: 10 of its findings fixed, 3 partly, 2 declined
+  as above; 1 new should-fix and 4 nits, no blocker.
+  - R1 (lz-tpp tried the next candidate before checking that its own undo was complete, and blamed "something
+    other than your change"): fixed. The undo is finished and re-checked first; the stop comes only when a test
+    that passed before is still red after that.
+  - R2 (the after-change run skipped a second module run before the change): fixed, "the tests of every module you
+    ran before the change".
+  - R3 (lz-red's "never end by naming part of the goal" clashed with the stop sentence): fixed, "when no step
+    stopped".
+  - R5 ("make that test pass first" read as the agent's action): fixed, "say what the developer needs to do".
+  - R4 (five items in one stop sentence): declined; it reads correctly, and D-05 keeps one sentence.
+  - Checks after: the plan's grep gates hold (without asking 3/2/3, comment out 1, delete 1, skip 5, grammar 1,
+    examples 3); check-skills OK; both workspace checks exit 0; plugin validate passed; no non-ASCII.
 
 ## Self-Check: PASSED
 

@@ -100,8 +100,8 @@ behavior: after each RED line, load the lz-tpp skill and follow it for the green
 belongs to lz-red's loop; after its GREEN line, load the lz-refactor skill and follow it for the
 refactor step; after its REFACTOR line, or its `none` line, write the next test. Keep going until
 every test the goal needs passes or the test list is empty. End the loop only when the goal is met or
-a step stopped and reported; never end it after a GREEN line, and never end it by naming part of the
-goal as not done. When lz-tpp hands back an impasse, mark the hard test skipped with the runner's own
+a step stopped and reported; never end it after a GREEN line, and, when no step stopped, never end it
+by naming part of the goal as not done. When lz-tpp hands back an impasse, mark the hard test skipped with the runner's own
 skip, keep it on the test list, and write a simpler test first. Once the simpler tests pass, remove
 the skip and run the hard test alone, as for a new test: when it passes now, report its PIN line and
 go on; when it fails, report its RED line and hand it to lz-tpp, saying that it already hit an

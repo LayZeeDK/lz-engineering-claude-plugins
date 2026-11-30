@@ -235,10 +235,8 @@ Record here: the reviewers (naming the unprimed one), their findings, and each d
     non-baseline red-38 grader. If red-38 fails in 23-12, it is read with this in mind.
   - Checks after: check-skills OK (lz-refactor description unchanged at 1532); explicitly 1/1/1; both workspace
     checks exit 0; plugin validate passed; no non-ASCII.
-
-- Reviewers: (orchestrator to fill)
-- Findings and dispositions: (orchestrator to fill)
-- Checks after fixes: (orchestrator to fill)
+- Later: Lars ruled on the retag with "1: OK" to option A (23-AFK-LOG.md row 2026-11-30T21:35:00Z);
+  trigger-lz-refactor-06, -07 and -09 were retagged to the coach in 4e9b39d.
 
 ## Self-Check: PASSED
 

@@ -56,8 +56,8 @@ Run each as one plain command -- no pipe, no redirect, no chained `cd`, and neve
 does not exit -- so the runner's own summary reaches you whole, and read the count from the module
 run's summary. The step is done when every test in the module run passes. When other tests turn red,
 undo the change by reversing your own edits and run them again: any still red was red before, so stop
-(step 2). Otherwise -- the change broke a test, or the new test is still red after it -- undo it, then
-try the next candidate from step 3 once; when that one does not pass every test in the module run
+(step 2). Otherwise -- the change broke a test, or the new test is still red after it -- undo the
+change, then try the next candidate from step 3 once; when that one does not pass every test in the module run
 either, undo it too, so the code is as it was before the step, and stop. Never undo through git
 (`checkout`, `restore`, `stash`, `reset`), which also discards the developer's uncommitted work. Never install a dependency to get a run; that changes the project beyond
 the green step. With no shell tool, still make the change, and report the run as not run in the line.
@@ -167,8 +167,8 @@ plainly and answer directly.
    (`(expression -> function)` or `(case)`, the two that add new structure rather than grow
    existing code): (a) inside lz-red's loop, hand back to lz-red, which sets the hard test aside
    (skipped, and kept on the test list) and poses a simpler test that a higher-priority
-   transformation passes, then hands the hard test back; (b) outside that loop, or on a second
-   impasse for the same test inside it, take the low-priority transformation and say in the
+   transformation passes, then hands the hard test back; (b) outside that loop, or when lz-red
+   hands the test back as its second impasse, take the low-priority transformation and say in the
    reason why it was unavoidable, and when a structure-only refactoring would have opened a
    higher-priority path, name it for the refactor step that follows on the green bar. You never edit
    the test or refactor on a red bar here. Word Wrap is the classic illustration of this impasse.

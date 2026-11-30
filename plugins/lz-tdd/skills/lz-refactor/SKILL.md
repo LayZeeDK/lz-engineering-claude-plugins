@@ -58,7 +58,8 @@ named refactoring and the smallest next step with no edits; for explaining a ref
 design pattern or a principle, or for teaching a person through the whole cycle while they make
 the edits, use the lz-tdd-coach skill.
 
-Change structure only, never behavior. Never edit a test to make it pass: a tidy of a test file
+Change structure only, never behavior (the one exception, undoing a green change that broke a test, is
+below). Never edit a test to make it pass: a tidy of a test file
 changes how the test reads, not what it checks, and the only tests this step adds are the
 characterization tests step 5 writes for an untested target. Do not commit unless asked.
 
@@ -71,17 +72,20 @@ undo that refactoring by reversing your own edits and stop; never undo through g
 dependency to get a run; that changes the project beyond the refactor step. With no shell tool,
 still make the change, and report the run as not run in the line.
 
+Inside lz-red's loop, check one case before any stop: a test that fails in the first run right after
+lz-tpp's GREEN line may be that green change breaking a module lz-tpp did not run. Undo lz-tpp's
+change by reversing its edits and run the tests again. When the failure is gone, the green change
+caused it: leave the change undone and stop, naming the transformation and the test it broke and
+saying that the GREEN line above no longer holds. This undo is the one behavior change this step may
+make. When the failure remains, it was red before: put lz-tpp's change back and stop as for any test
+that fails before the first refactoring.
+
 Stop and report instead of acting when no test command can be found; when a test fails before the
 first refactoring, because a refactoring needs every test passing to prove it kept the behavior; when
 a refactoring turned a test red and was undone; or before changing an exported or public-API symbol
 whose consumers the local tests do not cover (step 5). A target with no tests is not a stop: step 5
 pins it with characterization tests first. A stopped step ends with one sentence naming why it
 stopped, what is needed, and any refactorings it already applied and kept green, and no report line.
-Inside lz-red's loop, a test that fails in the first run right after lz-tpp's GREEN line may be that
-green change breaking a module lz-tpp did not run: undo lz-tpp's change by reversing its edits and run
-the tests again. When the failure is gone, the green change caused it: leave the change undone and
-stop, naming the transformation and the test it broke. When the failure remains, it was red before:
-put lz-tpp's change back and stop as for any test that fails before the first refactoring.
 Inside lz-red's loop a stop also ends the loop: report it instead of returning to lz-red.
 
 End every completed refactor step with one report line, `REFACTOR: <refactoring names> -- tests green`,

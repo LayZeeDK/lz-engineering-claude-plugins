@@ -85,9 +85,10 @@ code that already does what the test asks, is a pin: keep it and report
 `PIN: <test name> -- passes: pins existing behavior`. A test meant to drive new behavior that passes
 anyway is a false green: sharpen it until it fails, or, when the code already does what was asked,
 keep it as a pin and pick the next test from the list. A test you fixed after a verdict is reported
-like a new one: its PIN line when it passes, or its RED line when the fix makes it fail in the code
-under test; that red is a defect the old test hid, and it goes to lz-tpp only when the request asks
-for the behavior. A reply that writes and runs no test -- advice
+like a new one: a test that pins existing behavior gets its PIN line, and a test meant to drive new
+behavior gets its RED line once it fails in the code under test (while it still passes, the
+false-green rule above applies). That red goes to lz-tpp only when the request asks for the
+behavior. A reply that writes and runs no test -- advice
 only, a verdict on a test with nothing to fix, a hand-off to a sibling skill, or branch (e) -- ends
 with no report line of its own; a sibling that acts ends with its own line.
 
@@ -98,10 +99,12 @@ lz-tpp skill and follow it; it makes that test pass, runs the refactor step thro
 skill, and returns here for the next test, until every test the goal needs passes or the test list
 is empty. When lz-tpp hands back an impasse, mark the hard test skipped with the runner's own skip,
 keep it on the test list, and write a simpler test first. Once the simpler tests pass, remove the skip
-and hand the hard test to lz-tpp again; on a second impasse for the same test, lz-tpp takes the
-low-priority transformation (its step 7(b)) instead of handing back. The loop never ends with a skip
-it added still in place. When a step stops and reports instead of
-acting, the loop ends there. Each step ends with its own line, and the last step's line ends the
+and run the hard test alone, as for a new test: when it passes now, report its PIN line and go on;
+when it fails, report its RED line and hand it to lz-tpp, saying that this is its second impasse, so
+lz-tpp takes the low-priority transformation (its step 7(b)) instead of handing back. A test that
+has been skipped once is never skipped again. The loop reaches its goal only with no skip it added
+still in place. When a step stops and reports instead of acting, the loop ends there, and when a
+skip it added is still in place, the stop sentence names that test. Each step ends with its own line, and the last step's line ends the
 reply.
 
 ## RED vs the green step (lz-tpp) and the refactor step (lz-refactor)

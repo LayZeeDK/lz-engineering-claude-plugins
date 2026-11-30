@@ -245,6 +245,13 @@ The executor cannot spawn subagents. The orchestrator runs the skill-text review
   - R4 (five items in one stop sentence): declined; it reads correctly, and D-05 keeps one sentence.
   - Checks after: the plan's grep gates hold (without asking 3/2/3, comment out 1, delete 1, skip 5, grammar 1,
     examples 3); check-skills OK; both workspace checks exit 0; plugin validate passed; no non-ASCII.
+- Contract re-check of c971813 and 631ded1: C1-C3 and C5-C8 fixed, C4 decline accepted; gap-2 ruling, D-05, D-09,
+  D-15, D-16 and R8 met. Two new should-fix items in lz-tpp's undo paragraph (the second candidate's undo ran no
+  tests; "your undo is not complete" assumed the cause) and two nits (the count read from one module run; the
+  two-candidate stop missing from the stop list). Fixed in b8300b5 (one definition of undoing a change, used for
+  both candidates; counts added over the module runs) and in the commit that records this (the count sentence and
+  the stop list). The contract reviewer's check of b8300b5: R1 and R2 fixed, no new contradiction with the gap-2
+  ruling, D-05, the GREEN grammar or the other two skills.
 
 ## Self-Check: PASSED
 

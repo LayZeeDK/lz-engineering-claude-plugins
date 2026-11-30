@@ -83,7 +83,8 @@ Stop and report instead of acting when no test command can be found; when the ne
 passes before any change (a false green, for the lz-red skill to sharpen); when a test that passed
 before is now failing after an unrelated change (a regression to diagnose, never to pass with a
 special case for its input); when a test other than the new one fails before the change (the
-paragraph above says what the stop sentence names); or when code that does not compile is already
+paragraph above says what the stop sentence names); when two candidates in turn failed, or an undo
+left a test red (the undo paragraph says what to name); or when code that does not compile is already
 in view. A stopped step ends with one sentence naming why it stopped and what is needed, and no
 report line. Inside lz-red's loop that sentence also names the part of the goal still missing and
 any skip the loop added that is still in place.
@@ -92,7 +93,7 @@ End every completed step that changed code with one report line,
 `GREEN: <number> (<transformation>) -- <test name> passes; <n> tests green`, or with no shell tool
 `GREEN: <number> (<transformation>) -- <test name> passes: not run (no shell tool)`, using the number
 and name from references/transformations.md, the test's full name as the runner prints it, and the count from
-the runner's summary. `<n> tests green` means every test of the module runs passed, so a run with any
+the module runs' summaries. `<n> tests green` means every test of the module runs passed, so a run with any
 failing test gets no GREEN line. When the change is not the highest-priority transformation that works
 (step 6 moved the pick), add `-- deviation: <reason>`. When it replaces the not-implemented stand-in lz-red
 created, or combines two transformations, name the highest-numbered one the change needs:

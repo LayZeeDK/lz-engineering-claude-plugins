@@ -40,6 +40,8 @@ export interface RunSet {
   readonly name: string;
   readonly cells: readonly Cell[];
   readonly record: readonly RecordedCell[];
+  // Set only when wall clock is a measured result: the paid run then books a timing-sensitive lock slot.
+  readonly timing: boolean;
 }
 
 export interface PlannedRun {
@@ -219,10 +221,14 @@ export function readRunSet(dir: string): RunSet {
     throw new Error(`${file} is not a JSON object`);
   }
 
-  const { cells, record = [], ...rest } = value;
+  const { cells, record = [], timing = false, ...rest } = value;
 
   if (!Array.isArray(record)) {
     throw new Error(`${file}: record must be a list`);
+  }
+
+  if (typeof timing !== 'boolean') {
+    throw new Error(`${file}: timing must be true or false`);
   }
 
   if (Object.keys(rest).length > 0) {
@@ -246,6 +252,7 @@ export function readRunSet(dir: string): RunSet {
     name: assertName('run set', basename(root), /^[a-z0-9][a-z0-9.-]*$/),
     cells: parsed,
     record: inFile(file, () => record.map((entry) => recordedCell(entry, file))),
+    timing,
   };
 }
 

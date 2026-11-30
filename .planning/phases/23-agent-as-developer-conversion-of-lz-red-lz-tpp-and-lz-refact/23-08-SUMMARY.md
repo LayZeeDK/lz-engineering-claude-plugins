@@ -30,7 +30,7 @@ metrics:
   tasks_total: 3
 commits: 11
 plan_head_before: feb21471d1159cb79747c614ea4d6103206c5e31
-plan_head_after: the commit `docs(23-08): after-run results on the converted skills` (hash in the next commit)
+plan_head_after: 536c1ea1ee1c86b614b2dca568f680374a7d4d6a
 ---
 
 # Phase 23 Plan 08: After arm measured on the converted skills Summary
@@ -714,3 +714,10 @@ arm:
 4. Item "the loop stops before REFACTOR and lz-refactor triggers less" (findings 1 and 4). Recommendation: treat
    both as skill findings for Phase 23.1 (the hand-off text from lz-tpp to lz-refactor, and lz-refactor's
    description); no grader change.
+
+## Self-Check (Task 3): PASSED
+
+- FOUND: evals/results/after-23/RESULTS.md, evals/results/after-23/run-set.json, evals/lz-tdd-apply/apply-loop/suite.json,
+  evals/fixtures/graders/loop-lines.json
+- FOUND on HEAD: 353f0ba, 4390ddc, 7aee05f, 06c7f48, fd4fbe0, 536c1ea
+- `git rev-list --count feb2147..536c1ea` = 11 (the plan's commits, the orchestrator's merge and gate commit included)

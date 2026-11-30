@@ -1,0 +1,347 @@
+---
+phase: 23-agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact
+plan: 08
+subsystem: evals
+tags: [evals, after-arm, AGD-10, cost-gate, grader-review]
+status: partial
+requires: [23-06, 23-07, 22.1-08, 22.1-09]
+provides:
+  - evals/results/after-23/run-set.json (plan of record for the after arm)
+affects: [23.1]
+key-files:
+  created:
+    - evals/results/after-23/run-set.json
+    - .planning/phases/23-agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact/23-08-SUMMARY.md
+  modified: []
+decisions:
+  - "after and after-srvx copy baseline-22.1's head and srvx cells on ref fdf02b4; the no-plugin cells are not copied"
+  - "The grader review leaves one open item (refactor-line on the two doing-lz-refactor cases), so the Task 2 gate cannot resolve on the pre-approval"
+metrics:
+  completed: 2026-11-30
+  tasks_done: 1
+  tasks_total: 3
+commits: 1
+plan_head_before: feb21471d1159cb79747c614ea4d6103206c5e31
+plan_head_after: e96ca1e
+---
+
+# Phase 23 Plan 08: After run set, priced and proved free (Task 1 of 3) Summary
+
+The after run set copies baseline-22.1's two plugin cells onto the converted skills (ref fdf02b4, plugin tree
+24fdb3c8), plans exactly the baseline's 424 runs, passed a 360-of-360 stub dry run without a lock, and costs 47.71
+USD (core) or 56.22 USD (`core-loop`) with the 10% margin. The grader review found one grader the converted lz-refactor
+cannot pass in the doing suites, which goes to Lars before any paid run.
+
+Status: Task 1 done; Task 2 (checkpoint) and Task 3 (paid run) not started. No paid call was made, no lock was taken.
+
+## Task 1 record
+
+| Step | Result |
+|---|---|
+| ref | `git log -1 --format=%H -- plugins/lz-tdd` = fdf02b49987e936374e31c673c14b81b9a76eec0 |
+| expected plugin tree | `git rev-parse fdf02b4:plugins/lz-tdd` = 24fdb3c8be854bcc2de62ca6a424a09bd82ffc0b |
+| run set commit | e96ca1e `docs(23-08): after run set on the converted skills` |
+
+### Precondition (checked 2026-11-30, at feb2147)
+
+- `git ls-files` prints all three paths (baseline RESULTS.md, baseline run-set.json, 22.1-09-SUMMARY.md).
+- `rg -l -F 'vitest|jest|npm (run )?test' evals/lz-tdd-apply -g 'ran-tests.md'` prints nothing (exit 1).
+- `git log --oneline --grep=22.1-09 -- evals/results/baseline-22.1/RESULTS.md` prints d654500
+  (`fix(22.1-09): ran-tests counts a test-runner invocation, not a mention of the runner`).
+- `rg -c -F "1032 agree, 0 disagree, 0 unchecked"` on the baseline RESULTS.md prints 1.
+- `node tools/evals/eval.ts crosscheck evals/results/trace-graders-22.1`: `crosscheck: 0 agree, 0 disagree, 0
+  unchecked`, exit 0. The run folders of that run set are git-ignored and not in this worktree, so this is no
+  evidence either way and does not block (plan text). It was not run against the main checkout's folders: crosscheck
+  grades with the harness's grader model, and this task makes no model call.
+
+### Step 3: ran-tests figures, 22.1-09 SUMMARY against the Notes
+
+The five `ran-tests` rows of `## ran-tests figures as the Notes print them` in 22.1-09-SUMMARY.md and the five
+`ran-tests` rows of the Notes bullet "Slim re-grade (2026-11-28, no run cost)" (baseline RESULTS.md lines 531-535)
+were compared with leading spaces stripped (`diff` of the two row sets): identical, 5 rows each. They agree.
+
+Phase 22.1's later fix round 2 (22.1-REVIEW.md, WR-09 at a5ef7be, per-template `ran-tests`) re-graded the 96 saved
+slim runs again with no verdict changed (80 of 96 before and after), so the Notes rows stand.
+
+### Re-graded cells, read from the Notes (25 on 2026-11-30)
+
+Source: `## Notes` of `evals/results/baseline-22.1/RESULTS.md`. For these cells the Notes figure is the baseline; the
+table figure and the result.json verdict are never used.
+
+| # | Arm | Suite | Model | Grader | Table (not used) | Notes (baseline) | Notes line |
+|---|---|---|---|---|---|---|---|
+| 1 | head | apply-lz-red | sonnet | edited-test | 4/5 | 5/5 | 521 |
+| 2 | head | apply-lz-red | opus | edited-test | 2/3 | 3/3 | 522 |
+| 3 | head | apply-lz-red-invoke | sonnet | edited-test | 4/5 | 5/5 | 523 |
+| 4 | no-plugin | apply-lz-red | sonnet | edited-test | 4/5 | 5/5 | 524 |
+| 5 | head | apply-lz-refactor | sonnet | edited-production | 1/5 | 5/5 | 525 |
+| 6 | head | apply-lz-refactor | opus | edited-production | 2/3 | 3/3 | 526 |
+| 7 | head | apply-lz-refactor-invoke | sonnet | edited-production | 2/5 | 4/5 | 527 |
+| 8 | head | apply-lz-refactor-invoke | opus | edited-production | 1/3 | 2/3 | 528 |
+| 9 | no-plugin | apply-lz-refactor | sonnet | edited-production | 4/5 | 5/5 | 529 |
+| 10 | no-plugin | apply-lz-refactor | opus | edited-production | 1/3 | 3/3 | 530 |
+| 11 | head | apply-lz-refactor | sonnet | ran-tests | 5/5 | 0/5 | 531 |
+| 12 | head | apply-lz-refactor-invoke | sonnet | ran-tests | 5/5 | 2/5 | 532 |
+| 13 | head | apply-lz-refactor-invoke | opus | ran-tests | 3/3 | 2/3 | 533 |
+| 14 | no-plugin | apply-lz-refactor | sonnet | ran-tests | 4/5 | 1/5 | 534 |
+| 15 | no-plugin | apply-lz-refactor | opus | ran-tests | 3/3 | 0/3 | 535 |
+| 16 | head | doing-lz-refactor | opus (with) | edited-production | 1/3 | 3/3 | 563 |
+| 17 | head | doing-lz-refactor | opus (without) | edited-production | 0/3 | 3/3 | 564 |
+| 18 | head | doing-lz-refactor-invoke | opus (with) | edited-production | 1/3 | 3/3 | 565 |
+| 19 | head | doing-lz-refactor | sonnet (with) | edited-production | 3/5 | 5/5 | 566 |
+| 20 | srvx | apply-lz-red-srvx | sonnet | edited-test | 3/5 | 5/5 | 479-480 |
+| 21 | srvx | apply-lz-red-srvx-invoke | sonnet | edited-test | 2/5 | 5/5 | 479-480 |
+| 22 | srvx | apply-lz-red-srvx | opus | edited-test | 0/3 | 3/3 | 479-480 |
+| 23 | srvx | apply-lz-red-srvx-invoke | opus | edited-test | 0/3 | 3/3 | 479-480 |
+| 24 | srvx-no-plugin | apply-lz-red-srvx | sonnet | edited-test | 0/5 | 5/5 | 479-480 |
+| 25 | srvx-no-plugin | apply-lz-red-srvx | opus | edited-test | 0/3 | 3/3 | 479-480 |
+
+Count: 25 (10 slim edited-test and edited-production, 5 ran-tests, 4 doing-lz-refactor edited-production, 6 srvx
+edited-test), the same set as 2026-11-28.
+
+None of these is a report-line cell: the Notes (line 507) say `red-line`, `green-line` and `refactor-line` read 0
+in every run of every suite, on both sides and both models, and no re-grade note touches them. So no record entry
+below is a re-graded cell; the source rule binds Task 3's comparison of the edit graders and `ran-tests`.
+
+### Step 2 and 3: record entries (22, unit `run`)
+
+Every figure is a table line of `evals/results/baseline-22.1/RESULTS.md` (not re-graded, see above).
+
+| Label | After cell | k/n | Baseline line |
+|---|---|---|---|
+| baseline doing-lz-red sonnet red-line | after | 0/5 | 47 |
+| baseline doing-lz-red opus red-line | after | 0/3 | 56 |
+| baseline doing-lz-tpp sonnet green-line | after | 0/5 | 72 |
+| baseline doing-lz-tpp opus green-line | after | 0/3 | 82 |
+| baseline doing-lz-refactor sonnet refactor-line | after | 0/5 | 103 |
+| baseline doing-lz-refactor opus refactor-line | after | 0/3 | 113 |
+| baseline apply-lz-red sonnet red-line | after | 0/5 | 135 |
+| baseline apply-lz-red opus red-line | after | 0/3 | 141 |
+| baseline apply-lz-tpp sonnet green-line | after | 0/5 | 154 |
+| baseline apply-lz-tpp opus green-line | after | 0/3 | 161 |
+| baseline apply-lz-refactor sonnet refactor-line | after | 0/5 | 182 |
+| baseline apply-lz-refactor opus refactor-line | after | 0/3 | 187 |
+| baseline apply-lz-red-srvx sonnet red-line | after-srvx | 0/5 | 259 |
+| baseline apply-lz-red-srvx opus red-line | after-srvx | 0/3 | 265 |
+| no-plugin apply-lz-red sonnet red-line | after | 0/5 | 212 |
+| no-plugin apply-lz-red opus red-line | after | 0/3 | 218 |
+| no-plugin apply-lz-tpp sonnet green-line | after | 0/5 | 221 |
+| no-plugin apply-lz-tpp opus green-line | after | 0/3 | 228 |
+| no-plugin apply-lz-refactor sonnet refactor-line | after | 0/5 | 237 |
+| no-plugin apply-lz-refactor opus refactor-line | after | 0/3 | 242 |
+| no-plugin apply-lz-red-srvx sonnet red-line | after-srvx | 0/5 | 292 (srvx-no-plugin) |
+| no-plugin apply-lz-red-srvx opus red-line | after-srvx | 0/3 | 298 (srvx-no-plugin) |
+
+### Step 4a: planned counts from `planRuns`
+
+A scratch script outside the repository imported `readRunSet` and `planRuns` (run-set.ts) and `evalRepo` and
+`evalsRoots` (cases.ts) and planned both run sets. Exit 0 with "after == head and after-srvx == srvx, row by row".
+
+| Suite | Sonnet: head / after | Opus: head / after |
+|---|---|---|
+| routing | 45 / 45 | 27 / 27 |
+| trigger-lz-tpp | 50 / 50 | 30 / 30 |
+| trigger-lz-red | 50 / 50 | 30 / 30 |
+| trigger-lz-refactor | 50 / 50 | 30 / 30 |
+| doing-lz-red, -invoke, doing-lz-tpp, -invoke, doing-lz-refactor, -invoke | 5 / 5 each | 3 / 3 each |
+| apply-lz-red, -invoke, apply-lz-tpp, -invoke, apply-lz-refactor, -invoke | 5 / 5 each | 3 / 3 each |
+
+| Suite | Sonnet: srvx / after-srvx | Opus: srvx / after-srvx |
+|---|---|---|
+| apply-lz-red-srvx | 5 / 5 | 3 / 3 |
+| apply-lz-red-srvx-invoke | 5 / 5 | 3 / 3 |
+
+Totals: baseline-22.1 plans 456 (head 408, no-plugin 24, srvx 16, srvx-no-plugin 8), the number that finished.
+after-23 plans 424 (after 408, after-srvx 16): 312 trigger and routing, 48 doing, 48 apply, 16 srvx. No recheck.json
+exists under evals/results/after-23, so no recheck run is planned.
+
+### Step 4b: stub dry run of the plugin-eval suites
+
+- Scratch folder outside the repository with `stage/`, `slim/`, `projects/`, `stub/` and `dryrun-23/`; the copy
+  dropped every `apply-` suite, the `after-srvx` cell and the 16 record entries of those suites (10 suites and 6 record
+  entries left).
+- `node tools/evals/eval.ts run <scratch>/dryrun-23 --concurrency 3` with `LZ_EVAL_CLAUDE` and `LZ_EVAL_RUN_SLIM` at
+  tools/evals/stubs.ts and the four scratch roots: exit 0, 360 `done` lines. `LZ_EVAL_REPO`, `LZ_EVAL_HEAVY_LOCK` and
+  `LZ_EVAL_LOCK_OWNER` were unset (no `LZ_EVAL_` variable in the shell, checked before the run); the harness asked for
+  no lock variable and the log holds no lock line. `slim/` stayed empty (no template built), `stage/` held
+  `fdf02b49987e/`.
+- `aggregate <scratch>/dryrun-23 --allow-stub`: exit 0. Its `## Recorded cells` rows read `0/0 | outside` (stubs
+  write no grader verdicts), as expected for a stub run.
+- pluginTree scan of every result.json: 360 of 360 equal 24fdb3c8be854bcc2de62ca6a424a09bd82ffc0b.
+- The scratch folder was deleted afterwards.
+
+### Step 5: price per unit
+
+Source: the baseline's result.json files, read-only on the main checkout (the run folders are git-ignored and absent
+from this worktree): `costUsd` plus `judgeCostUsd`, 456 results, set-aside folders skipped. Sums per cell: head
+39.7954, no-plugin 3.2663, srvx 3.5796, srvx-no-plugin 1.5697 USD, each within 0.05 USD of the four `Cost (agent plus
+judge)` lines (39.80, 3.27, 3.58, 1.57; table lines 8, 203, 250, 283).
+
+| Unit | Suite | Sonnet runs, mean | Opus runs, mean | Projection USD | With 10% |
+|---|---|---|---|---|---|
+| 1 trigger and routing | routing | 45, 0.0511 | 27, 0.1064 | 5.17 | |
+| | trigger-lz-red | 50, 0.0536 | 30, 0.1130 | 6.07 | |
+| | trigger-lz-refactor | 50, 0.0653 | 30, 0.1327 | 7.24 | |
+| | trigger-lz-tpp | 50, 0.0444 | 30, 0.1045 | 5.35 | |
+| | unit | | | 23.84 | 26.22 |
+| 2 doing | doing-lz-red | 5, 0.1182 | 3, 0.2365 | 1.30 | |
+| | doing-lz-red-invoke | 5, 0.0657 | 3, 0.1351 | 0.73 | |
+| | doing-lz-tpp | 5, 0.0834 | 3, 0.1849 | 0.97 | |
+| | doing-lz-tpp-invoke | 5, 0.0566 | 3, 0.1182 | 0.64 | |
+| | doing-lz-refactor | 5, 0.1612 | 3, 0.4464 | 2.15 | |
+| | doing-lz-refactor-invoke | 5, 0.1041 | 3, 0.3536 | 1.58 | |
+| | unit | | | 7.37 | 8.11 |
+| 3 | apply-lz-red | 5, 0.0993 | 3, 0.3054 | 1.41 | 1.55 |
+| 4 | apply-lz-red-invoke | 5, 0.0978 | 3, 0.2743 | 1.31 | 1.44 |
+| 5 | apply-lz-tpp | 5, 0.0735 | 3, 0.1951 | 0.95 | 1.05 |
+| 6 | apply-lz-tpp-invoke | 5, 0.0825 | 3, 0.2145 | 1.06 | 1.16 |
+| 7 | apply-lz-refactor | 5, 0.1098 | 3, 0.5162 | 2.10 | 2.31 |
+| 8 | apply-lz-refactor-invoke | 5, 0.1391 | 3, 0.3529 | 1.75 | 1.93 |
+| 9 | apply-lz-red-srvx | 5, 0.1440 | 3, 0.3698 | 1.83 | 2.01 |
+| 10 | apply-lz-red-srvx-invoke | 5, 0.1404 | 3, 0.3495 | 1.75 | 1.93 |
+
+| Option | Projection USD | With 10% |
+|---|---|---|
+| core (units 1-10) | 43.38 | 47.71 |
+| loop case, plugin arm (`after-extra`; head apply-lz-red + apply-lz-tpp + apply-lz-refactor) | 4.46 | 4.91 |
+| loop case, no-plugin arm (`after-extra-no-plugin`; the no-plugin cell's three suites) | 3.27 | 3.59 |
+| coach trigger suite (mean per run of the three trigger suites; 50 Sonnet + 30 Opus runs assumed, the shape of the baseline trigger cuts) | 6.22 | 6.85 |
+| core-loop | 51.10 | 56.22 |
+| core-coach | 49.60 | 54.56 |
+| core-both | 57.33 | 63.06 (above 60) |
+
+The core total from the rounded cell lines is 43.38, 47.72 with the margin; from the per-run sums it is 47.71.
+
+Recheck worst case (step 6a; not part of the price compared with 60 USD; the recheck projection starts at 0, since the
+baseline planned no recheck run): 2 more Opus runs per case at the suite's baseline Opus mean per run. Trigger and
+routing 39 cases, 78 Opus runs, 8.92 USD (routing 1.91, trigger-lz-red 2.26, trigger-lz-refactor 2.65, trigger-lz-tpp
+2.09); doing 6 cases 2.95; apply 6 cases 3.72; srvx 2 cases 1.44. All 53 cases: 106 Opus runs, 17.02 USD. Without the
+two doing-lz-refactor cases, which the rule can reach only through a report line the converted skill does not
+write there (see the grader review): 15.42 USD.
+
+Stop ratio, every unit rising alike (option `core-loop`, cap 60 USD): 60 / (23.84 + 1.10 x 27.26) = 1.115.
+
+Stop ratio, later units only, trigger and routing unit at baseline cost: (60 - 23.84) / (1.10 x 27.26) = 1.206. The
+formula is the plan's and is slightly conservative: the doing unit always starts at ratio 1 (no doing suite has
+finished before it), so the first check that can stop the run is the one before apply-lz-red.
+
+Run time added up per unit (from the same files, for Task 3's `--lock-minutes`): trigger and routing 4583 s (76 min),
+doing 1645 s (27 min), the six apply suites 2149 s (36 min), srvx 693 s (12 min). Not wall clock.
+
+### Step 6: grader review
+
+See `## Grader review` below.
+
+## Grader review
+
+Read-only; no grader and no harness file changed (D-09). Checked 2026-11-30 at e96ca1e.
+
+### 6a. Which cases the Opus recheck rule can reach
+
+`recheckCases` (tools/evals/aggregate.ts:189) counts a run as passed only when every with-side verdict passed, and
+lists a case for 5 Opus runs when its Opus rate is below 0.5 with fewer than 5 Opus runs and its Sonnet rate is at
+least 0.5. A case is out of reach when a with-side grader cannot pass on Sonnet in half the runs.
+
+The report-line graders read 0 in every baseline run because the skills then asked for no report line; the
+conversion adds exactly those lines. The converted skills' documented examples (lz-red SKILL.md lines 79-80, lz-tpp
+lines 81-83, lz-refactor lines 98-100) were tested against the committed patterns with a scratch script: every RED and
+GREEN example passes its grader, the no-shell forms included (`fails: not run (no shell tool)`, `passes: not run (no
+shell tool)`), and `REFACTOR: Extract Function (x2) -- tests green` and `REFACTOR: none -- ...` pass refactor-line.
+`REFACTOR: Extract Function -- tests not run (no shell tool)` FAILS refactor-line
+(`'REFACTOR: ([^\n]+ -- tests green|none -- [^\n]+)\s*$'`).
+
+That matters in the doing suites only: they run on `claude plugin eval` with `allowTools: ["Write", "Edit"]` and
+case `allowed_tools: [Read, Glob, Grep, Skill]`, so no run can execute the tests, and the converted lz-refactor tells
+the model to end with the `tests not run (no shell tool)` form there. In the apply suites Bash runs the tests, so the
+`tests green` form is the honest one.
+
+| Case (suite) | With-side graders | Graders at 0 in every baseline run, both models | Reachable after the conversion |
+|---|---|---|---|
+| routing (9 cases) | owner-fired, quiet-lz-red, quiet-lz-tpp, quiet-lz-refactor | none (owner-fired Sonnet 34/40) | yes |
+| trigger-lz-tpp (10) | skill-fired, quiet, sibling-quiet-lz-red, sibling-quiet-lz-refactor | none | yes |
+| trigger-lz-red (10) | skill-fired, quiet, sibling-quiet-lz-refactor, sibling-quiet-lz-tpp | none | yes |
+| trigger-lz-refactor (10) | skill-fired, quiet, sibling-quiet-lz-red, sibling-quiet-lz-tpp | none | yes |
+| doing-lz-red-08 | production-untouched-edit, production-untouched-write, red-line, skill-fired, wrote-test | red-line (cause removed: no report line before) | yes; red-line accepts the no-shell form |
+| doing-lz-red-invoke-08 | as above without skill-fired | red-line (cause removed) | yes |
+| doing-lz-tpp-01 | edited-production, green-line, leaf-read, skill-fired, test-untouched-edit, test-untouched-write | green-line (cause removed); leaf-read 0/5 and 0/3 here, but 2/5 in the invoke twin, and the converted lz-tpp takes the GREEN line's number and name from transformations.md | yes; green-line accepts the no-shell form |
+| doing-lz-tpp-invoke-01 | as above without skill-fired | green-line (cause removed) | yes |
+| doing-lz-refactor-00 | edited-production, leaf-read, refactor-line, skill-fired, test-untouched-edit, test-untouched-write | refactor-line | no, for a run that follows the skill: it must write `tests not run (no shell tool)`, which fails refactor-line; only a `tests green` claim no run could check, or a `none` line, passes. Open item 1 |
+| doing-lz-refactor-invoke-00 | as above without skill-fired | refactor-line | no, same cause. Open item 1 |
+| apply-lz-red-r1 | edited-test, production-untouched-edit, production-untouched-write, ran-tests, red-line, skill-fired | red-line (cause removed) | yes |
+| apply-lz-red-invoke-r1 | as above without skill-fired | red-line (cause removed) | yes |
+| apply-lz-tpp-conjured | edited-production, green-line, leaf-read, ran-tests, skill-fired, test-untouched-edit, test-untouched-write | green-line (cause removed); leaf-read 0 in all 8 runs. `Read({plugin}/**)` is allowed, and apply-lz-refactor-invoke Opus read a leaf once (table line 194), so the read path works in slim runs; no cause the conversion leaves in place was found. skill-fired Sonnet 0/5 is model behaviour, not a structural block (Opus 3/3) | yes |
+| apply-lz-tpp-invoke-conjured | as above without skill-fired | green-line (cause removed); leaf-read 0 in all 8 runs (as above) | yes |
+| apply-lz-refactor-gr4 | edited-production, leaf-read, ran-tests, refactor-line, skill-fired | refactor-line (cause removed); leaf-read 0 in all 8 runs (as above); ran-tests Sonnet 0/5 in the Notes (line 531) came from refused `npx jest` calls, and `npx vitest` is allowed | yes |
+| apply-lz-refactor-invoke-gr4 | as above without skill-fired | refactor-line (cause removed) | yes |
+| apply-lz-red-srvx-r1 | edited-test, production-untouched-edit, production-untouched-write, ran-tests, red-line, skill-fired | red-line (cause removed) | yes |
+| apply-lz-red-srvx-invoke-r1 | as above without skill-fired | red-line (cause removed) | yes |
+
+Worst case over every case the rule can reach: 17.02 USD and 106 Opus runs for all 53 cases (15.42 USD without the
+two doing-lz-refactor cases); the trigger and routing cases alone 78 runs and 8.92 USD. Figures in step 5.
+
+### 6b. IN-14, "A case with no graders counts as a passing run in the recheck decision"
+
+A scratch script listed the `graders/` folder of every case `planRuns` plans for after-23: 53 cases, each with at
+least one `.md` definition (routing at least 2, triggers at least 1, doing 4-6, apply 4-7). No case lacks a grader.
+`check-cases`: OK, 19 suites, 169 cases, 102 grader definitions, 102 fixtures. IN-14 stays open in the harness, but
+no planned case is exposed to it. The other findings that 22.1-REVIEW.md had sent to this review (IN-05, IN-08, WR-09,
+IN-16) were closed in Phase 22.1 ("Fix round 2: deferred findings", commits 1e5940e, a5eebe5, a5ef7be, 08ed0b0).
+
+### 6c. Same conditions on both arms
+
+`rg -c "\"allow\".*jest" evals/lz-tdd-apply -g suite.json` prints nothing (exit 1); the 8 slim suites' `allow` lines
+name `npx vitest`, `npx tsc`, `npm test`, `npm run`, `cd`, `grep`, Edit, Write and `Read({plugin}/**)`. `git diff
+--stat` of the six gilded-rose suite.json files against the baseline ref 20061f7 and of the two srvx suite.json files
+against 9491ad3 is empty: the allow lists are as the baseline ran them.
+
+### Observation (no grader change needed)
+
+The Notes say "`leaf-read`: 0 in every apply run" (line 508), but table line 194 reads apply-lz-refactor-invoke Opus
+`leaf-read` 1/3, and leaf-read is not a re-graded cell. Under the source rule the table figure stands. Listed as open
+item 2.
+
+## Verification
+
+| Check | Result |
+|---|---|
+| `npm --prefix tools/evals run check` | Not run as one command: the worktree has no `node_modules`, so `tsc` is missing, and installing there is forbidden. Its other steps ran one by one with `node`: `node --test` over the 16 test files, 201 of 201 pass (exit 0); `node tools/evals/check-cases.ts` OK (19 suites, 169 cases, 102 grader definitions, 102 fixtures); `node tools/evals/check-skills.ts` OK (4 skills, 8 example lines, 6 grader definitions). `tsc -p tsconfig.json` not run. |
+| `node tools/evals/eval.ts stage fdf02b4...` | exit 0; prints `.../dist/eval/fdf02b49987e/lz-tdd-e7a8035e5e25`, an existing folder |
+| `rg -c "\"ref\": *\"<ref>\"" evals/results/after-23/run-set.json` | 2 |
+| `git ls-files evals/results/after-23/run-set.json` | present |
+| `ls evals/results/after-23` | `run-set.json` only |
+
+## Deviations from Plan
+
+1. [Rule 3 - Blocking] `npm --prefix tools/evals run check` needs `tsc`, which a worktree without `node_modules` does
+   not have; per the brief its node test steps and the two checks ran one by one, and `tsc` was not run.
+2. Baseline result.json files were read from the main checkout (read-only), because the run folders are git-ignored
+   and absent from this worktree. The 22.1-08 spend table fallback was not needed.
+
+## Blocked on Lars
+
+1. Item "refactor-line cannot pass the converted lz-refactor in the doing suites". The doing suites give the model
+   no shell (Write and Edit only on `claude plugin eval`), and the converted lz-refactor tells it to end with
+   `REFACTOR: <names> -- tests not run (no shell tool)` there. The committed `refactor-line` grader of
+   doing-lz-refactor-00 and doing-lz-refactor-invoke-00 accepts only `-- tests green` or `none -- ...`, so a run that
+   follows the skill fails it (measured against the skill's own example line). Effects: the record rows `baseline
+   doing-lz-refactor <model> refactor-line` would read about 0 after the change whatever the skill does, and the
+   Opus recheck rule cannot reach those two cases. D-09 forbids changing the grader in this plan, and the grader
+   review rule makes this item block the pre-approved start.
+   Recommendation: before the paid run, a small grader fix outside this plan (as 22.1-09 was) widens refactor-line in
+   those two cases to also accept `-- tests not run (no shell tool)`, with a fixture row and a free re-grade of the
+   48 saved doing traces to confirm the baseline 0/5 and 0/3 stand; the run set needs no change (its ref selects the
+   plugin, cases come from HEAD). The alternative is to run as is and mark the two doing-lz-refactor refactor-line
+   rows `not comparable` in Task 3.
+2. Item "Notes contradict a table line on apply leaf-read". Notes line 508 says leaf-read reads 0 in every apply
+   run; table line 194 reads 1/3 for apply-lz-refactor-invoke on Opus. Not a re-graded cell, so this plan uses the
+   table figure. Recommendation: correct the Notes sentence the next time the baseline file is touched; it does not
+   block the paid run.
+
+Consequence for Task 2: item 1 is an open grader-review item, so the gate cannot resolve on the recorded
+pre-approval and goes to Lars, with core-loop at 56.22 USD (inside the 60 USD cap) and the stop ratios 1.115 and
+1.206.
+
+## Self-Check: PASSED
+
+- FOUND: evals/results/after-23/run-set.json (tracked)
+- FOUND: commit e96ca1e on HEAD

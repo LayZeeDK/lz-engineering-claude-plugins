@@ -238,6 +238,8 @@ const ranTestsColumn: Readonly<Record<string, 1 | 2>> = {
   'gilded-rose-ts-armed': 1,
   'gilded-rose-ts-conjured-red': 1,
   'gilded-rose-ts-armed-green': 1,
+  'gilded-rose-ts-conjured-red-green': 1,
+  'gilded-rose-ts-green': 1,
   srvx: 2,
 };
 

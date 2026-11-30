@@ -354,13 +354,13 @@ test('npmCliPath finds npm-cli.js in <prefix>/lib/node_modules when node is in <
   assert.equal(npmCliPath('/opt/hostedtoolcache/node/24.22.3/x64/bin/node', 'linux'), '/opt/hostedtoolcache/node/24.22.3/x64/lib/node_modules/npm/bin/npm-cli.js');
 });
 
-test('the committed templates.json pins three GildedRose recipes with clone-relative paths and the srvx recipe with its committed npm lockfile', () => {
+test('the committed templates.json pins six GildedRose recipes with clone-relative paths and the srvx recipe with its committed npm lockfile', () => {
   const repo = evalRepo(process.env);
   const recipes = readTemplates(repo);
   const kata = (name: string): Recipe | undefined => recipes.get(name);
   const gildedRose = ['gilded-rose-ts', 'gilded-rose-ts-armed', 'gilded-rose-ts-conjured-red'];
 
-  assert.deepEqual([...recipes.keys()], [...gildedRose, 'gilded-rose-ts-armed-green', 'srvx']);
+  assert.deepEqual([...recipes.keys()], [...gildedRose, 'gilded-rose-ts-armed-green', 'gilded-rose-ts-conjured-red-green', 'gilded-rose-ts-green', 'srvx']);
   // The kata, its lockfile and its arm as gilded-rose-ts-armed has them; the overlays make every test pass first.
   const armed = kata('gilded-rose-ts-armed');
   const armedGreen = kata('gilded-rose-ts-armed-green');
@@ -371,6 +371,16 @@ test('the committed templates.json pins three GildedRose recipes with clone-rela
   assert.deepEqual([armedGreen?.overlay, armedGreen?.red], [['overlays/placeholders-green', 'overlays/golden-master-no-conjured'], null]);
   // The snapshot written from the golden master without the Conjured item.
   assert.equal(armedGreen?.arm?.blob, '46cf244b1c8b23d3cd8bd002ce85678a66ae374d');
+  // The same kata, green apart from the step's own red test (conjured-red-green) or green throughout and unarmed (green).
+  const kataOf = (entry: Recipe | undefined): unknown[] => [entry?.clone, entry?.commit, entry?.subdir, entry?.lockfile];
+  const conjuredRedGreen = kata('gilded-rose-ts-conjured-red-green');
+  const green = kata('gilded-rose-ts-green');
+  assert.deepEqual([kataOf(conjuredRedGreen), kataOf(green)], [kataOf(armed), kataOf(armed)]);
+  assert.deepEqual(
+    [conjuredRedGreen?.arm, conjuredRedGreen?.overlay, conjuredRedGreen?.red],
+    [armedGreen?.arm, ['overlays/placeholders-green', 'overlays/golden-master-no-conjured', 'overlays/conjured-red'], { spec: 'test/vitest/conjured.spec.ts' }],
+  );
+  assert.deepEqual([green?.arm, green?.overlay, green?.red], [null, 'overlays/placeholders-green', null]);
   assert.deepEqual(
     gildedRose.map((name) => kata(name)).map((entry) => `${String(entry?.clone)}@${String(entry?.commit)}:${String(entry?.subdir)}`),
     Array.from({ length: 3 }, () => 'emilybache/GildedRose-Refactoring-Kata@3e0085bfd0da7ca9cc2db23129eb882b9d7184fa:TypeScript'),

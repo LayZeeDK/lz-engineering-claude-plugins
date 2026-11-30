@@ -14,7 +14,8 @@
         { "suite": "doing-lz-tpp", "cases": ["doing-lz-tpp-01"] },
         { "suite": "doing-lz-tpp-invoke", "cases": ["doing-lz-tpp-invoke-01"] },
         { "suite": "doing-lz-refactor", "cases": ["doing-lz-refactor-00"] },
-        { "suite": "doing-lz-refactor-invoke", "cases": ["doing-lz-refactor-invoke-00"] }
+        { "suite": "doing-lz-refactor-invoke", "cases": ["doing-lz-refactor-invoke-00"] },
+        { "suite": "apply-lz-red", "cases": ["apply-lz-red-r1"] }
       ]
     }
   ],

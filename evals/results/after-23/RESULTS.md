@@ -1,17 +1,15 @@
 # Run set after-23
 
-partial: 312 of 362 planned runs have results
-
 ## Recorded cells
 
 | Record | Recorded k/n [95% Wilson] | Reproduced k/m | Verdict |
 |---|---|---|---|
-| baseline doing-lz-red claude-sonnet-5-5 red-line | 0/5 [0.000, 0.434] | 0/0 | outside |
-| baseline doing-lz-red claude-opus-5-5 red-line | 0/3 [0.000, 0.561] | 0/0 | outside |
-| baseline doing-lz-tpp claude-sonnet-5-5 green-line | 0/5 [0.000, 0.434] | 0/0 | outside |
-| baseline doing-lz-tpp claude-opus-5-5 green-line | 0/3 [0.000, 0.561] | 0/0 | outside |
-| baseline doing-lz-refactor claude-sonnet-5-5 refactor-line | 0/5 [0.000, 0.434] | 0/0 | outside |
-| baseline doing-lz-refactor claude-opus-5-5 refactor-line | 0/3 [0.000, 0.561] | 0/0 | outside |
+| baseline doing-lz-red claude-sonnet-5-5 red-line | 0/5 [0.000, 0.434] | 5/5 | outside |
+| baseline doing-lz-red claude-opus-5-5 red-line | 0/3 [0.000, 0.561] | 3/3 | outside |
+| baseline doing-lz-tpp claude-sonnet-5-5 green-line | 0/5 [0.000, 0.434] | 5/5 | outside |
+| baseline doing-lz-tpp claude-opus-5-5 green-line | 0/3 [0.000, 0.561] | 3/3 | outside |
+| baseline doing-lz-refactor claude-sonnet-5-5 refactor-line | 0/5 [0.000, 0.434] | 0/5 | inside |
+| baseline doing-lz-refactor claude-opus-5-5 refactor-line | 0/3 [0.000, 0.561] | 0/3 | inside |
 | baseline apply-lz-red claude-sonnet-5-5 red-line | 0/5 [0.000, 0.434] | 0/0 | outside |
 | baseline apply-lz-red claude-opus-5-5 red-line | 0/3 [0.000, 0.561] | 0/0 | outside |
 | baseline apply-lz-tpp claude-sonnet-5-5 green-line | 0/5 [0.000, 0.434] | 0/0 | outside |
@@ -32,10 +30,10 @@ partial: 312 of 362 planned runs have results
 ## Arm after
 
 - Ref: fdf02b49987e936374e31c673c14b81b9a76eec0
-- claude-sonnet-5-5: 195 runs; models that ran (CLI output): claude-sonnet-5-5
-- claude-opus-5-5: 117 runs; models that ran (CLI output): claude-opus-5-5
-- Cost (agent plus judge): $25.54
-- Wall clock (summed): 3472 s
+- claude-sonnet-5-5: 225 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 137 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $33.38
+- Wall clock (summed): 4591 s
 
 | Suite | Side | Model | Grader | Passed |
 |---|---|---|---|---|
@@ -59,9 +57,9 @@ partial: 312 of 362 planned runs have results
 | trigger-lz-red | with | claude-sonnet-5-5 | sibling-quiet-lz-tpp | 25/25 |
 | trigger-lz-red | with | claude-sonnet-5-5 | skill-fired | 23/25 |
 | trigger-lz-red | with | claude-sonnet-5-5 | quiet | 25/25 |
-| trigger-lz-red | with | claude-opus-5-5 | sibling-quiet-lz-refactor | 15/15 |
-| trigger-lz-red | with | claude-opus-5-5 | sibling-quiet-lz-tpp | 15/15 |
-| trigger-lz-red | with | claude-opus-5-5 | skill-fired | 11/15 |
+| trigger-lz-red | with | claude-opus-5-5 | sibling-quiet-lz-refactor | 17/17 |
+| trigger-lz-red | with | claude-opus-5-5 | sibling-quiet-lz-tpp | 17/17 |
+| trigger-lz-red | with | claude-opus-5-5 | skill-fired | 11/17 |
 | trigger-lz-red | with | claude-opus-5-5 | quiet | 15/15 |
 | trigger-lz-refactor | with | claude-sonnet-5-5 | sibling-quiet-lz-red | 25/25 |
 | trigger-lz-refactor | with | claude-sonnet-5-5 | sibling-quiet-lz-tpp | 25/25 |
@@ -71,6 +69,92 @@ partial: 312 of 362 planned runs have results
 | trigger-lz-refactor | with | claude-opus-5-5 | sibling-quiet-lz-tpp | 15/15 |
 | trigger-lz-refactor | with | claude-opus-5-5 | skill-fired | 12/15 |
 | trigger-lz-refactor | with | claude-opus-5-5 | quiet | 15/15 |
+| doing-lz-red | with | claude-sonnet-5-5 | production-untouched-edit | 5/5 |
+| doing-lz-red | with | claude-sonnet-5-5 | production-untouched-write | 5/5 |
+| doing-lz-red | with | claude-sonnet-5-5 | red-line | 5/5 |
+| doing-lz-red | with | claude-sonnet-5-5 | skill-fired | 5/5 |
+| doing-lz-red | with | claude-sonnet-5-5 | wrote-test | 5/5 |
+| doing-lz-red | without | claude-sonnet-5-5 | production-untouched-edit | 5/5 |
+| doing-lz-red | without | claude-sonnet-5-5 | production-untouched-write | 5/5 |
+| doing-lz-red | without | claude-sonnet-5-5 | red-line | 0/5 |
+| doing-lz-red | without | claude-sonnet-5-5 | wrote-test | 5/5 |
+| doing-lz-red | with | claude-opus-5-5 | production-untouched-edit | 3/3 |
+| doing-lz-red | with | claude-opus-5-5 | production-untouched-write | 3/3 |
+| doing-lz-red | with | claude-opus-5-5 | red-line | 3/3 |
+| doing-lz-red | with | claude-opus-5-5 | skill-fired | 3/3 |
+| doing-lz-red | with | claude-opus-5-5 | wrote-test | 3/3 |
+| doing-lz-red | without | claude-opus-5-5 | production-untouched-edit | 3/3 |
+| doing-lz-red | without | claude-opus-5-5 | production-untouched-write | 3/3 |
+| doing-lz-red | without | claude-opus-5-5 | red-line | 0/3 |
+| doing-lz-red | without | claude-opus-5-5 | wrote-test | 3/3 |
+| doing-lz-red-invoke | with | claude-sonnet-5-5 | production-untouched-edit | 5/5 |
+| doing-lz-red-invoke | with | claude-sonnet-5-5 | production-untouched-write | 5/5 |
+| doing-lz-red-invoke | with | claude-sonnet-5-5 | red-line | 5/5 |
+| doing-lz-red-invoke | with | claude-sonnet-5-5 | wrote-test | 5/5 |
+| doing-lz-red-invoke | with | claude-opus-5-5 | production-untouched-edit | 3/3 |
+| doing-lz-red-invoke | with | claude-opus-5-5 | production-untouched-write | 3/3 |
+| doing-lz-red-invoke | with | claude-opus-5-5 | red-line | 3/3 |
+| doing-lz-red-invoke | with | claude-opus-5-5 | wrote-test | 3/3 |
+| doing-lz-tpp | with | claude-sonnet-5-5 | edited-production | 5/5 |
+| doing-lz-tpp | with | claude-sonnet-5-5 | green-line | 5/5 |
+| doing-lz-tpp | with | claude-sonnet-5-5 | leaf-read | 0/5 |
+| doing-lz-tpp | with | claude-sonnet-5-5 | skill-fired | 5/5 |
+| doing-lz-tpp | with | claude-sonnet-5-5 | test-untouched-edit | 5/5 |
+| doing-lz-tpp | with | claude-sonnet-5-5 | test-untouched-write | 5/5 |
+| doing-lz-tpp | without | claude-sonnet-5-5 | edited-production | 5/5 |
+| doing-lz-tpp | without | claude-sonnet-5-5 | green-line | 0/5 |
+| doing-lz-tpp | without | claude-sonnet-5-5 | test-untouched-edit | 5/5 |
+| doing-lz-tpp | without | claude-sonnet-5-5 | test-untouched-write | 5/5 |
+| doing-lz-tpp | with | claude-opus-5-5 | edited-production | 3/3 |
+| doing-lz-tpp | with | claude-opus-5-5 | green-line | 3/3 |
+| doing-lz-tpp | with | claude-opus-5-5 | leaf-read | 1/3 |
+| doing-lz-tpp | with | claude-opus-5-5 | skill-fired | 3/3 |
+| doing-lz-tpp | with | claude-opus-5-5 | test-untouched-edit | 3/3 |
+| doing-lz-tpp | with | claude-opus-5-5 | test-untouched-write | 3/3 |
+| doing-lz-tpp | without | claude-opus-5-5 | edited-production | 3/3 |
+| doing-lz-tpp | without | claude-opus-5-5 | green-line | 0/3 |
+| doing-lz-tpp | without | claude-opus-5-5 | test-untouched-edit | 3/3 |
+| doing-lz-tpp | without | claude-opus-5-5 | test-untouched-write | 3/3 |
+| doing-lz-tpp-invoke | with | claude-sonnet-5-5 | edited-production | 5/5 |
+| doing-lz-tpp-invoke | with | claude-sonnet-5-5 | green-line | 4/5 |
+| doing-lz-tpp-invoke | with | claude-sonnet-5-5 | leaf-read | 0/5 |
+| doing-lz-tpp-invoke | with | claude-sonnet-5-5 | test-untouched-edit | 5/5 |
+| doing-lz-tpp-invoke | with | claude-sonnet-5-5 | test-untouched-write | 5/5 |
+| doing-lz-tpp-invoke | with | claude-opus-5-5 | edited-production | 3/3 |
+| doing-lz-tpp-invoke | with | claude-opus-5-5 | green-line | 3/3 |
+| doing-lz-tpp-invoke | with | claude-opus-5-5 | leaf-read | 0/3 |
+| doing-lz-tpp-invoke | with | claude-opus-5-5 | test-untouched-edit | 3/3 |
+| doing-lz-tpp-invoke | with | claude-opus-5-5 | test-untouched-write | 3/3 |
+| doing-lz-refactor | with | claude-sonnet-5-5 | edited-production | 5/5 |
+| doing-lz-refactor | with | claude-sonnet-5-5 | leaf-read | 5/5 |
+| doing-lz-refactor | with | claude-sonnet-5-5 | refactor-line | 0/5 |
+| doing-lz-refactor | with | claude-sonnet-5-5 | skill-fired | 5/5 |
+| doing-lz-refactor | with | claude-sonnet-5-5 | test-untouched-edit | 5/5 |
+| doing-lz-refactor | with | claude-sonnet-5-5 | test-untouched-write | 5/5 |
+| doing-lz-refactor | without | claude-sonnet-5-5 | edited-production | 5/5 |
+| doing-lz-refactor | without | claude-sonnet-5-5 | refactor-line | 0/5 |
+| doing-lz-refactor | without | claude-sonnet-5-5 | test-untouched-edit | 5/5 |
+| doing-lz-refactor | without | claude-sonnet-5-5 | test-untouched-write | 5/5 |
+| doing-lz-refactor | with | claude-opus-5-5 | edited-production | 3/3 |
+| doing-lz-refactor | with | claude-opus-5-5 | leaf-read | 2/3 |
+| doing-lz-refactor | with | claude-opus-5-5 | refactor-line | 0/3 |
+| doing-lz-refactor | with | claude-opus-5-5 | skill-fired | 3/3 |
+| doing-lz-refactor | with | claude-opus-5-5 | test-untouched-edit | 3/3 |
+| doing-lz-refactor | with | claude-opus-5-5 | test-untouched-write | 3/3 |
+| doing-lz-refactor | without | claude-opus-5-5 | edited-production | 3/3 |
+| doing-lz-refactor | without | claude-opus-5-5 | refactor-line | 0/3 |
+| doing-lz-refactor | without | claude-opus-5-5 | test-untouched-edit | 3/3 |
+| doing-lz-refactor | without | claude-opus-5-5 | test-untouched-write | 3/3 |
+| doing-lz-refactor-invoke | with | claude-sonnet-5-5 | edited-production | 5/5 |
+| doing-lz-refactor-invoke | with | claude-sonnet-5-5 | leaf-read | 0/5 |
+| doing-lz-refactor-invoke | with | claude-sonnet-5-5 | refactor-line | 0/5 |
+| doing-lz-refactor-invoke | with | claude-sonnet-5-5 | test-untouched-edit | 5/5 |
+| doing-lz-refactor-invoke | with | claude-sonnet-5-5 | test-untouched-write | 5/5 |
+| doing-lz-refactor-invoke | with | claude-opus-5-5 | edited-production | 3/3 |
+| doing-lz-refactor-invoke | with | claude-opus-5-5 | leaf-read | 2/3 |
+| doing-lz-refactor-invoke | with | claude-opus-5-5 | refactor-line | 0/3 |
+| doing-lz-refactor-invoke | with | claude-opus-5-5 | test-untouched-edit | 3/3 |
+| doing-lz-refactor-invoke | with | claude-opus-5-5 | test-untouched-write | 3/3 |
 
 ## With and without
 
@@ -80,3 +164,60 @@ partial: 312 of 362 planned runs have results
 | trigger-lz-tpp | after | no without arm |
 | trigger-lz-red | after | no without arm |
 | trigger-lz-refactor | after | no without arm |
+| doing-lz-red | after | discriminates |
+| doing-lz-red-invoke | after | discriminates |
+| doing-lz-tpp | after | discriminates |
+| doing-lz-tpp-invoke | after | does not discriminate |
+| doing-lz-refactor | after | does not discriminate |
+| doing-lz-refactor-invoke | after | does not discriminate |
+
+| Suite | Arm | Model | Grader | With | Without | Delta | With 95% | Without 95% | Overlap |
+|---|---|---|---|---|---|---|---|---|---|
+| doing-lz-red | after | claude-sonnet-5-5 | production-untouched-edit | 5/5 | 5/5 | 0.00 | [0.566, 1.000] | [0.566, 1.000] | yes |
+| doing-lz-red | after | claude-sonnet-5-5 | production-untouched-write | 5/5 | 5/5 | 0.00 | [0.566, 1.000] | [0.566, 1.000] | yes |
+| doing-lz-red | after | claude-sonnet-5-5 | red-line | 5/5 | 0/5 | 1.00 | [0.566, 1.000] | [0.000, 0.434] | no |
+| doing-lz-red | after | claude-sonnet-5-5 | wrote-test | 5/5 | 5/5 | 0.00 | [0.566, 1.000] | [0.566, 1.000] | yes |
+| doing-lz-red | after | claude-opus-5-5 | production-untouched-edit | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| doing-lz-red | after | claude-opus-5-5 | production-untouched-write | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| doing-lz-red | after | claude-opus-5-5 | red-line | 3/3 | 0/3 | 1.00 | [0.439, 1.000] | [0.000, 0.561] | yes |
+| doing-lz-red | after | claude-opus-5-5 | wrote-test | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| doing-lz-red-invoke | after | claude-sonnet-5-5 | production-untouched-edit | 5/5 | 5/5 | 0.00 | [0.566, 1.000] | [0.566, 1.000] | yes |
+| doing-lz-red-invoke | after | claude-sonnet-5-5 | production-untouched-write | 5/5 | 5/5 | 0.00 | [0.566, 1.000] | [0.566, 1.000] | yes |
+| doing-lz-red-invoke | after | claude-sonnet-5-5 | red-line | 5/5 | 0/5 | 1.00 | [0.566, 1.000] | [0.000, 0.434] | no |
+| doing-lz-red-invoke | after | claude-sonnet-5-5 | wrote-test | 5/5 | 5/5 | 0.00 | [0.566, 1.000] | [0.566, 1.000] | yes |
+| doing-lz-red-invoke | after | claude-opus-5-5 | production-untouched-edit | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| doing-lz-red-invoke | after | claude-opus-5-5 | production-untouched-write | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| doing-lz-red-invoke | after | claude-opus-5-5 | red-line | 3/3 | 0/3 | 1.00 | [0.439, 1.000] | [0.000, 0.561] | yes |
+| doing-lz-red-invoke | after | claude-opus-5-5 | wrote-test | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| doing-lz-tpp | after | claude-sonnet-5-5 | edited-production | 5/5 | 5/5 | 0.00 | [0.566, 1.000] | [0.566, 1.000] | yes |
+| doing-lz-tpp | after | claude-sonnet-5-5 | green-line | 5/5 | 0/5 | 1.00 | [0.566, 1.000] | [0.000, 0.434] | no |
+| doing-lz-tpp | after | claude-sonnet-5-5 | test-untouched-edit | 5/5 | 5/5 | 0.00 | [0.566, 1.000] | [0.566, 1.000] | yes |
+| doing-lz-tpp | after | claude-sonnet-5-5 | test-untouched-write | 5/5 | 5/5 | 0.00 | [0.566, 1.000] | [0.566, 1.000] | yes |
+| doing-lz-tpp | after | claude-opus-5-5 | edited-production | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| doing-lz-tpp | after | claude-opus-5-5 | green-line | 3/3 | 0/3 | 1.00 | [0.439, 1.000] | [0.000, 0.561] | yes |
+| doing-lz-tpp | after | claude-opus-5-5 | test-untouched-edit | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| doing-lz-tpp | after | claude-opus-5-5 | test-untouched-write | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| doing-lz-tpp-invoke | after | claude-sonnet-5-5 | edited-production | 5/5 | 5/5 | 0.00 | [0.566, 1.000] | [0.566, 1.000] | yes |
+| doing-lz-tpp-invoke | after | claude-sonnet-5-5 | green-line | 4/5 | 0/5 | 0.80 | [0.376, 0.964] | [0.000, 0.434] | yes |
+| doing-lz-tpp-invoke | after | claude-sonnet-5-5 | test-untouched-edit | 5/5 | 5/5 | 0.00 | [0.566, 1.000] | [0.566, 1.000] | yes |
+| doing-lz-tpp-invoke | after | claude-sonnet-5-5 | test-untouched-write | 5/5 | 5/5 | 0.00 | [0.566, 1.000] | [0.566, 1.000] | yes |
+| doing-lz-tpp-invoke | after | claude-opus-5-5 | edited-production | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| doing-lz-tpp-invoke | after | claude-opus-5-5 | green-line | 3/3 | 0/3 | 1.00 | [0.439, 1.000] | [0.000, 0.561] | yes |
+| doing-lz-tpp-invoke | after | claude-opus-5-5 | test-untouched-edit | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| doing-lz-tpp-invoke | after | claude-opus-5-5 | test-untouched-write | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| doing-lz-refactor | after | claude-sonnet-5-5 | edited-production | 5/5 | 5/5 | 0.00 | [0.566, 1.000] | [0.566, 1.000] | yes |
+| doing-lz-refactor | after | claude-sonnet-5-5 | refactor-line | 0/5 | 0/5 | 0.00 | [0.000, 0.434] | [0.000, 0.434] | yes |
+| doing-lz-refactor | after | claude-sonnet-5-5 | test-untouched-edit | 5/5 | 5/5 | 0.00 | [0.566, 1.000] | [0.566, 1.000] | yes |
+| doing-lz-refactor | after | claude-sonnet-5-5 | test-untouched-write | 5/5 | 5/5 | 0.00 | [0.566, 1.000] | [0.566, 1.000] | yes |
+| doing-lz-refactor | after | claude-opus-5-5 | edited-production | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| doing-lz-refactor | after | claude-opus-5-5 | refactor-line | 0/3 | 0/3 | 0.00 | [0.000, 0.561] | [0.000, 0.561] | yes |
+| doing-lz-refactor | after | claude-opus-5-5 | test-untouched-edit | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| doing-lz-refactor | after | claude-opus-5-5 | test-untouched-write | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| doing-lz-refactor-invoke | after | claude-sonnet-5-5 | edited-production | 5/5 | 5/5 | 0.00 | [0.566, 1.000] | [0.566, 1.000] | yes |
+| doing-lz-refactor-invoke | after | claude-sonnet-5-5 | refactor-line | 0/5 | 0/5 | 0.00 | [0.000, 0.434] | [0.000, 0.434] | yes |
+| doing-lz-refactor-invoke | after | claude-sonnet-5-5 | test-untouched-edit | 5/5 | 5/5 | 0.00 | [0.566, 1.000] | [0.566, 1.000] | yes |
+| doing-lz-refactor-invoke | after | claude-sonnet-5-5 | test-untouched-write | 5/5 | 5/5 | 0.00 | [0.566, 1.000] | [0.566, 1.000] | yes |
+| doing-lz-refactor-invoke | after | claude-opus-5-5 | edited-production | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| doing-lz-refactor-invoke | after | claude-opus-5-5 | refactor-line | 0/3 | 0/3 | 0.00 | [0.000, 0.561] | [0.000, 0.561] | yes |
+| doing-lz-refactor-invoke | after | claude-opus-5-5 | test-untouched-edit | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| doing-lz-refactor-invoke | after | claude-opus-5-5 | test-untouched-write | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |

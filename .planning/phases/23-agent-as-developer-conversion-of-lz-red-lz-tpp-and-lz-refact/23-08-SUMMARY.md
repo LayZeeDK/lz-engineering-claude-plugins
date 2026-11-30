@@ -437,3 +437,62 @@ What to run next, after the limit resets (10:40 local), from this worktree:
    and `run evals/results/after-23`, each with `LZ_EVAL_HEAVY_LOCK`, `LZ_EVAL_LOCK_OWNER=gsd-23-08`, `--concurrency
    2`, `--lock-minutes 20` (scratchpad `t3-run-unit.sh`).
 3. Then `aggregate`, record spent and ratio, and go on with unit 3 (apply-lz-red) per the unit order.
+
+### Resumed 2026-11-30T08:13Z (coordinator: the usage limit has reset)
+
+2'. 2026-11-30T08:13Z, before unit 2 again (doing, with the two limit-stopped rechecks): spent 25.54 + 0.23 (the two
+   refused runs at the trigger-lz-red Opus mean, no cost recorded) = 25.77; ratio 1.071 (trigger and routing unit);
+   unit 7.37; rechecks listed 1 = 0.23; later units 19.90; 25.77 + 1.10 x 1.071 x (7.37 + 0.23 + 19.90) = 58.17 <=
+   60: PASS. run-set.json unchanged (units 1 and 2).
+   Ran: `rerun` of the two rechecks, lock held 08:32:06-08:32:28Z (booked 5 min), 2 of 2 done, exit 0. Then `run`
+   for the 48 doing runs, queued behind tometo (slot to 11:20Z), booked 20 min.
+   That `run` acquired the lock at 09:25:50Z, started doing-lz-red-08 run-1 and run-2 on Sonnet, and its process
+   tree was killed within seconds from outside: the log ends at the acquire line with no harness message and no
+   exit line from the launcher, the two runs hold only started.json and the CLI's scaffold note (empty stdout, no
+   cost), and no eval process was left running. Cause: an orchestrator error, as the orchestrator reported. Its
+   slot-end guard (shared-machine rule 7) misread the status line's end time (the parse broke on the ", pid"
+   suffix), stopped the t3-run-unit.sh tree and released gsd-23-08 seconds after the acquire. The guard has been
+   fixed. Half-written folders checked: only those two runs started, and neither has a result.json, a
+   plugin-eval.json or a `total_cost_usd`, so they add 0 to `spent`. The two killed runs were moved to `set-aside-2/` exactly as `rerun` sets runs aside
+   (tools/evals/run-set.ts `setAside`), so one `run` starts all 48 in one slot instead of two queue waits.
+2''. 2026-11-30T09:27Z, before unit 2 again: spent 25.91 (cost line `after`, the two reruns included); ratio 1.087
+   (trigger and routing unit, rechecks included); unit 7.37; rechecks listed 1 = 0.23 (trigger-lz-red-02 now has its 5
+   Opus runs, so `planRuns` starts no more for it); later units 19.90; 25.91 + 1.10 x 1.087 x (7.37 + 0.23 + 19.90)
+   = 58.78 <= 60: PASS. models-ok 314/314, pluginTree 314/314.
+   The retry (t3-unit2c.log) waited in the queue from 09:28Z; the orchestrator stopped it at 09:40Z, with no run in
+   flight, for Lars's pause, verbatim: "All heavy work must pause between 10:50 and 12:10 today". No run folder
+   came of it.
+2'''. 2026-11-30T11:11Z (12:11 local, after the pause), before unit 2 again: no run folder without a result.json
+   under evals/results/after-23 (the two 09:25Z runs sit in set-aside-2 with no cost); spent 25.91; ratio 1.087;
+   unit 7.37; rechecks listed 1 = 0.23; later units 19.90; 25.91 + 1.10 x 1.087 x (7.37 + 0.23 + 19.90) = 58.78 <=
+   60: PASS.
+   Ran: lock held 12:09:30-12:19:10Z (booked 20 min); 48 of 48 done, exit 0. After `aggregate`: spent 33.38; doing
+   unit 7.47 against 7.37 (doing-lz-red 1.31 vs 1.30, -invoke 0.84 vs 0.73, doing-lz-tpp 1.14 vs 0.97, -invoke 0.73
+   vs 0.64, doing-lz-refactor 2.00 vs 2.15, -invoke 1.46 vs 1.58); models-ok 362/362, pluginTree 362/362; no new
+   recheck entry.
+3. 2026-11-30T12:20Z, before unit 3 (apply-lz-red): spent 33.38; ratio 1.014 (the six doing suites, 7.47 / 7.37);
+   unit 1.41; rechecks listed 1 = 0.23; later units 18.49; 33.38 + 1.10 x 1.014 x (1.41 + 0.23 + 18.49) = 55.82 <=
+   60: PASS. Added: apply-lz-red.
+   Not run yet: it waited in the queue from 12:20Z at place 3; the orchestrator stopped it at 12:31Z (13:31 local),
+   with no run in flight, for Lars's pause as relayed by the Muir session, verbatim: "Pause heavy work utnil 15:30 or
+   my explicit go ahead." and "All sessions must pause heavy work". No apply run folder exists.
+
+Note on the unit 2 slot (orchestrator, 12:09:30-12:10:10Z, 13:09:30-13:10:10 local): lz-oop's ESLint pass overlapped
+the start of the slot, so the wall clock of the first doing runs may read slightly high. Costs are not affected.
+
+### Pause (2026-11-30T12:31Z, 13:31 local)
+
+State: units 1 and 2 complete (360 runs plus the 2 trigger-lz-red-02 Opus rechecks, 362 results); spent 33.38 USD of
+60; models-ok 362/362, pluginTree 362/362; recheck.json lists only `after/claude-opus-5-5/trigger-lz-red-02`, which
+has its 5 Opus runs. run-set.json on disk, committed with this pause, holds units 1-3: unit 3's check (line 3 above,
+55.82) passed before apply-lz-red was added, and no apply run has started. RESULTS.md is committed as interim.
+
+Interim `## Recorded cells` rows with runs (not final; the comparison table comes at Finish):
+- baseline doing-lz-red red-line: Sonnet 0/5 -> 5/5, Opus 0/3 -> 3/3, outside (up).
+- baseline doing-lz-tpp green-line: Sonnet 0/5 -> 5/5, Opus 0/3 -> 3/3, outside (up).
+- baseline doing-lz-refactor refactor-line: Sonnet 0/5 -> 0/5, Opus 0/3 -> 0/3, inside; not comparable (no-shell
+  suite, grader scores shell runs only; the Task 2 resolution).
+The other 16 rows (every apply and srvx suite, baseline and no-plugin) read `0/0 | outside`: not run.
+
+Next, on Lars's go-ahead or after 15:30 local: budget check before unit 3 again, write its line, then launch unit 3
+with t3-run-unit.sh (`--lock-minutes 20`) and continue unit by unit.

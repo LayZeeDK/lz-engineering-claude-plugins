@@ -55,9 +55,11 @@ then the tests of the module you changed, so a change that turns another of its 
 Run each as one plain command -- no pipe, no redirect, no chained `cd`, and never watch mode, which
 does not exit -- so the runner's own summary reaches you whole, and read the count from the module
 run's summary. The step is done when every test in the module run passes. When other tests turn red,
-undo the change and run them again: any still red was red before, so stop (step 2). Otherwise -- the
-change broke a test, or the new test is still red after it -- try the next candidate from step 3 once,
-and undo and stop when that one does not pass every test in the module run either. Never install a dependency to get a run; that changes the project beyond
+undo the change by reversing your own edits and run them again: any still red was red before, so stop
+(step 2). Otherwise -- the change broke a test, or the new test is still red after it -- try the next
+candidate from step 3 once, and undo and stop when that one does not pass every test in the module run
+either. Never undo through git (`checkout`, `restore`, `stash`, `reset`), which also discards the
+developer's uncommitted work. Never install a dependency to get a run; that changes the project beyond
 the green step. With no shell tool, still make the change, and report the run as not run in the line.
 
 Stop and report instead of acting when no test command can be found; when the new test already

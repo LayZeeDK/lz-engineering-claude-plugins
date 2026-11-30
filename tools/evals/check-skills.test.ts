@@ -269,6 +269,23 @@ test('a doing SKILL.md line that says coach outside lz-tdd-coach gives one probl
   assert.deepEqual(problems, ['plugins/lz-tdd/skills/lz-red/SKILL.md:22: coach outside lz-tdd-coach: Coaching stays with lz-tdd-coach.']);
 });
 
+test('a doing SKILL.md that says undo without forbidding git gives one problem', () => {
+  const problems = problemsAfter((repo) => {
+    put(skillPath(repo, 'lz-tpp'), skillText('lz-tpp', [doingText(tpp), procedureText, 'When a test turns red, undo the change.', '']));
+  }, ['lz-tpp']);
+
+  assert.deepEqual(problems, ['plugins/lz-tdd/skills/lz-tpp/SKILL.md: says undo but not "never undo through git"']);
+});
+
+test('a doing SKILL.md that says undo and forbids git, wrapped across lines, gives no problem', () => {
+  const problems = problemsAfter((repo) => {
+    const rule = 'When a test turns red, undo the change. Never undo\n  through git.';
+    put(skillPath(repo, 'lz-tpp'), skillText('lz-tpp', [doingText(tpp), procedureText, rule, '']));
+  }, ['lz-tpp']);
+
+  assert.deepEqual(problems, []);
+});
+
 test('a stance phrase wrapped across lines in a doing skill reference gives one problem', () => {
   const problems = problemsAfter((repo) => {
     put(`${repo}/plugins/lz-tdd/skills/lz-tpp/references/notes.md`, '# Notes\n\nShow, don\'t\n  drive.\n');

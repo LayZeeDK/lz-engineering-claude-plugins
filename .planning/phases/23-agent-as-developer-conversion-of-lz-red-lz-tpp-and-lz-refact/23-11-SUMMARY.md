@@ -221,6 +221,20 @@ Record here: the reviewers (naming the unprimed one), their findings, and each d
 - Checks after the fixes: check-skills OK; descriptions lz-red 1498, lz-tpp 1065, lz-refactor 1532, lz-tdd-coach
   1315 (cap 1536); the plan's grep gates hold (explicitly 1/1/1, boundary prompts 8); lz-red-workspace and
   lz-refactor-workspace `npm run check` exit 0; `claude plugin validate . --strict` passed; no non-ASCII.
+- Re-check of b4a4e49 by the unprimed reviewer, picking from the descriptions alone: lz-refactor for refactor-31, -33,
+  -02, -03, -04 (high); lz-tdd-coach for refactor-32, -34, -06, -07, red-40 (high), refactor-09 (medium-high), red-38
+  (medium, lz-red second); lz-red for red-37, red-39 (high), red-02 (medium-high). The gap-3 cases now read as
+  intended; refactor-06, -07 and -09 read as coach asks, as predicted. Findings:
+  - R1 ("when no code is given to act on" does not fit chat-only prompts that describe code): fixed, the coach now
+    says "asked as a definition rather than as a pick for some code".
+  - R2 (the two descriptions used different conditions): fixed by the same rewording; both now split a definition
+    ask from a pick for code.
+  - R3 (lz-refactor's explain bullet and doing paragraph lacked "or what one is or means"): fixed in both.
+  - R4 (put the testing style back in the coach's description so red-38 keeps lz-red quiet): declined. That item is
+    what pulled the baseline case lz-red-02 to the coach on Opus (gap 3); protecting the baseline outweighs the
+    non-baseline red-38 grader. If red-38 fails in 23-12, it is read with this in mind.
+  - Checks after: check-skills OK (lz-refactor description unchanged at 1532); explicitly 1/1/1; both workspace
+    checks exit 0; plugin validate passed; no non-ASCII.
 
 - Reviewers: (orchestrator to fill)
 - Findings and dispositions: (orchestrator to fill)

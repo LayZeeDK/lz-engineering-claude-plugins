@@ -45,8 +45,9 @@ Law 1 gates production code behind a failing test, and reaches lz-tpp once that 
   in the loop owns the request, its branch (e) answers directly. This gate chooses doing versus
   explaining only: it never decides ownership and never declines a request itself.
 - Explain mode: a request that explicitly asks to explain a refactoring, a code smell, a design
-  pattern or a refactoring principle, or an explicit `/lz-tdd:lz-refactor` invocation with no code in
-  view, goes to the lz-tdd-coach skill, which explains from these references.
+  pattern or a refactoring principle, or what one is or means, or an explicit `/lz-tdd:lz-refactor`
+  invocation with no code in view, goes to the lz-tdd-coach skill, which explains from these
+  references.
 
 ## Doing the step
 
@@ -56,7 +57,7 @@ code when the pick is pattern-directed (a mechanical Fowler move needs none), ap
 smallest behavior-preserving steps (step 5), and name it. Give the reason for the pick in one or two
 sentences. A request that limits you to advice ("just suggest", "don't change the code") gets the
 named refactoring and the smallest next step with no edits; for an explicit ask to explain a
-refactoring, a smell, a design pattern or a principle, or for teaching a person through the whole cycle while they make
+refactoring, a smell, a design pattern or a principle, or what one is or means, or for teaching a person through the whole cycle while they make
 the edits, use the lz-tdd-coach skill.
 
 Change structure only, never behavior (the one exception, undoing a green change that broke a test, is

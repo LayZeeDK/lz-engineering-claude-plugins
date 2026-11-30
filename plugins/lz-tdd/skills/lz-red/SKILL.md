@@ -36,8 +36,8 @@ and its sibling skill lz-refactor.
   step instead, hand the request to that sibling skill: load it and follow it. When it finds no skill in the loop owns the
   request, its branch (e) answers directly. This gate chooses doing versus explaining only: it never
   decides ownership and never declines a request itself.
-- Explain mode: a request to explain a red-step concept (test selection, triangulation, test
-  structure, naming, the testing stance, an anti-pattern), or an explicit `/lz-tdd:lz-red`
+- Explain mode: a request that explicitly asks to explain a red-step concept (test selection,
+  triangulation, test structure, naming, an anti-pattern), or an explicit `/lz-tdd:lz-red`
   invocation with no code in view, goes to the lz-tdd-coach skill, which explains from these same
   references.
 

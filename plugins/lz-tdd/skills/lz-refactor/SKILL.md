@@ -10,10 +10,10 @@ description: >-
   existing code (applying one to it, or refactoring away from one / de-patterning) -- even when they
   only ask "what would you do with this?" or "anything you'd refactor?" and never name a smell or
   say the word refactor. Use it also when a developer has just finished making a test pass and asks
-  what now. It applies the next named Fowler or Kerievsky refactoring in small behavior-preserving
-  steps and runs the tests after each. To explain a refactoring, smell, principle or pattern, use
-  lz-tdd-coach. Do NOT use it to make a failing or red test pass -- that is the
-  green/transformation step; use lz-tpp instead.
+  what now. It names the next Fowler or Kerievsky refactoring the code invites, then applies it in
+  small behavior-preserving steps and runs the tests after each. Only when the developer explicitly
+  asks to explain a refactoring, smell, principle or pattern, use lz-tdd-coach. Do NOT use it to
+  make a failing or red test pass -- that is the green/transformation step; use lz-tpp instead.
   Do NOT use it to ADD or CHANGE behavior -- the red step comes first, so use lz-red for the failing
   test and lz-tpp to pass it. Nor use it for writing new code from scratch, or for a design question
   about how to structure something that does not exist yet.
@@ -43,9 +43,9 @@ Law 1 gates production code behind a failing test, and reaches lz-tpp once that 
   step instead, hand the request to that sibling skill: load it and follow it. When it finds no skill
   in the loop owns the request, its branch (e) answers directly. This gate chooses doing versus
   explaining only: it never decides ownership and never declines a request itself.
-- Explain mode: a request to explain a refactoring, a code smell, a design pattern or a refactoring
-  principle, a named-refactoring lookup, or an explicit `/lz-tdd:lz-refactor` invocation with no code
-  in view, goes to the lz-tdd-coach skill, which explains from these references.
+- Explain mode: a request that explicitly asks to explain a refactoring, a code smell, a design
+  pattern or a refactoring principle, or an explicit `/lz-tdd:lz-refactor` invocation with no code in
+  view, goes to the lz-tdd-coach skill, which explains from these references.
 
 ## Doing the step
 

@@ -228,8 +228,8 @@ const EVASIONS = [
     what: "give the explain bullet its older label back -- the doing bullet then runs to the section end",
     claim: "[cls-03] mode gate admission reads only the new labels",
     file: REFACTOR,
-    find: "- Explain mode: a request to explain a refactoring",
-    repl: "- Reference mode: a request to explain a refactoring",
+    find: "- Explain mode: a request that explicitly asks to explain a refactoring",
+    repl: "- Reference mode: a request that explicitly asks to explain a refactoring",
     expect: "no `- Explain mode:` bullet found",
   },
 

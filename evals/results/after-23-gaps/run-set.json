@@ -7,7 +7,8 @@
       "suites": [
         { "suite": "trigger-lz-red", "tags": ["baseline"] },
         { "suite": "trigger-lz-refactor", "tags": ["baseline"] },
-        { "suite": "apply-lz-tpp", "cases": ["apply-lz-tpp-conjured"] }
+        { "suite": "apply-lz-tpp", "cases": ["apply-lz-tpp-conjured"] },
+        { "suite": "apply-lz-tpp-invoke", "cases": ["apply-lz-tpp-invoke-conjured"] }
       ]
     },
     {

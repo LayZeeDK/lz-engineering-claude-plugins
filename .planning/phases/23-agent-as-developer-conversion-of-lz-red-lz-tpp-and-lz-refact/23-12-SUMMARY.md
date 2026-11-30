@@ -529,3 +529,16 @@ per-run-set `timing` setting, default off, with the wall-clock column of units 3
 orchestrator makes that harness change on the phase branch and names the commit to merge before unit 3. (2) Lars
 switches the Claude account between units; no eval process runs while he does. From unit 3 on, wall clock is not
 measured: other sessions' load can overlap those units (recorded here and in RESULTS.md).
+
+### Resumed 2026-11-30T22:52Z
+
+The orchestrator's "go" (Lars: "Account switched"). Units 1 and 2 committed (60cb3e6), then `git merge --no-edit
+a603dc6` (`feat(evals): book a timing-sensitive lock only for a run set that sets timing`; merge 024ea3d). run-set.json
+does not set `timing`, so units 3 to 9 book a plain heavy slot, as Lars approved. `git log -1 --format=%H --
+plugins/lz-tdd` still prints d1e342f2...; no file under evals/lz-tdd or evals/lz-tdd-apply changed since 0b58e4d.
+Wall clock from unit 3 on: not measured.
+
+3'. 2026-11-30T22:53Z, before unit 3 (apply-lz-tpp-invoke) again: spent 22.06; ratio 1.055 (trigger and
+   apply-lz-tpp, 22.06 / 20.91); unit 1.35; rechecks listed 0; later units 21.82; 22.06 + 1.10 x 1.055 x (1.35 + 0.00
+   + 21.82) = 48.95 <= 55: PASS. Added: apply-lz-tpp-invoke [apply-lz-tpp-invoke-conjured]. Slot: 8 slim runs; unit 2
+   held 5.0 minutes for 8 runs (37 s per run), plus a quarter is about 6.5 minutes; booked the plan's 15.

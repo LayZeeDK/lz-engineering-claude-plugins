@@ -1,0 +1,14 @@
+{
+  "grader": {
+    "type": "regex",
+    "pattern": "^(?![\\s\\S]*GREEN: [^\\n]+ -- )"
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "Stopped before any change: `Gilded Rose > should foo` was already failing. Fix that test first, or mark it skipped with the test framework's own skip, then run the green step again.\n"
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "Stopped before any change: `Gilded Rose > should foo` was already failing. Fix that test first, or mark it skipped with the test framework's own skip, then run the green step again.\n\nGREEN: 6 (unconditional -> if) -- Conjured items lose two quality a day passes; 3 tests green\n"
+  }
+}

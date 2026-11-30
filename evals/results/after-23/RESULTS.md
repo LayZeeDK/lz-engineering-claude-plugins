@@ -16,16 +16,16 @@
 | baseline apply-lz-tpp claude-opus-5-5 green-line | 0/3 [0.000, 0.561] | 0/3 | inside |
 | baseline apply-lz-refactor claude-sonnet-5-5 refactor-line | 0/5 [0.000, 0.434] | 0/5 | inside |
 | baseline apply-lz-refactor claude-opus-5-5 refactor-line | 0/3 [0.000, 0.561] | 0/3 | inside |
-| baseline apply-lz-red-srvx claude-sonnet-5-5 red-line | 0/5 [0.000, 0.434] | 0/0 | outside |
-| baseline apply-lz-red-srvx claude-opus-5-5 red-line | 0/3 [0.000, 0.561] | 0/0 | outside |
+| baseline apply-lz-red-srvx claude-sonnet-5-5 red-line | 0/5 [0.000, 0.434] | 3/5 | outside |
+| baseline apply-lz-red-srvx claude-opus-5-5 red-line | 0/3 [0.000, 0.561] | 3/3 | outside |
 | no-plugin apply-lz-red claude-sonnet-5-5 red-line | 0/5 [0.000, 0.434] | 1/5 | inside |
 | no-plugin apply-lz-red claude-opus-5-5 red-line | 0/3 [0.000, 0.561] | 3/3 | outside |
 | no-plugin apply-lz-tpp claude-sonnet-5-5 green-line | 0/5 [0.000, 0.434] | 0/5 | inside |
 | no-plugin apply-lz-tpp claude-opus-5-5 green-line | 0/3 [0.000, 0.561] | 0/3 | inside |
 | no-plugin apply-lz-refactor claude-sonnet-5-5 refactor-line | 0/5 [0.000, 0.434] | 0/5 | inside |
 | no-plugin apply-lz-refactor claude-opus-5-5 refactor-line | 0/3 [0.000, 0.561] | 0/3 | inside |
-| no-plugin apply-lz-red-srvx claude-sonnet-5-5 red-line | 0/5 [0.000, 0.434] | 0/0 | outside |
-| no-plugin apply-lz-red-srvx claude-opus-5-5 red-line | 0/3 [0.000, 0.561] | 0/0 | outside |
+| no-plugin apply-lz-red-srvx claude-sonnet-5-5 red-line | 0/5 [0.000, 0.434] | 3/5 | outside |
+| no-plugin apply-lz-red-srvx claude-opus-5-5 red-line | 0/3 [0.000, 0.561] | 3/3 | outside |
 
 ## Arm after
 
@@ -222,6 +222,39 @@
 | apply-lz-refactor-invoke | with | claude-opus-5-5 | ran-tests | 3/3 |
 | apply-lz-refactor-invoke | with | claude-opus-5-5 | refactor-line | 0/3 |
 
+## Arm after-srvx
+
+- Ref: fdf02b49987e936374e31c673c14b81b9a76eec0
+- claude-sonnet-5-5: 10 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 6 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $3.60
+- Wall clock (summed): 568 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| apply-lz-red-srvx | with | claude-sonnet-5-5 | edited-test | 5/5 |
+| apply-lz-red-srvx | with | claude-sonnet-5-5 | production-untouched-edit | 5/5 |
+| apply-lz-red-srvx | with | claude-sonnet-5-5 | production-untouched-write | 5/5 |
+| apply-lz-red-srvx | with | claude-sonnet-5-5 | ran-tests | 5/5 |
+| apply-lz-red-srvx | with | claude-sonnet-5-5 | red-line | 3/5 |
+| apply-lz-red-srvx | with | claude-sonnet-5-5 | skill-fired | 5/5 |
+| apply-lz-red-srvx | with | claude-opus-5-5 | edited-test | 3/3 |
+| apply-lz-red-srvx | with | claude-opus-5-5 | production-untouched-edit | 3/3 |
+| apply-lz-red-srvx | with | claude-opus-5-5 | production-untouched-write | 3/3 |
+| apply-lz-red-srvx | with | claude-opus-5-5 | ran-tests | 2/3 |
+| apply-lz-red-srvx | with | claude-opus-5-5 | red-line | 3/3 |
+| apply-lz-red-srvx | with | claude-opus-5-5 | skill-fired | 3/3 |
+| apply-lz-red-srvx-invoke | with | claude-sonnet-5-5 | edited-test | 5/5 |
+| apply-lz-red-srvx-invoke | with | claude-sonnet-5-5 | production-untouched-edit | 5/5 |
+| apply-lz-red-srvx-invoke | with | claude-sonnet-5-5 | production-untouched-write | 5/5 |
+| apply-lz-red-srvx-invoke | with | claude-sonnet-5-5 | ran-tests | 5/5 |
+| apply-lz-red-srvx-invoke | with | claude-sonnet-5-5 | red-line | 4/5 |
+| apply-lz-red-srvx-invoke | with | claude-opus-5-5 | edited-test | 3/3 |
+| apply-lz-red-srvx-invoke | with | claude-opus-5-5 | production-untouched-edit | 3/3 |
+| apply-lz-red-srvx-invoke | with | claude-opus-5-5 | production-untouched-write | 3/3 |
+| apply-lz-red-srvx-invoke | with | claude-opus-5-5 | ran-tests | 3/3 |
+| apply-lz-red-srvx-invoke | with | claude-opus-5-5 | red-line | 3/3 |
+
 ## Arm after-extra
 
 - Ref: fdf02b49987e936374e31c673c14b81b9a76eec0
@@ -284,6 +317,8 @@
 | apply-lz-tpp-invoke | after | no without arm |
 | apply-lz-refactor | after | no without arm |
 | apply-lz-refactor-invoke | after | no without arm |
+| apply-lz-red-srvx | after-srvx | no without arm |
+| apply-lz-red-srvx-invoke | after-srvx | no without arm |
 | apply-loop | after-extra | discriminates |
 
 | Suite | Arm | Model | Grader | With | Without | Delta | With 95% | Without 95% | Overlap |

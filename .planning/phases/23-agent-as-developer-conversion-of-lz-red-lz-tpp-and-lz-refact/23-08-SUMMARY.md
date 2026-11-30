@@ -3,36 +3,46 @@ phase: 23-agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact
 plan: 08
 subsystem: evals
 tags: [evals, after-arm, AGD-10, cost-gate, grader-review]
-status: partial
+status: complete
 requires: [23-06, 23-07, 22.1-08, 22.1-09]
 provides:
-  - evals/results/after-23/run-set.json (plan of record for the after arm)
+  - evals/results/after-23/run-set.json (the after arm's run set, core-loop)
+  - evals/results/after-23/RESULTS.md (the after arm measured, with the recorded comparison)
+  - evals/lz-tdd-apply/apply-loop/ (one slim loop case)
 affects: [23.1]
 key-files:
   created:
     - evals/results/after-23/run-set.json
+    - evals/results/after-23/RESULTS.md
+    - evals/lz-tdd-apply/apply-loop/suite.json
+    - evals/lz-tdd-apply/apply-loop/apply-loop-conjured/
+    - evals/fixtures/graders/loop-lines.json
     - .planning/phases/23-agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact/23-08-SUMMARY.md
   modified: []
 decisions:
   - "after and after-srvx copy baseline-22.1's head and srvx cells on ref fdf02b4; the no-plugin cells are not copied"
-  - "The grader review leaves one open item (refactor-line on the two doing-lz-refactor cases), so the Task 2 gate cannot resolve on the pre-approval"
+  - "Option core-loop under a 60 USD cap on Lars's pre-approval; spent 47.97 USD"
+  - "The two doing-lz-refactor refactor-line rows are not comparable (no-shell suite)"
+  - "The apply-loop case runs on the armed gilded-rose template with a loop-lines grader and a copied refactor-line grader"
 metrics:
   completed: 2026-11-30
-  tasks_done: 1
+  tasks_done: 3
   tasks_total: 3
-commits: 1
+commits: 11
 plan_head_before: feb21471d1159cb79747c614ea4d6103206c5e31
-plan_head_after: e96ca1e
+plan_head_after: the commit `docs(23-08): after-run results on the converted skills` (hash in the next commit)
 ---
 
-# Phase 23 Plan 08: After run set, priced and proved free (Task 1 of 3) Summary
+# Phase 23 Plan 08: After arm measured on the converted skills Summary
 
-The after run set copies baseline-22.1's two plugin cells onto the converted skills (ref fdf02b4, plugin tree
-24fdb3c8), plans exactly the baseline's 424 runs, passed a 360-of-360 stub dry run without a lock, and costs 47.71
-USD (core) or 56.22 USD (`core-loop`) with the 10% margin. The grader review found one grader the converted lz-refactor
-cannot pass in the doing suites, which goes to Lars before any paid run.
+The after arm repeats baseline-22.1's plugin cells on the converted skills (ref fdf02b4, plugin tree 24fdb3c8) plus
+the core-loop option, 442 runs for 47.97 of 60 USD. The report lines the conversion added now pass in the doing
+suites (red-line and green-line 0 to 8/8) and in the lz-red apply suites. Ten recorded rows moved outside the baseline
+interval, all upward. The crosscheck agrees on all 1038 verdicts. Four findings go to Lars: the loop never reaches
+REFACTOR, the apply-lz-tpp and apply-lz-refactor fixtures carry red tests that the converted stop rules respect, and
+lz-refactor fires less in its trigger suite.
 
-Status: Task 1 done; Task 2 (checkpoint) and Task 3 (paid run) not started. No paid call was made, no lock was taken.
+Status: all three tasks done (Task 1 at e96ca1e, Task 2 resolved on Lars's pre-approval, Task 3 below).
 
 ## Task 1 record
 
@@ -345,7 +355,7 @@ Task 2 gate. Item 2 does not block.
    table figure. Recommendation: correct the Notes sentence the next time the baseline file is touched; it does not
    block the paid run.
 
-Consequence for Task 2: item 1 is an open grader-review item, so the gate cannot resolve on the recorded
+Consequence for Task 2, as Task 1 wrote it (superseded by the resolution above): item 1 is an open grader-review item, so the gate cannot resolve on the recorded
 pre-approval and goes to Lars, with core-loop at 56.22 USD (inside the 60 USD cap) and the stop ratios 1.115 and
 1.206.
 
@@ -551,3 +561,156 @@ instead of at 15:30?" (verbatim, as relayed in the orchestrator's message).
 Interim (2026-11-30T15:50Z): `aggregate`, then `crosscheck evals/results/after-23`: exit 0, `crosscheck: 1038 agree,
 0 disagree, 0 unchecked`. run-set.json and RESULTS.md committed. Interim `## Recorded cells` rows reading `0/0 |
 outside`: the four apply-lz-red-srvx rows (baseline and no-plugin, both models), not run yet.
+
+12. 2026-11-30T15:50Z, before unit 12 (apply-lz-red-srvx): spent 44.37; ratio 1.000; unit 1.83; rechecks listed 1 =
+   0.23; later units 1.75; 44.37 + 1.10 x 1.000 x (1.83 + 0.23 + 1.75) = 48.56 <= 60: PASS. Added: cell
+   `after-srvx` with apply-lz-red-srvx.
+   Ran: lock held 15:51:01-15:56:29Z (booked 20 min); 8 of 8 done, exit 0. spent 46.22; apply-lz-red-srvx 1.85
+   against 1.83; models-ok 434/434, pluginTree 434/434; no new recheck entry.
+13. 2026-11-30T15:56Z, before unit 13 (apply-lz-red-srvx-invoke): spent 46.22; ratio 1.000 (20.32 / 25.52, floor 1);
+   unit 1.75; rechecks listed 1 = 0.23; later units 0.00; 46.22 + 1.10 x 1.000 x (1.75 + 0.23 + 0.00) = 48.39 <= 60:
+   PASS. Added: apply-lz-red-srvx-invoke.
+   Ran: lock held 15:57:18-16:02:34Z (booked 15 min); 8 of 8 done, exit 0. spent 47.97; apply-lz-red-srvx-invoke
+   1.75 against 1.75; models-ok 442/442, pluginTree 442/442; no new recheck entry.
+14. 2026-11-30T16:03Z, before the final recheck unit: spent 47.97; ratio 1.000 (22.07 / 27.27, floor 1); unit 0.00;
+   rechecks listed 1 = 0.23; later units 0.00; 47.97 + 1.10 x 1.000 x (0.00 + 0.23 + 0.00) = 48.22 <= 60: PASS.
+   Nothing to start: `planRuns` plans 442 runs, all with results; recheck.json still lists only trigger-lz-red-02,
+   which has its 5 Opus runs. No `run` was called. The last `run` (unit 13) exited 0.
+
+### Finish (2026-11-30T16:05Z)
+
+**spent 47.97 of 60** (the four `Cost (agent plus judge)` lines of RESULTS.md: `after` 41.17, `after-srvx` 3.60,
+`after-extra` 1.98, `after-extra-no-plugin` 1.22). The core cells (`after` and `after-srvx`) cost 44.77 against the
+baseline's 43.38 for the same cells (head 39.80 + srvx 3.58); the loop cost 3.20 against its 7.73 projection. The two
+stopped runs of 06:36Z and 09:25Z recorded no cost. No unit passed its scaled projection by enough to fail a check.
+
+- `node tools/evals/eval.ts crosscheck evals/results/after-23`: exit 0, `crosscheck: 1038 agree, 0 disagree, 0
+  unchecked` (every plugin-eval run checked; the slim runs are graded by the harness itself).
+- `node tools/evals/check-cases.ts`: exit 0, OK, 20 suites, 170 cases, 103 grader definitions, 103 fixtures.
+- **models-ok 442/442**: every result.json's `initModel` starts with its `requestedModel` (Sonnet 5.5 or Opus 5.5).
+- **pluginTree 442/442**: 434 results in `after`, `after-srvx` and `after-extra` record
+  24fdb3c8be854bcc2de62ca6a424a09bd82ffc0b (= `git rev-parse fdf02b4:plugins/lz-tdd`); the 8 of
+  `after-extra-no-plugin` record null, as a no-plugin cell must.
+- Session ids and account folder names: a search of the two tracked files (RESULTS.md, run-set.json) for user folders,
+  `AzureAD`, `session`, UUID shapes, `@`, drive paths and `AppData` finds nothing (positive control: `Ref: ` and
+  `"arm"` match 8 times).
+- `git diff e96ca1e -- evals/results/after-23/run-set.json`: only the two `after-extra` cells added; `after`,
+  `after-srvx` and `record` unchanged. `git diff --name-only e96ca1e..HEAD -- evals/lz-tdd evals/lz-tdd-apply`: only
+  files under `apply-loop/` (D-09 holds; no committed grader edited).
+- Nothing under the case folders was committed after the first paid run (353f0ba came before it).
+- `rg -c '^## Recorded cells' evals/results/after-23/RESULTS.md`: 1.
+
+### The comparison: Recorded cells (report-line graders)
+
+Baseline side: table lines of `evals/results/baseline-22.1/RESULTS.md` (the record entries' cited lines in Task 1);
+none is a re-graded cell. `no-plugin ...` rows compare the after arm (plugin loaded) with the baseline's no-plugin
+cell.
+
+| Record | Baseline (line) | After | Verdict | Direction |
+|---|---|---|---|---|
+| baseline doing-lz-red Sonnet red-line | 0/5 (table 47) | 5/5 | outside | up |
+| baseline doing-lz-red Opus red-line | 0/3 (table 56) | 3/3 | outside | up |
+| baseline doing-lz-tpp Sonnet green-line | 0/5 (table 72) | 5/5 | outside | up |
+| baseline doing-lz-tpp Opus green-line | 0/3 (table 82) | 3/3 | outside | up |
+| baseline doing-lz-refactor Sonnet refactor-line | 0/5 (table 103) | 0/5 | inside | not comparable (no-shell suite; the grader scores shell runs only) |
+| baseline doing-lz-refactor Opus refactor-line | 0/3 (table 113) | 0/3 | inside | not comparable (same) |
+| baseline apply-lz-red Sonnet red-line | 0/5 (table 135) | 1/5 | inside | - |
+| baseline apply-lz-red Opus red-line | 0/3 (table 141) | 3/3 | outside | up |
+| baseline apply-lz-tpp Sonnet green-line | 0/5 (table 154) | 0/5 | inside | - (see finding 2) |
+| baseline apply-lz-tpp Opus green-line | 0/3 (table 161) | 0/3 | inside | - (see finding 2) |
+| baseline apply-lz-refactor Sonnet refactor-line | 0/5 (table 182) | 0/5 | inside | - (see finding 3) |
+| baseline apply-lz-refactor Opus refactor-line | 0/3 (table 187) | 0/3 | inside | - (see finding 3) |
+| baseline apply-lz-red-srvx Sonnet red-line | 0/5 (table 259) | 3/5 | outside | up |
+| baseline apply-lz-red-srvx Opus red-line | 0/3 (table 265) | 3/3 | outside | up |
+| no-plugin apply-lz-red Sonnet red-line | 0/5 (table 212) | 1/5 | inside | - |
+| no-plugin apply-lz-red Opus red-line | 0/3 (table 218) | 3/3 | outside | up |
+| no-plugin apply-lz-tpp Sonnet green-line | 0/5 (table 221) | 0/5 | inside | - |
+| no-plugin apply-lz-tpp Opus green-line | 0/3 (table 228) | 0/3 | inside | - |
+| no-plugin apply-lz-refactor Sonnet refactor-line | 0/5 (table 237) | 0/5 | inside | - |
+| no-plugin apply-lz-refactor Opus refactor-line | 0/3 (table 242) | 0/3 | inside | - |
+| no-plugin apply-lz-red-srvx Sonnet red-line | 0/5 (table 292) | 3/5 | outside | up |
+| no-plugin apply-lz-red-srvx Opus red-line | 0/3 (table 298) | 3/3 | outside | up |
+
+Rows outside the baseline interval: 10, all upward (doing-lz-red x2, doing-lz-tpp x2, apply-lz-red Opus, apply-lz-red-srvx
+x2, no-plugin apply-lz-red Opus, no-plugin apply-lz-red-srvx x2). No row is `0/0`; none is `not run`.
+
+### With-and-without readings that changed
+
+| Suite | Baseline (table lines 301-325) | After | What moved |
+|---|---|---|---|
+| doing-lz-red | does not discriminate | discriminates | red-line with 5/5 and 3/3 against 0/5 and 0/3 without |
+| doing-lz-red-invoke | does not discriminate | discriminates | red-line, as above |
+| doing-lz-tpp | does not discriminate | discriminates | green-line with 5/5 and 3/3 against 0 without |
+| doing-lz-tpp-invoke | discriminates | does not discriminate | edited-production with went 0/5 and 0/3 (table 350, 354) to 5/5 and 3/3: the converted lz-tpp now edits on an explicit invoke, so both sides edit; green-line with 4/5 and 3/3 against 0 without overlaps at this n |
+| apply-* (eight slim suites) | does not discriminate | no without arm | by design: the no-plugin cells were not copied; their without side is the baseline's no-plugin and srvx-no-plugin cells (rows above) |
+| apply-loop | (new) | discriminates | edited-test and ran-tests on Sonnet, 5/5 with against 0/5 without |
+
+doing-lz-refactor and its twin read "does not discriminate" in both arms; under the source rule its baseline
+edited-production cells are the Notes' (lines 563-566: Opus with 3/3, without 3/3, invoke with 3/3, Sonnet with 5/5),
+and the after arm reads 5/5 and 3/3 on both sides.
+
+### Edit graders and ran-tests on the apply suites (with side), against the baseline
+
+Source per baseline figure: `T<n>` = table line, `N<n>` = Notes line (re-graded cells always from the Notes).
+
+| Suite | Model | Grader | Baseline | After |
+|---|---|---|---|---|
+| apply-lz-red | Sonnet | edited-test | 5/5 N521 | 5/5 |
+| apply-lz-red | Opus | edited-test | 3/3 N522 | 3/3 |
+| apply-lz-red-invoke | Sonnet | edited-test | 5/5 N523 | 5/5 |
+| apply-lz-red-invoke | Opus | ran-tests | 3/3 T151 | 2/3 |
+| apply-lz-refactor | Sonnet | edited-production | 5/5 N525 | 3/5 |
+| apply-lz-refactor | Opus | edited-production | 3/3 N526 | 0/3 |
+| apply-lz-refactor-invoke | Sonnet | edited-production | 4/5 N527 | 0/5 |
+| apply-lz-refactor-invoke | Opus | edited-production | 2/3 N528 | 0/3 |
+| apply-lz-refactor | Sonnet | ran-tests | 0/5 N531 | 1/5 |
+| apply-lz-refactor | Opus | ran-tests | 3/3 T186 | 2/3 |
+| apply-lz-refactor-invoke | Sonnet | ran-tests | 2/5 N532 | 4/5 |
+| apply-lz-refactor-invoke | Opus | ran-tests | 2/3 N533 | 3/3 |
+| apply-lz-tpp, -invoke | both | edited-production, ran-tests | 5/5, 3/3 T153-176 | 5/5, 3/3 |
+| apply-lz-red-srvx | Sonnet | edited-test | 5/5 N479-480 | 5/5 |
+| apply-lz-red-srvx | Opus | edited-test | 3/3 N479-480 | 3/3 |
+| apply-lz-red-srvx-invoke | Sonnet | edited-test | 5/5 N479-480 | 5/5 |
+| apply-lz-red-srvx-invoke | Opus | edited-test | 3/3 N479-480 | 3/3 |
+| apply-lz-red-srvx | Opus | ran-tests | 3/3 T264 | 2/3 |
+
+### Findings (measured; each is Claude's reading of the saved final messages, not Lars's words)
+
+1. **The loop does not run to REFACTOR (D-15, AGD-04).** apply-loop: loop-lines 0/8 and refactor-line 0/8 on the
+   plugin arm. The report lines do reach the final message (the concern that earlier steps' lines would be lost there
+   did not hold): of 8 runs, 4 Sonnet runs end with a RED line then a GREEN line, 1 Sonnet run ends with GREEN only, 1
+   Opus run ends with RED, and 2 Opus runs end with no line, offering the next step instead. No run went on to the
+   refactor step. The plugin arm still beats no plugin on edited-test and ran-tests (Sonnet 5/5 against 0/5).
+2. **apply-lz-tpp green-line cannot pass on its fixture when the skill follows its own stop rule.** The
+   `gilded-rose-ts-conjured-red` template holds two red tests besides the new one: the kata's `should foo` placeholder
+   (expects `'fixme'`) and the armed approvals snapshot, which records the old Conjured behaviour. The converted lz-tpp
+   stops when more than the one new test fails (its "A stopped step" rule) or writes `2 of 4 tests green`, which the
+   pattern `\d+ tests green` rejects. 0/8 before and after; the baseline 0 had another cause (no report line then).
+   The grader review (step 6a) did not catch this.
+3. **apply-lz-refactor edits much less after the conversion** (edited-production 3/5, 0/3, 0/5, 0/3 against the
+   Notes' 5/5, 3/3, 4/5, 2/3). The final messages show the converted lz-refactor refusing to refactor without a green
+   safety net: the same `should foo` placeholder fails, several runs ask to run `npx jest`, and `npx jest` is not on
+   the allow list (Claude's decision of 2026-11-28T00:20Z kept it off on both arms). The skill asks Lars to fix the
+   placeholder or to approve jest, which its stop rule demands; on the old text the model refactored anyway.
+4. **Triggering dropped for lz-refactor and, on Opus, for lz-red.** trigger-lz-refactor skill-fired: Sonnet 12/25
+   (baseline 25/25, table 39), Opus 12/15 (15/15, table 43). trigger-lz-red skill-fired Opus 11/17 (15/15, table 35;
+   the recheck added 2 runs). trigger-lz-tpp is close to the baseline (23/25, 14/15 against 24/25, 15/15). Routing
+   is unchanged (owner-fired Sonnet 33/40 against 34/40). No record entry covers these cells.
+5. apply-lz-red on Sonnet: red-line 1/5 natural, 3/5 invoked. In the natural case 1 run ends with a `PIN:`
+   characterization line (pinning existing behaviour before the new test) and 3 end with text after or instead of the
+   RED line; in the invoked twin 2 of 5 end with a `PIN:` line. Opus ends with the RED line 3/3 in both.
+
+## Blocked on Lars (Task 3)
+
+Nothing blocks this plan: every budget check passed, spent is 47.97 of 60, the crosscheck agrees on all 1038
+verdicts and no run is unchecked. Two findings above need Lars's call before Phase 23.1 reuses this arm as its before
+arm:
+
+3. Item "the apply fixtures' pre-existing red tests meet the converted stop rules" (findings 2 and 3). Recommendation:
+   in Phase 23.1, give apply-lz-tpp and apply-lz-refactor templates whose suite is green apart from the step's own
+   test (remove or fix the `should foo` placeholder in the template overlay, and arm the Conjured red template's
+   snapshot after the change or drop Conjured from its fixture), re-run only those suites, and mark the four
+   apply-lz-tpp green-line and the apply-lz-refactor edited-production rows of this arm as not comparable until then.
+4. Item "the loop stops before REFACTOR and lz-refactor triggers less" (findings 1 and 4). Recommendation: treat
+   both as skill findings for Phase 23.1 (the hand-off text from lz-tpp to lz-refactor, and lz-refactor's
+   description); no grader change.

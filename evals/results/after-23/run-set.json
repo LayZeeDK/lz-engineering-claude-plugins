@@ -24,6 +24,12 @@
       ]
     },
     {
+      "arm": "after-srvx",
+      "ref": "fdf02b49987e936374e31c673c14b81b9a76eec0",
+      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
+      "suites": [{ "suite": "apply-lz-red-srvx" }, { "suite": "apply-lz-red-srvx-invoke" }]
+    },
+    {
       "arm": "after-extra",
       "ref": "fdf02b49987e936374e31c673c14b81b9a76eec0",
       "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },

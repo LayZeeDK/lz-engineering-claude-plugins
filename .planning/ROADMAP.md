@@ -599,6 +599,10 @@ marketplace's own `name` changes, or when its GitHub repo is transferred (GitHub
 settles that with a free local spike (`claude plugin marketplace add` of a local copy at the old names, then the new
 names with the renames entry, `claude plugin list`/`update`), and writes the migration steps for existing users
 (re-add `tddux/tddux` and reinstall, if the spike shows the old registration does not follow) into the README.
+**Ruling (Lars 2026-11-30, verbatim):** "When you rename to TDDux, all `LZ`, `lz-tdd`, and similar prefixes should be
+replaced, for example in environment variables. Public environment variables should use a `TDDUX_` prefix, internal
+environment variables should use `_TDDUX_INTERNAL_` but generally avoid environment variables." So the harness's
+`LZ_EVAL_*` variables are renamed too, and the phase first asks of each one whether it needs to exist.
 **Requirements**: TBD
 **Depends on:** Phase 23.1
 **Plans:** 0 plans

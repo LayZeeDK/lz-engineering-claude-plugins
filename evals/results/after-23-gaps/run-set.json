@@ -1,0 +1,75 @@
+{
+  "cells": [
+    {
+      "arm": "gaps",
+      "ref": "d1e342f237624b5ce26895485b16456dfaefb2cc",
+      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
+      "suites": [
+        { "suite": "trigger-lz-red", "tags": ["baseline"] },
+        { "suite": "trigger-lz-refactor", "tags": ["baseline"] },
+        { "suite": "apply-lz-tpp", "cases": ["apply-lz-tpp-conjured"] },
+        { "suite": "apply-lz-tpp-invoke", "cases": ["apply-lz-tpp-invoke-conjured"] },
+        { "suite": "apply-lz-tpp-prior-red" },
+        { "suite": "apply-lz-refactor", "cases": ["apply-lz-refactor-gr4"] },
+        { "suite": "apply-lz-refactor-invoke", "cases": ["apply-lz-refactor-invoke-gr4"] }
+      ]
+    },
+    {
+      "arm": "gaps-boundary",
+      "ref": "d1e342f237624b5ce26895485b16456dfaefb2cc",
+      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
+      "suites": [
+        { "suite": "trigger-lz-red", "tags": ["boundary"] },
+        { "suite": "trigger-lz-refactor", "tags": ["boundary"] }
+      ]
+    },
+    {
+      "arm": "gaps-loop",
+      "ref": "d1e342f237624b5ce26895485b16456dfaefb2cc",
+      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
+      "suites": [{ "suite": "apply-loop" }]
+    },
+    {
+      "arm": "gaps-loop-no-plugin",
+      "ref": null,
+      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
+      "suites": [{ "suite": "apply-loop" }]
+    }
+  ],
+  "record": [
+    { "label": "baseline trigger-lz-red claude-sonnet-5-5 skill-fired (baseline-22.1 line 31)", "cell": "gaps", "model": "claude-sonnet-5-5", "suite": "trigger-lz-red", "tags": ["baseline"], "grader": "skill-fired", "unit": "run", "passed": 25, "total": 25 },
+    { "label": "baseline trigger-lz-red claude-sonnet-5-5 quiet (baseline-22.1 line 32)", "cell": "gaps", "model": "claude-sonnet-5-5", "suite": "trigger-lz-red", "tags": ["baseline"], "grader": "quiet", "unit": "run", "passed": 25, "total": 25 },
+    { "label": "baseline trigger-lz-red claude-opus-5-5 skill-fired (baseline-22.1 line 35)", "cell": "gaps", "model": "claude-opus-5-5", "suite": "trigger-lz-red", "tags": ["baseline"], "grader": "skill-fired", "unit": "run", "passed": 15, "total": 15 },
+    { "label": "baseline trigger-lz-red claude-opus-5-5 quiet (baseline-22.1 line 36)", "cell": "gaps", "model": "claude-opus-5-5", "suite": "trigger-lz-red", "tags": ["baseline"], "grader": "quiet", "unit": "run", "passed": 15, "total": 15 },
+    { "label": "baseline trigger-lz-refactor claude-sonnet-5-5 skill-fired (baseline-22.1 line 39)", "cell": "gaps", "model": "claude-sonnet-5-5", "suite": "trigger-lz-refactor", "tags": ["baseline"], "grader": "skill-fired", "unit": "run", "passed": 25, "total": 25 },
+    { "label": "baseline trigger-lz-refactor claude-sonnet-5-5 quiet (baseline-22.1 line 40)", "cell": "gaps", "model": "claude-sonnet-5-5", "suite": "trigger-lz-refactor", "tags": ["baseline"], "grader": "quiet", "unit": "run", "passed": 25, "total": 25 },
+    { "label": "baseline trigger-lz-refactor claude-opus-5-5 skill-fired (baseline-22.1 line 43)", "cell": "gaps", "model": "claude-opus-5-5", "suite": "trigger-lz-refactor", "tags": ["baseline"], "grader": "skill-fired", "unit": "run", "passed": 15, "total": 15 },
+    { "label": "baseline trigger-lz-refactor claude-opus-5-5 quiet (baseline-22.1 line 44)", "cell": "gaps", "model": "claude-opus-5-5", "suite": "trigger-lz-refactor", "tags": ["baseline"], "grader": "quiet", "unit": "run", "passed": 15, "total": 15 },
+    { "label": "baseline apply-lz-tpp claude-sonnet-5-5 green-line (baseline-22.1 line 154) (fixture changed 23-09)", "cell": "gaps", "model": "claude-sonnet-5-5", "suite": "apply-lz-tpp", "grader": "green-line", "unit": "run", "passed": 0, "total": 5 },
+    { "label": "baseline apply-lz-tpp claude-opus-5-5 green-line (baseline-22.1 line 161) (fixture changed 23-09)", "cell": "gaps", "model": "claude-opus-5-5", "suite": "apply-lz-tpp", "grader": "green-line", "unit": "run", "passed": 0, "total": 3 },
+    { "label": "baseline apply-lz-refactor claude-sonnet-5-5 refactor-line (baseline-22.1 line 182) (fixture changed 23-09)", "cell": "gaps", "model": "claude-sonnet-5-5", "suite": "apply-lz-refactor", "grader": "refactor-line", "unit": "run", "passed": 0, "total": 5 },
+    { "label": "baseline apply-lz-refactor claude-opus-5-5 refactor-line (baseline-22.1 line 187) (fixture changed 23-09)", "cell": "gaps", "model": "claude-opus-5-5", "suite": "apply-lz-refactor", "grader": "refactor-line", "unit": "run", "passed": 0, "total": 3 },
+    { "label": "baseline apply-lz-refactor claude-sonnet-5-5 edited-production (baseline-22.1 Notes line 525) (fixture changed 23-09)", "cell": "gaps", "model": "claude-sonnet-5-5", "suite": "apply-lz-refactor", "grader": "edited-production", "unit": "run", "passed": 5, "total": 5 },
+    { "label": "baseline apply-lz-refactor claude-opus-5-5 edited-production (baseline-22.1 Notes line 526) (fixture changed 23-09)", "cell": "gaps", "model": "claude-opus-5-5", "suite": "apply-lz-refactor", "grader": "edited-production", "unit": "run", "passed": 3, "total": 3 },
+    { "label": "no-plugin apply-lz-tpp claude-sonnet-5-5 green-line (baseline-22.1 line 221) (fixture changed 23-09)", "cell": "gaps", "model": "claude-sonnet-5-5", "suite": "apply-lz-tpp", "grader": "green-line", "unit": "run", "passed": 0, "total": 5 },
+    { "label": "no-plugin apply-lz-tpp claude-opus-5-5 green-line (baseline-22.1 line 228) (fixture changed 23-09)", "cell": "gaps", "model": "claude-opus-5-5", "suite": "apply-lz-tpp", "grader": "green-line", "unit": "run", "passed": 0, "total": 3 },
+    { "label": "no-plugin apply-lz-refactor claude-sonnet-5-5 refactor-line (baseline-22.1 line 237) (fixture changed 23-09)", "cell": "gaps", "model": "claude-sonnet-5-5", "suite": "apply-lz-refactor", "grader": "refactor-line", "unit": "run", "passed": 0, "total": 5 },
+    { "label": "no-plugin apply-lz-refactor claude-opus-5-5 refactor-line (baseline-22.1 line 242) (fixture changed 23-09)", "cell": "gaps", "model": "claude-opus-5-5", "suite": "apply-lz-refactor", "grader": "refactor-line", "unit": "run", "passed": 0, "total": 3 },
+    { "label": "after-23 trigger-lz-red claude-sonnet-5-5 skill-fired (after-23 line 58)", "cell": "gaps", "model": "claude-sonnet-5-5", "suite": "trigger-lz-red", "tags": ["baseline"], "grader": "skill-fired", "unit": "run", "passed": 23, "total": 25 },
+    { "label": "after-23 trigger-lz-red claude-sonnet-5-5 quiet (after-23 line 59)", "cell": "gaps", "model": "claude-sonnet-5-5", "suite": "trigger-lz-red", "tags": ["baseline"], "grader": "quiet", "unit": "run", "passed": 25, "total": 25 },
+    { "label": "after-23 trigger-lz-red claude-opus-5-5 skill-fired (after-23 line 62)", "cell": "gaps", "model": "claude-opus-5-5", "suite": "trigger-lz-red", "tags": ["baseline"], "grader": "skill-fired", "unit": "run", "passed": 11, "total": 17 },
+    { "label": "after-23 trigger-lz-red claude-opus-5-5 quiet (after-23 line 63)", "cell": "gaps", "model": "claude-opus-5-5", "suite": "trigger-lz-red", "tags": ["baseline"], "grader": "quiet", "unit": "run", "passed": 15, "total": 15 },
+    { "label": "after-23 trigger-lz-refactor claude-sonnet-5-5 skill-fired (after-23 line 66)", "cell": "gaps", "model": "claude-sonnet-5-5", "suite": "trigger-lz-refactor", "tags": ["baseline"], "grader": "skill-fired", "unit": "run", "passed": 12, "total": 25 },
+    { "label": "after-23 trigger-lz-refactor claude-sonnet-5-5 quiet (after-23 line 67)", "cell": "gaps", "model": "claude-sonnet-5-5", "suite": "trigger-lz-refactor", "tags": ["baseline"], "grader": "quiet", "unit": "run", "passed": 25, "total": 25 },
+    { "label": "after-23 trigger-lz-refactor claude-opus-5-5 skill-fired (after-23 line 70)", "cell": "gaps", "model": "claude-opus-5-5", "suite": "trigger-lz-refactor", "tags": ["baseline"], "grader": "skill-fired", "unit": "run", "passed": 12, "total": 15 },
+    { "label": "after-23 trigger-lz-refactor claude-opus-5-5 quiet (after-23 line 71)", "cell": "gaps", "model": "claude-opus-5-5", "suite": "trigger-lz-refactor", "tags": ["baseline"], "grader": "quiet", "unit": "run", "passed": 15, "total": 15 },
+    { "label": "after-23 apply-lz-refactor claude-sonnet-5-5 edited-production (after-23 line 206) (fixture changed 23-09)", "cell": "gaps", "model": "claude-sonnet-5-5", "suite": "apply-lz-refactor", "grader": "edited-production", "unit": "run", "passed": 3, "total": 5 },
+    { "label": "after-23 apply-lz-refactor claude-opus-5-5 edited-production (after-23 line 211) (fixture changed 23-09)", "cell": "gaps", "model": "claude-opus-5-5", "suite": "apply-lz-refactor", "grader": "edited-production", "unit": "run", "passed": 0, "total": 3 },
+    { "label": "after-23 apply-loop claude-sonnet-5-5 loop-lines (after-23 line 270) (fixture changed 23-09)", "cell": "gaps-loop", "model": "claude-sonnet-5-5", "suite": "apply-loop", "grader": "loop-lines", "unit": "run", "passed": 0, "total": 5 },
+    { "label": "after-23 apply-loop claude-sonnet-5-5 refactor-line (after-23 line 272) (fixture changed 23-09)", "cell": "gaps-loop", "model": "claude-sonnet-5-5", "suite": "apply-loop", "grader": "refactor-line", "unit": "run", "passed": 0, "total": 5 },
+    { "label": "after-23 apply-loop claude-opus-5-5 loop-lines (after-23 line 275) (fixture changed 23-09)", "cell": "gaps-loop", "model": "claude-opus-5-5", "suite": "apply-loop", "grader": "loop-lines", "unit": "run", "passed": 0, "total": 3 },
+    { "label": "after-23 apply-loop claude-opus-5-5 refactor-line (after-23 line 277) (fixture changed 23-09)", "cell": "gaps-loop", "model": "claude-opus-5-5", "suite": "apply-loop", "grader": "refactor-line", "unit": "run", "passed": 0, "total": 3 },
+    { "label": "after-23 no-plugin apply-loop claude-sonnet-5-5 loop-lines (after-23 line 291) (fixture changed 23-09)", "cell": "gaps-loop-no-plugin", "model": "claude-sonnet-5-5", "suite": "apply-loop", "grader": "loop-lines", "unit": "run", "passed": 0, "total": 5 },
+    { "label": "after-23 no-plugin apply-loop claude-opus-5-5 loop-lines (after-23 line 296) (fixture changed 23-09)", "cell": "gaps-loop-no-plugin", "model": "claude-opus-5-5", "suite": "apply-loop", "grader": "loop-lines", "unit": "run", "passed": 0, "total": 3 }
+  ]
+}

@@ -94,22 +94,23 @@ with no report line of its own; a sibling that acts ends with its own line.
 
 The request sets where you stop. A request for the failing test is done at its RED line, which is the
 last line of the reply. A request for a behavior, a test list or a test-first bug fix -- including
-"write a test for X and then implement it" -- is the behavior loop, and you hold its goal. Run the
-whole cycle in the same reply, without asking between steps: after each RED line, load the lz-tpp
-skill and follow it for the green step, saying the test belongs to a behavior loop; after its GREEN
-line, load the lz-refactor skill and follow it for the refactor step; after its REFACTOR line, or its
-`none` line, write the next test. Keep going until every test the goal needs passes or the test list
-is empty. The loop does not end after a GREEN line, and does not end with part of the goal named as
-not done, unless a step stopped and reported. When lz-tpp hands back an impasse, mark the hard test skipped with the runner's own skip,
-keep it on the test list, and write a simpler test first. Once the simpler tests pass, remove the skip
-and run the hard test alone, as for a new test: when it passes now, report its PIN line and go on;
-when it fails, report its RED line and hand it to lz-tpp, saying that it already hit an impasse once;
-lz-tpp ranks the transformations again, and if it reaches the same impasse it takes the low-priority
-transformation (its step 7(b)) instead of handing back. A test that
-has been skipped once is never skipped again. The loop reaches its goal only with no skip it added
-still in place. When a step stops and reports instead of acting, the loop ends there: the stop
-sentence names the part of the goal still missing and any skip it added that is still in place. Each step ends with its own line, and the last step's line ends the
-reply.
+"write a test for X and then implement it" -- is lz-red's loop, and you hold its goal. Run the whole
+cycle in the same reply, without asking between steps, since the request already asked for the whole
+behavior: after each RED line, load the lz-tpp skill and follow it for the green step, saying the test
+belongs to lz-red's loop; after its GREEN line, load the lz-refactor skill and follow it for the
+refactor step; after its REFACTOR line, or its `none` line, write the next test. Keep going until
+every test the goal needs passes or the test list is empty. End the loop only when the goal is met or
+a step stopped and reported; never end it after a GREEN line, and never end it by naming part of the
+goal as not done. When lz-tpp hands back an impasse, mark the hard test skipped with the runner's own
+skip, keep it on the test list, and write a simpler test first. Once the simpler tests pass, remove
+the skip and run the hard test alone, as for a new test: when it passes now, report its PIN line and
+go on; when it fails, report its RED line and hand it to lz-tpp, saying that it already hit an
+impasse once; lz-tpp ranks the transformations again, and if it reaches the same impasse it takes the
+low-priority transformation (its step 7(b)) instead of handing back. A test that has been skipped
+once is never skipped again. The loop reaches its goal only with no skip it added still in place.
+When a step stops and reports instead of acting, the loop ends there, and that step's stop sentence
+also names the part of the goal still missing and any skip the loop added that is still in place.
+Each step ends with its own line, and the last step's line ends the reply.
 
 ## RED vs the green step (lz-tpp) and the refactor step (lz-refactor)
 
@@ -145,7 +146,7 @@ reference leaf that carries the detail; do not restate a leaf's content here.
    to route on, so classify from what they are asking for next. A request carrying more than one
    ask is owned whole by its primary ask, and the secondary ask is named as a next step in the
    answer rather than routed as a second hop. A request for a behavior that names both its test and
-   its implementation is one ask, branch (c), and runs the behavior loop.
+   its implementation is one ask, branch (c), and runs lz-red's loop.
    a. Asking which test to write next -- what test comes next, what a test should assert, how to
       name it, whether this is a good test, or which tests to add to code that already works (each
       such test is a pin): that is the red step, and the red step is lz-red.

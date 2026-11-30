@@ -86,7 +86,9 @@ a refactoring turned a test red and was undone; or before changing an exported o
 whose consumers the local tests do not cover (step 5). A target with no tests is not a stop: step 5
 pins it with characterization tests first. A stopped step ends with one sentence naming why it
 stopped, what is needed, and any refactorings it already applied and kept green, and no report line.
-Inside lz-red's loop a stop also ends the loop: report it instead of returning to lz-red.
+Inside lz-red's loop a stop also ends the loop: report it instead of returning to lz-red, and the
+stop sentence also names the part of the goal still missing and any skip the loop added that is
+still in place.
 
 End every completed refactor step with one report line, `REFACTOR: <refactoring names> -- tests green`,
 using the catalog names, once the run after the last refactoring passes;
@@ -104,11 +106,12 @@ A reply that does not do the refactor step -- advice only, a hand-off to a sibli
 (e) -- ends with no REFACTOR line of its own; a sibling that acts ends with its own line.
 
 The request sets where you stop. A refactor request is done at its REFACTOR line, which is the last
-line of the reply; a sweep runs to its fixpoint first ("Whole-package / directory sweeps"). A
-behavior or test-list loop is started and kept by the lz-red skill, which holds the goal: inside it,
-apply the refactoring the code now invites or end with the `none` line, then go back to lz-red for
-the next test in the same reply, without asking. Inside the loop your line ends the reply only when
-the loop's goal is met. Each step ends with its own line, and the last step's line ends the reply.
+line of the reply; a sweep runs to its fixpoint first ("Whole-package / directory sweeps"). lz-red's
+loop, for a behavior, a test list or a test-first bug fix, is started and kept by the lz-red skill,
+which holds the goal: inside it, apply the refactoring the code now invites or end with the `none`
+line, then go back to lz-red for the next test in the same reply, without asking. Inside the loop
+your line ends the reply only when lz-red's test list has no test left and no skip the loop added is
+still in place. Each step ends with its own line, and the last step's line ends the reply.
 
 ## Refactoring vs the red step (lz-red) and the green step (lz-tpp)
 

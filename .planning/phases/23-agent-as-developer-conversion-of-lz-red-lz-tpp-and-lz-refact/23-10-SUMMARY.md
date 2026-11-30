@@ -192,8 +192,46 @@ The executor cannot spawn subagents. The orchestrator runs the skill-text review
 23-RESEARCH.md from line 691) and one unprimed reviewer with a neutral from-scratch brief. Record here: the reviewers
 (naming the unprimed one), their findings, and each disposition.
 
-- Reviewers: _pending_
-- Findings and dispositions: _pending_
+- Reviewers (2026-11-30, both opus-medium subagents, read-only, on `git diff eaf8b5d..ccee4a5 -- plugins/lz-tdd/skills`
+  plus the three files whole):
+  - Unprimed reviewer: neutral from-scratch brief (contradictions, undecided cases, weak-model wording, test hiding,
+    readability); not given the plan, the ruling or the rule list. 14 findings, U1-U14: 0 blockers, 8 should-fix,
+    6 nits.
+  - Contract reviewer: briefed with this plan's must_haves, the gap-2 ruling (AFK row 2026-11-30T17:40:00Z), D-17
+    R1-R18 and the CONTEXT decisions. 8 findings, C1-C8: 0 blockers, 3 should-fix, 5 nits. Must_haves M1-M5 and M8
+    met; R8 not met before the fixes (C1, C3).
+- Findings and dispositions (fixed by the orchestrator in one commit after the merge ccee4a5):
+  - C1 / U2 / U3 (the after-change branch still said "red before", two overlapping undo rules): fixed. The undo
+    rules are one paragraph; a test that passed before the change and is still red after the undo is stopped on and
+    reported as broken by something other than the change, never handed to the developer to fix or skip.
+  - C8 / U1 ("the module you will change" before a candidate is picked): fixed, "the module the new test exercises",
+    plus a pre-change run of any other module a candidate changes.
+  - C2 / U10 ("fix that test first"): fixed, "make that test pass first (fix the test, or the code it checks)".
+  - C3 / U5 (the stop sentence content split across skills): fixed in the stopping skills. lz-tpp and lz-refactor
+    say that inside lz-red's loop their one stop sentence also names the missing part of the goal and any skip the
+    loop added; lz-red says the same of "that step's stop sentence". Kept to one sentence (D-05), not U5's second
+    sentence.
+  - U4 ("the new one" outside the loop): fixed, the new test is the one lz-red handed over or the one the developer
+    asked to make pass. The test-list exception it floated was not added (no ruling asks for it).
+  - U6 (stop rule read against step 1): fixed, "Where you stop depends on whether the test came from lz-red's loop".
+  - U7 (three names for one loop): fixed, "lz-red's loop" in all three files, defined with the test-first bug fix.
+  - U8 (double negative): fixed, "End the loop only when the goal is met or a step stopped and reported; never ...".
+  - U9 / C5 (lz-refactor judging the goal): fixed, "only when lz-red's test list has no test left and no skip the loop
+    added is still in place".
+  - C6 (no reason for "without asking"): fixed, "since the request already asked for the whole behavior".
+  - C7 / U11 ("its paragraph"): fixed, names "Doing the step".
+  - U14 (lines not rewrapped): fixed in every passage touched.
+  - C4 (nothing says the last REFACTOR line ends the reply): declined; each file already says "the last step's line
+    ends the reply".
+  - U12 (false green inside the loop): declined; any stop ends the loop and the stop sentence names it, which is
+    honest and rare.
+  - U13 (a test-first change to existing behaviour stops when an old test pins it): declined for this plan, out of
+    the gap's scope; the stop is honest. Carried to the milestone audit.
+- Checks after the fixes: the plan's grep gates hold (load the lz-refactor 1; without asking 2/2/3; comment out 1,
+  delete 1, skip 5; grammar line 1; example lines 3); no description block touched; check-skills OK; lz-red-workspace
+  and lz-refactor-workspace `npm run check` exit 0; tools/evals `npm run check` failed once on the known load-sensitive
+  dry-run.test.ts resume test (a peer's Stryker run and the 23-09 builds were running) and passed alone, 3/3;
+  `claude plugin validate . --strict` passed; no non-ASCII.
 
 ## Self-Check: PASSED
 

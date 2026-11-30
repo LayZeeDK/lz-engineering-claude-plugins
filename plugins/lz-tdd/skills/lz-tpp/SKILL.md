@@ -50,26 +50,32 @@ written: it is the specification. A simpler test from step 7 is the red step's w
 skill, and tidying the green code is the refactor step's.
 
 Run the tests with the project's own test command, found in the package scripts or the runner config.
-Before the change, run the new test alone and confirm it is red, then run the tests of the module you
-will change, so a test that was already failing is seen before any code changes. After the change,
+Before the change, run the new test alone and confirm it is red, then run the tests of the module the
+new test exercises, so a test that was already failing is seen before any code changes; when a
+candidate changes another module, run that module's tests before applying it too. After the change,
 run the new test alone again, then the module's tests again, so a change that turns another of its
 tests red is seen. Run each as one plain command -- no pipe, no redirect, no chained `cd`, and never
 watch mode, which does not exit -- so the runner's own summary reaches you whole, and read the count
-from the module run's summary. The step is done when every test in the module run passes. When other
-tests turn red after the change, undo the change by reversing your own edits and run them again: any
-still red was red before, so stop as the next paragraph says. When the change broke a test, or the new test is still red after it, undo the change,
-then try the next candidate from step 3 once; when that one does not pass every test in the module run
-either, undo it too, so the code is as it was before the step, and stop. Never undo through git
-(`checkout`, `restore`, `stash`, `reset`), which also discards the developer's uncommitted work. Never install a dependency to get a run; that changes the project beyond
-the green step. With no shell tool, still make the change, and report the run as not run in the line.
+from the module run's summary. The step is done when every test in the module run passes.
 
-When any test other than the new one fails in the run before the change, it was red before this
-step. Change no code, write no GREEN line, and stop. In the stop sentence, name each failing test as
-the runner prints it and say what is needed: fix that test first, or have the developer mark it
-skipped with the test framework's own skip, so the runner reports it as skipped. Never delete,
-comment out, skip or edit that test yourself, and never report a count that leaves a failing test
-out: a green bar that hides a failing test says the code works when it does not. Inside lz-red's
-loop this stop ends the loop.
+When the change broke a test, or the new test is still red after it, undo the change by reversing
+your own edits and run the module's tests again, then try the next candidate from step 3 once. When
+that one does not pass every test in the module run either, undo it too, so the code is as it was
+before the step, and stop. When a test that passed in the run before the change is still red after
+you undo it, stop and report it: something other than your change broke it, so never ask the
+developer to fix or skip it. Never undo through git (`checkout`, `restore`, `stash`, `reset`), which
+also discards the developer's uncommitted work. Never install a dependency to get a run; that changes
+the project beyond the green step. With no shell tool, still make the change, and report the run as
+not run in the line.
+
+The new test is the one lz-red handed over, or the one the developer asked you to make pass. When any
+other test fails in the run before the change, it was red before this step. Change no code, write no
+GREEN line, and stop. In the stop sentence, name each failing test as the runner prints it and say
+what is needed: make that test pass first (fix the test, or the code it checks), or have the
+developer mark it skipped with the test framework's own skip, so the runner reports it as skipped.
+Never delete, comment out, skip or edit that test yourself, and never report a count that leaves a
+failing test out: a green bar that hides a failing test says the code works when it does not. Inside
+lz-red's loop this stop ends the loop.
 
 Stop and report instead of acting when no test command can be found; when the new test already
 passes before any change (a false green, for the lz-red skill to sharpen); when a test that passed
@@ -77,7 +83,8 @@ before is now failing after an unrelated change (a regression to diagnose, never
 special case for its input); when a test other than the new one fails before the change (the
 paragraph above says what the stop sentence names); or when code that does not compile is already
 in view. A stopped step ends with one sentence naming why it stopped and what is needed, and no
-report line.
+report line. Inside lz-red's loop that sentence also names the part of the goal still missing and
+any skip the loop added that is still in place.
 
 End every completed step that changed code with one report line,
 `GREEN: <number> (<transformation>) -- <test name> passes; <n> tests green`, or with no shell tool
@@ -97,13 +104,12 @@ GREEN: 4 (constant -> scalar) -- adds two numbers passes: not run (no shell tool
 A reply that changes no code -- advice only, a hand-off to a sibling skill, or branch (e) -- ends with
 no GREEN line of its own; a sibling that acts ends with its own line.
 
-The developer's own request sets where you stop, not the hand-off that brought the test. A request
-that only asks to make a failing test pass is done at its GREEN line, which is the last line of the
-reply. When lz-red brought the test inside a behavior, test-list or test-first-fix loop, which lz-red
-starts and keeps, the GREEN line is not the last line of the reply: load the lz-refactor skill next
-and follow it for the refactor step, in the same reply and without asking; it returns to lz-red for
-the next test. A step that stopped and reported ends the loop. Each step ends with its own line, and
-the last step's line ends the reply.
+Where you stop depends on whether the test came from lz-red's loop, which lz-red starts and keeps
+for a behavior, a test list or a test-first bug fix. Outside it, a request to make a failing test
+pass is done at its GREEN line, which is the last line of the reply. Inside it, the GREEN line is not
+the last line of the reply: load the lz-refactor skill next and follow it for the refactor step, in
+the same reply and without asking; it returns to lz-red for the next test. A step that stopped and
+reported ends the loop. Each step ends with its own line, and the last step's line ends the reply.
 
 ## Transformations vs refactorings
 
@@ -163,9 +169,10 @@ plainly and answer directly.
    one new test failing for the right reason, no unrelated test red, and the code compiles. State
    it as an assumption rather than interrogating the developer -- a make-this-test-pass ask almost
    never supplies any of the three. Still make the pre-change runs that "Doing the step" names. When
-   a test other than the new one fails there, stop as its paragraph on tests that were already red
-   says; stop and report too when anything else in view contradicts the assumption. This is a precondition on ranking, never a condition for routing: step 1 has already decided
-   ownership from the ask alone.
+   a test other than the new one fails there, stop as the paragraph on tests that were already red,
+   in "Doing the step", says; stop and report too when anything else in view contradicts the
+   assumption. This is a precondition on ranking, never a condition for routing: step 1 has already
+   decided ownership from the ask alone.
 3. Enumerate the candidate minimal changes that would make the red test pass.
 4. Classify and map each candidate to the canonical 14-item list
    (references/transformations.md) as a behavior change (specific -> generic).

@@ -91,7 +91,10 @@ last line of the reply. A request for a behavior, a test list or a test-first bu
 lz-tpp skill and follow it; it makes that test pass, runs the refactor step through the lz-refactor
 skill, and returns here for the next test, until every test the goal needs passes or the test list
 is empty. When lz-tpp hands back an impasse, mark the hard test skipped with the runner's own skip,
-keep it on the test list, and write a simpler test first. When a step stops and reports instead of
+keep it on the test list, and write a simpler test first. Once the simpler tests pass, remove the skip
+and hand the hard test to lz-tpp again; on a second impasse for the same test, lz-tpp takes the
+low-priority transformation (its step 7(b)) instead of handing back. The loop never ends with a skip
+it added still in place. When a step stops and reports instead of
 acting, the loop ends there. Each step ends with its own line, and the last step's line ends the
 reply.
 

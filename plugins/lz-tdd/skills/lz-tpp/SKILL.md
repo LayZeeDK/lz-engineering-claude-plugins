@@ -166,7 +166,8 @@ plainly and answer directly.
    (`(expression -> function)` or `(case)`, the two that add new structure rather than grow
    existing code): (a) inside lz-red's loop, hand back to lz-red, which sets the hard test aside
    (skipped, and kept on the test list) and poses a simpler test that a higher-priority
-   transformation passes; (b) outside that loop, take the low-priority transformation and say in the
+   transformation passes, then hands the hard test back; (b) outside that loop, or on a second
+   impasse for the same test inside it, take the low-priority transformation and say in the
    reason why it was unavoidable, and when a structure-only refactoring would have opened a
    higher-priority path, name it for the refactor step that follows on the green bar. You never edit
    the test or refactor on a red bar here. Word Wrap is the classic illustration of this impasse.

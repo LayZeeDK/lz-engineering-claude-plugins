@@ -56,17 +56,17 @@ candidate changes another module, run that module's tests before applying it too
 run the new test alone again, then the tests of every module you ran before the change, so a change
 that turns another test red is seen. Run each as one plain command -- no pipe, no redirect, no chained
 `cd`, and never watch mode, which does not exit -- so the runner's own summary reaches you whole, and
-read the count from the module run's summary. The step is done when every test in those module runs
-passes.
+read the count from the module runs' summaries, added together. The step is done when every test in
+those module runs passes.
 
-When the change broke a test, or the new test is still red after it, undo the change by reversing
-your own edits and run the same module tests again. When a test that passed before the change is
-still red now, your undo is not complete: finish it and run them again, and when that test is still
-red, stop and report it without asking the developer to fix or skip it. Once every test that passed
-before the change passes again, try the next candidate from step 3 once. When that one does not pass
-every test either, undo it too, so the code is as it was before the step, and stop. Never undo
-through git (`checkout`, `restore`, `stash`, `reset`), which
-also discards the developer's uncommitted work. Never install a dependency to get a run; that changes
+Undoing a change means reversing your own edits and running the same module tests again. When a test
+that passed before the change is still red after that, compare the code with your edits, reverse any
+that remain, and run them again; when it is still red, stop and report that it broke for a reason
+other than your change, without asking the developer to fix or skip it. When the change broke a
+test, or the new test is still red after it, undo the change, then try the next candidate from step 3
+once. When that one does not pass every test either, undo it the same way, so the code is as it was
+before the step, and stop, naming the transformations you tried. Never undo through git (`checkout`,
+`restore`, `stash`, `reset`), which also discards the developer's uncommitted work. Never install a dependency to get a run; that changes
 the project beyond the green step. With no shell tool, still make the change, and report the run as
 not run in the line.
 
@@ -92,7 +92,7 @@ End every completed step that changed code with one report line,
 `GREEN: <number> (<transformation>) -- <test name> passes; <n> tests green`, or with no shell tool
 `GREEN: <number> (<transformation>) -- <test name> passes: not run (no shell tool)`, using the number
 and name from references/transformations.md, the test's full name as the runner prints it, and the count from
-the runner's summary. `<n> tests green` means every test of the module run passed, so a run with any
+the runner's summary. `<n> tests green` means every test of the module runs passed, so a run with any
 failing test gets no GREEN line. When the change is not the highest-priority transformation that works
 (step 6 moved the pick), add `-- deviation: <reason>`. When it replaces the not-implemented stand-in lz-red
 created, or combines two transformations, name the highest-numbered one the change needs:

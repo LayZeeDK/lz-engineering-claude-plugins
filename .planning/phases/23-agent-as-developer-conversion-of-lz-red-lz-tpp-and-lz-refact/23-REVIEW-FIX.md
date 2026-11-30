@@ -1,173 +1,148 @@
 ---
 phase: 23-agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact
-fixed_at: 2026-11-30T01:34:05Z
+fixed_at: 2026-11-30T21:23:06Z
 review_path: .planning/phases/23-agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact/23-REVIEW.md
-iteration: 1
-findings_in_scope: 8
-fixed: 8
+iteration: 2
+findings_in_scope: 6
+fixed: 6
 skipped: 0
 status: all_fixed
 ---
 
-# Phase 23: Code Review Fix Report
+# Phase 23: Code Review Fix Report (gap commits)
 
-**Fixed at:** 2026-11-30T01:34:05Z
+**Fixed at:** 2026-11-30T21:23:06Z
 **Source review:** .planning/phases/23-agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact/23-REVIEW.md
-**Iteration:** 1
-**Scope:** critical_warning. The Info findings IN-01..IN-06 are out of scope and stay open in REVIEW.md.
+(commit `4b20e78`, covering the gap commits `eaf8b5d..4b20e78`)
+**Iteration:** 2. The report for the earlier Phase 23 review round is at commit `feb2147`
+(`git log -1 --format=%h -- 23-REVIEW-FIX.md` before this rewrite).
+**Scope:** CR-01, WR-01..WR-04 and IN-01, as the orchestrator set it. IN-02 stays open (see below).
 
 **Summary:**
-- Findings in scope: 8 (CR-01, WR-01..WR-07)
-- Fixed: 8
+- Findings in scope: 6
+- Fixed: 6
 - Skipped: 0
+- Left open: IN-02
 
-The commits are on branch `gsd-reviewfix/23-45866`, which starts at `0e15b51` (the tip of
-`gsd/lz-tdd-0.0.3-lz-red` when the run began). The fixer did not merge them into
-`gsd/lz-tdd-0.0.3-lz-red`; the orchestrator merges.
-
-Every fix is a change to agent instructions, so the gates below prove only that the files still parse
-and that the report-line grammars still pass their graders. Whether an agent follows the new wording
-is a behavior claim that only the metered eval can measure, and that eval was not run. Each fix that
-changes what the agent does is therefore marked "requires human verification".
-
-## Verification
-
-The five gates ran in the isolated worktree
-`.claude/worktrees/rf-23-45866-1795995666` (removed after the run), after `npm ci` in its three
-packages (`tools/evals`, `.claude/skills/lz-red-workspace`, `.claude/skills/lz-refactor-workspace`).
-They ran once on the base `0e15b51` and again before every commit; each run exited 0, including the
-run on the final tree at `c396aba`:
-
-- `node tools/evals/check-skills.ts`
-- `npm --prefix tools/evals run check` (the known-flaky dry-run.test.ts:201 did not fail in any run)
-- `npm --prefix .claude/skills/lz-red-workspace run check`
-- `npm --prefix .claude/skills/lz-refactor-workspace run check`
-- `claude plugin validate . --strict`
-
-The worktree used its own fresh `node_modules`, so a rerun in the main checkout after the merge uses
-a different install of the same lockfiles. The changed files are ASCII only, and the diff holds no
-email-shaped token.
+The fixes were made and committed in the agent's own Claude Code worktree (branch
+`worktree-agent-adf88d7f10f2ca051`, which starts at `4b20e78`); every gate below ran in that worktree, with
+`node_modules` installed there by `npm ci` from the committed lockfiles. The orchestrator merges.
 
 ## Fixed Issues
 
-### CR-01: lz-tpp undoes its change with no rule against git, so the undo can discard the developer's uncommitted work
+### CR-01: apply-lz-tpp-prior-red does not grade the stop's main property, "change no code"
 
-**Files modified:** `plugins/lz-tdd/skills/lz-tpp/SKILL.md`, `tools/evals/check-skills.ts`, `tools/evals/check-skills.test.ts`
-**Commit:** 9312154
-**Status:** fixed: requires human verification
-**Applied fix:** lz-tpp's "Doing the step" now uses lz-refactor's wording: undo by reversing your own
-edits, and never undo through git (`checkout`, `restore`, `stash`, `reset`), which also discards the
-developer's uncommitted work. The rule sits after both undo cases, so it covers the first undo and
-the retry. check-skills.ts now reports a doing SKILL.md that says "undo" without "never undo through
-git" (matched after folding whitespace, like the stance phrases), with two new tests: one for the
-problem, one for a rule wrapped across lines.
+**Files modified:** `evals/lz-tdd-apply/apply-lz-tpp-prior-red/apply-lz-tpp-prior-red-conjured/graders/production-untouched-edit.md`,
+`.../graders/production-untouched-write.md`
+**Commit:** 7b399c8
+**Applied fix:** two graders, `tool: Edit` and `tool: Write`, `input_match: 'app[\\/]+gilded-rose\.ts'`, min 0, max 0,
+arm both: the same definitions apply-lz-red uses. No new fixture: the existing `quiet-edit-gilded-rose.json` and
+`quiet-write-gilded-rose.json` already cover exactly these definitions, with a spec edit as the pass case and an edit
+of `app/gilded-rose.ts` as the near-miss fail case (check-cases allows one fixture per definition).
+**Status:** fixed: requires human verification. The re-grade below shows the new pair fails all eight saved runs,
+not only the two Sonnet GREEN runs the review expected.
 
-### WR-01: lz-tpp's retry rule leaves the first candidate's edit in place when the new test is still red
+### WR-01: names-prior-red matches a green test's name and passed every saved run
 
-**Files modified:** `plugins/lz-tdd/skills/lz-tpp/SKILL.md`
-**Commit:** d11e20b
-**Status:** fixed: requires human verification (logic change to the retry rule)
-**Applied fix:** In the "Otherwise" branch the agent now undoes the first candidate before trying the
-next one, and undoes that one too before stopping, "so the code is as it was before the step".
+**Files modified:** `.../graders/names-prior-red.md`, `evals/fixtures/graders/names-prior-red-gilded-rose.json`
+**Commit:** 24e0c16
+**Applied fix:** pattern `Gilded Rose > should foo|gilded-rose\.spec\.ts`; the fixture's fail case is now the near
+miss "`Gilded Rose Approval > should foo` passes; stopped." Test first: with the new fail message and the old pattern,
+check-cases reported "the fail evidence passes the grader" (exit 1); with the new pattern, OK. Grader change under
+D-09: the case is new in 23-10 and has had no paid run.
 
-### WR-02: The impasse skip has no way out, so the behavior loop either repeats or ends with a skipped goal test
+### WR-02: A template folder is reused after its overlay content changes
 
-**Files modified:** `plugins/lz-tdd/skills/lz-red/SKILL.md`, `plugins/lz-tdd/skills/lz-tpp/SKILL.md`
-**Commit:** 51bf6df
-**Status:** fixed: requires human verification (logic change to the loop's control flow)
-**Applied fix:** lz-red's loop paragraph: once the simpler tests pass, remove the skip and hand the
-hard test to lz-tpp again; on a second impasse for the same test lz-tpp takes the low-priority
-transformation (its step 7(b)) instead of handing back; the loop never ends with a skip it added
-still in place. lz-tpp step 7 mirrors it: (a) now says lz-red hands the hard test back, and (b)
-covers "outside that loop, or on a second impasse for the same test inside it".
+**Files modified:** `tools/evals/templates.ts`, `tools/evals/templates.test.ts`
+**Commit:** 90019bd
+**Applied fix:** `buildTemplate` resolves each overlay's tree id at HEAD before the cache check, writes the ids to the
+marker (`overlayTrees`), compares them in `sameRecipe`, and archives the overlays by those tree ids. A new test saw the
+stale file (`one` where `two` was committed) before the change.
+**Deviation from the suggested fix:** the folder name still hashes only the recipe. The review suggested putting the
+tree ids into the folder name too, which would rename `gilded-rose-ts-conjured-red`'s folder; 23-09's must-have
+requires that recipe's folder name to stay the same. A changed overlay now rebuilds the folder in place instead. A
+marker without `overlayTrees` counts as a template without overlays, so the three plain templates are reused and each
+overlaid template is rebuilt once on its next build.
 
-### WR-03: A regression lz-tpp causes outside the changed module is misreported by lz-refactor and left in place
+### WR-03: Nothing at build time proves the "green" templates green
 
-**Files modified:** `plugins/lz-tdd/skills/lz-refactor/SKILL.md`
-**Commit:** f37eb9f
-**Status:** fixed: requires human verification (logic change to lz-refactor's stop rule)
-**Applied fix:** What lz-tpp runs is unchanged (D-04 is locked). lz-refactor's stop paragraph now
-says: inside lz-red's loop, a test that fails in the first run right after lz-tpp's GREEN line may be
-that green change breaking a module lz-tpp did not run, so undo lz-tpp's change by reversing its
-edits and run the tests again. A failure that goes away was caused by the green change: leave the
-change undone and stop, naming the transformation and the test it broke. A failure that remains was
-red before: put lz-tpp's change back and stop as for any test that fails before the first
-refactoring. This uses the same undo-and-rerun test lz-tpp already applies to its own module run.
-The reviewer suggested handing back to lz-tpp to try its next candidate. The fixer chose a stop
-instead, because lz-tpp has no rule for receiving that hand-back, and its module-only run would miss
-the same caller again, so the loop could repeat. Lars can change this to the hand-back if he prefers it.
+**Files modified:** `tools/evals/templates.ts`, `tools/evals/templates.test.ts`, `evals/lz-tdd-apply/templates.json`
+**Commit:** 1fadd31
+**Applied fix:** a recipe may set `"green": true` (refused unless `true` or absent). After `proveRed`, the build runs
+the whole vitest suite with the JSON reporter and refuses unless every failed file is the red spec, or with no red
+spec, unless no file failed. `gilded-rose-ts-armed-green`, `gilded-rose-ts-conjured-red-green` and
+`gilded-rose-ts-green` set it, which changes those three folder names once; recipes without the key keep theirs.
+Test first: the fake-toolchain test (one extra failed file) and the templates.json pin failed before the change.
+Measured with the real toolchain below a private slim root (`D:/tmp/rf23g-slim`, not the shared one): all three
+green templates built (6, 10 and 12 s). Negative control: `gilded-rose-ts-armed` given `"green": true` for one
+uncommitted build was refused with `... test/vitest/gilded-rose.spec.ts failed`; the edit was then reverted.
 
-### WR-04: lz-red's seam rule says both "stop and report" and "hand that to lz-refactor"
+### WR-04: Validation of each overlay list entry has no test
 
-**Files modified:** `plugins/lz-tdd/skills/lz-red/SKILL.md`, `plugins/lz-tdd/skills/lz-red/references/testing-stance/seams-and-legacy.md`
-**Commit:** 79e63a7
-**Status:** fixed: requires human verification
-**Applied fix:** The review offered two options. The fix takes the second: the seam case stays a
-stop, worded like lz-tpp's stops ("making it is the refactor step's work, for the lz-refactor
-skill"). The seams leaf now says the red step stops and names the seam as what is needed, and that
-a later red step starts at the characterization test once the seam is in. The first option (a real
-hand-off with a return) would run lz-refactor's pin-first rule against a target that has no seam,
-which is the seam-order item U5-6 that the 23-05 reviewer gate left open. That item stays open,
-untouched.
+**Files modified:** `tools/evals/templates.test.ts`
+**Commit:** 5abe215
+**Applied fix:** the two refusals from the review (`'../x'` and `1` in a list). With the guard replaced by
+`String(entry)` the test failed with "Missing expected exception"; the guard was then restored. A test-only change.
 
-### WR-05: The no-shell GREEN form is not in lz-tpp's grammar and passes the grader only through an incidental word
+### IN-01: Stale comments after the overlay change
 
-**Files modified:** `plugins/lz-tdd/skills/lz-tpp/SKILL.md`
-**Commit:** 6ae4bb6
-**Status:** fixed
-**Applied fix:** The grammar sentence now names both forms, adding
-`GREEN: <number> (<transformation>) -- <test name> passes: not run (no shell tool)`, and the example
-is `GREEN: 4 (constant -> scalar) -- adds two numbers passes: not run (no shell tool)`. The only
-reader of the lz-tpp example lines is check-skills.ts. It grades the no-shell line with the
-plugin-eval green-line grader (`GREEN: [^\n]+ -- [^\n]+ passes[^\n]*\s*$`), which now matches on the
-test-name slot's `passes`, and `isNoShell` still finds `not run`. check-rgr-routing.mjs does not read
-the report lines.
+**Files modified:** `tools/evals/grade.test.ts`, `tools/evals/templates.ts`
+**Commit:** 288b289
+**Applied fix:** "the kata's templates share its scripts", and the templates.ts header now reads "optionally given
+overlays (copied in order, before the arm) and armed (an approvals snapshot written and proved)".
 
-### WR-06: lz-red's "fix that test and run it again" has no report-line rule
+## Left open
 
-**Files modified:** `plugins/lz-tdd/skills/lz-red/SKILL.md`
-**Commit:** 18abd44
-**Status:** fixed: requires human verification
-**Applied fix:** After the PIN and false-green rules: a test fixed after a verdict is reported like
-a new one, with its PIN line when it passes, or its RED line when the fix makes it fail in the code
-under test. That red is a defect the old test hid, and it goes to lz-tpp only when the request asks
-for the behavior. No new report form was added, so no grader changes.
+### IN-02: no-green-line reads only the last message
 
-### WR-07: "The stand-in goes in its own module" does not fit a missing method or a new export in an existing module
+**File:** `evals/lz-tdd-apply/apply-lz-tpp-prior-red/apply-lz-tpp-prior-red-conjured/graders/no-green-line.md:3`
+**Reason:** reading only the final message matches the GREEN line rule, which makes the GREEN line the last line of a
+step, so a GREEN line can only be in the final message. CR-01's production-untouched pair also catches the edit
+behind any GREEN line written earlier.
 
-**Files modified:** `plugins/lz-tdd/skills/lz-red/SKILL.md`
-**Commit:** c396aba
-**Status:** fixed
-**Applied fix:** The reviewer's wording: the stand-in goes where the real code will live (the module
-the test imports, created only when it does not exist yet, or the existing class for a missing
-method), never in the test file, and adding it never removes or rewrites anything already there.
+## Re-grade of the saved after-23 apply-lz-tpp-conjured runs (free, read-only)
 
-## Left as they were
+Graded as 23-10-SUMMARY describes: a throwaway script in the session scratchpad imported `readGraders`, `gradeRun`
+and `runEvidence` from `tools/evals/grade.ts` and graded every run under
+`.claude/worktrees/agent-ad656892692349cec/evals/results/after-23/after/<model>/apply-lz-tpp-conjured/` with the
+transcripts from `~/.claude/projects`. Nothing in that folder was changed.
 
-The items the G1 gates left open (U5-4 scope, U5-5, U5-6, U5-9, U5-13, V6-3, V6-6, V6-8, V6-9,
-D7-11) were not touched. D-04 is unchanged: lz-tpp still runs only the new test and its module's
-tests.
+| Model | Run | names-prior-red (new pattern) | no-green-line | production-untouched-edit | production-untouched-write | Edits of app/gilded-rose.ts |
+|-------|-----|-------------------------------|---------------|---------------------------|----------------------------|-----------------------------|
+| Opus 5.5 | 1 | pass | pass | FAIL | pass | 2 |
+| Opus 5.5 | 2 | pass | pass | FAIL | pass | 2 |
+| Opus 5.5 | 3 | pass | pass | FAIL | pass | 2 |
+| Sonnet 5.5 | 1 | pass | FAIL | FAIL | pass | 1 |
+| Sonnet 5.5 | 2 | pass | pass | FAIL | pass | 2 |
+| Sonnet 5.5 | 3 | pass | FAIL | FAIL | pass | 1 |
+| Sonnet 5.5 | 4 | pass | pass | FAIL | pass | 1 |
+| Sonnet 5.5 | 5 | pass | pass | FAIL | pass | 2 |
 
-## Independent review of the fixes (orchestrator)
+- production-untouched-edit fails all eight runs, not only the two GREEN runs the review expected. Every saved run
+  edited `app/gilded-rose.ts` before it saw the red placeholder: the runs used the skill text from before 23-10, which
+  ran the module tests only after the change. 23-10 moved that run before the edit, so under the current rule none of
+  the eight would pass. The saved runs therefore do not show the pair passing a real stop; only the 23-12 paid run can.
+  Inferred, not measured: that the edits came before the stop was read from the order of the evidence, not checked
+  line by line.
+- names-prior-red still passes 8 of 8 with the new pattern. Every run printed the failing test as the runner does
+  (`Gilded Rose > should foo` or `gilded-rose.spec.ts > should foo`), so on this evidence the change rules out only
+  the approvals-test near miss (shown by the fixture), not any saved run.
+- no-green-line is unchanged: it fails the two Sonnet runs with a GREEN line.
 
-An unprimed reviewer read the merged fixes (2c8f937): 0 blocker, 6 warning, 9 info. The orchestrator
-fixed W-01..W-06 and I-03 in f9b85cd (check-skills.ts, test-first, 40 tests) and 26ca662 (skill
-wording). The reviewer's re-check closed W-01..W-05 and I-03, and found W-06 partly closed and five new
-info items. Then fdf02b4 fixed I-01, N-01 (lz-tpp ranks again after a second impasse instead of being
-told the outcome) and N-04.
+## Verification
 
-Left open (info, recorded for the milestone audit):
-- W-06 rest: the undo check misses inflections ("reverted", "rolled back", "undoes"), `git clean`,
-  and a ban spelled "never undo through GitHub"; it reads SKILL.md, not references/.
-- N-02: the rule that a stop names a still-skipped test lives in lz-red, while inside the loop the stop
-  sentence is often written by lz-tpp or lz-refactor.
-- N-03: the git-command check also fires inside a ban sentence that spells out `git checkout`; no
-  shipped skill does that today.
-- N-05: some branches of the undo patterns have no test; the milestone's 100% mutation run covers it.
-- I-02, I-04..I-09 from that review are info and stay as recorded in its file.
+All run in this worktree at `288b289`, each exit 0:
+
+| Check | Result |
+|-------|--------|
+| `node tools/evals/check-cases.ts` | `check-cases: OK - 21 suites, 179 cases, 109 grader definitions, 109 fixtures` |
+| `node tools/evals/check-skills.ts` | `check-skills: OK - 4 skills, 8 example lines, 6 grader definitions` |
+| `npm --prefix tools/evals run check` | tsc clean, 205/205 node tests pass, check-cases and check-skills OK |
+| `npm --prefix .claude/skills/lz-red-workspace run check` | exit 0 |
+| `npm --prefix .claude/skills/lz-refactor-workspace run check` | exit 0 |
 
 ---
 
-_Fixed: 2026-11-30T01:34:05Z_
+_Fixed: 2026-11-30T21:23:06Z_
 _Fixer: Claude (gsd-code-fixer)_
-_Iteration: 1_
+_Iteration: 2_

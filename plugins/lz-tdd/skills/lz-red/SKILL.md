@@ -100,8 +100,9 @@ skill, and returns here for the next test, until every test the goal needs passe
 is empty. When lz-tpp hands back an impasse, mark the hard test skipped with the runner's own skip,
 keep it on the test list, and write a simpler test first. Once the simpler tests pass, remove the skip
 and run the hard test alone, as for a new test: when it passes now, report its PIN line and go on;
-when it fails, report its RED line and hand it to lz-tpp, saying that this is its second impasse, so
-lz-tpp takes the low-priority transformation (its step 7(b)) instead of handing back. A test that
+when it fails, report its RED line and hand it to lz-tpp, saying that it already hit an impasse once;
+lz-tpp ranks the transformations again, and if it reaches the same impasse it takes the low-priority
+transformation (its step 7(b)) instead of handing back. A test that
 has been skipped once is never skipped again. The loop reaches its goal only with no skip it added
 still in place. When a step stops and reports instead of acting, the loop ends there, and when a
 skip it added is still in place, the stop sentence names that test. Each step ends with its own line, and the last step's line ends the

@@ -82,7 +82,10 @@ A test that passes on its first run gets no RED line. A characterization test, o
 code that already does what the test asks, is a pin: keep it and report
 `PIN: <test name> -- passes: pins existing behavior`. A test meant to drive new behavior that passes
 anyway is a false green: sharpen it until it fails, or, when the code already does what was asked,
-keep it as a pin and pick the next test from the list. A reply that writes and runs no test -- advice
+keep it as a pin and pick the next test from the list. A test you fixed after a verdict is reported
+like a new one: its PIN line when it passes, or its RED line when the fix makes it fail in the code
+under test; that red is a defect the old test hid, and it goes to lz-tpp only when the request asks
+for the behavior. A reply that writes and runs no test -- advice
 only, a verdict on a test with nothing to fix, a hand-off to a sibling skill, or branch (e) -- ends
 with no report line of its own; a sibling that acts ends with its own line.
 

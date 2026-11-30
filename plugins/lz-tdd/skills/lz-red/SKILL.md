@@ -36,10 +36,10 @@ and its sibling skill lz-refactor.
   step instead, hand the request to that sibling skill: load it and follow it. When it finds no skill in the loop owns the
   request, its branch (e) answers directly. This gate chooses doing versus explaining only: it never
   decides ownership and never declines a request itself.
-- Explain mode: a request that explicitly asks to explain a red-step concept (test selection,
-  triangulation, test structure, naming, an anti-pattern), or an explicit `/lz-tdd:lz-red`
-  invocation with no code in view, goes to the lz-tdd-coach skill, which explains from these same
-  references.
+- Explain mode: a request that explicitly asks to explain a red-step concept, or what one is or
+  means (test selection, triangulation, test structure, naming, how a codebase's testing stance is
+  read, an anti-pattern), or an explicit `/lz-tdd:lz-red` invocation with no code in view, goes to
+  the lz-tdd-coach skill, which explains from these same references.
 
 ## Doing the step
 
@@ -48,8 +48,8 @@ question or a command: pick the next failing test, write it, run it, and confirm
 right reason (step 5). Give the reason for the choice in one or two sentences. Asked whether a test
 is a good test, give the verdict; when the test has a defect, fix that test and run it again. A
 request that limits you to advice ("just suggest", "don't change the code") gets the recommendation
-with no edits; for explaining the red step, or for teaching a person through the whole cycle while they
-make the edits, use the lz-tdd-coach skill.
+with no edits; for an explicit ask to explain the red step, or for teaching a person through the
+whole cycle while they make the edits, use the lz-tdd-coach skill.
 
 Edit test files only, with one exception: when the test calls a function, class or module that does
 not exist yet, create the smallest stand-in for it -- the export with its signature and a body that

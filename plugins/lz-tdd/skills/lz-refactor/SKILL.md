@@ -11,8 +11,9 @@ description: >-
   only ask "what would you do with this?" or "anything you'd refactor?" and never name a smell or
   say the word refactor. Use it also when a developer has just finished making a test pass and asks
   what now. It names the next Fowler or Kerievsky refactoring the code invites, then applies it in
-  small behavior-preserving steps and runs the tests after each. Only when the developer explicitly
-  asks to explain a refactoring, smell, principle or pattern, use lz-tdd-coach. Do NOT use it to
+  small behavior-preserving steps and runs the tests after each. Only when the developer asks what a
+  refactoring, smell, principle or pattern is or means, or asks to have one explained, use
+  lz-tdd-coach. Do NOT use it to
   make a failing or red test pass -- that is the green/transformation step; use lz-tpp instead.
   Do NOT use it to ADD or CHANGE behavior -- the red step comes first, so use lz-red for the failing
   test and lz-tpp to pass it. Nor use it for writing new code from scratch, or for a design question
@@ -54,8 +55,8 @@ as a question or a command: pick the refactoring (steps 2 to 4), state the step-
 code when the pick is pattern-directed (a mechanical Fowler move needs none), apply it in the
 smallest behavior-preserving steps (step 5), and name it. Give the reason for the pick in one or two
 sentences. A request that limits you to advice ("just suggest", "don't change the code") gets the
-named refactoring and the smallest next step with no edits; for explaining a refactoring, a smell, a
-design pattern or a principle, or for teaching a person through the whole cycle while they make
+named refactoring and the smallest next step with no edits; for an explicit ask to explain a
+refactoring, a smell, a design pattern or a principle, or for teaching a person through the whole cycle while they make
 the edits, use the lz-tdd-coach skill.
 
 Change structure only, never behavior (the one exception, undoing a green change that broke a test, is

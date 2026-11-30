@@ -184,6 +184,44 @@ plan's must_haves, Lars's gap-3 ruling as AFK row 2026-11-30T17:10:00Z quotes it
 explain bullets, and "for each of these eight prompts, which skill would you load?" over the boundary prompts above).
 Record here: the reviewers (naming the unprimed one), their findings, and each disposition.
 
+- Reviewers (2026-11-30, both opus-medium subagents, read-only, after the merge 9c6f41c):
+  - Unprimed reviewer: neutral brief; picked a skill for each of the eight boundary prompts from the descriptions
+    alone before reading their graders. All eight picks matched the graders; trigger-lz-red-38 only at low-medium
+    confidence (lz-red a close second). 6 findings, U1-U6: 0 blockers, 4 should-fix, 2 nits.
+  - Contract reviewer: this plan's must_haves, the gap-3 ruling (AFK row 2026-11-30T17:10:00Z), D-01, D-06, D-09,
+    D-14, D-16 and D-17. Must_haves 1-5 met (the minimal-pairs clause partly); all three ruling clauses met; the
+    M18b evasion rewrite keeps its meaning (the checker matches the label alone). 5 findings, C1-C5: 0 blockers,
+    2 should-fix, 3 nits.
+- Findings and dispositions (fixed by the orchestrator in one commit after the merge):
+  - U3 / C1 (does "what is X / what does X mean" count as an explicit ask for an explanation?): Claude's reading,
+    from the gap-3 cases themselves: the misrouted cases (lz-refactor-02/-03/-04, lz-red-02) ask which refactoring
+    or test fits the code in view, which is doing work; asking what a named idea is or means with no code given is
+    an explanation ask. The coach description now says so ("including what a named idea is or means when no code is
+    given to act on"), and lz-refactor's description says "asks what a refactoring, smell, principle or pattern is
+    or means, or asks to have one explained". Under this reading trigger-lz-refactor-06, -07 and -09 (non-baseline)
+    conflict with the ruling; retagging them waits for Lars.
+  - U1 (an explanation of how a codebase's testing stance is read lost its explain route in lz-red): fixed in lz-red's
+    explain bullet (body), which again names it and now also takes "what one is or means". Not restored to the
+    coach description, where the old item pulled the baseline case lz-red-02 to the coach (gap 3).
+  - C3 (doing paragraphs pointed to the coach without the explicit condition): fixed in lz-red and lz-refactor,
+    "for an explicit ask to explain ...".
+  - C2 (record only): the coach's sentence on which-test/transformation/refactoring questions extends the rule to
+    lz-tpp as well as lz-red; both extensions are Claude's reading of Lars's "2: OK", told to Lars.
+  - U2 (lz-red's description never points explanations to the coach): declined for now; lz-red's description is at
+    1498 of 1536 characters and the explain bullet in its body routes such asks once loaded. Carried to Phase 23.1.
+  - U4 (lz-tpp claims any mention of TPP, overlapping the coach): declined, predates this plan and is outside gap 3;
+    carried to the milestone audit with the 23-12 trigger-lz-tpp results.
+  - U5 (lz-tpp says "a request to explain", not "explicitly"): declined, nit; lz-tpp is outside the ruling's two
+    descriptions.
+  - U6 (the primary-ask rule only in lz-red): declined, nit; refactor-34 is held by the coach's "no request for an
+    explanation" clause.
+  - C4 (lz-refactor's description has little room): noted for Phase 23.1; now 1532 of 1536.
+  - C5 (three boundary twins differ in more than the explanation ask): declined unless 23-12's results are hard to
+    read.
+- Checks after the fixes: check-skills OK; descriptions lz-red 1498, lz-tpp 1065, lz-refactor 1532, lz-tdd-coach
+  1315 (cap 1536); the plan's grep gates hold (explicitly 1/1/1, boundary prompts 8); lz-red-workspace and
+  lz-refactor-workspace `npm run check` exit 0; `claude plugin validate . --strict` passed; no non-ASCII.
+
 - Reviewers: (orchestrator to fill)
 - Findings and dispositions: (orchestrator to fill)
 - Checks after fixes: (orchestrator to fill)

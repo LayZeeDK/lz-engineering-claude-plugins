@@ -2,8 +2,9 @@
 name: lz-tdd-coach
 description: >-
   This skill should be used only when someone explicitly asks to explain or teach a test-driven
-  development idea, or to walk them through red-green-refactor while they write the code
-  themselves; it never changes a file. Use it when someone asks what the Transformation Priority
+  development idea, including what a named idea is or means when no code is given to act on, or to
+  walk them through red-green-refactor while they write the code themselves; it never changes a
+  file. Use it when someone asks what the Transformation Priority
   Premise is, what a transformation such as (constant -> scalar) or ({} -> nil) means, or why the
   transformation ordering is what it is; asks to explain a refactoring, a code smell, a
   refactoring principle, or a design pattern; asks what a red-step idea means -- choosing the next

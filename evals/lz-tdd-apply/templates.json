@@ -59,7 +59,8 @@
       "blob": "46cf244b1c8b23d3cd8bd002ce85678a66ae374d"
     },
     "overlay": ["overlays/placeholders-green", "overlays/golden-master-no-conjured"],
-    "red": null
+    "red": null,
+    "green": true
   },
   "gilded-rose-ts-conjured-red-green": {
     "clone": "emilybache/GildedRose-Refactoring-Kata",
@@ -77,7 +78,8 @@
     "overlay": ["overlays/placeholders-green", "overlays/golden-master-no-conjured", "overlays/conjured-red"],
     "red": {
       "spec": "test/vitest/conjured.spec.ts"
-    }
+    },
+    "green": true
   },
   "gilded-rose-ts-green": {
     "clone": "emilybache/GildedRose-Refactoring-Kata",
@@ -89,7 +91,8 @@
     },
     "arm": null,
     "overlay": "overlays/placeholders-green",
-    "red": null
+    "red": null,
+    "green": true
   },
   "srvx": {
     "clone": "h3js/srvx",

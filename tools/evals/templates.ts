@@ -27,6 +27,8 @@ export interface Recipe {
   readonly build?: string;
   // true: make a pnpm project an npm one (see npmProject). Absent like build.
   readonly npm?: true;
+  // true: the build proves every vitest test passes apart from the red spec's. Absent like build.
+  readonly green?: true;
 }
 
 const segment = /^[A-Za-z0-9._-]+$/;
@@ -88,10 +90,12 @@ function overlayOf(value: unknown, what: string): string | readonly string[] | n
 }
 
 function recipe(value: unknown, what: string): Recipe {
-  const fields = only(value, ['clone', 'commit', 'subdir', 'lockfile', 'arm', 'overlay', 'red', 'build', 'npm'], what);
+  const fields = only(value, ['clone', 'commit', 'subdir', 'lockfile', 'arm', 'overlay', 'red', 'build', 'npm', 'green'], what);
 
-  if (fields['npm'] !== undefined && fields['npm'] !== true) {
-    throw new Error(`${what} npm must be true or absent`);
+  for (const flag of ['npm', 'green']) {
+    if (fields[flag] !== undefined && fields[flag] !== true) {
+      throw new Error(`${what} ${flag} must be true or absent`);
+    }
   }
 
   const lockfile = only(fields['lockfile'], ['path', 'sha256', 'from'], `${what} lockfile`);
@@ -129,6 +133,7 @@ function recipe(value: unknown, what: string): Recipe {
     red: redFields === null ? null : { spec: relativePath(redFields['spec'], `${what} red spec`) },
     ...(fields['build'] === undefined ? {} : { build: buildOf(fields['build'], what) }),
     ...(fields['npm'] === true ? { npm: true } : {}),
+    ...(fields['green'] === true ? { green: true } : {}),
   };
 }
 
@@ -331,6 +336,37 @@ function proveRed(dir: string, template: Recipe, toolchain: Toolchain): void {
 
 // The overlays' committed trees are part of the key, so a folder built from older overlay content is rebuilt; a marker
 // without them is a template with no overlay.
+// The whole vitest suite passes apart from the red spec: every failed file is the red spec.
+function proveGreen(dir: string, name: string, template: Recipe, toolchain: Toolchain): void {
+  if (template.green !== true) {
+    return;
+  }
+
+  const report = `${dirname(dir)}/green-${String(process.pid)}.json`;
+
+  try {
+    const { status, output } = toolchain.vitest(dir, ['run', '--reporter=json', `--outputFile=${report}`]);
+    const json = existsSync(report) ? readJson(report) : null;
+
+    if (!isRecord(json) || !Array.isArray(json['testResults'])) {
+      throw new Error(`${name}: the vitest suite wrote no JSON report (exit ${String(status)}):\n${output}`);
+    }
+
+    const red = template.red === null ? null : `/${template.red.spec}`;
+    const failed = json['testResults']
+      .filter((file) => !isRecord(file) || file['status'] !== 'passed')
+      .map((file) => (isRecord(file) && typeof file['name'] === 'string' ? forwardSlashes(file['name']) : String(file)))
+      .filter((file) => red === null || !file.endsWith(red));
+
+    if (failed.length > 0) {
+      const apart = template.red === null ? '' : ` apart from ${template.red.spec}`;
+      throw new Error(`${name} is not green${apart}: ${failed.join(', ')} failed`);
+    }
+  } finally {
+    rmSync(report, { force: true });
+  }
+}
+
 function sameRecipe(dir: string, template: Recipe, overlayTrees: readonly string[]): boolean {
   const marker = markerOf(dir);
   const value = existsSync(marker) ? readJson(marker) : null;
@@ -436,6 +472,7 @@ export function buildTemplate(
 
     arm(tmp, template, toolchain);
     proveRed(tmp, template, toolchain);
+    proveGreen(tmp, name, template, toolchain);
     git(tmp, ['init', '-q']);
     // The kata's own .gitignore keeps node_modules and the lockfile out of the commit.
     git(tmp, ['add', '-A']);

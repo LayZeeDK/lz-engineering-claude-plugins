@@ -324,6 +324,52 @@ test('a red template copies the committed overlay in and requires its spec to fa
   assert.deepEqual(readdirSync(`${f.slimRoot}/templates`).filter((name) => name.endsWith('.json')), []);
 });
 
+test('a green recipe runs the whole vitest suite after proving red and refuses a failed file other than the red spec', () => {
+  const f = fixture('green', (commit) => ({
+    'red-green': recipe(commit,{ overlay: 'overlays/red', red: { spec: 'test/red.spec.ts' }, green: true }),
+    green: recipe(commit, { green: true }),
+  }));
+  put(`${f.repo}/evals/lz-tdd-apply/overlays/red/test/red.spec.ts`, 'test("red", () => expect(1).toBe(2));\n');
+  commitAll(f.repo);
+  const suiteRuns: string[][] = [];
+  // The red spec run reports one assertion failure; a whole-suite run reports the given failed files.
+  const suite = (failedFiles: readonly string[]): Toolchain => ({
+    install: () => undefined,
+    vitest: (dir, args) => {
+      const out = args.find((arg) => arg.startsWith('--outputFile='))?.slice('--outputFile='.length) ?? '';
+      const failed = (file: string): unknown => ({ name: `${dir}/${file}`, status: 'failed', assertionResults: [{ status: 'failed' }] });
+      const files = args[1] === 'test/red.spec.ts' ? [failed('test/red.spec.ts')] : failedFiles.map(failed);
+
+      if (args[1] !== 'test/red.spec.ts') {
+        suiteRuns.push([...args.slice(0, 2)]);
+      }
+
+      put(out, JSON.stringify({ numFailedTests: files.length, testResults: [...files, { name: `${dir}/test/ok.spec.ts`, status: 'passed', assertionResults: [] }] }));
+
+      return { status: files.length > 0 ? 1 : 0, output: '' };
+    },
+    run: () => {
+      throw new Error('this recipe has no build');
+    },
+  });
+
+  assert.throws(
+    () => buildTemplate(f.repo, f.slimRoot, f.clones, 'red-green', suite(['test/red.spec.ts', 'test/other.spec.ts'])),
+    /red-green is not green apart from test\/red\.spec\.ts: .*test\/other\.spec\.ts failed/,
+  );
+  assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'green', suite(['test/red.spec.ts'])), /green is not green: .*test\/red\.spec\.ts failed/);
+  assert.equal(existsSync(`${f.slimRoot}/templates`) ? readdirSync(`${f.slimRoot}/templates`).length : 0, 0);
+
+  const redGreen = buildTemplate(f.repo, f.slimRoot, f.clones, 'red-green',suite(['test/red.spec.ts']));
+  const green = buildTemplate(f.repo, f.slimRoot, f.clones, 'green', suite([]));
+  assert.deepEqual(suiteRuns.at(-1), ['run', '--reporter=json']);
+  assert.deepEqual([git(redGreen, ['status', '--porcelain']), git(green, ['status', '--porcelain'])], ['', '']);
+  assert.deepEqual(readdirSync(`${f.slimRoot}/templates`).filter((name) => name.endsWith('.json')), []);
+
+  put(`${f.repo}/evals/lz-tdd-apply/templates.json`, JSON.stringify({ bad: recipe(f.commit, { green: 'yes' }) }));
+  assert.throws(() => readTemplates(f.repo), /templates\.json bad green must be true or absent/);
+});
+
 test('copyTemplate copies a built template into an empty run folder below the slim root, and refuses anything else', () => {
   const f = fixture('copy', (commit) => ({ plain: recipe(commit) }));
   const dir = buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain({ installs: 0, vitest: [] }));
@@ -399,6 +445,8 @@ test('the committed templates.json pins six GildedRose recipes with clone-relati
     [armedGreen?.arm, ['overlays/placeholders-green', 'overlays/golden-master-no-conjured', 'overlays/conjured-red'], { spec: 'test/vitest/conjured.spec.ts' }],
   );
   assert.deepEqual([green?.arm, green?.overlay, green?.red], [null, 'overlays/placeholders-green', null]);
+  // The build proves each of the three green apart from its red spec.
+  assert.deepEqual([armedGreen?.green, conjuredRedGreen?.green, green?.green], [true, true, true]);
   assert.deepEqual(
     gildedRose.map((name) => kata(name)).map((entry) => `${String(entry?.clone)}@${String(entry?.commit)}:${String(entry?.subdir)}`),
     Array.from({ length: 3 }, () => 'emilybache/GildedRose-Refactoring-Kata@3e0085bfd0da7ca9cc2db23129eb882b9d7184fa:TypeScript'),

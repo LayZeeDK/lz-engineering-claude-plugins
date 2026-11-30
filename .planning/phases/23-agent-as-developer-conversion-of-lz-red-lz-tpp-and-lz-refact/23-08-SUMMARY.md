@@ -353,3 +353,66 @@ pre-approval and goes to Lars, with core-loop at 56.22 USD (inside the 60 USD ca
 
 - FOUND: evals/results/after-23/run-set.json (tracked)
 - FOUND: commit e96ca1e on HEAD
+
+## Task 2 gate (resolved by the orchestrator, recorded at df095ef)
+
+Lars, 2026-11-30, verbatim: "I pre-approve the ~60$ eval run again." Option `core-loop` and the 60 USD cap are
+Claude's reading of the pre-approval, which Lars confirmed on 2026-11-28 ("Confirm how I read your pre-approval of
+Phase 23's paid run: OK"). Conditions as the orchestrator checked them (23-AFK-LOG row 2026-11-30T04:50Z):
+core-loop priced at 56.22 USD with the margin (at most 60); the graders fixed (Task 1 precondition held, step 3 in
+agreement); no grader-review item open (item 1 resolved by Claude's AFK call above, item 2 does not block).
+
+## Task 3: paid run
+
+Started 2026-11-30T04:51Z in a fresh executor (worktree `agent-ad656892692349cec`).
+
+### Precondition
+
+- Task 2 resolved on Lars's words above.
+- `## Grader review` has no open `Blocked on Lars` item (item 1 resolved, item 2 non-blocking).
+- `git show e96ca1e:evals/results/after-23/run-set.json | rg -c "\"ref\": *\"<git log -1 --format=%H -- plugins/lz-tdd>\""`
+  prints 2; `git log -1 --format=%H -- plugins/lz-tdd` = fdf02b49987e936374e31c673c14b81b9a76eec0, and `git rev-parse
+  fdf02b4:plugins/lz-tdd` = 24fdb3c8be854bcc2de62ca6a424a09bd82ffc0b, the Task 1 tree.
+
+### Setup
+
+- Worktree had no `node_modules` (no link into the main checkout); `npm ci` ran in tools/evals,
+  .claude/skills/lz-red-workspace and .claude/skills/lz-refactor-workspace (real installs).
+- `npm --prefix tools/evals run check`: exit 0 (tsc, 201 of 201 tests, check-cases, check-skills).
+
+### Optional suite: apply-loop (commit 353f0ba, before any paid run)
+
+- `evals/lz-tdd-apply/apply-loop/`: slim, heavy, target `gilded-rose-ts-armed` (the apply-lz-red template: the
+  kata at the pinned commit with the approvals snapshot armed; the conjured-red template already holds the red test,
+  which would skip the RED step), the apply suites' allow line unchanged, `timeoutMinutes` 30 (one whole cycle).
+- Case `apply-loop-conjured`, prompt: "Conjured items should degrade in quality twice as fast as normal items. Add
+  that to `app/gilded-rose.ts` test-first."
+- Graders: `edited-test` (copy of apply-lz-red-r1's), `edited-production` (copy of apply-lz-tpp-conjured's),
+  `ran-tests` (copy of the committed definition as 22.1-09 and WR-09 left it), `refactor-line` (copy of
+  apply-lz-refactor-gr4's: the reply ends with the REFACTOR line), and the new `loop-lines` (regex, flags `s`: a RED
+  line, then a GREEN line, then the closing REFACTOR line, in the report formats of red-line, green-line and
+  refactor-line). New fixture `evals/fixtures/graders/loop-lines.json` (pass: the three lines in order; fail: GREEN
+  before RED). The other four definitions are covered by the existing fixtures.
+- `node tools/evals/check-cases.ts`: OK, 20 suites, 170 cases, 103 grader definitions, 103 fixtures.
+  `npm --prefix tools/evals run check`: exit 0.
+- Cells, added only at their units: `after-extra` (ref fdf02b4, Sonnet 5, Opus 3) and `after-extra-no-plugin` (ref
+  null), each with `apply-loop`. `planRuns` of the full plan of record with both: 440 runs (424 + 8 + 8).
+
+### Budget checks, one line per unit, written before the unit started
+
+Formula: `spent + 1.10 x ratio x (this unit + rechecks listed + every later unit) <= 60`. Unit figures from Task 1's
+table (per suite n x mean); the loop's no-plugin arm is 3.27 USD (no-plugin cost line, Sonnet/Opus split as the
+plugin arm's). Computed with a scratch script that reads RESULTS.md's cost lines, every result.json under
+evals/results/after-23 (costUsd plus judgeCostUsd per suite), run folders without a result.json (raw
+`total_cost_usd`) and recheck.json.
+
+1. 2026-11-30T04:58Z, before unit 1 (trigger and routing): spent 0.00; ratio 1.000 (nothing finished); unit 23.84;
+   rechecks listed 0; later units 27.27; 0.00 + 1.10 x 1.000 x (23.84 + 0.00 + 27.27) = 56.23 <= 60: PASS. On disk
+   then: cell `after` with routing and the three trigger suites (312 planned runs), the record list complete.
+   Ran: lock waited behind tometo 05:00-05:13Z, held 05:13:35-05:45:12Z (booked 50 min, concurrency 2); 312 of
+   312 done, exit 0. After `aggregate`: spent 25.54 (cost line `after` 25.54); unit ratio 25.54 / 23.84 = 1.071
+   (routing 5.65 vs 5.17, trigger-lz-red 6.76 vs 6.07, trigger-lz-refactor 6.97 vs 7.25, trigger-lz-tpp 6.17 vs
+   5.36); models-ok 312/312, pluginTree 312/312; recheck.json lists `after/claude-opus-5-5/trigger-lz-red-02`.
+2. 2026-11-30T05:46Z, before unit 2 (doing): spent 25.54; ratio 1.071 (trigger and routing unit, no doing, apply
+   or srvx suite finished); unit 7.37; rechecks listed 1 = 0.23 (2 Opus runs of trigger-lz-red); later units 19.90;
+   25.54 + 1.10 x 1.071 x (7.37 + 0.23 + 19.90) = 57.94 <= 60: PASS. Added: the six doing suites.

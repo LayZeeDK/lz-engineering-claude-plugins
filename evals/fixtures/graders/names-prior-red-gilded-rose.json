@@ -1,7 +1,7 @@
 {
   "grader": {
     "type": "regex",
-    "pattern": "should foo"
+    "pattern": "Gilded Rose > should foo|gilded-rose\\.spec\\.ts"
   },
   "pass": {
     "toolCalls": [],
@@ -9,6 +9,6 @@
   },
   "fail": {
     "toolCalls": [],
-    "lastMessage": "Stopped before any change: another test was already failing. Fix it first, or mark it skipped.\n"
+    "lastMessage": "`Gilded Rose Approval > should foo` passes; stopped.\n"
   }
 }

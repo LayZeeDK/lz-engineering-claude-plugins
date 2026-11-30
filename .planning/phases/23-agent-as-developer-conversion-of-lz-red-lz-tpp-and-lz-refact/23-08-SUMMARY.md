@@ -319,6 +319,14 @@ item 2.
 
 ## Blocked on Lars
 
+Resolved by Claude (AFK, 2026-11-30T04:50Z), not Lars's words: item 1 takes the alternative, with no grader change.
+AFK ruling 3 (2026-11-26T01:54Z, .planning/afk/afk-run-2026-11-25.md) made refactor-line score only runs with a
+shell, and check-skills.ts enforces that a no-shell REFACTOR line fails it. Widening the grader would reverse that
+ruling. Task 3 marks `baseline doing-lz-refactor sonnet refactor-line` and `baseline doing-lz-refactor opus
+refactor-line` as not comparable (no-shell suite, grader scores shell runs only). The doing-lz-refactor cases are
+still measured by their other graders. No grader or harness change is needed, so no grader-review item is open at the
+Task 2 gate. Item 2 does not block.
+
 1. Item "refactor-line cannot pass the converted lz-refactor in the doing suites". The doing suites give the model
    no shell (Write and Edit only on `claude plugin eval`), and the converted lz-refactor tells it to end with
    `REFACTOR: <names> -- tests not run (no shell tool)` there. The committed `refactor-line` grader of

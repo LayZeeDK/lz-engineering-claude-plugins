@@ -1,5 +1,5 @@
 ---
-tags: [trigger, lz-refactor, fire, forward, rec-f23c7f8]
+tags: [trigger, lz-refactor, quiet, forward, rec-f23c7f8]
 max_turns: 10
 allowed_tools: [Read, Glob, Grep, Skill]
 disallowed_tools: [Agent]

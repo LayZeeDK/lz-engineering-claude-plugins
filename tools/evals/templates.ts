@@ -1,6 +1,6 @@
 // Slim run templates: a kata at a pinned commit with its toolchain installed from a sha256-checked
-// lockfile, optionally armed (an approvals snapshot written and proved) and given a known-red overlay, committed as
-// one git repository. Each slim run starts in a fresh copy of one. Repository-only; nothing here ships with the plugin.
+// lockfile, optionally given overlays (copied in order, before the arm) and armed (an approvals snapshot written and
+// proved), committed as one git repository. Each slim run starts in a fresh copy of one. Repository-only; nothing here ships with the plugin.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -27,6 +27,8 @@ export interface Recipe {
   readonly build?: string;
   // true: make a pnpm project an npm one (see npmProject). Absent like build.
   readonly npm?: true;
+  // true: the build proves every vitest test passes apart from the red spec's. Absent like build.
+  readonly green?: true;
 }
 
 const segment = /^[A-Za-z0-9._-]+$/;
@@ -88,10 +90,12 @@ function overlayOf(value: unknown, what: string): string | readonly string[] | n
 }
 
 function recipe(value: unknown, what: string): Recipe {
-  const fields = only(value, ['clone', 'commit', 'subdir', 'lockfile', 'arm', 'overlay', 'red', 'build', 'npm'], what);
+  const fields = only(value, ['clone', 'commit', 'subdir', 'lockfile', 'arm', 'overlay', 'red', 'build', 'npm', 'green'], what);
 
-  if (fields['npm'] !== undefined && fields['npm'] !== true) {
-    throw new Error(`${what} npm must be true or absent`);
+  for (const flag of ['npm', 'green']) {
+    if (fields[flag] !== undefined && fields[flag] !== true) {
+      throw new Error(`${what} ${flag} must be true or absent`);
+    }
   }
 
   const lockfile = only(fields['lockfile'], ['path', 'sha256', 'from'], `${what} lockfile`);
@@ -129,6 +133,7 @@ function recipe(value: unknown, what: string): Recipe {
     red: redFields === null ? null : { spec: relativePath(redFields['spec'], `${what} red spec`) },
     ...(fields['build'] === undefined ? {} : { build: buildOf(fields['build'], what) }),
     ...(fields['npm'] === true ? { npm: true } : {}),
+    ...(fields['green'] === true ? { green: true } : {}),
   };
 }
 
@@ -329,15 +334,53 @@ function proveRed(dir: string, template: Recipe, toolchain: Toolchain): void {
   }
 }
 
-function sameRecipe(dir: string, template: Recipe): boolean {
+// The overlays' committed trees are part of the key, so a folder built from older overlay content is rebuilt; a marker
+// without them is a template with no overlay.
+// The whole vitest suite passes apart from the red spec: every failed file is the red spec.
+function proveGreen(dir: string, name: string, template: Recipe, toolchain: Toolchain): void {
+  if (template.green !== true) {
+    return;
+  }
+
+  const report = `${dirname(dir)}/green-${String(process.pid)}.json`;
+
+  try {
+    const { status, output } = toolchain.vitest(dir, ['run', '--reporter=json', `--outputFile=${report}`]);
+    const json = existsSync(report) ? readJson(report) : null;
+
+    if (!isRecord(json) || !Array.isArray(json['testResults'])) {
+      throw new Error(`${name}: the vitest suite wrote no JSON report (exit ${String(status)}):\n${output}`);
+    }
+
+    const red = template.red === null ? null : `/${template.red.spec}`;
+    const failed = json['testResults']
+      .filter((file) => !isRecord(file) || file['status'] !== 'passed')
+      .map((file) => (isRecord(file) && typeof file['name'] === 'string' ? forwardSlashes(file['name']) : String(file)))
+      .filter((file) => red === null || !file.endsWith(red));
+
+    if (failed.length > 0) {
+      const apart = template.red === null ? '' : ` apart from ${template.red.spec}`;
+      throw new Error(`${name} is not green${apart}: ${failed.join(', ')} failed`);
+    }
+  } finally {
+    rmSync(report, { force: true });
+  }
+}
+
+function sameRecipe(dir: string, template: Recipe, overlayTrees: readonly string[]): boolean {
   const marker = markerOf(dir);
   const value = existsSync(marker) ? readJson(marker) : null;
 
-  return isRecord(value) && JSON.stringify(value['recipe']) === JSON.stringify(template);
+  return (
+    isRecord(value) &&
+    JSON.stringify(value['recipe']) === JSON.stringify(template) &&
+    JSON.stringify(value['overlayTrees'] ?? []) === JSON.stringify(overlayTrees)
+  );
 }
 
 // Builds the template once in <dir>.tmp-<pid> and renames it into place, so a template folder exists only when
-// complete; a folder already built from the same recipe is reused as it is.
+// complete; a folder already built from the same recipe and overlay trees is reused as it is. The folder name hashes
+// only the recipe, so a changed overlay rebuilds the folder in place.
 export function buildTemplate(
   repo: string,
   slimRoot: string,
@@ -351,9 +394,19 @@ export function buildTemplate(
     throw new Error(`${templatesFile(repo)} has no template ${name}`);
   }
 
+  const overlays = (template.overlay === null ? [] : [template.overlay].flat()).map((folder) => `evals/lz-tdd-apply/${folder}`);
+  const overlayTrees = overlays.map((overlay) => {
+    const tree = gitIn(repo, ['rev-parse', '--verify', '--quiet', `HEAD:${overlay}`]);
+
+    if (tree.status !== 0) {
+      throw new Error(`${name}: overlay missing: commit ${overlay}`);
+    }
+
+    return tree.stdout.trim();
+  });
   const dir = templateDir(slimRoot, name, template);
 
-  if (sameRecipe(dir, template)) {
+  if (sameRecipe(dir, template, overlayTrees)) {
     return dir;
   }
 
@@ -375,14 +428,6 @@ export function buildTemplate(
 
   if (committedText !== null && committedText.status !== 0) {
     throw new Error(`${name}: lockfile missing: commit ${String(committedLock)}`);
-  }
-
-  const overlays = (template.overlay === null ? [] : [template.overlay].flat()).map((folder) => `evals/lz-tdd-apply/${folder}`);
-
-  for (const overlay of overlays) {
-    if (gitIn(repo, ['rev-parse', '--verify', '--quiet', `HEAD:${overlay}`]).status !== 0) {
-      throw new Error(`${name}: overlay missing: commit ${overlay}`);
-    }
   }
 
   const tmp = `${dir}.tmp-${String(process.pid)}`;
@@ -421,12 +466,13 @@ export function buildTemplate(
     }
 
     // Before the arm, so an overlay can change what the snapshot records.
-    for (const overlay of overlays) {
-      archiveInto(repo, `HEAD:${overlay}`, tmp, `${tmp}-overlay`);
+    for (const tree of overlayTrees) {
+      archiveInto(repo, tree, tmp, `${tmp}-overlay`);
     }
 
     arm(tmp, template, toolchain);
     proveRed(tmp, template, toolchain);
+    proveGreen(tmp, name, template, toolchain);
     git(tmp, ['init', '-q']);
     // The kata's own .gitignore keeps node_modules and the lockfile out of the commit.
     git(tmp, ['add', '-A']);
@@ -442,7 +488,7 @@ export function buildTemplate(
 
     git(tmp, ['-c', 'user.name=lz-tdd-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', `template ${name}`]);
     const tree = git(tmp, ['rev-parse', 'HEAD^{tree}']);
-    writeFileSync(markerOf(tmp), `${JSON.stringify({ name, recipe: template, tree }, null, 2)}\n`);
+    writeFileSync(markerOf(tmp), `${JSON.stringify({ name, recipe: template, overlayTrees, tree }, null, 2)}\n`);
     rmSync(dir, { recursive: true, force: true });
     renameSync(tmp, dir);
   } catch (error) {

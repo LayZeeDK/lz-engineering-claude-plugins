@@ -566,10 +566,17 @@ differ from names related to OOP in how they affect models". When the
 result record exists, send its path to the lz-oop session (asked 2026-11-24; its person-names item is open).
 **Requirements**: TBD
 **Depends on:** Phase 23
-**Plans:** 0 plans
+**Plans:** 8 plans
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 23.1 to break down)
+- [ ] 23.1-01-PLAN.md -- wave 1: ATTRIBUTION.md and the citation check (test-first, RED run recorded), hygiene, CI paths, README pointer
+- [ ] 23.1-02-PLAN.md -- wave 2: five neutral reference paths, checkers, grader path unions and fixtures
+- [ ] 23.1-03-PLAN.md -- wave 3: lz-tpp and plugin.json sweep, TPP quotes in own words
+- [ ] 23.1-04-PLAN.md -- wave 3: lz-red sweep, principle-backing provenance moved to the workspace
+- [ ] 23.1-06-PLAN.md -- wave 3: catalog sweep and catalog checkers (Direction kept)
+- [ ] 23.1-05-PLAN.md -- wave 4: lz-refactor core, backing references and smells sweep
+- [ ] 23.1-07-PLAN.md -- wave 5: whole-tree citation check in npm run check, one source of names, Node 22 and 24
+- [ ] 23.1-08-PLAN.md -- wave 6: paid names A/B behind Lars's option and USD cap (D-03, D-04, D-13), D-05 send
 
 ### Phase 23.2: TDDux identity (INSERTED)
 

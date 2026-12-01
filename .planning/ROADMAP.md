@@ -510,7 +510,7 @@ place of coach mode. Placing the conversion of the three existing skills here an
 Claude's reading, stated to Lars.
 **Requirements**: AGD-01, AGD-02, AGD-03, AGD-04, AGD-05, AGD-06, AGD-07, AGD-08, AGD-09, AGD-10, AGD-11, AGD-12
 **Depends on:** Phase 22.1
-**Plans:** 11/12 plans executed (23-09 to 23-12 close the verification gaps)
+**Plans:** 12/12 plans executed (23-09 to 23-12 close the verification gaps)
 
 Plans:
 **Wave 1**
@@ -541,7 +541,7 @@ Plans:
 - [x] 23-11-PLAN.md -- (gap wave 2) explicit-explanation boundary in the lz-refactor, lz-red and lz-tdd-coach texts; eight boundary trigger cases
 
 **Gap closure, wave 3** *(blocked on gap wave 2)*
-- [ ] 23-12-PLAN.md -- (gap wave 3) paid re-run of the gap suites, behind Lars's cost checkpoint
+- [x] 23-12-PLAN.md -- (gap wave 3) paid re-run of the gap suites, behind Lars's cost checkpoint
 
 ### Phase 23.1: Source-name sweep of lz-tdd (INSERTED)
 

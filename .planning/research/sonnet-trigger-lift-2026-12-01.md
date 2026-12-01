@@ -1,6 +1,7 @@
 # Sonnet trigger lift for lz-refactor and lz-tdd-coach (2026-12-01)
 
-Status: analysis and draft plan. Nothing here is scheduled or approved; the paid re-run waits for Lars.
+Status: scheduled as Phase 23.1.1 (after 23.1's names comparison); paid run approved at a 25 USD cap (Lars
+2026-12-01, "1-2: OK"; ruling quoted in ROADMAP Phase 23.1.1).
 Lars, 2026-12-01: "Analyze how we could lift Sonnet on lz-refactor and especially lz-tdd-coach, unless it is already
 expected to be done as part of the milestones to follow." Then: "Consult `~/.claude/research/`, @claude-code-guide,
 and the skill-creator and plugin-dev plugins. Also consider the failing eval queries for whether they are realistic

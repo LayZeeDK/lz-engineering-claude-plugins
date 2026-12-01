@@ -69,6 +69,7 @@ validation deps live only in a dev-only eval workspace.
 - [x] **Phase 22.1: Eval harness on claude plugin eval and slim claude -p, plus a baseline on today's skill text** (INSERTED 2026-11-24, moved from Phase 24) (completed 2026-11-28)
 - [ ] **Phase 23: Agent-as-developer conversion of lz-red, lz-tpp and lz-refactor, plus the new lz-tdd-coach skill**
 - [ ] **Phase 23.1: Source-name sweep of lz-tdd** (INSERTED 2026-11-24)
+- [ ] **Phase 23.1.1: Sonnet trigger lift for lz-refactor and lz-tdd-coach** (INSERTED 2026-12-01)
 - [ ] **Phase 23.2: TDDux identity** (INSERTED 2026-11-26)
 
 ## Phase Details
@@ -589,6 +590,31 @@ Plans:
 **Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 23.1-08-PLAN.md -- wave 6: paid names A/B behind Lars's option and USD cap (D-03, D-04, D-13), D-05 send
 
+### Phase 23.1.1: Sonnet trigger lift for lz-refactor and lz-tdd-coach (INSERTED)
+
+**Goal:** Sonnet 5.5 loads lz-refactor and lz-tdd-coach on the requests they own as Opus 5.5 already does, without
+losing any quiet check: trigger-lz-refactor Sonnet skill-fired back inside the baseline-22.1 interval (25/25), and
+lz-tdd-coach loading on explain requests about a red-step idea. Two arms, measured on both models with fire and
+quiet graders: A, description edits only; B, the same plus `when_to_use` (Lars 2026-12-01: "Also try
+`when_to_use`."). The checkers that read descriptions learn `when_to_use` first (`verify-scaffold.mjs` counts
+description plus `when_to_use` against 1,536; `check-rgr-routing.mjs` reads it as a routing surface). trigger-lz-red-38
+stays unchanged; new cases: one realistic coach explain case and code-in-workspace twins of trigger-lz-refactor-02
+and -03, reported beside the originals. Example requests in `when_to_use` use new wording, never the eval prompts.
+Analysis and draft plan: `.planning/research/sonnet-trigger-lift-2026-12-01.md`.
+**Ruling (Lars 2026-12-01, verbatim):** "1-2: OK", answering "When should the lift run? I recommend its own step
+right after 23.1's names comparison, so the wording change isn't measured together with the rename. The paid run
+(both options, both models, cap 25 USD) waits for your yes." and "Case 38: keep it unchanged and add one realistic
+coach case, plus the code-in-workspace twins of cases 02 and 03. I recommend doing all three." Claude's reading: the
+paid run is approved at a 25 USD cap, to run in this phase after 23.1's comparison.
+**Why after 23.1:** 23.1 changes the lz-refactor description (names removed) and measures it; 23.2 renames the
+skills and measures that. A separate arm keeps each change's effect apart.
+**Requirements**: TBD
+**Depends on:** Phase 23.1
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 23.1.1 to break down)
+
 ### Phase 23.2: TDDux identity (INSERTED)
 
 **Goal:** The plugin, its marketplace and its skills carry the TDDux identity, tagline "If it quacks like a bug...",
@@ -622,7 +648,7 @@ replaced, for example in environment variables. Public environment variables sho
 environment variables should use `_TDDUX_INTERNAL_` but generally avoid environment variables." So the harness's
 `LZ_EVAL_*` variables are renamed too, and the phase first asks of each one whether it needs to exist.
 **Requirements**: TBD
-**Depends on:** Phase 23.1
+**Depends on:** Phase 23.1.1
 **Plans:** 0 plans
 
 Plans:

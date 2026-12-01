@@ -26,10 +26,10 @@ Reach for it when a framework must create objects whose concrete type is a subcl
 - Connects parallel class hierarchies: the factory method localizes the knowledge of
   which product subclass pairs with which creator subclass.
 - Can force a subclass just to choose a product: a client may have to subclass the
-  creator only to change which product it makes, even when nothing else varies. With
-  hindsight the pattern's authors treat Factory Method as a special case of a more
-  general Factory and would generalize it so the product choice is passed in as data
-  rather than fixed by subclassing.
+  creator only to change which product it makes, even when nothing else varies. Looking
+  back, Factory Method is better read as a special case of a more general Factory,
+  generalized so the product choice is passed in as data rather than fixed by
+  subclassing.
 
 ## Example
 

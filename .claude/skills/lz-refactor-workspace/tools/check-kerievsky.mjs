@@ -13,13 +13,13 @@
 //                                     compound `To/Towards` (the 6 both-listed refactorings) and the
 //                                     `n/a` sentinel (the 4 table-absent utilities) come from the
 //                                     book's authoritative Refactoring Directions table (08-06)
-//       GoF pattern:                  linkify gate (D-08/D-11): a GoF-23 name links to
+//       Target pattern:               linkify gate (D-08/D-11): a GoF-23 name links to
 //                                     ../patterns-catalog/<slug>.md#<slug>; an extra-5 name links to
 //                                     ../extra-patterns-catalog/<slug>.md#<slug>; a token in neither
 //                                     set (n/a -- utility, Class / type-safe value) stays free text.
 //                                     Exact-name set lookup, never substring (Factory vs Factory
 //                                     Method, Pitfall 1). RED on ~23 un-linkified tokens pre-Wave-3.
-//       Composed Fowler primitive(s): >=1 link matching ../refactorings-catalog/<slug>.md#<slug> (KRV-01,
+//       Composed refactorings:        >=1 link matching ../refactorings-catalog/<slug>.md#<slug> (KRV-01,
 //                                     PRESENCE only -- link RESOLUTION is check-crossrefs's job);
 //   - the 3 named de-patterning (Away) cases (Inline Singleton, Move Accumulation to Visitor,
 //     Encapsulate Composite with Builder) are present AND carry Direction: Away plus an
@@ -93,7 +93,7 @@ const AWAY = new Set([
   "Encapsulate Composite with Builder",
 ]);
 
-// The GoF pattern: linkify gate (D-08/D-11). Every leaf's `GoF pattern:` token is one of three
+// The Target pattern: linkify gate (D-08/D-11). Every leaf's `Target pattern:` token is one of three
 // outcomes: a GoF-23 name MUST link to ../patterns-catalog/<slug>.md#<slug>; an extra-5 name MUST link to
 // ../extra-patterns-catalog/<slug>.md#<slug>; a token in NEITHER set (the `n/a -- utility` sentinels +
 // `Class / type-safe value`) MUST carry NO gof/extra link (free text). Membership is EXACT-name set
@@ -260,7 +260,7 @@ for (const leaf of leaves) {
 
 const rows = readmeRowsBySlug();
 
-console.log("KRV-01/02/04 Kerievsky catalog completeness + per-leaf contract check (27-scope)");
+console.log("KRV-01/02/04 pattern-refactorings catalog completeness + per-leaf contract check (27-scope)");
 console.log(`  catalog dir: ${path.relative(repoRoot, CATALOG)}`);
 console.log(`  leaf files found: ${leaves.length}`);
 console.log("");
@@ -319,14 +319,14 @@ for (const name of NAMES) {
     missing.push("Direction: field (To|To/Towards|Towards|Away|n/a)");
   }
 
-  // GoF pattern: linkify gate (D-08/D-11) -- replaces the old presence-only check. Parse the
-  // `GoF pattern:` line: if it carries a Markdown link, the declared name is the link text and the
+  // Target pattern: linkify gate (D-08/D-11) -- replaces the old presence-only check. Parse the
+  // `Target pattern:` line: if it carries a Markdown link, the declared name is the link text and the
   // link URL is validated; else the declared name is the leading token before ` (` (the parenthetical
   // qualifier, if any). Then EXACT-name set membership decides the required form (never substring).
-  const gofLine = leaf.text.match(/^GoF pattern:\s*(.+?)\s*$/m);
+  const gofLine = leaf.text.match(/^Target pattern:\s*(.+?)\s*$/m);
 
   if (!gofLine) {
-    missing.push("GoF pattern: field");
+    missing.push("Target pattern: field");
   } else {
     const value = gofLine[1];
     const link = value.match(/\[([^\]]+)\]\(([^)]+)\)/);
@@ -340,24 +340,24 @@ for (const name of NAMES) {
       const want = `../patterns-catalog/${slugFor(declaredName)}.md#${githubSlug(declaredName)}`;
 
       if (linkUrl !== want) {
-        missing.push(`GoF pattern "${declaredName}" must link to ${want}`);
+        missing.push(`Target pattern "${declaredName}" must link to ${want}`);
       }
     } else if (EXTRA5.has(declaredName)) {
       const want = `../extra-patterns-catalog/${slugFor(declaredName)}.md#${githubSlug(declaredName)}`;
 
       if (linkUrl !== want) {
-        missing.push(`GoF pattern "${declaredName}" must link to ${want}`);
+        missing.push(`Target pattern "${declaredName}" must link to ${want}`);
       }
     } else if (linkUrl && /\.\.\/(?:patterns-catalog|extra-patterns-catalog)\//.test(linkUrl)) {
       // Token naming no real pattern (n/a -- utility, Class / type-safe value) MUST stay free text.
-      missing.push(`GoF pattern free-text token "${declaredName}" must not carry a gof/extra link`);
+      missing.push(`Target pattern free-text token "${declaredName}" must not carry a gof/extra link`);
     }
   }
 
-  // Composed Fowler primitive(s): PRESENCE of >=1 cross-link to a Fowler leaf H1 anchor. Resolution
-  // is check-crossrefs's job; this only proves the leaf declares its composition.
-  if (!/^Composed Fowler primitive\(s\):.*\]\(\.\.\/refactorings-catalog\/[a-z0-9-]+\.md#[a-z0-9-]+\)/m.test(leaf.text)) {
-    missing.push("Composed Fowler primitive cross-link");
+  // Composed refactorings: PRESENCE of >=1 cross-link to a refactorings-catalog leaf H1 anchor.
+  // Resolution is check-crossrefs's job; this only proves the leaf declares its composition.
+  if (!/^Composed refactorings:.*\]\(\.\.\/refactorings-catalog\/[a-z0-9-]+\.md#[a-z0-9-]+\)/m.test(leaf.text)) {
+    missing.push("Composed refactorings cross-link");
   }
 
   // The 3 named Away cases: Direction: Away + an "away from <pattern>" callout in the body (D-03).
@@ -407,7 +407,7 @@ for (const leaf of leaves) {
 console.log("");
 
 if (failures === 0) {
-  console.log(`SUMMARY: KRV GREEN -- ${present}/${EXPECTED} refactorings present with contract + Direction + GoF + composed-primitive fields`);
+  console.log(`SUMMARY: KRV GREEN -- ${present}/${EXPECTED} refactorings present with contract + Direction + Target pattern + Composed refactorings fields`);
   process.exit(0);
 }
 

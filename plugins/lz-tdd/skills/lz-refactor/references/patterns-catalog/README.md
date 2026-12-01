@@ -1,8 +1,8 @@
-# GoF Design Patterns Catalog: index
+# Design patterns catalog: index
 
-Scope: all 23 Gang-of-Four design patterns, grouped by family (Creational / Structural /
+Scope: the 23 classic design patterns, grouped by family (Creational / Structural /
 Behavioral). The decision procedure routes a pattern-directed decision here to name the target
-pattern to move toward (or away from); lz-tdd-coach looks up a named GoF pattern here. This is a THIN index.
+pattern to move toward (or away from); lz-tdd-coach looks up a named design pattern here. This is a THIN index.
 Entry content lives in per-pattern leaf files, never inlined here (SKEL-04). Each leaf follows the
 locked 5-section contract: Intent, Applicability, Consequences, Example, Related patterns. The
 selector shown against each entry is that leaf's Applicability first line, mirrored verbatim.
@@ -53,10 +53,3 @@ distribute control.
 | [Strategy](strategy.md) | Use it when many related classes differ only in their behavior, so that one configurable class can be given a choice of behaviors instead. |
 | [Template Method](template-method.md) | Use it to implement the invariant parts of an algorithm once and leave the varying parts to subclasses. |
 | [Visitor](visitor.md) | Use it when an object structure contains many classes of objects with differing interfaces and you want to perform operations on them that depend on their concrete classes. |
-
-## Sources
-
-- Gamma, Helm, Johnson, Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software*,
-  Ch.3 Creational, Ch.4 Structural, Ch.5 Behavioral. Intents, applicability, consequences, and
-  examples are distilled in original words with original TypeScript (no verbatim prose or code;
-  DST-04). Author-cited modern-status caveats are folded into each leaf's Consequences.

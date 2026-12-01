@@ -3,8 +3,8 @@
 Use when: one class supports several versions or variants of an external thing, and the version-specific code is spreading through its methods as conditionals.
 
 Direction: To
-GoF pattern: [Adapter](../patterns-catalog/adapter.md#adapter)
-Composed Fowler primitive(s): [Extract Class](../refactorings-catalog/extract-class.md#extract-class), [Move Function](../refactorings-catalog/move-function.md#move-function), [Replace Conditional with Polymorphism](../refactorings-catalog/replace-conditional-with-polymorphism.md#replace-conditional-with-polymorphism), [Pull Up Method](../refactorings-catalog/pull-up-method.md#pull-up-method)
+Target pattern: [Adapter](../patterns-catalog/adapter.md#adapter)
+Composed refactorings: [Extract Class](../refactorings-catalog/extract-class.md#extract-class), [Move Function](../refactorings-catalog/move-function.md#move-function), [Replace Conditional with Polymorphism](../refactorings-catalog/replace-conditional-with-polymorphism.md#replace-conditional-with-polymorphism), [Pull Up Method](../refactorings-catalog/pull-up-method.md#pull-up-method)
 Functional alternative: [First-Class Function](../functional-catalog/first-class-function.md#adapter)
 
 ## Motivation

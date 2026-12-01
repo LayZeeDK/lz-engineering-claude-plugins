@@ -3,8 +3,8 @@
 Use when: a class notifies a fixed, named set of dependents by calling each one directly whenever its state changes.
 
 Direction: To/Towards
-GoF pattern: [Observer](../patterns-catalog/observer.md#observer)
-Composed Fowler primitive(s): [Move Function](../refactorings-catalog/move-function.md#move-function), [Pull Up Method](../refactorings-catalog/pull-up-method.md#pull-up-method), [Change Function Declaration](../refactorings-catalog/change-function-declaration.md#change-function-declaration)
+Target pattern: [Observer](../patterns-catalog/observer.md#observer)
+Composed refactorings: [Move Function](../refactorings-catalog/move-function.md#move-function), [Pull Up Method](../refactorings-catalog/pull-up-method.md#pull-up-method), [Change Function Declaration](../refactorings-catalog/change-function-declaration.md#change-function-declaration)
 Functional alternative: [Observer Callbacks](../functional-catalog/observer-callbacks.md#observer-callbacks)
 
 ## Motivation

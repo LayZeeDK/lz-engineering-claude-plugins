@@ -3,8 +3,8 @@
 Use when: the same "is it absent?" check is repeated across call sites, each supplying the same default behavior when it is.
 
 Direction: To
-GoF pattern: [Null Object](../extra-patterns-catalog/null-object.md#null-object) (non-classic-GoF)
-Composed Fowler primitive(s): [Introduce Special Case](../refactorings-catalog/introduce-special-case.md#introduce-special-case), [Replace Conditional with Polymorphism](../refactorings-catalog/replace-conditional-with-polymorphism.md#replace-conditional-with-polymorphism)
+Target pattern: [Null Object](../extra-patterns-catalog/null-object.md#null-object) (not one of the 23 classic design patterns)
+Composed refactorings: [Introduce Special Case](../refactorings-catalog/introduce-special-case.md#introduce-special-case), [Replace Conditional with Polymorphism](../refactorings-catalog/replace-conditional-with-polymorphism.md#replace-conditional-with-polymorphism)
 Functional alternative: [Option and Either](../functional-catalog/option-and-either.md#option-and-either)
 
 ## Motivation

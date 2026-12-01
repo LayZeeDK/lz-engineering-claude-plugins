@@ -221,7 +221,7 @@ for (const leaf of leaves) {
 
 const rows = readmeRowsBySlug();
 
-console.log("FWL-01 Fowler catalog completeness + per-leaf contract check (62-scope)");
+console.log("FWL-01 refactorings catalog completeness + per-leaf contract check (62-scope)");
 console.log(`  catalog dir: ${path.relative(repoRoot, CATALOG)}`);
 console.log(`  leaf files found: ${leaves.length}`);
 console.log("");

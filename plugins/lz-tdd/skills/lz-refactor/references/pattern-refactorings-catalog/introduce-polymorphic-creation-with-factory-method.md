@@ -3,8 +3,8 @@
 Use when: sibling subclasses each carry a near-identical method that differs only in the object it creates.
 
 Direction: To
-GoF pattern: [Factory Method](../patterns-catalog/factory-method.md#factory-method)
-Composed Fowler primitive(s): [Pull Up Method](../refactorings-catalog/pull-up-method.md#pull-up-method), [Extract Function](../refactorings-catalog/extract-function.md#extract-function)
+Target pattern: [Factory Method](../patterns-catalog/factory-method.md#factory-method)
+Composed refactorings: [Pull Up Method](../refactorings-catalog/pull-up-method.md#pull-up-method), [Extract Function](../refactorings-catalog/extract-function.md#extract-function)
 Functional alternative: [Factory Function](../functional-catalog/factory-function.md#factory-method)
 
 ## Motivation

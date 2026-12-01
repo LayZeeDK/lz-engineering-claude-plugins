@@ -3,8 +3,8 @@
 Use when: one long method builds up a result by hand, and you want to spread the work across several methods without each returning a piece to stitch together.
 
 Direction: To
-GoF pattern: [Collecting Parameter](../extra-patterns-catalog/collecting-parameter.md#collecting-parameter) (non-GoF)
-Composed Fowler primitive(s): [Extract Function](../refactorings-catalog/extract-function.md#extract-function), [Move Statements into Function](../refactorings-catalog/move-statements-into-function.md#move-statements-into-function), [Change Function Declaration](../refactorings-catalog/change-function-declaration.md#change-function-declaration)
+Target pattern: [Collecting Parameter](../extra-patterns-catalog/collecting-parameter.md#collecting-parameter) (not one of the 23 classic design patterns)
+Composed refactorings: [Extract Function](../refactorings-catalog/extract-function.md#extract-function), [Move Statements into Function](../refactorings-catalog/move-statements-into-function.md#move-statements-into-function), [Change Function Declaration](../refactorings-catalog/change-function-declaration.md#change-function-declaration)
 Functional alternative: [Function Composition](../functional-catalog/function-composition.md#collecting-parameter)
 
 ## Motivation

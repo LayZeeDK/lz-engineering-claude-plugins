@@ -3,8 +3,8 @@
 Use when: a method mixes high-level flow with low-level detail, so you must read every line to follow what it does.
 
 Direction: To
-GoF pattern: [Composed Method](../extra-patterns-catalog/composed-method.md#composed-method) (Beck's pattern; not one of the GoF 23)
-Composed Fowler primitive(s): [Extract Function](../refactorings-catalog/extract-function.md#extract-function), [Inline Function](../refactorings-catalog/inline-function.md#inline-function), [Replace Temp with Query](../refactorings-catalog/replace-temp-with-query.md#replace-temp-with-query), [Rename Variable](../refactorings-catalog/rename-variable.md#rename-variable)
+Target pattern: [Composed Method](../extra-patterns-catalog/composed-method.md#composed-method) (not one of the 23 classic design patterns)
+Composed refactorings: [Extract Function](../refactorings-catalog/extract-function.md#extract-function), [Inline Function](../refactorings-catalog/inline-function.md#inline-function), [Replace Temp with Query](../refactorings-catalog/replace-temp-with-query.md#replace-temp-with-query), [Rename Variable](../refactorings-catalog/rename-variable.md#rename-variable)
 Functional alternative: [Function Composition](../functional-catalog/function-composition.md#composed-method)
 
 ## Motivation

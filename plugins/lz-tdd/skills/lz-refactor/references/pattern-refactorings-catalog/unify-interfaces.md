@@ -3,8 +3,8 @@
 Use when: a superclass and its subclass (or two related types you own) should present the same interface, but one lacks a method the other has, forcing clients to distinguish them.
 
 Direction: n/a
-GoF pattern: n/a (utility)
-Composed Fowler primitive(s): [Change Function Declaration](../refactorings-catalog/change-function-declaration.md#change-function-declaration)
+Target pattern: n/a (utility)
+Composed refactorings: [Change Function Declaration](../refactorings-catalog/change-function-declaration.md#change-function-declaration)
 Functional alternative: [First-Class Function](../functional-catalog/first-class-function.md#adapter)
 
 ## Motivation

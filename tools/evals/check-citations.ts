@@ -1,12 +1,13 @@
 // Citation check: the shipped plugin text names practices and cites no source. It reports chapter citations, the
 // titles and author names that plugins/lz-tdd/ATTRIBUTION.md lists, author surnames and group labels in any case inside
 // paths, code spans, quoted strings and URLs, and stand-ins such as "the book"; ATTRIBUTION.md is the one place credit
-// lives. Repository-only; nothing
-// here ships with the plugin.
+// lives. It also reports planning notes, which do not ship either: a `## Sources` heading, a `Source:` line, a link into
+// `.planning/`, a planning id such as LAW-02 or D-10, and a phase number. Repository-only; nothing here ships with the
+// plugin.
 //
 //   node tools/evals/check-citations.ts [path...]   scans plugins/lz-tdd, or the named files and folders inside the
-//                                                    repository; prints one file:line:column line per citation and
-//                                                    exits 1, or the OK line and exits 0
+//                                                    repository; prints one file:line:column line per citation or
+//                                                    planning note and exits 1, or the OK line and exits 0
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { evalRepo, treeFiles } from './cases.ts';
@@ -14,6 +15,7 @@ import { evalRepo, treeFiles } from './cases.ts';
 export interface CitationReport {
   readonly problems: readonly string[];
   readonly citations: readonly string[];
+  readonly provenance: readonly string[];
   readonly files: number;
 }
 
@@ -34,6 +36,11 @@ const conceptNames: readonly Concept[] = [
 ];
 
 const chapterCitation = /\bch(?:\.\s?|\s)\d+(?:-\d+)?|\bchapter \d+/gi;
+
+// Planning notes, checked in every file. A planning id is upper-case letters, a hyphen and exactly two digits, so T-1,
+// Tier-1, UTF-8 and ES-2015 stay; a phase number counts only capitalized, so "each phase 2 build" stays.
+// shortcut: a two-digit name such as UTF-16 would also match; none is in the tree, so list one here if it arrives.
+const planningNotes: readonly RegExp[] = [/^## Sources\b/gm, /^Source:/gm, /\.planning\//g, /\b[A-Z]{1,5}-\d{2}\b/g, /\bPhases? \d+(?:-\d+)?/g];
 
 interface Citation {
   readonly line: number;
@@ -306,29 +313,32 @@ export function lintCitations(repo: string, trees: readonly string[] = [pluginRo
   const missing = trees.filter((tree) => !existsSync(`${repo}/${tree}`));
 
   if (missing.length > 0) {
-    return { problems: missing.map((tree) => `${tree}: no such file or folder`), citations: [], files: 0 };
+    return { problems: missing.map((tree) => `${tree}: no such file or folder`), citations: [], provenance: [], files: 0 };
   }
 
   const files = scannedFiles(repo, trees);
 
   if (files.length === 0) {
-    return { problems: [`no file to scan under ${trees.join(', ')}`], citations: [], files: 0 };
+    return { problems: [`no file to scan under ${trees.join(', ')}`], citations: [], provenance: [], files: 0 };
   }
 
   const needles = creditNeedles(readFileSync(`${repo}/${attributionPath}`, 'utf8'), concepts);
 
   if (needles.problems.length > 0) {
-    return { problems: needles.problems, citations: [], files: files.length };
+    return { problems: needles.problems, citations: [], provenance: [], files: files.length };
   }
 
   const patterns = needlePatterns(needles.titles, needles.authors);
-  const citations = files.flatMap((file) =>
-    matches(readFileSync(`${repo}/${file}`, 'utf8'), file === attributionPath ? [chapterCitation] : patterns).map(
-      ({ line, column, citation }) => `${file}:${String(line)}:${String(column)}: ${citation}`,
-    ),
-  );
+  const texts = files.map((file) => ({ file, text: readFileSync(`${repo}/${file}`, 'utf8') }));
+  const located = (file: string, found: readonly Citation[]): string[] =>
+    found.map(({ line, column, citation }) => `${file}:${String(line)}:${String(column)}: ${citation}`);
 
-  return { problems: [], citations, files: files.length };
+  return {
+    problems: [],
+    citations: texts.flatMap(({ file, text }) => located(file, matches(text, file === attributionPath ? [chapterCitation] : patterns))),
+    provenance: texts.flatMap(({ file, text }) => located(file, matches(text, planningNotes))),
+    files: files.length,
+  };
 }
 
 // Stryker disable all: command-line entry; check-citations.test.ts calls lintCitations in-process
@@ -348,15 +358,22 @@ if (import.meta.main) {
   } else {
     const report = lintCitations(repo, trees.length > 0 ? trees : undefined);
 
-    for (const line of [...report.problems, ...report.citations]) {
+    for (const line of [...report.problems, ...report.citations, ...report.provenance]) {
       console.log(line);
     }
 
     if (report.problems.length > 0) {
       console.log(`[ERROR] ${String(report.problems.length)} problem(s) above; no citation was checked`);
       process.exitCode = 1;
-    } else if (report.citations.length > 0) {
-      console.log(`[ERROR] ${String(report.citations.length)} citation(s); name the practice instead and credit the work in ATTRIBUTION.md`);
+    } else if (report.citations.length > 0 || report.provenance.length > 0) {
+      if (report.citations.length > 0) {
+        console.log(`[ERROR] ${String(report.citations.length)} citation(s); name the practice instead and credit the work in ATTRIBUTION.md`);
+      }
+
+      if (report.provenance.length > 0) {
+        console.log(`[ERROR] ${String(report.provenance.length)} planning note(s); shipped text carries no Sources section, Source: line, .planning/ link, planning id or phase number`);
+      }
+
       process.exitCode = 1;
     } else {
       console.log(`[OK] no citations in ${String(report.files)} files`);

@@ -6,7 +6,7 @@ dissolves into a functional idiom) AND the
 native FP patterns offered alongside an OO alternative (Option/Either, functor/monad, lens/optics,
 currying/partial application, transducers). The decision procedure routes a de-patterning or
 functional-alternative decision here; lz-tdd-coach looks up a named idiom here. This is a THIN index: entry content lives
-in per-idiom leaf files, never inlined here (SKEL-04). Every TypeScript Example is `tsc --strict`-clean.
+in per-idiom leaf files, never inlined here. Every TypeScript Example is `tsc --strict`-clean.
 
 N:1 contract: unlike the sibling catalogs (patterns / pattern-refactorings / extra-patterns), whose READMEs are 1:1
 selector-mirrors of one leaf per row, THIS index is an N:1 pattern -> idiom map: many OO patterns and
@@ -105,7 +105,7 @@ the pattern it targets. The three utilities map to the nearest idiom (A4: no che
 ### Mechanical refactorings with functional analogs (15)
 
 The mechanical refactorings that have a functional analog fold into existing idiom leaves through these
-rows only. Mechanical refactoring leaves carry no `Functional alternative:` line (D-10). The
+rows only. Mechanical refactoring leaves carry no `Functional alternative:` line. The
 paradigm-neutral mechanical refactorings already ship functional-style examples and stay out of this
 catalog.
 

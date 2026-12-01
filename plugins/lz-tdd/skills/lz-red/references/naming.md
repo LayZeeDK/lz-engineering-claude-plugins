@@ -5,17 +5,13 @@ Scope: how to NAME a unit test so the name states the behavior the test pins -- 
 (unit-of-work / scenario / expected-behavior) naming as a design-agnostic alternative. A test name
 is documentation of the behavior, not of the method under test.
 
-> Technique NAMES are kept as plain facts; every definition below is written in original words, with
-> no verbatim source prose or code (DST-04). NAME-01 is wholly Phase 16, so this reference is filled
-> in full.
-
 ## Behavior naming (primary)
 
 - Convention: name a test as a short sentence about what the code is supposed to do, conventionally
   opening with the word should, so the name reads as a small specification of observable behavior.
 - When-to-use: as the default for new tests and new codebases; this is the primary convention this
   skill writes.
-- Distilled rationale: a name that states the behavior tells a reader what broke straight from the
+- Why: a name that states the behavior tells a reader what broke straight from the
   test report, without opening the test body. The name becomes documentation of intent rather than a
   label for the function that happens to be called.
 
@@ -27,7 +23,7 @@ is documentation of the behavior, not of the method under test.
   joined, that becomes `withdraw_balanceTooLow_isRejected`.
 - When-to-use: when the codebase already uses this three-part scheme; match it rather than
   introducing a competing style.
-- Distilled rationale: the three segments make every name record what is exercised, under what
+- Why: the three segments make every name record what is exercised, under what
   condition, and what should result, which keeps names uniform and searchable across a suite that
   adopts the scheme.
 
@@ -38,7 +34,7 @@ is documentation of the behavior, not of the method under test.
   how the code works rather than what it guarantees.
 - When-to-use: always, and especially watch for names that are just a function name plus a word like
   works or test.
-- Distilled rationale: let the name describe the behavior the code exhibits for its callers, not the
+- Why: let the name describe the behavior the code exhibits for its callers, not the
   internal step that produces it. A name tied to behavior survives a rename or a reshaping of the code
   underneath it, so the suite keeps reading as a description of what the object does rather than a
   mirror of its internals.
@@ -49,7 +45,7 @@ is documentation of the behavior, not of the method under test.
   stance -- should sentences, three-part identifiers, or another house convention -- so the suite
   stays consistent.
 - When-to-use: when adding tests to an existing codebase that already has an established naming style.
-- Distilled rationale: consistency within a suite matters more than the merits of any one convention.
+- Why: consistency within a suite matters more than the merits of any one convention.
   A reader scans a uniform suite faster, and a skill that respects the house style is adopted rather
   than resisted.
 

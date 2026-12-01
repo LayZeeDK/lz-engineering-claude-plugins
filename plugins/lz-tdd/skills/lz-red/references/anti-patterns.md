@@ -7,9 +7,6 @@ names six RED anti-patterns, each with a cue to recognize it and an observable-b
 correction; states the mockist counterpoint fairly; and offers the Test Desiderata lens for
 weighing what a test buys and costs.
 
-> Technique names are kept as plain facts; every description below is written in original words, with
-> no verbatim source prose or code (DST-04).
-
 ## The six anti-patterns
 
 Each entry names the failure mode, the cue that a candidate test is falling into it, and the

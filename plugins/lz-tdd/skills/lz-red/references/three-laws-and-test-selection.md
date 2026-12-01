@@ -6,11 +6,8 @@ case, and triangulating with another concrete example to drive out the next test
 classify-first framing that keeps the red step distinct from the green step (lz-tpp) and the
 refactor step (lz-refactor). This is the red step's entry point: what to test next, and why.
 
-> Technique NAMES are kept as plain facts; every definition below is written in original words, with
-> no verbatim source prose or code (DST-04).
->
-> The Three Laws of TDD spine and the classify-first seam (LAW-01, LAW-02, SEAM-01) are present in
-> the section below; the Law-3-as-lz-tpp-handoff reframe is lz-red orchestration.
+> The Three Laws of TDD spine and the classify-first seam are in the section below; reading Law 3 as
+> the handoff to lz-tpp is lz-red orchestration.
 
 ## Keep a running test list
 
@@ -19,7 +16,7 @@ refactor step (lz-refactor). This is the red step's entry point: what to test ne
   act on yet gets parked on the list.
 - When-to-use: at the start of a behavior, and every time a fresh case occurs to you mid-cycle;
   record it and keep going rather than chasing it now.
-- Distilled rationale: the list lets you finish the current test with full attention while nothing
+- Why: the list lets you finish the current test with full attention while nothing
   you noticed slips away. You pull the next red test from a considered queue instead of inventing
   one under pressure, so selection stays deliberate rather than ad hoc.
 
@@ -30,12 +27,12 @@ refactor step (lz-refactor). This is the red step's entry point: what to test ne
   step's full run of the suite is what checks that.
 - When-to-use: whenever you reach for the next test. Resist folding two behaviors into one test, and
   resist writing more of the test than it takes to make it fail.
-- Distilled rationale: the discipline is to grow the test only to the first failure, then stop -- a
+- Why: the discipline is to grow the test only to the first failure, then stop -- a
   not-yet-defined symbol counts as that failure just as much as a wrong result does.
-- Scope of the rule (lz-red's own reasoning): that rule sizes the test, which is a different question
+- Scope of the rule: that rule sizes the test, which is a different question
   from which red you hand forward to the green step; the fail-for-the-right-reason step settles the
   second one.
-- Why it pays off (lz-red's own reasoning): holding each increment to one small step keeps
+- Why it pays off: holding each increment to one small step keeps
   the distance between red and green tiny, so a red bar always names the single change that caused it
   and the diagnosis is immediate.
 
@@ -45,7 +42,7 @@ refactor step (lz-refactor). This is the red step's entry point: what to test ne
   zero, null, the no-op input -- before any interesting case.
 - When-to-use: as the very first test of a behavior you have not begun, when you want a cheap way to
   stand up the function's name and shape.
-- Distilled rationale: the degenerate case pins the type signature and forces the first passing
+- Why: the degenerate case pins the type signature and forces the first passing
   implementation into existence with almost no logic. That gives you a green bar and a real function
   to grow, so later tests add the interesting behavior against something that already compiles.
 
@@ -87,7 +84,7 @@ export function sumOf(values: number[]): number {
   at the behavior still missing and becomes the next failing test.
 - When-to-use: in the red step, when the current tests would be satisfied by an implementation that
   is too specific, and you need the next failing test that rules that shortcut out.
-- Distilled rationale and firewall: adding another example here is a test-SELECTION move. It chooses
+- Why, and the firewall: adding another example here is a test-SELECTION move. It chooses
   the next failing test that the current code cannot satisfy -- that is all it does on the red side.
   Turning those examples into a general implementation (faking a constant and then generalizing, or
   writing the obvious implementation outright) is the GREEN step, and choosing that transformation by
@@ -104,11 +101,11 @@ triangulation all operate inside the discipline these laws impose.
   test comes first and the code that satisfies it comes second, so a red bar is the entry ticket to
   writing any behavior.
 - Law 2 -- size the test: write only as much of a test as it takes to fail, then stop. The skill then
-  runs the test and watches it fail before trusting the red (lz-red's own addition). A reference to a
+  runs the test and watches it fail before trusting the red. A reference to a
   symbol that does not yet exist is a failure just as much as a wrong assertion is -- code that does
   not compile counts as the red bar. This is the same thread as "Take one small step" above: grow the
   test to the first failure and no further (see that row for the not-yet-defined-symbol rationale in
-  full). Read the scope carefully (lz-red's own reasoning): Law 2 sizes the test, and the separate
+  full). Read the scope carefully: Law 2 sizes the test, and the separate
   fail-for-the-right-reason step decides which red you hand forward to the green step. That second
   step rests on the failure-versus-error boundary and on clearing the compile error before running the
   test, as principle-backing.md records, not on Law 2. The two answer different questions, and the

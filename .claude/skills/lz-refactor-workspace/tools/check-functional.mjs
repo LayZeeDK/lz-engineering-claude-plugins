@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// FUN-01..04 functional-catalog gate (C1-C8, LOCKED 19-idiom-leaf by-idiom model). A faithful
+// FUN-01..04 functional-catalog gate (C1-C7, LOCKED 19-idiom-leaf by-idiom model). A faithful
 // sibling of check-gof.mjs / check-kerievsky.mjs: node builtins only; imports the shared anchor
 // slug helper; resolves repoRoot the same way; reports with the same [PASS]/[FAIL] +
 // SUMMARY: ... GREEN/RED + process.exit(0|1) convention. The catalog is one leaf file per FP idiom
@@ -27,8 +27,7 @@
 //         to extract-samples.mjs / `npm run typecheck`, which now walks functional-catalog too).
 //   C7 -- note discipline: every NOTE_ITEMS source (Fowler moot / data-modeling / light) appears as
 //         a one-line README note with NO functional-catalog leaf link.
-//   C8 -- README has no `## Sources` section and no `.planning/` link (credit moved to
-//         ATTRIBUTION.md; planning files do not ship).
+// A `## Sources` heading or a `.planning/` link in the README is tools/evals/check-citations.ts's job, tree-wide.
 // Link RESOLUTION (target file exists + anchor resolves) is DELEGATED to check-crossrefs (which now
 // lists functional-catalog as a source dir) -- there is NO second resolver here: the FILENAME is the
 // kebab-case slug of the leaf H1 while the #anchor uses the imported githubSlug, so a demanded anchor
@@ -271,7 +270,7 @@ for (const leaf of leaves) {
 const rows = readmeRowsBySlug();
 const readmeText = fs.existsSync(README) ? fs.readFileSync(README, "utf8") : "";
 
-console.log("FUN-01..04 functional-catalog completeness + per-leaf contract check (19-idiom scope, C1-C8)");
+console.log("FUN-01..04 functional-catalog completeness + per-leaf contract check (19-idiom scope, C1-C7)");
 console.log(`  catalog dir: ${path.relative(repoRoot, FUNCTIONAL)}`);
 console.log(`  leaf files found: ${leaves.length}`);
 console.log("");
@@ -518,14 +517,6 @@ for (const item of NOTE_ITEMS) {
   const hasLeafLink = noteLines.some((l) => /\]\([a-z0-9-]+\.md(?:#[a-z0-9-]+)?\)/.test(l));
   report(!hasLeafLink, `note: ${item}`, hasLeafLink ? "note must not carry a functional-catalog leaf link" : "");
 }
-
-// --- C8: README carries no Sources section and no planning link ---
-// Credit lives in plugins/lz-tdd/ATTRIBUTION.md, and planning files do not ship.
-console.log("");
-const hasSourcesHeading = /^##\s+Sources\s*$/m.test(readmeText);
-const linksPlanning = readmeText.includes(".planning/");
-report(!hasSourcesHeading && !linksPlanning, "C8 README has no ## Sources section and no .planning/ link",
-  [hasSourcesHeading ? "## Sources heading present" : "", linksPlanning ? ".planning/ link present" : ""].filter(Boolean).join("; "));
 
 console.log("");
 console.log(`  [INFO] OO leaves checked for Functional alternative: -- ${ooChecked} (expected 55)`);

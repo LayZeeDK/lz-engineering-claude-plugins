@@ -10,9 +10,7 @@ index when the code is message-oriented -- an object talking to collaborators wi
 query/command split.
 
 > The matrix is an origin-by-kind grid -- three origins (incoming, sent-to-self, outgoing) by two
-> kinds (query, command). The message-type NAMES (query, command, incoming, outgoing, sent-to-self) are kept as plain facts;
-> every definition and rule below is written in original words, with no verbatim source prose or
-> code (DST-04).
+> kinds (query, command).
 
 ## Query and command: two kinds of message
 
@@ -22,7 +20,7 @@ query/command split.
   matrix below decidable.
 - When-to-use: when the unit under test is an object that collaborates with others and you need to
   decide what a test should pin and whether any double belongs in it.
-- Distilled rationale: the pair of axes -- query versus command, and where the message comes from or
+- Why: the pair of axes -- query versus command, and where the message comes from or
   goes -- sorts every interaction into exactly one cell, and each cell carries one rule. The design
   of the object does not change the rule; the kind of message does.
 
@@ -82,7 +80,7 @@ The two axes give six cells; only one of them warrants a double:
 - When-to-use: whenever you feel the pull to mock a collaborator, check which cell you are in first.
   If it is not an outgoing command, the double is the wrong move and there is a value to assert
   instead.
-- Distilled rationale: routing every message through this one table is the design-agnostic firewall
+- Why: routing every message through this one table is the design-agnostic firewall
   against over-mocking and the test-per-class habit. A double appears in exactly one place, so a suite
   cannot drift into mirroring the object's internals with a mock per collaborator -- the failure mode
   that makes tests brittle and refactoring expensive.

@@ -6,14 +6,6 @@ evident test data, one concept per test, the F.I.R.S.T. properties, and the four
 an assertion pin observable behavior rather than implementation detail. This is the red step's
 "now write it well" surface downstream of test selection.
 
-> Technique NAMES are kept as plain facts; every definition below is written in original words, with
-> no verbatim source prose or code (DST-04).
->
-> Phase 16 filled the test-STRUCTURE slice (STR-01, STR-02); Phase 17 fills the assertion-design
-> slice (ASRT-01, ASRT-02). The F.I.R.S.T.-as-baseline PROCEDURE step (LAW-02) is filled below: the
-> red step reads a fresh red test against the F.I.R.S.T. properties as the baseline the
-> fail-for-the-right-reason step sits on.
-
 ## One skeleton, two vocabularies
 
 - Rule: a unit test has three parts -- set up the world, exercise the behavior once, then check the
@@ -21,7 +13,7 @@ an assertion pin observable behavior rather than implementation detail. This is 
   They are one skeleton wearing two vocabularies, not two competing designs.
 - When-to-use: every test. Speak whichever vocabulary the surrounding codebase already uses and stay
   consistent with it; do not import a second convention just to follow a particular book.
-- Distilled rationale: keeping the three parts visually distinct lets a reader see, at a glance, what
+- Why: keeping the three parts visually distinct lets a reader see, at a glance, what
   was assumed, what was run, and what was expected, without untangling them. Because the shape is
   identical under both names, the choice between them is house style rather than architecture -- this
   reference imposes no single school.
@@ -32,7 +24,7 @@ an assertion pin observable behavior rather than implementation detail. This is 
   call that produce it, then work backwards to arrange only what that assertion needs.
 - When-to-use: when you are unsure how to shape a test, or the setup is tempting you to check more
   than one thing; starting from the assertion anchors the test to a single expected result.
-- Distilled rationale: naming the outcome first forces you to decide what a passing result means for
+- Why: naming the outcome first forces you to decide what a passing result means for
   this slice before you get lost in setup detail. The arrange and act then exist only to serve that
   one assertion, which keeps the test tight and focused on the behavior it pins.
 
@@ -43,7 +35,7 @@ an assertion pin observable behavior rather than implementation detail. This is 
   to run the code in their head.
 - When-to-use: whenever you pick the literals for a test; prefer numbers and strings whose connection
   to the expected result is obvious on sight.
-- Distilled rationale: a test doubles as documentation, and evident data lets a reader confirm the
+- Why: a test doubles as documentation, and evident data lets a reader confirm the
   expectation by inspection. Magic values that merely happen to work hide the very behavior the test
   is meant to explain.
 
@@ -55,10 +47,10 @@ an assertion pin observable behavior rather than implementation detail. This is 
   counting asserts.
 - When-to-use: when a test accumulates assertions about different behaviors, or its name needs an
   "and" to describe everything it verifies.
-- Distilled rationale: a test that mixes several concepts leaves the reader to puzzle out what each
+- Why: a test that mixes several concepts leaves the reader to puzzle out what each
   section is there to show. Holding a test to one concept lets it read as one clear statement of
   intent rather than a bundle you must decode.
-- Why it also helps diagnosis (lz-red's own reasoning): a test that owns exactly one
+- Why it also helps diagnosis: a test that owns exactly one
   concept turns a red bar into a precise signal -- the failure names the one behavior that broke
   instead of leaving you to work out which of several checks tripped.
 
@@ -96,7 +88,7 @@ function applyCredit(balance: number, credit: number): number {
 - When-to-use: every time you decide what an assertion checks. Pin the observable result a caller can
   see -- a returned value or a public state change -- never a private field, an internal call count,
   or a step the code happens to take on the way there.
-- Distilled rationale: protection and resistance together are a test's accuracy -- few missed defects
+- Why: protection and resistance together are a test's accuracy -- few missed defects
   AND few false alarms. A test bound to implementation goes red on a refactor that changed nothing a
   caller can observe, and those false alarms are what erode trust until people stop reading the red
   bar. Asserting observable behavior is the single move that buys resistance to refactoring, so it is
@@ -111,10 +103,10 @@ function applyCredit(balance: number, credit: number): number {
   available), Self-validating (ends in a plain pass or fail with nothing for a
   human to eyeball), and Timely (written just before the code it drives, which is what the red step
   is). In practice, Repeatable also means the test leans neither on the clock nor on data an
-  earlier run left behind (lz-red's own addition).
+  earlier run left behind.
 - When-to-use: as the standing bar for every test you write; a test that surrenders one of these
   properties is a debt the suite repays later in flakiness or slowness.
-- Distilled rationale: these five properties are what keep a suite worth running -- fast and
+- Why: these five properties are what keep a suite worth running -- fast and
   self-validating so feedback is instant and unambiguous, independent and repeatable so a red bar
   names a real defect rather than a neighbor or the weather, and timely so the test shapes the code
   instead of being bolted on afterwards.
@@ -130,7 +122,7 @@ function applyCredit(balance: number, credit: number): number {
   before you touch it.
 - When-to-use: at the moment you choose what to assert, once the next test is picked. Let the shape of
   the code choose the style; do not reach for a double when a value is sitting there to assert.
-- Distilled rationale: each style maps to a testing stance, and that mapping is this rule's spine.
+- Why: each style maps to a testing stance, and that mapping is this rule's spine.
   Output-based is the [functional core](testing-stance/functional-core.md); state- and
   communication-based are the incoming and outgoing sides of an object's boundary in the
   [message matrix](testing-stance/message-matrix.md); characterization is the legacy route through
@@ -170,7 +162,7 @@ picked and given its arrange-act-assert shape, the skill reads it back against t
 test that already leans on a clock, a shared fixture, or a human eyeball is a weak red however sharp
 its assertion, so this red-step baseline is checked first.
 
-That baseline is the ground the LAW-02 fail-for-the-right-reason step stands on. A red bar means what
+That baseline is the ground the fail-for-the-right-reason step stands on. A red bar means what
 you intend only when the test under it is independent and repeatable: such a test fails on the
 behavior you asserted, whereas a flaky or order-dependent one can go red for a reason unrelated to
 the missing production code. Confirm the test is well-formed against the F.I.R.S.T. baseline here,

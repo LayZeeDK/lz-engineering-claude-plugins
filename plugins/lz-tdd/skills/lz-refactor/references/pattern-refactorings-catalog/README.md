@@ -3,8 +3,8 @@
 Scope: all 27 pattern-directed refactorings, grouped by topic. The decision procedure
 routes a structural / pattern-directed smell here; lz-tdd-coach looks up a named pattern-directed
 refactoring here. This is a THIN index: entry content lives in per-refactoring leaf files, never
-inlined here (SKEL-04). Pattern-directed refactorings are built from named mechanical refactorings, so
-this catalog builds on the mechanical refactorings catalog (`../refactorings-catalog/`), authored first.
+inlined here. Pattern-directed refactorings are built from named mechanical refactorings, so
+this catalog builds on the mechanical refactorings catalog (`../refactorings-catalog/`).
 
 Direction: `To` = the refactoring completes the named pattern; `To/Towards` = it completes the pattern
 and also supports a keepable partial adoption (stop at the pattern-ready intermediate, or carry on to

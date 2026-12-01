@@ -10,9 +10,9 @@
 //                                only -- link RESOLUTION is check-crossrefs's job, no second resolver);
 //   - refactoring-without-tests.md : seams, characterization test, the change algorithm, Sprout, Wrap,
 //                                Subclass and Override, Extract Interface (PRIN-03).
-// For ALL THREE: no `## Sources` heading may be present (Phase 23.1 moved credit to ATTRIBUTION.md) AND
-// no draft SCAFFOLD phrase may leak (TODO / TBD / placeholder / "once it exists" / "to be authored"). A missing
-// file is a FAIL, mirroring check-principles handling of an absent file.
+// For ALL THREE: no draft SCAFFOLD phrase may leak (TODO / TBD / placeholder / "once it exists" / "to be authored"). A missing
+// file is a FAIL, mirroring check-principles handling of an absent file. A `## Sources` heading is
+// tools/evals/check-citations.ts's job, tree-wide.
 // Line-oriented (a soft-wrapped token cannot false-negative -- the Phase 2/3 lesson). Throwaway; node
 // builtins only. RED against the phase-open tree BY DESIGN (2 Beck files absent + the Feathers stub's
 // `## Sources (placeholder)` trips the SCAFFOLD guard) -- that is the EXPECTED instrument-first Wave-1
@@ -78,9 +78,6 @@ const FILES = [
   },
 ];
 
-// Replaces the old provenance-tag rule: that tag lived in the Sources sections, which left the shipped text in 23.1.
-const SOURCES_HEADING = /^## Sources\b/;
-
 let failures = 0;
 
 const report = (ok, label, detail) => {
@@ -91,7 +88,7 @@ const report = (ok, label, detail) => {
   console.log(`  [${ok ? "PASS" : "FAIL"}] ${label}${detail ? " -- " + detail : ""}`);
 };
 
-console.log("PRIN-01/02/03 principle-backing topic + shape check (no Sources section)");
+console.log("PRIN-01/02/03 principle-backing topic + shape check");
 console.log(`  references dir: ${path.relative(repoRoot, REFERENCES)}`);
 console.log(`  plugin-wide references dir: ${path.relative(repoRoot, PLUGIN_REFERENCES)}`);
 console.log("");
@@ -115,9 +112,6 @@ for (const spec of FILES) {
     report(hit, `${spec.name}: ${topic.label}`, hit ? "" : "topic token absent");
   }
 
-  const hasSources = lines.some((line) => SOURCES_HEADING.test(line));
-  report(!hasSources, `${spec.name}: no Sources section`, hasSources ? "## Sources heading present" : "");
-
   const scaffold = SCAFFOLD_RES.find((re) => re.test(text));
   report(!scaffold, `${spec.name}: no scaffold phrase`, scaffold ? `matches ${scaffold}` : "");
 }
@@ -125,7 +119,7 @@ for (const spec of FILES) {
 console.log("");
 
 if (failures === 0) {
-  console.log(`SUMMARY: PRIN-01/02/03 backing GREEN -- ${filesPresent}/${FILES.length} references authored with core topics and no Sources section`);
+  console.log(`SUMMARY: PRIN-01/02/03 backing GREEN -- ${filesPresent}/${FILES.length} references authored with core topics`);
   process.exit(0);
 }
 

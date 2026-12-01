@@ -1,18 +1,18 @@
-# Fowler Catalog (Refactoring, 2nd ed): index
+# Mechanical refactorings catalog: index
 
-Scope: the 62 Fowler refactorings, grouped by their book chapter. The decision procedure routes a
+Scope: the 62 mechanical refactorings, grouped by topic. The decision procedure routes a
 mechanical smell here; lz-tdd-coach looks up a named refactoring here. This is a THIN index: each row is a
-name, its 1st-ed alias(es), and the leaf's `Use when:` line; the mechanics and example live in the
+name, its earlier name(s), and the leaf's `Use when:` line; the mechanics and example live in the
 per-refactoring leaf file, never inlined here.
 
-Provenance legend:
+Marker legend:
 
-- `[web-only]`: present in the online catalog and verified against the web edition, not in the
-  2nd-ed print/e-book (the sole such entry is Return Modified Value).
+- `[web-only]`: listed in the online version of this catalog but not in the printed one (the only
+  such entry is Return Modified Value).
 
-## Ch.6: a first set of refactorings (the basic set)
+## A first set of refactorings (the basic set)
 
-| Refactoring | 1st-ed aliases | Use when |
+| Refactoring | Earlier names | Use when |
 |---|---|---|
 | [Extract Function](extract-function.md) | Extract Method | a fragment of code can be understood on its own and given a name that says what it does, not how. |
 | [Inline Function](inline-function.md) | Inline Method | a function's body is as clear as its name, or a set of poorly-factored functions is easier to reorganize once merged back inline. |
@@ -26,9 +26,9 @@ Provenance legend:
 | [Combine Functions into Transform](combine-functions-into-transform.md) | none | several functions derive extra values from the same source record, and the source is not updated after the fact. |
 | [Split Phase](split-phase.md) | none | one block of code does two distinct things in sequence. Typically it prepares some data and then computes a result from it. |
 
-## Ch.7: encapsulation
+## Encapsulation
 
-| Refactoring | 1st-ed aliases | Use when |
+| Refactoring | Earlier names | Use when |
 |---|---|---|
 | [Encapsulate Record](encapsulate-record.md) | Replace Record with Data Class | a mutable record (a plain data structure) is passed around widely and you want to control access to it and hide how it stores its data. |
 | [Encapsulate Collection](encapsulate-collection.md) | none | a class exposes a collection field, so callers can add to or remove from it behind the owning class's back. |
@@ -40,9 +40,9 @@ Provenance legend:
 | [Remove Middle Man](remove-middle-man.md) | none | a class has grown so many simple delegating methods that the forwarding itself is the burden, and clients would be clearer talking to the delegate directly. |
 | [Substitute Algorithm](substitute-algorithm.md) | none | you have found a clearer way to do what a block of code already does, and want to swap the whole approach rather than tweak the old one. |
 
-## Ch.8: moving features between objects
+## Moving features between objects
 
-| Refactoring | 1st-ed aliases | Use when |
+| Refactoring | Earlier names | Use when |
 |---|---|---|
 | [Move Function](move-function.md) | Move Method | a function talks to elements in another context more than to those in its own home. |
 | [Move Field](move-field.md) | none | a field is used more by another record than the one that currently holds it, or fields that change together live apart. |
@@ -54,9 +54,9 @@ Provenance legend:
 | [Replace Loop with Pipeline](replace-loop-with-pipeline.md) | none | a loop walks a collection through steps (filtering, mapping, accumulating) that a collection pipeline would state more directly. |
 | [Remove Dead Code](remove-dead-code.md) | none | code is no longer executed or referenced (an unused variable, function, parameter, or branch). |
 
-## Ch.9: organizing data
+## Organizing data
 
-| Refactoring | 1st-ed aliases | Use when |
+| Refactoring | Earlier names | Use when |
 |---|---|---|
 | [Split Variable](split-variable.md) | Remove Assignments to Parameters, Split Temporary Variable | a local variable is assigned more than once for two different purposes, rather than as a loop counter or a collecting temp. |
 | [Rename Field](rename-field.md) | none | a record or class field's name no longer says what it holds. |
@@ -64,9 +64,9 @@ Provenance legend:
 | [Change Reference to Value](change-reference-to-value.md) | none | a small nested object is shared and mutated in place, but would be simpler treated as an immutable value. |
 | [Change Value to Reference](change-value-to-reference.md) | none | many copies of the same conceptual entity exist as separate value objects, but they should be one shared object. |
 
-## Ch.10: simplifying conditional logic
+## Simplifying conditional logic
 
-| Refactoring | 1st-ed aliases | Use when |
+| Refactoring | Earlier names | Use when |
 |---|---|---|
 | [Decompose Conditional](decompose-conditional.md) | none | a conditional's test or branches are complex enough that their intent is hard to read. |
 | [Consolidate Conditional Expression](consolidate-conditional-expression.md) | none | several separate conditional checks all lead to the same result or action. |
@@ -75,9 +75,9 @@ Provenance legend:
 | [Introduce Special Case](introduce-special-case.md) | Introduce Null Object | many callers check for the same special value of a field and then all react the same way. |
 | [Introduce Assertion](introduce-assertion.md) | none | a section of code works only if some condition holds, but that assumption is left implicit. |
 
-## Ch.11: refactoring APIs
+## Refactoring APIs
 
-| Refactoring | 1st-ed aliases | Use when |
+| Refactoring | Earlier names | Use when |
 |---|---|---|
 | [Separate Query from Modifier](separate-query-from-modifier.md) | none | a function both returns a value and changes observable state, so callers cannot ask the question without causing the effect. |
 | [Parameterize Function](parameterize-function.md) | Parameterize Method | several functions carry out the same logic differing only in a few literal values. |
@@ -91,9 +91,9 @@ Provenance legend:
 | [Replace Command with Function](replace-command-with-function.md) | none | a command object does little more than run one function, so the class is just overhead. |
 | [Return Modified Value](return-modified-value.md) `[web-only]` | none | a function updates a value by mutating it in place, and the code would read more clearly if it returned the new value instead. |
 
-## Ch.12: dealing with inheritance
+## Dealing with inheritance
 
-| Refactoring | 1st-ed aliases | Use when |
+| Refactoring | Earlier names | Use when |
 |---|---|---|
 | [Pull Up Method](pull-up-method.md) | none | two or more subclasses carry methods that do the same thing, so the behavior belongs on the shared parent. |
 | [Pull Up Field](pull-up-field.md) | none | sibling subclasses each declare a field that holds the same thing. |

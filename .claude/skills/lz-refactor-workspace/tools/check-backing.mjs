@@ -12,11 +12,9 @@
 //                                Subclass and Override, Extract Interface (PRIN-03).
 // For ALL THREE: no draft SCAFFOLD phrase may leak (TODO / TBD / placeholder / "once it exists" / "to be authored"). A missing
 // file is a FAIL, mirroring check-principles handling of an absent file. A `## Sources` heading is
-// tools/evals/check-citations.ts's job, tree-wide.
+// tools/evals/check-provenance.ts's job, tree-wide.
 // Line-oriented (a soft-wrapped token cannot false-negative -- the Phase 2/3 lesson). Throwaway; node
-// builtins only. RED against the phase-open tree BY DESIGN (2 Beck files absent + the Feathers stub's
-// `## Sources (placeholder)` trips the SCAFFOLD guard) -- that is the EXPECTED instrument-first Wave-1
-// baseline, not a failure. PRIN-01/02/03 close only when the Wave-2 authoring turns this gate GREEN.
+// builtins only.
 //   node .claude/skills/lz-refactor-workspace/tools/check-backing.mjs
 import fs from "node:fs";
 import path from "node:path";

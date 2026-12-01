@@ -13,7 +13,7 @@
 // Phase 8 fold (D-05, KRV-03): candidate links also resolve pattern-refactorings-catalog targets; the
 // four pattern-directed smells are contract-checked; an overlap smell keeps one leaf (no second leaf).
 // Phase 23.1 (D-08): the smell sets come from the two lists below, not from per-leaf `Source:` tags,
-// which left the shipped text; tools/evals/check-citations.ts fails a leftover `Source:` line, tree-wide.
+// which left the shipped text; tools/evals/check-provenance.ts fails a leftover `Source:` line, tree-wide.
 // RED against the empty smells set by design (0/24).
 //   node .claude/skills/lz-refactor-workspace/tools/check-smells.mjs
 import fs from "node:fs";

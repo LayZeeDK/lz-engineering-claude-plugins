@@ -27,7 +27,7 @@
 //         to extract-samples.mjs / `npm run typecheck`, which now walks functional-catalog too).
 //   C7 -- note discipline: every NOTE_ITEMS source (Fowler moot / data-modeling / light) appears as
 //         a one-line README note with NO functional-catalog leaf link.
-// A `## Sources` heading or a `.planning/` link in the README is tools/evals/check-citations.ts's job, tree-wide.
+// A `## Sources` heading or a `.planning/` link in the README is tools/evals/check-provenance.ts's job, tree-wide.
 // Link RESOLUTION (target file exists + anchor resolves) is DELEGATED to check-crossrefs (which now
 // lists functional-catalog as a source dir) -- there is NO second resolver here: the FILENAME is the
 // kebab-case slug of the leaf H1 while the #anchor uses the imported githubSlug, so a demanded anchor

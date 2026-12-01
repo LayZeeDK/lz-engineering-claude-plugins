@@ -262,7 +262,7 @@ const FILES = [
       { label: "vi.* restraint", re: /restraint/i },
       { label: "watch loop", re: /watch/i },
       { label: "fails for the right reason", re: /right reason|AssertionError/ },
-      { label: "ADV forward-pointer", re: /ADV-0|expectTypeOf|fast-check/ },
+      { label: "advanced red pointer", re: /expectTypeOf|fast-check/ },
       // Cross-reference filename-presence tokens for the leaf's outbound links.
       { label: "cross-ref anti-patterns.md", re: /anti-patterns\.md/ },
       { label: "cross-ref message-matrix.md", re: /message-matrix\.md/ },

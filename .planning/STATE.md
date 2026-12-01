@@ -123,9 +123,11 @@ and the unprimed reviewer on quick 260803-53q showed the loop's own classifier i
 -- the canonical post-green request falls through lz-refactor and lz-red's catch-all takes it.
 Pre-existing since lz-tdd@0.0.2, not a 0.0.3 regression, and the owner chose to fix the classifier
 as a unit rather than take the available two-line patch. Next: `/gsd-plan-phase 22`.
-Last activity: 2026-11-30 -- Phase 23 gap wave 2 complete: 23-11 explicit-explanation boundary (merge
-9c6f41c); skill-text review gate closed after fixes b4a4e49 and d1e342f. Next: /gsd-code-review 23 over the gap
-commits, then 23-12's priced checkpoint for Lars (Question A already answered, Question B not needed).
+Last activity: 2026-12-01 -- Phase 23 gap wave 3 complete: 23-12 paid gap re-run (merge 2fd6626), 280 runs,
+32.84 of 55 USD, crosscheck 512 agree / 0 disagree, models and plugin tree right on all 280. Next: gsd-verifier
+re-run on Phase 23, then secure, validate, extract learnings.
+Prior activity: 2026-11-30 -- Phase 23 gap wave 2 complete: 23-11 explicit-explanation boundary (merge
+9c6f41c); skill-text review gate closed after fixes b4a4e49 and d1e342f.
 Prior activity: 2026-11-30 -- Phase 23 gap wave 1 complete: 23-09 green GildedRose templates (merge
 20228c6) and 23-10 loop hand-off plus lz-tpp prior-red stop (merge ccee4a5); 23-10 skill-text review gate
 closed after fixes c971813, 631ded1, b8300b5, 4846486. Next: gap wave 2 (23-11), then /gsd-code-review 23,

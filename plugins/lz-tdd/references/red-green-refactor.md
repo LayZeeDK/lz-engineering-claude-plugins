@@ -1,15 +1,11 @@
-# Test-Driven Development (Beck, TDD by Example)
+# The red-green-refactor loop
 
-Scope: the core of the test-first loop that all three lz-tdd skills sit inside, distilled from Beck's
-Test-Driven Development by Example. This is a plugin-wide reference; its inbound citations today are
-lz-red's SKILL.md and lz-refactor's principles.md, and it names the seams each of the three steps
-owns and the seams it hands off. The red step is lz-red's concern, the green step is lz-tpp's, and
-the refactor step begins where lz-refactor takes over. The two-hats framing for the same boundary
-from Fowler's side lives in lz-refactor's principles.md reference.
-
-> No-oracle reference: high-confidence CORE only (no owned book to verify against). Original prose, no
-> verbatim Beck prose or code (DST-04). NAMES of techniques are kept verbatim as facts; every
-> definition below is written in original words.
+Scope: the core of the test-first loop that all three lz-tdd skills sit inside. This is a plugin-wide
+reference; its inbound citations today are lz-red's SKILL.md and lz-refactor's principles.md, and it
+names the seams each of the three steps owns and the seams it hands off.
+The red step is lz-red's concern, the green step is lz-tpp's, and the refactor step begins where
+lz-refactor takes over. The two-hats framing of the same boundary, seen from the refactoring side,
+lives in lz-refactor's principles.md reference.
 
 ## The red-green-refactor cycle
 
@@ -22,25 +18,20 @@ The loop runs in three short beats, repeated once per small behavior:
 - Refactor: with the bar green and a safety net in place, improve the internal structure and remove
   the duplication the quick green step introduced, holding observable behavior fixed.
 
-The discipline that structure only ever changes while the bar is green is FOWLER's, not Beck's -- it is
-citable to Refactoring, 2nd Edition Ch. 4, where refactoring is defined as running under a green bar.
-It was previously attributed to Beck here, which overstated him. Do not overstate it in the other
-direction either: in the essay TDD is Kanban for Code, Beck's five-step cycle places a preparatory
-refactoring BEFORE green -- after the step that adds production stand-ins so the test compiles and
-fails, and before the step that changes logic to pass it -- so the green-bar rule is Fowler's
-discipline rather than an absolute both authors share. PER-CLAIM TIER, upgrading THIS CLAIM ONLY from
-the file-global tier above: Owned; oracle-verified against the clean-room source. Two qualifiers travel
-with it. It is gated on a red test existing, since he states that changes to logic and to structure
-are not begun until a test is failing. And it is one position among several that Beck himself calls
-contradictory -- TDD is Not Hill Climbing states the opposite rule, that with a red test the only
-permitted move is making it pass and refactoring becomes available once all tests pass; Canon TDD has
-no prepare-to-implement step at all; and asked directly how tidy-first ordering coexists with
-refactor-last, he answers that the two contradict each other and judgment is required. Cite it as that
-one position, never as his settled doctrine.
+The rule that structure only ever changes while the bar is green comes from the definition of
+refactoring itself, which runs every step under a green bar. Treat it as this loop's default, not as
+a rule every account of TDD shares. One five-step variant of the cycle refactors BEFORE green, to
+prepare: after the step that adds production stand-ins so the test compiles and fails, and before the
+step that changes logic to pass it. Two limits come with that variant. It applies only once a red
+test exists, because neither logic nor structure changes start until a test is failing. And other
+accounts of the cycle disagree with it: one allows only making the red test pass and opens
+refactoring once every test passes, another has no preparation step at all, and whether to tidy
+before a change or refactor after it is a conflict they leave to judgment. Present the
+refactor-before-green variant as one position among these, never as the settled rule.
 
 ## The two rules
 
-Beck compresses the practice into two rules, paraphrased here:
+The practice comes down to two rules:
 
 - Add production code only in response to a test that is currently failing. Let the failing test pull
   each new piece of behavior into existence.
@@ -52,9 +43,8 @@ refactor step is lz-refactor's.
 
 ## Green-bar strategies
 
-Beck names three ways to get from red to green. They belong to the green step, and lz-tpp is the
-skill that ranks among them; lz-red and lz-refactor meet them here only to locate the seam. The
-NAMES are kept as facts; the descriptions are original:
+There are three named ways to get from red to green. They belong to the green step, and lz-tpp is
+the skill that ranks among them; lz-red and lz-refactor meet them here only to locate the seam:
 
 - Fake It: return a hard-coded constant that satisfies the failing test immediately, then generalize
   the constant into real logic as later tests demand it. It gets you to green in seconds so refactoring
@@ -81,16 +71,3 @@ structure-only tidy of code that happens to live in a test file belongs to lz-re
 ask about the test itself -- what it should assert, how it reads as a test -- is the red step, and
 that step is lz-red. Anything outside those is not a red-green-refactor-loop request and no skill in
 this loop owns it; say so plainly and answer directly.
-
-## Sources
-
-- Beck, Test-Driven Development by Example. Unowned; high-confidence core only, no-oracle. There is
-  no owned copy to verify against, so correctness rests on tight core scope, skill-reviewer review, and
-  DST-04 hygiene (original prose; only technique NAMES kept verbatim).
-- Martin Fowler, Refactoring, 2nd Edition, Ch. 4 -- the green-bar discipline (structure changes only
-  while the bar is green), re-attributed here from Beck. Owned; oracle-verified against the clean-room
-  source. Beck's kanban cycle is noted alongside it as the exception that keeps the claim from being
-  overstated in the other direction; its owned surface is the essay TDD is Kanban for Code, carrying a
-  per-claim owned tier in the body above rather than this file's global tier. That cycle is one
-  position among several Beck himself calls contradictory, and it is gated on a red test existing, so
-  it must not be cited as his settled rule.

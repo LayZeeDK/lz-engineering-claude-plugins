@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // PRIN-01/02/03 principle-backing structural gate (D-09). A sibling of check-principles.mjs (NOT an
 // overload of that FWL-03-specific checker): same line-oriented topic-token presence model, same
-// [PASS]/[FAIL] + SUMMARY + process.exit(0|1) convention. Asserts, per no-oracle backing reference:
+// [PASS]/[FAIL] + SUMMARY + process.exit(0|1) convention. Asserts, per backing reference:
 //   - red-green-refactor.md    : red-green-refactor cycle, the two rules, Fake It, Triangulate,
 //                                Obvious Implementation, and the lz-tpp seam (PRIN-01);
 //   - tidying.md               : structural / behavioral separation, coupling, cohesion, options,
@@ -10,8 +10,8 @@
 //                                only -- link RESOLUTION is check-crossrefs's job, no second resolver);
 //   - refactoring-without-tests.md : seams, characterization test, the change algorithm, Sprout, Wrap,
 //                                Subclass and Override, Extract Interface (PRIN-03).
-// For ALL THREE: the visible no-oracle provenance tag (/no-oracle/i) must be present AND no draft
-// SCAFFOLD phrase may leak (TODO / TBD / placeholder / "once it exists" / "to be authored"). A missing
+// For ALL THREE: no `## Sources` heading may be present (Phase 23.1 moved credit to ATTRIBUTION.md) AND
+// no draft SCAFFOLD phrase may leak (TODO / TBD / placeholder / "once it exists" / "to be authored"). A missing
 // file is a FAIL, mirroring check-principles handling of an absent file.
 // Line-oriented (a soft-wrapped token cannot false-negative -- the Phase 2/3 lesson). Throwaway; node
 // builtins only. RED against the phase-open tree BY DESIGN (2 Beck files absent + the Feathers stub's
@@ -78,8 +78,8 @@ const FILES = [
   },
 ];
 
-// The no-oracle provenance tag every backing reference must carry (D-07).
-const NO_ORACLE = /no-oracle/i;
+// Replaces the old provenance-tag rule: that tag lived in the Sources sections, which left the shipped text in 23.1.
+const SOURCES_HEADING = /^## Sources\b/;
 
 let failures = 0;
 
@@ -91,7 +91,7 @@ const report = (ok, label, detail) => {
   console.log(`  [${ok ? "PASS" : "FAIL"}] ${label}${detail ? " -- " + detail : ""}`);
 };
 
-console.log("PRIN-01/02/03 principle-backing topic + provenance check (no-oracle)");
+console.log("PRIN-01/02/03 principle-backing topic + shape check (no Sources section)");
 console.log(`  references dir: ${path.relative(repoRoot, REFERENCES)}`);
 console.log(`  plugin-wide references dir: ${path.relative(repoRoot, PLUGIN_REFERENCES)}`);
 console.log("");
@@ -115,8 +115,8 @@ for (const spec of FILES) {
     report(hit, `${spec.name}: ${topic.label}`, hit ? "" : "topic token absent");
   }
 
-  const hasTag = lines.some((line) => NO_ORACLE.test(line));
-  report(hasTag, `${spec.name}: no-oracle tag`, hasTag ? "" : "no-oracle tag absent");
+  const hasSources = lines.some((line) => SOURCES_HEADING.test(line));
+  report(!hasSources, `${spec.name}: no Sources section`, hasSources ? "## Sources heading present" : "");
 
   const scaffold = SCAFFOLD_RES.find((re) => re.test(text));
   report(!scaffold, `${spec.name}: no scaffold phrase`, scaffold ? `matches ${scaffold}` : "");
@@ -125,7 +125,7 @@ for (const spec of FILES) {
 console.log("");
 
 if (failures === 0) {
-  console.log(`SUMMARY: PRIN-01/02/03 backing GREEN -- ${filesPresent}/${FILES.length} references authored with core topics + no-oracle tag`);
+  console.log(`SUMMARY: PRIN-01/02/03 backing GREEN -- ${filesPresent}/${FILES.length} references authored with core topics and no Sources section`);
   process.exit(0);
 }
 

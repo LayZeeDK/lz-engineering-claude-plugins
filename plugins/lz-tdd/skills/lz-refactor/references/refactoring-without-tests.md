@@ -1,28 +1,23 @@
-# Refactoring Safely Without Tests (Feathers)
+# Refactoring safely without tests
 
-Scope: the core techniques for changing and refactoring code that has no tests, from Feathers (Working
-Effectively with Legacy Code). The skill falls back here when a smell must be addressed but the target
-code lacks the test coverage that makes ordinary refactoring safe. Feathers treats code without tests
-as the hard case: untested code is risky to change because nothing catches a mistake, so the first job
-is to get a net in place before touching behavior.
-
-> No-oracle reference: high-confidence CORE only (no owned book to verify against). Original prose, no
-> verbatim Feathers prose or code (DST-04). Technique NAMES are kept verbatim as facts; every
-> definition and step sequence below is written in original words.
+Scope: the core techniques for changing and refactoring code that has no tests. The skill falls back
+here when a smell must be addressed but the target code lacks the test coverage that makes ordinary
+refactoring safe. Code without tests is the hard case: it is risky to change because nothing catches
+a mistake, so the first job is to get a net in place before touching behavior.
 
 ## Per-entry content contract
 
 Each technique carries:
 
-- Technique: the technique name (verbatim) and what it is, in original words.
+- Technique: the technique name and what it is.
 - When-to-use: the situation that calls for it.
-- Distilled mechanics: the step sequence in original words (no verbatim book prose).
+- Distilled mechanics: the step sequence.
 
 ## Seams
 
 - Technique: a seam is a location where the implementation that runs can be chosen externally,
-  letting a test substitute a stand-in for the real collaborator at that spot. Feathers distinguishes
-  object seams (swap the object whose method is called), link seams (swap a linked or imported module),
+  letting a test substitute a stand-in for the real collaborator at that spot. Seams come in three
+  kinds: object seams (swap the object whose method is called), link seams (swap a linked or imported module),
   and preprocessing seams.
 - When-to-use: when a unit is hard to instantiate or observe because a collaborator (a database, the
   clock, the network, a global) is wired straight into it.
@@ -94,9 +89,3 @@ When the target code has no tests, do not refactor blind. Pick a seam, pin the c
 characterization tests, and only then apply the smallest refactoring steps, running the tests after
 each. If the class is hard to instantiate, reach for Extract Interface or Subclass and Override Method;
 if you only need to add behavior, Sprout or Wrap keeps the untested code nearly untouched.
-
-## Sources
-
-- Feathers, Working Effectively with Legacy Code. Unowned; high-confidence core only, no-oracle.
-  There is no owned copy to verify against, so correctness rests on tight core scope, skill-reviewer
-  review, and DST-04 hygiene (original prose; only technique NAMES kept verbatim).

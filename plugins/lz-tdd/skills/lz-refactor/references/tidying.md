@@ -1,27 +1,24 @@
-# Tidy First? (Beck)
+# Tidying
 
-Scope: the high-confidence core of Beck's Tidy First? It covers separating structural change from
-behavioral change, and the economics that decide when a small structural cleanup pays for itself. The skill cites
-this when it tidies before or after a behavior change, and when it weighs whether a
-cleanup is worth doing now. This is not the complete tidyings catalog (that is deferred); it
-covers only the core that overlaps refactorings this skill already carries.
-
-> No-oracle reference: high-confidence CORE only (no owned book to verify against). Original prose, no
-> verbatim Beck prose or code (DST-04). Overlapping Fowler refactorings are cross-referenced by LINK,
-> not restated here.
+Scope: the core of tidying. It covers separating structural change from behavioral change, and the
+economics that decide when a small structural cleanup pays for itself. The skill cites this when it
+tidies before or after a behavior change, and when it weighs whether a cleanup is worth doing now.
+This is not a complete catalog of tidyings (that is deferred); it covers only the core that overlaps
+refactorings this skill already carries, and it links to those refactorings instead of restating
+them.
 
 ## Structural change vs behavioral change
 
 A change is either structural or behavioral, and the two should not share a commit:
 
 - A structural change rearranges code (renaming, extracting, moving, reordering) without altering
-  what the code observably does. Beck calls these small structural changes tidyings.
+  what the code observably does. Small structural changes of this kind are called tidyings.
 - A behavioral change alters or adds to what the code does: new output, new branch, changed result.
 
 Keep them in separate steps and separate commits. A reviewer can confirm a purely structural change by
 checking that behavior is unchanged; a reviewer verifies a behavioral change by its tests. Mixing the
 two destroys both checks, makes review harder, and makes either change harder to revert on its own.
-When both are needed, sequence them (usually tidy first, then change behavior) rather than
+When both are needed, sequence them (usually tidy, then change behavior) rather than
 interleaving them in one edit.
 
 ## The economics of tidying
@@ -40,15 +37,15 @@ Tidying is an economic decision, not an aesthetic one. Three forces decide wheth
 
 ## When to tidy
 
-- Before (tidy first): when a small structural change makes the coming behavior change obviously
-  easier, tidy first, then make the now-easy change.
+- Before: when a small structural change makes the coming behavior change obviously easier, tidy
+  before the change, then make the now-easy change.
 - After: when making the change taught you a better structure, tidy once the bar is green.
 - Later or never: defer when the payoff is unclear, and skip entirely for code you will not touch
   again.
 
-## Overlapping Fowler refactorings
+## Overlapping refactorings
 
-Several core tidyings are the same move as a named Fowler refactoring already in this skill. Follow the
+Several core tidyings are the same move as a named refactoring already in this skill. Follow the
 link for the mechanics; they are not repeated here:
 
 - Explaining variables: introduce a well-named variable for a sub-expression. Use
@@ -67,9 +64,3 @@ link for the mechanics; they are not repeated here:
 
 Explaining constants (naming a bare literal) has no leaf in this catalog; treat it as
 the same instinct as Extract Variable applied to a constant value.
-
-## Sources
-
-- Beck, Tidy First? Unowned; high-confidence core only, no-oracle. There is no owned copy to verify
-  against, so correctness rests on tight core scope, skill-reviewer review, and DST-04 hygiene (original
-  prose; overlapping refactorings referenced by link, not restated).

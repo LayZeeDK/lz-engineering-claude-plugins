@@ -1,5 +1,7 @@
 # Run set names-ab-23.1
 
+partial: 32 of 64 planned runs have results
+
 ## Recorded cells
 
 | Record | Recorded k/n [95% Wilson] | Reproduced k/m | Verdict |

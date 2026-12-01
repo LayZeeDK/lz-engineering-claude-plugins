@@ -16,6 +16,10 @@
 // there is exactly ONE splitter, `splitCells`, and both call it. It is aware of a backslash-escaped
 // pipe, which a bare `line.split("|")` miscounts as a cell boundary.
 //
+// [23.1] TARGET. The principle-backing table named below moved, unchanged, to the repository-only
+// provenance/principle-backing-sources.md; the shipped principle-backing.md keeps a two-column
+// Recommendation | Why table that `parseRows` reads only for the correspondence guard.
+//
 // SCOPE. `parseRows` has exactly ONE cell-level target left: principle-backing.md. The second target it
 // was originally measured against was the test-double vocabulary map, which quick-260729-lc9 removed
 // from the shipped tree entirely -- so that document's census is deleted here rather than carried under

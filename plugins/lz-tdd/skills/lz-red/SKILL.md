@@ -250,7 +250,7 @@ export function applyDiscount(total: number, percent: number): number {
   [references/anti-patterns.md](references/anti-patterns.md)
 - Vitest and TypeScript mechanics for the red step (test list, triangulation, type-level
   assertions): [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md)
-- Source-to-recommendation backing and owned/unowned access tiers:
+- The reasoning behind each red-step recommendation:
   [references/principle-backing.md](references/principle-backing.md)
 - The red-green-refactor loop this skill's red step opens, and who owns which rule in it (plugin-wide
   reference, shared with lz-refactor): `${CLAUDE_PLUGIN_ROOT}/references/red-green-refactor.md`

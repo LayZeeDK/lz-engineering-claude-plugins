@@ -9,6 +9,10 @@
 // Sources bullet, a section lead-in, a cross-link) kept them PASSing with the row gone; the worst had
 // FIVE decoys. Fix: parse the row, key on its FULL name, and assert the specific cell.
 //
+// [23.1] TARGET. The table these guards read moved, unchanged, from the shipped principle-backing.md to
+// the repository-only provenance/principle-backing-sources.md; the checker hands them that file's text.
+// Their labels still name principle-backing.md, whose recommendations the table backs.
+//
 // [lc9] SCOPE NOW. Four row-scoped guards, all over principle-backing.md. The count-re-derivation half
 // of this module -- and the two row-scoped guards keyed on rows of the development-time test-double
 // vocabulary map, plus the backing row that LINKED to it -- retired when that document left the shipped
@@ -168,6 +172,30 @@ export const mockistCounterpointRowAttributed = (text) =>
     cellRe: /Fowler's label/i,
     expectation: "attribute the school name to Fowler",
   });
+
+// [23.1] CORRESPONDENCE between the shipped principle-backing.md (a two-column Recommendation | Why
+// table) and the repository-only provenance file (the three-column table the row guards above read).
+// Every shipped first cell -- the linked recommendation, text and target both -- must be a first cell of
+// the provenance table; zero rows on either side FAILS, so an emptied or missing file cannot pass. Not
+// part of ROW_SCOPED_GUARDS: it asserts a relation between two files, not one row's cell.
+const SHIPPED_COLUMNS = 2;
+
+export const everyRecommendationHasProvenance = (shippedText, provenanceText) => {
+  const shipped = parseRows(shippedText, SHIPPED_COLUMNS, BACKING_HEADER).map((row) => row[0]);
+  const provenance = new Set(backingRows(provenanceText).map((row) => row[BACKING.Recommendation]));
+
+  if (shipped.length === 0 || provenance.size === 0) {
+    return fail(`expected rows on both sides, found ${shipped.length} shipped and ${provenance.size} provenance`);
+  }
+
+  const missing = shipped.filter((cell) => !provenance.has(cell));
+
+  if (missing.length > 0) {
+    return fail(`shipped recommendation(s) with no provenance row: ${missing.join("; ")}`);
+  }
+
+  return ok();
+};
 
 export const ROW_SCOPED_GUARDS = {
   failureVsErrorRowBacked,

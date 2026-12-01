@@ -31,7 +31,7 @@
 // needle IS the leak. ASCII only.
 import assert from "node:assert/strict";
 import { parseRows, scanTables, findLinkTargets } from "./lib/pipe-table.mjs";
-import { ROW_SCOPED_GUARDS, OLD_NEEDLES, RETIRED_LABELS } from "./lib/row-guards.mjs";
+import { ROW_SCOPED_GUARDS, OLD_NEEDLES, RETIRED_LABELS, everyRecommendationHasProvenance } from "./lib/row-guards.mjs";
 
 // ---------------------------------------------------------------------------------------------
 // Fixture builders. Lines are assembled from an ARRAY of double-quoted strings rather than a template
@@ -416,6 +416,27 @@ check("mockistCounterpointRowAttributed: empty text -> FAIL (anti-vacuity)", ver
 const DUPLICATED_THREE_LAWS = mutate(BACKING, /^(\| \[Three Laws of TDD spine\].*)$/m, "$1\n$1");
 
 check("oneRow: a DUPLICATED target row -> FAIL (exactly one, or fail)", verdict(ROW_SCOPED_GUARDS.threeLawsRowBacked(DUPLICATED_THREE_LAWS)), false);
+console.log("");
+
+// -- [23.1] everyRecommendationHasProvenance. The shipped file is a two-column Recommendation | Why table;
+// the provenance file is the three-column BACKING shape. Every shipped first cell must appear as a
+// provenance first cell. Fixtures: the shipped rows mirror three of BACKING's rows.
+console.log("lib/row-guards.mjs -- [23.1] shipped-to-provenance correspondence");
+const SHIPPED = [
+  "| Recommendation | Why |",
+  "| --- | --- |",
+  "| [Three Laws of TDD spine](three-laws-and-test-selection.md) | Order of work. |",
+  "| [Classify-first and the forward lz-tpp handoff](three-laws-and-test-selection.md) | Keeps the steps apart. |",
+  "| [Mockist counterpoint, stated fairly](anti-patterns.md) | A coherent position. |",
+].join("\n");
+const SHIPPED_RENAMED = mutate(SHIPPED, "[Three Laws of TDD spine]", "[Three Laws spine]");
+const PROVENANCE_ROW_DROPPED = dropLine(BACKING, "[Mockist counterpoint, stated fairly]");
+
+check("correspondence: every shipped row has a provenance row -> PASS", verdict(everyRecommendationHasProvenance(SHIPPED, BACKING)), true);
+check("correspondence: a provenance row deleted -> FAIL", verdict(everyRecommendationHasProvenance(SHIPPED, PROVENANCE_ROW_DROPPED)), false);
+check("correspondence: a shipped row renamed without its provenance row -> FAIL", verdict(everyRecommendationHasProvenance(SHIPPED_RENAMED, BACKING)), false);
+check("correspondence: empty provenance text -> FAIL (anti-vacuity)", verdict(everyRecommendationHasProvenance(SHIPPED, "")), false);
+check("correspondence: empty shipped text -> FAIL (anti-vacuity)", verdict(everyRecommendationHasProvenance("", BACKING)), false);
 console.log("");
 
 // ---------------------------------------------------------------------------------------------

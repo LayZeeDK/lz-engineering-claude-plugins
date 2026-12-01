@@ -1,113 +1,84 @@
 # Principle Backing
 
-Scope: the cross-cutting map from each RED recommendation back to the source that backs it, plus
-the owned / unowned access-tier note for each source. This is the "why we say this" layer: it lets
-the skill justify its choice from a named principle, and it records which sources are
-oracle-verifiable (owned books) versus high-confidence-core-only (unowned, no-oracle). It carries
-no selection, structure, naming, or stance guidance of its own -- it points back at the docs that do.
+Scope: the cross-cutting map from each RED recommendation to the reason the skill gives it. This is
+the "why we say this" layer: it lets the skill justify a choice from the principle behind it. It
+carries no selection, structure, naming, or stance guidance of its own -- it points back at the docs
+that do.
 
-> Cross-cutting backing map, co-edited as the other reference docs are authored -- each
-> recommendation is backed as it lands. It supports DST-03 (source-to-recommendation traceability).
-> Source and technique NAMES and the acronym facts are plain facts; no verbatim source prose or code
-> (DST-04). Phases 16-17 back the selection, structure, naming, assertion, stance, anti-pattern, and
-> mechanics recommendations; the Three-Laws spine (LAW-01, LAW-02) and the lz-tpp seam rows (SEAM-01,
-> SEAM-02) are backed in the section below.
+> Cross-cutting map, co-edited as the other reference docs are authored -- each recommendation gets
+> its reason as it lands. Every reason is written in original words, with no verbatim source prose or
+> code (DST-04). Phases 16-17 cover the selection, structure, naming, assertion, stance,
+> anti-pattern, and mechanics recommendations; the Three-Laws spine (LAW-01, LAW-02) and the lz-tpp
+> seam rows (SEAM-01, SEAM-02) are in the section below.
 
 ## Per-entry content contract
 
-Each backing row carries:
+Each row carries:
 
-- Recommendation -- the RED guidance being backed, linked to the reference doc that states it.
-- Source -- the author or work that backs it, named in original words.
-- Access tier -- owned book (oracle-verifiable against the clean-room source) or unowned
-  (high-confidence core only, no-oracle).
+- Recommendation -- the RED guidance, linked to the reference doc that states it.
+- Why -- the reason the skill gives it, in one or two sentences.
 
-## Source-to-recommendation map
+## Recommendation map
 
-| Recommendation | Source | Access tier |
-| --- | --- | --- |
-| [Running test list](three-laws-and-test-selection.md) | Kent Beck, Canon TDD | Owned; oracle-verified against the clean-room source. |
-| [Take one small step](three-laws-and-test-selection.md) | Kent Beck, Canon TDD | Owned; oracle-verified against the clean-room source. |
-| [Grow the test only enough to fail](three-laws-and-test-selection.md) | Robert C. Martin, Clean Code Ch. 9 | Owned; oracle-verified against the clean-room source. |
-| [Start from the degenerate case](three-laws-and-test-selection.md) | Kent Beck, Test-Driven Development by Example | Unowned; high-confidence core only (no-oracle). |
-| [Triangulate to the next test](three-laws-and-test-selection.md) | Kent Beck, Test-Driven Development by Example | Unowned; high-confidence core only (no-oracle). |
-| [Arrange-act-assert](test-structure-and-assertions.md) | Bill Wake | Unowned; high-confidence core only (no-oracle). |
-| [Given-when-then](test-structure-and-assertions.md) | Dan North | Unowned; high-confidence core only (no-oracle). |
-| [Assert-first](test-structure-and-assertions.md) | Kent Beck, Canon TDD | Owned; oracle-verified against the clean-room source. |
-| [Evident test data](test-structure-and-assertions.md) | Kent Beck, Test-Driven Development by Example | Unowned; high-confidence core only (no-oracle). |
-| [One concept per test](test-structure-and-assertions.md) | Robert C. Martin, Clean Code Ch. 9 | Owned; oracle-verified against the clean-room source. |
-| [Behavior-oriented naming](naming.md) | Dan North | Unowned; high-confidence core only (no-oracle). |
-| [Osherove three-part naming](naming.md) | Roy Osherove | Unowned; high-confidence core only (no-oracle). |
-| [Name the behavior, not the method](naming.md) | Sandi Metz and Katrina Owen, 99 Bottles of OOP, JavaScript Edition | Owned; oracle-verified against the clean-room source. |
-| [The four pillars](test-structure-and-assertions.md) | Vladimir Khorikov, Unit Testing: Principles, Practices, and Patterns | Unowned; high-confidence core only (no-oracle). |
-| [F.I.R.S.T. properties](test-structure-and-assertions.md) | Robert C. Martin, Clean Code Ch. 9 | Owned; oracle-verified against the clean-room source. |
-| [Output/state/communication selection](test-structure-and-assertions.md) | Vladimir Khorikov, Unit Testing: Principles, Practices, and Patterns | Unowned; high-confidence core only (no-oracle). |
-| [Functional core, output-based assert](testing-stance/functional-core.md) | Gary Bernhardt, Boundaries (talk) | Owned; oracle-verified against the clean-room source. |
-| [Query/command message matrix](testing-stance/message-matrix.md) | Sandi Metz, The Magic Tricks of Testing (talk) | Owned; oracle-verified against the clean-room source. |
-| [Seams and characterization](testing-stance/seams-and-legacy.md) | Michael Feathers, Working Effectively with Legacy Code. An owned Feathers surface DOES exist -- Clean Code Ch. 7, which he guest-authored -- but it does not cover seams or characterization tests | No-oracle by lack of COVERAGE, not by absence of an owned author: high-confidence core only, and not upgradable to oracle-verified because the owned surface does not reach this material. |
-| [Avoid over-mocking and test-per-class](anti-patterns.md) | Ian Cooper | Owned; oracle-verified against the clean-room source. |
-| [Keep test doubles honest (double drift)](anti-patterns.md) | Sandi Metz, The Design of Tests (talk) | Owned; oracle-verified against the clean-room source. |
-| [Listen to the tests (test pain is design feedback)](anti-patterns.md) | Sandi Metz, The Design of Tests (talk) | Owned; oracle-verified against the clean-room source. |
-| [Implementation-detail brittleness](anti-patterns.md) | Vladimir Khorikov, Unit Testing: Principles, Practices, and Patterns | Unowned; high-confidence core only (no-oracle). |
-| [Mockist counterpoint, stated fairly](anti-patterns.md) | Steve Freeman and Nat Pryce, Growing Object-Oriented Software, Guided by Tests -- the school name is Fowler's label for the position, not one these authors gave themselves | Unowned; high-confidence core only (no-oracle). |
-| [Test Desiderata tradeoff lens](anti-patterns.md) | Kent Beck, Test Desiderata (essay + video series); Sandi Metz, The Design of Tests, corroborates the over-testing cost | Owned; oracle-verified against the clean-room source. |
-| [Vitest mechanics mapped to RED concepts](vitest-typescript-mechanics.md) | Vitest 4.x documentation | Unowned; high-confidence core only (no-oracle). |
+| Recommendation | Why |
+| --- | --- |
+| [Running test list](three-laws-and-test-selection.md) | Parking each case as it occurs lets you finish the current test with full attention, and the next red comes from a considered queue rather than from pressure. |
+| [Take one small step](three-laws-and-test-selection.md) | One new failing test at a time keeps red and green close together, so a red bar points at the one change that caused it. |
+| [Grow the test only enough to fail](three-laws-and-test-selection.md) | Writing stops at the first failure; a symbol that does not exist yet counts as that failure as much as a wrong value does. |
+| [Start from the degenerate case](three-laws-and-test-selection.md) | The empty or zero case fixes the function's name and signature with almost no logic, so later tests grow something that already compiles. |
+| [Triangulate to the next test](three-laws-and-test-selection.md) | A second example that differs in the value that matters rules out an implementation that is too specific, and so names the next failing test. |
+| [Arrange-act-assert](test-structure-and-assertions.md) | Setup, the single action and the check kept visibly apart let a reader see what was assumed, what ran and what was expected. |
+| [Given-when-then](test-structure-and-assertions.md) | The same three-part shape in behavioral words; which of the two vocabularies to use is house style, not design. |
+| [Assert-first](test-structure-and-assertions.md) | Stating the expected result before the setup decides what passing means for this slice and limits the arrange and act to what that one assertion needs. |
+| [Evident test data](test-structure-and-assertions.md) | Values whose link to the expected result is visible let a reader check the expectation by eye, which is what makes a test work as documentation. |
+| [One concept per test](test-structure-and-assertions.md) | A test that pins one concept reads as one statement of intent, and its red bar names the one behavior that broke. |
+| [Behavior-oriented naming](naming.md) | A name that says what the code should do tells the reader what broke straight from the test report, without opening the test. |
+| [Three-part naming](naming.md) | Naming the unit of work, the condition it runs under and the expected result keeps names uniform and searchable in a suite that uses the scheme. |
+| [Name the behavior, not the method](naming.md) | A name that echoes a method or class leaks the implementation and goes stale when the code is restructured; a name for the behavior does not. |
+| [The four pillars](test-structure-and-assertions.md) | Protection against regressions, resistance to refactoring, fast feedback and maintainability; asserting observable behavior is what buys resistance to refactoring, so that pillar is never traded away. |
+| [F.I.R.S.T. properties](test-structure-and-assertions.md) | Fast, independent, repeatable, self-validating and timely tests are the ones worth running often, and their red bars name real defects rather than a neighbor or the environment. |
+| [Output/state/communication selection](test-structure-and-assertions.md) | A returned value resists refactoring best, a state change comes next, and asserting that a message was sent is kept for a genuine outgoing command. |
+| [Functional core, output-based assert](testing-stance/functional-core.md) | Logic kept apart from I/O is a pure function you assert on by value, with no doubles. |
+| [Query/command message matrix](testing-stance/message-matrix.md) | Assert what an incoming message returns or changes; a double is warranted only to expect an outgoing command to be sent, and a query needs none. |
+| [Seams and characterization](testing-stance/seams-and-legacy.md) | In untested code a seam lets a test in, and a characterization test pins today's behavior so that a later change becomes detectable. |
+| [Avoid over-mocking and test-per-class](anti-patterns.md) | A suite that mirrors the classes with a double per collaborator breaks on behavior-preserving restructuring; tests driven through the public API add a test per behavior, not per class. |
+| [Keep test doubles honest (double drift)](anti-patterns.md) | A double can drift from the real collaborator's interface and keep the suite green while the code is broken; a shared role or contract test holds both to one interface. |
+| [Listen to the tests (test pain is design feedback)](anti-patterns.md) | A hard-to-write test is a message about the design of the code under test, not a prompt for another double. |
+| [Implementation-detail brittleness](anti-patterns.md) | An assertion bound to how the code is built fails on changes no caller can see, and those false alarms wear down trust in the red bar. |
+| [Mockist counterpoint, stated fairly](anti-patterns.md) | The interaction-first school reads the same test friction as pressure to find the roles between objects and uses doubles at those boundaries to drive them out; it is a coherent position, so the skill states it while keeping its value-based default. |
+| [Test Desiderata tradeoff lens](anti-patterns.md) | The properties of a good test pull against each other, so a test gives one up only to gain something worth more, and too many tests of the wrong thing become a cost of their own. |
+| [Vitest mechanics mapped to RED concepts](vitest-typescript-mechanics.md) | The red-step ideas land on the runner's own features: a todo entry for the test list, a table of examples for triangulation, doubles used with restraint, and watch mode for fast feedback. |
 
-## Three-Laws spine and lz-tpp seam backing
+## Three-Laws spine and lz-tpp seam
 
 The Three Laws of TDD spine (LAW-01, LAW-02) and the classify-first / lz-tpp seam (SEAM-01, SEAM-02)
-are backed here. Laws 1 and 2 are Robert C. Martin's, owned and oracle-verified against the clean-room
-source; the classify-first framing and both directions of the lz-tpp handoff are lz-red orchestration,
-high-confidence core only.
+have their reasons here. The classify-first framing and both directions of the lz-tpp handoff are
+lz-red's own orchestration.
 
-| Recommendation | Source | Access tier |
-| --- | --- | --- |
-| [Three Laws of TDD spine](three-laws-and-test-selection.md) | Robert C. Martin, Clean Code Ch. 9 | Owned; oracle-verified against the clean-room source. |
-| [Fail for the right reason: the failure-versus-error boundary](vitest-typescript-mechanics.md) | Martin Fowler, Refactoring 2nd Edition Ch. 4 -- a failure is an assertion mismatch, an error is an exception raised in an earlier phase | Owned; oracle-verified against the clean-room source. |
-| [Fail for the right reason: clear the compile error, then run and fail](vitest-typescript-mechanics.md) | Kent Beck, TDD is Kanban for Code (essay). It enumerates a five-step cycle whose THIRD step is a preparatory refactoring, and the POSITION is what makes it decisive: that step sits AFTER the one that adds production stand-ins so the test compiles and fails when run, and BEFORE the one that changes logic to make the test pass. He also classifies refactoring done after the test passes as over-production, a waste category in the kanban frame | Owned; oracle-verified against the clean-room source. The surface IS now established, which supersedes the earlier tagged-down verdict on this row. TWO QUALIFIERS TRAVEL WITH THE CLAIM AND ARE NOT OPTIONAL. First, it is GATED on a red test existing: he states that changes to logic and to structure are not begun until a test is failing, which tightens the claim rather than weakening it. Second, it is ONE POSITION AMONG SEVERAL that Beck himself calls contradictory -- TDD is Not Hill Climbing states the opposite rule directly (with a red test the only permitted move is making it pass, and refactoring becomes available once all tests pass), Canon TDD has no prepare-to-implement step at all, and asked directly how tidy-first ordering coexists with refactor-last he answers that the two contradict each other and judgment is required. Never cite the kanban cycle as his settled doctrine. |
-| [Fail for the right reason: the Vitest-specific mapping](vitest-typescript-mechanics.md) | lz-red's own measurement on the pinned toolchain | Unowned; high-confidence core only (no-oracle). |
-| [Classify-first and the forward lz-tpp handoff](three-laws-and-test-selection.md) | lz-red orchestration | Unowned; high-confidence core only (no-oracle). |
-| [Reverse lz-tpp -> lz-red pointer](../../lz-tpp/SKILL.md) | lz-red orchestration | Unowned; high-confidence core only (no-oracle). |
+| Recommendation | Why |
+| --- | --- |
+| [Three Laws of TDD spine](three-laws-and-test-selection.md) | No production code until a failing test asks for it, and only as much test as it takes to fail; that order of work makes a red bar the entry ticket to writing behavior. |
+| [Fail for the right reason: the failure-versus-error boundary](vitest-typescript-mechanics.md) | A failure is an assertion mismatch; an error is an exception raised in an earlier phase, before the check. The boundary says where the problem surfaced, not how serious it is. |
+| [Fail for the right reason: clear the compile error, then run and fail](vitest-typescript-mechanics.md) | The red step adds the not-implemented stand-in so the test compiles, then runs the test and watches it fail, before any logic changes. One account of the cycle places a preparatory refactoring after that step and before the logic change, and only once a test is failing; other accounts order the same moves differently and admit the conflict, so this is one defensible ordering, not settled doctrine. |
+| [Fail for the right reason: the Vitest-specific mapping](vitest-typescript-mechanics.md) | Measured on the pinned toolchain: a missing named export or an undeclared name throws at the act line, so the test body ran; a missing module fails at collection with no test run. |
+| [Classify-first and the forward lz-tpp handoff](three-laws-and-test-selection.md) | Sorting the ask before acting keeps the red step apart from the green step; once the test is red, making it pass is lz-tpp's job. |
+| [Reverse lz-tpp -> lz-red pointer](../../lz-tpp/SKILL.md) | The green step sends an ask with no failing test yet back to the red step, so the loop holds from either side. |
 
-### Why the fail-for-the-right-reason backing was retagged
+### Why failing for the right reason accepts more than an assertion failure
 
-The single row this replaces backed the criterion to Robert C. Martin's Clean Code Ch. 9, owned and
-oracle-verified. That backing was wrong in a specific way: the chapter explicitly counts a compile
-failure (code that does not compile) as failing, and nowhere requires an assertion failure -- checked for absence across eight
-chapters. It does not merely fail to support the assertion-only criterion, it CONTRADICTS it. So the
-tier was honest and the mapping was not.
+Positions on what counts as a valid red differ, and none of them requires an AssertionError:
 
-Four owned sources independently decline to require an AssertionError specifically:
-
-- Clean Code -- a compile failure (code that does not compile) explicitly counts as failing.
-- Beck -- the instruction is to clear the compile error and then run and fail, and his own canonical
-  production-side stub throws. The owned surface carrying it is the essay TDD is Kanban for Code,
-  named in the row above; it is one of several positions he holds on cycle ordering and he calls them
-  contradictory, so cite it as that one position and not as his settled rule.
-- Fowler -- the boundary he draws is an exception raised in an earlier phase, not an assertion.
-- Meszaros -- an error is a legitimate, equally severe red, which you are told NOT to convert into a
+- One position counts code that does not compile as failing outright.
+- Another says to clear the compile error first, with a not-implemented throw as the production-side
+  stand-in, and then run the test and watch it fail.
+- A third draws the line at an exception raised in an earlier phase, before the check, rather than at
+  the assertion.
+- A fourth treats an error as a red as severe as an assertion failure, one you should NOT turn into a
   failure.
 
-The important part is not the count. **Clean Code and Beck genuinely DISAGREE with each other** about
-whether a compile failure is a valid red, and both are owned. This skill's own step-2 versus step-5
-contradiction was therefore a FAITHFUL TRANSCRIPTION of that disagreement: two owned sources were
-followed accurately in two different places, and their conflict travelled with them. It was not
-carelessness. The fix NAMES the disagreement and scopes each side to the question it actually answers,
-rather than silently picking a winner and presenting the result as though one source had been misread.
-
-## Sources
-
-- The red-step sources mapped above, each tagged with its access tier. Owned sources are
-  oracle-verifiable against the clean-room set: Robert C. Martin (Clean Code Ch. 9); Sandi Metz (The
-  Magic Tricks of Testing and The Design of Tests talks -- the message matrix and test-as-design-
-  feedback; and, with Katrina Owen, 99 Bottles of OOP, JavaScript Edition, for test naming); Gary
-  Bernhardt (Boundaries -- functional core / imperative shell); Kent Beck (Canon TDD -- running test
-  list, one small step, and assert-first; Test Desiderata essay and video series; and TDD is Kanban
-  for Code, the essay establishing the kanban-cycle step, carrying the two qualifiers stated on its
-  row -- gated on a red test, and one position among several he calls contradictory); and Ian Cooper.
-  Beck's remaining selection / structure rows (the starter / degenerate case, triangulation, and
-  evident test data) remain no-oracle: they rest on Test-Driven Development by Example, a book held
-  summary-only in the clean-room set, so they cannot be oracle-gated against full text. Unowned
-  no-oracle sources are used at high-confidence core only: Bill Wake, Dan North, Roy Osherove,
-  Vladimir Khorikov, Michael Feathers, Steve Freeman and Nat Pryce (GOOS), and the Vitest 4.x
-  documentation.
+The first two genuinely disagree about whether a compile failure is a valid red. This skill once
+contradicted itself between step 2 and step 5 for exactly that reason: each step followed one of the
+two positions accurately, and their conflict travelled with them. The fix names the disagreement and
+scopes each position to the question it answers -- Law 2's stopping rule, where a compile failure ends
+the writing of the test, and the red you hand forward, which must have run and failed in the code
+under test -- rather than picking a winner and treating the other position as a misreading.

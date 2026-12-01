@@ -1,13 +1,11 @@
 // Citation check: the shipped plugin text names practices and cites no source. It reports chapter citations, the
 // titles and author names that plugins/lz-tdd/ATTRIBUTION.md lists, author surnames and group labels in any case inside
 // paths, code spans, quoted strings and URLs, and stand-ins such as "the book"; ATTRIBUTION.md is the one place credit
-// lives. It also reports planning notes, which do not ship either: a `## Sources` heading, a `Source:` line, a link into
-// `.planning/`, a planning id such as LAW-02 or D-10, and a phase number. Repository-only; nothing here ships with the
-// plugin.
+// lives. Repository-only; nothing here ships with the plugin.
 //
 //   node tools/evals/check-citations.ts [path...]   scans plugins/lz-tdd, or the named files and folders inside the
-//                                                    repository; prints one file:line:column line per citation or
-//                                                    planning note and exits 1, or the OK line and exits 0
+//                                                    repository; prints one file:line:column line per citation and
+//                                                    exits 1, or the OK line and exits 0
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { evalRepo, treeFiles } from './cases.ts';
@@ -15,7 +13,6 @@ import { evalRepo, treeFiles } from './cases.ts';
 export interface CitationReport {
   readonly problems: readonly string[];
   readonly citations: readonly string[];
-  readonly provenance: readonly string[];
   readonly files: number;
 }
 
@@ -24,7 +21,7 @@ export interface Concept {
   readonly reason: string;
 }
 
-const pluginRoot = 'plugins/lz-tdd';
+export const pluginRoot = 'plugins/lz-tdd';
 const attributionPath = `${pluginRoot}/ATTRIBUTION.md`;
 
 // A credited title or name that is also the usual name of a concept the plugin keeps, as a reader would search for
@@ -37,12 +34,7 @@ const conceptNames: readonly Concept[] = [
 
 const chapterCitation = /\bch(?:\.\s?|\s)\d+(?:-\d+)?|\bchapter \d+/gi;
 
-// Planning notes, checked in every file. A planning id is upper-case letters, a hyphen and exactly two digits, so T-1,
-// Tier-1, UTF-8 and ES-2015 stay; a phase number counts only capitalized, so "each phase 2 build" stays.
-// shortcut: a two-digit name such as UTF-16 would also match; none is in the tree, so list one here if it arrives.
-const planningNotes: readonly RegExp[] = [/^## Sources\b/gm, /^Source:/gm, /\.planning\//g, /\b[A-Z]{1,5}-\d{2}\b/g, /\bPhases? \d+(?:-\d+)?/g];
-
-interface Citation {
+export interface Citation {
   readonly line: number;
   readonly column: number;
   readonly citation: string;
@@ -51,7 +43,7 @@ interface Citation {
 // The file's matches, left to right, each at the line and column where it starts; a title or name may run across a line
 // break and is reported with single spaces. A match inside an earlier, longer one (the surname inside a full name) is
 // the same mention and is dropped.
-function matches(text: string, patterns: readonly RegExp[]): Citation[] {
+export function matches(text: string, patterns: readonly RegExp[]): Citation[] {
   const lineStarts = [0, ...[...text.matchAll(/\n/g)].map(({ index }) => index + 1)];
   const found = patterns
     .flatMap((pattern) => [...text.matchAll(pattern)])
@@ -298,47 +290,57 @@ function needlePatterns(titles: readonly string[], authors: readonly string[]): 
 const shippedText = /(?:^|\/)(?:[^/]+\.md|plugin\.json)$/;
 const insideDependencies = /(?:^|\/)node_modules\//;
 
-function scannedFiles(repo: string, trees: readonly string[]): string[] {
+export interface ScannedFiles {
+  readonly problems: readonly string[];
+  readonly files: readonly string[];
+}
+
+// The shipped text under the named repository-relative files and folders, each file once; a missing path or a folder
+// with nothing to scan is a problem.
+export function scannedFiles(repo: string, trees: readonly string[]): ScannedFiles {
+  const missing = trees.filter((tree) => !existsSync(`${repo}/${tree}`));
+
+  if (missing.length > 0) {
+    return { problems: missing.map((tree) => `${tree}: no such file or folder`), files: [] };
+  }
+
   const files = trees.flatMap((tree) =>
     statSync(`${repo}/${tree}`).isFile()
       ? [tree]
       : treeFiles(repo, tree).filter((file) => shippedText.test(file) && !insideDependencies.test(file)),
   );
 
-  return [...new Set(files)].sort();
+  if (files.length === 0) {
+    return { problems: [`no file to scan under ${trees.join(', ')}`], files: [] };
+  }
+
+  return { problems: [], files: [...new Set(files)].sort() };
+}
+
+export function located(file: string, found: readonly Citation[]): string[] {
+  return found.map(({ line, column, citation }) => `${file}:${String(line)}:${String(column)}: ${citation}`);
 }
 
 // Scans plugins/lz-tdd, or the named repository-relative files and folders, against the credits in ATTRIBUTION.md.
 export function lintCitations(repo: string, trees: readonly string[] = [pluginRoot], concepts: readonly Concept[] = conceptNames): CitationReport {
-  const missing = trees.filter((tree) => !existsSync(`${repo}/${tree}`));
+  const { problems, files } = scannedFiles(repo, trees);
 
-  if (missing.length > 0) {
-    return { problems: missing.map((tree) => `${tree}: no such file or folder`), citations: [], provenance: [], files: 0 };
-  }
-
-  const files = scannedFiles(repo, trees);
-
-  if (files.length === 0) {
-    return { problems: [`no file to scan under ${trees.join(', ')}`], citations: [], provenance: [], files: 0 };
+  if (problems.length > 0) {
+    return { problems, citations: [], files: 0 };
   }
 
   const needles = creditNeedles(readFileSync(`${repo}/${attributionPath}`, 'utf8'), concepts);
 
   if (needles.problems.length > 0) {
-    return { problems: needles.problems, citations: [], provenance: [], files: files.length };
+    return { problems: needles.problems, citations: [], files: files.length };
   }
 
   const patterns = needlePatterns(needles.titles, needles.authors);
-  const texts = files.map((file) => ({ file, text: readFileSync(`${repo}/${file}`, 'utf8') }));
-  const located = (file: string, found: readonly Citation[]): string[] =>
-    found.map(({ line, column, citation }) => `${file}:${String(line)}:${String(column)}: ${citation}`);
+  const citations = files.flatMap((file) =>
+    located(file, matches(readFileSync(`${repo}/${file}`, 'utf8'), file === attributionPath ? [chapterCitation] : patterns)),
+  );
 
-  return {
-    problems: [],
-    citations: texts.flatMap(({ file, text }) => located(file, matches(text, file === attributionPath ? [chapterCitation] : patterns))),
-    provenance: texts.flatMap(({ file, text }) => located(file, matches(text, planningNotes))),
-    files: files.length,
-  };
+  return { problems: [], citations, files: files.length };
 }
 
 // Stryker disable all: command-line entry; check-citations.test.ts calls lintCitations in-process
@@ -358,22 +360,15 @@ if (import.meta.main) {
   } else {
     const report = lintCitations(repo, trees.length > 0 ? trees : undefined);
 
-    for (const line of [...report.problems, ...report.citations, ...report.provenance]) {
+    for (const line of [...report.problems, ...report.citations]) {
       console.log(line);
     }
 
     if (report.problems.length > 0) {
       console.log(`[ERROR] ${String(report.problems.length)} problem(s) above; no citation was checked`);
       process.exitCode = 1;
-    } else if (report.citations.length > 0 || report.provenance.length > 0) {
-      if (report.citations.length > 0) {
-        console.log(`[ERROR] ${String(report.citations.length)} citation(s); name the practice instead and credit the work in ATTRIBUTION.md`);
-      }
-
-      if (report.provenance.length > 0) {
-        console.log(`[ERROR] ${String(report.provenance.length)} planning note(s); shipped text carries no Sources section, Source: line, .planning/ link, planning id or phase number`);
-      }
-
+    } else if (report.citations.length > 0) {
+      console.log(`[ERROR] ${String(report.citations.length)} citation(s); name the practice instead and credit the work in ATTRIBUTION.md`);
       process.exitCode = 1;
     } else {
       console.log(`[OK] no citations in ${String(report.files)} files`);

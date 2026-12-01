@@ -53,13 +53,12 @@ test('a chapter citation is reported with its repository path, line and column',
   assert.deepEqual(lintCitations(repo({ 'notes.md': 'See Ch. 9 for more' })), {
     problems: [],
     citations: ['plugins/lz-tdd/notes.md:1:5: Ch. 9'],
-    provenance: [],
     files: 2,
   });
 });
 
 test('a plugin with no citation reports nothing', () => {
-  assert.deepEqual(lintCitations(repo({ 'notes.md': 'Write the failing test first.' })), { problems: [], citations: [], provenance: [], files: 2 });
+  assert.deepEqual(lintCitations(repo({ 'notes.md': 'Write the failing test first.' })), { problems: [], citations: [], files: 2 });
 });
 
 test('run as a script, the check prints each hit and exits 1', () => {
@@ -273,7 +272,6 @@ test('an ATTRIBUTION.md with no credit section fails the run instead of passing 
       'plugins/lz-tdd/ATTRIBUTION.md: no "## Articles" heading',
     ],
     citations: [],
-    provenance: [],
     files: 2,
   });
 });
@@ -415,7 +413,6 @@ test('a named folder with no Markdown in it is a problem, not a clean scan', () 
   assert.deepEqual(lintCitations(dir, ['plugins/lz-tdd/src']), {
     problems: ['no file to scan under plugins/lz-tdd/src'],
     citations: [],
-    provenance: [],
     files: 0,
   });
 });
@@ -424,7 +421,6 @@ test('a named path that does not exist is a problem, not a crash', () => {
   assert.deepEqual(lintCitations(repo({}), ['plugins/lz-tdd/refernces']), {
     problems: ['plugins/lz-tdd/refernces: no such file or folder'],
     citations: [],
-    provenance: [],
     files: 0,
   });
 });
@@ -435,7 +431,6 @@ test('named files and folders are scanned, each file once', () => {
   assert.deepEqual(lintCitations(dir, ['plugins/lz-tdd/skills/a', 'plugins/lz-tdd/skills/a/SKILL.md']), {
     problems: [],
     citations: ['plugins/lz-tdd/skills/a/SKILL.md:1:5: Ch. 1'],
-    provenance: [],
     files: 1,
   });
 });
@@ -477,56 +472,6 @@ test('a plugin.json is scanned like a Markdown file, and a .ts or .txt file is n
 
 test('Markdown inside node_modules is not scanned', () => {
   assert.deepEqual(citations({ 'node_modules/dep/README.md': 'See Ch. 5' }), []);
-});
-
-test('a Sources heading, a Source: line, a .planning/ link, a planning id and a phase number are each a planning note', () => {
-  const text = [
-    '## Sources (placeholder)',
-    'Source: a talk',
-    'See [plan](../../.planning/phases/x.md).',
-    'Written in original words (DST-04); see LAW-02, SKEL-04, TPP-07 and D-10.',
-    'Phase 16 filled it; Phases 16-17 cover the rest.',
-  ].join('\n');
-
-  assert.deepEqual(byLine(lintCitations(repo({ 'notes.md': text })).provenance), [
-    '1 ## Sources',
-    '2 Source:',
-    '3 .planning/',
-    '4 DST-04',
-    '4 LAW-02',
-    '4 SKEL-04',
-    '4 TPP-07',
-    '4 D-10',
-    '5 Phase 16',
-    '5 Phases 16-17',
-  ]);
-});
-
-test('ATTRIBUTION.md gets the planning-note rules too', () => {
-  const dir = repo({ 'ATTRIBUTION.md': attribution().replace('# Attribution\n', '# Attribution\n\nCredit rule LAW-02.\n') });
-
-  assert.deepEqual(lintCitations(dir).provenance, ['plugins/lz-tdd/ATTRIBUTION.md:3:13: LAW-02']);
-});
-
-test('text that only looks like a planning id or note is not one', () => {
-  const text = [
-    'Ticket T-1, a Tier-1 pattern, Law-3, UTF-8, ISO-8601, ES-2015, x-10 and A-1.',
-    'Each phase 2 build; a Source: label mid-line; ### Sources and sinks; planning/ alone.',
-    '### Sources and sinks',
-    'Sources: are not the label.',
-  ].join('\n');
-
-  assert.deepEqual(lintCitations(repo({ 'notes.md': text })).provenance, []);
-});
-
-test('run as a script, a planning note fails the check with its own line', () => {
-  const result = spawnSync(process.execPath, [fileURLToPath(new URL('check-citations.ts', import.meta.url))], {
-    encoding: 'utf8',
-    env: { ...process.env, LZ_EVAL_REPO: repo({ 'notes.md': 'Original words (DST-04).' }) },
-  });
-
-  assert.equal(result.status, 1);
-  assert.match(result.stdout, /^plugins\/lz-tdd\/notes\.md:1:17: DST-04\n\[ERROR\] 1 planning note\(s\)/);
 });
 
 test('a title holding a regex metacharacter matches only its literal text', () => {

@@ -585,7 +585,7 @@ Plans:
 - [x] 23.1-05-PLAN.md -- wave 4: lz-refactor core, backing references and smells sweep
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 23.1-07-PLAN.md -- wave 5: whole-tree citation check in npm run check, one source of names, Node 22 and 24
+- [x] 23.1-07-PLAN.md -- wave 5: whole-tree citation check in npm run check, one source of names, Node 22 and 24
 
 **Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 23.1-08-PLAN.md -- wave 6: paid names A/B behind Lars's option and USD cap (D-03, D-04, D-13), D-05 send

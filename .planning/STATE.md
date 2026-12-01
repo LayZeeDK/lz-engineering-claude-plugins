@@ -5,10 +5,10 @@ milestone_name: lz-red Skill (RED phase) (Phases 15-22)
 current_phase: "23.1"
 current_phase_name: Source-name sweep of lz-tdd
 status: executing
-stopped_at: Phase 23.1 wave 4 merged, skill-text review then wave 5
+stopped_at: Phase 23.1 wave 5 merged; plan 08 waits for Lars's option and cap
 last_updated: "2026-12-01T01:14:15.414Z"
 last_activity: 2026-12-01
-last_activity_desc: Phase 23.1 wave 4 merged (05)
+last_activity_desc: Phase 23.1 wave 5 merged (07)
 state_head: 3d661ab0a18da356e6c8577e6c8a64a2643f6d57
 progress:
   total_phases: 14
@@ -65,7 +65,7 @@ threats_open 0 (2ca0123), validation nyquist-compliant (b28befd), learnings extr
 77.43; 100 owed at milestone end (Pending Todos).
 Earlier phase: 22 (three-way-classifier-correctness-lz-refactor-lz-red) -- 8 of 8 plans executed and merged;
 `gsd-verifier` passed 8/8. HALTED at the blocking-human gate; PR #3 stays held (D-24).
-Plan: 23.1 -- 2 of 8 merged (23.1-01 e006144 plus review fixes e8407b2, 4aa6b848; 23.1-02 82cc4c69; wave 3: 03, 04, 06 merged; wave 4: 05 merged); skill-text review of 03-06 running, then wave 5 (07)
+Plan: 23.1 -- 2 of 8 merged (23.1-01 e006144 plus review fixes e8407b2, 4aa6b848; 23.1-02 82cc4c69; wave 3: 03, 04, 06 merged; wave 4: 05 merged; wave 5: 07 merged ba731ca6); review of 07 running; plan 08 waits for Lars's option and cap
 **THE ROUND THAT MATTERED:** the acceptance review BLOCKED the first close. `lz-refactor/SKILL.md`'s
 intro paragraph still routed behavior changes straight to `lz-tpp`, omitting the two-hop its own
 frontmatter, narrative and branch (c) all state -- the exact dead end ROADMAP SC1 names, surviving in
@@ -128,7 +128,13 @@ and the unprimed reviewer on quick 260803-53q showed the loop's own classifier i
 -- the canonical post-green request falls through lz-refactor and lz-red's catch-all takes it.
 Pre-existing since lz-tdd@0.0.2, not a 0.0.3 regression, and the owner chose to fix the classifier
 as a unit rather than take the available two-line patch. Next: `/gsd-plan-phase 22`.
-Last activity: 2026-12-01 -- Phase 23.1 wave 4 complete: 23.1-05 lz-refactor core, backing references and smells
+Last activity: 2026-12-01 -- Phase 23.1 wave 5 complete: 23.1-07 merged (ba731ca6). check-citations runs over
+plugins/lz-tdd inside `npm --prefix tools/evals run check` and also rejects `## Sources`, `Source:` lines,
+`.planning/` links, planning ids and `Phase N`; check-skills' own surname list is gone; planning ids and authoring
+notes stripped from 16 shipped files. Checks 257/257 with tsc, both workspace checks and plugin validate --strict
+pass. Owed: the CI mutation score for check-citations.ts (shard i), 100 by milestone end. Next: plan 08 at Lars's
+spend checkpoint.
+Prior activity: 2026-12-01 -- Phase 23.1 wave 4 complete: 23.1-05 lz-refactor core, backing references and smells
 merged; whole tree `[OK] no citations in 197 files`. plugin-dev:skill-reviewer on 03/04/06 found the `Target
 pattern:` label contradicting `Direction: Away`; fixed as `Pattern:` plus seven wording fixes (merge of
 worktree-agent-ad77411360ff90210). Thermos review of 03-06 done: both reviewers found the lz-red row guards reading

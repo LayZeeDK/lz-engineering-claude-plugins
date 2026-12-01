@@ -228,7 +228,9 @@ Record here: the reviewers (naming the unprimed one), their findings, and each d
   - R1 ("when no code is given to act on" does not fit chat-only prompts that describe code): fixed, the coach now
     says "asked as a definition rather than as a pick for some code".
   - R2 (the two descriptions used different conditions): fixed by the same rewording; both now split a definition
-    ask from a pick for code.
+    ask from a pick for code. Correction (2026-12-01, review of d1e342f by the /thermos agents and
+    plugin-dev:skill-reviewer): only the coach description changed; lz-refactor's description still routes on "is or
+    means", so R2 is open. Carried to Phase 23.1.1 (`.planning/research/sonnet-trigger-lift-2026-12-01.md`).
   - R3 (lz-refactor's explain bullet and doing paragraph lacked "or what one is or means"): fixed in both.
   - R4 (put the testing style back in the coach's description so red-38 keeps lz-red quiet): declined. That item is
     what pulled the baseline case lz-red-02 to the coach on Opus (gap 3); protecting the baseline outweighs the

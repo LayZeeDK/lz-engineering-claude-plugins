@@ -77,5 +77,27 @@ measured together with the rename.
    (coach-quiet and sibling-quiet across suites), per arm. At 23-12 prices about 12 USD per arm with both models,
    about 25 USD for both arms. Paid: waits for Lars's yes and cap.
 
+## Review of d1e342f (2026-12-01): fix in this phase
+
+Reviewed with the two /thermos agent types and plugin-dev:skill-reviewer (Lars 2026-12-01: "How about proper /thermos
+reviewers instead of ad-hoc reviewer briefs?"). Verdict: nothing blocks the commit. Fix here, not earlier: 23.1 reuses
+Phase 23's measurement as its names arm only while the shipped text is unchanged, so a skill edit before 23.1 costs a
+new paid arm.
+
+1. (all three reviewers) Only the coach description got the definition-versus-pick split; lz-refactor's description
+   still routes on "is or means" (and its body lines 48 and 60 too). Make both sides use one condition.
+2. (quality) The coach-hand-off rule is written in 7 places (coach description; lz-refactor description, Explain
+   bullet, Doing paragraph; lz-red Explain bullet; lz-tpp description and Explain bullet), and the Doing paragraphs
+   already differ: lz-refactor line 60 has "or what one is or means", lz-red line 51 and lz-tpp line 45 do not.
+   check-rgr-routing [cls-03] reads only the Doing bullet. State the rule once per body (Explain bullet; Doing
+   paragraph points to it) and add a fail-closed check that every routing surface carries the agreed hand-off phrase.
+3. (all three) Coach description: "a pick for some code" is project shorthand, restates the later "which test,
+   transformation or refactoring fits the code" sentence in other words, and "or to walk them through" can attach to
+   the "rather than" contrast. One opening sentence, the definition-versus-fit split stated once.
+4. (skill-reviewer) A pick question with "and why" can read as an explanation request; a request asking both a
+   definition and a pick has no stated owner (lz-red's "owned whole by its primary ask" rule is not in lz-refactor
+   or the coach).
+5. (nit) lz-refactor line 60 is about 150 characters wide.
+
 Separate Sonnet gap, not triggering: on apply-loop Sonnet loaded lz-refactor 4/5 but wrote the REFACTOR line 1/5.
 That is output adherence in the skill body; descriptions do not reach it.

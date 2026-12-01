@@ -7,9 +7,9 @@
 //                        assert the remainder is empty (the work-email leak recurred twice in Phase 4).
 //   (c) no-verbatim   -- DST-04 gate: fail on long double-quoted runs (a verbatim-prose proxy).
 // (a), (b), and (c) are all HARD failures (non-zero exit). (c) is the realized Phase-10 no-verbatim
-// gate (D-01 layer 1); it scans the narrower verbatimTargets set -- the lz-refactor tree + lz-red +
-// the plugin-wide surface + new Phase-10 root prose ONLY, excluding lz-tpp (cited FibTPP), LICENSE,
-// and the manifests. Node builtins only.
+// gate (D-01 layer 1); it scans the narrower verbatimTargets set -- all three skill trees + the
+// plugin-wide surface + new Phase-10 root prose ONLY, excluding LICENSE and the manifests.
+// Node builtins only.
 // TWO floors keep an empty scan from reading as clean: the identity-anchor `scan floor` and the
 // `[cls] hygiene scope floor` non-vacuity check on the D-21 widen (see both report() calls below).
 // GREEN against the current tree today (ASCII-clean, email-clean, no verbatim-looking runs).
@@ -24,21 +24,19 @@ const repoRoot = path.resolve(here, "..", "..", "..", "..");
 const SKILL_DIR = path.join(repoRoot, "plugins", "lz-tdd", "skills", "lz-refactor");
 const SKILL_MD = path.join(SKILL_DIR, "SKILL.md");
 const REFERENCES = path.join(SKILL_DIR, "references");
-// lz-tpp skill tree -- in scope for the ASCII + work-email axes (D-10) but NOT the
-// no-verbatim axis (D-04: its references/transformations.md is cited FibTPP by design).
+// lz-tpp skill tree -- own words since Phase 23.1, so in scope for ALL THREE axes: ASCII +
+// work-email (wideTargets) AND no-verbatim (verbatimTargets).
 const TPP_SKILL_DIR = path.join(repoRoot, "plugins", "lz-tdd", "skills", "lz-tpp");
 const TPP_SKILL_MD = path.join(TPP_SKILL_DIR, "SKILL.md");
 const TPP_REFERENCES = path.join(TPP_SKILL_DIR, "references");
 // lz-red skill tree -- in scope for ALL THREE axes: ASCII + work-email (wideTargets) AND
-// no-verbatim (verbatimTargets). Unlike lz-tpp (cited FibTPP, no-verbatim-EXCLUDED by D-04),
-// lz-red is clean-room own-words (DST-04), so it DOES take the no-verbatim gate.
+// no-verbatim (verbatimTargets); it is clean-room own-words (DST-04).
 const LZ_RED_SKILL_DIR = path.join(repoRoot, "plugins", "lz-tdd", "skills", "lz-red");
 const LZ_RED_SKILL_MD = path.join(LZ_RED_SKILL_DIR, "SKILL.md");
 const LZ_RED_REFERENCES = path.join(LZ_RED_SKILL_DIR, "references");
 // PLUGIN-WIDE surface, OUTSIDE the three skill trees -- in scope for ALL THREE axes: ASCII +
-// work-email (wideTargets) AND no-verbatim (verbatimTargets). This takes the lz-red treatment, not
-// the lz-tpp carve-out: the plugin-wide references dir is clean-room own-words (DST-04), whereas
-// lz-tpp's references/transformations.md is cited FibTPP and is no-verbatim-EXCLUDED by D-04.
+// work-email (wideTargets) AND no-verbatim (verbatimTargets), like the skill trees: the plugin-wide
+// references dir is clean-room own-words (DST-04).
 // MEASURED before this widen (D-21): plugins/lz-tdd/README.md and
 // plugins/lz-tdd/references/red-green-refactor.md were the ONLY two shipped .md files under
 // plugins/ falling outside ALL THREE axes -- and red-green-refactor.md is the file Phase 22
@@ -150,9 +148,9 @@ for (const f of [ROOT_README, ROOT_CHANGELOG, LICENSE, PLUGIN_MANIFEST, MARKETPL
   }
 }
 
-// Axis (c) no-verbatim scans the NARROWER set (D-04): the lz-refactor tree + NEW
-// Phase-10 root prose (README + CHANGELOG) ONLY -- EXCLUDING lz-tpp (cited FibTPP by
-// design), LICENSE (verbatim OSI MIT), and both manifests (short quoted JSON).
+// Axis (c) no-verbatim scans the NARROWER set (D-04): the three skill trees + NEW
+// Phase-10 root prose (README + CHANGELOG) ONLY -- EXCLUDING LICENSE (verbatim OSI MIT) and
+// both manifests (short quoted JSON).
 const verbatimTargets = [];
 
 if (fs.existsSync(SKILL_MD)) {
@@ -161,16 +159,22 @@ if (fs.existsSync(SKILL_MD)) {
 
 verbatimTargets.push(...walkMd(REFERENCES));
 
-// lz-red is clean-room own-words (DST-04), NOT cited-verbatim like lz-tpp -- so it DOES take
-// the no-verbatim gate. lz-tpp stays excluded (its transformations.md is cited FibTPP).
+// lz-tpp is own words since Phase 23.1, so it takes the no-verbatim gate; the scope floor below
+// fails loud if its SKILL.md or references drop out.
+if (fs.existsSync(TPP_SKILL_MD)) {
+  verbatimTargets.push(TPP_SKILL_MD);
+}
+
+verbatimTargets.push(...walkMd(TPP_REFERENCES));
+
+// lz-red is clean-room own-words (DST-04), so it takes the no-verbatim gate too.
 if (fs.existsSync(LZ_RED_SKILL_MD)) {
   verbatimTargets.push(LZ_RED_SKILL_MD);
 }
 
 verbatimTargets.push(...walkMd(LZ_RED_REFERENCES));
 
-// The plugin-wide surface is own-words (DST-04), NOT cited-verbatim like lz-tpp, so it DOES take
-// the no-verbatim gate too (D-21). Same push-gate/floor pairing as wideTargets above.
+// The plugin-wide surface is own-words (DST-04), so it takes the no-verbatim gate too (D-21). Same push-gate/floor pairing as wideTargets above.
 verbatimTargets.push(...presentPluginRootFiles, ...walkMd(PLUGIN_REFERENCES));
 
 for (const f of [ROOT_README, ROOT_CHANGELOG]) {
@@ -214,19 +218,22 @@ report(
 // path-keyed floor survives an unrelated reference leaf being added, whereas `=== 199` would redden
 // the battery on every legitimate new file. This is a fail-safe scan floor, not a snapshot test.
 // The totals ARE printed in the detail so the 197 -> 199 / 190 -> 192 movement stays visible.
-const underPluginReferences = (f) => f.startsWith(PLUGIN_REFERENCES + path.sep);
+// The lz-tpp entries joined in Phase 23.1, when lz-tpp entered the no-verbatim axis.
+const rel = (p) => path.relative(repoRoot, p).replaceAll("\\", "/");
+const FLOOR_DIRS = [PLUGIN_REFERENCES, TPP_REFERENCES];
+const FLOOR_FILES = [...PLUGIN_ROOT_FILES, TPP_SKILL_MD];
 const scopeGaps = [];
 
 for (const [axis, targets] of [
   ["wide", wideTargets],
   ["verbatim", verbatimTargets],
 ]) {
-  if (!targets.some(underPluginReferences)) {
-    scopeGaps.push(`${axis}Targets reaches no file under plugins/lz-tdd/references`);
+  for (const dir of FLOOR_DIRS.filter((d) => !targets.some((f) => f.startsWith(d + path.sep)))) {
+    scopeGaps.push(`${axis}Targets reaches no file under ${rel(dir)}`);
   }
 
-  for (const f of PLUGIN_ROOT_FILES.filter((rootFile) => !targets.includes(rootFile))) {
-    scopeGaps.push(`${axis}Targets is missing ${path.relative(repoRoot, f).replaceAll("\\", "/")}`);
+  for (const f of FLOOR_FILES.filter((file) => !targets.includes(file))) {
+    scopeGaps.push(`${axis}Targets is missing ${rel(f)}`);
   }
 }
 
@@ -234,7 +241,7 @@ const scopeTotals = `wide ${wideTargets.length} / verbatim ${verbatimTargets.len
 
 report(
   scopeGaps.length === 0,
-  "[cls] hygiene scope floor -- plugin-wide references + README + ATTRIBUTION.md reached",
+  "[cls] hygiene scope floor -- plugin-wide references + README + ATTRIBUTION.md + lz-tpp reached",
   scopeGaps.length === 0 ? scopeTotals : `${scopeGaps.join("; ")} -- ${scopeTotals}`
 );
 

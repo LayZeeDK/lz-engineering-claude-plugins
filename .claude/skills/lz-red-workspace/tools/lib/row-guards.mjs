@@ -9,11 +9,12 @@
 // Sources bullet, a section lead-in, a cross-link) kept them PASSing with the row gone; the worst had
 // FIVE decoys. Fix: parse the row, key on its FULL name, and assert the specific cell.
 //
-// [23.1] TARGET. The table these guards read moved, unchanged, from the shipped principle-backing.md to
-// the repository-only provenance/principle-backing-sources.md; the checker hands them that file's text.
-// Their labels still name principle-backing.md, whose recommendations the table backs.
+// [23.1] TARGET. The table these guards read moved from the shipped principle-backing.md to the
+// repository-only provenance/principle-backing-sources.md, with one first-cell label changed (the
+// naming row reads `Three-part naming`); the checker hands them that file's text, and their labels name
+// that file. The correspondence guard below keeps its rows in step with the shipped file.
 //
-// [lc9] SCOPE NOW. Four row-scoped guards, all over principle-backing.md. The count-re-derivation half
+// [lc9] SCOPE NOW. Four row-scoped guards, all over the provenance table. The count-re-derivation half
 // of this module -- and the two row-scoped guards keyed on rows of the development-time test-double
 // vocabulary map, plus the backing row that LINKED to it -- retired when that document left the shipped
 // tree. Every retired guard is recorded BY NAME in RETIRED_LABELS below, and the checker's roster gate
@@ -57,7 +58,7 @@ const oneRow = (rows, predicate, description) => {
 const backingRows = (text) => parseRows(text, BACKING_COLUMNS, BACKING_HEADER);
 
 // ---------------------------------------------------------------------------------------------
-// (A) Four ROW-SCOPED guards, all over principle-backing.md
+// (A) Four ROW-SCOPED guards, all over the provenance table
 // ---------------------------------------------------------------------------------------------
 
 // Shared shape: resolve exactly one row by its FULL name, then assert one named cell.
@@ -161,23 +162,31 @@ export const kanbanEssayNamedInRow = (text) => {
 
 // [23.1] CORRESPONDENCE between the shipped principle-backing.md (a two-column Recommendation | Why
 // table) and the repository-only provenance file (the three-column table the row guards above read).
-// Every shipped first cell -- the linked recommendation, text and target both -- must be a first cell of
-// the provenance table; zero rows on either side FAILS, so an emptied or missing file cannot pass. Not
-// part of ROW_SCOPED_GUARDS: it asserts a relation between two files, not one row's cell.
+// The two tables must hold the SAME set of first cells -- the linked recommendation, text and target
+// both -- in both directions. Shipped-to-provenance catches a recommendation added or renamed without
+// its provenance row; provenance-to-shipped catches a recommendation deleted from the shipped file,
+// which the row guards above cannot see because they read the provenance file. Zero rows on either side
+// FAILS, so an emptied or missing file cannot pass. Not part of ROW_SCOPED_GUARDS: it asserts a relation
+// between two files, not one row's cell.
 const SHIPPED_COLUMNS = 2;
 
 export const everyRecommendationHasProvenance = (shippedText, provenanceText) => {
-  const shipped = parseRows(shippedText, SHIPPED_COLUMNS, BACKING_HEADER).map((row) => row[0]);
+  const shipped = new Set(parseRows(shippedText, SHIPPED_COLUMNS, BACKING_HEADER).map((row) => row[0]));
   const provenance = new Set(backingRows(provenanceText).map((row) => row[BACKING.Recommendation]));
 
-  if (shipped.length === 0 || provenance.size === 0) {
-    return fail(`expected rows on both sides, found ${shipped.length} shipped and ${provenance.size} provenance`);
+  if (shipped.size === 0 || provenance.size === 0) {
+    return fail(`expected rows on both sides, found ${shipped.size} shipped and ${provenance.size} provenance`);
   }
 
-  const missing = shipped.filter((cell) => !provenance.has(cell));
+  const noProvenance = [...shipped].filter((cell) => !provenance.has(cell));
+  const notShipped = [...provenance].filter((cell) => !shipped.has(cell));
+  const problems = [
+    ...(noProvenance.length > 0 ? [`shipped recommendation(s) with no provenance row: ${noProvenance.join("; ")}`] : []),
+    ...(notShipped.length > 0 ? [`provenance row(s) with no shipped recommendation: ${notShipped.join("; ")}`] : []),
+  ];
 
-  if (missing.length > 0) {
-    return fail(`shipped recommendation(s) with no provenance row: ${missing.join("; ")}`);
+  if (problems.length > 0) {
+    return fail(problems.join("; "));
   }
 
   return ok();
@@ -204,7 +213,7 @@ export const OLD_NEEDLES = {
   kanbanEssayNamedInRow: fileScoped(/TDD is Kanban for Code/),
 };
 
-// The SIXTY-FIVE retired labels AS EMITTED ([23.1] added the last one). The checker composes `<filename>: <label>` inside the FILES
+// The SEVENTY-FOUR retired labels AS EMITTED ([23.1] added the last ten). The checker composes `<filename>: <label>` inside the FILES
 // loop and emits a post-loop label verbatim, so these are the strings the roster gate's retired-label
 // assertion must look for -- NOT the bare `label` values in FILES. Getting the composition wrong makes
 // the assertion VACUOUSLY TRUE: a mistyped retired label is trivially "not emitted", so the roster gate
@@ -292,4 +301,16 @@ export const RETIRED_LABELS = [
   // [23.1] The N7 attribution gate: its subject, the attribution of the mockist school's name, left the
   // shipped text. Copied from the label as the pre-change battery emitted it.
   "[lc9] mockist label attributed to Fowler at both sites",
+  // [23.1] Relabelled, not removed: these checks read provenance/principle-backing-sources.md and now
+  // name it (the correspondence guard names both files). Copied from the labels as the pre-change battery
+  // emitted them.
+  "principle-backing.md: owned/oracle-verified tier",
+  "principle-backing.md: no-oracle tier",
+  "principle-backing.md: named Phase-17 source (Khorikov)",
+  "principle-backing.md: D-05 honesty gate (no Owned row cites the book)",
+  "principle-backing.md: [2ig] failure-versus-error boundary ROW backed",
+  "principle-backing.md: [2ig] classify-first seam ROW backed with the canonical tier",
+  "principle-backing.md: [2ig] Three Laws spine ROW backed",
+  "principle-backing.md: [2ig] kanban-cycle essay named IN THE ROW",
+  "principle-backing.md: [23.1] every recommendation row has a provenance row",
 ];

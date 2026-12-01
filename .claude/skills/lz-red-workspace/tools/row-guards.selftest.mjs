@@ -409,20 +409,24 @@ check("oneRow: a DUPLICATED target row -> FAIL (exactly one, or fail)", verdict(
 console.log("");
 
 // -- [23.1] everyRecommendationHasProvenance. The shipped file is a two-column Recommendation | Why table;
-// the provenance file is the three-column BACKING shape. Every shipped first cell must appear as a
-// provenance first cell. Fixtures: the shipped rows mirror three of BACKING's rows.
+// the provenance file is the three-column BACKING shape. Both tables must hold the same first cells, in
+// both directions. Fixtures: the shipped rows mirror all five of BACKING's rows.
 console.log("lib/row-guards.mjs -- [23.1] shipped-to-provenance correspondence");
 const SHIPPED = [
   "| Recommendation | Why |",
   "| --- | --- |",
   "| [Three Laws of TDD spine](three-laws-and-test-selection.md) | Order of work. |",
+  "| [Fail for the right reason: the failure-versus-error boundary](vitest-typescript-mechanics.md) | An error is not a red. |",
+  "| [Fail for the right reason: clear the compile error, then run and fail](vitest-typescript-mechanics.md) | Compile, then fail. |",
   "| [Classify-first and the forward lz-tpp handoff](three-laws-and-test-selection.md) | Keeps the steps apart. |",
   "| [Mockist counterpoint, stated fairly](anti-patterns.md) | A coherent position. |",
 ].join("\n");
 const SHIPPED_RENAMED = mutate(SHIPPED, "[Three Laws of TDD spine]", "[Three Laws spine]");
+const SHIPPED_ROW_DROPPED = dropLine(SHIPPED, "[Three Laws of TDD spine]");
 const PROVENANCE_ROW_DROPPED = dropLine(BACKING, "[Mockist counterpoint, stated fairly]");
 
-check("correspondence: every shipped row has a provenance row -> PASS", verdict(everyRecommendationHasProvenance(SHIPPED, BACKING)), true);
+check("correspondence: the same rows on both sides -> PASS", verdict(everyRecommendationHasProvenance(SHIPPED, BACKING)), true);
+check("correspondence: a shipped row deleted, its provenance row kept -> FAIL", verdict(everyRecommendationHasProvenance(SHIPPED_ROW_DROPPED, BACKING)), false);
 check("correspondence: a provenance row deleted -> FAIL", verdict(everyRecommendationHasProvenance(SHIPPED, PROVENANCE_ROW_DROPPED)), false);
 check("correspondence: a shipped row renamed without its provenance row -> FAIL", verdict(everyRecommendationHasProvenance(SHIPPED_RENAMED, BACKING)), false);
 check("correspondence: empty provenance text -> FAIL (an empty file cannot pass)", verdict(everyRecommendationHasProvenance(SHIPPED, "")), false);
@@ -450,7 +454,7 @@ check(
   Object.keys(OLD_NEEDLES).sort(),
   Object.keys(ROW_SCOPED_GUARDS).sort()
 );
-check("RETIRED_LABELS carries exactly sixty-five composed labels", RETIRED_LABELS.length, 65);
+check("RETIRED_LABELS carries exactly seventy-four composed labels", RETIRED_LABELS.length, 74);
 // [lc9] REPLACES the `/^[a-z-]+\.md: /` shape assertion, which FAILS on four of the 58 added retirements
 // -- the auto-generated scaffold label puts its bracket prefix FIRST, the byte-identity label has no
 // colon after the filename, the owned-source label has no filename prefix at all, and a

@@ -10,9 +10,10 @@
 //     link to that smell's leaf that resolves.
 // The index + candidate links stay RED until 07-10 authors the smell leaves + fills the index --
 // that is the expected baseline. Throwaway; node builtins only; mirrors verify-scaffold.mjs.
-// Phase 8 fold (D-05, KRV-03): candidate links also resolve pattern-refactorings-catalog targets; a leaf MAY
-// carry a `Source:` tag (Fowler|Kerievsky|both, default Fowler); Kerievsky-unique leaves are
-// contract-checked; overlap smells must be deduped (tag the Fowler leaf `both`, no second leaf).
+// Phase 8 fold (D-05, KRV-03): candidate links also resolve pattern-refactorings-catalog targets; the
+// four pattern-directed smells are contract-checked; an overlap smell keeps one leaf (no second leaf).
+// Phase 23.1 (D-08): the smell sets come from the two lists below, not from per-leaf `Source:` tags,
+// which left the shipped text; a leftover `Source:` line fails.
 // RED against the empty smells set by design (0/24).
 //   node .claude/skills/lz-refactor-workspace/tools/check-smells.mjs
 import fs from "node:fs";
@@ -58,16 +59,14 @@ const SMELLS = [
 
 const EXPECTED = 24;
 
-// Source tags fold Kerievsky's Ch.4 smells into the unified taxonomy (D-05). A leaf MAY carry a
-// `Source:` line; when present it must name Fowler, Kerievsky, or both. An ABSENT tag defaults to
-// Fowler (the Phase-7 baseline), so the shipped 24 Fowler leaves stay green before 08-06 tags them.
-const VALID_SOURCE_TAGS = new Set(["Fowler", "Kerievsky", "both"]);
-
-const sourceTagOf = (leaf) => {
-  const m = leaf.text.match(/^Source:\s*(\S+)/m);
-
-  return m ? m[1] : "Fowler";
-};
+// The four pattern-directed smells (Kerievsky Ch.4) with no counterpart among the 24 above. The other
+// Ch.4 smells are the same smells as entries in SMELLS and share their leaves.
+const PATTERN_DIRECTED_SMELLS = [
+  "Conditional Complexity",
+  "Indecent Exposure",
+  "Combinatorial Explosion",
+  "Oddball Solution",
+];
 
 let failures = 0;
 
@@ -261,67 +260,34 @@ for (const name of SMELLS) {
   report(missing.length === 0, name, missing.length === 0 ? "" : `missing: ${missing.join("; ")}`);
 }
 
-// The Kerievsky Ch.4 fold (D-05): validate source tags, accept Kerievsky-sourced headings, reject
-// un-deduped duplicates. The exact unique-vs-overlap map is oracle-settled in 08-06; the checker
-// validates STRUCTURE + resolution + dedup, leaving name-correctness to the oracle-reviewer.
-const canonical = new Set(SMELLS);
+// Pattern-directed smells: each present EXACTLY once with the smell-leaf contract. A second leaf for any
+// listed smell (an un-deduped overlap) fails here or in the loop above, by count.
+let patternDirectedPresent = 0;
 
-for (const leaf of leaves) {
-  if (!leaf.name) {
+for (const name of PATTERN_DIRECTED_SMELLS) {
+  const matches = byName.get(name) || [];
+
+  if (matches.length !== 1) {
+    report(false, `pattern-directed smell ${name}`, `${matches.length} leaves (expected exactly 1)`);
     continue;
   }
 
-  const explicit = leaf.text.match(/^Source:\s*(\S+)/m);
-
-  if (explicit && !VALID_SOURCE_TAGS.has(explicit[1])) {
-    report(false, `invalid source tag on ${leaf.base}.md`, `Source: ${explicit[1]} (expected Fowler|Kerievsky|both)`);
-  }
-
-  const tag = sourceTagOf(leaf);
-  const isKerievskySourced = tag === "Kerievsky" || tag === "both";
-
-  // A non-canonical heading is only legitimate when the leaf declares itself Kerievsky-sourced.
-  if (!canonical.has(leaf.name) && !isKerievskySourced) {
-    report(false, `unknown smell leaf heading: ${leaf.name}`, leaf.file);
-  }
-
-  // Dedup: an overlap smell is folded by tagging the existing Fowler leaf `both`, NEVER by a second
-  // `Kerievsky`-only leaf reusing a canonical Fowler name.
-  if (tag === "Kerievsky" && canonical.has(leaf.name)) {
-    report(false, `un-deduped smell: ${leaf.name}`, "tagged Kerievsky but is a Fowler smell -- use `both` on the Fowler leaf");
-  }
-}
-
-// Kerievsky-UNIQUE smell leaves (Kerievsky-sourced, non-canonical name): assert present exactly once
-// with the smell-leaf contract, derived from the source tags rather than a hardcoded name list.
-const kerievskyUnique = new Map();
-
-for (const leaf of leaves) {
-  if (!leaf.name || canonical.has(leaf.name)) {
-    continue;
-  }
-
-  const tag = sourceTagOf(leaf);
-
-  if (tag !== "Kerievsky" && tag !== "both") {
-    continue;
-  }
-
-  if (!kerievskyUnique.has(leaf.name)) {
-    kerievskyUnique.set(leaf.name, []);
-  }
-
-  kerievskyUnique.get(leaf.name).push(leaf);
-}
-
-for (const [name, matches] of kerievskyUnique) {
-  if (matches.length > 1) {
-    report(false, `Kerievsky smell ${name}`, `${matches.length} leaves (expected exactly 1)`);
-    continue;
-  }
-
+  patternDirectedPresent++;
   const missing = smellContractMissing(matches[0]);
-  report(missing.length === 0, `Kerievsky smell ${name}`, missing.length === 0 ? "" : `missing: ${missing.join("; ")}`);
+  report(missing.length === 0, `pattern-directed smell ${name}`, missing.length === 0 ? "" : `missing: ${missing.join("; ")}`);
+}
+
+// Every leaf heading is on one of the two lists, and no leaf keeps a `Source:` line.
+const listed = new Set([...SMELLS, ...PATTERN_DIRECTED_SMELLS]);
+
+for (const leaf of leaves) {
+  if (leaf.name && !listed.has(leaf.name)) {
+    report(false, `unknown smell leaf heading: ${leaf.name}`, `${leaf.file} is on neither smell list`);
+  }
+
+  if (/^Source:/m.test(leaf.text)) {
+    report(false, `no Source: line in ${leaf.base}.md`, "Source: line present");
+  }
 }
 
 // Navigation index: smells.md carries, per smell, a recognize-by line and a resolving leaf link.

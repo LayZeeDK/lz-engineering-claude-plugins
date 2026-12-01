@@ -2,7 +2,7 @@
 
 Recognize by: a function long enough that you have to scan it to understand what it does.
 
-Source: both (also named by Kerievsky in Ch.4 as Long Method).
+*Aliases: Long Method.*
 
 ## How to recognize
 

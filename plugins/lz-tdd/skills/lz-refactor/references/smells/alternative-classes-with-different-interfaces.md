@@ -2,8 +2,6 @@
 
 Recognize by: classes that do interchangeable jobs but expose them through mismatched interfaces.
 
-Source: both (also named by Kerievsky in Ch.4 as Alternative Classes with Different Interfaces).
-
 ## How to recognize
 
 Two classes that could substitute for one another (they cover the same kind of responsibility), yet

@@ -2,8 +2,6 @@
 
 Recognize by: branching logic that has grown tangled over time: conditionals that select behavior, layer on optional extras, and drive state changes, all accreting in one place.
 
-Source: Kerievsky
-
 ## How to recognize
 
 One unit accumulates conditionals for several distinct jobs at once: choosing which algorithm to run, switching optional or special-case behavior on and off, and deciding which state to move to next. Each new feature adds another branch, so the logic sprawls and the intent behind any one condition gets harder to see. This is broader than

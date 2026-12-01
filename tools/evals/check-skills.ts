@@ -8,7 +8,7 @@
 //                                                  an unknown skill name prints the usage line and exits 2
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { posix } from 'node:path';
-import { evalRepo, evalsRoots, readSuite, type Backend } from './cases.ts';
+import { evalRepo, evalsRoots, readSuite, treeFiles, type Backend } from './cases.ts';
 import { emailShaped, graderKey, publicContact } from './check-cases.ts';
 import { gradeRun, readGraders, type GraderDef } from './grade.ts';
 
@@ -230,16 +230,6 @@ function readLineGraders(repo: string, kinds: readonly Kind[], problems: string[
   }
 
   return new Map([...groups].map(([group, unique]) => [group, [...unique.values()]]));
-}
-
-// Every file under a repository folder, as sorted repository-relative paths; none when it is absent.
-function treeFiles(repo: string, tree: string): string[] {
-  return existsSync(`${repo}/${tree}`)
-    ? readdirSync(`${repo}/${tree}`, { recursive: true })
-        .map((name) => `${tree}/${String(name).replaceAll('\\', '/')}`)
-        .filter((path) => statSync(`${repo}/${path}`).isFile())
-        .sort()
-    : [];
 }
 
 function checkStance(repo: string, tree: string, problems: string[]): void {

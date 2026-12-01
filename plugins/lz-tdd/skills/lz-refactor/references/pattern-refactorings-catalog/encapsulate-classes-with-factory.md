@@ -3,8 +3,8 @@
 Use when: clients instantiate a family of related concrete classes directly, and you would rather they depend only on a shared interface plus one factory.
 
 Direction: To
-GoF pattern: [Factory](../extra-patterns-catalog/factory.md#factory)
-Composed Fowler primitive(s): [Extract Function](../refactorings-catalog/extract-function.md#extract-function), [Move Function](../refactorings-catalog/move-function.md#move-function), [Change Function Declaration](../refactorings-catalog/change-function-declaration.md#change-function-declaration)
+Target pattern: [Factory](../extra-patterns-catalog/factory.md#factory)
+Composed refactorings: [Extract Function](../refactorings-catalog/extract-function.md#extract-function), [Move Function](../refactorings-catalog/move-function.md#move-function), [Change Function Declaration](../refactorings-catalog/change-function-declaration.md#change-function-declaration)
 Functional alternative: [Factory Function](../functional-catalog/factory-function.md#factory)
 
 ## Motivation

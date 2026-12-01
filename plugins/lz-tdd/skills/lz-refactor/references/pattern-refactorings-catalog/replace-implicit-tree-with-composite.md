@@ -3,8 +3,8 @@
 Use when: a tree is represented with nested primitives or ad-hoc structures, and traversing it means special-casing leaves against branches everywhere.
 
 Direction: To
-GoF pattern: [Composite](../patterns-catalog/composite.md#composite)
-Composed Fowler primitive(s): [Extract Class](../refactorings-catalog/extract-class.md#extract-class), [Replace Primitive with Object](../refactorings-catalog/replace-primitive-with-object.md#replace-primitive-with-object)
+Target pattern: [Composite](../patterns-catalog/composite.md#composite)
+Composed refactorings: [Extract Class](../refactorings-catalog/extract-class.md#extract-class), [Replace Primitive with Object](../refactorings-catalog/replace-primitive-with-object.md#replace-primitive-with-object)
 Functional alternative: [Discriminated Union and Fold](../functional-catalog/discriminated-union-and-fold.md#composite)
 
 ## Motivation

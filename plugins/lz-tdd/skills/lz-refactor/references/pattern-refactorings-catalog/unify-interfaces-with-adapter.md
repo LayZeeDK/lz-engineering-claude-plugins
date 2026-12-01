@@ -3,8 +3,8 @@
 Use when: clients want to treat two classes the same way, but the classes expose different interfaces and one of them you cannot change.
 
 Direction: To/Towards
-GoF pattern: [Adapter](../patterns-catalog/adapter.md#adapter)
-Composed Fowler primitive(s): [Extract Function](../refactorings-catalog/extract-function.md#extract-function), [Move Function](../refactorings-catalog/move-function.md#move-function), [Change Function Declaration](../refactorings-catalog/change-function-declaration.md#change-function-declaration)
+Target pattern: [Adapter](../patterns-catalog/adapter.md#adapter)
+Composed refactorings: [Extract Function](../refactorings-catalog/extract-function.md#extract-function), [Move Function](../refactorings-catalog/move-function.md#move-function), [Change Function Declaration](../refactorings-catalog/change-function-declaration.md#change-function-declaration)
 Functional alternative: [First-Class Function](../functional-catalog/first-class-function.md#adapter)
 
 ## Motivation

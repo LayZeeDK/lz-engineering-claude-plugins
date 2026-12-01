@@ -3,8 +3,8 @@
 Use when: code accumulates a result by iterating a mixed collection and branching on each element's type, and that type-branching keeps growing.
 
 Direction: Away
-GoF pattern: [Visitor](../patterns-catalog/visitor.md#visitor)
-Composed Fowler primitive(s): [Extract Function](../refactorings-catalog/extract-function.md#extract-function), [Move Function](../refactorings-catalog/move-function.md#move-function), [Change Function Declaration](../refactorings-catalog/change-function-declaration.md#change-function-declaration)
+Target pattern: [Visitor](../patterns-catalog/visitor.md#visitor)
+Composed refactorings: [Extract Function](../refactorings-catalog/extract-function.md#extract-function), [Move Function](../refactorings-catalog/move-function.md#move-function), [Change Function Declaration](../refactorings-catalog/change-function-declaration.md#change-function-declaration)
 Functional alternative: [Discriminated Union and Fold](../functional-catalog/discriminated-union-and-fold.md#visitor)
 
 ## Motivation

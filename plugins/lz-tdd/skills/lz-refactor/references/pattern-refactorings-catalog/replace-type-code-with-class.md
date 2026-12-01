@@ -3,8 +3,8 @@
 Use when: a field holds one of a fixed set of bare codes (a string or number) that nothing stops callers from getting wrong.
 
 Direction: n/a
-GoF pattern: Class / type-safe value (non-GoF)
-Composed Fowler primitive(s): [Replace Primitive with Object](../refactorings-catalog/replace-primitive-with-object.md#replace-primitive-with-object), [Encapsulate Variable](../refactorings-catalog/encapsulate-variable.md#encapsulate-variable)
+Target pattern: Class / type-safe value (not one of the 23 classic design patterns)
+Composed refactorings: [Replace Primitive with Object](../refactorings-catalog/replace-primitive-with-object.md#replace-primitive-with-object), [Encapsulate Variable](../refactorings-catalog/encapsulate-variable.md#encapsulate-variable)
 Functional alternative: [Branded Type](../functional-catalog/branded-type.md#branded-type)
 
 ## Motivation
@@ -28,8 +28,8 @@ later step. Reach for it once a bare code is being passed around and validated b
 3. Switch each reader from the old code field to the new typed field, one at a time; compile and run the
    tests after each.
 4. When no reader uses the old code field, delete it and the code-to-instance bridge; run the tests.
-5. Optionally, prevent stray instances by making the class's constructor private: the book treats this
-   locking as optional hardening, not a required step.
+5. Optionally, prevent stray instances by making the class's constructor private. This
+   locking is optional hardening, not a required step.
 
 ## Example
 

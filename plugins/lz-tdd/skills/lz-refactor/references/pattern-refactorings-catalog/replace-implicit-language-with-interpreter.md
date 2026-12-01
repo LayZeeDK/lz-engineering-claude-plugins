@@ -3,8 +3,8 @@
 Use when: a class keeps growing methods for each combination of the same few conditions, spelling out by hand a small language it never names.
 
 Direction: To
-GoF pattern: [Interpreter](../patterns-catalog/interpreter.md#interpreter)
-Composed Fowler primitive(s): [Extract Class](../refactorings-catalog/extract-class.md#extract-class), [Extract Superclass](../refactorings-catalog/extract-superclass.md#extract-superclass), [Extract Function](../refactorings-catalog/extract-function.md#extract-function), [Inline Function](../refactorings-catalog/inline-function.md#inline-function)
+Target pattern: [Interpreter](../patterns-catalog/interpreter.md#interpreter)
+Composed refactorings: [Extract Class](../refactorings-catalog/extract-class.md#extract-class), [Extract Superclass](../refactorings-catalog/extract-superclass.md#extract-superclass), [Extract Function](../refactorings-catalog/extract-function.md#extract-function), [Inline Function](../refactorings-catalog/inline-function.md#inline-function)
 Functional alternative: [Discriminated Union and Fold](../functional-catalog/discriminated-union-and-fold.md#interpreter)
 
 ## Motivation

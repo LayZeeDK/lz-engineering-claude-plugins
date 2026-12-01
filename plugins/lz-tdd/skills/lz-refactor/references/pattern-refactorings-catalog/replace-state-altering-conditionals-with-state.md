@@ -3,8 +3,8 @@
 Use when: conditionals scattered through a class both decide what it may do now and choose which state it moves to next.
 
 Direction: To/Towards
-GoF pattern: [State](../patterns-catalog/state.md#state)
-Composed Fowler primitive(s): [Replace Primitive with Object](../refactorings-catalog/replace-primitive-with-object.md#replace-primitive-with-object), [Replace Type Code with Subclasses](../refactorings-catalog/replace-type-code-with-subclasses.md#replace-type-code-with-subclasses), [Replace Conditional with Polymorphism](../refactorings-catalog/replace-conditional-with-polymorphism.md#replace-conditional-with-polymorphism)
+Target pattern: [State](../patterns-catalog/state.md#state)
+Composed refactorings: [Replace Primitive with Object](../refactorings-catalog/replace-primitive-with-object.md#replace-primitive-with-object), [Replace Type Code with Subclasses](../refactorings-catalog/replace-type-code-with-subclasses.md#replace-type-code-with-subclasses), [Replace Conditional with Polymorphism](../refactorings-catalog/replace-conditional-with-polymorphism.md#replace-conditional-with-polymorphism)
 Functional alternative: [Discriminated Union and Fold](../functional-catalog/discriminated-union-and-fold.md#state)
 
 ## Motivation

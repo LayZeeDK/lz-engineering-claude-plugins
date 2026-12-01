@@ -3,8 +3,8 @@
 Use when: a switch or if/else chain selects and runs an action by name or code, and the set of actions keeps changing.
 
 Direction: To/Towards
-GoF pattern: [Command](../patterns-catalog/command.md#command)
-Composed Fowler primitive(s): [Replace Function with Command](../refactorings-catalog/replace-function-with-command.md#replace-function-with-command), [Extract Function](../refactorings-catalog/extract-function.md#extract-function), [Extract Class](../refactorings-catalog/extract-class.md#extract-class)
+Target pattern: [Command](../patterns-catalog/command.md#command)
+Composed refactorings: [Replace Function with Command](../refactorings-catalog/replace-function-with-command.md#replace-function-with-command), [Extract Function](../refactorings-catalog/extract-function.md#extract-function), [Extract Class](../refactorings-catalog/extract-class.md#extract-class)
 Functional alternative: [Thunk and Lazy Value](../functional-catalog/thunk-and-lazy-value.md#command)
 
 ## Motivation

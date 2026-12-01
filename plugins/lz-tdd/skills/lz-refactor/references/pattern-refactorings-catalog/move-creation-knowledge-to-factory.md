@@ -3,8 +3,8 @@
 Use when: the knowledge of which concrete type to build, and how to wire it, is sprawled across the collaborator classes that produce or hold these objects.
 
 Direction: To
-GoF pattern: [Factory](../extra-patterns-catalog/factory.md#factory)
-Composed Fowler primitive(s): [Move Function](../refactorings-catalog/move-function.md#move-function), [Extract Class](../refactorings-catalog/extract-class.md#extract-class), [Move Field](../refactorings-catalog/move-field.md#move-field)
+Target pattern: [Factory](../extra-patterns-catalog/factory.md#factory)
+Composed refactorings: [Move Function](../refactorings-catalog/move-function.md#move-function), [Extract Class](../refactorings-catalog/extract-class.md#extract-class), [Move Field](../refactorings-catalog/move-field.md#move-field)
 Functional alternative: [Factory Function](../functional-catalog/factory-function.md#factory)
 
 ## Motivation

@@ -18,7 +18,7 @@ description: >-
 
 # lz-tpp: Green step by Transformation Priority Premise
 
-This skill operationalizes Robert C. Martin's Transformation Priority Premise (TPP): during
+This skill operationalizes the Transformation Priority Premise (TPP): during
 red-green-refactor TDD, prefer the simplest (highest-priority) code transformation that makes
 the current failing test pass. It applies that transformation, runs the tests, and names the
 transformation it applied.
@@ -183,7 +183,7 @@ plainly and answer directly.
    (for example, use `(constant -> scalar)`: replace the literal 1 with the parameter n).
 6. Apply the TS/JS overlay when it changes the pick: prefer `(if -> while)` and
    `(variable -> assignment)` above the recursion transformations, because JS/TS lacks
-   reliable tail-call optimization -- a source-sanctioned heuristic, not a contradiction of the
+   reliable tail-call optimization -- a heuristic with a stated reason, not a contradiction of the
    canonical list. The same holds in any language without reliable tail-call optimization, such as
    Java, Python, C# and Go. State this whenever it changes the pick.
 7. Impasse check. If the only transformation that passes is low-priority
@@ -201,14 +201,15 @@ plainly and answer directly.
 
 ## TPP is a heuristic, not a law
 
-The ordering is informal, roughly ordered by complexity, and language-specific; the author
-himself hedges it. Treat it as a heuristic and a thinking aid: state WHY the transformation you
+The ordering is informal and rough: it sorts the transformations by approximate complexity, it may
+be wrong in places, and the best order shifts from one language to another. Treat it as a heuristic
+and a thinking aid: state WHY the transformation you
 pick is preferred, and deviate only with a stated reason, which goes in the GREEN line's deviation
 clause. Do not frame any transformation as mandatory.
 
 ## Reference material
 
-- Full 14-item transformation list, provenance, and ordering rationale:
+- Full 14-item transformation list, the ordering's caveats, and ordering rationale:
   [references/transformations.md](references/transformations.md)
 - Fibonacci applied test-by-test in monotonic priority order:
   [references/fibonacci-worked-example.md](references/fibonacci-worked-example.md)

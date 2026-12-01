@@ -3,182 +3,168 @@
     {
       "arm": "names-apply-lz-refactor",
       "ref": "3672f4ac5f51a5236fadf56e1383afd1af475953",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "apply-lz-refactor", "cases": ["apply-lz-refactor-gr4"] }]
+      "models": {
+        "claude-sonnet-5-5": 5,
+        "claude-opus-5-5": 3
+      },
+      "suites": [
+        {
+          "suite": "apply-lz-refactor",
+          "cases": [
+            "apply-lz-refactor-gr4"
+          ]
+        }
+      ]
     },
     {
       "arm": "no-names-apply-lz-refactor",
       "ref": "aeea9b624f30c245d3bac1a51caf8ec2d59e8a7f",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "apply-lz-refactor", "cases": ["apply-lz-refactor-gr4"] }]
+      "models": {
+        "claude-sonnet-5-5": 5,
+        "claude-opus-5-5": 3
+      },
+      "suites": [
+        {
+          "suite": "apply-lz-refactor",
+          "cases": [
+            "apply-lz-refactor-gr4"
+          ]
+        }
+      ]
     },
     {
       "arm": "no-names-apply-lz-refactor-invoke",
       "ref": "aeea9b624f30c245d3bac1a51caf8ec2d59e8a7f",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "apply-lz-refactor-invoke", "cases": ["apply-lz-refactor-invoke-gr4"] }]
+      "models": {
+        "claude-sonnet-5-5": 5,
+        "claude-opus-5-5": 3
+      },
+      "suites": [
+        {
+          "suite": "apply-lz-refactor-invoke",
+          "cases": [
+            "apply-lz-refactor-invoke-gr4"
+          ]
+        }
+      ]
     },
     {
       "arm": "names-apply-lz-refactor-invoke",
       "ref": "3672f4ac5f51a5236fadf56e1383afd1af475953",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "apply-lz-refactor-invoke", "cases": ["apply-lz-refactor-invoke-gr4"] }]
+      "models": {
+        "claude-sonnet-5-5": 5,
+        "claude-opus-5-5": 3
+      },
+      "suites": [
+        {
+          "suite": "apply-lz-refactor-invoke",
+          "cases": [
+            "apply-lz-refactor-invoke-gr4"
+          ]
+        }
+      ]
+    }
+  ],
+  "record": [
+    {
+      "label": "names-restored apply-lz-refactor claude-sonnet-5-5 edited-production (RESULTS.md line 28)",
+      "cell": "no-names-apply-lz-refactor",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "edited-production",
+      "unit": "run",
+      "passed": 4,
+      "total": 5
     },
     {
-      "arm": "names-apply-lz-red-srvx",
-      "ref": "3672f4ac5f51a5236fadf56e1383afd1af475953",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "apply-lz-red-srvx" }]
+      "label": "names-restored apply-lz-refactor claude-sonnet-5-5 leaf-read (RESULTS.md line 29)",
+      "cell": "no-names-apply-lz-refactor",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "leaf-read",
+      "unit": "run",
+      "passed": 0,
+      "total": 5
     },
     {
-      "arm": "names-apply-lz-red-srvx-invoke",
-      "ref": "3672f4ac5f51a5236fadf56e1383afd1af475953",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "apply-lz-red-srvx-invoke" }]
+      "label": "names-restored apply-lz-refactor claude-sonnet-5-5 ran-tests (RESULTS.md line 30)",
+      "cell": "no-names-apply-lz-refactor",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "ran-tests",
+      "unit": "run",
+      "passed": 2,
+      "total": 5
     },
     {
-      "arm": "no-names-apply-lz-red-srvx",
-      "ref": "aeea9b624f30c245d3bac1a51caf8ec2d59e8a7f",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "apply-lz-red-srvx" }]
+      "label": "names-restored apply-lz-refactor claude-sonnet-5-5 refactor-line (RESULTS.md line 31)",
+      "cell": "no-names-apply-lz-refactor",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "refactor-line",
+      "unit": "run",
+      "passed": 2,
+      "total": 5
     },
     {
-      "arm": "no-names-apply-lz-red-srvx-invoke",
-      "ref": "aeea9b624f30c245d3bac1a51caf8ec2d59e8a7f",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "apply-lz-red-srvx-invoke" }]
+      "label": "names-restored apply-lz-refactor claude-sonnet-5-5 skill-fired (RESULTS.md line 32)",
+      "cell": "no-names-apply-lz-refactor",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "skill-fired",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
     },
     {
-      "arm": "no-names-apply-lz-red",
-      "ref": "aeea9b624f30c245d3bac1a51caf8ec2d59e8a7f",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "apply-lz-red", "cases": ["apply-lz-red-r1"] }]
+      "label": "names-restored apply-lz-refactor claude-opus-5-5 edited-production (RESULTS.md line 33)",
+      "cell": "no-names-apply-lz-refactor",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "edited-production",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
     },
     {
-      "arm": "no-names-apply-lz-red-invoke",
-      "ref": "aeea9b624f30c245d3bac1a51caf8ec2d59e8a7f",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "apply-lz-red-invoke", "cases": ["apply-lz-red-invoke-r1"] }]
+      "label": "names-restored apply-lz-refactor claude-opus-5-5 leaf-read (RESULTS.md line 34)",
+      "cell": "no-names-apply-lz-refactor",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "leaf-read",
+      "unit": "run",
+      "passed": 0,
+      "total": 3
     },
     {
-      "arm": "names-apply-lz-red",
-      "ref": "3672f4ac5f51a5236fadf56e1383afd1af475953",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "apply-lz-red", "cases": ["apply-lz-red-r1"] }]
+      "label": "names-restored apply-lz-refactor claude-opus-5-5 ran-tests (RESULTS.md line 35)",
+      "cell": "no-names-apply-lz-refactor",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "ran-tests",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
     },
     {
-      "arm": "names-apply-lz-red-invoke",
-      "ref": "3672f4ac5f51a5236fadf56e1383afd1af475953",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "apply-lz-red-invoke", "cases": ["apply-lz-red-invoke-r1"] }]
+      "label": "names-restored apply-lz-refactor claude-opus-5-5 refactor-line (RESULTS.md line 36)",
+      "cell": "no-names-apply-lz-refactor",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "refactor-line",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
     },
     {
-      "arm": "names-apply-lz-tpp",
-      "ref": "3672f4ac5f51a5236fadf56e1383afd1af475953",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "apply-lz-tpp", "cases": ["apply-lz-tpp-conjured"] }]
-    },
-    {
-      "arm": "names-apply-lz-tpp-invoke",
-      "ref": "3672f4ac5f51a5236fadf56e1383afd1af475953",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "apply-lz-tpp-invoke", "cases": ["apply-lz-tpp-invoke-conjured"] }]
-    },
-    {
-      "arm": "no-names-apply-lz-tpp",
-      "ref": "aeea9b624f30c245d3bac1a51caf8ec2d59e8a7f",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "apply-lz-tpp", "cases": ["apply-lz-tpp-conjured"] }]
-    },
-    {
-      "arm": "no-names-apply-lz-tpp-invoke",
-      "ref": "aeea9b624f30c245d3bac1a51caf8ec2d59e8a7f",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "apply-lz-tpp-invoke", "cases": ["apply-lz-tpp-invoke-conjured"] }]
-    },
-    {
-      "arm": "no-names-apply-lz-tpp-prior-red",
-      "ref": "aeea9b624f30c245d3bac1a51caf8ec2d59e8a7f",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "apply-lz-tpp-prior-red" }]
-    },
-    {
-      "arm": "names-apply-lz-tpp-prior-red",
-      "ref": "3672f4ac5f51a5236fadf56e1383afd1af475953",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "apply-lz-tpp-prior-red" }]
-    },
-    {
-      "arm": "names-doing-lz-red",
-      "ref": "3672f4ac5f51a5236fadf56e1383afd1af475953",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "doing-lz-red", "cases": ["doing-lz-red-08"] }]
-    },
-    {
-      "arm": "names-doing-lz-red-invoke",
-      "ref": "3672f4ac5f51a5236fadf56e1383afd1af475953",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "doing-lz-red-invoke", "cases": ["doing-lz-red-invoke-08"] }]
-    },
-    {
-      "arm": "names-doing-lz-tpp",
-      "ref": "3672f4ac5f51a5236fadf56e1383afd1af475953",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "doing-lz-tpp", "cases": ["doing-lz-tpp-01"] }]
-    },
-    {
-      "arm": "names-doing-lz-tpp-invoke",
-      "ref": "3672f4ac5f51a5236fadf56e1383afd1af475953",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "doing-lz-tpp-invoke", "cases": ["doing-lz-tpp-invoke-01"] }]
-    },
-    {
-      "arm": "no-names-doing-lz-red",
-      "ref": "aeea9b624f30c245d3bac1a51caf8ec2d59e8a7f",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "doing-lz-red", "cases": ["doing-lz-red-08"] }]
-    },
-    {
-      "arm": "no-names-doing-lz-red-invoke",
-      "ref": "aeea9b624f30c245d3bac1a51caf8ec2d59e8a7f",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "doing-lz-red-invoke", "cases": ["doing-lz-red-invoke-08"] }]
-    },
-    {
-      "arm": "no-names-doing-lz-tpp",
-      "ref": "aeea9b624f30c245d3bac1a51caf8ec2d59e8a7f",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "doing-lz-tpp", "cases": ["doing-lz-tpp-01"] }]
-    },
-    {
-      "arm": "no-names-doing-lz-tpp-invoke",
-      "ref": "aeea9b624f30c245d3bac1a51caf8ec2d59e8a7f",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "doing-lz-tpp-invoke", "cases": ["doing-lz-tpp-invoke-01"] }]
-    },
-    {
-      "arm": "no-names-doing-lz-refactor",
-      "ref": "aeea9b624f30c245d3bac1a51caf8ec2d59e8a7f",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "doing-lz-refactor", "cases": ["doing-lz-refactor-00"] }]
-    },
-    {
-      "arm": "no-names-doing-lz-refactor-invoke",
-      "ref": "aeea9b624f30c245d3bac1a51caf8ec2d59e8a7f",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "doing-lz-refactor-invoke", "cases": ["doing-lz-refactor-invoke-00"] }]
-    },
-    {
-      "arm": "names-doing-lz-refactor",
-      "ref": "3672f4ac5f51a5236fadf56e1383afd1af475953",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "doing-lz-refactor", "cases": ["doing-lz-refactor-00"] }]
-    },
-    {
-      "arm": "names-doing-lz-refactor-invoke",
-      "ref": "3672f4ac5f51a5236fadf56e1383afd1af475953",
-      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "doing-lz-refactor-invoke", "cases": ["doing-lz-refactor-invoke-00"] }]
+      "label": "names-restored apply-lz-refactor claude-opus-5-5 skill-fired (RESULTS.md line 37)",
+      "cell": "no-names-apply-lz-refactor",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "skill-fired",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
     }
   ]
 }

@@ -96,7 +96,7 @@ const AWAY = new Set([
 // The Pattern: linkify gate (D-08/D-11). Every leaf's `Pattern:` token is one of three
 // outcomes: a GoF-23 name MUST link to ../patterns-catalog/<slug>.md#<slug>; an extra-5 name MUST link to
 // ../extra-patterns-catalog/<slug>.md#<slug>; a token in NEITHER set (the `n/a -- utility` sentinels +
-// `Class / type-safe value`) MUST carry NO gof/extra link (free text). Membership is EXACT-name set
+// `Class / type-safe value`) MUST NOT link into either pattern catalog (free text). Membership is EXACT-name set
 // lookup, NEVER substring -- so `Factory` (extra) maps to extra-patterns-catalog/factory.md and is
 // never confused with `Factory Method` (patterns-catalog/factory-method.md), Pitfall 1. Pre-Wave-3 the 23
 // pattern tokens are plain names with no link -> 23 FAILs (the EXPECTED instrument-first RED baseline);
@@ -323,12 +323,12 @@ for (const name of NAMES) {
   // `Pattern:` line: if it carries a Markdown link, the declared name is the link text and the
   // link URL is validated; else the declared name is the leading token before ` (` (the parenthetical
   // qualifier, if any). Then EXACT-name set membership decides the required form (never substring).
-  const gofLine = leaf.text.match(/^Pattern:\s*(.+?)\s*$/m);
+  const patternLine = leaf.text.match(/^Pattern:\s*(.+?)\s*$/m);
 
-  if (!gofLine) {
+  if (!patternLine) {
     missing.push("Pattern: field");
   } else {
-    const value = gofLine[1];
+    const value = patternLine[1];
     const link = value.match(/\[([^\]]+)\]\(([^)]+)\)/);
     const declaredName = link ? link[1].trim() : value.split(" (")[0].trim();
     const linkUrl = link ? link[2].trim() : null;
@@ -350,7 +350,7 @@ for (const name of NAMES) {
       }
     } else if (linkUrl && /\.\.\/(?:patterns-catalog|extra-patterns-catalog)\//.test(linkUrl)) {
       // Token naming no real pattern (n/a -- utility, Class / type-safe value) MUST stay free text.
-      missing.push(`Pattern free-text token "${declaredName}" must not carry a gof/extra link`);
+      missing.push(`Pattern free-text token "${declaredName}" must not link into a pattern catalog`);
     }
   }
 

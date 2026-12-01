@@ -16,7 +16,7 @@
 // there is exactly ONE splitter, `splitCells`, and both call it. It is aware of a backslash-escaped
 // pipe, which a bare `line.split("|")` miscounts as a cell boundary.
 //
-// [23.1] TARGET. The principle-backing table named below moved, unchanged, to the repository-only
+// [23.1] TARGET. The principle-backing table named below moved, with one first-cell label changed, to the repository-only
 // provenance/principle-backing-sources.md; the shipped principle-backing.md keeps a two-column
 // Recommendation | Why table that `parseRows` reads only for the correspondence guard.
 //

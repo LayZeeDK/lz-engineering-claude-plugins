@@ -11,9 +11,9 @@ name, and the correspondence guard keys on that cell. Their links are relative t
 folder, not to this file.
 
 Guards that read this file: the row-scoped guards in `tools/lib/row-guards.mjs`, the D-05 honesty gate in
-`tools/lib/provenance-honesty.mjs`, the tier and source topics of the `principle-backing.md` entry in
-`tools/check-red-references.mjs`, and the correspondence guard there, which fails when a recommendation row of the
-shipped file has no row here.
+`tools/lib/provenance-honesty.mjs`, the tier and source checks in `tools/check-red-references.mjs` (each labelled
+with this file's path), and the correspondence guard there, which fails when the shipped file and this file do
+not hold the same recommendation rows.
 
 ## Per-entry content contract
 

@@ -8,7 +8,7 @@
 // cell trips it too. Node builtins only; no deps. Exported for the self-test in
 // provenance-honesty.selftest.mjs.
 //
-// [23.1] The table this gate reads moved, unchanged, to the repository-only
+// [23.1] The table this gate reads moved, with one first-cell label changed, to the repository-only
 // provenance/principle-backing-sources.md; check-red-references hands it that file.
 const ROW_RE = /^\|\s*\[([^\]]+)\]\([^)]*\)\s*\|\s*(.+?)\s*\|\s*(.+?)\s*\|\s*$/;
 const BOOK_RE = /test-driven development by example/i;

@@ -9,8 +9,7 @@ this catalog builds on the mechanical refactorings catalog (`../refactorings-cat
 Direction: `To` = the refactoring completes the named pattern; `To/Towards` = it completes the pattern
 and also supports a keepable partial adoption (stop at the pattern-ready intermediate, or carry on to
 the full pattern); `Away` = it de-patterns; `n/a` = a utility that
-involves no pattern, so direction does not apply. Six refactorings carry `To/Towards`, and the four
-that involve no pattern carry `n/a`.
+involves no pattern, so direction does not apply.
 
 Pattern: the pattern the refactoring involves. It names the pattern, not the destination; read
 `Direction` for which way the refactoring moves. An `Away` refactoring can name the pattern it

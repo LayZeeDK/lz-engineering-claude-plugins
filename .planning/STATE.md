@@ -128,6 +128,16 @@ and the unprimed reviewer on quick 260803-53q showed the loop's own classifier i
 -- the canonical post-green request falls through lz-refactor and lz-red's catch-all takes it.
 Pre-existing since lz-tdd@0.0.2, not a 0.0.3 regression, and the owner chose to fix the classifier
 as a unit rather than take the available two-line patch. Next: `/gsd-plan-phase 22`.
+Lars rulings, 2026-12-01, answering Claude's numbered questions (verbatim "1: What are the options? 2: OK 3: Lose
+it. 4: OK 5: OK"):
+- 2 "OK" on "Reset .planning/estimation-calibration.json? Recommend leave + note": the file stays as it is. Note: its
+  factor 0.5 was clamped from Phase 23 token fields that likely do not compare (output-only versus total), so treat
+  estimates calibrated by it with caution until a phase with comparable fields recalibrates it.
+- 3 "Lose it." on "Keep `clean-code` in plugin.json keywords, although it is also a credited book title?": dropped.
+- 4 "OK" on "Keep the catalog's `[web-only]` marker (legend reworded)": kept.
+- 5 "OK" on "Keep plan 02's neutral path names (refactorings-catalog/, pattern-refactorings-catalog/,
+  patterns-catalog/, red-green-refactor.md, tidying.md)": kept.
+- 1 "What are the options?" on the plan 08 names A/B option and USD cap: asked back; still open.
 Last activity: 2026-12-01 -- Phase 23.1 wave 5 complete: 23.1-07 merged (ba731ca6). check-citations runs over
 plugins/lz-tdd inside `npm --prefix tools/evals run check` and also rejects `## Sources`, `Source:` lines,
 `.planning/` links, planning ids and `Phase N`; check-skills' own surname list is gone; planning ids and authoring

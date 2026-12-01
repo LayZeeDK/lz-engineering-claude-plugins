@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Cross-reference consistency checker for the lz-refactor catalog (PHASE-GATE, run fully at 07-10).
-// Walks every refactoring leaf (fowler-catalog/<slug>.md, excluding README) + every smell leaf
+// Walks every refactoring leaf (refactorings-catalog/<slug>.md, excluding README) + every smell leaf
 // (smells/<slug>.md) + the smell index (smells.md), and asserts:
 //   - every intra-repo Markdown cross-link `](target.md[#anchor])` resolves: the target file exists
 //     and, when an #anchor is given, it resolves to a GitHub-style heading slug in that file;
@@ -27,9 +27,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 // tools -> lz-refactor-workspace -> skills -> .claude -> repo root
 const repoRoot = path.resolve(here, "..", "..", "..", "..");
 const REFERENCES = path.join(repoRoot, "plugins", "lz-tdd", "skills", "lz-refactor", "references");
-const CATALOG = path.join(REFERENCES, "fowler-catalog");
-const KERIEVSKY = path.join(REFERENCES, "kerievsky-catalog");
-const GOF = path.join(REFERENCES, "gof-catalog");
+const CATALOG = path.join(REFERENCES, "refactorings-catalog");
+const KERIEVSKY = path.join(REFERENCES, "pattern-refactorings-catalog");
+const GOF = path.join(REFERENCES, "patterns-catalog");
 const EXTRA = path.join(REFERENCES, "extra-patterns-catalog");
 const FUNCTIONAL = path.join(REFERENCES, "functional-catalog");
 const SMELLS_DIR = path.join(REFERENCES, "smells");
@@ -100,16 +100,16 @@ const collectLeafFiles = (dir) => {
 };
 
 // Kerievsky + gof + extra + functional leaves are sources too, so every outbound link (composed-Fowler
-// links, the linkified Kerievsky ../gof-catalog/<slug>.md#<slug> and ../extra-patterns-catalog/... links,
+// links, the linkified Kerievsky ../patterns-catalog/<slug>.md#<slug> and ../extra-patterns-catalog/... links,
 // the 3 gof Away back-links, gof<->gof Related-patterns links, and the functional-catalog leaves'
-// outbound Correspondence links -- including intra-leaf #anchors and fowler-catalog targets) gets
+// outbound Correspondence links -- including intra-leaf #anchors and refactorings-catalog targets) gets
 // resolution-checked. The inverse-of mutuality guard below stays CATALOG (Fowler)-scoped, so the
 // one-directional Kerievsky<->gof and functional Functional-alternative/Correspondence links are
 // correctly excluded from mutuality.
 const coreGroups = {
-  "fowler-catalog": collectLeafFiles(CATALOG),
-  "kerievsky-catalog": collectLeafFiles(KERIEVSKY),
-  "gof-catalog": collectLeafFiles(GOF),
+  "refactorings-catalog": collectLeafFiles(CATALOG),
+  "pattern-refactorings-catalog": collectLeafFiles(KERIEVSKY),
+  "patterns-catalog": collectLeafFiles(GOF),
   "extra-patterns-catalog": collectLeafFiles(EXTRA),
   "functional-catalog": collectLeafFiles(FUNCTIONAL),
   smells: collectLeafFiles(SMELLS_DIR),
@@ -128,8 +128,8 @@ if (fs.existsSync(SMELLS_INDEX)) {
 for (const extra of [
   path.join(REFERENCES, "..", "SKILL.md"), // the coach router, one dir UP from references/
   path.join(REFERENCES, "principles.md"),
-  path.join(REFERENCES, "beck-tdd-by-example.md"),
-  path.join(REFERENCES, "beck-tidy-first.md"),
+  path.join(REFERENCES, "red-green-refactor.md"),
+  path.join(REFERENCES, "tidying.md"),
   path.join(REFERENCES, "refactoring-without-tests.md"),
 ]) {
   if (fs.existsSync(extra)) {

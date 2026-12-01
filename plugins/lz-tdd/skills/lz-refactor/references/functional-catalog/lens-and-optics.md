@@ -1,7 +1,7 @@
 # Lens and Optics
 
 Use when: reading or updating a value buried several levels deep in immutable data forces long access chains and hand-written copy-on-write spreads.
-Correspondence: alternative-to -> [Hide Delegate](../fowler-catalog/hide-delegate.md#hide-delegate), [Remove Middle Man](../fowler-catalog/remove-middle-man.md#remove-middle-man)
+Correspondence: alternative-to -> [Hide Delegate](../refactorings-catalog/hide-delegate.md#hide-delegate), [Remove Middle Man](../refactorings-catalog/remove-middle-man.md#remove-middle-man)
 Keep the OO form when: the container should conceal its shape behind delegating methods (a genuine Hide Delegate), the nesting is shallow enough that direct access reads fine, or updating in place is acceptable.
 
 ## Idiom

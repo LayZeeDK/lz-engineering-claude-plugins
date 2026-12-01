@@ -15,5 +15,5 @@ Inconsistent approaches to one problem force a reader to learn several solutions
 
 ## Candidate refactorings
 
-- [Substitute Algorithm](../fowler-catalog/substitute-algorithm.md#substitute-algorithm): pick after deciding which approach is preferred (usually the common one, but sometimes the oddball is the better design worth keeping); replace the others with it, after which the now-identical code can be consolidated.
-- [Unify Interfaces with Adapter](../kerievsky-catalog/unify-interfaces-with-adapter.md#unify-interfaces-with-adapter): pick when mismatched interfaces are what force the divergent solution, and wrapping the odd one to share a common interface lets a single approach serve both.
+- [Substitute Algorithm](../refactorings-catalog/substitute-algorithm.md#substitute-algorithm): pick after deciding which approach is preferred (usually the common one, but sometimes the oddball is the better design worth keeping); replace the others with it, after which the now-identical code can be consolidated.
+- [Unify Interfaces with Adapter](../pattern-refactorings-catalog/unify-interfaces-with-adapter.md#unify-interfaces-with-adapter): pick when mismatched interfaces are what force the divergent solution, and wrapping the odd one to share a common interface lets a single approach serve both.

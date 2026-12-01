@@ -2,10 +2,10 @@
 // PRIN-01/02/03 principle-backing structural gate (D-09). A sibling of check-principles.mjs (NOT an
 // overload of that FWL-03-specific checker): same line-oriented topic-token presence model, same
 // [PASS]/[FAIL] + SUMMARY + process.exit(0|1) convention. Asserts, per no-oracle backing reference:
-//   - beck-tdd-by-example.md   : red-green-refactor cycle, the two rules, Fake It, Triangulate,
+//   - red-green-refactor.md    : red-green-refactor cycle, the two rules, Fake It, Triangulate,
 //                                Obvious Implementation, and the lz-tpp seam (PRIN-01);
-//   - beck-tidy-first.md       : structural / behavioral separation, coupling, cohesion, options,
-//                                PLUS >=1 link into ../fowler-catalog/<slug>.md (PRIN-02 core: the
+//   - tidying.md               : structural / behavioral separation, coupling, cohesion, options,
+//                                PLUS >=1 link into ../refactorings-catalog/<slug>.md (PRIN-02 core: the
 //                                overlapping Fowler refactorings are cross-referenced by LINK, PRESENCE
 //                                only -- link RESOLUTION is check-crossrefs's job, no second resolver);
 //   - refactoring-without-tests.md : seams, characterization test, the change algorithm, Sprout, Wrap,
@@ -27,7 +27,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 // tools -> lz-refactor-workspace -> skills -> .claude -> repo root
 const repoRoot = path.resolve(here, "..", "..", "..", "..");
 const REFERENCES = path.join(repoRoot, "plugins", "lz-tdd", "skills", "lz-refactor", "references");
-// Commit 23c8ee2 (2026-07-29) promoted beck-tdd-by-example.md out of the lz-refactor skill and into
+// Commit 23c8ee2 (2026-07-29) promoted the red-green-refactor reference out of the lz-refactor skill and into
 // the PLUGIN-wide references dir, because lz-red consumes it too (lz-red/SKILL.md via
 // ${CLAUDE_PLUGIN_ROOT}, lz-refactor/references/principles.md via ../../../). Entries carry a `dir`
 // override for that split, mirroring check-red-references.mjs -- NOT an existsSync skip: a tolerated
@@ -36,11 +36,11 @@ const REFERENCES = path.join(repoRoot, "plugins", "lz-tdd", "skills", "lz-refact
 const PLUGIN_REFERENCES = path.join(repoRoot, "plugins", "lz-tdd", "references");
 
 // Per-file core topic tokens (D-08 scope; RESEARCH topic-token map). Each entry: a label + a
-// line-matching pattern (case-insensitive). beck-tidy-first also carries a topic asserting >=1
-// fowler-catalog cross-link; PRESENCE only -- link resolution is check-crossrefs's job.
+// line-matching pattern (case-insensitive). tidying.md also carries a topic asserting >=1
+// refactorings-catalog cross-link; PRESENCE only -- link resolution is check-crossrefs's job.
 const FILES = [
   {
-    name: "beck-tdd-by-example.md",
+    name: "red-green-refactor.md",
     dir: PLUGIN_REFERENCES,
     topics: [
       { label: "red-green-refactor cycle", re: /red-green-refactor/i },
@@ -52,7 +52,7 @@ const FILES = [
     ],
   },
   {
-    name: "beck-tidy-first.md",
+    name: "tidying.md",
     topics: [
       { label: "structural change", re: /structural/i },
       { label: "behavioral change", re: /behavioral/i },
@@ -61,7 +61,7 @@ const FILES = [
       { label: "options", re: /options/i },
       // Accept the dirname-relative forms check-crossrefs resolves (bare or ./), not ../,
       // which from references/ would resolve outside the tree and fail the crossref gate.
-      { label: ">=1 fowler-catalog cross-link", re: /\]\((?:\.\/)?fowler-catalog\/[a-z0-9-]+\.md/ },
+      { label: ">=1 refactorings-catalog cross-link", re: /\]\((?:\.\/)?refactorings-catalog\/[a-z0-9-]+\.md/ },
     ],
   },
   {

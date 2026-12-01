@@ -1,7 +1,7 @@
 # First-Class Function
 
 Use when: an object exists only to carry a single method, and you want to pass, return, or swap that behavior as a value.
-Correspondence: dissolves-from -> [Strategy](../gof-catalog/strategy.md#strategy), [Bridge](../gof-catalog/bridge.md#bridge), [Adapter](../gof-catalog/adapter.md#adapter), [Replace Conditional Logic with Strategy](../kerievsky-catalog/replace-conditional-logic-with-strategy.md#replace-conditional-logic-with-strategy), [Unify Interfaces with Adapter](../kerievsky-catalog/unify-interfaces-with-adapter.md#unify-interfaces-with-adapter), [Extract Adapter](../kerievsky-catalog/extract-adapter.md#extract-adapter), [Unify Interfaces](../kerievsky-catalog/unify-interfaces.md#unify-interfaces)
+Correspondence: dissolves-from -> [Strategy](../patterns-catalog/strategy.md#strategy), [Bridge](../patterns-catalog/bridge.md#bridge), [Adapter](../patterns-catalog/adapter.md#adapter), [Replace Conditional Logic with Strategy](../pattern-refactorings-catalog/replace-conditional-logic-with-strategy.md#replace-conditional-logic-with-strategy), [Unify Interfaces with Adapter](../pattern-refactorings-catalog/unify-interfaces-with-adapter.md#unify-interfaces-with-adapter), [Extract Adapter](../pattern-refactorings-catalog/extract-adapter.md#extract-adapter), [Unify Interfaces](../pattern-refactorings-catalog/unify-interfaces.md#unify-interfaces)
 Keep the OO form when: the collaborator carries more than one method, needs identity or lifecycle, holds coordinated mutable state, or a measured hot path favors monomorphic call sites.
 
 ## Idiom
@@ -68,7 +68,7 @@ const checkout = (strategy: DiscountStrategy, price: number): number => strategy
 const due: number = checkout(percentageDiscount(0.1), 100);
 ```
 
-Same behavior; mechanics: run [Replace Conditional Logic with Strategy](../kerievsky-catalog/replace-conditional-logic-with-strategy.md#replace-conditional-logic-with-strategy) in reverse: collapse each single-method strategy class into a function value, run tests between steps.
+Same behavior; mechanics: run [Replace Conditional Logic with Strategy](../pattern-refactorings-catalog/replace-conditional-logic-with-strategy.md#replace-conditional-logic-with-strategy) in reverse: collapse each single-method strategy class into a function value, run tests between steps.
 
 ## When each fits
 

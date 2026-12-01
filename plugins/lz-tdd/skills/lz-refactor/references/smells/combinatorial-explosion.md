@@ -16,4 +16,4 @@ Because the cases are combinations, they grow multiplicatively: each new dimensi
 
 ## Candidate refactorings
 
-- [Replace Implicit Language with Interpreter](../kerievsky-catalog/replace-implicit-language-with-interpreter.md#replace-implicit-language-with-interpreter): pick when the explosion of combination methods is really an unnamed language whose terms you can express as composable objects and evaluate.
+- [Replace Implicit Language with Interpreter](../pattern-refactorings-catalog/replace-implicit-language-with-interpreter.md#replace-implicit-language-with-interpreter): pick when the explosion of combination methods is really an unnamed language whose terms you can express as composable objects and evaluate.

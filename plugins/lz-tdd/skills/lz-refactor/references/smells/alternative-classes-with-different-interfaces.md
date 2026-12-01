@@ -20,6 +20,6 @@ opens the door to unifying what they share.
 
 ## Candidate refactorings
 
-- [Change Function Declaration](../fowler-catalog/change-function-declaration.md#change-function-declaration): pick to rename and reshape methods so the two interfaces match.
-- [Move Function](../fowler-catalog/move-function.md#move-function): pick when one class is missing a method the other has; move behavior so both cover the same set.
-- [Extract Superclass](../fowler-catalog/extract-superclass.md#extract-superclass): pick once the interfaces align; lift the common protocol to a shared parent.
+- [Change Function Declaration](../refactorings-catalog/change-function-declaration.md#change-function-declaration): pick to rename and reshape methods so the two interfaces match.
+- [Move Function](../refactorings-catalog/move-function.md#move-function): pick when one class is missing a method the other has; move behavior so both cover the same set.
+- [Extract Superclass](../refactorings-catalog/extract-superclass.md#extract-superclass): pick once the interfaces align; lift the common protocol to a shared parent.

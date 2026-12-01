@@ -20,8 +20,8 @@ comparisons in one place and lets the type system help catch misuse.
 
 ## Candidate refactorings
 
-- [Replace Primitive with Object](../fowler-catalog/replace-primitive-with-object.md#replace-primitive-with-object): pick when a value has started to carry meaning and needs behavior of its own.
-- [Replace Type Code with Subclasses](../fowler-catalog/replace-type-code-with-subclasses.md#replace-type-code-with-subclasses): pick when a type-code value gates behavior or fields that apply only to some values.
-- [Replace Conditional with Polymorphism](../fowler-catalog/replace-conditional-with-polymorphism.md#replace-conditional-with-polymorphism): pick when conditionals switch on the type code across the code.
-- [Extract Class](../fowler-catalog/extract-class.md#extract-class): pick when several related primitives should become one concept with its own class.
-- [Introduce Parameter Object](../fowler-catalog/introduce-parameter-object.md#introduce-parameter-object): pick when the primitives recur together through signatures.
+- [Replace Primitive with Object](../refactorings-catalog/replace-primitive-with-object.md#replace-primitive-with-object): pick when a value has started to carry meaning and needs behavior of its own.
+- [Replace Type Code with Subclasses](../refactorings-catalog/replace-type-code-with-subclasses.md#replace-type-code-with-subclasses): pick when a type-code value gates behavior or fields that apply only to some values.
+- [Replace Conditional with Polymorphism](../refactorings-catalog/replace-conditional-with-polymorphism.md#replace-conditional-with-polymorphism): pick when conditionals switch on the type code across the code.
+- [Extract Class](../refactorings-catalog/extract-class.md#extract-class): pick when several related primitives should become one concept with its own class.
+- [Introduce Parameter Object](../refactorings-catalog/introduce-parameter-object.md#introduce-parameter-object): pick when the primitives recur together through signatures.

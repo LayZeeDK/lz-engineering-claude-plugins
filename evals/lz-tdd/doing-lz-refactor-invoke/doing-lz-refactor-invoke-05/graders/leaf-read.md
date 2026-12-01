@@ -1,8 +1,8 @@
 ---
 type: tool_used
 tool: Read
-input_match: 'references[\\/]+kerievsky-catalog[\\/]+replace-state-altering-conditionals-with-state\.md'
+input_match: 'references[\\/]+(kerievsky|pattern-refactorings)-catalog[\\/]+replace-state-altering-conditionals-with-state\.md'
 arm: with-only
 ---
 
-The kerievsky-catalog/replace-state-altering-conditionals-with-state.md reference was read.
+The replace-state-altering-conditionals-with-state.md catalog leaf was read.

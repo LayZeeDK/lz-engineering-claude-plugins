@@ -18,6 +18,6 @@ makes each object's state always meaningful.
 
 ## Candidate refactorings
 
-- [Extract Class](../fowler-catalog/extract-class.md#extract-class): pick when the sometimes-used fields form a cluster; give them a class where they are always valid.
-- [Move Function](../fowler-catalog/move-function.md#move-function): pick when the code that uses the temporary fields should follow them into the extracted class.
-- [Introduce Special Case](../fowler-catalog/introduce-special-case.md#introduce-special-case): pick when callers repeatedly check for the not-populated case; give that case its own object.
+- [Extract Class](../refactorings-catalog/extract-class.md#extract-class): pick when the sometimes-used fields form a cluster; give them a class where they are always valid.
+- [Move Function](../refactorings-catalog/move-function.md#move-function): pick when the code that uses the temporary fields should follow them into the extracted class.
+- [Introduce Special Case](../refactorings-catalog/introduce-special-case.md#introduce-special-case): pick when callers repeatedly check for the not-populated case; give that case its own object.

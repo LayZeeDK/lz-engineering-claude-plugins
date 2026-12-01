@@ -89,7 +89,7 @@ const runGate = () => {
 const RED = "plugins/lz-tdd/skills/lz-red/SKILL.md";
 const TPP = "plugins/lz-tdd/skills/lz-tpp/SKILL.md";
 const REFACTOR = "plugins/lz-tdd/skills/lz-refactor/SKILL.md";
-const BECK = "plugins/lz-tdd/references/beck-tdd-by-example.md";
+const BECK = "plugins/lz-tdd/references/red-green-refactor.md";
 
 // THE RATCHET (rule 8). The number of OPEN entries expected at HEAD. Raise it only when a new open
 // evasion is deliberately recorded; LOWER it in the same commit that closes one. Any drift exits 1.

@@ -72,5 +72,5 @@ quiet.register("ada");
 
 ## Related patterns
 
-- [Strategy](../gof-catalog/strategy.md#strategy): a null object behaves like a do-nothing strategy plugged in where a real behavior would go.
-- [State](../gof-catalog/state.md#state): a neutral state object can play a similar role for a context that has an "inactive" state.
+- [Strategy](../patterns-catalog/strategy.md#strategy): a null object behaves like a do-nothing strategy plugged in where a real behavior would go.
+- [State](../patterns-catalog/state.md#state): a neutral state object can play a similar role for a context that has an "inactive" state.

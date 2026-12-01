@@ -21,6 +21,6 @@ clear home and a smaller surface to reason about.
 
 ## Candidate refactorings
 
-- [Extract Class](../fowler-catalog/extract-class.md#extract-class): pick when a subset of fields and their methods form a cohesive unit; split it into its own class.
-- [Extract Superclass](../fowler-catalog/extract-superclass.md#extract-superclass): pick when the class's responsibilities are shared with a sibling and belong on a common parent.
-- [Replace Type Code with Subclasses](../fowler-catalog/replace-type-code-with-subclasses.md#replace-type-code-with-subclasses): pick when a type code inside the class gates behavior that could split into subclasses.
+- [Extract Class](../refactorings-catalog/extract-class.md#extract-class): pick when a subset of fields and their methods form a cohesive unit; split it into its own class.
+- [Extract Superclass](../refactorings-catalog/extract-superclass.md#extract-superclass): pick when the class's responsibilities are shared with a sibling and belong on a common parent.
+- [Replace Type Code with Subclasses](../refactorings-catalog/replace-type-code-with-subclasses.md#replace-type-code-with-subclasses): pick when a type code inside the class gates behavior that could split into subclasses.

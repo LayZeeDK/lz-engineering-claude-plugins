@@ -1,8 +1,8 @@
 ---
 type: tool_used
 tool: Read
-input_match: 'references[\\/]+fowler-catalog[\\/]+replace-conditional-with-polymorphism\.md'
+input_match: 'references[\\/]+(fowler|refactorings)-catalog[\\/]+replace-conditional-with-polymorphism\.md'
 arm: with-only
 ---
 
-The fowler-catalog/replace-conditional-with-polymorphism.md reference was read.
+The replace-conditional-with-polymorphism.md catalog leaf was read.

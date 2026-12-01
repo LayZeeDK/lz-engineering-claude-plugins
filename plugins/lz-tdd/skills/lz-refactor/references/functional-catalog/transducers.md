@@ -1,7 +1,7 @@
 # Transducers
 
 Use when: a chain of map and filter over a large collection allocates a fresh intermediate array at every stage, and those passes show up in a profile.
-Correspondence: alternative-to -> [Replace Loop with Pipeline](../fowler-catalog/replace-loop-with-pipeline.md#replace-loop-with-pipeline)
+Correspondence: alternative-to -> [Replace Loop with Pipeline](../refactorings-catalog/replace-loop-with-pipeline.md#replace-loop-with-pipeline)
 Keep the OO form when: the collection is small enough that the extra arrays never matter, a plain pipeline reads more clearly, or you actually want the intermediate results.
 
 ## Idiom
@@ -50,7 +50,7 @@ function evenSquares(numbers: readonly number[]): number[] {
 }
 ```
 
-Same behavior; mechanics: [Replace Loop with Pipeline](../fowler-catalog/replace-loop-with-pipeline.md#replace-loop-with-pipeline), run tests between steps.
+Same behavior; mechanics: [Replace Loop with Pipeline](../refactorings-catalog/replace-loop-with-pipeline.md#replace-loop-with-pipeline), run tests between steps.
 
 ## When each fits
 

@@ -61,7 +61,7 @@ const SKILL_NAMES = Object.freeze(["lz-red", "lz-tpp", "lz-refactor"]);
 // HISTORY, no longer live: `beck-seam`'s heading was authored in 22-04, and during the
 // instrument-first wave this entry was one of the DELIBERATE RED baselines because the file still
 // carried the older two-way heading. That baseline is CLOSED. The file now carries
-// `## The seam across the three steps` (beck-tdd-by-example.md:68), matching the entry below
+// `## The seam across the three steps` (red-green-refactor.md:68), matching the entry below
 // exactly, and the gate reports beck-seam PASS on the scan floor, the catch-all check and the
 // single-axis check. Do not "repair" this entry -- it is already correct.
 export const ROUTING_SURFACES = Object.freeze(
@@ -158,7 +158,7 @@ export const ROUTING_SURFACES = Object.freeze(
     },
     {
       id: "beck-seam",
-      file: "plugins/lz-tdd/references/beck-tdd-by-example.md",
+      file: "plugins/lz-tdd/references/red-green-refactor.md",
       heading: "The seam across the three steps",
       kind: "router",
       owner: "plugin",

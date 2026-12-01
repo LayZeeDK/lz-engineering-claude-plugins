@@ -206,11 +206,11 @@ report(
 );
 
 // Check 7: both catalog subdirs exist.
-const fowlerDir = isDir(path.join(REFERENCES, "fowler-catalog"));
-const kerievskyDir = isDir(path.join(REFERENCES, "kerievsky-catalog"));
+const fowlerDir = isDir(path.join(REFERENCES, "refactorings-catalog"));
+const kerievskyDir = isDir(path.join(REFERENCES, "pattern-refactorings-catalog"));
 report(
   fowlerDir && kerievskyDir,
-  "SC4 catalog subdirs exist (references/fowler-catalog + references/kerievsky-catalog)",
+  "SC4 catalog subdirs exist (references/refactorings-catalog + references/pattern-refactorings-catalog)",
   fowlerDir && kerievskyDir ? "" : `fowler=${fowlerDir} kerievsky=${kerievskyDir}`
 );
 

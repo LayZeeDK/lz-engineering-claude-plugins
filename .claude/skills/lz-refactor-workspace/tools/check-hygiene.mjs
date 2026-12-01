@@ -40,15 +40,15 @@ const LZ_RED_REFERENCES = path.join(LZ_RED_SKILL_DIR, "references");
 // the lz-tpp carve-out: the plugin-wide references dir is clean-room own-words (DST-04), whereas
 // lz-tpp's references/transformations.md is cited FibTPP and is no-verbatim-EXCLUDED by D-04.
 // MEASURED before this widen (D-21): plugins/lz-tdd/README.md and
-// plugins/lz-tdd/references/beck-tdd-by-example.md were the ONLY two shipped .md files under
-// plugins/ falling outside ALL THREE axes -- and beck-tdd-by-example.md is the file Phase 22
+// plugins/lz-tdd/references/red-green-refactor.md were the ONLY two shipped .md files under
+// plugins/ falling outside ALL THREE axes -- and red-green-refactor.md is the file Phase 22
 // repairs, so the phase's own hygiene re-run would have been a VACUOUS PASS on the one surface it
 // edits. The `[cls] hygiene scope floor` check below is what makes this widen provable rather than
 // merely printed.
 const PLUGIN_ROOT = path.join(repoRoot, "plugins", "lz-tdd");
 const PLUGIN_README = path.join(PLUGIN_ROOT, "README.md");
 const PLUGIN_REFERENCES = path.join(PLUGIN_ROOT, "references");
-const PLUGIN_REFERENCE_ANCHOR = path.join(PLUGIN_REFERENCES, "beck-tdd-by-example.md");
+const PLUGIN_REFERENCE_ANCHOR = path.join(PLUGIN_REFERENCES, "red-green-refactor.md");
 // The one shipped file that names the works the plugin drew on: own words, so all three axes.
 const PLUGIN_ATTRIBUTION = path.join(PLUGIN_ROOT, "ATTRIBUTION.md");
 // Files directly under plugins/lz-tdd that take all three axes; a new one is added here only.
@@ -193,7 +193,7 @@ const missingAnchors = Object.entries({
   "plugin.json": PLUGIN_MANIFEST,
   "marketplace.json": MARKETPLACE_MANIFEST,
   ...Object.fromEntries(PLUGIN_ROOT_FILES.map((f) => [path.relative(repoRoot, f).replaceAll("\\", "/"), f])),
-  "plugins/lz-tdd/references/beck-tdd-by-example.md": PLUGIN_REFERENCE_ANCHOR,
+  "plugins/lz-tdd/references/red-green-refactor.md": PLUGIN_REFERENCE_ANCHOR,
 })
   .filter(([, p]) => !fs.existsSync(p))
   .map(([k]) => k);

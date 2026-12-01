@@ -20,5 +20,5 @@ before moving. When a function draws on several modules, site it with the one wh
 
 ## Candidate refactorings
 
-- [Move Function](../fowler-catalog/move-function.md#move-function): pick when the whole function belongs with the data it envies; move it to that module.
-- [Extract Function](../fowler-catalog/extract-function.md#extract-function): pick when only part of the function envies another module; extract that part first, then move it.
+- [Move Function](../refactorings-catalog/move-function.md#move-function): pick when the whole function belongs with the data it envies; move it to that module.
+- [Extract Function](../refactorings-catalog/extract-function.md#extract-function): pick when only part of the function envies another module; extract that part first, then move it.

@@ -48,7 +48,7 @@ asks; do not restate a reference here. Each path starts at the plugin root.
 The cycle as a whole:
 
 - The red-green-refactor loop, its two rules, the ways to reach a green bar, and which step owns
-  which rule: `${CLAUDE_PLUGIN_ROOT}/references/beck-tdd-by-example.md`
+  which rule: `${CLAUDE_PLUGIN_ROOT}/references/red-green-refactor.md`
 
 Red step, choosing and writing the next failing test:
 
@@ -89,11 +89,11 @@ Refactor step, improving structure without changing behavior:
 - A code smell, how to recognize it, and the refactorings it points to:
   `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/smells.md`
 - A mechanical refactoring such as Extract Function:
-  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/fowler-catalog/README.md`
+  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/refactorings-catalog/README.md`
 - A pattern-directed refactoring, toward a design pattern or away from one:
-  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/kerievsky-catalog/README.md`
+  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/pattern-refactorings-catalog/README.md`
 - One of the 23 classic design patterns:
-  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/gof-catalog/README.md`
+  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/patterns-catalog/README.md`
 - Null Object, Factory, Creation Method, Composed Method or Collecting Parameter:
   `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/extra-patterns-catalog/README.md`
 - A functional idiom, or how a design pattern dissolves into one:
@@ -103,7 +103,7 @@ Refactor step, improving structure without changing behavior:
 - Refactoring code that has no tests: characterization tests, seams, and the safe first moves:
   `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/refactoring-without-tests.md`
 - Tidying, a small structure change made before a behavior change, and when it pays:
-  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/beck-tidy-first.md`
+  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/tidying.md`
 
 A named refactoring, pattern or idiom has its own file beside its catalog's README, and a named smell
 has its own file in the `smells/` folder beside the smell index. Open that file for the full

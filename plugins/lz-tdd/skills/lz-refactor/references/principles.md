@@ -24,7 +24,7 @@ test pass is the add-function hat (lz-tpp's transformation step); the refactor s
 refactoring hat (this skill).
 
 For the TDD loop this seam sits inside (where the green step ends and the refactor step begins),
-see the Beck backing: [Test-Driven Development by Example](../../../references/beck-tdd-by-example.md).
+see the Beck backing: [Test-Driven Development by Example](../../../references/red-green-refactor.md).
 
 ## Why refactor
 
@@ -48,18 +48,18 @@ a separate scheduled activity:
   See the [Duplicated Code](smells/duplicated-code.md) smell.
 - **Preparatory**: before adding a feature or fixing a bug, restructure so the change becomes easy
   ("make the change easy, then make the easy change"). Pick the seam via the `Use when` lines in the
-  [catalog index](fowler-catalog/README.md).
+  [catalog index](refactorings-catalog/README.md).
 - **Comprehension**: as you come to understand code you are reading, fold that understanding back
-  into it: [Rename Variable](fowler-catalog/rename-variable.md),
-  [Extract Function](fowler-catalog/extract-function.md),
-  [Extract Variable](fowler-catalog/extract-variable.md),
-  [Decompose Conditional](fowler-catalog/decompose-conditional.md).
+  into it: [Rename Variable](refactorings-catalog/rename-variable.md),
+  [Extract Function](refactorings-catalog/extract-function.md),
+  [Extract Variable](refactorings-catalog/extract-variable.md),
+  [Decompose Conditional](refactorings-catalog/decompose-conditional.md).
 - **Litter-pickup**: tidy small messes you pass through, as far as is cheap.
 
 Planned, dedicated refactoring is the exception; prefer continuous, opportunistic cleanup.
 
 For separating structural change from behavioral change, and the economics of when a small cleanup
-pays for itself, see the Beck backing: [Tidy First?](beck-tidy-first.md).
+pays for itself, see the Beck backing: [Tidy First?](tidying.md).
 
 ## How to refactor safely
 

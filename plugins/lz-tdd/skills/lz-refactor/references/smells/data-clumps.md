@@ -18,6 +18,6 @@ one home and shortens every signature that used to spell the group out.
 
 ## Candidate refactorings
 
-- [Extract Class](../fowler-catalog/extract-class.md#extract-class): pick when the clump appears as fields; give it its own class so behavior can gather there.
-- [Introduce Parameter Object](../fowler-catalog/introduce-parameter-object.md#introduce-parameter-object): pick when the clump appears in parameter lists; replace the group with one object.
-- [Preserve Whole Object](../fowler-catalog/preserve-whole-object.md#preserve-whole-object): pick when a caller already holds an object carrying the clump and could pass it whole.
+- [Extract Class](../refactorings-catalog/extract-class.md#extract-class): pick when the clump appears as fields; give it its own class so behavior can gather there.
+- [Introduce Parameter Object](../refactorings-catalog/introduce-parameter-object.md#introduce-parameter-object): pick when the clump appears in parameter lists; replace the group with one object.
+- [Preserve Whole Object](../refactorings-catalog/preserve-whole-object.md#preserve-whole-object): pick when a caller already holds an object carrying the clump and could pass it whole.

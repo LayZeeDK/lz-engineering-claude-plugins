@@ -5,12 +5,12 @@
 //   - each of the 24 canonical smell names is present EXACTLY once as a leaf's level-1 heading
 //     (identity, not cardinality), no dupes, filename = kebab-case slug of the name;
 //   - each smell leaf carries a one-line `Recognize by:` selector and a `## Candidate refactorings`
-//     section whose links resolve to real fowler-catalog leaves (file exists; #anchor resolves);
+//     section whose links resolve to real refactorings-catalog leaves (file exists; #anchor resolves);
 //   - references/smells.md is a navigation index carrying, per smell, a recognize-by line and a
 //     link to that smell's leaf that resolves.
 // The index + candidate links stay RED until 07-10 authors the smell leaves + fills the index --
 // that is the expected baseline. Throwaway; node builtins only; mirrors verify-scaffold.mjs.
-// Phase 8 fold (D-05, KRV-03): candidate links also resolve kerievsky-catalog targets; a leaf MAY
+// Phase 8 fold (D-05, KRV-03): candidate links also resolve pattern-refactorings-catalog targets; a leaf MAY
 // carry a `Source:` tag (Fowler|Kerievsky|both, default Fowler); Kerievsky-unique leaves are
 // contract-checked; overlap smells must be deduped (tag the Fowler leaf `both`, no second leaf).
 // RED against the empty smells set by design (0/24).
@@ -181,11 +181,11 @@ console.log(`  smells dir: ${path.relative(repoRoot, SMELLS_DIR)}`);
 console.log(`  smell leaves found: ${leaves.length}`);
 console.log("");
 
-// Candidate-link resolution within a smell leaf: every ](...(fowler|kerievsky)-catalog/<leaf>.md[#a])
+// Candidate-link resolution within a smell leaf: every ](...(refactorings|pattern-refactorings)-catalog/<leaf>.md[#a])
 // resolves. Broadened for the D-05 fold -- a unique Kerievsky smell's candidates are mostly Kerievsky
-// refactorings; the path.resolve(REFERENCES, "smells", rel) base still handles ../kerievsky-catalog/.
+// refactorings; the path.resolve(REFERENCES, "smells", rel) base still handles ../pattern-refactorings-catalog/.
 const candidateLinksResolve = (leaf) => {
-  const linkRe = /\]\(([^)\s]*(?:fowler|kerievsky)-catalog\/[a-z0-9-]+\.md(?:#[^)\s]+)?)\)/g;
+  const linkRe = /\]\(([^)\s]*(?:refactorings|pattern-refactorings)-catalog\/[a-z0-9-]+\.md(?:#[^)\s]+)?)\)/g;
   const problems = [];
   let count = 0;
   let m;

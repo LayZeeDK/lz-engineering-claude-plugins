@@ -13,7 +13,7 @@
 // Phase 8 fold (D-05, KRV-03): candidate links also resolve pattern-refactorings-catalog targets; the
 // four pattern-directed smells are contract-checked; an overlap smell keeps one leaf (no second leaf).
 // Phase 23.1 (D-08): the smell sets come from the two lists below, not from per-leaf `Source:` tags,
-// which left the shipped text; a leftover `Source:` line fails.
+// which left the shipped text; tools/evals/check-citations.ts fails a leftover `Source:` line, tree-wide.
 // RED against the empty smells set by design (0/24).
 //   node .claude/skills/lz-refactor-workspace/tools/check-smells.mjs
 import fs from "node:fs";
@@ -274,16 +274,12 @@ for (const name of PATTERN_DIRECTED_SMELLS) {
   report(missing.length === 0, `pattern-directed smell ${name}`, missing.length === 0 ? "" : `missing: ${missing.join("; ")}`);
 }
 
-// Every leaf heading is on one of the two lists, and no leaf keeps a `Source:` line.
+// Every leaf heading is on one of the two lists.
 const listed = new Set([...SMELLS, ...PATTERN_DIRECTED_SMELLS]);
 
 for (const leaf of leaves) {
   if (leaf.name && !listed.has(leaf.name)) {
     report(false, `unknown smell leaf heading: ${leaf.name}`, `${leaf.file} is on neither smell list`);
-  }
-
-  if (/^Source:/m.test(leaf.text)) {
-    report(false, `no Source: line in ${leaf.base}.md`, "Source: line present");
   }
 }
 

@@ -262,8 +262,6 @@ for (const name of SMELLS) {
 
 // Pattern-directed smells: each present EXACTLY once with the smell-leaf contract. A second leaf for any
 // listed smell (an un-deduped overlap) fails here or in the loop above, by count.
-let patternDirectedPresent = 0;
-
 for (const name of PATTERN_DIRECTED_SMELLS) {
   const matches = byName.get(name) || [];
 
@@ -272,7 +270,6 @@ for (const name of PATTERN_DIRECTED_SMELLS) {
     continue;
   }
 
-  patternDirectedPresent++;
   const missing = smellContractMissing(matches[0]);
   report(missing.length === 0, `pattern-directed smell ${name}`, missing.length === 0 ? "" : `missing: ${missing.join("; ")}`);
 }

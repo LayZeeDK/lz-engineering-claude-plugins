@@ -388,19 +388,9 @@ check("kanbanEssayNamedInRow: OLD file-scoped needle PASSES that same evasion", 
 check("kanbanEssayNamedInRow: row citing the BOOK instead of the essay -> FAIL", verdict(ROW_SCOPED_GUARDS.kanbanEssayNamedInRow(KANBAN_BOOK_EVASION)), false);
 check("kanbanEssayNamedInRow: empty text -> FAIL (anti-vacuity)", verdict(ROW_SCOPED_GUARDS.kanbanEssayNamedInRow("")), false);
 
-// -- 5. mockistCounterpointRowAttributed. Evasion: strip the attribution from the ROW's Source cell while
-// a prose line still carries the phrase, which is exactly what kept the old bare file-wide `includes`
-// needle green under a label naming the mockist subject AND an attribution relation.
-const MOCKIST_ROW_EVASION = mutate(
-  BACKING,
-  "Guided by Tests -- the school name is Fowler's label for the position, not one these authors gave themselves",
-  "Guided by Tests"
-);
-
-check("mockistCounterpointRowAttributed: pristine row attributes the label to Fowler -> PASS", verdict(ROW_SCOPED_GUARDS.mockistCounterpointRowAttributed(BACKING)), true);
-check("mockistCounterpointRowAttributed: EVASION (row's Source cell stripped, prose still says it) -> FAIL", verdict(ROW_SCOPED_GUARDS.mockistCounterpointRowAttributed(MOCKIST_ROW_EVASION)), false);
-check("mockistCounterpointRowAttributed: OLD file-scoped needle PASSES that same evasion", OLD_NEEDLES.mockistCounterpointRowAttributed(MOCKIST_ROW_EVASION), true);
-check("mockistCounterpointRowAttributed: empty text -> FAIL (anti-vacuity)", verdict(ROW_SCOPED_GUARDS.mockistCounterpointRowAttributed("")), false);
+// -- [23.1] Case 5, mockistCounterpointRowAttributed, is deleted with its guard (retired with the N7
+// attribution gate). BACKING keeps the mockist row: the parseRows count and the correspondence fixtures
+// below use it.
 
 // -- exactly-one-row rule: a DUPLICATED row must FAIL as loudly as a missing one, or the guard silently
 // asserts about whichever copy it happened to find first.
@@ -446,12 +436,11 @@ console.log("");
 
 console.log("lib/row-guards.mjs -- export roster (a count alone cannot see a renamed or swapped guard)");
 check(
-  "ROW_SCOPED_GUARDS exports exactly the five named row-scoped guards",
+  "ROW_SCOPED_GUARDS exports exactly the four named row-scoped guards",
   Object.keys(ROW_SCOPED_GUARDS).sort(),
   [
     "failureVsErrorRowBacked",
     "kanbanEssayNamedInRow",
-    "mockistCounterpointRowAttributed",
     "seamRowBacked",
     "threeLawsRowBacked",
   ]
@@ -461,7 +450,7 @@ check(
   Object.keys(OLD_NEEDLES).sort(),
   Object.keys(ROW_SCOPED_GUARDS).sort()
 );
-check("RETIRED_LABELS carries exactly sixty-four composed labels", RETIRED_LABELS.length, 64);
+check("RETIRED_LABELS carries exactly sixty-five composed labels", RETIRED_LABELS.length, 65);
 // [lc9] REPLACES the `/^[a-z-]+\.md: /` shape assertion, which FAILS on four of the 58 added retirements
 // -- the auto-generated scaffold label puts its bracket prefix FIRST, the byte-identity label has no
 // colon after the filename, the owned-source label has no filename prefix at all, and a

@@ -912,53 +912,16 @@ report(
   taxonomyCopyHits.length === 0 ? "" : `${taxonomyCopyHits.length} copy/copies: ${taxonomyCopyHits.join("; ")}`
 );
 
-// [lc9] N7 ATTRIBUTION GATE. Read strictly, the current clause names the school's PROPONENTS rather
-// than its NAMERS. The label is Fowler's own contribution, and the counterpoint POSITION stays sourced
-// where it already is. ONE report over TWO files, because it is one claim restated in a dependent --
-// the same reasoning the owned-source count guard records for its own two-file shape.
+// [23.1] The [lc9] N7 attribution gate ("mockist label attributed to Fowler at both sites") is RETIRED
+// BY NAME in RETIRED_LABELS. Its whole subject was the attribution of the school's name, which left the
+// shipped text when the tree stopped naming people: anti-patterns.md now describes the school by what
+// it does with collaborators, and no name-free needle can assert an attribution that is no longer
+// made. Its row-scoped half, `mockistCounterpointRowAttributed`, retired with it.
 //
-// [lc9] BOTH halves are now scoped to what the LABEL claims. The needle was a bare file-wide
-// `includes("Fowler's label")`: it enforced "at both sites" (two files) and NOTHING ELSE in the label --
-// not the mockist SUBJECT, not the ATTRIBUTION RELATION. anti-patterns.md carries FOUR mockist mentions
-// and ONE attribution, so the gate could not tell whether the attribution was attached to the right one
-// and stayed green if it moved to an unrelated sentence while every mockist mention went bare.
-//   - anti-patterns.md: the attribution must appear WITH its subject, within a bounded window. Whole-text
-//     rather than per-line, because the live site wraps.
-//   - principle-backing.md: the attribution lives in a TABLE ROW's Source cell, and this file already had
-//     `backingRows` + `rowCellGuard` for that table, so the gate uses the row machinery rather than
-//     inventing a second mechanism. See lib/row-guards.mjs.
-// Still ONE report, so the emitted-check count is unchanged.
-// [23.1] The row guards read the provenance file, which holds the Source and Access tier columns the
+// The row guards below read the provenance file, which holds the Source and Access tier columns the
 // shipped file no longer carries; `backingText` (the shipped file) feeds the correspondence guard.
 const backingText = readOrEmpty(principleBackingPath);
 const provenanceText = readOrEmpty(PROVENANCE_PATH);
-
-const FOWLER_LABEL_LABEL = "[lc9] mockist label attributed to Fowler at both sites";
-const MOCKIST_ATTRIBUTION_RE = /mockist[\s\S]{0,80}Fowler's label/i;
-const fowlerLabelHits = [];
-const antiPatternsPath = path.join(REFERENCES, "anti-patterns.md");
-
-try {
-  if (!MOCKIST_ATTRIBUTION_RE.test(fs.readFileSync(antiPatternsPath, "utf8"))) {
-    fowlerLabelHits.push("anti-patterns.md: no site ties the attribution to the mockist school");
-  }
-} catch (err) {
-  fowlerLabelHits.push(`anti-patterns.md: UNREADABLE (${err.code ?? err.message})`);
-}
-
-// A MISSING principle-backing.md yields "" here, and the row guard FAILS on "" -- proven by the
-// anti-vacuity control in the selftest -- so this half fails closed without an existsSync branch.
-const mockistRowGuard = ROW_SCOPED_GUARDS.mockistCounterpointRowAttributed(provenanceText);
-
-if (!mockistRowGuard.ok) {
-  fowlerLabelHits.push(`principle-backing.md: ${mockistRowGuard.why}`);
-}
-
-report(
-  fowlerLabelHits.length === 0,
-  FOWLER_LABEL_LABEL,
-  fowlerLabelHits.length === 0 ? "" : fowlerLabelHits.join("; ")
-);
 
 // [SCOPE 0.0.3] N8 inline-rule PRESENCE gate REMOVED, for the same reason as SEAM-02 above: it
 // mandated the side-qualification rule inside the ALREADY SHIPPED lz-tpp router, which the 0.0.3
@@ -1098,13 +1061,16 @@ report(correspondence.ok, CORRESPONDENCE_LABEL, correspondence.why);
 // lz-tpp points at both neighbours, TD-02 asserts lz-refactor points back at the red step. Carried as
 // its own term rather than folded into the +1 above, so each decision stays legible on its own line.
 //
-// [23.1] +1 for the principle-backing correspondence guard, so 126:
+// [23.1] +1 for the principle-backing correspondence guard, then -1 for the retired N7 attribution
+// gate, so 125:
 //
-//   125 ([53q] baseline) + 1 (correspondence guard) = 126
+//   125 ([53q] baseline) + 1 (correspondence guard) - 1 (N7 attribution gate retired) = 125
 //
 // The tier, source and row guards that moved to the provenance file changed their path, not their
-// labels, so they add and retire nothing.
-const EXPECTED_CHECKS = 126;
+// labels, so they add and retire nothing. The count is back at 125, so a bare count could not tell this
+// swap from no change: the new label in NEW_LABELS and the retired one in RETIRED_LABELS are what make
+// it visible.
+const EXPECTED_CHECKS = 125;
 const ROSTER_LABEL = "[2ig] roster integrity: exact emitted-check count";
 
 // Every label the surviving [2ig] round and the [lc9] round ADD, composed exactly as emitted
@@ -1141,6 +1107,10 @@ const ROSTER_LABEL = "[2ig] roster integrity: exact emitted-check count";
 // reads each label off the same guard object that carries it to the report call. FOUR more are
 // CONSTANT-derived, listed below through the very constants their own report calls push. Converting them
 // needs one rename proof each and is out of scope here.
+//
+// [23.1] Still 13 entries, now 6 literals and 7 rename-blind: the correspondence guard's label joins as
+// a literal, and FOWLER_LABEL_LABEL, one of the four constant-derived entries, left with the retired N7
+// gate.
 const NEW_LABELS = [
   ...TWO_IG_GUARDS.map((guard) => guard.label),
   "[wev G17] no bare unqualified contested word in the shipped tree",
@@ -1154,7 +1124,6 @@ const NEW_LABELS = [
   RAGGED_TABLE_LABEL,
   LINK_RESOLVES_LABEL,
   TAXONOMY_COPY_LABEL,
-  FOWLER_LABEL_LABEL,
   // [23.1] Spelled out, not the constant, so a rename at the emission site fires missingNewLabels.
   "principle-backing.md: [23.1] every recommendation row has a provenance row",
 ];

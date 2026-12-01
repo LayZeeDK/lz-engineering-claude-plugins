@@ -177,6 +177,70 @@ test('a lower-case group label inside a link target or a plugin-root path is rep
   );
 });
 
+test('a surname or group label joined by a hyphen, slash or underscore, before an extension or in quotes is reported in any case', () => {
+  const text = [
+    'Open ash-catalog, ../quill/ and WREN_NOTES; see wren.md.',
+    '{ "keywords": ["quill", "gof"] }',
+    'the sibling catalogs (gof / ash / extra) differ.',
+    'ash, quill and wren in prose stay, and so does a gof.',
+  ].join('\n');
+
+  assert.deepEqual(byLine(citations({ 'notes.md': text })), ['1 ash', '1 quill', '1 WREN', '1 wren', '2 quill', '2 gof', '3 gof', '3 ash']);
+});
+
+test('a surname or group label inside a code span is reported in any case', () => {
+  assert.deepEqual(byLine(citations({ 'notes.md': 'Run `make quill now` or `gof`; quill between spans stays.' })), ['1 quill', '1 gof']);
+});
+
+test('the hyphenated group labels and the cleancoder host are reported in any case, and a surname anywhere in a URL', () => {
+  const text = ['The classic Gang-of-Four patterns; gang-of-four; Uncle-Bob.', 'https://blog.cleancoder.com/uncle-bob/x.html and https://example.org/joash/'].join('\n');
+
+  assert.deepEqual(byLine(citations({ 'notes.md': text })), ['1 Gang-of-Four', '1 gang-of-four', '1 Uncle-Bob', '2 cleancoder', '2 uncle-bob', '2 ash']);
+});
+
+test('a title or full name broken across a line break is reported at its start line, with single spaces', () => {
+  assert.deepEqual(byLine(citations({ 'notes.md': 'Intro.\nRead Two\n  Words today; Pat\nQuill spoke.' })), ['2 Two Words', '3 Pat Quill']);
+});
+
+test('a title or name in underscore italics is reported', () => {
+  assert.deepEqual(byLine(citations({ 'notes.md': 'Read _Two Words_ as _Ash_ wrote.' })), ['1 Two Words', '1 Ash']);
+});
+
+test('a title of three words or more matches in any case, a two-word one as written, and trailing ?, . or ! is optional', () => {
+  assert.deepEqual(
+    byLine(
+      citations({
+        'ATTRIBUTION.md': attribution({ talks: '- Pat Quill: The Long Quiet Talk? (2010).', articles: '- Sam Wren: Plain Piece. (2003).' }),
+        'notes.md': 'the long quiet talk here.\nPlain Piece without its dot; plain piece stays.',
+      }),
+    ),
+    ['1 the long quiet talk', '2 Plain Piece'],
+  );
+});
+
+test('a title with a comma subtitle also yields its main part alone', () => {
+  assert.deepEqual(creditNeedles(attribution({ books: '- Jo Ash, _Two Words, Guided by Tests_ (2001).' }), []).titles, [
+    'Two Words, Guided by Tests',
+    'Two Words',
+    'Quiet Talk',
+    'Plain Piece',
+  ]);
+});
+
+test('a chapter citation is reported without the dot and in any case, but not a plural', () => {
+  assert.deepEqual(byLine(citations({ 'notes.md': 'See Ch 9, ch. 9 and CHAPTER 9; Chapters 2 stays.' })), ['1 Ch 9', '1 ch. 9', '1 CHAPTER 9']);
+});
+
+test('an "et al." author yields the named author as a needle', () => {
+  assert.deepEqual(creditNeedles(attribution({ books: '- Gamma et al., _Two Words: A Subtitle_ (1994).' }), []).authors, ['Gamma', 'Pat Quill', 'Sam Wren']);
+});
+
+test('a nested list item under a credit is a problem, not part of the credit above it', () => {
+  assert.deepEqual(creditNeedles(attribution({ articles: '- Sam Wren: Plain Piece (2003).\n  - Hidden Piece (2007).' })).problems, [
+    'plugins/lz-tdd/ATTRIBUTION.md:14: unreadable credit "  - Hidden Piece (2007)."',
+  ]);
+});
+
 test('ATTRIBUTION.md itself gets only the chapter rule', () => {
   assert.deepEqual(
     citations({
@@ -295,6 +359,7 @@ test('the committed ATTRIBUTION.md parses without a problem into these needles, 
       'Unit Testing: Principles, Practices, and Patterns',
       'Unit Testing',
       'Growing Object-Oriented Software, Guided by Tests',
+      'Growing Object-Oriented Software',
       'xUnit Test Patterns: Refactoring Test Code',
       'xUnit Test Patterns',
       '99 Bottles of OOP',
@@ -311,6 +376,7 @@ test('the committed ATTRIBUTION.md parses without a problem into these needles, 
       'Inversion of Control Containers and the Dependency Injection pattern',
       'Introducing BDD',
       '3A - Arrange, Act, Assert',
+      '3A - Arrange',
       'Naming standards for unit tests',
     ],
     authors: [

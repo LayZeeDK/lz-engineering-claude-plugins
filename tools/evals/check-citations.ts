@@ -1,6 +1,7 @@
 // Citation check: the shipped plugin text names practices and cites no source. It reports chapter citations, the
-// titles and author names that plugins/lz-tdd/ATTRIBUTION.md lists, author surnames inside link targets and plugin
-// paths, and stand-ins such as "the book"; ATTRIBUTION.md is the one place credit lives. Repository-only; nothing
+// titles and author names that plugins/lz-tdd/ATTRIBUTION.md lists, author surnames and group labels in any case inside
+// paths, code spans, quoted strings and URLs, and stand-ins such as "the book"; ATTRIBUTION.md is the one place credit
+// lives. Repository-only; nothing
 // here ships with the plugin.
 //
 //   node tools/evals/check-citations.ts [path...]   scans plugins/lz-tdd, or the named files and folders inside the
@@ -32,7 +33,7 @@ const conceptNames: readonly Concept[] = [
   { name: 'Test-Driven Development', reason: 'the name of the practice the whole plugin serves' },
 ];
 
-const chapterCitation = /\bCh\.\s?\d+(?:-\d+)?|\b[Cc]hapter \d+/g;
+const chapterCitation = /\bch(?:\.\s?|\s)\d+(?:-\d+)?|\bchapter \d+/gi;
 
 interface Citation {
   readonly line: number;
@@ -40,24 +41,25 @@ interface Citation {
   readonly citation: string;
 }
 
-// Each line's matches, left to right; a match inside an earlier, longer one (the surname inside a full name) is the
-// same mention and is dropped.
+// The file's matches, left to right, each at the line and column where it starts; a title or name may run across a line
+// break and is reported with single spaces. A match inside an earlier, longer one (the surname inside a full name) is
+// the same mention and is dropped.
 function matches(text: string, patterns: readonly RegExp[]): Citation[] {
-  return text.split('\n').flatMap((lineText, index) => {
-    const found = patterns
-      .flatMap((pattern) => [...lineText.matchAll(pattern)])
-      .sort((left, right) => left.index - right.index || right[0].length - left[0].length);
-    let end = 0;
+  const lineStarts = [0, ...[...text.matchAll(/\n/g)].map(({ index }) => index + 1)];
+  const found = patterns
+    .flatMap((pattern) => [...text.matchAll(pattern)])
+    .sort((left, right) => left.index - right.index || right[0].length - left[0].length);
+  let end = 0;
 
-    return found.flatMap((match) => {
-      if (match.index < end) {
-        return [];
-      }
+  return found.flatMap((match) => {
+    if (match.index < end) {
+      return [];
+    }
 
-      end = match.index + match[0].length;
+    end = match.index + match[0].length;
+    const line = lineStarts.findLastIndex((start) => start <= match.index);
 
-      return [{ line: index + 1, column: match.index + 1, citation: match[0] }];
-    });
+    return [{ line: line + 1, column: match.index - (lineStarts[line] ?? 0) + 1, citation: match[0].replace(/\s+/g, ' ') }];
   });
 }
 
@@ -69,7 +71,10 @@ interface Credit {
 const unreadable: Credit = { authors: [], titles: [] };
 
 function names(list: string): string[] {
-  return list.split(/, | and /).filter((name) => name !== '');
+  return list
+    .replace(/ et al\.$/, '')
+    .split(/, | and /)
+    .filter((name) => name !== '');
 }
 
 // A book: "Ash and Rowe, _Title: A Subtitle_, 2nd edition (2001)."
@@ -115,14 +120,15 @@ interface Entry {
   text: string;
 }
 
-// The non-blank lines with their line numbers, each wrapped list item joined onto one line.
+// The non-blank lines with their line numbers, each wrapped list item joined onto one line. A nested list item stays its
+// own entry, so the strict parse reports it.
 function entries(text: string): Entry[] {
   const found: Entry[] = [];
 
   for (const [index, line] of text.replace(/\r\n?/g, '\n').split('\n').entries()) {
     const last = found.at(-1);
 
-    if (last?.text.startsWith('- ') === true && /^ {2,}\S/.test(line)) {
+    if (last?.text.startsWith('- ') === true && /^ {2,}(?!- )\S/.test(line)) {
       last.text += ` ${line.trim()}`;
     } else if (line.trim() !== '') {
       found.push({ line: index + 1, text: line });
@@ -185,10 +191,13 @@ function readCredits(text: string): { credits: Credit[]; problems: string[] } {
   return { credits, problems };
 }
 
-// A title as written and, for "Title: A Subtitle", the short title; a "The" title also without "The". A one-word form
-// such as "Boundaries" is a plain word in the plugin's prose, so only forms of two words or more count.
+const subtitleSeparator = /: |, /;
+
+// A title as written and, for "Title: A Subtitle" or "Title, A Subtitle", the short title; a "The" title also without
+// "The". A one-word form such as "Boundaries" is a plain word in the plugin's prose, so only forms of two words or more
+// count.
 function titleForms(title: string): string[] {
-  const short = title.split(': ')[0] ?? title;
+  const short = title.split(subtitleSeparator)[0] ?? title;
   const forms = short === title ? [title] : [title, short];
 
   return forms.flatMap((form) => (form.startsWith('The ') ? [form, form.slice(4)] : [form])).filter((form) => /\s/.test(form));
@@ -214,9 +223,11 @@ export function creditNeedles(text: string, concepts: readonly Concept[] = conce
 }
 
 // Forms that stand in for a source without naming it, so ATTRIBUTION.md cannot list them: pronouns and "the book"
-// phrases in any case, and group labels and acronyms only as written (a lower-case "gof" belongs to the path rule).
+// phrases in any case, group labels and acronyms in prose only as written (a lower-case "gof" belongs to the token
+// rules), and the hyphenated labels and the blog host in any case.
 const pronounAndPhraseStandIns = /\b(?:she|hers?|he|his|him|himself|the (?:book|talk|article|essay|post|chapter|blog|authors?))\b/gi;
 const labelStandIns = /\b(?:GoF|Gang of Four|GOOS|POODR|Uncle Bob)\b/g;
+const joinedLabelStandIns = /(?<![a-z0-9])(?:gang-of-four|uncle-bob|cleancoder)(?![a-z0-9])/gi;
 // Group labels that name a source as a folder or file name, as in "gof-catalog".
 const pathLabels: readonly string[] = ['gof', 'goos', 'poodr'];
 
@@ -224,37 +235,56 @@ function surname(name: string): string {
   return name.split(' ').at(-1) ?? name;
 }
 
-// A title or name becomes a regex only as its literal text.
-function literal(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// A title or name becomes a regex only as its literal text, its words apart by any whitespace, a line break included.
+function phrase(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replaceAll(' ', '\\s+');
 }
 
+// Letters and digits, not \w, so "_Title_" in underscore italics still matches.
 function wholeWords(source: string, flags = 'g'): RegExp {
-  return new RegExp(`(?<![\\w])${source}(?![\\w])`, flags);
+  return new RegExp(`(?<![A-Za-z0-9])${source}(?![A-Za-z0-9])`, flags);
 }
 
-// "Title: A Subtitle" is also written "Title a subtitle" or "Title by Subtitle", so its full form matches in any case
-// with the colon optional.
+// A title matches with its closing ?, . or ! optional, and "Title: A Subtitle" also as "Title a subtitle". A form of
+// three words or more matches in any case; a two-word form such as "Clean Code" or "Design Patterns" is also an
+// ordinary phrase in lower case, so it matches only as written.
 function titlePattern(title: string): RegExp {
-  const [short = title, ...subtitle] = title.split(': ');
+  const bare = title.replace(/[?.!]$/, '');
+  const separator = subtitleSeparator.exec(bare);
+  const source =
+    separator === null ? phrase(bare) : `${phrase(bare.slice(0, separator.index))}[:,]?${phrase(bare.slice(separator.index + 1))}`;
+  const closing = bare === title ? '' : `${phrase(title.slice(-1))}?`;
 
-  if (subtitle.length === 0) {
-    return wholeWords(literal(title));
-  }
+  return wholeWords(`${source}${closing}`, bare.split(' ').length >= 3 ? 'gi' : 'g');
+}
 
-  return wholeWords(`${literal(short)}:?${literal(` ${subtitle.join(': ')}`)}`, 'gi');
+// A surname or group label is a token in any case where it is joined to the text around it: after a link target's
+// "](", a slash, a hyphen, an underscore, a dot or a quote, or before a hyphen, a slash, an underscore, a file extension
+// or a quote, as in "ash-notes.md", "../ash/", "gof / ash" and a JSON "ash"; inside a code span; or anywhere in a URL,
+// as in "example.org/joash".
+function tokenPatterns(needles: readonly string[]): RegExp[] {
+  const any = `(?:${needles.map(phrase).join('|')})`;
+
+  return [
+    new RegExp(`(?:(?<=\\]\\(|[-/_."]|/ )${any}(?![a-z0-9])|(?<![a-z0-9])${any}(?=[-/_"]|\\s/|\\.[a-z]))`, 'gi'),
+    new RegExp(`(?<![a-z0-9])${any}(?![a-z0-9])(?<=^(?:[^\`\\n]*\`[^\`\\n]*\`)*[^\`\\n]*\`[^\`\\n]*)(?=[^\`\\n]*\`)`, 'gim'),
+    new RegExp(`${any}(?<=[a-z]://[^\\s)>\\]"]*)`, 'gi'),
+  ];
 }
 
 function needlePatterns(titles: readonly string[], authors: readonly string[]): RegExp[] {
   const surnames = [...new Set(authors.map(surname))];
-  const prose = [...new Set([...authors, ...surnames])].map((name) => wholeWords(literal(name)));
-  // Inside a Markdown link target or a ${CLAUDE_PLUGIN_ROOT} path a surname or a group label is a path token in any
-  // case, as in "ash-notes.md".
-  const inPaths = [...surnames, ...pathLabels].map(literal).map(
-    (needle) => new RegExp(`(?<=(?:\\]\\(|\\$\\{CLAUDE_PLUGIN_ROOT\\})[^\\s)]*)(?<![a-z])${needle}(?![a-z])`, 'gi'),
-  );
+  const prose = [...new Set([...authors, ...surnames])].map((name) => wholeWords(phrase(name)));
 
-  return [chapterCitation, pronounAndPhraseStandIns, labelStandIns, ...titles.map(titlePattern), ...prose, ...inPaths];
+  return [
+    chapterCitation,
+    pronounAndPhraseStandIns,
+    labelStandIns,
+    joinedLabelStandIns,
+    ...titles.map(titlePattern),
+    ...prose,
+    ...tokenPatterns([...surnames, ...pathLabels]),
+  ];
 }
 
 // The text a user reads, found by walking a folder: the Markdown and the plugin manifest.

@@ -10,7 +10,7 @@ description: >-
   existing code (applying one to it, or refactoring away from one / de-patterning) -- even when they
   only ask "what would you do with this?" or "anything you'd refactor?" and never name a smell or
   say the word refactor. Use it also when a developer has just finished making a test pass and asks
-  what now. It names the next Fowler or Kerievsky refactoring the code invites, then applies it in
+  what now. It names the next refactoring the code invites, then applies it in
   small behavior-preserving steps and runs the tests after each. Only when the developer asks what a
   refactoring, smell, principle or pattern is or means, or asks to have one explained, use
   lz-tdd-coach. Do NOT use it to
@@ -20,12 +20,12 @@ description: >-
   about how to structure something that does not exist yet.
 ---
 
-# lz-refactor: Refactor step (Fowler + Kerievsky)
+# lz-refactor: Refactor step
 
 This skill drives the refactor step of red-green-refactor TDD: when the ask is to improve the
 structure or readability of existing code without changing what it does, it applies the next
-NAMED refactoring for a detected code smell (Fowler mechanical refactorings and Kerievsky
-pattern-directed refactorings) in small behavior-preserving steps, runs the tests after each, and
+NAMED refactoring for a detected code smell (mechanical refactorings and pattern-directed
+refactorings) in small behavior-preserving steps, runs the tests after each, and
 names the refactoring it applied. It changes structure only and never behavior. An ask to add a
 new behavior, or to change what working code does, opens the red step first in lz-red, because
 Law 1 gates production code behind a failing test, and reaches lz-tpp once that test is red.
@@ -53,7 +53,7 @@ Law 1 gates production code behind a failing test, and reaches lz-tpp once that 
 
 You make the change and run the tests yourself, without asking first, whether the request is phrased
 as a question or a command: pick the refactoring (steps 2 to 4), state the step-4 verdict before any
-code when the pick is pattern-directed (a mechanical Fowler move needs none), apply it in the
+code when the pick is pattern-directed (a mechanical move needs none), apply it in the
 smallest behavior-preserving steps (step 5), and name it. Give the reason for the pick in one or two
 sentences. A request that limits you to advice ("just suggest", "don't change the code") gets the
 named refactoring and the smallest next step with no edits; for an explicit ask to explain a
@@ -160,23 +160,23 @@ request and no skill in this loop owns it; say so plainly and answer directly.
    [references/smells.md](references/smells.md), then OPEN the matching smell leaf for its candidate
    refactorings. The index is navigation-only, so never guess a refactoring from it.
 3. Route by smell kind to a NAMED refactoring:
-   - Mechanical smell (Long Function, Duplicated Code, Feature Envy) -> a Fowler refactoring from the
-     [Fowler catalog](references/refactorings-catalog/README.md).
+   - Mechanical smell (Long Function, Duplicated Code, Feature Envy) -> a mechanical refactoring from
+     the [refactorings catalog](references/refactorings-catalog/README.md).
    - Repeated / complex-structure smell (Conditional Complexity, Combinatorial Explosion) -> a
-     CANDIDATE Kerievsky pattern-directed refactoring from the
-     [Kerievsky catalog](references/pattern-refactorings-catalog/README.md) (look the target pattern up in the
-     [GoF](references/patterns-catalog/README.md) or
+     CANDIDATE pattern-directed refactoring from the
+     [pattern-refactorings catalog](references/pattern-refactorings-catalog/README.md) (look the target pattern up in the
+     [design patterns](references/patterns-catalog/README.md) or
      [extra-patterns](references/extra-patterns-catalog/README.md) catalog). Route to the candidate
      but do not present it as chosen; step 4 decides whether it earns its keep.
    - OPEN the candidate refactoring's leaf and read it in full before step 4; its mechanics and
      when-not-to-apply notes live only there. Every leaf is addressable without its index:
      `references/<catalog>/<kebab-case-name>.md` (`refactorings-catalog`, `pattern-refactorings-catalog`, `patterns-catalog`,
      `extra-patterns-catalog`, `functional-catalog`) and `references/smells/<kebab-case-name>.md`.
-     For a Kerievsky candidate, that is its pattern-refactorings-catalog leaf. If a built path does not exist,
+     For a pattern-directed candidate, that is its pattern-refactorings-catalog leaf. If a built path does not exist,
      follow the link in the smell leaf or the catalog README instead of guessing another name.
-4. For a pattern-directed refactoring (a Kerievsky candidate, or a GoF or extra pattern it routes
-   to), decide whether the pattern earns its keep by one net-cost count, and STATE the verdict before
-   any code; a mechanical Fowler move skips this step. Count what it REMOVES (duplication sites
+4. For a pattern-directed refactoring (a pattern-directed candidate, or a design or extra pattern it
+   routes to), decide whether the pattern earns its keep by one net-cost count, and STATE the verdict
+   before any code; a mechanical move skips this step. Count what it REMOVES (duplication sites
    collapsed, obscurity clarified) against what it ADDS (new classes, types, files, indirection). A branch relocated into its own
    class or method is added structure, not a removal, so never count it on both sides. Emit one line:
    `Pattern: <name> | APPLY: removes <cost + count> > adds <structure + count>` or
@@ -186,15 +186,15 @@ request and no skill in this loop owns it; say so plainly and answer directly.
    [functional catalog](references/functional-catalog/README.md). Naming the smell ("removes the
    conditional complexity") is not a cost count and does not satisfy APPLY. Instance: 4 type codes in
    one switch -> Replace Conditional with Polymorphism adds 4 classes, removes 0 duplication sites ->
-   DECLINE. If an unwarranted pattern is already present, refactor it AWAY: a Kerievsky Away
-   refactoring (Inline Singleton, Encapsulate Composite with Builder, Move Accumulation to Visitor) or
+   DECLINE. If an unwarranted pattern is already present, refactor it AWAY: a `Direction: Away`
+   pattern-directed refactoring (Inline Singleton, Encapsulate Composite with Builder, Move Accumulation to Visitor) or
    the functional dissolution above. De-patterning away is a first-class direction and stays inside
    the request's scope -- see "Doing the step" above. Replace
    Pipeline with Loop only on a measured hot path or a named house-style reason.
 5. Preserve behavior. Perform the smallest steps that keep the code working, following the chosen
    refactoring's catalog-leaf mechanics and running the tests after each; do not commit unless
    asked. If the target code has NO tests, route to
-   [references/refactoring-without-tests.md](references/refactoring-without-tests.md) (Feathers) to
+   [references/refactoring-without-tests.md](references/refactoring-without-tests.md) to
    pin current behavior with characterization tests first, then refactor. If a change alters an
    exported or public-API symbol (or a caller in another package) whose downstream consumers are not
    covered by the local tests, stop and report before applying, because green local tests prove nothing
@@ -230,7 +230,7 @@ When the request names a package, directory, module, or codebase scope ("identif
 <package> and refactor them away", "clean up this directory"), apply the decision procedure to
 each smell in turn and drive to a fixpoint: scan for the next warranted, in-scope, test-covered
 refactoring, run its step-4 APPLY/DECLINE verdict when it is pattern-directed, and on APPLY (or for
-a mechanical Fowler move) perform it in behavior-preserving
+a mechanical move) perform it in behavior-preserving
 steps with the tests green after each (on DECLINE keep the simpler form and scan on); keep going
 across rounds without asking between them. Lead with the
 pattern-directed, de-patterning, and seam judgment calls, where this skill earns its keep over an
@@ -245,9 +245,9 @@ and end with one REFACTOR line naming the refactorings the sweep applied, or the
 applied none. A sweep that stops before its fixpoint ends as a stopped step does: one sentence, no
 REFACTOR line.
 
-## Fowler catalog (mechanical refactorings)
+## Refactorings catalog (mechanical refactorings)
 
-When routing a mechanical smell or looking up a named Fowler refactoring, consult the catalog
+When routing a mechanical smell or looking up a named mechanical refactoring, consult the catalog
 index: [references/refactorings-catalog/README.md](references/refactorings-catalog/README.md)
 
 ## Smell taxonomy (trigger table)
@@ -255,24 +255,24 @@ index: [references/refactorings-catalog/README.md](references/refactorings-catal
 To map a detected smell to candidate named refactorings, use the unified smell taxonomy:
 [references/smells.md](references/smells.md)
 
-## Refactoring principles (Fowler Ch.2 + backing)
+## Refactoring principles
 
 To back a refactoring with the principle behind it, consult:
 [references/principles.md](references/principles.md). To decide whether a small structural cleanup
 goes before or after a behavior change, and whether it pays for itself now, consult:
 [references/tidying.md](references/tidying.md)
 
-## Kerievsky pattern-directed refactorings
+## Pattern-directed refactorings
 
-When routing a structural / pattern-directed smell or looking up a named Kerievsky refactoring
-(including de-patterning), consult the catalog index:
+When routing a structural / pattern-directed smell or looking up a named pattern-directed
+refactoring (including de-patterning), consult the catalog index:
 [references/pattern-refactorings-catalog/README.md](references/pattern-refactorings-catalog/README.md)
 
-## Target pattern catalogs (GoF + extra patterns)
+## Target pattern catalogs (design patterns + extra patterns)
 
 When a pattern-directed refactoring names a target pattern to move toward or away from, look the
-pattern itself up in the target-pattern catalogs: the 23 classic Gang-of-Four patterns in
-[references/patterns-catalog/README.md](references/patterns-catalog/README.md), and the non-GoF-23 patterns
+pattern itself up in the target-pattern catalogs: the 23 classic design patterns in
+[references/patterns-catalog/README.md](references/patterns-catalog/README.md), and the patterns outside those 23
 (Null Object, Factory, Creation Method, Composed Method, Collecting Parameter) in
 [references/extra-patterns-catalog/README.md](references/extra-patterns-catalog/README.md).
 
@@ -284,7 +284,7 @@ functional idiom (de-patterning), or about a native FP idiom offered alongside a
 idiom up in the by-idiom index:
 [references/functional-catalog/README.md](references/functional-catalog/README.md)
 
-## Refactoring safely without tests (Feathers)
+## Refactoring safely without tests
 
 When the target code lacks the test coverage that makes ordinary refactoring safe, consult the
 no-tests core techniques: [references/refactoring-without-tests.md](references/refactoring-without-tests.md)

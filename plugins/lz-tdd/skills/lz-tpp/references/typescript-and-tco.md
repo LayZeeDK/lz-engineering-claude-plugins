@@ -2,9 +2,9 @@
 
 This reference backs two parts of the lz-tpp skill:
 
-- TPP-05: paired functional and imperative TypeScript examples that show how the
+- Paired katas: paired functional and imperative TypeScript examples that show how the
   transformation-priority choice shifts by paradigm.
-- TPP-07: the TypeScript/JavaScript tail-call-optimization (TCO) reality, the stack-safe
+- The no-reliable-TCO reality: the TypeScript/JavaScript tail-call-optimization (TCO) reality, the stack-safe
   recursion patterns (with a teach-vs-mention split), the transformation-vs-refactoring
   distinction, and a recurse-vs-iterate decision guide.
 
@@ -23,10 +23,10 @@ dogma.
 
 ## Contents
 
-- Paired katas (TPP-05)
+- Paired katas
   - Kata 1: sum of 1..n (linear recursion)
   - Kata 2: flatten a nested list (tree recursion)
-- The no-reliable-TCO reality (TPP-07)
+- The no-reliable-TCO reality
   - Engine status
   - Why it matters for TPP
 - Stack-safe recursion patterns
@@ -41,7 +41,7 @@ dogma.
 
 ---
 
-## Paired katas (TPP-05)
+## Paired katas
 
 Two katas, each done the FUNCTIONAL way (recursive, then made stack-safe) and the IMPERATIVE
 way (iterative), showing which transformations each path reaches for and where the priority
@@ -200,7 +200,7 @@ use `Item`/`Nested`.
 
 ---
 
-## The no-reliable-TCO reality (TPP-07)
+## The no-reliable-TCO reality
 
 ### Engine status
 

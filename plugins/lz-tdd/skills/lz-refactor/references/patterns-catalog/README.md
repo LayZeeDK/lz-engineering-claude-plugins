@@ -3,7 +3,7 @@
 Scope: the 23 classic design patterns, grouped by family (Creational / Structural /
 Behavioral). The decision procedure routes a pattern-directed decision here to name the target
 pattern to move toward (or away from); lz-tdd-coach looks up a named design pattern here. This is a THIN index.
-Entry content lives in per-pattern leaf files, never inlined here (SKEL-04). Each leaf follows the
+Entry content lives in per-pattern leaf files, never inlined here. Each leaf follows the
 locked 5-section contract: Intent, Applicability, Consequences, Example, Related patterns. The
 selector shown against each entry is that leaf's Applicability first line, mirrored verbatim.
 

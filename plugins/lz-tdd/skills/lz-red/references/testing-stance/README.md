@@ -6,8 +6,7 @@ ONLY: it carries no stance content of its own -- only recognize-by signals and l
 that acts. Open the routed leaf to get the assert/mock guidance; never infer stance guidance from
 this index. This mirrors the lz-refactor smells.md index convention.
 
-> The routed leaves carry the assert-and-mock guidance, written in original words (no verbatim source
-> prose or code; DST-04). This index adds none of its own.
+> The routed leaves carry the assert-and-mock guidance. This index adds none of its own.
 
 ## Route table
 

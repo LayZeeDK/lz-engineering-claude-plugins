@@ -1,10 +1,10 @@
 # Extra Patterns Catalog: index
 
-Scope: the 5 Tier-1 extra patterns (Null Object, Factory, Creation Method, Composed Method, and
+Scope: the 5 extra patterns (Null Object, Factory, Creation Method, Composed Method, and
 Collecting Parameter): patterns outside the 23 classic design patterns that the pattern-directed
 refactorings target. The decision procedure routes here when a pattern-directed refactoring targets
 one of these five; lz-tdd-coach looks one up by name. This is a THIN index: entry content lives
-in per-pattern leaf files, never inlined here (SKEL-04). Each leaf follows the same locked 5-section
+in per-pattern leaf files, never inlined here. Each leaf follows the same locked 5-section
 contract as the patterns catalog leaves: Intent, Applicability, Consequences, Example, Related patterns. The
 selector shown against each entry is that leaf's Applicability first line, mirrored verbatim.
 

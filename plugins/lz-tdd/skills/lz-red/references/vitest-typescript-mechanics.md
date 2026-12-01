@@ -8,9 +8,7 @@ description or the router. Type-level and property-based mechanics are named as 
 pointers only.
 
 > The Vitest mechanics are mapped from the public Vitest 4.x API. The act-line behaviour reported
-> below was MEASURED on the pinned toolchain. Original prose, no verbatim source prose or code
-> (DST-04); API NAMES (it.todo, test.each, vi.fn, vi.spyOn, vi.mock) are kept as plain facts.
-> Version-pinned to Vitest 4.1.10 and tsc 6.0.3.
+> below was MEASURED on the pinned toolchain. Version-pinned to Vitest 4.1.10 and tsc 6.0.3.
 
 The samples below define the production function in the test file to stay short. In a project, the
 test imports it from its own module, and the red step never copies production code into the test.
@@ -21,7 +19,7 @@ test imports it from its own module, and the red step never copies production co
   as a distinct pending entry rather than a pass or a fail.
 - When-to-use: to park a behavior you owe the code but are not writing this instant -- the running
   test list from test selection, kept in the test file itself instead of a separate note.
-- Distilled note: a todo entry is visible pressure. It keeps the next behaviors in view in the
+- Note: a todo entry is visible pressure. It keeps the next behaviors in view in the
   report without turning them into empty tests that would go green and pretend to be covered.
 
 ## test.each and it.each: triangulate over examples
@@ -30,7 +28,7 @@ test imports it from its own module, and the red step never copies production co
   tuples with printf-style placeholders, or an array of objects addressed by name in the title.
 - When-to-use: triangulation -- when one example under-specifies the behavior and you drive out the
   next case by adding another concrete row that differs in the value that matters.
-- Distilled note: a table keeps the examples that select the behavior side by side and adds the next
+- Note: a table keeps the examples that select the behavior side by side and adds the next
   red case as one more row. This is the red-step SELECTION facet only; turning the examples into a
   general implementation is the green step (lz-tpp), not this table's job.
 
@@ -67,7 +65,7 @@ function isEven(value: number): boolean {
   outgoing command -- the expect-to-send in the
   [message matrix](testing-stance/message-matrix.md). A query gives you a value to assert, so it
   needs no double.
-- Distilled note: heavy mocking is a design signal, not a testing technique. When a test wants a
+- Note: heavy mocking is a design signal, not a testing technique. When a test wants a
   double for every collaborator, listen to the tests -- that pain routes toward a functional core or
   a seam, covered in [anti-patterns.md](anti-patterns.md), not toward more doubles.
 
@@ -84,7 +82,7 @@ function throws because it is not a constructor. Value-returning arrow mocks are
   `vitest run <test file> -t "<test name>"`, or the same file and name filter passed through the
   project's own test script. In a monorepo, select the package with the runner's or the package
   manager's own flag (`--project`, `--root`, `--filter`, `--workspace`) rather than a chained `cd`.
-- Distilled note: the fast feedback is what makes the red step cheap. A test you watch go red tells
+- Note: the fast feedback is what makes the red step cheap. A test you watch go red tells
   you immediately whether it fails for the reason you intended.
 
 ## Failure versus error: the boundary both red-bar sections rest on
@@ -93,7 +91,7 @@ function throws because it is not a constructor. Value-returning arrow mocks are
   An ERROR is an exception raised in an earlier phase, before the check was reached.
 - When-to-use: whenever you name what you are looking at. It is the vocabulary the two sections below
   depend on, so it is stated once here and referenced rather than repeated.
-- Distilled note: the distinction is about WHERE in the test's life the problem surfaced, not about how
+- Note: the distinction is about WHERE in the test's life the problem surfaced, not about how
   serious it is. An error is not automatically worthless -- an exception raised at the act line is real
   evidence about missing behavior. What the boundary buys you is the ability to say precisely which
   kind of red you are holding.
@@ -112,27 +110,25 @@ function throws because it is not a constructor. Value-returning arrow mocks are
   not-implemented stand-in for a missing symbol, because the type checker rejects the missing export
   even where the runner does not.
 - When-to-use: the instant a new test goes red, before you write any production code to make it pass.
-- Distilled note: a valid red fails for the right reason -- in the code under test -- so the green step
+- Note: a valid red fails for the right reason -- in the code under test -- so the green step
   has a precise target. Locate the failure before judging it: a red at the act line is real evidence
   about missing behavior, whereas a red from collection or module resolution is a prerequisite to clear
   and says nothing yet. Clear the second kind, then read the first.
 
 ## Advanced red mechanics (deferred)
 
-Two red-step mechanics are advanced and deferred to future requirements, named here only as
-pointers:
+Two red-step mechanics are advanced and deferred; this skill names them here only as pointers:
 
 - Type-level red: expectTypeOf and assertType express failing expectations about TYPES in
   *.test-d.ts files, checked with the --typecheck flag (Vitest analyzes them statically rather than
-  running them). Deferred to ADV-01 (post-0.0.3).
+  running them).
 - Property-based red: fast-check expresses an invariant over generated inputs and shrinks a failure
-  to a minimal counterexample. Deferred to ADV-02 (post-0.0.3); no fast-check dependency is added in
-  this milestone.
+  to a minimal counterexample. This skill adds no fast-check dependency.
 
 ## Fail-for-the-right-reason as a procedure
 
 The Read-the-red-bar mechanic above is where this step gets its evidence; here that mechanic becomes
-a fixed procedure step on the red step's Three-Laws spine (LAW-02). The rule: after a fresh test is
+a fixed procedure step on the red step's Three-Laws spine. The rule: after a fresh test is
 written and before a single line of production code is added, confirm the test is red for the reason
 you intended. The red you hand forward must have RUN and failed, and the failure must originate in the
 code under test rather than in module load, collection, or setup. An AssertionError -- expected X,

@@ -5,12 +5,6 @@ the "why we say this" layer: it lets the skill justify a choice from the princip
 carries no selection, structure, naming, or stance guidance of its own -- it points back at the docs
 that do.
 
-> Cross-cutting map, co-edited as the other reference docs are authored -- each recommendation gets
-> its reason as it lands. Every reason is written in original words, with no verbatim source prose or
-> code (DST-04). Phases 16-17 cover the selection, structure, naming, assertion, stance,
-> anti-pattern, and mechanics recommendations; the Three-Laws spine (LAW-01, LAW-02) and the lz-tpp
-> seam rows (SEAM-01, SEAM-02) are in the section below.
-
 ## Per-entry content contract
 
 Each row carries:
@@ -51,8 +45,7 @@ Each row carries:
 
 ## Three-Laws spine and lz-tpp seam
 
-The Three Laws of TDD spine (LAW-01, LAW-02) and the classify-first / lz-tpp seam (SEAM-01, SEAM-02)
-have their reasons here. The classify-first framing and both directions of the lz-tpp handoff are
+The Three Laws of TDD spine and the classify-first / lz-tpp seam have their reasons here. The classify-first framing and both directions of the lz-tpp handoff are
 lz-red's own orchestration.
 
 | Recommendation | Why |
@@ -76,9 +69,7 @@ Positions on what counts as a valid red differ, and none of them requires an Ass
 - A fourth treats an error as a red as severe as an assertion failure, one you should NOT turn into a
   failure.
 
-The first two genuinely disagree about whether a compile failure is a valid red. This skill once
-contradicted itself between step 2 and step 5 for exactly that reason: each step followed one of the
-two positions accurately, and their conflict travelled with them. The fix names the disagreement and
-scopes each position to the question it answers -- Law 2's stopping rule, where a compile failure ends
+The first two genuinely disagree about whether a compile failure is a valid red. This skill names the
+disagreement and scopes each position to the question it answers -- Law 2's stopping rule, where a compile failure ends
 the writing of the test, and the red you hand forward, which must have run and failed in the code
 under test -- rather than picking a winner and treating the other position as a misreading.

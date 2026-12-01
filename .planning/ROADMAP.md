@@ -601,6 +601,12 @@ description plus `when_to_use` against 1,536; `check-rgr-routing.mjs` reads it a
 stays unchanged; new cases: one realistic coach explain case and code-in-workspace twins of trigger-lz-refactor-02
 and -03, reported beside the originals. Example requests in `when_to_use` use new wording, never the eval prompts.
 Analysis and draft plan: `.planning/research/sonnet-trigger-lift-2026-12-01.md`.
+**Widened (Lars 2026-12-01, "1: OK", closing Phase 23 with its two Sonnet gaps deferred here; overrides in
+23-VERIFICATION.md):** also Sonnet's loop output on apply-loop (the REFACTOR line comes last, one report line per
+step, lz-refactor loaded, one test at a time in the red step), measured by the gap-1 measure (refactor-line plus the
+transcript scan); and an advice-only eval case ("just suggest the next step, don't change the code": a named
+recommendation, no Edit or Write, no report line) for each doing skill. Cap about 31 USD (25 plus a loop re-run of
+about 3 USD per arm).
 **Ruling (Lars 2026-12-01, verbatim):** "1-2: OK", answering "When should the lift run? I recommend its own step
 right after 23.1's names comparison, so the wording change isn't measured together with the rename. The paid run
 (both options, both models, cap 25 USD) waits for your yes." and "Case 38: keep it unchanged and add one realistic

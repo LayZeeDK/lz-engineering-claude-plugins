@@ -58,7 +58,21 @@ covered_files:
   - tools/evals/templates.ts
 covered_digest: "v4:sha256:3874af7ad37bbadfe7c6f7a4dacc74410927f1f479ea582f5f1cec12495be01e"
 behavior_unverified: 1
-overrides_applied: 0
+overrides_applied: 3
+overrides:
+  - must_have: "The cycle continues RED -> GREEN -> REFACTOR -> RED until the request's own goal is met, then stops; each step ends with its D-05 line (AGD-04, D-15)"
+    reason: "Deferred to Phase 23.1.1, not accepted as is: Opus meets the gap-1 measure 3/3 and the hand-off fires 7/8; Sonnet's loop output (REFACTOR line last, one line per step, loading lz-refactor, one test at a time) is fixed and re-measured there"
+    accepted_by: "Lars"
+    accepted_at: "2026-12-01T00:36:17Z"
+  - must_have: "The conversion does not regress the three skills' triggering; descriptions change only as far as the conversion needs and keep every trigger phrase (D-06, D-01)"
+    reason: "Deferred to Phase 23.1.1 (Sonnet trigger lift), not accepted as is: trigger-lz-refactor Sonnet 21/25 against 25/25; all other trigger rows at baseline"
+    accepted_by: "Lars"
+    accepted_at: "2026-12-01T00:36:17Z"
+  - must_have: "A request that limits the skill to advice ('just suggest', 'don't change the code') gets the recommendation with no edits (AGD-01, D-01)"
+    reason: "Behaviour check deferred to Phase 23.1.1, which adds an advice-only eval case; the text is in all three skills"
+    accepted_by: "Lars"
+    accepted_at: "2026-12-01T00:36:17Z"
+override_ruling: "Lars 2026-12-01, verbatim: \"1: OK\", answering: \"How should Phase 23 close? I recommend recording both gaps as deferred to 23.1.1 and closing Phase 23 now. That would widen 23.1.1 to cover Sonnet's loop output (the report line comes last, one line per step, loading lz-refactor, and one test at a time) and an eval case for the advice-only path. That adds a loop re-run of about 3 USD per option, so the 23.1.1 cap would go from 25 to about 31 USD.\""
 re_verification:
   previous_status: gaps_found
   previous_score: 17/23

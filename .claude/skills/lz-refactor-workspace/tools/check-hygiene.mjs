@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Hygiene checker over the shippable public surface -- all three skill trees (lz-refactor + lz-tpp
-// + lz-red), the PLUGIN-WIDE plugins/lz-tdd/README.md + plugins/lz-tdd/references/ (added by D-21),
+// + lz-red), the PLUGIN-WIDE plugins/lz-tdd/README.md + ATTRIBUTION.md + references/ (added by D-21),
 // the repo-root README/CHANGELOG/LICENSE, and both manifests:
 //   (a) ASCII-only    -- fail on any non-ASCII byte, reported as file@byteN (cp1252 mojibake risk).
 //   (b) work-email    -- enumerate every email-shaped token, subtract the approved public gmail,
@@ -49,8 +49,11 @@ const PLUGIN_ROOT = path.join(repoRoot, "plugins", "lz-tdd");
 const PLUGIN_README = path.join(PLUGIN_ROOT, "README.md");
 const PLUGIN_REFERENCES = path.join(PLUGIN_ROOT, "references");
 const PLUGIN_REFERENCE_ANCHOR = path.join(PLUGIN_REFERENCES, "beck-tdd-by-example.md");
-// The one shipped file that names the works the plugin drew on (Phase 23.1 D-10): own words, so all three axes.
+// The one shipped file that names the works the plugin drew on: own words, so all three axes.
 const PLUGIN_ATTRIBUTION = path.join(PLUGIN_ROOT, "ATTRIBUTION.md");
+// Files directly under plugins/lz-tdd that take all three axes; a new one is added here only.
+const PLUGIN_ROOT_FILES = [PLUGIN_README, PLUGIN_ATTRIBUTION];
+const presentPluginRootFiles = PLUGIN_ROOT_FILES.filter((f) => fs.existsSync(f));
 // Repo-root shippable prose + both manifests -- the exact files this phase writes.
 const ROOT_README = path.join(repoRoot, "README.md");
 const ROOT_CHANGELOG = path.join(repoRoot, "CHANGELOG.md");
@@ -138,16 +141,8 @@ if (fs.existsSync(LZ_RED_SKILL_MD)) {
 wideTargets.push(...walkMd(LZ_RED_REFERENCES));
 
 // Plugin-wide surface (D-21). This push-gate is safe ONLY because the `[cls] hygiene scope floor`
-// check below fails loud when either target drops out; never copy the gate without its floor.
-if (fs.existsSync(PLUGIN_README)) {
-  wideTargets.push(PLUGIN_README);
-}
-
-if (fs.existsSync(PLUGIN_ATTRIBUTION)) {
-  wideTargets.push(PLUGIN_ATTRIBUTION);
-}
-
-wideTargets.push(...walkMd(PLUGIN_REFERENCES));
+// check below fails loud when a target drops out; never copy the gate without its floor.
+wideTargets.push(...presentPluginRootFiles, ...walkMd(PLUGIN_REFERENCES));
 
 for (const f of [ROOT_README, ROOT_CHANGELOG, LICENSE, PLUGIN_MANIFEST, MARKETPLACE_MANIFEST]) {
   if (fs.existsSync(f)) {
@@ -176,15 +171,7 @@ verbatimTargets.push(...walkMd(LZ_RED_REFERENCES));
 
 // The plugin-wide surface is own-words (DST-04), NOT cited-verbatim like lz-tpp, so it DOES take
 // the no-verbatim gate too (D-21). Same push-gate/floor pairing as wideTargets above.
-if (fs.existsSync(PLUGIN_README)) {
-  verbatimTargets.push(PLUGIN_README);
-}
-
-if (fs.existsSync(PLUGIN_ATTRIBUTION)) {
-  verbatimTargets.push(PLUGIN_ATTRIBUTION);
-}
-
-verbatimTargets.push(...walkMd(PLUGIN_REFERENCES));
+verbatimTargets.push(...presentPluginRootFiles, ...walkMd(PLUGIN_REFERENCES));
 
 for (const f of [ROOT_README, ROOT_CHANGELOG]) {
   if (fs.existsSync(f)) {
@@ -193,7 +180,7 @@ for (const f of [ROOT_README, ROOT_CHANGELOG]) {
 }
 
 console.log("Hygiene check (ASCII + work-email allowlist + no-verbatim heuristic)");
-console.log(`  scope: the skill trees + the plugin-wide README/references + root README/CHANGELOG/LICENSE + both manifests`);
+console.log(`  scope: the skill trees + the plugin-wide README/ATTRIBUTION/references + root README/CHANGELOG/LICENSE + both manifests`);
 console.log(`  files: ${wideTargets.length}`);
 console.log("");
 
@@ -205,16 +192,15 @@ const missingAnchors = Object.entries({
   "SKILL.md": SKILL_MD,
   "plugin.json": PLUGIN_MANIFEST,
   "marketplace.json": MARKETPLACE_MANIFEST,
-  "plugins/lz-tdd/README.md": PLUGIN_README,
+  ...Object.fromEntries(PLUGIN_ROOT_FILES.map((f) => [path.relative(repoRoot, f).replaceAll("\\", "/"), f])),
   "plugins/lz-tdd/references/beck-tdd-by-example.md": PLUGIN_REFERENCE_ANCHOR,
-  "plugins/lz-tdd/ATTRIBUTION.md": PLUGIN_ATTRIBUTION,
 })
   .filter(([, p]) => !fs.existsSync(p))
   .map(([k]) => k);
 
 report(
   missingAnchors.length === 0,
-  "scan floor -- identity-bearing anchors present (SKILL.md + both manifests + plugin-wide README/reference)",
+  "scan floor -- identity-bearing anchors present (SKILL.md + both manifests + plugin-root files + plugin-wide reference)",
   missingAnchors.length === 0 ? "" : `missing: ${missingAnchors.join(", ")}`
 );
 
@@ -239,12 +225,8 @@ for (const [axis, targets] of [
     scopeGaps.push(`${axis}Targets reaches no file under plugins/lz-tdd/references`);
   }
 
-  if (!targets.includes(PLUGIN_README)) {
-    scopeGaps.push(`${axis}Targets is missing plugins/lz-tdd/README.md`);
-  }
-
-  if (!targets.includes(PLUGIN_ATTRIBUTION)) {
-    scopeGaps.push(`${axis}Targets is missing plugins/lz-tdd/ATTRIBUTION.md`);
+  for (const f of PLUGIN_ROOT_FILES.filter((rootFile) => !targets.includes(rootFile))) {
+    scopeGaps.push(`${axis}Targets is missing ${path.relative(repoRoot, f).replaceAll("\\", "/")}`);
   }
 }
 
@@ -252,7 +234,7 @@ const scopeTotals = `wide ${wideTargets.length} / verbatim ${verbatimTargets.len
 
 report(
   scopeGaps.length === 0,
-  "[cls] hygiene scope floor -- plugin-wide references + README reached",
+  "[cls] hygiene scope floor -- plugin-wide references + README + ATTRIBUTION.md reached",
   scopeGaps.length === 0 ? scopeTotals : `${scopeGaps.join("; ")} -- ${scopeTotals}`
 );
 

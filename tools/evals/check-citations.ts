@@ -3,38 +3,41 @@
 // paths, and stand-ins such as "the book"; ATTRIBUTION.md is the one place credit lives. Repository-only; nothing
 // here ships with the plugin.
 //
-//   node tools/evals/check-citations.ts <path...>   prints one file:line:column line per citation and exits 1, or
-//                                                    the OK line and exits 0
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { basename, join } from 'node:path';
+//   node tools/evals/check-citations.ts [path...]   scans plugins/lz-tdd, or the named files and folders inside the
+//                                                    repository; prints one file:line:column line per citation and
+//                                                    exits 1, or the OK line and exits 0
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { isAbsolute, relative, resolve } from 'node:path';
+import { evalRepo, treeFiles } from './cases.ts';
 
-export interface Citation {
-  line: number;
-  column: number;
-  citation: string;
+export interface CitationReport {
+  readonly problems: readonly string[];
+  readonly citations: readonly string[];
+  readonly files: number;
 }
 
 export interface Concept {
-  name: string;
-  reason: string;
+  readonly name: string;
+  readonly reason: string;
 }
 
-// D-06: a credited title or name that is also the usual name of a concept the plugin keeps, as a reader would search
-// for it, is not a needle. Each entry is a visible decision with its reason.
+const pluginRoot = 'plugins/lz-tdd';
+const attributionPath = `${pluginRoot}/ATTRIBUTION.md`;
+
+// A credited title or name that is also the usual name of a concept the plugin keeps, as a reader would search for
+// it, is not a needle. Each entry is a visible decision with its reason.
 const conceptNames: readonly Concept[] = [
   { name: 'Transformation Priority Premise', reason: 'the name of the ordering lz-tpp applies; the skill is named for it' },
   { name: 'Test Desiderata', reason: 'the usual name of the list of properties a good test has' },
   { name: 'Test-Driven Development', reason: 'the name of the practice the whole plugin serves' },
 ];
 
-export function chapterCitations(text: string): Citation[] {
-  return text.split('\n').flatMap((lineText, index) =>
-    [...lineText.matchAll(/\bCh\.\s?\d+(?:-\d+)?|\b[Cc]hapter \d+/g)].map((match) => ({
-      line: index + 1,
-      column: match.index + 1,
-      citation: match[0],
-    })),
-  );
+const chapterCitation = /\bCh\.\s?\d+(?:-\d+)?|\b[Cc]hapter \d+/g;
+
+interface Citation {
+  readonly line: number;
+  readonly column: number;
+  readonly citation: string;
 }
 
 // Each line's matches, left to right; a match inside an earlier, longer one (the surname inside a full name) is the
@@ -58,75 +61,164 @@ function matches(text: string, patterns: readonly RegExp[]): Citation[] {
   });
 }
 
-const creditSections: ReadonlySet<string> = new Set(['Books', 'Talks, interviews and podcasts', 'Articles']);
+interface Credit {
+  readonly authors: readonly string[];
+  readonly titles: readonly string[];
+}
 
-// The lines of the sections that credit works, each wrapped list item joined onto one line; the Technical references
-// section lists tools and links, not works, so it holds no title or author.
-function creditLines(text: string): string[] {
-  let inCredits = false;
+const unreadable: Credit = { authors: [], titles: [] };
 
-  return text
-    .replace(/\n {2,}/g, ' ')
-    .split('\n')
-    .filter((line) => {
-      const heading = /^## (.+)$/.exec(line)?.[1];
+function names(list: string): string[] {
+  return list.split(/, | and /).filter((name) => name !== '');
+}
 
-      if (heading !== undefined) {
-        inCredits = creditSections.has(heading);
+// A book: "Ash and Rowe, _Title: A Subtitle_, 2nd edition (2001)."
+function bookCredit(item: string): Credit {
+  const end = item.indexOf(', _');
+
+  if (end < 0) {
+    return unreadable;
+  }
+
+  return { authors: names(item.slice(0, end)), titles: [...item.slice(end).matchAll(/_([^_]+)_/g)].map(([, title = '']) => title) };
+}
+
+// A talk or article: "Ash: First Title (2010); Second Title; a description of untitled work." A work that starts with a
+// lower-case word describes rather than names, and so does ", a video series" after a title.
+function workCredit(item: string): Credit {
+  const end = item.indexOf(': ');
+
+  if (end < 0) {
+    return unreadable;
+  }
+
+  const titles = item
+    .slice(end + 2)
+    .split('; ')
+    .map((work) => work.trim())
+    .filter((work) => !/^[a-z]/.test(work))
+    .map((work) => work.replace(/, [a-z].*$/, '').replace(/^(.+?)(?: \(\d{4}\))?\.?$/, '$1'));
+
+  return { authors: names(item.slice(0, end)), titles };
+}
+
+const creditSections: ReadonlyMap<string, (item: string) => Credit> = new Map([
+  ['Books', bookCredit],
+  ['Talks, interviews and podcasts', workCredit],
+  ['Articles', workCredit],
+]);
+// Lists tools and links, not works, so it holds no title or author.
+const otherSections: ReadonlySet<string> = new Set(['Technical references']);
+
+interface Entry {
+  readonly line: number;
+  text: string;
+}
+
+// The non-blank lines with their line numbers, each wrapped list item joined onto one line.
+function entries(text: string): Entry[] {
+  const found: Entry[] = [];
+
+  for (const [index, line] of text.replace(/\r\n?/g, '\n').split('\n').entries()) {
+    const last = found.at(-1);
+
+    if (last?.text.startsWith('- ') === true && /^ {2,}\S/.test(line)) {
+      last.text += ` ${line.trim()}`;
+    } else if (line.trim() !== '') {
+      found.push({ line: index + 1, text: line });
+    }
+  }
+
+  return found;
+}
+
+// Every credit in the credit sections. The grammar is strict, because a line it cannot read would silently leave its
+// titles and names out of the scan: each list item must yield an author and a title, and an unknown heading, a missing
+// credit section or an empty one is a problem.
+function readCredits(text: string): { credits: Credit[]; problems: string[] } {
+  const credits: Credit[] = [];
+  const problems: string[] = [];
+  const counts = new Map<string, number>();
+  let section = '';
+  let read: ((item: string) => Credit) | undefined;
+
+  for (const { line, text: entry } of entries(text)) {
+    const heading = /^## (.*)$/.exec(entry)?.[1];
+
+    if (heading !== undefined) {
+      section = heading;
+      read = creditSections.get(heading);
+
+      if (read !== undefined) {
+        counts.set(heading, 0);
+      } else if (!otherSections.has(heading)) {
+        problems.push(`${attributionPath}:${String(line)}: unknown heading "${heading}"`);
       }
 
-      return inCredits;
-    });
-}
-
-// A one-word title such as "Boundaries" is a plain word in the plugin's prose, so only titles of two words or more
-// count.
-export function attributedTitles(text: string): string[] {
-  return creditLines(text)
-    .flatMap((line) => {
-      const books = italicTitles(line);
-
-      if (books.length > 0) {
-        return books;
-      }
-
-      return datedTitles(line);
-    })
-    .map((title) => title.trim())
-    .filter((title) => /\s/.test(title));
-}
-
-// Titles set in italics, such as _Two Words: A Subtitle_, without their subtitle.
-function italicTitles(line: string): string[] {
-  return [...line.matchAll(/_([^_]+)_/g)].map(([, title = '']) => title.replace(/:.*/, ''));
-}
-
-// Titles followed by a year, listed after the author's colon and separated by semicolons.
-function datedTitles(line: string): string[] {
-  const works = line.slice(line.indexOf(': ') + 2).split('; ');
-
-  return works.flatMap((work) => /(.+) \(\d{4}\)\.?$/.exec(work.trim())?.[1] ?? []);
-}
-
-// The names before a book's italic title, as in "Ash, Rowe and Vale, _Title_", or before the colon of a talk or
-// article line, as in "Ash: Title (2010)".
-export function attributedAuthors(text: string): string[] {
-  return creditLines(text).flatMap((line) => {
-    const book = line.indexOf(', _');
-    const end = book < 0 ? line.indexOf(': ') : book;
-
-    if (!line.startsWith('- ') || end < 0) {
-      return [];
+      continue;
     }
 
-    return line.slice(2, end).split(/, | and /);
-  });
+    if (read === undefined) {
+      continue;
+    }
+
+    counts.set(section, (counts.get(section) ?? 0) + 1);
+    const credit = entry.startsWith('- ') ? read(entry.slice(2)) : unreadable;
+
+    if (credit.authors.length === 0 || credit.titles.length === 0) {
+      problems.push(`${attributionPath}:${String(line)}: unreadable credit ${JSON.stringify(entry)}`);
+    } else {
+      credits.push(credit);
+    }
+  }
+
+  for (const name of creditSections.keys()) {
+    const count = counts.get(name);
+
+    if (count === undefined) {
+      problems.push(`${attributionPath}: no "## ${name}" heading`);
+    } else if (count === 0) {
+      problems.push(`${attributionPath}: no credit under "## ${name}"`);
+    }
+  }
+
+  return { credits, problems };
+}
+
+// A title as written and, for "Title: A Subtitle", the short title; a "The" title also without "The". A one-word form
+// such as "Boundaries" is a plain word in the plugin's prose, so only forms of two words or more count.
+function titleForms(title: string): string[] {
+  const short = title.split(': ')[0] ?? title;
+  const forms = short === title ? [title] : [title, short];
+
+  return forms.flatMap((form) => (form.startsWith('The ') ? [form, form.slice(4)] : [form])).filter((form) => /\s/.test(form));
+}
+
+export interface Needles {
+  readonly titles: readonly string[];
+  readonly authors: readonly string[];
+  readonly problems: readonly string[];
+}
+
+// The titles and names ATTRIBUTION.md credits, less the allowlisted concepts, and every line it could not read.
+export function creditNeedles(text: string, concepts: readonly Concept[] = conceptNames): Needles {
+  const { credits, problems } = readCredits(text);
+  const kept = new Set(concepts.map(({ name }) => name));
+  const notConcept = (needle: string): boolean => !kept.has(needle.replace(/^The /, ''));
+
+  return {
+    titles: [...new Set(credits.flatMap(({ titles }) => titles.flatMap(titleForms)).filter(notConcept))],
+    authors: [...new Set(credits.flatMap(({ authors }) => authors).filter(notConcept))],
+    problems,
+  };
 }
 
 // Forms that stand in for a source without naming it, so ATTRIBUTION.md cannot list them: pronouns and "the book"
 // phrases in any case, and group labels and acronyms only as written (a lower-case "gof" belongs to the path rule).
-const pronounAndPhraseStandIns = /\b(?:she|hers?|he|his|him|himself|the (?:book|talk|article|essay|post|authors?))\b/gi;
+const pronounAndPhraseStandIns = /\b(?:she|hers?|he|his|him|himself|the (?:book|talk|article|essay|post|chapter|blog|authors?))\b/gi;
 const labelStandIns = /\b(?:GoF|Gang of Four|GOOS|POODR|Uncle Bob)\b/g;
+// Group labels that name a source as a folder or file name, as in "gof-catalog".
+const pathLabels: readonly string[] = ['gof', 'goos', 'poodr'];
 
 function surname(name: string): string {
   return name.split(' ').at(-1) ?? name;
@@ -137,98 +229,108 @@ function literal(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-export function sourceMentions(text: string, titles: readonly string[], authors: readonly string[]): Citation[] {
-  const surnames = authors.map((name) => literal(surname(name)));
-  const names = [...titles, ...authors].map(literal);
-  const prose = [...names, ...surnames].map((needle) => new RegExp(`(?<![\\w])${needle}(?![\\w])`, 'g'));
-  // Inside a Markdown link target or a ${CLAUDE_PLUGIN_ROOT} path a surname is a path token in any case, as in
-  // "ash-notes.md".
-  const inPaths = surnames.map(
+function wholeWords(source: string, flags = 'g'): RegExp {
+  return new RegExp(`(?<![\\w])${source}(?![\\w])`, flags);
+}
+
+// "Title: A Subtitle" is also written "Title a subtitle" or "Title by Subtitle", so its full form matches in any case
+// with the colon optional.
+function titlePattern(title: string): RegExp {
+  const [short = title, ...subtitle] = title.split(': ');
+
+  if (subtitle.length === 0) {
+    return wholeWords(literal(title));
+  }
+
+  return wholeWords(`${literal(short)}:?${literal(` ${subtitle.join(': ')}`)}`, 'gi');
+}
+
+function needlePatterns(titles: readonly string[], authors: readonly string[]): RegExp[] {
+  const surnames = [...new Set(authors.map(surname))];
+  const prose = [...new Set([...authors, ...surnames])].map((name) => wholeWords(literal(name)));
+  // Inside a Markdown link target or a ${CLAUDE_PLUGIN_ROOT} path a surname or a group label is a path token in any
+  // case, as in "ash-notes.md".
+  const inPaths = [...surnames, ...pathLabels].map(literal).map(
     (needle) => new RegExp(`(?<=(?:\\]\\(|\\$\\{CLAUDE_PLUGIN_ROOT\\})[^\\s)]*)(?<![a-z])${needle}(?![a-z])`, 'gi'),
   );
 
-  return matches(text, [pronounAndPhraseStandIns, labelStandIns, ...prose, ...inPaths]);
+  return [chapterCitation, pronounAndPhraseStandIns, labelStandIns, ...titles.map(titlePattern), ...prose, ...inPaths];
 }
 
-function byPosition(left: Citation, right: Citation): number {
-  return left.line - right.line || left.column - right.column;
+// The text a user reads, found by walking a folder: the Markdown and the plugin manifest.
+const shippedText = /(?:^|\/)(?:[^/]+\.md|plugin\.json)$/;
+const insideDependencies = /(?:^|\/)node_modules\//;
+
+function scannedFiles(repo: string, trees: readonly string[]): string[] {
+  const files = trees.flatMap((tree) =>
+    statSync(`${repo}/${tree}`).isFile()
+      ? [tree]
+      : treeFiles(repo, tree).filter((file) => shippedText.test(file) && !insideDependencies.test(file)),
+  );
+
+  return [...new Set(files)].sort();
 }
 
-// The text a user reads: the Markdown and the plugin manifest.
-const shippedText = /\.md$|^plugin\.json$/;
+// Scans plugins/lz-tdd, or the named repository-relative files and folders, against the credits in ATTRIBUTION.md.
+export function lintCitations(repo: string, trees: readonly string[] = [pluginRoot], concepts: readonly Concept[] = conceptNames): CitationReport {
+  const missing = trees.filter((tree) => !existsSync(`${repo}/${tree}`));
 
-function filesIn(path: string): string[] {
-  if (!statSync(path).isDirectory()) {
-    return [path];
+  if (missing.length > 0) {
+    return { problems: missing.map((tree) => `${tree}: no such file or folder`), citations: [], files: 0 };
   }
 
-  return readdirSync(path, { withFileTypes: true }).flatMap((entry) => {
-    if (entry.name === 'node_modules') {
-      return [];
-    }
+  const files = scannedFiles(repo, trees);
 
-    const entryPath = join(path, entry.name).replaceAll('\\', '/');
-
-    if (entry.isDirectory()) {
-      return filesIn(entryPath);
-    }
-
-    return shippedText.test(entry.name) ? [entryPath] : [];
-  });
-}
-
-export function main(paths: readonly string[], print: (line: string) => void, concepts: readonly Concept[] = conceptNames): number {
-  const files = paths.flatMap(filesIn);
-  const attribution = files.find((file) => basename(file) === 'ATTRIBUTION.md');
   if (files.length === 0) {
-    print(`[ERROR] no file to scan under ${paths.join(', ')}, so no ATTRIBUTION.md to read titles and names from`);
-
-    return 1;
+    return { problems: [`no file to scan under ${trees.join(', ')}`], citations: [], files: 0 };
   }
 
-  // A missing ATTRIBUTION.md would leave no title or name to look for and pass every file, so it fails instead.
-  if (attribution === undefined) {
-    print(`[ERROR] no ATTRIBUTION.md among the files under ${paths.join(', ')}; the titles and names come from it`);
+  const needles = creditNeedles(readFileSync(`${repo}/${attributionPath}`, 'utf8'), concepts);
 
-    return 1;
+  if (needles.problems.length > 0) {
+    return { problems: needles.problems, citations: [], files: files.length };
   }
 
-  const credits = readFileSync(attribution, 'utf8');
-  const kept = new Set(concepts.map(({ name }) => name));
-  const notConcept = (needle: string): boolean => !kept.has(needle.replace(/^The /, ''));
-  const titles = attributedTitles(credits).filter(notConcept);
-  const authors = attributedAuthors(credits).filter(notConcept);
-  let count = 0;
+  const patterns = needlePatterns(needles.titles, needles.authors);
+  const citations = files.flatMap((file) =>
+    matches(readFileSync(`${repo}/${file}`, 'utf8'), file === attributionPath ? [chapterCitation] : patterns).map(
+      ({ line, column, citation }) => `${file}:${String(line)}:${String(column)}: ${citation}`,
+    ),
+  );
 
-  for (const file of files) {
-    const text = readFileSync(file, 'utf8');
-    const found = file === attribution ? chapterCitations(text) : [...chapterCitations(text), ...sourceMentions(text, titles, authors)];
-
-    for (const { line, column, citation } of found.sort(byPosition)) {
-      print(`${file}:${String(line)}:${String(column)}: ${citation}`);
-      count++;
-    }
-  }
-
-  if (count > 0) {
-    print(`[ERROR] ${String(count)} citation(s); name the practice instead and credit the work in ATTRIBUTION.md`);
-
-    return 1;
-  }
-
-  print('[OK] no citations');
-
-  return 0;
+  return { problems: [], citations, files: files.length };
 }
 
-// Stryker disable all: command-line entry; check-citations.test.ts calls main in-process
+// Stryker disable all: command-line entry; check-citations.test.ts calls lintCitations in-process
 // Below Node.js 22.18.0 import.meta.main is undefined, which would skip the check and exit 0.
 if (typeof import.meta.main !== 'boolean') {
   throw new Error('check-citations.ts needs Node.js >= 22.18.0 (import.meta.main)');
 }
 
 if (import.meta.main) {
-  process.exitCode = main(process.argv.slice(2), (line) => {
-    console.log(line);
-  });
+  const repo = evalRepo(process.env);
+  const trees = process.argv.slice(2).map((path) => relative(repo, resolve(path)).replaceAll('\\', '/'));
+  const outside = trees.filter((tree) => tree === '' || tree.startsWith('..') || isAbsolute(tree));
+
+  if (outside.length > 0) {
+    console.error(`usage: node tools/evals/check-citations.ts [path...]\n  paths inside ${repo}; outside: ${outside.join(', ')}`);
+    process.exitCode = 2;
+  } else {
+    const report = lintCitations(repo, trees.length > 0 ? trees : undefined);
+
+    for (const line of [...report.problems, ...report.citations]) {
+      console.log(line);
+    }
+
+    if (report.problems.length > 0) {
+      console.log(`[ERROR] ${String(report.problems.length)} problem(s) above; no citation was checked`);
+      process.exitCode = 1;
+    } else if (report.citations.length > 0) {
+      console.log(`[ERROR] ${String(report.citations.length)} citation(s); name the practice instead and credit the work in ATTRIBUTION.md`);
+      process.exitCode = 1;
+    } else {
+      console.log(`[OK] no citations in ${String(report.files)} files`);
+    }
+  }
 }
+// Stryker restore all

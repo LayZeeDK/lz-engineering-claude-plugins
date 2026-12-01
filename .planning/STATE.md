@@ -137,7 +137,18 @@ it. 4: OK 5: OK"):
 - 4 "OK" on "Keep the catalog's `[web-only]` marker (legend reworded)": kept.
 - 5 "OK" on "Keep plan 02's neutral path names (refactorings-catalog/, pattern-refactorings-catalog/,
   patterns-catalog/, red-green-refactor.md, tidying.md)": kept.
-- 1 "What are the options?" on the plan 08 names A/B option and USD cap: asked back; still open.
+- 1 "What are the options?" on the plan 08 names A/B option and USD cap: asked back. Lars then asked, verbatim, "1:
+  Can we isolate a more apples-to-apples names (reused) vs. no-names run?" and "...leaving renaming changes, triggers,
+  and so on to separate runs after deciding on names vs. no-names?". Claude found the names ref d1e342f and the
+  no-names tree differ in 25 plugin commits over 196 files (path renames, field labels, the type-level red rule as
+  well as names), that all four skill descriptions are byte-identical in both, so trigger suites cannot see names, and
+  that neither reverting the name commits on HEAD nor cherry-picking the other commits onto d1e342f applies cleanly.
+  Claude recommended: build a names-restored tree (HEAD's plugin text with only names, citations and Sources lines put
+  back, by hand merge in a worktree), have a neutral reviewer confirm its diff against HEAD touches only those lines,
+  then run both trees the same day, interleaved per lock part, on the suites that read past the description: apply
+  core (srvx pair, apply-lz-red pair, apply-lz-tpp trio, apply-lz-refactor pair) plus the six doing suites, 21.74 USD
+  a tree, 43.48 both, 47.83 with 10%, cap 51 USD; triggers, renames and the rest go to separate runs later.
+  Lars, 2026-12-01, verbatim: "1: OK". Plan 08's Task 1 run set (option C, 65b928d0) is superseded by this design.
 Last activity: 2026-12-01 -- Phase 23.1 wave 5 complete: 23.1-07 merged (ba731ca6). check-citations runs over
 plugins/lz-tdd inside `npm --prefix tools/evals run check` and also rejects `## Sources`, `Source:` lines,
 `.planning/` links, planning ids and `Phase N`; check-skills' own surname list is gone; planning ids and authoring

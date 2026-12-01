@@ -131,7 +131,17 @@ as a unit rather than take the available two-line patch. Next: `/gsd-plan-phase 
 Last activity: 2026-12-01 -- Phase 23.1 wave 4 complete: 23.1-05 lz-refactor core, backing references and smells
 merged; whole tree `[OK] no citations in 197 files`. plugin-dev:skill-reviewer on 03/04/06 found the `Target
 pattern:` label contradicting `Direction: Away`; fixed as `Pattern:` plus seven wording fixes (merge of
-worktree-agent-ad77411360ff90210). Thermos review of 03-06 next.
+worktree-agent-ad77411360ff90210). Thermos review of 03-06 done: both reviewers found the lz-red row guards reading
+the repo-only provenance copy with a one-way correspondence (shipped row deletion fails nothing); fix round running.
+Folded into plan 07 (Claude's call): one tree-wide rule set in check-citations.ts for `## Sources`, `Source:` lines,
+`.planning/` links and planning ids, replacing the local versions in check-backing, check-functional and
+check-smells; strip planning ids and authoring notes ("written in original words (DST-04)" on 10 lz-red references,
+"Distilled rationale", "(lz-red's own reasoning)", the principle-backing changelog paragraph). Deferred to 23.1.1
+(Claude's call): deleting shipped principle-backing.md, whose Why column repeats its linked references -- removing a
+shipped file now would confound plan 08's names A/B; measuring whether author-naming prompts still trigger
+lz-refactor without "Fowler or Kerievsky" in its description. Deferred to the milestone audit: e2e cases q5, q6, q9,
+q12 and the closed e2e-reference targets grade author, edition and print-versus-web facts the sweep removed (nothing
+runs them today; retire or mark as base-model controls).
 Prior activity: 2026-12-01 -- Phase 23.1 wave 3 complete: 23.1-04 lz-red (principle-backing split into shipped
 reasons and a repo-only provenance file) and 23.1-06 catalogs (neutral field labels, Direction unchanged) merged;
 whole tree 154 citations; checks 254/254, both workspace checks and plugin validate --strict pass. Owed in 23.1

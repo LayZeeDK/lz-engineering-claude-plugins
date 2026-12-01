@@ -7,16 +7,14 @@ testing-stance index when the detection signal is untested legacy code with no o
 assert. This is the RED-step framing (write the pinning test); the refactor-step no-tests
 techniques already live in the lz-refactor skill.
 
-> RED-step framing only -- the refactor-step technique bodies are cross-linked below, not copied.
-
 ## Seam: the point where a test can assert
 
 - Technique: a seam is a place where behavior can be altered without editing the code in place --
   the substitution or observation point a test uses to feed inputs or sense outputs.
 - When-to-use: when the unit is welded to a collaborator (a database, the clock, the network, a
   static or global) so there is no obvious spot to drive it or watch what it does.
-- Note: the red step for legacy code starts at the seam. Before you can assert anything,
-  you need one place where the behavior under test becomes reachable from a test.
+- Why: the red step for legacy code starts at the seam. Before you can assert anything, you need
+  one place where the behavior under test becomes reachable from a test.
 
 ## Characterization test: pin current behavior
 
@@ -36,8 +34,8 @@ techniques already live in the lz-refactor skill.
   already exists is used here; making a new one changes the code's structure, so that is the refactor
   step (lz-refactor): the red step stops and names the seam as what is needed, and a later red step
   starts at the characterization test once the seam is in.
-- Note: the characterization test is the safety net that makes the new red test safe to
-  chase. Skipping straight to the new behavior leaves you changing code with nothing watching it.
+- Why: the characterization test is the safety net that makes the new red test safe to chase.
+  Skipping straight to the new behavior leaves you changing code with nothing watching it.
 
 ## Refactor-step techniques live in lz-refactor (cross-link, not copied)
 

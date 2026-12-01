@@ -4,8 +4,8 @@ Scope: the demo-stack mechanics that support the RED step in Vitest 4.x and Type
 running test list, triangulation over examples, using doubles with restraint, the watch loop, and
 reading the red bar to confirm a test fails for the right reason. This is where the
 language-agnostic red guidance lands on the concrete stack; the demo stack lives here, not in the
-description or the router. Type-level and property-based mechanics are named as advanced, deferred
-pointers only.
+description or the router. Type-level and property-based reds are covered briefly, as advanced
+mechanics to use when the request calls for them.
 
 > The Vitest mechanics are mapped from the public Vitest 4.x API. The act-line behaviour reported
 > below was MEASURED on the pinned toolchain. Version-pinned to Vitest 4.1.10 and tsc 6.0.3.
@@ -19,8 +19,8 @@ test imports it from its own module, and the red step never copies production co
   as a distinct pending entry rather than a pass or a fail.
 - When-to-use: to park a behavior you owe the code but are not writing this instant -- the running
   test list from test selection, kept in the test file itself instead of a separate note.
-- Note: a todo entry is visible pressure. It keeps the next behaviors in view in the
-  report without turning them into empty tests that would go green and pretend to be covered.
+- Why: a todo entry is visible pressure. It keeps the next behaviors in view in the report
+  without turning them into empty tests that would go green and pretend to be covered.
 
 ## test.each and it.each: triangulate over examples
 
@@ -28,8 +28,8 @@ test imports it from its own module, and the red step never copies production co
   tuples with printf-style placeholders, or an array of objects addressed by name in the title.
 - When-to-use: triangulation -- when one example under-specifies the behavior and you drive out the
   next case by adding another concrete row that differs in the value that matters.
-- Note: a table keeps the examples that select the behavior side by side and adds the next
-  red case as one more row. This is the red-step SELECTION facet only; turning the examples into a
+- Why: a table keeps the examples that select the behavior side by side and adds the next red
+  case as one more row. This is the red-step SELECTION facet only; turning the examples into a
   general implementation is the green step (lz-tpp), not this table's job.
 
 An example table drives one behavior across several concrete rows. The production body below is shown
@@ -65,9 +65,9 @@ function isEven(value: number): boolean {
   outgoing command -- the expect-to-send in the
   [message matrix](testing-stance/message-matrix.md). A query gives you a value to assert, so it
   needs no double.
-- Note: heavy mocking is a design signal, not a testing technique. When a test wants a
-  double for every collaborator, listen to the tests -- that pain routes toward a functional core or
-  a seam, covered in [anti-patterns.md](anti-patterns.md), not toward more doubles.
+- Rule: heavy mocking is a design signal, not a testing technique. When a test wants a double
+  for every collaborator, listen to the tests -- that pain routes toward a functional core or a
+  seam, covered in [anti-patterns.md](anti-patterns.md), not toward more doubles.
 
 Vitest 4.x note: a mock invoked with new must use a function or class implementation -- an arrow
 function throws because it is not a constructor. Value-returning arrow mocks are still fine.
@@ -82,8 +82,8 @@ function throws because it is not a constructor. Value-returning arrow mocks are
   `vitest run <test file> -t "<test name>"`, or the same file and name filter passed through the
   project's own test script. In a monorepo, select the package with the runner's or the package
   manager's own flag (`--project`, `--root`, `--filter`, `--workspace`) rather than a chained `cd`.
-- Note: the fast feedback is what makes the red step cheap. A test you watch go red tells
-  you immediately whether it fails for the reason you intended.
+- Why: the fast feedback is what makes the red step cheap. A test you watch go red tells you
+  immediately whether it fails for the reason you intended.
 
 ## Failure versus error: the boundary both red-bar sections rest on
 
@@ -91,7 +91,7 @@ function throws because it is not a constructor. Value-returning arrow mocks are
   An ERROR is an exception raised in an earlier phase, before the check was reached.
 - When-to-use: whenever you name what you are looking at. It is the vocabulary the two sections below
   depend on, so it is stated once here and referenced rather than repeated.
-- Note: the distinction is about WHERE in the test's life the problem surfaced, not about how
+- Why: the distinction is about WHERE in the test's life the problem surfaced, not about how
   serious it is. An error is not automatically worthless -- an exception raised at the act line is real
   evidence about missing behavior. What the boundary buys you is the ability to say precisely which
   kind of red you are holding.
@@ -110,14 +110,15 @@ function throws because it is not a constructor. Value-returning arrow mocks are
   not-implemented stand-in for a missing symbol, because the type checker rejects the missing export
   even where the runner does not.
 - When-to-use: the instant a new test goes red, before you write any production code to make it pass.
-- Note: a valid red fails for the right reason -- in the code under test -- so the green step
+- Rule: a valid red fails for the right reason -- in the code under test -- so the green step
   has a precise target. Locate the failure before judging it: a red at the act line is real evidence
   about missing behavior, whereas a red from collection or module resolution is a prerequisite to clear
   and says nothing yet. Clear the second kind, then read the first.
 
-## Advanced red mechanics (deferred)
+## Advanced red mechanics
 
-Two red-step mechanics are advanced and deferred; this skill names them here only as pointers:
+This skill does not drive these two by default. Use them when the request is about types or
+invariants, or when the project already uses them, following its existing setup:
 
 - Type-level red: expectTypeOf and assertType express failing expectations about TYPES in
   *.test-d.ts files, checked with the --typecheck flag (Vitest analyzes them statically rather than
@@ -145,17 +146,6 @@ Only when the red originates in the code under test does the failing test become
 the green step, which is lz-tpp's job. This procedure step is the gate between choosing the test and
 handing it off: a red that ran and failed in the code under test passes forward; a collection or build
 failure is cleared first, and a false green sends you back to sharpen the test.
-
-Instrument divergence, recorded rather than hidden. This project's own RED evaluation gate implements
-the assertion-only form of this rule -- it accepts an AssertionError and nothing else. That is STRICTER
-THAN the criterion stated above, and stricter than every position it draws on: one counts a compile
-failure (code that does not compile) as failing outright, another says to clear the compile error and
-then run and fail, a third puts the boundary at an exception raised in an earlier phase, and a fourth
-treats an error as a legitimate, equally severe red that you are told NOT to convert into a failure
-(principle-backing.md sets the four side by side). The narrower gate is
-deliberate evaluation design -- one unambiguous signal is easier to grade mechanically -- and not a
-claim about doctrine, so it is left exactly as it is. A skill that silently diverges from its own
-instrument has a defect; one that writes the divergence down does not.
 
 The skill runs the new test alone and reads the failure itself: which red it is and why -- where the
 failure originated, and whether it is the sharpest form or a blunter one. It never edits the test to

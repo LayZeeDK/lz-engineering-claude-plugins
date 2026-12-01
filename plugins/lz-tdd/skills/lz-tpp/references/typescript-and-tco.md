@@ -2,11 +2,11 @@
 
 This reference backs two parts of the lz-tpp skill:
 
-- Paired katas: paired functional and imperative TypeScript examples that show how the
+- Paired katas: functional and imperative TypeScript examples side by side, showing how the
   transformation-priority choice shifts by paradigm.
-- The no-reliable-TCO reality: the TypeScript/JavaScript tail-call-optimization (TCO) reality, the stack-safe
-  recursion patterns (with a teach-vs-mention split), the transformation-vs-refactoring
-  distinction, and a recurse-vs-iterate decision guide.
+- The no-reliable-TCO reality: what TypeScript/JavaScript engines do with tail calls (tail-call
+  optimization, TCO), the stack-safe recursion patterns (with a teach-vs-mention split), the
+  transformation-vs-refactoring distinction, and a recurse-vs-iterate decision guide.
 
 All fenced TypeScript below is `tsc --strict`-clean and was executed at depth 1,000,000 on
 Node v24.18.0 (V8 13.6). Naive recursion overflows at roughly 10,000 frames; each stack-safe
@@ -16,7 +16,7 @@ Canonical list positions referenced below, by number and name, are: 9 `(statemen
 tail-recursion)`, 10 `(if -> while)`, 11 `(statement -> recursion)`, and 13 `(variable ->
 assignment)`.
 
-One-sentence overlay: the TS/JS overlay -- prefer `(if -> while)` #10 and `(variable ->
+In short: the TS/JS overlay -- prefer `(if -> while)` #10 and `(variable ->
 assignment)` #13 above the recursion transformations #9 and #11 -- is a heuristic with a stated
 reason (see "The TS/JS overlay" below), not a contradiction of the canonical list and not
 dogma.

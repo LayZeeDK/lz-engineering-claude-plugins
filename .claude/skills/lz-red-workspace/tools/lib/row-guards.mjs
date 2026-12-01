@@ -313,4 +313,9 @@ export const RETIRED_LABELS = [
   "principle-backing.md: [2ig] Three Laws spine ROW backed",
   "principle-backing.md: [2ig] kanban-cycle essay named IN THE ROW",
   "principle-backing.md: [23.1] every recommendation row has a provenance row",
+  // [23.1] The eval-gate divergence paragraph left the shipped text, and the advanced-red topic lost its
+  // planning-id alternative and was relabelled. Copied from the labels as the pre-change battery emitted
+  // them.
+  "vitest-typescript-mechanics.md: [j9m] instrument divergence recorded",
+  "vitest-typescript-mechanics.md: ADV forward-pointer",
 ];

@@ -248,8 +248,8 @@ export function applyDiscount(total: number, percent: number): number {
 - Naming a test for the behavior it pins: [references/naming.md](references/naming.md)
 - RED-step anti-patterns and the listen-to-the-tests meta-rule:
   [references/anti-patterns.md](references/anti-patterns.md)
-- Vitest and TypeScript mechanics for the red step (test list, triangulation, type-level
-  assertions): [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md)
+- Vitest and TypeScript mechanics for the red step (test list, triangulation, and type-level or
+  property-based reds when asked): [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md)
 - The reasoning behind each red-step recommendation:
   [references/principle-backing.md](references/principle-backing.md)
 - The red-green-refactor loop this skill's red step opens, and who owns which rule in it (plugin-wide

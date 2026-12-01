@@ -5,7 +5,7 @@ running test list, triangulation over examples, using doubles with restraint, th
 reading the red bar to confirm a test fails for the right reason. This is where the
 language-agnostic red guidance lands on the concrete stack; the demo stack lives here, not in the
 description or the router. Type-level and property-based reds are covered briefly, as advanced
-mechanics to use when the request calls for them.
+mechanics to use when the request is about types or invariants, or the project already uses them.
 
 > The Vitest mechanics are mapped from the public Vitest 4.x API. The act-line behaviour reported
 > below was MEASURED on the pinned toolchain. Version-pinned to Vitest 4.1.10 and tsc 6.0.3.
@@ -122,7 +122,9 @@ invariants, or when the project already uses them, following its existing setup:
 
 - Type-level red: expectTypeOf and assertType express failing expectations about TYPES in
   *.test-d.ts files, checked with the --typecheck flag (Vitest analyzes them statically rather than
-  running them).
+  running them). For a type-level red, the failing type expectation that `vitest --typecheck` reports
+  is the red you hand forward: it fails in the types of the code under test, not in setup, so the
+  type check stands in for the run.
 - Property-based red: fast-check expresses an invariant over generated inputs and shrinks a failure
   to a minimal counterexample. This skill adds no fast-check dependency.
 

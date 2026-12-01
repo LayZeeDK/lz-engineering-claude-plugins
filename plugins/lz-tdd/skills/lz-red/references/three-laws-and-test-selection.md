@@ -80,8 +80,8 @@ export function sumOf(values: number[]): number {
 - When-to-use: in the red step, when the current tests would be satisfied by an implementation that
   is too specific, and you need the next failing test that rules that shortcut out.
 - Boundary: adding another example here is a test-SELECTION move. It chooses the next failing test
-  that the current code cannot satisfy -- that is all it does on the red side. Turning those examples into a general implementation (faking a constant and then generalizing, or
-  writing the obvious implementation outright) is the GREEN step, and choosing that transformation by
+  that the current code cannot satisfy -- that is all it does on the red side. Turning those
+  examples into a general implementation (faking a constant and then generalizing, or writing the obvious implementation outright) is the GREEN step, and choosing that transformation by
   priority is lz-tpp's job, not this skill's. Triangulation in this reference selects the next test;
   it never generalizes production code. lz-red picks the test; lz-tpp makes it pass.
 
@@ -98,8 +98,8 @@ triangulation all operate inside the discipline these laws impose.
   runs the test and watches it fail before trusting the red. A reference to a
   symbol that does not yet exist is a failure just as much as a wrong assertion is -- code that does
   not compile counts as the red bar. This is the same thread as "Take one small step" above: grow the
-  test to the first failure and no further (see that row for the not-yet-defined-symbol rationale in
-  full). Read the scope carefully: Law 2 sizes the test, and the separate
+  test to the first failure and no further (see that section's Rule for the not-yet-defined-symbol
+  case). Read the scope carefully: Law 2 sizes the test, and the separate
   fail-for-the-right-reason step decides which red you hand forward to the green step. That second
   step rests on the failure-versus-error boundary and on clearing the compile error before running the
   test, as principle-backing.md records, not on Law 2. The two answer different questions, and the
@@ -123,7 +123,7 @@ red step, and the red step is lz-red: apply the selection moves above under the 
 make a failing test pass is the green step, and the green step is lz-tpp: hand it off and stop. An
 ask to add a new behavior, or to change what working code does, before any test covers it starts in
 lz-red, because Law 1 gates production code behind a failing test, and moves on to lz-tpp once that
-test is red, which is the Law 3 handoff reframed above. An ask to improve structure or readability
+test is red, which is the Law 3 handoff described above. An ask to improve structure or readability
 without changing behavior -- clean up this function, tidy this test file, de-duplicate this module --
 or saying "I just finished making a test pass, what now?" is the refactor step, and the refactor step
 is lz-refactor. An ask about the test itself -- what it should assert, how it reads as a test -- is

@@ -190,13 +190,13 @@ reference leaf that carries the detail; do not restate a leaf's content here.
    the received value. A not-implemented throw, or an error raised inside the test body at the point of
    use, is a valid but blunter red -- a real signal about missing behavior, not a broken test. A build,
    import, module-resolution or collection failure is a prerequisite to CLEAR, not the red you hand
-   forward. Finish the assertion before the run: the test you hand forward states the expected
+   forward; a type-level red fails in the type check instead, as the mechanics reference describes.
+   Finish the assertion before the run: the test you hand forward states the expected
    result, even when an earlier line already fails. A test that passes on its first run while driving
    new behavior is a false green -- with one exception: a characterization test is green by
    construction, because it pins existing behavior rather than driving new behavior, so it is a pin
    and not a driver. F.I.R.S.T. is the quality baseline. Run the new test alone and read where its
-   failure originates. The
-   red-bar mechanics are in
+   failure originates. The red-bar mechanics are in
    [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md) and the
    F.I.R.S.T. baseline in
    [references/test-structure-and-assertions.md](references/test-structure-and-assertions.md).
@@ -249,7 +249,8 @@ export function applyDiscount(total: number, percent: number): number {
 - RED-step anti-patterns and the listen-to-the-tests meta-rule:
   [references/anti-patterns.md](references/anti-patterns.md)
 - Vitest and TypeScript mechanics for the red step (test list, triangulation, and type-level or
-  property-based reds when asked): [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md)
+  property-based reds when the request is about types or invariants, or the project already uses
+  them): [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md)
 - The reasoning behind each red-step recommendation:
   [references/principle-backing.md](references/principle-backing.md)
 - The red-green-refactor loop this skill's red step opens, and who owns which rule in it (plugin-wide

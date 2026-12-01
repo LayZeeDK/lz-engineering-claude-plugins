@@ -582,7 +582,7 @@ Plans:
 - [x] 23.1-06-PLAN.md -- wave 3: catalog sweep and catalog checkers (Direction kept)
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 23.1-05-PLAN.md -- wave 4: lz-refactor core, backing references and smells sweep
+- [x] 23.1-05-PLAN.md -- wave 4: lz-refactor core, backing references and smells sweep
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 23.1-07-PLAN.md -- wave 5: whole-tree citation check in npm run check, one source of names, Node 22 and 24

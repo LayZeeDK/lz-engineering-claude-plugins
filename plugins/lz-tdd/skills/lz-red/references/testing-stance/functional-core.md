@@ -22,7 +22,7 @@ index when the detection signal is value-in / value-out code with no mocking.
   collaborator -- so a test can exercise it with literals and needs no mocking to drive it.
 - When-to-use: route here when that signal holds. When it does not -- hidden I/O, statics, no seam
   to observe -- route to seams-and-legacy.md instead.
-- Rule: a functional core is a design you achieve, not a property every codebase has. Do not
+- Why: a functional core is a design you achieve, not a property every codebase has. Do not
   force this stance onto code that has no core to test; that is the brownfield trap.
 
 ## Assert rule: assert the returned value (output-based)

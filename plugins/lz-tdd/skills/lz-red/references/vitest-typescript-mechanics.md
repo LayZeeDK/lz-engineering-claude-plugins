@@ -65,7 +65,7 @@ function isEven(value: number): boolean {
   outgoing command -- the expect-to-send in the
   [message matrix](testing-stance/message-matrix.md). A query gives you a value to assert, so it
   needs no double.
-- Rule: heavy mocking is a design signal, not a testing technique. When a test wants a double
+- Why: heavy mocking is a design signal, not a testing technique. When a test wants a double
   for every collaborator, listen to the tests -- that pain routes toward a functional core or a
   seam, covered in [anti-patterns.md](anti-patterns.md), not toward more doubles.
 

@@ -8,7 +8,7 @@ an assertion pin observable behavior rather than implementation detail. This is 
 
 ## One skeleton, two vocabularies
 
-- Rule: a unit test has three parts -- set up the world, exercise the behavior once, then check the
+- Property: a unit test has three parts -- set up the world, exercise the behavior once, then check the
   result. Two naming traditions describe that same shape: arrange-act-assert and given-when-then.
   They are one skeleton wearing two vocabularies, not two competing designs.
 - When-to-use: every test. Speak whichever vocabulary the surrounding codebase already uses and stay

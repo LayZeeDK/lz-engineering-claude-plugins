@@ -25,8 +25,7 @@ Reach for it when the sole instance should be extensible by subclassing and clie
   allow a controlled number of instances rather than strictly one.
 - Modern status: today Singleton is widely treated as a design smell, because the global
   access point couples every caller to hidden global state and makes those callers hard
-  to test in isolation. The preferred alternative is Dependency Injection (see Martin
-  Fowler's article on Inversion of Control and Dependency Injection): create the single
+  to test in isolation. The preferred alternative is Dependency Injection: create the single
   instance once at the composition root and pass it to the objects that need it, rather
   than letting them reach for a global accessor.
 

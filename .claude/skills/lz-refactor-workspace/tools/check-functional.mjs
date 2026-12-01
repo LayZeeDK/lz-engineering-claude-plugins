@@ -27,8 +27,8 @@
 //         to extract-samples.mjs / `npm run typecheck`, which now walks functional-catalog too).
 //   C7 -- note discipline: every NOTE_ITEMS source (Fowler moot / data-modeling / light) appears as
 //         a one-line README note with NO functional-catalog leaf link.
-//   C8 -- README `## Sources` cites `.planning/research/functional-depatterning-ts.md` (the no-oracle
-//         correctness anchor; D-06).
+//   C8 -- README has no `## Sources` section and no `.planning/` link (credit moved to
+//         ATTRIBUTION.md; planning files do not ship).
 // Link RESOLUTION (target file exists + anchor resolves) is DELEGATED to check-crossrefs (which now
 // lists functional-catalog as a source dir) -- there is NO second resolver here: the FILENAME is the
 // kebab-case slug of the leaf H1 while the #anchor uses the imported githubSlug, so a demanded anchor
@@ -519,12 +519,13 @@ for (const item of NOTE_ITEMS) {
   report(!hasLeafLink, `note: ${item}`, hasLeafLink ? "note must not carry a functional-catalog leaf link" : "");
 }
 
-// --- C8: README ## Sources cites the research artifact ---
+// --- C8: README carries no Sources section and no planning link ---
+// Credit lives in plugins/lz-tdd/ATTRIBUTION.md, and planning files do not ship.
 console.log("");
 const hasSourcesHeading = /^##\s+Sources\s*$/m.test(readmeText);
-const citesResearch = readmeText.includes(".planning/research/functional-depatterning-ts.md");
-report(hasSourcesHeading && citesResearch, "C8 README ## Sources cites .planning/research/functional-depatterning-ts.md",
-  hasSourcesHeading ? (citesResearch ? "" : "citation missing") : "## Sources heading missing");
+const linksPlanning = readmeText.includes(".planning/");
+report(!hasSourcesHeading && !linksPlanning, "C8 README has no ## Sources section and no .planning/ link",
+  [hasSourcesHeading ? "## Sources heading present" : "", linksPlanning ? ".planning/ link present" : ""].filter(Boolean).join("; "));
 
 console.log("");
 console.log(`  [INFO] OO leaves checked for Functional alternative: -- ${ooChecked} (expected 55)`);

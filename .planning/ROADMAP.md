@@ -578,8 +578,8 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [x] 23.1-03-PLAN.md -- wave 3: lz-tpp and plugin.json sweep, TPP quotes in own words
-- [ ] 23.1-04-PLAN.md -- wave 3: lz-red sweep, principle-backing provenance moved to the workspace
-- [ ] 23.1-06-PLAN.md -- wave 3: catalog sweep and catalog checkers (Direction kept)
+- [x] 23.1-04-PLAN.md -- wave 3: lz-red sweep, principle-backing provenance moved to the workspace
+- [x] 23.1-06-PLAN.md -- wave 3: catalog sweep and catalog checkers (Direction kept)
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 23.1-05-PLAN.md -- wave 4: lz-refactor core, backing references and smells sweep

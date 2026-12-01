@@ -5,10 +5,10 @@ milestone_name: lz-red Skill (RED phase) (Phases 15-22)
 current_phase: "23.1"
 current_phase_name: Source-name sweep of lz-tdd
 status: executing
-stopped_at: Phase 23.1 wave 2 merged, wave 3 next
+stopped_at: Phase 23.1 wave 3 merged, wave 4 next
 last_updated: "2026-12-01T01:14:15.414Z"
 last_activity: 2026-12-01
-last_activity_desc: Phase 23.1 wave 2 merged (23.1-02)
+last_activity_desc: Phase 23.1 wave 3 merged (03, 04, 06)
 state_head: 3d661ab0a18da356e6c8577e6c8a64a2643f6d57
 progress:
   total_phases: 14
@@ -65,7 +65,7 @@ threats_open 0 (2ca0123), validation nyquist-compliant (b28befd), learnings extr
 77.43; 100 owed at milestone end (Pending Todos).
 Earlier phase: 22 (three-way-classifier-correctness-lz-refactor-lz-red) -- 8 of 8 plans executed and merged;
 `gsd-verifier` passed 8/8. HALTED at the blocking-human gate; PR #3 stays held (D-24).
-Plan: 23.1 -- 2 of 8 merged (23.1-01 e006144 plus review fixes e8407b2, 4aa6b848; 23.1-02 82cc4c69; 23.1-03 merged); wave 3 running (04, 06)
+Plan: 23.1 -- 2 of 8 merged (23.1-01 e006144 plus review fixes e8407b2, 4aa6b848; 23.1-02 82cc4c69; wave 3: 03, 04, 06 merged); next wave 4 (05), then the skill-text review of 03-06
 **THE ROUND THAT MATTERED:** the acceptance review BLOCKED the first close. `lz-refactor/SKILL.md`'s
 intro paragraph still routed behavior changes straight to `lz-tpp`, omitting the two-hop its own
 frontmatter, narrative and branch (c) all state -- the exact dead end ROADMAP SC1 names, surviving in
@@ -128,7 +128,12 @@ and the unprimed reviewer on quick 260803-53q showed the loop's own classifier i
 -- the canonical post-green request falls through lz-refactor and lz-red's catch-all takes it.
 Pre-existing since lz-tdd@0.0.2, not a 0.0.3 regression, and the owner chose to fix the classifier
 as a unit rather than take the available two-line patch. Next: `/gsd-plan-phase 22`.
-Last activity: 2026-12-01 -- 23.1-03 merged: lz-tpp and plugin.json carry no source names (check-citations OK on
+Last activity: 2026-12-01 -- Phase 23.1 wave 3 complete: 23.1-04 lz-red (principle-backing split into shipped
+reasons and a repo-only provenance file) and 23.1-06 catalogs (neutral field labels, Direction unchanged) merged;
+whole tree 154 citations; checks 254/254, both workspace checks and plugin validate --strict pass. Owed in 23.1
+(Claude's call, folded into plan 07's whole-tree pass): shipped text in 20 files still carries planning ids such
+as (DST-04), (SKEL-04), (LAW-02); remove them, since shipped docs carry no planning ids.
+Prior activity: 2026-12-01 -- 23.1-03 merged: lz-tpp and plugin.json carry no source names (check-citations OK on
 them), quoted premise text restated, check-hygiene's no-verbatim scan covers lz-tpp; whole tree 561 citations.
 Prior activity: 2026-12-01 -- Phase 23.1 wave 2 complete: 23.1-02 neutral reference paths (merge 82cc4c69); after two
 check-citations review fix rounds (e8407b2, 4aa6b848) the checker reports 586 citations; checks 254/254, both

@@ -103,18 +103,18 @@ Requirements for milestone lz-tdd@0.0.3. Each maps to a roadmap phase. Grounded 
 
 ### Agent as developer (AGD)
 
-- [ ] **AGD-01**: lz-red, lz-tpp and lz-refactor perform their step by default (edit, then run the tests); an explicitly advice-only request gets the recommendation without edits; the D-02 stop conditions stop and report (D-01, D-02)
-- [ ] **AGD-02**: Tests run with the project's own command, narrowest proof per step, no dependency install (D-04)
-- [ ] **AGD-03**: Each step ends with its D-05 report line, last in the reply; formats match the 22.1 grader regexes (D-05)
-- [ ] **AGD-04**: The cycle continues RED -> GREEN -> REFACTOR -> RED until the request's own goal is met, then stops (D-15)
-- [ ] **AGD-05**: Reference mode and non-command coach mode leave the three skills; `lz-tdd-coach` ships with that content, name-free (D-14, D-16)
-- [ ] **AGD-06**: Descriptions lose the coach framing only; H1s and `## Coach decision procedure` renamed; routing gate GREEN (D-06, D-07)
-- [ ] **AGD-07**: Variant trees rebuild from the converted bodies; CR-01 and WR-06 closed; single-axis and staleness checks in `npm run check` (D-08)
-- [ ] **AGD-08**: Every deterministic check GREEN (`npm run check` in both workspaces, `npm --prefix tools/evals run check`, `claude plugin validate . --strict`); new scripts meet the script bar (D-09, D-12, D-13)
-- [ ] **AGD-09**: Folded todo: seven leaves linked from the smell route; PROJECT.md line 89 corrected; Fowler Sources per the conflict ruling (D-11)
-- [ ] **AGD-10**: Before/after on the 22.1 harness: an after run set on a packaged copy of this phase's last skill commit, same suites, cases, models and n as `baseline-22.1` (paid; pre-approved by Lars on 2026-11-27 as option core-loop with a cap of 60 USD, and a price above the cap goes back to Lars)
-- [ ] **AGD-11**: Every skill and reference edit reviewed against the D-17 rule list, one reviewer unprimed (D-10, D-17)
-- [ ] **AGD-12**: Docs follow the change: root README, plugin README, plugin.json and marketplace.json descriptions, PROJECT.md core value, REQUIREMENTS.md out-of-scope row
+- [x] **AGD-01**: lz-red, lz-tpp and lz-refactor perform their step by default (edit, then run the tests); an explicitly advice-only request gets the recommendation without edits; the D-02 stop conditions stop and report (D-01, D-02)
+- [x] **AGD-02**: Tests run with the project's own command, narrowest proof per step, no dependency install (D-04)
+- [x] **AGD-03**: Each step ends with its D-05 report line, last in the reply; formats match the 22.1 grader regexes (D-05)
+- [x] **AGD-04**: The cycle continues RED -> GREEN -> REFACTOR -> RED until the request's own goal is met, then stops (D-15)
+- [x] **AGD-05**: Reference mode and non-command coach mode leave the three skills; `lz-tdd-coach` ships with that content, name-free (D-14, D-16)
+- [x] **AGD-06**: Descriptions lose the coach framing only; H1s and `## Coach decision procedure` renamed; routing gate GREEN (D-06, D-07)
+- [x] **AGD-07**: Variant trees rebuild from the converted bodies; CR-01 and WR-06 closed; single-axis and staleness checks in `npm run check` (D-08)
+- [x] **AGD-08**: Every deterministic check GREEN (`npm run check` in both workspaces, `npm --prefix tools/evals run check`, `claude plugin validate . --strict`); new scripts meet the script bar (D-09, D-12, D-13)
+- [x] **AGD-09**: Folded todo: seven leaves linked from the smell route; PROJECT.md line 89 corrected; Fowler Sources per the conflict ruling (D-11)
+- [x] **AGD-10**: Before/after on the 22.1 harness: an after run set on a packaged copy of this phase's last skill commit, same suites, cases, models and n as `baseline-22.1` (paid; pre-approved by Lars on 2026-11-27 as option core-loop with a cap of 60 USD, and a price above the cap goes back to Lars)
+- [x] **AGD-11**: Every skill and reference edit reviewed against the D-17 rule list, one reviewer unprimed (D-10, D-17)
+- [x] **AGD-12**: Docs follow the change: root README, plugin README, plugin.json and marketplace.json descriptions, PROJECT.md core value, REQUIREMENTS.md out-of-scope row
 
 ## Future Requirements
 
@@ -264,18 +264,18 @@ Which phases cover which requirements. Populated during roadmap creation.
 | EVH-10 | Phase 22.1 | Complete |
 | EVH-11 | Phase 22.1 | Complete |
 | EVH-12 | Phase 22.1 | Complete |
-| AGD-01 | Phase 23 | Pending |
-| AGD-02 | Phase 23 | Pending |
-| AGD-03 | Phase 23 | Pending |
-| AGD-04 | Phase 23 | Pending |
-| AGD-05 | Phase 23 | Pending |
-| AGD-06 | Phase 23 | Pending |
-| AGD-07 | Phase 23 | Pending |
-| AGD-08 | Phase 23 | Pending |
-| AGD-09 | Phase 23 | Pending |
-| AGD-10 | Phase 23 | Pending |
-| AGD-11 | Phase 23 | Pending |
-| AGD-12 | Phase 23 | Pending |
+| AGD-01 | Phase 23 | Complete |
+| AGD-02 | Phase 23 | Complete |
+| AGD-03 | Phase 23 | Complete |
+| AGD-04 | Phase 23 | Complete |
+| AGD-05 | Phase 23 | Complete |
+| AGD-06 | Phase 23 | Complete |
+| AGD-07 | Phase 23 | Complete |
+| AGD-08 | Phase 23 | Complete |
+| AGD-09 | Phase 23 | Complete |
+| AGD-10 | Phase 23 | Complete |
+| AGD-11 | Phase 23 | Complete |
+| AGD-12 | Phase 23 | Complete |
 
 **Coverage:**
 

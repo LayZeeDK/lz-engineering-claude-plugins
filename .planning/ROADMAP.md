@@ -67,7 +67,7 @@ validation deps live only in a dev-only eval workspace.
 - [x] **Phase 21: Applied RED Eval in Real OSS Repos (multi-dimensional, 3-arm)** - APPLY the next failing test in real OSS TypeScript repos with short human prompts; no_skill / with_skill / invoke_skill arms (+ optional mattpocock tdd competitor); grade on many lift dimensions -- mirrors the lz-refactor Phase 13/14 apply evals (INSERTED 2026-07-22) (completed 2026-07-23)
 - [x] **Phase 22: Three-way classifier correctness (lz-refactor + lz-red)** - Make the three skills' request classifiers exhaustive, mutually exclusive, and keyed on one axis, so no request in the red-green-refactor loop falls through or is claimed by two skills (ADDED 2026-08-03) (completed 2026-08-03)
 - [x] **Phase 22.1: Eval harness on claude plugin eval and slim claude -p, plus a baseline on today's skill text** (INSERTED 2026-11-24, moved from Phase 24) (completed 2026-11-28)
-- [ ] **Phase 23: Agent-as-developer conversion of lz-red, lz-tpp and lz-refactor, plus the new lz-tdd-coach skill**
+- [x] **Phase 23: Agent-as-developer conversion of lz-red, lz-tpp and lz-refactor, plus the new lz-tdd-coach skill** (completed 2026-12-01)
 - [ ] **Phase 23.1: Source-name sweep of lz-tdd** (INSERTED 2026-11-24)
 - [ ] **Phase 23.1.1: Sonnet trigger lift for lz-refactor and lz-tdd-coach** (INSERTED 2026-12-01)
 - [ ] **Phase 23.2: TDDux identity** (INSERTED 2026-11-26)
@@ -511,7 +511,7 @@ place of coach mode. Placing the conversion of the three existing skills here an
 Claude's reading, stated to Lars.
 **Requirements**: AGD-01, AGD-02, AGD-03, AGD-04, AGD-05, AGD-06, AGD-07, AGD-08, AGD-09, AGD-10, AGD-11, AGD-12
 **Depends on:** Phase 22.1
-**Plans:** 12/12 plans executed (23-09 to 23-12 close the verification gaps)
+**Plans:** 12/12 plans complete (23-09 to 23-12 close the verification gaps)
 
 Plans:
 **Wave 1**

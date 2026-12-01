@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: lz-tdd@0.0.3
 milestone_name: lz-red Skill (RED phase) (Phases 15-22)
-current_phase: 23
-current_phase_name: Agent-as-developer conversion of lz-red, lz-tpp and lz-refactor, plus the new lz-tdd-coach skill
+current_phase: "23.1"
+current_phase_name: Source-name sweep of lz-tdd
 status: executing
-stopped_at: Phase 22.1 complete, ready to execute Phase 23
-last_updated: "2026-11-28T15:53:33.265Z"
-last_activity: 2026-11-28
-last_activity_desc: Phase 23 execution started
-state_head: 7ec5875fc42446f3f6168b680c2af2027a7073e9
+stopped_at: Phase 23 complete, ready to execute Phase 23.1
+last_updated: "2026-12-01T01:14:15.414Z"
+last_activity: 2026-12-01
+last_activity_desc: Phase 23 complete, transitioned to Phase 23.1
+state_head: 3d661ab0a18da356e6c8577e6c8a64a2643f6d57
 progress:
-  total_phases: 13
-  completed_phases: 10
-  total_plans: 52
-  completed_plans: 44
-  percent: 77
+  total_phases: 14
+  completed_phases: 11
+  total_plans: 64
+  completed_plans: 56
+  percent: 79
 ---
 
 # Project State
@@ -50,9 +50,14 @@ measured against it and does NOT catch it. The standing lesson now extends one l
 written by a previous session is the author's reading too, so measure the PREMISE, not just the fix.
 
 
-Phase: 23 (Agent-as-developer conversion of lz-red, lz-tpp and lz-refactor, plus the new lz-tdd-coach skill) -- EXECUTING:
-8 plans in 6 waves, started 2026-11-28. Plan 23-08's paid run is pre-approved by Lars (core-loop, cap 60 USD, conditions in its
-Task 2).
+Phase: 23.1 -- Source-name sweep of lz-tdd: 8 plans in 6 waves, planned 2026-11-30, not started. Plan 23.1-08's paid
+names A/B waits for Lars's option and USD cap. Then 23.1.1 (Sonnet trigger lift, paid run approved at a cap of about
+31 USD) and 23.2 (TDDux identity).
+
+Previous phase: 23 (agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact) -- 12 of 12 plans merged, completed
+2026-12-01: verification passed 23/23 with three items deferred to 23.1.1 by Lars's override (b4f8613), code review
+fixed (23-REVIEW.md), security verified with threats_open 0 (81a8389), validation nyquist-compliant (776ed55),
+learnings extracted (3d661ab).
 
 Previous phase: 22.1 (eval-harness-on-claude-plugin-eval-and-slim-claude-p) -- 9 of 9 plans merged, completed
 2026-11-28: verification pass 5 passed 13/13 (8192aa6), code review fixed (REVIEW.md), security verified with
@@ -60,7 +65,7 @@ threats_open 0 (2ca0123), validation nyquist-compliant (b28befd), learnings extr
 77.43; 100 owed at milestone end (Pending Todos).
 Earlier phase: 22 (three-way-classifier-correctness-lz-refactor-lz-red) -- 8 of 8 plans executed and merged;
 `gsd-verifier` passed 8/8. HALTED at the blocking-human gate; PR #3 stays held (D-24).
-Plan: 12 of 12
+Plan: Not started
 **THE ROUND THAT MATTERED:** the acceptance review BLOCKED the first close. `lz-refactor/SKILL.md`'s
 intro paragraph still routed behavior changes straight to `lz-tpp`, omitting the two-hop its own
 frontmatter, narrative and branch (c) all state -- the exact dead end ROADMAP SC1 names, surviving in
@@ -81,7 +86,7 @@ PASS at the wave-1 RED baseline to 2 FAIL / 52 PASS after wave 2, and the two su
 22-04's targets (`beck-seam` scan floor; `laws-classify` bare catch-all). All nine corpus cases now
 have exactly one owner, c6 is not regressed, and descriptions sit at lz-red 1439 / lz-tpp 840 /
 lz-refactor 1369 against the 1536 cap.
-Status: Executing Phase 23
+Status: Ready to execute
 Artifacts:
 22-CONTEXT.md + 22-DISCUSSION-LOG.md (d0a8b03), 22-RESEARCH.md (de101bf), 22-VALIDATION.md +
 context amendments (17173c2), 22-PATTERNS.md (3bf4d3b), 7 plans (2dcc1af) + targeted revision
@@ -123,9 +128,11 @@ and the unprimed reviewer on quick 260803-53q showed the loop's own classifier i
 -- the canonical post-green request falls through lz-refactor and lz-red's catch-all takes it.
 Pre-existing since lz-tdd@0.0.2, not a 0.0.3 regression, and the owner chose to fix the classifier
 as a unit rather than take the available two-line patch. Next: `/gsd-plan-phase 22`.
-Last activity: 2026-12-01 -- Phase 23 gap wave 3 complete: 23-12 paid gap re-run (merge 2fd6626), 280 runs,
-32.84 of 55 USD, crosscheck 512 agree / 0 disagree, models and plugin tree right on all 280. Next: gsd-verifier
-re-run on Phase 23, then secure, validate, extract learnings.
+Last activity: 2026-12-01 -- Phase 23 complete, transitioned to Phase 23.1. Post-chain: verification passed 23/23
+(three deferrals to 23.1.1), security threats_open 0, validation nyquist-compliant, learnings extracted. Next: execute
+Phase 23.1 waves 1-5; plan 23.1-08 stops at Lars's spend checkpoint.
+Prior activity: 2026-12-01 -- Phase 23 gap wave 3 complete: 23-12 paid gap re-run (merge 2fd6626), 280 runs,
+32.84 of 55 USD, crosscheck 512 agree / 0 disagree, models and plugin tree right on all 280.
 Prior activity: 2026-11-30 -- Phase 23 gap wave 2 complete: 23-11 explicit-explanation boundary (merge
 9c6f41c); skill-text review gate closed after fixes b4a4e49 and d1e342f.
 Prior activity: 2026-11-30 -- Phase 23 gap wave 1 complete: 23-09 green GildedRose templates (merge
@@ -275,6 +282,7 @@ Prior entry: 2026-07-29 -- **THE FIX LOOP IS STOPPED, AWAITING AN OWNER DECISION
 | 20 | 3 | - | - |
 | 21 | 4 | - | - |
 | 22.1 | 9 | - | - |
+| 23 | 12 | - | - |
 
 **Recent Trend:**
 
@@ -756,7 +764,7 @@ Items acknowledged and carried forward from previous milestone close:
 
 Last session: 2026-11-29 (resumed on Lars's word, AFK; log in
 .planning/phases/23-agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact/23-AFK-LOG.md)
-Stopped at: Session resumed, proceeding to the 23-05 reviewer gate, then wave 5 (23-06, 23-07).
+Stopped at: Phase 23 complete, ready to execute Phase 23.1
 Resume file: none (HANDOFF.json and .continue-here.md retired at resume)
 Earlier session: 2026-11-25 (AFK run, `/gsd-plan-phase 22.1`; log in .planning/afk/afk-run-2026-11-25.md)
 Earlier: Phase 22.1 context gathered (31d105d); D-11 settled by Lars ("D-11, which suites get ported: OK", option B).

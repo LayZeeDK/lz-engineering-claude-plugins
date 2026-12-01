@@ -14,6 +14,19 @@ export interface Citation {
   citation: string;
 }
 
+export interface Concept {
+  name: string;
+  reason: string;
+}
+
+// D-06: a credited title or name that is also the usual name of a concept the plugin keeps, as a reader would search
+// for it, is not a needle. Each entry is a visible decision with its reason.
+const conceptNames: readonly Concept[] = [
+  { name: 'Transformation Priority Premise', reason: 'the name of the ordering lz-tpp applies; the skill is named for it' },
+  { name: 'Test Desiderata', reason: 'the usual name of the list of properties a good test has' },
+  { name: 'Test-Driven Development', reason: 'the name of the practice the whole plugin serves' },
+];
+
 export function chapterCitations(text: string): Citation[] {
   return text.split('\n').flatMap((lineText, index) =>
     [...lineText.matchAll(/\bCh\.\s?\d+(?:-\d+)?|\b[Cc]hapter \d+/g)].map((match) => ({
@@ -45,12 +58,31 @@ function matches(text: string, patterns: readonly RegExp[]): Citation[] {
   });
 }
 
-// A one-word title such as "Boundaries" is a plain word in the plugin's prose, so only titles of two words or more
-// count.
-export function attributedTitles(text: string): string[] {
+const creditSections: ReadonlySet<string> = new Set(['Books', 'Talks, interviews and podcasts', 'Articles']);
+
+// The lines of the sections that credit works, each wrapped list item joined onto one line; the Technical references
+// section lists tools and links, not works, so it holds no title or author.
+function creditLines(text: string): string[] {
+  let inCredits = false;
+
   return text
     .replace(/\n {2,}/g, ' ')
     .split('\n')
+    .filter((line) => {
+      const heading = /^## (.+)$/.exec(line)?.[1];
+
+      if (heading !== undefined) {
+        inCredits = creditSections.has(heading);
+      }
+
+      return inCredits;
+    });
+}
+
+// A one-word title such as "Boundaries" is a plain word in the plugin's prose, so only titles of two words or more
+// count.
+export function attributedTitles(text: string): string[] {
+  return creditLines(text)
     .flatMap((line) => {
       const books = italicTitles(line);
 
@@ -79,7 +111,7 @@ function datedTitles(line: string): string[] {
 // The names before a book's italic title, as in "Ash, Rowe and Vale, _Title_", or before the colon of a talk or
 // article line, as in "Ash: Title (2010)".
 export function attributedAuthors(text: string): string[] {
-  return text.split('\n').flatMap((line) => {
+  return creditLines(text).flatMap((line) => {
     const book = line.indexOf(', _');
     const end = book < 0 ? line.indexOf(': ') : book;
 
@@ -122,28 +154,50 @@ function byPosition(left: Citation, right: Citation): number {
   return left.line - right.line || left.column - right.column;
 }
 
+// The text a user reads: the Markdown and the plugin manifest.
+const shippedText = /\.md$|^plugin\.json$/;
+
 function filesIn(path: string): string[] {
   if (!statSync(path).isDirectory()) {
     return [path];
   }
 
   return readdirSync(path, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.name === 'node_modules') {
+      return [];
+    }
+
     const entryPath = join(path, entry.name).replaceAll('\\', '/');
 
     if (entry.isDirectory()) {
       return filesIn(entryPath);
     }
 
-    return [entryPath];
+    return shippedText.test(entry.name) ? [entryPath] : [];
   });
 }
 
-export function main(paths: readonly string[], print: (line: string) => void): number {
+export function main(paths: readonly string[], print: (line: string) => void, concepts: readonly Concept[] = conceptNames): number {
   const files = paths.flatMap(filesIn);
   const attribution = files.find((file) => basename(file) === 'ATTRIBUTION.md');
-  const credits = attribution === undefined ? '' : readFileSync(attribution, 'utf8');
-  const titles = attributedTitles(credits);
-  const authors = attributedAuthors(credits);
+  if (files.length === 0) {
+    print(`[ERROR] no file to scan under ${paths.join(', ')}, so no ATTRIBUTION.md to read titles and names from`);
+
+    return 1;
+  }
+
+  // A missing ATTRIBUTION.md would leave no title or name to look for and pass every file, so it fails instead.
+  if (attribution === undefined) {
+    print(`[ERROR] no ATTRIBUTION.md among the files under ${paths.join(', ')}; the titles and names come from it`);
+
+    return 1;
+  }
+
+  const credits = readFileSync(attribution, 'utf8');
+  const kept = new Set(concepts.map(({ name }) => name));
+  const notConcept = (needle: string): boolean => !kept.has(needle.replace(/^The /, ''));
+  const titles = attributedTitles(credits).filter(notConcept);
+  const authors = attributedAuthors(credits).filter(notConcept);
   let count = 0;
 
   for (const file of files) {

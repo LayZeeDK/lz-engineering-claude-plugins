@@ -5,11 +5,13 @@ on:
     paths:
       - 'tools/evals/**'
       - 'evals/**'
+      - 'plugins/lz-tdd/**'
       - '.github/workflows/evals-check.yml'
   pull_request:
     paths:
       - 'tools/evals/**'
       - 'evals/**'
+      - 'plugins/lz-tdd/**'
       - '.github/workflows/evals-check.yml'
   workflow_dispatch:
 

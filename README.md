@@ -21,6 +21,9 @@ This repository is a Claude Code plugin marketplace:
 - **Skill:** `lz-refactor` -- invoked as `/lz-tdd:lz-refactor`
 - **Skill:** `lz-tdd-coach` -- invoked as `/lz-tdd:lz-tdd-coach`
 
+The books, talks and articles the skills drew on are credited in
+[`plugins/lz-tdd/ATTRIBUTION.md`](plugins/lz-tdd/ATTRIBUTION.md).
+
 The layout is extensible: a new skill under `lz-tdd` is auto-discovered from its
 `skills/` directory with no manifest changes, and a new plugin is added by
 registering an entry in `.claude-plugin/marketplace.json` -- neither requires

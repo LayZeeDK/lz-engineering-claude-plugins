@@ -160,6 +160,79 @@ test('stand-ins for a source are reported in any case, group labels only as writ
   );
 });
 
+test('ATTRIBUTION.md itself gets only the chapter rule', () => {
+  const dir = tree({
+    'ATTRIBUTION.md': '# Attribution\n\nThe book list, see Ch. 3.\n\n## Talks, interviews and podcasts\n\n- Jo Ash: First Talk (2010); his Second Piece (2012).\n',
+  });
+
+  assert.deepEqual(run([dir]).lines.slice(0, -1), [`${dir}/ATTRIBUTION.md:3:20: Ch. 3`]);
+});
+
+test('a run with no ATTRIBUTION.md among the scanned files fails and names the missing file', () => {
+  const dir = tree({ 'notes.md': 'Write the failing test first.' });
+  const { code, lines } = run([dir]);
+
+  assert.equal(lines.length, 1);
+  assert.match(lines[0] ?? '', /^\[ERROR\] .*ATTRIBUTION\.md/);
+  assert.equal(code, 1);
+});
+
+test('a run that scans no file at all fails and says so', () => {
+  const dir = tree({});
+  mkdirSync(dir, { recursive: true });
+  const { code, lines } = run([dir]);
+
+  assert.equal(lines.length, 1);
+  assert.match(lines[0] ?? '', /^\[ERROR\] no file to scan .*no ATTRIBUTION\.md/);
+  assert.equal(code, 1);
+});
+
+test('a title or author equal to an allowlisted concept, a leading "The" dropped, is not reported', () => {
+  const dir = tree({
+    'ATTRIBUTION.md':
+      '# Attribution\n\n## Books\n\n- Jo Ash, _The Two Words: A Subtitle_ (2001).\n- Lee Rowe, _Other Title_ (2002).\n\n## Articles\n\n- Kim Vale: Some Piece (2003).\n',
+    'notes.md': 'The Two Words and Two Words stay; Other Title goes; Kim Vale stays.',
+  });
+  const lines: string[] = [];
+  const code = main(
+    [dir],
+    (line) => {
+      lines.push(line);
+    },
+    [
+      { name: 'Two Words', reason: 'the usual name of the idea itself' },
+      { name: 'Kim Vale', reason: 'a person name that names a concept' },
+    ],
+  );
+
+  assert.deepEqual(lines.slice(0, -1), [`${dir}/notes.md:1:35: Other Title`]);
+  assert.equal(code, 1);
+});
+
+test('entries under Technical references add no title and no author', () => {
+  const credits =
+    '# Attribution\n\n## Articles\n\n- Jo Ash: Some Piece (2003).\n\n## Technical references\n\n- Tool docs, version 4: https://example.org/\n- Other Tool: Its Guide (2020).\n- Some Kit, _Two Words_ (2021).\n';
+
+  assert.deepEqual({ titles: attributedTitles(credits), authors: attributedAuthors(credits) }, { titles: ['Some Piece'], authors: ['Jo Ash'] });
+});
+
+test('a plugin.json is scanned like a Markdown file, and a .ts or .txt file is not', () => {
+  const dir = tree({
+    'ATTRIBUTION.md': attribution,
+    '.claude-plugin/plugin.json': '{ "description": "See Ch. 2" }',
+    'src/sample.ts': '// See Ch. 3',
+    'notes.txt': 'See Ch. 4',
+  });
+
+  assert.deepEqual(run([dir]).lines.slice(0, -1), [`${dir}/.claude-plugin/plugin.json:1:23: Ch. 2`]);
+});
+
+test('Markdown inside node_modules is not scanned', () => {
+  const dir = tree({ 'ATTRIBUTION.md': attribution, 'node_modules/dep/README.md': 'See Ch. 5' });
+
+  assert.deepEqual(run([dir]).lines, ['[OK] no citations']);
+});
+
 test('a title holding a regex metacharacter matches only its literal text', () => {
   assert.deepEqual(sourceMentions('See Tidy Up? here; Tidy U is not it.', ['Tidy Up?'], ['Jo (Ash)']), [
     { line: 1, column: 5, citation: 'Tidy Up?' },

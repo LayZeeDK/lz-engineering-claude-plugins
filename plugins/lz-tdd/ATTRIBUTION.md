@@ -31,8 +31,8 @@ where the credit lives.
 
 - Robert C. Martin: The Transformation Priority Premise (2013); Fib. The T-P Premise. (2013).
 - Kent Beck: TDD is Kanban for Code (2010); Test Desiderata (2019); Canon TDD (2023).
-- Martin Fowler: Inversion of Control Containers and the Dependency Injection pattern (2004); Mocks Aren't Stubs
-  (2007).
+- Martin Fowler: Inversion of Control Containers and the Dependency Injection pattern (2004); an article on mock
+  objects that names the classicist and mockist schools of testing (2007).
 - Dan North: Introducing BDD (2006).
 - Bill Wake: 3A - Arrange, Act, Assert (2011).
 - Roy Osherove: Naming standards for unit tests (2005).

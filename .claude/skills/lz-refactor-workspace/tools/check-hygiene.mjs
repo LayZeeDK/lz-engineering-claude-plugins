@@ -49,6 +49,8 @@ const PLUGIN_ROOT = path.join(repoRoot, "plugins", "lz-tdd");
 const PLUGIN_README = path.join(PLUGIN_ROOT, "README.md");
 const PLUGIN_REFERENCES = path.join(PLUGIN_ROOT, "references");
 const PLUGIN_REFERENCE_ANCHOR = path.join(PLUGIN_REFERENCES, "beck-tdd-by-example.md");
+// The one shipped file that names the works the plugin drew on (Phase 23.1 D-10): own words, so all three axes.
+const PLUGIN_ATTRIBUTION = path.join(PLUGIN_ROOT, "ATTRIBUTION.md");
 // Repo-root shippable prose + both manifests -- the exact files this phase writes.
 const ROOT_README = path.join(repoRoot, "README.md");
 const ROOT_CHANGELOG = path.join(repoRoot, "CHANGELOG.md");
@@ -141,6 +143,10 @@ if (fs.existsSync(PLUGIN_README)) {
   wideTargets.push(PLUGIN_README);
 }
 
+if (fs.existsSync(PLUGIN_ATTRIBUTION)) {
+  wideTargets.push(PLUGIN_ATTRIBUTION);
+}
+
 wideTargets.push(...walkMd(PLUGIN_REFERENCES));
 
 for (const f of [ROOT_README, ROOT_CHANGELOG, LICENSE, PLUGIN_MANIFEST, MARKETPLACE_MANIFEST]) {
@@ -174,6 +180,10 @@ if (fs.existsSync(PLUGIN_README)) {
   verbatimTargets.push(PLUGIN_README);
 }
 
+if (fs.existsSync(PLUGIN_ATTRIBUTION)) {
+  verbatimTargets.push(PLUGIN_ATTRIBUTION);
+}
+
 verbatimTargets.push(...walkMd(PLUGIN_REFERENCES));
 
 for (const f of [ROOT_README, ROOT_CHANGELOG]) {
@@ -197,6 +207,7 @@ const missingAnchors = Object.entries({
   "marketplace.json": MARKETPLACE_MANIFEST,
   "plugins/lz-tdd/README.md": PLUGIN_README,
   "plugins/lz-tdd/references/beck-tdd-by-example.md": PLUGIN_REFERENCE_ANCHOR,
+  "plugins/lz-tdd/ATTRIBUTION.md": PLUGIN_ATTRIBUTION,
 })
   .filter(([, p]) => !fs.existsSync(p))
   .map(([k]) => k);
@@ -230,6 +241,10 @@ for (const [axis, targets] of [
 
   if (!targets.includes(PLUGIN_README)) {
     scopeGaps.push(`${axis}Targets is missing plugins/lz-tdd/README.md`);
+  }
+
+  if (!targets.includes(PLUGIN_ATTRIBUTION)) {
+    scopeGaps.push(`${axis}Targets is missing plugins/lz-tdd/ATTRIBUTION.md`);
   }
 }
 

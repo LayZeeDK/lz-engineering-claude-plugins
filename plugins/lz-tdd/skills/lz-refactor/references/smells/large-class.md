@@ -2,8 +2,6 @@
 
 Recognize by: a class trying to do too much, with too many fields and methods.
 
-Source: both (also named by Kerievsky in Ch.4 as Large Class).
-
 ## How to recognize
 
 A class with a long field list (often several subsets used together) and many methods, where you

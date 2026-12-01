@@ -2,8 +2,6 @@
 
 Recognize by: one problem solved one consistent way almost everywhere, but handled differently in a few odd spots.
 
-Source: Kerievsky
-
 ## How to recognize
 
 The codebase has a usual way of doing something (reading a resource, formatting a value, talking to a service), and then one or two places that do the same job their own way. The odd solution is not a copy of the standard one; it is a second, divergent approach to the same problem. That distinguishes it from

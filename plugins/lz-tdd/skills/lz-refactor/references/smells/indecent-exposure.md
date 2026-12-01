@@ -2,8 +2,6 @@
 
 Recognize by: classes, constructors, or methods that ought to be hidden are publicly reachable, leaking implementation detail callers should never see.
 
-Source: Kerievsky
-
 ## How to recognize
 
 The public surface of a module is wider than its real contract: concrete classes clients should reach only through an interface are directly constructible, or helper methods that support one internal responsibility are callable from anywhere. The tell is that callers name and depend on things that are supposed to be internal. Do not confuse this with

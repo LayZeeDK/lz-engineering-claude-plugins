@@ -1,8 +1,7 @@
-# Refactoring Principles (Fowler, Refactoring 2nd ed, Ch.2)
+# Refactoring principles
 
 Reference for the principles that back the skill's refactorings. The decision procedure cites a
-principle when it backs a step; lz-tdd-coach explains one on request. Distilled in original words; no
-verbatim book prose (DST-04).
+principle when it backs a step; lz-tdd-coach explains one on request.
 
 ## What refactoring is
 
@@ -24,7 +23,7 @@ test pass is the add-function hat (lz-tpp's transformation step); the refactor s
 refactoring hat (this skill).
 
 For the TDD loop this seam sits inside (where the green step ends and the refactor step begins),
-see the Beck backing: [Test-Driven Development by Example](../../../references/red-green-refactor.md).
+see the [red-green-refactor reference](../../../references/red-green-refactor.md).
 
 ## Why refactor
 
@@ -59,7 +58,7 @@ a separate scheduled activity:
 Planned, dedicated refactoring is the exception; prefer continuous, opportunistic cleanup.
 
 For separating structural change from behavioral change, and the economics of when a small cleanup
-pays for itself, see the Beck backing: [Tidy First?](tidying.md).
+pays for itself, see the [tidying reference](tidying.md).
 
 ## How to refactor safely
 
@@ -109,9 +108,3 @@ Refactoring and performance optimization are the same kind of code manipulation 
 clarity versus speed. Prefer readable code first, then optimize with measurement: clear structure
 makes performance work more targeted, not less; where a measured hot spot needs it, optimize that
 spot with data. Do not obscure the whole codebase pre-emptively for speculative speed.
-
-## Attribution
-
-Refactoring's practice grew from the Smalltalk community (Ward Cunningham, Kent Beck) and Bill
-Opdyke's thesis, and was brought to a wide audience by Martin Fowler; the two-hats framing is Kent
-Beck's. Many catalog refactorings are automated by modern IDEs. (Context only; not a decision-procedure step.)

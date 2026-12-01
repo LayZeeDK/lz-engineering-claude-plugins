@@ -2,8 +2,6 @@
 
 Recognize by: a pile of near-identical methods or branches that each handle one combination of the same few options: an unnamed mini-language spelled out by hand.
 
-Source: Kerievsky
-
 ## How to recognize
 
 You find many methods (or branches) that differ only in which combination of a small set of conditions or inputs they cover, so adding one more option multiplies the cases rather than adding one. The shared structure, the grammar of terms being combined, is never named; it is scattered across all the variants. This is a specific, structured form of duplication, so it is narrower than plain

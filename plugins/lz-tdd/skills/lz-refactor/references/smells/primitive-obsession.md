@@ -2,8 +2,6 @@
 
 Recognize by: bare primitives standing in for concepts that deserve their own type.
 
-Source: both (also named by Kerievsky in Ch.4 as Primitive Obsession).
-
 ## How to recognize
 
 Strings, numbers, and booleans used to represent money, ranges, phone numbers, coordinates, or type

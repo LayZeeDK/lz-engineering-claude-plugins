@@ -9,6 +9,10 @@
 // Sources bullet, a section lead-in, a cross-link) kept them PASSing with the row gone; the worst had
 // FIVE decoys. Fix: parse the row, key on its FULL name, and assert the specific cell.
 //
+// [23.1] TARGET. The table these guards read moved, unchanged, from the shipped principle-backing.md to
+// the repository-only provenance/principle-backing-sources.md; the checker hands them that file's text.
+// Their labels still name principle-backing.md, whose recommendations the table backs.
+//
 // [lc9] SCOPE NOW. Four row-scoped guards, all over principle-backing.md. The count-re-derivation half
 // of this module -- and the two row-scoped guards keyed on rows of the development-time test-double
 // vocabulary map, plus the backing row that LINKED to it -- retired when that document left the shipped
@@ -151,30 +155,39 @@ export const kanbanEssayNamedInRow = (text) => {
   return ok();
 };
 
-// [lc9] Replaces the principle-backing.md half of the N7 attribution gate, whose needle was a BARE
-// file-wide `includes("Fowler's label")` under a label naming a SUBJECT (the mockist label) and an
-// ATTRIBUTION RELATION that five words matched anywhere could not constrain. The attribution lives in
-// this row's SOURCE cell, and this file already had the row machinery, so the gate now uses it: the row
-// could be emptied of the attribution while a Sources bullet or a prose cross-link kept the old needle
-// green. Aggravating in the original, and the reason this is a row guard rather than a tighter regex --
-// the module's own header condemns exactly this shape.
-export const mockistCounterpointRowAttributed = (text) =>
-  rowCellGuard({
-    rows: backingRows(text),
-    predicate: (r) => /Mockist counterpoint/i.test(r[BACKING.Recommendation]),
-    description: "the mockist counterpoint backing row",
-    column: BACKING.Source,
-    columnName: "Source",
-    cellRe: /Fowler's label/i,
-    expectation: "attribute the school name to Fowler",
-  });
+// [23.1] `mockistCounterpointRowAttributed`, the row-scoped half of the [lc9] N7 attribution gate, is
+// deleted with that gate, whose label is in RETIRED_LABELS: the attribution it asserted is no longer
+// made in the shipped text, so a guard on the provenance copy alone would police nothing that ships.
+
+// [23.1] CORRESPONDENCE between the shipped principle-backing.md (a two-column Recommendation | Why
+// table) and the repository-only provenance file (the three-column table the row guards above read).
+// Every shipped first cell -- the linked recommendation, text and target both -- must be a first cell of
+// the provenance table; zero rows on either side FAILS, so an emptied or missing file cannot pass. Not
+// part of ROW_SCOPED_GUARDS: it asserts a relation between two files, not one row's cell.
+const SHIPPED_COLUMNS = 2;
+
+export const everyRecommendationHasProvenance = (shippedText, provenanceText) => {
+  const shipped = parseRows(shippedText, SHIPPED_COLUMNS, BACKING_HEADER).map((row) => row[0]);
+  const provenance = new Set(backingRows(provenanceText).map((row) => row[BACKING.Recommendation]));
+
+  if (shipped.length === 0 || provenance.size === 0) {
+    return fail(`expected rows on both sides, found ${shipped.length} shipped and ${provenance.size} provenance`);
+  }
+
+  const missing = shipped.filter((cell) => !provenance.has(cell));
+
+  if (missing.length > 0) {
+    return fail(`shipped recommendation(s) with no provenance row: ${missing.join("; ")}`);
+  }
+
+  return ok();
+};
 
 export const ROW_SCOPED_GUARDS = {
   failureVsErrorRowBacked,
   seamRowBacked,
   threeLawsRowBacked,
   kanbanEssayNamedInRow,
-  mockistCounterpointRowAttributed,
 };
 
 // The superseded file-scoped needles, replicated here EXACTLY as the checker evaluated them
@@ -189,12 +202,9 @@ export const OLD_NEEDLES = {
   seamRowBacked: fileScoped(/seam|handoff/i),
   threeLawsRowBacked: fileScoped(/three laws/i),
   kanbanEssayNamedInRow: fileScoped(/TDD is Kanban for Code/),
-  // [lc9] The N7 attribution needle as the checker evaluated it: a bare file-wide substring test, with
-  // nothing tying it to the mockist subject or to the row that carries the attribution.
-  mockistCounterpointRowAttributed: fileScoped(/Fowler's label/),
 };
 
-// The SIXTY-FOUR retired labels AS EMITTED. The checker composes `<filename>: <label>` inside the FILES
+// The SIXTY-FIVE retired labels AS EMITTED ([23.1] added the last one). The checker composes `<filename>: <label>` inside the FILES
 // loop and emits a post-loop label verbatim, so these are the strings the roster gate's retired-label
 // assertion must look for -- NOT the bare `label` values in FILES. Getting the composition wrong makes
 // the assertion VACUOUSLY TRUE: a mistyped retired label is trivially "not emitted", so the roster gate
@@ -279,4 +289,7 @@ export const RETIRED_LABELS = [
   "test-double-taxonomy.md: [2ig] ambiguity survey counts re-derived",
   "test-double-taxonomy.md: [2ig] no empty data cell in the per-author table",
   "test-double-taxonomy.md: [gap] no chronology or seniority phrase (wrap-proof)",
+  // [23.1] The N7 attribution gate: its subject, the attribution of the mockist school's name, left the
+  // shipped text. Copied from the label as the pre-change battery emitted it.
+  "[lc9] mockist label attributed to Fowler at both sites",
 ];

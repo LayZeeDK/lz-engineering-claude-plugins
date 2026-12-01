@@ -250,15 +250,15 @@ export function applyDiscount(total: number, percent: number): number {
   [references/anti-patterns.md](references/anti-patterns.md)
 - Vitest and TypeScript mechanics for the red step (test list, triangulation, type-level
   assertions): [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md)
-- Source-to-recommendation backing and owned/unowned access tiers:
+- The reasoning behind each red-step recommendation:
   [references/principle-backing.md](references/principle-backing.md)
 - The red-green-refactor loop this skill's red step opens, and who owns which rule in it (plugin-wide
   reference, shared with lz-refactor): `${CLAUDE_PLUGIN_ROOT}/references/red-green-refactor.md`
 - Adaptive testing-stance router -- navigation index (detection signals + route table); open a
   leaf to act: [references/testing-stance/README.md](references/testing-stance/README.md)
-  - Functional core, imperative shell (Bernhardt):
+  - Functional core, imperative shell (pure logic asserted by value, I/O at the edge):
     [references/testing-stance/functional-core.md](references/testing-stance/functional-core.md)
-  - Message matrix, query vs command (Metz + Owen):
+  - Message matrix, query vs command (what to assert per message, the one warranted double):
     [references/testing-stance/message-matrix.md](references/testing-stance/message-matrix.md)
-  - Seams and legacy code (Feathers):
+  - Seams and legacy code (a seam, then a characterization test, then the new red test):
     [references/testing-stance/seams-and-legacy.md](references/testing-stance/seams-and-legacy.md)

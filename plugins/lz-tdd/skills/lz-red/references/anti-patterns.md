@@ -7,12 +7,6 @@ names six RED anti-patterns, each with a cue to recognize it and an observable-b
 correction; states the mockist counterpoint fairly; and offers the Test Desiderata lens for
 weighing what a test buys and costs.
 
-> Mixed-provenance reference. The over-mocking and test-per-class anti-pattern (Ian Cooper's TDD
-> talks), the listen-to-the-tests / keep-the-double-honest points (Sandi Metz, The Design of Tests
-> talk), and the Test Desiderata lens (Kent Beck's Test Desiderata essay and video series) are owned
-> and oracle-verified against the clean-room source. The implementation-detail brittleness thread
-> (Vladimir Khorikov) and the mockist counterpoint (GOOS -- Steve Freeman and Nat Pryce) are
-> high-confidence core, authored blind with no owned source to check against (no-oracle tag).
 > Technique names are kept as plain facts; every description below is written in original words, with
 > no verbatim source prose or code (DST-04).
 
@@ -22,23 +16,23 @@ Each entry names the failure mode, the cue that a candidate test is falling into
 red-step move that avoids it. Three of them (over-mocking, private methods, snapshot-as-thinking)
 share one root failure on the assertion side: the test is bound to how the code is built rather
 than to what it does, so it has low resistance to refactoring -- it breaks on a behavior-preserving
-change (Khorikov).
+change.
 
 ### 1. Over-mocking and test-per-class rigidity
 
 - Anti-pattern: a suite that mirrors the production structure one-to-one -- one spec file per
   class, a test double stood up for every collaborator the class touches, and assertions that
-  check a collaborator was called rather than what the code produced (Cooper).
+  check a collaborator was called rather than what the code produced.
 - Recognize by: a mock or collaborator-side stub for nearly every constructor argument; an assertion that a method
   such as save was invoked; a fresh spec created reflexively the moment a new class is added.
 - Correction: drive tests from behavior reached through the public API or port, and reserve a
   double for the one boundary that warrants it -- an outgoing command at the edge of the module.
   Add a new test when a new behavior appears, not when a new class appears. A test coupled to the
   call graph has low resistance to refactoring: rename or inline a collaborator and it fails even
-  though the behavior held (Khorikov). Where you do stand up that one warranted double, keep it
-  honest: a double can drift out of sync with the real collaborator's interface, so the suite stays
-  green while the code is broken -- guard against that with a shared role or contract test that both
-  the real collaborator and its double must satisfy (Metz).
+  though the behavior held. Where you do stand up that one warranted double, keep it honest: a double
+  can drift out of sync with the real collaborator's interface, so the suite stays green while the
+  code is broken -- guard against that with a shared role or contract test that both the real
+  collaborator and its double must satisfy.
 
 ### 2. Testing private methods
 
@@ -49,7 +43,7 @@ change (Khorikov).
 - Correction: exercise the private through the public API that uses it, so the test pins the
   guarantee rather than the mechanism. If the private is genuinely hard to reach that way, treat
   the difficulty as design feedback and extract the logic into a collaborator with its own public
-  surface. An assertion bound to an internal name has low resistance to refactoring (Khorikov).
+  surface. An assertion bound to an internal name has low resistance to refactoring.
 
 ### 3. Multiple unrelated assertions in one test
 
@@ -89,7 +83,7 @@ change (Khorikov).
 - Correction: assert the specific observable behavior you mean to pin, so the test states an intent
   a reader can check. Reserve snapshots for stable, serializable output you actually review on
   every change. A blindly-updated snapshot asserts nothing and has low resistance to refactoring --
-  it shifts shape with the implementation (Khorikov).
+  it shifts shape with the implementation.
 
 ### 6. Slow or order-dependent tests
 
@@ -108,10 +102,9 @@ Writing the test is the first place the design pushes back. When a test needs he
 double for every collaborator, reflection to reach a private, or an assertion that never reads
 cleanly, treat that friction as feedback about the code under test -- not as a problem to mock your
 way through. Adding another double to silence the friction is the move this rule warns against: it
-preserves the design that caused the pain and buys a more brittle test. Reading test friction this
-way -- a hard-to-write test is a message about the design of the code under test, not a prompt for
-another double -- is Sandi Metz's framing in The Design of Tests (owned). The friction usually points
-one of two ways:
+preserves the design that caused the pain and buys a more brittle test. A hard-to-write test is a
+message about the design of the code under test, not a prompt for another double. The friction
+usually points one of two ways:
 
 - Toward a functional core: when the awkwardness is logic tangled up with I/O, separate the
   decision from the effect so the core is a pure function you assert on by value, with no doubles.
@@ -120,9 +113,7 @@ one of two ways:
   seam and pin the current behavior with a characterization test before you change anything. See
   [testing-stance/seams-and-legacy.md](testing-stance/seams-and-legacy.md).
 
-Counterpoint (GOOS, stated fairly): the mockist, or London, school -- Fowler's label for the
-position, not a name its proponents gave themselves -- is Steve Freeman and Nat Pryce
-in Growing Object-Oriented Software, Guided by Tests. It also listens to the tests, but reads the
+Counterpoint, stated fairly: the mockist, or London, school also listens to the tests, but reads the
 same friction as pressure to discover the right roles and protocols between objects, and uses mocks
 at those boundaries as a design tool to drive the object relationships out. It is a coherent
 position, not a strawman. This skill keeps the classicist, value-based default -- assert observable
@@ -133,7 +124,7 @@ fits the code in front of you; do not impose either school wholesale.
 
 ## Test Desiderata: a tradeoff lens
 
-Kent Beck's Test Desiderata name the properties that make a test worth having -- among them
+The Test Desiderata name the properties that make a test worth having -- among them
 isolated, composable, deterministic, fast, writable, readable, behavioral, structure-insensitive,
 automated, specific, predictive, and inspiring. Read them as a heuristic for weighing what a test
 buys and costs, not as a checklist to satisfy in full: not every test needs every property, and you
@@ -141,7 +132,7 @@ give one up only when you gain something worth more.
 
 Two of these are a paired aim rather than a tradeoff. A good test is sensitive to a change in
 behavior yet insensitive to a change in structure -- you want both at once (structure-insensitive is
-Khorikov's resistance to refactoring restated). That pairing is the target the other properties
+resistance to refactoring restated). That pairing is the target the other properties
 serve, not opposite ends of one dial.
 
 The real tradeoffs show up when you choose what KIND of test to write, because each kind optimizes a
@@ -157,23 +148,3 @@ different bundle of the properties for a different job:
 No single test maxes all twelve at once. Naming which properties a given test is buying and which it
 is spending -- and choosing the bundle deliberately for the job in front of you -- is the lens, in
 the same heuristic-not-law voice as the rest of this skill.
-
-## Sources
-
-- Ian Cooper -- the over-mocking and test-per-class anti-pattern: test behavior through the public
-  API and add a test per behavior rather than per class. Owned; oracle-verified against the
-  clean-room source.
-- Sandi Metz, The Design of Tests (talk) -- test-writing pain as design feedback (a hard-to-write
-  test is a message about the code's design), and keeping the one warranted double honest against
-  interface drift via a shared role or contract test. Owned; oracle-verified against the clean-room
-  source.
-- Vladimir Khorikov -- implementation-detail assertions as the low-resistance-to-refactoring
-  failure mode threaded through the over-mocking, private-method, and snapshot anti-patterns.
-  Unowned; high-confidence core only (no-oracle).
-- GOOS (Steve Freeman and Nat Pryce), Growing Object-Oriented Software, Guided by Tests -- the
-  mockist counterpoint that drives object roles out through interaction testing at boundaries.
-  Unowned; high-confidence core only (no-oracle).
-- Kent Beck, Test Desiderata (essay + 12-part video series) -- the good-test properties, presented
-  here as a tradeoff lens rather than a checklist. Owned; oracle-verified against the clean-room
-  source. Sandi Metz's The Design of Tests (owned) corroborates the over-testing cost: too many
-  tests of the wrong thing become a liability.

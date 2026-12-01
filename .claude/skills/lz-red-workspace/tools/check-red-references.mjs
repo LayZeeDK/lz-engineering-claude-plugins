@@ -83,7 +83,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SCAFFOLD_RES } from "./lib/scaffold-phrases.mjs";
 import { findBookCitedAsOwned } from "./lib/provenance-honesty.mjs";
-import { ROW_SCOPED_GUARDS, RETIRED_LABELS } from "./lib/row-guards.mjs";
+import { ROW_SCOPED_GUARDS, RETIRED_LABELS, everyRecommendationHasProvenance } from "./lib/row-guards.mjs";
 import { scanTables } from "./lib/pipe-table.mjs";
 import { packageLinkGate, trackedFiles, trackedNonFiles } from "./lib/package-links.mjs";
 
@@ -94,6 +94,11 @@ const REFERENCES = path.join(repoRoot, "plugins", "lz-tdd", "skills", "lz-red", 
 // The lz-red skill ROOT (parent of references/). The SKILL.md FILES entry resolves against it via a
 // per-entry `dir` override, since the checker otherwise reads only references/ (Pitfall 2).
 const SKILL_ROOT = path.join(repoRoot, "plugins", "lz-tdd", "skills", "lz-red");
+// [23.1] The repository-only source map behind principle-backing.md. Phase 23.1 moved the Source and
+// Access tier columns out of the shipped file (the shipped tree names no people or works), so every
+// guard whose needle is a source, a tier or a name reads this file instead, by a path change only.
+const PROVENANCE_PATH = path.join(here, "..", "provenance", "principle-backing-sources.md");
+const readOrEmpty = (file) => (fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "");
 
 // One entry per lz-red RED reference (subdir names include the `testing-stance/` segment, joined
 // under REFERENCES). topics = content-present line patterns (present once the slice is authored),
@@ -310,14 +315,16 @@ const FILES = [
     name: "principle-backing.md",
     requireFence: false,
     topics: [
-      { label: "owned/oracle-verified tier", re: /oracle-verified/i },
-      { label: "no-oracle tier", re: /no-oracle/i },
+      // [23.1] The tier topics and the named-source topic read the provenance file: the shipped file
+      // carries no tier and no name. The link topic below stays on the shipped file.
+      { label: "owned/oracle-verified tier", re: /oracle-verified/i, file: PROVENANCE_PATH },
+      { label: "no-oracle tier", re: /no-oracle/i, file: PROVENANCE_PATH },
       // [lc9] SCOPED TO THE COLUMN THE LABEL NAMES. The old needle /\]\([^)]+\.md/ matched ANY markdown
       // link anywhere in the file -- a Sources bullet or a prose cross-link satisfied a label that says
       // "recommendation". Anchoring to a row's FIRST cell is what makes it a Recommendation-column link,
       // since Recommendation is column 0 of this table.
       { label: ">= 1 recommendation link", re: /^\|\s*\[[^\]]+\]\([^)]+\.md/ },
-      { label: "named Phase-17 source (Khorikov)", re: /Khorikov/i },
+      { label: "named Phase-17 source (Khorikov)", re: /Khorikov/i, file: PROVENANCE_PATH },
       // [2ig] FIVE file-scoped topics REMOVED here, each REPLACED by a row-scoped guard in the
       // post-loop [2ig] block below. Every one of them named a specific table ROW in its own label
       // while its needle matched anywhere in the file, so the row could be deleted outright and the
@@ -454,8 +461,13 @@ for (const spec of FILES) {
   // loosen every one of the ~100 pre-existing per-line topics, since a multi-token needle would start
   // matching across a line break. The `absent` matcher below is per-line for the same reason and is
   // deliberately NOT given the same opt-in; no `absent` guard here carries a multi-line needle.
+  // [23.1] A topic may set `file` to read another document under its entry's label; a missing file
+  // reads as "" and the topic fails. Used only by the principle-backing.md topics retargeted at the
+  // provenance file.
   for (const topic of spec.topics) {
-    const hit = topic.wholeText ? topic.re.test(text) : lines.some((line) => topic.re.test(line));
+    const topicText = topic.file ? readOrEmpty(topic.file) : text;
+    const topicLines = topic.file ? topicText.split(/\r?\n/) : lines;
+    const hit = topic.wholeText ? topic.re.test(topicText) : topicLines.some((line) => topic.re.test(line));
     report(hit, `${spec.name}: ${topic.label}`, hit ? "" : "topic token absent");
   }
 
@@ -558,10 +570,11 @@ report(
 // Example (Access: book, summary-only, never gateable -- 17.1-CONTEXT.md D-05). Generic over the
 // whole table so a future tier-cell flip that forgets to also fix the Source cell trips this, not
 // just the six Beck rows re-tiered in Phase 17.1. See lib/provenance-honesty.mjs.
+// [23.1] The Source and Access tier columns now live in the provenance file, so the gate reads it.
 const principleBackingPath = path.join(REFERENCES, "principle-backing.md");
 
-if (fs.existsSync(principleBackingPath)) {
-  const bookOwnedViolations = findBookCitedAsOwned(fs.readFileSync(principleBackingPath, "utf8"));
+if (fs.existsSync(PROVENANCE_PATH)) {
+  const bookOwnedViolations = findBookCitedAsOwned(fs.readFileSync(PROVENANCE_PATH, "utf8"));
 
   report(
     bookOwnedViolations.length === 0,
@@ -899,51 +912,16 @@ report(
   taxonomyCopyHits.length === 0 ? "" : `${taxonomyCopyHits.length} copy/copies: ${taxonomyCopyHits.join("; ")}`
 );
 
-// [lc9] N7 ATTRIBUTION GATE. Read strictly, the current clause names the school's PROPONENTS rather
-// than its NAMERS. The label is Fowler's own contribution, and the counterpoint POSITION stays sourced
-// where it already is. ONE report over TWO files, because it is one claim restated in a dependent --
-// the same reasoning the owned-source count guard records for its own two-file shape.
+// [23.1] The [lc9] N7 attribution gate ("mockist label attributed to Fowler at both sites") is RETIRED
+// BY NAME in RETIRED_LABELS. Its whole subject was the attribution of the school's name, which left the
+// shipped text when the tree stopped naming people: anti-patterns.md now describes the school by what
+// it does with collaborators, and no name-free needle can assert an attribution that is no longer
+// made. Its row-scoped half, `mockistCounterpointRowAttributed`, retired with it.
 //
-// [lc9] BOTH halves are now scoped to what the LABEL claims. The needle was a bare file-wide
-// `includes("Fowler's label")`: it enforced "at both sites" (two files) and NOTHING ELSE in the label --
-// not the mockist SUBJECT, not the ATTRIBUTION RELATION. anti-patterns.md carries FOUR mockist mentions
-// and ONE attribution, so the gate could not tell whether the attribution was attached to the right one
-// and stayed green if it moved to an unrelated sentence while every mockist mention went bare.
-//   - anti-patterns.md: the attribution must appear WITH its subject, within a bounded window. Whole-text
-//     rather than per-line, because the live site wraps.
-//   - principle-backing.md: the attribution lives in a TABLE ROW's Source cell, and this file already had
-//     `backingRows` + `rowCellGuard` for that table, so the gate uses the row machinery rather than
-//     inventing a second mechanism. See lib/row-guards.mjs.
-// Still ONE report, so the emitted-check count is unchanged.
-const readOrEmpty = (file) => (fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "");
+// The row guards below read the provenance file, which holds the Source and Access tier columns the
+// shipped file no longer carries; `backingText` (the shipped file) feeds the correspondence guard.
 const backingText = readOrEmpty(principleBackingPath);
-
-const FOWLER_LABEL_LABEL = "[lc9] mockist label attributed to Fowler at both sites";
-const MOCKIST_ATTRIBUTION_RE = /mockist[\s\S]{0,80}Fowler's label/i;
-const fowlerLabelHits = [];
-const antiPatternsPath = path.join(REFERENCES, "anti-patterns.md");
-
-try {
-  if (!MOCKIST_ATTRIBUTION_RE.test(fs.readFileSync(antiPatternsPath, "utf8"))) {
-    fowlerLabelHits.push("anti-patterns.md: no site ties the attribution to the mockist school");
-  }
-} catch (err) {
-  fowlerLabelHits.push(`anti-patterns.md: UNREADABLE (${err.code ?? err.message})`);
-}
-
-// A MISSING principle-backing.md yields "" here, and the row guard FAILS on "" -- proven by the
-// anti-vacuity control in the selftest -- so this half fails closed without an existsSync branch.
-const mockistRowGuard = ROW_SCOPED_GUARDS.mockistCounterpointRowAttributed(backingText);
-
-if (!mockistRowGuard.ok) {
-  fowlerLabelHits.push(`principle-backing.md: ${mockistRowGuard.why}`);
-}
-
-report(
-  fowlerLabelHits.length === 0,
-  FOWLER_LABEL_LABEL,
-  fowlerLabelHits.length === 0 ? "" : fowlerLabelHits.join("; ")
-);
+const provenanceText = readOrEmpty(PROVENANCE_PATH);
 
 // [SCOPE 0.0.3] N8 inline-rule PRESENCE gate REMOVED, for the same reason as SEAM-02 above: it
 // mandated the side-qualification rule inside the ALREADY SHIPPED lz-tpp router, which the 0.0.3
@@ -964,8 +942,9 @@ report(
 // blocks above, which emit NOTHING at all if their file vanishes (a fully silent vacuous pass that the
 // roster gate exists partly to catch).
 //
-// `readOrEmpty` and `backingText` are declared ABOVE the N7 gate, because N7 consumes a row-scoped guard
-// too. Only the declarations moved -- no report call did, so the emission order is unchanged.
+// `backingText` and `provenanceText` are declared ABOVE the N7 gate, because N7 consumes a row-scoped
+// guard too, and `readOrEmpty` sits at the top because FILES topics use it. Only the declarations moved
+// -- no report call did, so the emission order is unchanged.
 
 // [lc9] FOUR row-scoped guards, down from seven plus nine count guards. The two guards keyed on rows of
 // the departed document, and the guard asserting the backing row that LINKED to it, are RETIRED BY NAME
@@ -978,19 +957,19 @@ report(
 const TWO_IG_GUARDS = [
   {
     label: "principle-backing.md: [2ig] failure-versus-error boundary ROW backed",
-    run: () => ROW_SCOPED_GUARDS.failureVsErrorRowBacked(backingText),
+    run: () => ROW_SCOPED_GUARDS.failureVsErrorRowBacked(provenanceText),
   },
   {
     label: "principle-backing.md: [2ig] classify-first seam ROW backed with the canonical tier",
-    run: () => ROW_SCOPED_GUARDS.seamRowBacked(backingText),
+    run: () => ROW_SCOPED_GUARDS.seamRowBacked(provenanceText),
   },
   {
     label: "principle-backing.md: [2ig] Three Laws spine ROW backed",
-    run: () => ROW_SCOPED_GUARDS.threeLawsRowBacked(backingText),
+    run: () => ROW_SCOPED_GUARDS.threeLawsRowBacked(provenanceText),
   },
   {
     label: "principle-backing.md: [2ig] kanban-cycle essay named IN THE ROW",
-    run: () => ROW_SCOPED_GUARDS.kanbanEssayNamedInRow(backingText),
+    run: () => ROW_SCOPED_GUARDS.kanbanEssayNamedInRow(provenanceText),
   },
 ];
 
@@ -999,6 +978,17 @@ for (const guard of TWO_IG_GUARDS) {
 
   report(guardOk, guard.label, guardOk ? "" : why);
 }
+
+// [23.1] CORRESPONDENCE GUARD. The row guards above moved to the repository-only provenance file, and a
+// guard over a copy nobody edits cannot fail -- the objection recorded above TWO_IG_GUARDS. This guard
+// ties the copy to the shipped file: every recommendation row of the shipped principle-backing.md must
+// have a row with the same first cell in the provenance file, so a recommendation added or renamed in
+// the shipped text without its provenance row turns the battery red. It fails on an empty file on
+// either side. An inline literal, so the roster's NEW_LABELS copy catches a rename.
+const CORRESPONDENCE_LABEL = "principle-backing.md: [23.1] every recommendation row has a provenance row";
+const correspondence = everyRecommendationHasProvenance(backingText, provenanceText);
+
+report(correspondence.ok, CORRESPONDENCE_LABEL, correspondence.why);
 
 // [2ig] ROSTER INTEGRITY. The LAST report, and it snapshots the count BEFORE its own emission so the
 // literal below equals the guard total and the arithmetic stays legible.
@@ -1070,6 +1060,16 @@ for (const guard of TWO_IG_GUARDS) {
 // It is the SIBLING of the restored SEAM-02 pointer guard, in the mirror direction: SEAM-02 asserts
 // lz-tpp points at both neighbours, TD-02 asserts lz-refactor points back at the red step. Carried as
 // its own term rather than folded into the +1 above, so each decision stays legible on its own line.
+//
+// [23.1] +1 for the principle-backing correspondence guard, then -1 for the retired N7 attribution
+// gate, so 125:
+//
+//   125 ([53q] baseline) + 1 (correspondence guard) - 1 (N7 attribution gate retired) = 125
+//
+// The tier, source and row guards that moved to the provenance file changed their path, not their
+// labels, so they add and retire nothing. The count is back at 125, so a bare count could not tell this
+// swap from no change: the new label in NEW_LABELS and the retired one in RETIRED_LABELS are what make
+// it visible.
 const EXPECTED_CHECKS = 125;
 const ROSTER_LABEL = "[2ig] roster integrity: exact emitted-check count";
 
@@ -1107,6 +1107,10 @@ const ROSTER_LABEL = "[2ig] roster integrity: exact emitted-check count";
 // reads each label off the same guard object that carries it to the report call. FOUR more are
 // CONSTANT-derived, listed below through the very constants their own report calls push. Converting them
 // needs one rename proof each and is out of scope here.
+//
+// [23.1] Still 13 entries, now 6 literals and 7 rename-blind: the correspondence guard's label joins as
+// a literal, and FOWLER_LABEL_LABEL, one of the four constant-derived entries, left with the retired N7
+// gate.
 const NEW_LABELS = [
   ...TWO_IG_GUARDS.map((guard) => guard.label),
   "[wev G17] no bare unqualified contested word in the shipped tree",
@@ -1120,7 +1124,8 @@ const NEW_LABELS = [
   RAGGED_TABLE_LABEL,
   LINK_RESOLVES_LABEL,
   TAXONOMY_COPY_LABEL,
-  FOWLER_LABEL_LABEL,
+  // [23.1] Spelled out, not the constant, so a rename at the emission site fires missingNewLabels.
+  "principle-backing.md: [23.1] every recommendation row has a provenance row",
 ];
 
 const emittedBeforeRoster = emitted;

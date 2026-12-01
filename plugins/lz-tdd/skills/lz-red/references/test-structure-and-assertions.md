@@ -6,15 +6,8 @@ evident test data, one concept per test, the F.I.R.S.T. properties, and the four
 an assertion pin observable behavior rather than implementation detail. This is the red step's
 "now write it well" surface downstream of test selection.
 
-> Mixed-provenance reference. Two owned threads are oracle-verified against the clean-room source:
-> the one-concept-per-test rationale and the F.I.R.S.T. properties (both Robert C. Martin, Clean
-> Code Ch. 9). Kent Beck's assert-first is owned and oracle-verified against the clean-room source
-> (Canon TDD); Beck's evident-test-data guidance is high-confidence core only (no-oracle tag),
-> resting on Test-Driven Development by Example, a book held summary-only in the clean-room set. The
-> Bill Wake (arrange-act-assert), Dan North (given-when-then), and Vladimir Khorikov (the four pillars
-> and the output/state/communication assertion styles) material is high-confidence core only, authored
-> blind with no owned copy to check against (no-oracle tag). Technique NAMES are kept as plain facts;
-> every definition below is written in original words, with no verbatim source prose or code (DST-04).
+> Technique NAMES are kept as plain facts; every definition below is written in original words, with
+> no verbatim source prose or code (DST-04).
 >
 > Phase 16 filled the test-STRUCTURE slice (STR-01, STR-02); Phase 17 fills the assertion-design
 > slice (ASRT-01, ASRT-02). The F.I.R.S.T.-as-baseline PROCEDURE step (LAW-02) is filled below: the
@@ -24,8 +17,8 @@ an assertion pin observable behavior rather than implementation detail. This is 
 ## One skeleton, two vocabularies
 
 - Rule: a unit test has three parts -- set up the world, exercise the behavior once, then check the
-  result. Two naming traditions describe that same shape: arrange-act-assert (Wake) and
-  given-when-then (North). They are one skeleton wearing two vocabularies, not two competing designs.
+  result. Two naming traditions describe that same shape: arrange-act-assert and given-when-then.
+  They are one skeleton wearing two vocabularies, not two competing designs.
 - When-to-use: every test. Speak whichever vocabulary the surrounding codebase already uses and stay
   consistent with it; do not import a second convention just to follow a particular book.
 - Distilled rationale: keeping the three parts visually distinct lets a reader see, at a glance, what
@@ -62,10 +55,10 @@ an assertion pin observable behavior rather than implementation detail. This is 
   counting asserts.
 - When-to-use: when a test accumulates assertions about different behaviors, or its name needs an
   "and" to describe everything it verifies.
-- Distilled rationale (Robert C. Martin, owned; oracle-verified): a test that mixes several concepts
-  leaves the reader to puzzle out what each section is there to show. Holding a test to one concept
-  lets it read as one clear statement of intent rather than a bundle you must decode.
-- Why it also helps diagnosis (lz-red's own reasoning, no-oracle): a test that owns exactly one
+- Distilled rationale: a test that mixes several concepts leaves the reader to puzzle out what each
+  section is there to show. Holding a test to one concept lets it read as one clear statement of
+  intent rather than a bundle you must decode.
+- Why it also helps diagnosis (lz-red's own reasoning): a test that owns exactly one
   concept turns a red bar into a precise signal -- the failure names the one behavior that broke
   instead of leaving you to work out which of several checks tripped.
 
@@ -118,13 +111,13 @@ function applyCredit(balance: number, credit: number): number {
   available), Self-validating (ends in a plain pass or fail with nothing for a
   human to eyeball), and Timely (written just before the code it drives, which is what the red step
   is). In practice, Repeatable also means the test leans neither on the clock nor on data an
-  earlier run left behind (lz-red's own addition, no-oracle).
+  earlier run left behind (lz-red's own addition).
 - When-to-use: as the standing bar for every test you write; a test that surrenders one of these
   properties is a debt the suite repays later in flakiness or slowness.
-- Distilled rationale (Robert C. Martin, owned; oracle-verified): these five properties are what keep
-  a suite worth running -- fast and self-validating so feedback is instant and unambiguous,
-  independent and repeatable so a red bar names a real defect rather than a neighbor or the weather,
-  and timely so the test shapes the code instead of being bolted on afterwards.
+- Distilled rationale: these five properties are what keep a suite worth running -- fast and
+  self-validating so feedback is instant and unambiguous, independent and repeatable so a red bar
+  names a real defect rather than a neighbor or the weather, and timely so the test shapes the code
+  instead of being bolted on afterwards.
 
 ## Select the assertion style: output, state, communication
 
@@ -139,7 +132,7 @@ function applyCredit(balance: number, credit: number): number {
   the code choose the style; do not reach for a double when a value is sitting there to assert.
 - Distilled rationale: each style maps to a testing stance, and that mapping is this rule's spine.
   Output-based is the [functional core](testing-stance/functional-core.md); state- and
-  communication-based are the two sides of the Metz boundary in the
+  communication-based are the incoming and outgoing sides of an object's boundary in the
   [message matrix](testing-stance/message-matrix.md); characterization is the legacy route through
   [seams and legacy code](testing-stance/seams-and-legacy.md). Open the matching leaf for the
   assert-vs-mock rule that style carries -- this slice only chooses between them.
@@ -185,19 +178,3 @@ then read WHY it is red in the fail-for-the-right-reason step.
 
 The skill acts on this baseline. It names which property a fresh test is bending and why that
 weakens the red, fixes the test so the property holds, and then runs it again.
-
-## Sources
-
-- Bill Wake -- arrange-act-assert as the three-part test shape. Unowned; high-confidence core only
-  (no-oracle).
-- Dan North -- given-when-then as the behavioral vocabulary for the same three parts. Unowned;
-  high-confidence core only (no-oracle).
-- Kent Beck, Canon TDD -- assert-first. Owned; oracle-verified against the clean-room source.
-- Kent Beck, Test-Driven Development by Example -- evident test data. Unowned; high-confidence core
-  only (no-oracle).
-- Vladimir Khorikov, Unit Testing: Principles, Practices, and Patterns -- the four pillars of a good
-  unit test and the output/state/communication assertion styles. Unowned; high-confidence core only
-  (no-oracle).
-- Robert C. Martin, Clean Code (Ch. 9, Unit Tests) -- one concept per test (its readability
-  rationale and the keep-asserts-few nuance), and the F.I.R.S.T. properties as the test-quality
-  baseline. Owned; oracle-verified against the clean-room source.

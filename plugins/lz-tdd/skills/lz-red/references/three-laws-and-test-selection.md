@@ -6,19 +6,11 @@ case, and triangulating with another concrete example to drive out the next test
 classify-first framing that keeps the red step distinct from the green step (lz-tpp) and the
 refactor step (lz-refactor). This is the red step's entry point: what to test next, and why.
 
-> Mixed-provenance reference. The selection rationale that leans on Robert C. Martin's Clean Code
-> (the one-small-step / only-enough-to-fail thread) is owned and oracle-verified against the
-> clean-room source. Two Kent Beck moves are likewise owned and oracle-verified against the
-> clean-room source: the running test list and the one-step move, both against Canon TDD. The other
-> Kent Beck selection material (the starter / degenerate case and triangulation) is high-confidence
-> core only, authored blind with no full-text owned copy to check against (no-oracle tag): it rests
-> on Test-Driven Development by Example, a book held summary-only in the clean-room set. Technique
-> NAMES are kept as plain facts; every definition below is written in original words, with no verbatim
-> source prose or code (DST-04).
+> Technique NAMES are kept as plain facts; every definition below is written in original words, with
+> no verbatim source prose or code (DST-04).
 >
 > The Three Laws of TDD spine and the classify-first seam (LAW-01, LAW-02, SEAM-01) are present in
-> the section below. Laws 1 and 2 are owned and oracle-verified against the clean-room source; the
-> Law-3-as-lz-tpp-handoff reframe is lz-red orchestration (no-oracle).
+> the section below; the Law-3-as-lz-tpp-handoff reframe is lz-red orchestration.
 
 ## Keep a running test list
 
@@ -38,13 +30,12 @@ refactor step (lz-refactor). This is the red step's entry point: what to test ne
   step's full run of the suite is what checks that.
 - When-to-use: whenever you reach for the next test. Resist folding two behaviors into one test, and
   resist writing more of the test than it takes to make it fail.
-- Distilled rationale (Robert C. Martin, owned; oracle-verified): the discipline is to grow the test
-  only to the first failure, then stop -- a not-yet-defined symbol counts as that failure just as
-  much as a wrong result does.
-- Scope of the rule (lz-red's own reasoning, no-oracle): that rule sizes the test, which is a
-  different question from which red you hand forward to the green step; the fail-for-the-right-reason
-  step settles the second one.
-- Why it pays off (lz-red's own reasoning, no-oracle): holding each increment to one small step keeps
+- Distilled rationale: the discipline is to grow the test only to the first failure, then stop -- a
+  not-yet-defined symbol counts as that failure just as much as a wrong result does.
+- Scope of the rule (lz-red's own reasoning): that rule sizes the test, which is a different question
+  from which red you hand forward to the green step; the fail-for-the-right-reason step settles the
+  second one.
+- Why it pays off (lz-red's own reasoning): holding each increment to one small step keeps
   the distance between red and green tiny, so a red bar always names the single change that caused it
   and the diagnosis is immediate.
 
@@ -109,26 +100,25 @@ The red step rests on three laws that fix the order of work in a TDD cycle. They
 selection moves above hang from: the running test list, the small step, the starter case, and
 triangulation all operate inside the discipline these laws impose.
 
-- Law 1 -- gate entry (Robert C. Martin, owned; oracle-verified): write no production code until a
-  failing unit test asks for it. The failing test comes first and the code that satisfies it comes
-  second, so a red bar is the entry ticket to writing any behavior.
-- Law 2 -- size the test (Robert C. Martin, owned; oracle-verified): write only as much of a test as
-  it takes to fail, then stop. The skill then runs the test and watches it fail before trusting the
-  red (lz-red's own addition, no-oracle). A reference to a symbol that does not yet exist is a
-  failure just as much as a wrong assertion is -- code that does not compile counts as the red bar.
-  This is the same thread as "Take one small step" above: grow the test to the first failure and no
-  further (see that row for the not-yet-defined-symbol rationale in full). Read the scope carefully
-  (lz-red's own reasoning, no-oracle): Law 2 sizes the test, and the separate fail-for-the-right-reason
-  step decides which red you hand forward to the green step. That second step rests on other owned
-  sources -- Martin Fowler's failure-versus-error boundary (Refactoring 2nd Edition Ch. 4) and Kent
-  Beck's TDD is Kanban for Code, as principle-backing.md records -- not on Clean Code. The two answer
-  different questions, and the word failure does double duty across them -- code that does not compile
-  satisfies Law 2's stopping rule without being the red you hand it forward on.
-- Law 3 -- the lz-tpp handoff (lz-red orchestration, no-oracle): write only as much production code as
-  it takes to pass the one failing test. That is the green step, and it is lz-tpp's job, not this
-  skill's. lz-red confirms the red bar fails for the right reason and hands the failing test forward;
-  lz-tpp then chooses the minimal transformation that turns it green. Framing Law 3 as this forward
-  handoff is the lz-red orchestration reframe, not a restatement of the law's source.
+- Law 1 -- gate entry: write no production code until a failing unit test asks for it. The failing
+  test comes first and the code that satisfies it comes second, so a red bar is the entry ticket to
+  writing any behavior.
+- Law 2 -- size the test: write only as much of a test as it takes to fail, then stop. The skill then
+  runs the test and watches it fail before trusting the red (lz-red's own addition). A reference to a
+  symbol that does not yet exist is a failure just as much as a wrong assertion is -- code that does
+  not compile counts as the red bar. This is the same thread as "Take one small step" above: grow the
+  test to the first failure and no further (see that row for the not-yet-defined-symbol rationale in
+  full). Read the scope carefully (lz-red's own reasoning): Law 2 sizes the test, and the separate
+  fail-for-the-right-reason step decides which red you hand forward to the green step. That second
+  step rests on the failure-versus-error boundary and on clearing the compile error before running the
+  test, as principle-backing.md records, not on Law 2. The two answer different questions, and the
+  word failure does double duty across them -- code that does not compile satisfies Law 2's stopping
+  rule without being the red you hand it forward on.
+- Law 3 -- the lz-tpp handoff (lz-red orchestration): write only as much production code as it takes
+  to pass the one failing test. That is the green step, and it is lz-tpp's job, not this skill's.
+  lz-red confirms the red bar fails for the right reason and hands the failing test forward; lz-tpp
+  then chooses the minimal transformation that turns it green. Framing Law 3 as this forward handoff
+  is the lz-red orchestration reframe, not a restatement of the law itself.
 
 Classify first: before writing or selecting any test, sort the request by what the developer is
 asking for, never by the state of the suite, and take the first branch that fits. A developer's own
@@ -150,13 +140,3 @@ the red step, and that step is lz-red. Anything outside those is not a red-green
 request and no skill in this loop owns it; say so plainly and answer directly. This is
 the same red-vs-green-vs-refactor split the SKILL.md router states; it is repeated here as the
 entry gate to the selection moves, not to re-argue the seam.
-
-## Sources
-
-- Robert C. Martin, Clean Code (Ch. 9, Unit Tests) -- the Three Laws spine (Laws 1 and 2) and the
-  one-small-step / only-enough-to-fail rationale for shaping the next test. Owned; oracle-verified
-  against the clean-room source.
-- Kent Beck, Canon TDD -- the running test list and the one-step move as test-selection moves.
-  Owned; oracle-verified against the clean-room source.
-- Kent Beck, Test-Driven Development by Example -- the starter / degenerate case and triangulation as
-  test-selection moves. Unowned; high-confidence core only (no-oracle).

@@ -1,17 +1,13 @@
 # Test Naming
 
 Scope: how to NAME a unit test so the name states the behavior the test pins -- behavior-oriented
-("should ...") naming as the primary convention, with Osherove's three-part
+("should ...") naming as the primary convention, with three-part
 (unit-of-work / scenario / expected-behavior) naming as a design-agnostic alternative. A test name
 is documentation of the behavior, not of the method under test.
 
-> Mixed-provenance reference. The name-the-behavior-not-the-method rationale that leans on Sandi
-> Metz and Katrina Owen's 99 Bottles of OOP (JavaScript Edition) is owned and oracle-verified against
-> the clean-room source. The Dan North (behavior naming) and Roy Osherove (three-part naming)
-> material is high-confidence core only, authored blind with no owned copy to check against (no-oracle
-> tag). Technique NAMES are kept as plain facts; every definition below is written in original words,
-> with no verbatim source prose or code (DST-04). NAME-01 is wholly Phase 16, so this reference is
-> filled in full.
+> Technique NAMES are kept as plain facts; every definition below is written in original words, with
+> no verbatim source prose or code (DST-04). NAME-01 is wholly Phase 16, so this reference is filled
+> in full.
 
 ## Behavior naming (primary)
 
@@ -23,7 +19,7 @@ is documentation of the behavior, not of the method under test.
   test report, without opening the test body. The name becomes documentation of intent rather than a
   label for the function that happens to be called.
 
-## Osherove three-part naming (alternative)
+## Three-part naming (alternative)
 
 - Convention: a structured convention names a test in three segments -- the unit of work under test,
   the scenario or state it runs under, and the result expected of it -- joined into one identifier.
@@ -41,10 +37,10 @@ is documentation of the behavior, not of the method under test.
   how the code works rather than what it guarantees.
 - When-to-use: always, and especially watch for names that are just a function name plus a word like
   works or test.
-- Distilled rationale (Sandi Metz and Katrina Owen, owned; oracle-verified): let the name describe
-  the behavior the code exhibits for its callers, not the internal step that produces it. A name
-  tied to behavior survives a rename or a reshaping of the code underneath it, so the suite keeps
-  reading as a description of what the object does rather than a mirror of its internals.
+- Distilled rationale: let the name describe the behavior the code exhibits for its callers, not the
+  internal step that produces it. A name tied to behavior survives a rename or a reshaping of the code
+  underneath it, so the suite keeps reading as a description of what the object does rather than a
+  mirror of its internals.
 
 ## Match the codebase's naming stance
 
@@ -78,13 +74,3 @@ function isEven(value: number): boolean {
   return value % 2 === 0;
 }
 ```
-
-## Sources
-
-- Dan North -- behavior-oriented naming where a test name reads as a sentence beginning with should.
-  Unowned; high-confidence core only (no-oracle).
-- Roy Osherove -- the three-part test-naming convention (unit of work, scenario, expected result).
-  Unowned; high-confidence core only (no-oracle).
-- Sandi Metz and Katrina Owen, 99 Bottles of OOP (2nd Edition, JavaScript Edition) -- naming a test
-  for the behavior it pins rather than the method it calls. Owned; oracle-verified against the
-  clean-room source.

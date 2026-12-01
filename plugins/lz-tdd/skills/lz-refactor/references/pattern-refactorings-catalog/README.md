@@ -9,12 +9,16 @@ this catalog builds on the mechanical refactorings catalog (`../refactorings-cat
 Direction: `To` = the refactoring completes the named pattern; `To/Towards` = it completes the pattern
 and also supports a keepable partial adoption (stop at the pattern-ready intermediate, or carry on to
 the full pattern); `Away` = it de-patterns; `n/a` = a utility that
-targets no pattern, so direction does not apply. Six refactorings carry `To/Towards`, and the four
-that target no pattern carry `n/a`.
+involves no pattern, so direction does not apply. Six refactorings carry `To/Towards`, and the four
+that involve no pattern carry `n/a`.
+
+Pattern: the pattern the refactoring involves. It names the pattern, not the destination; read
+`Direction` for which way the refactoring moves. An `Away` refactoring can name the pattern it
+introduces while it moves the code away from a different one.
 
 ## Creation
 
-| Refactoring | Direction | Target pattern | Use when |
+| Refactoring | Direction | Pattern | Use when |
 |---|---|---|---|
 | [Replace Constructors with Creation Methods](replace-constructors-with-creation-methods.md) | To | Creation Method (not one of the 23 classic design patterns) | a class has several constructors, or constructor calls whose arguments do not reveal which kind of instance you are asking for. |
 | [Move Creation Knowledge to Factory](move-creation-knowledge-to-factory.md) | To | Factory | the knowledge of which concrete type to build, and how to wire it, is sprawled across the collaborator classes that produce or hold these objects. |
@@ -25,7 +29,7 @@ that target no pattern carry `n/a`.
 
 ## Simplification
 
-| Refactoring | Direction | Target pattern | Use when |
+| Refactoring | Direction | Pattern | Use when |
 |---|---|---|---|
 | [Compose Method](compose-method.md) | To | Composed Method (not one of the 23 classic design patterns) | a method mixes high-level flow with low-level detail, so you must read every line to follow what it does. |
 | [Replace Conditional Logic with Strategy](replace-conditional-logic-with-strategy.md) | To/Towards | Strategy | a conditional selects between whole algorithms, and you want to vary or extend those algorithms independently of the code that runs them. |
@@ -36,7 +40,7 @@ that target no pattern carry `n/a`.
 
 ## Generalization
 
-| Refactoring | Direction | Target pattern | Use when |
+| Refactoring | Direction | Pattern | Use when |
 |---|---|---|---|
 | [Form Template Method](form-template-method.md) | To | Template Method | two subclasses run the same sequence of steps in the same order but each spells the individual steps out itself, so the shared skeleton is duplicated. |
 | [Extract Composite](extract-composite.md) | To | Composite | sibling classes in a hierarchy each repeat the same code for holding and iterating child objects. |
@@ -48,7 +52,7 @@ that target no pattern carry `n/a`.
 
 ## Protection
 
-| Refactoring | Direction | Target pattern | Use when |
+| Refactoring | Direction | Pattern | Use when |
 |---|---|---|---|
 | [Replace Type Code with Class](replace-type-code-with-class.md) | n/a | Class / type-safe value (not one of the 23 classic design patterns) | a field holds one of a fixed set of bare codes (a string or number) that nothing stops callers from getting wrong. |
 | [Limit Instantiation with Singleton](limit-instantiation-with-singleton.md) | To | Singleton | profiling shows that many identical instances of a shareable object are wasting memory or construction time, and a single shared instance would serve every caller. |
@@ -56,14 +60,14 @@ that target no pattern carry `n/a`.
 
 ## Accumulation
 
-| Refactoring | Direction | Target pattern | Use when |
+| Refactoring | Direction | Pattern | Use when |
 |---|---|---|---|
 | [Move Accumulation to Collecting Parameter](move-accumulation-to-collecting-parameter.md) | To | Collecting Parameter (not one of the 23 classic design patterns) | one long method builds up a result by hand, and you want to spread the work across several methods without each returning a piece to stitch together. |
 | [Move Accumulation to Visitor](move-accumulation-to-visitor.md) | Away | Visitor | code accumulates a result by iterating a mixed collection and branching on each element's type, and that type-branching keeps growing. |
 
 ## Utilities
 
-| Refactoring | Direction | Target pattern | Use when |
+| Refactoring | Direction | Pattern | Use when |
 |---|---|---|---|
 | [Chain Constructors](chain-constructors.md) | n/a | n/a (utility) | several creation paths for the same class repeat the same object-building steps. |
 | [Unify Interfaces](unify-interfaces.md) | n/a | n/a (utility) | a superclass and its subclass (or two related types you own) should present the same interface, but one lacks a method the other has, forcing clients to distinguish them. |

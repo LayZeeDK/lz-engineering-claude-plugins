@@ -3,7 +3,7 @@
 Use when: sibling classes in a hierarchy each repeat the same code for holding and iterating child objects.
 
 Direction: To
-Target pattern: [Composite](../patterns-catalog/composite.md#composite)
+Pattern: [Composite](../patterns-catalog/composite.md#composite)
 Composed refactorings: [Extract Superclass](../refactorings-catalog/extract-superclass.md#extract-superclass), [Pull Up Field](../refactorings-catalog/pull-up-field.md#pull-up-field), [Pull Up Method](../refactorings-catalog/pull-up-method.md#pull-up-method)
 Functional alternative: [Discriminated Union and Fold](../functional-catalog/discriminated-union-and-fold.md#composite)
 

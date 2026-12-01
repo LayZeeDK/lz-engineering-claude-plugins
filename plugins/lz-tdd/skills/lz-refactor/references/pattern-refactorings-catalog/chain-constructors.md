@@ -3,7 +3,7 @@
 Use when: several creation paths for the same class repeat the same object-building steps.
 
 Direction: n/a
-Target pattern: n/a (utility)
+Pattern: n/a (utility)
 Composed refactorings: [Substitute Algorithm](../refactorings-catalog/substitute-algorithm.md#substitute-algorithm), [Remove Dead Code](../refactorings-catalog/remove-dead-code.md#remove-dead-code), [Change Function Declaration](../refactorings-catalog/change-function-declaration.md#change-function-declaration)
 Functional alternative: [Factory Function](../functional-catalog/factory-function.md#factory)
 

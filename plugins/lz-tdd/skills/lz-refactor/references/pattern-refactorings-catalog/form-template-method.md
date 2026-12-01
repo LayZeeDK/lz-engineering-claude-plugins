@@ -3,7 +3,7 @@
 Use when: two subclasses run the same sequence of steps in the same order but each spells the individual steps out itself, so the shared skeleton is duplicated.
 
 Direction: To
-Target pattern: [Template Method](../patterns-catalog/template-method.md#template-method)
+Pattern: [Template Method](../patterns-catalog/template-method.md#template-method)
 Composed refactorings: [Extract Function](../refactorings-catalog/extract-function.md#extract-function), [Change Function Declaration](../refactorings-catalog/change-function-declaration.md#change-function-declaration), [Pull Up Method](../refactorings-catalog/pull-up-method.md#pull-up-method)
 Functional alternative: [Function Composition](../functional-catalog/function-composition.md#template-method)
 

@@ -3,7 +3,7 @@
 Use when: a field holds one of a fixed set of bare codes (a string or number) that nothing stops callers from getting wrong.
 
 Direction: n/a
-Target pattern: Class / type-safe value (not one of the 23 classic design patterns)
+Pattern: Class / type-safe value (not one of the 23 classic design patterns)
 Composed refactorings: [Replace Primitive with Object](../refactorings-catalog/replace-primitive-with-object.md#replace-primitive-with-object), [Encapsulate Variable](../refactorings-catalog/encapsulate-variable.md#encapsulate-variable)
 Functional alternative: [Branded Type](../functional-catalog/branded-type.md#branded-type)
 

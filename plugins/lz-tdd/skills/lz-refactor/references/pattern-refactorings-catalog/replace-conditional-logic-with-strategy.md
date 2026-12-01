@@ -3,7 +3,7 @@
 Use when: a conditional selects between whole algorithms, and you want to vary or extend those algorithms independently of the code that runs them.
 
 Direction: To/Towards
-Target pattern: [Strategy](../patterns-catalog/strategy.md#strategy)
+Pattern: [Strategy](../patterns-catalog/strategy.md#strategy)
 Composed refactorings: [Replace Conditional with Polymorphism](../refactorings-catalog/replace-conditional-with-polymorphism.md#replace-conditional-with-polymorphism), [Move Function](../refactorings-catalog/move-function.md#move-function), [Extract Class](../refactorings-catalog/extract-class.md#extract-class)
 Functional alternative: [First-Class Function](../functional-catalog/first-class-function.md#strategy)
 

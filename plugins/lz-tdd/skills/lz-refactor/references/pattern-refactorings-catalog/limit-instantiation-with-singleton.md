@@ -3,7 +3,7 @@
 Use when: profiling shows that many identical instances of a shareable object are wasting memory or construction time, and a single shared instance would serve every caller.
 
 Direction: To
-Target pattern: [Singleton](../patterns-catalog/singleton.md#singleton)
+Pattern: [Singleton](../patterns-catalog/singleton.md#singleton)
 Composed refactorings: [Replace Constructor with Factory Function](../refactorings-catalog/replace-constructor-with-factory-function.md#replace-constructor-with-factory-function), [Change Function Declaration](../refactorings-catalog/change-function-declaration.md#change-function-declaration)
 Functional alternative: [Module Namespace](../functional-catalog/module-namespace.md#singleton)
 

@@ -256,9 +256,9 @@ export function applyDiscount(total: number, percent: number): number {
   reference, shared with lz-refactor): `${CLAUDE_PLUGIN_ROOT}/references/red-green-refactor.md`
 - Adaptive testing-stance router -- navigation index (detection signals + route table); open a
   leaf to act: [references/testing-stance/README.md](references/testing-stance/README.md)
-  - Functional core, imperative shell (Bernhardt):
+  - Functional core, imperative shell (pure logic asserted by value, I/O at the edge):
     [references/testing-stance/functional-core.md](references/testing-stance/functional-core.md)
-  - Message matrix, query vs command (Metz + Owen):
+  - Message matrix, query vs command (what to assert per message, the one warranted double):
     [references/testing-stance/message-matrix.md](references/testing-stance/message-matrix.md)
-  - Seams and legacy code (Feathers):
+  - Seams and legacy code (a seam, then a characterization test, then the new red test):
     [references/testing-stance/seams-and-legacy.md](references/testing-stance/seams-and-legacy.md)

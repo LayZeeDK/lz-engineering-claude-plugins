@@ -9,11 +9,8 @@ single place a double is warranted, follow from those two axes. Reached from the
 index when the code is message-oriented -- an object talking to collaborators with a clear
 query/command split.
 
-> Owned reference: the query/command message matrix comes from Sandi Metz's talk The Magic Tricks
-> of Testing (RailsConf 2013), transcribed into the clean-room set and oracle-verified against it.
-> Metz frames it as an origin-by-kind grid -- three origins (incoming, sent-to-self, outgoing) by
-> two kinds (query, command); the command/query message vocabulary itself she credits to Fowler.
-> The message-type NAMES (query, command, incoming, outgoing, sent-to-self) are kept as plain facts;
+> The matrix is an origin-by-kind grid -- three origins (incoming, sent-to-self, outgoing) by two
+> kinds (query, command). The message-type NAMES (query, command, incoming, outgoing, sent-to-self) are kept as plain facts;
 > every definition and rule below is written in original words, with no verbatim source prose or
 > code (DST-04).
 
@@ -85,11 +82,10 @@ The two axes give six cells; only one of them warrants a double:
 - When-to-use: whenever you feel the pull to mock a collaborator, check which cell you are in first.
   If it is not an outgoing command, the double is the wrong move and there is a value to assert
   instead.
-- Distilled rationale (Sandi Metz, The Magic Tricks of Testing, owned; oracle-verified): routing every
-  message through this one table is the design-agnostic firewall against over-mocking and the
-  test-per-class habit. A double appears in exactly one place, so a suite cannot drift into mirroring the object's
-  internals with a mock per collaborator -- the failure mode that makes tests brittle and refactoring
-  expensive.
+- Distilled rationale: routing every message through this one table is the design-agnostic firewall
+  against over-mocking and the test-per-class habit. A double appears in exactly one place, so a suite
+  cannot drift into mirroring the object's internals with a mock per collaborator -- the failure mode
+  that makes tests brittle and refactoring expensive.
 
 An incoming query is pinned by its return value; an outgoing command is pinned by an expect-to-send
 on a double for the collaborator. The Gate implementation below is shown for context only; at red time
@@ -145,12 +141,3 @@ describe('Gate', () => {
   });
 });
 ```
-
-## Sources
-
-- Sandi Metz, The Magic Tricks of Testing (RailsConf 2013 talk) -- the query/command message matrix
-  that decides what a test asserts, and the single cell (the outgoing command) where a double is
-  warranted, from the kind of message rather than the object's class. Owned (transcribed in the
-  clean-room set); oracle-verified against the source.
-- Sandi Metz, discussion of POODR with the Toronto Ruby Brigade -- corroborates the same query/command
-  test taxonomy (Metz credits Fowler for the command/query message vocabulary). Owned; corroborating.

@@ -1,15 +1,13 @@
 # Functional core, imperative shell
 
-Scope: the testing stance for a functional core with an imperative shell (Bernhardt FCIS) --
+Scope: the testing stance for a functional core with an imperative shell (FCIS) --
 when the codebase pushes decisions into pure functions and I/O to a thin shell, the red-step
 tests are value-based over the core (given inputs, assert the returned value) with no test
 doubles, and the shell is covered by a few integration tests. Reached from the testing-stance
 index when the detection signal is value-in / value-out code with no mocking.
 
-> Owned reference: the functional-core / imperative-shell stance comes from Gary Bernhardt's talk
-> Boundaries, transcribed into the clean-room set and oracle-verified against it. Original prose, no
-> verbatim source prose or code (DST-04). Scoped to code that IS value-in / value-out -- no-seam
-> legacy routes to seams-and-legacy.md, not here.
+> Original prose, no verbatim source prose or code (DST-04). Scoped to code that IS value-in /
+> value-out -- no-seam legacy routes to seams-and-legacy.md, not here.
 
 ## Functional core vs imperative shell
 
@@ -75,10 +73,3 @@ function nextBalance(balance: number, withdrawal: number): number {
   return balance - withdrawal;
 }
 ```
-
-## Sources
-
-- Gary Bernhardt, Boundaries (functional core, imperative shell) -- push the decision logic into a
-  pure core tested output-based with no doubles, and cover the thin imperative shell with a few
-  integration tests at the boundary. Owned (transcribed talk); oracle-verified against the clean-room
-  source.

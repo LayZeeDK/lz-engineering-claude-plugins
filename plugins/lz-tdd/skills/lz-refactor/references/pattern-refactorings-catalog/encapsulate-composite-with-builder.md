@@ -3,7 +3,7 @@
 Use when: clients build a Composite by hand (creating nodes and wiring parent to child) and that assembly is verbose and easy to get wrong.
 
 Direction: Away
-Target pattern: [Builder](../patterns-catalog/builder.md#builder)
+Pattern: [Builder](../patterns-catalog/builder.md#builder)
 Composed refactorings: [Extract Class](../refactorings-catalog/extract-class.md#extract-class), [Move Function](../refactorings-catalog/move-function.md#move-function), [Hide Delegate](../refactorings-catalog/hide-delegate.md#hide-delegate)
 Functional alternative: [Function Composition](../functional-catalog/function-composition.md#builder)
 

@@ -3,7 +3,7 @@
 Use when: a class carries optional extras behind flags or conditionals, and those extras clutter its core responsibility.
 
 Direction: To/Towards
-Target pattern: [Decorator](../patterns-catalog/decorator.md#decorator)
+Pattern: [Decorator](../patterns-catalog/decorator.md#decorator)
 Composed refactorings: [Replace Superclass with Delegate](../refactorings-catalog/replace-superclass-with-delegate.md#replace-superclass-with-delegate), [Move Function](../refactorings-catalog/move-function.md#move-function)
 Functional alternative: [Function Composition](../functional-catalog/function-composition.md#decorator)
 

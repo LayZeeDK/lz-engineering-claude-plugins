@@ -13,7 +13,7 @@
 //                                     compound `To/Towards` (the 6 both-listed refactorings) and the
 //                                     `n/a` sentinel (the 4 table-absent utilities) come from the
 //                                     book's authoritative Refactoring Directions table (08-06)
-//       Target pattern:               linkify gate (D-08/D-11): a GoF-23 name links to
+//       Pattern:                      linkify gate (D-08/D-11): a GoF-23 name links to
 //                                     ../patterns-catalog/<slug>.md#<slug>; an extra-5 name links to
 //                                     ../extra-patterns-catalog/<slug>.md#<slug>; a token in neither
 //                                     set (n/a -- utility, Class / type-safe value) stays free text.
@@ -93,7 +93,7 @@ const AWAY = new Set([
   "Encapsulate Composite with Builder",
 ]);
 
-// The Target pattern: linkify gate (D-08/D-11). Every leaf's `Target pattern:` token is one of three
+// The Pattern: linkify gate (D-08/D-11). Every leaf's `Pattern:` token is one of three
 // outcomes: a GoF-23 name MUST link to ../patterns-catalog/<slug>.md#<slug>; an extra-5 name MUST link to
 // ../extra-patterns-catalog/<slug>.md#<slug>; a token in NEITHER set (the `n/a -- utility` sentinels +
 // `Class / type-safe value`) MUST carry NO gof/extra link (free text). Membership is EXACT-name set
@@ -319,14 +319,14 @@ for (const name of NAMES) {
     missing.push("Direction: field (To|To/Towards|Towards|Away|n/a)");
   }
 
-  // Target pattern: linkify gate (D-08/D-11) -- replaces the old presence-only check. Parse the
-  // `Target pattern:` line: if it carries a Markdown link, the declared name is the link text and the
+  // Pattern: linkify gate (D-08/D-11) -- replaces the old presence-only check. Parse the
+  // `Pattern:` line: if it carries a Markdown link, the declared name is the link text and the
   // link URL is validated; else the declared name is the leading token before ` (` (the parenthetical
   // qualifier, if any). Then EXACT-name set membership decides the required form (never substring).
-  const gofLine = leaf.text.match(/^Target pattern:\s*(.+?)\s*$/m);
+  const gofLine = leaf.text.match(/^Pattern:\s*(.+?)\s*$/m);
 
   if (!gofLine) {
-    missing.push("Target pattern: field");
+    missing.push("Pattern: field");
   } else {
     const value = gofLine[1];
     const link = value.match(/\[([^\]]+)\]\(([^)]+)\)/);
@@ -340,17 +340,17 @@ for (const name of NAMES) {
       const want = `../patterns-catalog/${slugFor(declaredName)}.md#${githubSlug(declaredName)}`;
 
       if (linkUrl !== want) {
-        missing.push(`Target pattern "${declaredName}" must link to ${want}`);
+        missing.push(`Pattern "${declaredName}" must link to ${want}`);
       }
     } else if (EXTRA5.has(declaredName)) {
       const want = `../extra-patterns-catalog/${slugFor(declaredName)}.md#${githubSlug(declaredName)}`;
 
       if (linkUrl !== want) {
-        missing.push(`Target pattern "${declaredName}" must link to ${want}`);
+        missing.push(`Pattern "${declaredName}" must link to ${want}`);
       }
     } else if (linkUrl && /\.\.\/(?:patterns-catalog|extra-patterns-catalog)\//.test(linkUrl)) {
       // Token naming no real pattern (n/a -- utility, Class / type-safe value) MUST stay free text.
-      missing.push(`Target pattern free-text token "${declaredName}" must not carry a gof/extra link`);
+      missing.push(`Pattern free-text token "${declaredName}" must not carry a gof/extra link`);
     }
   }
 
@@ -407,7 +407,7 @@ for (const leaf of leaves) {
 console.log("");
 
 if (failures === 0) {
-  console.log(`SUMMARY: KRV GREEN -- ${present}/${EXPECTED} refactorings present with contract + Direction + Target pattern + Composed refactorings fields`);
+  console.log(`SUMMARY: KRV GREEN -- ${present}/${EXPECTED} refactorings present with contract + Direction + Pattern + Composed refactorings fields`);
   process.exit(0);
 }
 

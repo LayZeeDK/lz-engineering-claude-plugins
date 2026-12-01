@@ -3,7 +3,7 @@
 Use when: a class has several constructors, or constructor calls whose arguments do not reveal which kind of instance you are asking for.
 
 Direction: To
-Target pattern: [Creation Method](../extra-patterns-catalog/creation-method.md#creation-method) (not one of the 23 classic design patterns)
+Pattern: [Creation Method](../extra-patterns-catalog/creation-method.md#creation-method) (not one of the 23 classic design patterns)
 Composed refactorings: [Change Function Declaration](../refactorings-catalog/change-function-declaration.md#change-function-declaration), [Extract Function](../refactorings-catalog/extract-function.md#extract-function), [Inline Function](../refactorings-catalog/inline-function.md#inline-function)
 Functional alternative: [Factory Function](../functional-catalog/factory-function.md#creation-method)
 

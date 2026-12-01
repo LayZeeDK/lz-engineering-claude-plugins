@@ -3,7 +3,7 @@
 Use when: a class is a Singleton, but its single-instance policy and global access are hiding a dependency and making the callers hard to test.
 
 Direction: Away
-Target pattern: [Singleton](../patterns-catalog/singleton.md#singleton)
+Pattern: [Singleton](../patterns-catalog/singleton.md#singleton)
 Composed refactorings: [Inline Class](../refactorings-catalog/inline-class.md#inline-class), [Move Function](../refactorings-catalog/move-function.md#move-function), [Move Field](../refactorings-catalog/move-field.md#move-field)
 Functional alternative: [Module Namespace](../functional-catalog/module-namespace.md#singleton)
 

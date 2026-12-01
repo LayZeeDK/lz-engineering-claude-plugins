@@ -3,7 +3,7 @@
 Use when: code keeps branching on whether it is handling a single object or a collection of them, and you need to combine those objects in richer ways than a flat list allows.
 
 Direction: To
-Target pattern: [Composite](../patterns-catalog/composite.md#composite)
+Pattern: [Composite](../patterns-catalog/composite.md#composite)
 Composed refactorings: [Extract Class](../refactorings-catalog/extract-class.md#extract-class), [Move Function](../refactorings-catalog/move-function.md#move-function), [Inline Function](../refactorings-catalog/inline-function.md#inline-function), [Change Function Declaration](../refactorings-catalog/change-function-declaration.md#change-function-declaration)
 Functional alternative: [Discriminated Union and Fold](../functional-catalog/discriminated-union-and-fold.md#composite)
 

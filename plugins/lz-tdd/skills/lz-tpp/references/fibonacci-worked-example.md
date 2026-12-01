@@ -1,6 +1,6 @@
 # Fibonacci Worked Example -- TPP Applied Test-by-Test
 
-This is the canonical Transformation Priority Premise (TPP) worked example: a Fibonacci kata
+This is a standard Transformation Priority Premise (TPP) worked example: a Fibonacci kata
 worked through the transformations, written in TypeScript. It walks the Fibonacci function one
 failing test at a time, and at
 each step it names the single transformation applied and that transformation's position on
@@ -12,7 +12,7 @@ that already passes; the note before step 4 says how a live cycle treats them.
 Priority-number convention used throughout: a LOWER number means a HIGHER priority (a
 simpler, less risky change). "#9" means list position 9. This file is reached one level
 deep from `SKILL.md` and is self-contained: it links to no other reference file. The full
-14-item list, its provenance, and the ordering rationale live in the transformations
+14-item list, the ordering's caveats, and the ordering rationale live in the transformations
 reference; the "no reliable TCO in JS/TS" reason and the complete stack-safe pattern catalog
 live in the TypeScript/TCO reference.
 

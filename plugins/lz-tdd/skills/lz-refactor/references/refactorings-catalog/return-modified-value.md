@@ -1,6 +1,6 @@
 # Return Modified Value
 
-*Marker: `[web-only]`. Listed in the online version of this catalog, not the printed one.*
+*Marker: `[web-only]`. A later addition outside the core printed list.*
 
 Use when: a function updates a value by mutating it in place, and the code would read more clearly if
 it returned the new value instead.

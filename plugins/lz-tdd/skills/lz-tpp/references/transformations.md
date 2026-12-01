@@ -9,7 +9,7 @@ are enough to make the current failing (red) test pass.
 ## The premise and the mantra
 
 The premise: choose each next test, and the code that passes it, so that the step needs a
-transformation from near the top of the list. Working that way is what keeps the impasse away.
+transformation from near the top of the list. Working that way is meant to keep the impasse away.
 
 The "impasse" is the local-maximum problem: a poor sequence of tests and implementations
 can force a point where no small change makes the next test pass and the whole algorithm

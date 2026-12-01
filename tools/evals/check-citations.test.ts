@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { main } from './check-citations.ts';
+import { attributedAuthors, attributedTitles, chapterCitations, main, sourceMentions } from './check-citations.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'lz-evals-check-citations-')).replaceAll('\\', '/');
 
@@ -62,4 +62,106 @@ test('run as a script, the check prints each hit and exits 1', () => {
 
   assert.equal(result.status, 1);
   assert.match(result.stdout, /notes\.md:1:5: Ch\. 9/);
+});
+
+test('a chapter range and a spelled-out chapter are each reported with line and column', () => {
+  assert.deepEqual(chapterCitations('Intro.\nSee Ch.6-11, then chapter 8; Chapters 2 stays.'), [
+    { line: 2, column: 5, citation: 'Ch.6-11' },
+    { line: 2, column: 19, citation: 'chapter 8' },
+  ]);
+});
+
+test('an italic book title from ATTRIBUTION.md is reported, but not its subtitle or a one-word title', () => {
+  const dir = tree({
+    'ATTRIBUTION.md': '# Attribution\n\n## Books\n\n- Jo Ash, _Two Words: A Subtitle_ (2001).\n- Lee Rowe, _Single_ (2003).\n',
+    'notes.md': 'Read Two Words today.\nA Subtitle is not it, and Single is a plain word.',
+  });
+  const { code, lines } = run([dir]);
+
+  assert.deepEqual(lines.slice(0, -1), [`${dir}/notes.md:1:6: Two Words`]);
+  assert.equal(code, 1);
+});
+
+test('dated talk and article titles are each a title, also when the list item wraps', () => {
+  assert.deepEqual(
+    attributedTitles(
+      '## Talks, interviews and podcasts\n\n- Jo Ash: First Talk (2010); Second Piece (2012).\n- Lee Rowe: A Long\n  Wrapped Title (2014).\n',
+    ),
+    ['First Talk', 'Second Piece', 'A Long Wrapped Title'],
+  );
+});
+
+test('an author full name and surname are reported in prose as written, whole words only', () => {
+  assert.deepEqual(sourceMentions('Jo Ash wrote it. Ash again; ash stays, Ashley too.', [], ['Jo Ash']), [
+    { line: 1, column: 1, citation: 'Jo Ash' },
+    { line: 1, column: 18, citation: 'Ash' },
+  ]);
+});
+
+test('each of four authors on one book line is a needle', () => {
+  const dir = tree({
+    'ATTRIBUTION.md': '# Attribution\n\n## Books\n\n- Ash, Rowe, Vale and Moss, _Some Book: A Subtitle_ (1999).\n',
+    'notes.md': 'Moss, Vale, Rowe and Ash agree.',
+  });
+
+  assert.deepEqual(run([dir]).lines.slice(0, -1), [
+    `${dir}/notes.md:1:1: Moss`,
+    `${dir}/notes.md:1:7: Vale`,
+    `${dir}/notes.md:1:13: Rowe`,
+    `${dir}/notes.md:1:22: Ash`,
+  ]);
+});
+
+test('the authors before the colon of a talk or article line are needles', () => {
+  assert.deepEqual(attributedAuthors('## Articles\n\n- Lee Kent and Jo Ash: A Talk: Its Subtitle (2010); Other Piece (2011).\n'), [
+    'Lee Kent',
+    'Jo Ash',
+  ]);
+});
+
+test('a surname in any case inside a link target or a plugin-root path is reported', () => {
+  assert.deepEqual(sourceMentions('See [notes](refs/ash-notes.md) and ${CLAUDE_PLUGIN_ROOT}/refs/ash-notes.md here.', [], ['Jo Ash']), [
+    { line: 1, column: 18, citation: 'ash' },
+    { line: 1, column: 63, citation: 'ash' },
+  ]);
+});
+
+test('stand-ins for a source are reported in any case, group labels only as written', () => {
+  const text = [
+    'The book, the talk, The article, the essay, the post, the author, the authors.',
+    'She and her, hers; He and his, him, himself.',
+    'GoF, Gang of Four, GOOS, POODR, Uncle Bob.',
+    'gof, gang of four, goos, uncle bob, theme, hero, history, bookish.',
+  ].join('\n');
+
+  assert.deepEqual(
+    sourceMentions(text, [], []).map(({ line, citation }) => `${String(line)} ${citation}`),
+    [
+      '1 The book',
+      '1 the talk',
+      '1 The article',
+      '1 the essay',
+      '1 the post',
+      '1 the author',
+      '1 the authors',
+      '2 She',
+      '2 her',
+      '2 hers',
+      '2 He',
+      '2 his',
+      '2 him',
+      '2 himself',
+      '3 GoF',
+      '3 Gang of Four',
+      '3 GOOS',
+      '3 POODR',
+      '3 Uncle Bob',
+    ],
+  );
+});
+
+test('a title holding a regex metacharacter matches only its literal text', () => {
+  assert.deepEqual(sourceMentions('See Tidy Up? here; Tidy U is not it.', ['Tidy Up?'], ['Jo (Ash)']), [
+    { line: 1, column: 5, citation: 'Tidy Up?' },
+  ]);
 });

@@ -65,7 +65,7 @@ threats_open 0 (2ca0123), validation nyquist-compliant (b28befd), learnings extr
 77.43; 100 owed at milestone end (Pending Todos).
 Earlier phase: 22 (three-way-classifier-correctness-lz-refactor-lz-red) -- 8 of 8 plans executed and merged;
 `gsd-verifier` passed 8/8. HALTED at the blocking-human gate; PR #3 stays held (D-24).
-Plan: 23.1 -- 2 of 8 merged (23.1-01 e006144 plus review fixes e8407b2, 4aa6b848; 23.1-02 82cc4c69); next wave 3 (03, 04, 06)
+Plan: 23.1 -- 2 of 8 merged (23.1-01 e006144 plus review fixes e8407b2, 4aa6b848; 23.1-02 82cc4c69; 23.1-03 merged); wave 3 running (04, 06)
 **THE ROUND THAT MATTERED:** the acceptance review BLOCKED the first close. `lz-refactor/SKILL.md`'s
 intro paragraph still routed behavior changes straight to `lz-tpp`, omitting the two-hop its own
 frontmatter, narrative and branch (c) all state -- the exact dead end ROADMAP SC1 names, surviving in
@@ -128,7 +128,9 @@ and the unprimed reviewer on quick 260803-53q showed the loop's own classifier i
 -- the canonical post-green request falls through lz-refactor and lz-red's catch-all takes it.
 Pre-existing since lz-tdd@0.0.2, not a 0.0.3 regression, and the owner chose to fix the classifier
 as a unit rather than take the available two-line patch. Next: `/gsd-plan-phase 22`.
-Last activity: 2026-12-01 -- Phase 23.1 wave 2 complete: 23.1-02 neutral reference paths (merge 82cc4c69); after two
+Last activity: 2026-12-01 -- 23.1-03 merged: lz-tpp and plugin.json carry no source names (check-citations OK on
+them), quoted premise text restated, check-hygiene's no-verbatim scan covers lz-tpp; whole tree 561 citations.
+Prior activity: 2026-12-01 -- Phase 23.1 wave 2 complete: 23.1-02 neutral reference paths (merge 82cc4c69); after two
 check-citations review fix rounds (e8407b2, 4aa6b848) the checker reports 586 citations; checks 254/254, both
 workspace checks and plugin validate --strict pass. Next: wave 3 (03, 04, 06).
 Prior activity: 2026-12-01 -- Phase 23.1 wave 1 complete: 23.1-01 ATTRIBUTION.md and check-citations (merge

@@ -577,7 +577,7 @@ Plans:
 - [x] 23.1-02-PLAN.md -- wave 2: five neutral reference paths, checkers, grader path unions and fixtures
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 23.1-03-PLAN.md -- wave 3: lz-tpp and plugin.json sweep, TPP quotes in own words
+- [x] 23.1-03-PLAN.md -- wave 3: lz-tpp and plugin.json sweep, TPP quotes in own words
 - [ ] 23.1-04-PLAN.md -- wave 3: lz-red sweep, principle-backing provenance moved to the workspace
 - [ ] 23.1-06-PLAN.md -- wave 3: catalog sweep and catalog checkers (Direction kept)
 

@@ -6,9 +6,10 @@
 //   node tools/evals/check-citations.ts [path...]   scans plugins/lz-tdd, or the named files and folders inside the
 //                                                    repository; prints one file:line:column line per citation and
 //                                                    exits 1, or the OK line and exits 0
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { isAbsolute, relative, resolve } from 'node:path';
-import { evalRepo, treeFiles } from './cases.ts';
+import { evalRepo } from './cases.ts';
+import { located, matches, pluginRoot, scannedFiles } from './shipped-text.ts';
 
 export interface CitationReport {
   readonly problems: readonly string[];
@@ -21,7 +22,6 @@ export interface Concept {
   readonly reason: string;
 }
 
-export const pluginRoot = 'plugins/lz-tdd';
 const attributionPath = `${pluginRoot}/ATTRIBUTION.md`;
 
 // A credited title or name that is also the usual name of a concept the plugin keeps, as a reader would search for
@@ -33,34 +33,6 @@ const conceptNames: readonly Concept[] = [
 ];
 
 const chapterCitation = /\bch(?:\.\s?|\s)\d+(?:-\d+)?|\bchapter \d+/gi;
-
-export interface Citation {
-  readonly line: number;
-  readonly column: number;
-  readonly citation: string;
-}
-
-// The file's matches, left to right, each at the line and column where it starts; a title or name may run across a line
-// break and is reported with single spaces. A match inside an earlier, longer one (the surname inside a full name) is
-// the same mention and is dropped.
-export function matches(text: string, patterns: readonly RegExp[]): Citation[] {
-  const lineStarts = [0, ...[...text.matchAll(/\n/g)].map(({ index }) => index + 1)];
-  const found = patterns
-    .flatMap((pattern) => [...text.matchAll(pattern)])
-    .sort((left, right) => left.index - right.index || right[0].length - left[0].length);
-  let end = 0;
-
-  return found.flatMap((match) => {
-    if (match.index < end) {
-      return [];
-    }
-
-    end = match.index + match[0].length;
-    const line = lineStarts.findLastIndex((start) => start <= match.index);
-
-    return [{ line: line + 1, column: match.index - (lineStarts[line] ?? 0) + 1, citation: match[0].replace(/\s+/g, ' ') }];
-  });
-}
 
 interface Credit {
   readonly authors: readonly string[];
@@ -286,41 +258,6 @@ function needlePatterns(titles: readonly string[], authors: readonly string[]): 
   ];
 }
 
-// The text a user reads, found by walking a folder: the Markdown and the plugin manifest.
-const shippedText = /(?:^|\/)(?:[^/]+\.md|plugin\.json)$/;
-const insideDependencies = /(?:^|\/)node_modules\//;
-
-export interface ScannedFiles {
-  readonly problems: readonly string[];
-  readonly files: readonly string[];
-}
-
-// The shipped text under the named repository-relative files and folders, each file once; a missing path or a folder
-// with nothing to scan is a problem.
-export function scannedFiles(repo: string, trees: readonly string[]): ScannedFiles {
-  const missing = trees.filter((tree) => !existsSync(`${repo}/${tree}`));
-
-  if (missing.length > 0) {
-    return { problems: missing.map((tree) => `${tree}: no such file or folder`), files: [] };
-  }
-
-  const files = trees.flatMap((tree) =>
-    statSync(`${repo}/${tree}`).isFile()
-      ? [tree]
-      : treeFiles(repo, tree).filter((file) => shippedText.test(file) && !insideDependencies.test(file)),
-  );
-
-  if (files.length === 0) {
-    return { problems: [`no file to scan under ${trees.join(', ')}`], files: [] };
-  }
-
-  return { problems: [], files: [...new Set(files)].sort() };
-}
-
-export function located(file: string, found: readonly Citation[]): string[] {
-  return found.map(({ line, column, citation }) => `${file}:${String(line)}:${String(column)}: ${citation}`);
-}
-
 // Scans plugins/lz-tdd, or the named repository-relative files and folders, against the credits in ATTRIBUTION.md.
 export function lintCitations(repo: string, trees: readonly string[] = [pluginRoot], concepts: readonly Concept[] = conceptNames): CitationReport {
   const { problems, files } = scannedFiles(repo, trees);
@@ -332,7 +269,7 @@ export function lintCitations(repo: string, trees: readonly string[] = [pluginRo
   const needles = creditNeedles(readFileSync(`${repo}/${attributionPath}`, 'utf8'), concepts);
 
   if (needles.problems.length > 0) {
-    return { problems: needles.problems, citations: [], files: files.length };
+    return { problems: needles.problems, citations: [], files: 0 };
   }
 
   const patterns = needlePatterns(needles.titles, needles.authors);

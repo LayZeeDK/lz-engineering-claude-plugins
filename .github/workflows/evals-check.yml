@@ -6,12 +6,16 @@ on:
       - 'tools/evals/**'
       - 'evals/**'
       - 'plugins/lz-tdd/**'
+      - '.planning/REQUIREMENTS.md'
+      - '.planning/milestones/*-REQUIREMENTS.md'
       - '.github/workflows/evals-check.yml'
   pull_request:
     paths:
       - 'tools/evals/**'
       - 'evals/**'
       - 'plugins/lz-tdd/**'
+      - '.planning/REQUIREMENTS.md'
+      - '.planning/milestones/*-REQUIREMENTS.md'
       - '.github/workflows/evals-check.yml'
   workflow_dispatch:
 

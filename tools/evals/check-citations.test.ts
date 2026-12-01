@@ -272,7 +272,7 @@ test('an ATTRIBUTION.md with no credit section fails the run instead of passing 
       'plugins/lz-tdd/ATTRIBUTION.md: no "## Articles" heading',
     ],
     citations: [],
-    files: 2,
+    files: 0,
   });
 });
 
@@ -407,31 +407,11 @@ test('the committed ATTRIBUTION.md parses without a problem into these needles, 
   });
 });
 
-test('a named folder with no Markdown in it is a problem, not a clean scan', () => {
-  const dir = repo({ 'src/sample.ts': '// See Ch. 3' });
-
-  assert.deepEqual(lintCitations(dir, ['plugins/lz-tdd/src']), {
-    problems: ['no file to scan under plugins/lz-tdd/src'],
-    citations: [],
-    files: 0,
-  });
-});
-
 test('a named path that does not exist is a problem, not a crash', () => {
   assert.deepEqual(lintCitations(repo({}), ['plugins/lz-tdd/refernces']), {
     problems: ['plugins/lz-tdd/refernces: no such file or folder'],
     citations: [],
     files: 0,
-  });
-});
-
-test('named files and folders are scanned, each file once', () => {
-  const dir = repo({ 'skills/a/SKILL.md': 'See Ch. 1', 'skills/b/SKILL.md': 'See Ch. 2' });
-
-  assert.deepEqual(lintCitations(dir, ['plugins/lz-tdd/skills/a', 'plugins/lz-tdd/skills/a/SKILL.md']), {
-    problems: [],
-    citations: ['plugins/lz-tdd/skills/a/SKILL.md:1:5: Ch. 1'],
-    files: 1,
   });
 });
 
@@ -461,17 +441,6 @@ test('entries under Technical references add no title and no author', () => {
     authors: ['Jo Ash', 'Pat Quill', 'Sam Wren'],
     problems: [],
   });
-});
-
-test('a plugin.json is scanned like a Markdown file, and a .ts or .txt file is not', () => {
-  assert.deepEqual(
-    citations({ '.claude-plugin/plugin.json': '{ "description": "See Ch. 2" }', 'src/sample.ts': '// See Ch. 3', 'notes.txt': 'See Ch. 4' }),
-    ['plugins/lz-tdd/.claude-plugin/plugin.json:1:23: Ch. 2'],
-  );
-});
-
-test('Markdown inside node_modules is not scanned', () => {
-  assert.deepEqual(citations({ 'node_modules/dep/README.md': 'See Ch. 5' }), []);
 });
 
 test('a title holding a regex metacharacter matches only its literal text', () => {

@@ -100,6 +100,25 @@ test('a two-digit code whose prefix no requirements file defines is not a planni
   assert.deepEqual(notes('UTF-16, COVID-19, IE-11 and order INV-01 stay; LAW-01 goes.'), ['1 LAW-01']);
 });
 
+test('a review finding id and a threat id are planning ids without a requirements file defining them', () => {
+  assert.deepEqual(notes('Fixed per WR-01, CR-02, IN-03, IM-04 and threat T-23-01; T-1 and T-23 stay.'), [
+    '1 WR-01',
+    '1 CR-02',
+    '1 IN-03',
+    '1 IM-04',
+    '1 T-23-01',
+  ]);
+});
+
+test('a requirement id defined in bold with the colon inside the bold also defines its prefix', () => {
+  const dir = repo('ZED-02 goes.', { '.planning/REQUIREMENTS.md': '- [ ] **ZED-01:** one\n- [ ] **ZAP-01 (late)**: two\n' });
+
+  assert.deepEqual(byLine(lintProvenance(dir).notes), ['1 ZED-02']);
+  assert.deepEqual(byLine(lintProvenance(repo('ZAP-03 goes.', { '.planning/REQUIREMENTS.md': '- **ZAP-01 (late)**: two\n' })).notes), [
+    '1 ZAP-03',
+  ]);
+});
+
 test('a planning id or phase number inside a fenced code block is sample code, not a planning note', () => {
   const text = [
     '```ts',
@@ -116,23 +135,62 @@ test('a planning id or phase number inside a fenced code block is sample code, n
   assert.deepEqual(notes(text.replaceAll('\n', '\r\n')), ['8 LAW-02']);
 });
 
+test('inside a fenced code block a .planning/ link is a planning note, and a Sources heading or Source: line is not', () => {
+  assert.deepEqual(notes(['```md', 'See ../../.planning/x.md', '## Sources', 'Source: x', '```'].join('\n')), ['2 .planning/']);
+});
+
+test('a line opening with backticks that hold another backtick is an inline code span, not a fence', () => {
+  assert.deepEqual(notes('```inline``` code\nLAW-01 goes.'), ['2 LAW-01']);
+});
+
+test('a fence closer indented further than its opener, as in a list item, still closes the fence', () => {
+  assert.deepEqual(notes(['- item', '   ```ts', "   const sku = 'LAW-01';", '    ```', 'LAW-02 goes.'].join('\n')), ['5 LAW-02']);
+});
+
+test('a fence still open at the end of a file is a problem, so a misread fence cannot hide the rest of the file', () => {
+  assert.deepEqual(lintProvenance(repo('Intro.\n~~~\nLAW-01 hidden.')), {
+    problems: ['plugins/lz-tdd/notes.md:2: code fence not closed; the rest of the file was not scanned'],
+    notes: [],
+    files: 0,
+  });
+});
+
 test('a heading that starts with a phase number names a step of the page, not a planning phase', () => {
   assert.deepEqual(notes('### Phase 1: write the test\n## Phase 2\nWritten in Phase 16.'), ['3 Phase 16']);
 });
 
-test('with no requirements file to read the prefixes from, the check fails instead of passing every id', () => {
-  const dir = repo('LAW-01.', { '.planning/REQUIREMENTS.md': '# Requirements\n', '.planning/milestones/v0-REQUIREMENTS.md': '' });
+test('with no requirement id in the requirements files, the check fails instead of passing every id', () => {
+  const dir = repo('LAW-01.', { '.planning/milestones/v0-REQUIREMENTS.md': '# Requirements\n' });
+  rmSync(`${dir}/.planning/REQUIREMENTS.md`);
 
   assert.deepEqual(lintProvenance(dir), {
-    problems: ['.planning/REQUIREMENTS.md: no requirement id such as **LAW-01** in it or in .planning/milestones/*-REQUIREMENTS.md'],
+    problems: ['no requirement id such as **LAW-01** in .planning/REQUIREMENTS.md or .planning/milestones/*-REQUIREMENTS.md'],
     notes: [],
-    files: 1,
+    files: 0,
   });
 });
 
-test('a named path that does not exist is a problem', () => {
-  assert.deepEqual(lintProvenance(repo('Clean.'), ['plugins/lz-tdd/refernces']), {
-    problems: ['plugins/lz-tdd/refernces: no such file or folder'],
+test('a current requirements file with no requirement id in it is a problem, even when the archived ones have ids', () => {
+  assert.deepEqual(lintProvenance(repo('SKEL-04.', { '.planning/REQUIREMENTS.md': '# Requirements\n' })), {
+    problems: ['.planning/REQUIREMENTS.md: no requirement id such as **LAW-01** in it'],
+    notes: [],
+    files: 0,
+  });
+});
+
+test('without a current requirements file, the archived requirement ids are still planning ids', () => {
+  const dir = repo('SKEL-04 goes; LAW-01 stays.');
+  rmSync(`${dir}/.planning/REQUIREMENTS.md`);
+
+  assert.deepEqual(lintProvenance(dir), { problems: [], notes: ['plugins/lz-tdd/notes.md:1:1: SKEL-04'], files: 1 });
+});
+
+test('a plugin with no shipped text to scan is a problem', () => {
+  const dir = repo('Clean.', { 'plugins/lz-tdd/src/sample.ts': '// LAW-01' });
+  rmSync(`${dir}/plugins/lz-tdd/notes.md`);
+
+  assert.deepEqual(lintProvenance(dir), {
+    problems: ['no file to scan under plugins/lz-tdd'],
     notes: [],
     files: 0,
   });

@@ -571,7 +571,7 @@ result record exists, send its path to the lz-oop session (asked 2026-11-24; its
 
 Plans:
 **Wave 1**
-- [ ] 23.1-01-PLAN.md -- wave 1: ATTRIBUTION.md and the citation check (test-first, RED run recorded), hygiene, CI paths, README pointer
+- [x] 23.1-01-PLAN.md -- wave 1: ATTRIBUTION.md and the citation check (test-first, RED run recorded), hygiene, CI paths, README pointer
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 23.1-02-PLAN.md -- wave 2: five neutral reference paths, checkers, grader path unions and fixtures

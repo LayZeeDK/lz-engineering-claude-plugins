@@ -47,12 +47,11 @@ an assertion pin observable behavior rather than implementation detail. This is 
   counting asserts.
 - When-to-use: when a test accumulates assertions about different behaviors, or its name needs an
   "and" to describe everything it verifies.
-- Why: a test that mixes several concepts leaves the reader to puzzle out what each
-  section is there to show. Holding a test to one concept lets it read as one clear statement of
-  intent rather than a bundle you must decode.
-- Why it also helps diagnosis: a test that owns exactly one
-  concept turns a red bar into a precise signal -- the failure names the one behavior that broke
-  instead of leaving you to work out which of several checks tripped.
+- Why: a test that mixes several concepts leaves the reader to puzzle out what each section is
+  there to show. Holding a test to one concept lets it read as one clear statement of intent rather
+  than a bundle you must decode. It also helps diagnosis: a test that owns exactly one concept turns
+  a red bar into a precise signal -- the failure names the one behavior that broke instead of
+  leaving you to work out which of several checks tripped.
 
 The same three-part shape reads under either vocabulary. The production body below is shown for
 context only; at red time it is the not-yet-implemented form:

@@ -454,7 +454,7 @@ check(
   Object.keys(OLD_NEEDLES).sort(),
   Object.keys(ROW_SCOPED_GUARDS).sort()
 );
-check("RETIRED_LABELS carries exactly seventy-four composed labels", RETIRED_LABELS.length, 74);
+check("RETIRED_LABELS carries exactly seventy-six composed labels", RETIRED_LABELS.length, 76);
 // [lc9] REPLACES the `/^[a-z-]+\.md: /` shape assertion, which FAILS on four of the 58 added retirements
 // -- the auto-generated scaffold label puts its bracket prefix FIRST, the byte-identity label has no
 // colon after the filename, the owned-source label has no filename prefix at all, and a

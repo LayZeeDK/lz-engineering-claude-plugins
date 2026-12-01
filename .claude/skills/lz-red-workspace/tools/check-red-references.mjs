@@ -262,7 +262,7 @@ const FILES = [
       { label: "vi.* restraint", re: /restraint/i },
       { label: "watch loop", re: /watch/i },
       { label: "fails for the right reason", re: /right reason|AssertionError/ },
-      { label: "ADV forward-pointer", re: /ADV-0|expectTypeOf|fast-check/ },
+      { label: "advanced red pointer", re: /expectTypeOf|fast-check/ },
       // Cross-reference filename-presence tokens for the leaf's outbound links.
       { label: "cross-ref anti-patterns.md", re: /anti-patterns\.md/ },
       { label: "cross-ref message-matrix.md", re: /message-matrix\.md/ },
@@ -270,10 +270,9 @@ const FILES = [
       { label: "fail-for-the-right-reason procedure step", re: /procedure step|law-02|law 2/i },
       // DEL-7b/7c/7f: the criterion restated correctly on the mechanics surface. `collection` is the
       // measured boundary (only a missing MODULE fails at collection); the not-implemented throw is a
-      // valid-but-blunter red; and the divergence from this project's own stricter gate is recorded.
+      // valid-but-blunter red.
       { label: "[j9m] collection vs act-line failure", re: /collection/i },
       { label: "[j9m] not-implemented throw is a valid red", re: /not-implemented|not implemented/i },
-      { label: "[j9m] instrument divergence recorded", re: /stricter than/i },
     ],
     absent: [
       { label: "no stale deferral marker", re: /Phase 18/i },
@@ -1078,7 +1077,14 @@ report(correspondence.ok, CORRESPONDENCE_LABEL, correspondence.why);
 // topics, the D-05 gate, the four row guards) now name it in their labels, and the correspondence guard
 // names both files. Nine labels change and no check is added or removed, so the count holds; the nine
 // old labels are in RETIRED_LABELS, so a revert to them fails the roster.
-const EXPECTED_CHECKS = 125;
+//
+// [23.1] -1 for the retired instrument-divergence topic, so 124:
+//
+//   125 ([23.1] relabel) - 1 (instrument divergence recorded) = 124
+//
+// The paragraph it read told a user's session about this repository's own eval gate, so it left the
+// shipped text. The advanced-red topic was relabelled at the same time and still counts once.
+const EXPECTED_CHECKS = 124;
 const ROSTER_LABEL = "[2ig] roster integrity: exact emitted-check count";
 
 // Every label the surviving [2ig] round and the [lc9] round ADD, composed exactly as emitted

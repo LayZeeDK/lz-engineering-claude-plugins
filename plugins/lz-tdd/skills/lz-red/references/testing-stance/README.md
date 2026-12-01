@@ -4,9 +4,7 @@ Scope: detection signals plus a route table that maps a codebase's house testing
 matching leaf (functional-core / message-matrix / seams-and-legacy). This index is NAVIGATION
 ONLY: it carries no stance content of its own -- only recognize-by signals and links to the leaf
 that acts. Open the routed leaf to get the assert/mock guidance; never infer stance guidance from
-this index. This mirrors the lz-refactor smells.md index convention.
-
-> The routed leaves carry the assert-and-mock guidance. This index adds none of its own.
+this index.
 
 ## Route table
 

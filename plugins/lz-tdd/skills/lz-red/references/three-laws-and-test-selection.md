@@ -6,9 +6,6 @@ case, and triangulating with another concrete example to drive out the next test
 classify-first framing that keeps the red step distinct from the green step (lz-tpp) and the
 refactor step (lz-refactor). This is the red step's entry point: what to test next, and why.
 
-> The Three Laws of TDD spine and the classify-first seam are in the section below; reading Law 3 as
-> the handoff to lz-tpp is lz-red orchestration.
-
 ## Keep a running test list
 
 - Move: before and during a red step, hold a written test list -- a working queue of the behaviors
@@ -16,9 +13,9 @@ refactor step (lz-refactor). This is the red step's entry point: what to test ne
   act on yet gets parked on the list.
 - When-to-use: at the start of a behavior, and every time a fresh case occurs to you mid-cycle;
   record it and keep going rather than chasing it now.
-- Why: the list lets you finish the current test with full attention while nothing
-  you noticed slips away. You pull the next red test from a considered queue instead of inventing
-  one under pressure, so selection stays deliberate rather than ad hoc.
+- Why: the list lets you finish the current test with full attention while nothing you noticed
+  slips away. You pull the next red test from a considered queue instead of inventing one under
+  pressure, so selection stays deliberate rather than ad hoc.
 
 ## Take one small step
 
@@ -27,14 +24,12 @@ refactor step (lz-refactor). This is the red step's entry point: what to test ne
   step's full run of the suite is what checks that.
 - When-to-use: whenever you reach for the next test. Resist folding two behaviors into one test, and
   resist writing more of the test than it takes to make it fail.
-- Why: the discipline is to grow the test only to the first failure, then stop -- a
-  not-yet-defined symbol counts as that failure just as much as a wrong result does.
-- Scope of the rule: that rule sizes the test, which is a different question
-  from which red you hand forward to the green step; the fail-for-the-right-reason step settles the
-  second one.
-- Why it pays off: holding each increment to one small step keeps
-  the distance between red and green tiny, so a red bar always names the single change that caused it
-  and the diagnosis is immediate.
+- Rule: grow the test only to the first failure, then stop -- a not-yet-defined symbol counts as
+  that failure just as much as a wrong result does.
+- Scope: this stopping rule sizes the test, which is a different question from which red you hand
+  forward to the green step; the fail-for-the-right-reason step settles the second one.
+- Why: holding each increment to one small step keeps the distance between red and green tiny, so
+  a red bar always names the single change that caused it and the diagnosis is immediate.
 
 ## Start from the degenerate or starter case
 
@@ -84,9 +79,8 @@ export function sumOf(values: number[]): number {
   at the behavior still missing and becomes the next failing test.
 - When-to-use: in the red step, when the current tests would be satisfied by an implementation that
   is too specific, and you need the next failing test that rules that shortcut out.
-- Why, and the firewall: adding another example here is a test-SELECTION move. It chooses
-  the next failing test that the current code cannot satisfy -- that is all it does on the red side.
-  Turning those examples into a general implementation (faking a constant and then generalizing, or
+- Boundary: adding another example here is a test-SELECTION move. It chooses the next failing test
+  that the current code cannot satisfy -- that is all it does on the red side. Turning those examples into a general implementation (faking a constant and then generalizing, or
   writing the obvious implementation outright) is the GREEN step, and choosing that transformation by
   priority is lz-tpp's job, not this skill's. Triangulation in this reference selects the next test;
   it never generalizes production code. lz-red picks the test; lz-tpp makes it pass.
@@ -111,11 +105,11 @@ triangulation all operate inside the discipline these laws impose.
   test, as principle-backing.md records, not on Law 2. The two answer different questions, and the
   word failure does double duty across them -- code that does not compile satisfies Law 2's stopping
   rule without being the red you hand it forward on.
-- Law 3 -- the lz-tpp handoff (lz-red orchestration): write only as much production code as it takes
-  to pass the one failing test. That is the green step, and it is lz-tpp's job, not this skill's.
-  lz-red confirms the red bar fails for the right reason and hands the failing test forward; lz-tpp
-  then chooses the minimal transformation that turns it green. Framing Law 3 as this forward handoff
-  is the lz-red orchestration reframe, not a restatement of the law itself.
+- Law 3 -- the lz-tpp handoff: write only as much production code as it takes to pass the one
+  failing test. That is the green step, and it is lz-tpp's job, not this skill's. lz-red confirms
+  the red bar fails for the right reason and hands the failing test forward; lz-tpp then chooses the
+  minimal transformation that turns it green. The handoff is how this skill applies Law 3; the law
+  itself only limits the production code.
 
 Classify first: before writing or selecting any test, sort the request by what the developer is
 asking for, never by the state of the suite, and take the first branch that fits. A developer's own

@@ -6,8 +6,6 @@ tests are value-based over the core (given inputs, assert the returned value) wi
 doubles, and the shell is covered by a few integration tests. Reached from the testing-stance
 index when the detection signal is value-in / value-out code with no mocking.
 
-> Scoped to code that IS value-in / value-out -- no-seam legacy routes to seams-and-legacy.md, not here.
-
 ## Functional core vs imperative shell
 
 - Design: the functional core holds the decision logic as pure functions that take values and
@@ -24,8 +22,8 @@ index when the detection signal is value-in / value-out code with no mocking.
   collaborator -- so a test can exercise it with literals and needs no mocking to drive it.
 - When-to-use: route here when that signal holds. When it does not -- hidden I/O, statics, no seam
   to observe -- route to seams-and-legacy.md instead.
-- Note: a functional core is a design you achieve, not a property every codebase has. Do
-  not force this stance onto code that has no core to test; that is the brownfield trap.
+- Rule: a functional core is a design you achieve, not a property every codebase has. Do not
+  force this stance onto code that has no core to test; that is the brownfield trap.
 
 ## Assert rule: assert the returned value (output-based)
 
@@ -43,8 +41,8 @@ index when the detection signal is value-in / value-out code with no mocking.
   tests for the shell at the boundary instead.
 - When-to-use: whenever you are tempted to mock a dependency of the core -- that temptation usually
   means the decision and the I/O have not been separated yet.
-- Note: no doubles in, no doubles out. If a piece genuinely needs a double to test, it
-  belongs to the shell, and the message-matrix or seams-and-legacy stance fits it better.
+- Rule: no doubles in, no doubles out. If a piece genuinely needs a double to test, it belongs
+  to the shell, and the message-matrix or seams-and-legacy stance fits it better.
 
 An output-based red test over the pure core feeds values in and asserts the value out, with no
 doubles; the shell would call this same function and persist its result. The core's body below is shown

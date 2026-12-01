@@ -45,15 +45,15 @@ Each row carries:
 
 ## Three-Laws spine and lz-tpp seam
 
-The Three Laws of TDD spine and the classify-first / lz-tpp seam have their reasons here. The classify-first framing and both directions of the lz-tpp handoff are
-lz-red's own orchestration.
+This section gives the reasons for the Three Laws of TDD spine and for the classify-first / lz-tpp
+handoff, in both directions.
 
 | Recommendation | Why |
 | --- | --- |
 | [Three Laws of TDD spine](three-laws-and-test-selection.md) | No production code until a failing test asks for it, and only as much test as it takes to fail; that order of work makes a red bar the entry ticket to writing behavior. |
 | [Fail for the right reason: the failure-versus-error boundary](vitest-typescript-mechanics.md) | A failure is an assertion mismatch; an error is an exception raised in an earlier phase, before the check. The boundary says where the problem surfaced, not how serious it is. |
 | [Fail for the right reason: clear the compile error, then run and fail](vitest-typescript-mechanics.md) | The red step adds the not-implemented stand-in so the test compiles, then runs the test and watches it fail, before any logic changes. One account of the cycle places a preparatory refactoring after that step and before the logic change, and only once a test is failing; other accounts order the same moves differently, and the accounts do not agree, so this is one defensible ordering, not settled doctrine. |
-| [Fail for the right reason: the Vitest-specific mapping](vitest-typescript-mechanics.md) | Measured on the pinned toolchain: a missing named export or an undeclared name throws at the act line, so the test body ran; a missing module fails at collection with no test run. |
+| [Fail for the right reason: the Vitest-specific mapping](vitest-typescript-mechanics.md) | Measured on the pinned toolchain (Vitest 4.1.10, tsc 6.0.3; see vitest-typescript-mechanics.md): a missing named export or an undeclared name throws at the act line, so the test body ran; a missing module fails at collection with no test run. |
 | [Classify-first and the forward lz-tpp handoff](three-laws-and-test-selection.md) | Sorting the ask before acting keeps the red step apart from the green step; once the test is red, making it pass is lz-tpp's job. |
 | [Reverse lz-tpp -> lz-red pointer](../../lz-tpp/SKILL.md) | The green step sends an ask with no failing test yet back to the red step, so the loop holds from either side. |
 
@@ -70,6 +70,7 @@ Positions on what counts as a valid red differ, and none of them requires an Ass
   failure.
 
 The first two genuinely disagree about whether a compile failure is a valid red. This skill names the
-disagreement and scopes each position to the question it answers -- Law 2's stopping rule, where a compile failure ends
-the writing of the test, and the red you hand forward, which must have run and failed in the code
-under test -- rather than picking a winner and treating the other position as a misreading.
+disagreement and scopes each position to the question it answers -- Law 2's stopping rule, where a
+compile failure ends the writing of the test, and the red you hand forward, which must have run and
+failed in the code under test -- rather than picking a winner and treating the other position as a
+misreading.

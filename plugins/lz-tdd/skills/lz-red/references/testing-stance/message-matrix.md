@@ -69,7 +69,7 @@ query/command split.
 
 The two axes give six cells; only one of them warrants a double:
 
-| Origin \ Type | Query | Command |
+| Origin \ Kind | Query | Command |
 |---------------|-------|---------|
 | Incoming | Assert the returned value | Assert the direct public side effect |
 | Sent to self | Ignore (do not test) | Ignore (do not test) |

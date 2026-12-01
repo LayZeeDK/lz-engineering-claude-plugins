@@ -128,8 +128,8 @@ if (fs.existsSync(SMELLS_INDEX)) {
 for (const extra of [
   path.join(REFERENCES, "..", "SKILL.md"), // the coach router, one dir UP from references/
   path.join(REFERENCES, "principles.md"),
-  path.join(REFERENCES, "beck-tdd-by-example.md"),
-  path.join(REFERENCES, "beck-tidy-first.md"),
+  path.join(REFERENCES, "red-green-refactor.md"),
+  path.join(REFERENCES, "tidying.md"),
   path.join(REFERENCES, "refactoring-without-tests.md"),
 ]) {
   if (fs.existsSync(extra)) {

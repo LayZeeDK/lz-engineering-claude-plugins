@@ -1052,7 +1052,7 @@ for (const skill of SKILLS) {
 
 sweepRegions.push({
   id: "beck reference intro",
-  text: introBody(readOrEmpty(path.join(repoRoot, "plugins", "lz-tdd", "references", "beck-tdd-by-example.md"))),
+  text: introBody(readOrEmpty(path.join(repoRoot, "plugins", "lz-tdd", "references", "red-green-refactor.md"))),
 });
 
 for (const region of sweepRegions) {

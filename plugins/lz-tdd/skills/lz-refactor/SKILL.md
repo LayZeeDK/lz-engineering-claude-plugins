@@ -260,7 +260,7 @@ To map a detected smell to candidate named refactorings, use the unified smell t
 To back a refactoring with the principle behind it, consult:
 [references/principles.md](references/principles.md). To decide whether a small structural cleanup
 goes before or after a behavior change, and whether it pays for itself now, consult:
-[references/beck-tidy-first.md](references/beck-tidy-first.md)
+[references/tidying.md](references/tidying.md)
 
 ## Kerievsky pattern-directed refactorings
 

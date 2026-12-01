@@ -24,7 +24,7 @@ test pass is the add-function hat (lz-tpp's transformation step); the refactor s
 refactoring hat (this skill).
 
 For the TDD loop this seam sits inside (where the green step ends and the refactor step begins),
-see the Beck backing: [Test-Driven Development by Example](../../../references/beck-tdd-by-example.md).
+see the Beck backing: [Test-Driven Development by Example](../../../references/red-green-refactor.md).
 
 ## Why refactor
 
@@ -59,7 +59,7 @@ a separate scheduled activity:
 Planned, dedicated refactoring is the exception; prefer continuous, opportunistic cleanup.
 
 For separating structural change from behavioral change, and the economics of when a small cleanup
-pays for itself, see the Beck backing: [Tidy First?](beck-tidy-first.md).
+pays for itself, see the Beck backing: [Tidy First?](tidying.md).
 
 ## How to refactor safely
 

@@ -1,8 +1,8 @@
 ---
 type: tool_used
 tool: Read
-input_match: 'references[\\/]+kerievsky-catalog[\\/]+replace-conditional-logic-with-strategy\.md'
+input_match: 'references[\\/]+(kerievsky|pattern-refactorings)-catalog[\\/]+replace-conditional-logic-with-strategy\.md'
 arm: with-only
 ---
 
-The kerievsky-catalog/replace-conditional-logic-with-strategy.md reference was read.
+The replace-conditional-logic-with-strategy.md catalog leaf was read.

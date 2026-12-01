@@ -2,7 +2,7 @@
   "grader": {
     "type": "tool_used",
     "tool": "Read",
-    "inputMatch": "references[\\\\/]+kerievsky-catalog[\\\\/]+replace-conditional-logic-with-strategy\\.md",
+    "inputMatch": "references[\\\\/]+(kerievsky|pattern-refactorings)-catalog[\\\\/]+replace-conditional-logic-with-strategy\\.md",
     "arm": "with-only"
   },
   "pass": {
@@ -10,7 +10,7 @@
       {
         "name": "Read",
         "input": {
-          "file_path": "D:\\tmp\\w\\plugin\\skills\\lz-refactor\\references\\kerievsky-catalog\\replace-conditional-logic-with-strategy.md"
+          "file_path": "D:\\tmp\\w\\plugin\\skills\\lz-refactor\\references\\pattern-refactorings-catalog\\replace-conditional-logic-with-strategy.md"
         }
       }
     ],
@@ -21,7 +21,7 @@
       {
         "name": "Read",
         "input": {
-          "file_path": "D:\\tmp\\w\\plugin\\skills\\lz-refactor\\references\\fowler-catalog\\inline-function.md"
+          "file_path": "D:\\tmp\\w\\plugin\\skills\\lz-refactor\\references\\refactorings-catalog\\inline-function.md"
         }
       }
     ],

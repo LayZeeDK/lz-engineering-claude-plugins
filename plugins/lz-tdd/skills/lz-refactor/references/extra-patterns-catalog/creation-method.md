@@ -56,4 +56,4 @@ const mid = Color.fromGray(128);
 ## Related patterns
 
 - [Factory](factory.md#factory): creation methods frequently live on a factory that concentrates the creation of a family of products.
-- [Factory Method](../gof-catalog/factory-method.md#factory-method): differs in that a factory method is overridden by subclasses to choose the product, whereas a creation method simply gives construction an intention-revealing name.
+- [Factory Method](../patterns-catalog/factory-method.md#factory-method): differs in that a factory method is overridden by subclasses to choose the product, whereas a creation method simply gives construction an intention-revealing name.

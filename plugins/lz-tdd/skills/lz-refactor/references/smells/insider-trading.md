@@ -18,8 +18,8 @@ through a proper interface) lets each module keep its own secrets.
 
 ## Candidate refactorings
 
-- [Move Function](../fowler-catalog/move-function.md#move-function): pick when a function sits on the wrong side of the boundary; move it to where its data lives.
-- [Move Field](../fowler-catalog/move-field.md#move-field): pick when data is held by the wrong module; move it to its true owner to cut the back-channel.
-- [Hide Delegate](../fowler-catalog/hide-delegate.md#hide-delegate): pick when one module navigates another's structure; give it a method and stop exposing internals.
-- [Replace Subclass with Delegate](../fowler-catalog/replace-subclass-with-delegate.md#replace-subclass-with-delegate): pick when inheritance is the channel through which the two over-share.
-- [Replace Superclass with Delegate](../fowler-catalog/replace-superclass-with-delegate.md#replace-superclass-with-delegate): pick when a subclass and its parent are the intimate pair; swap inheritance for delegation.
+- [Move Function](../refactorings-catalog/move-function.md#move-function): pick when a function sits on the wrong side of the boundary; move it to where its data lives.
+- [Move Field](../refactorings-catalog/move-field.md#move-field): pick when data is held by the wrong module; move it to its true owner to cut the back-channel.
+- [Hide Delegate](../refactorings-catalog/hide-delegate.md#hide-delegate): pick when one module navigates another's structure; give it a method and stop exposing internals.
+- [Replace Subclass with Delegate](../refactorings-catalog/replace-subclass-with-delegate.md#replace-subclass-with-delegate): pick when inheritance is the channel through which the two over-share.
+- [Replace Superclass with Delegate](../refactorings-catalog/replace-superclass-with-delegate.md#replace-superclass-with-delegate): pick when a subclass and its parent are the intimate pair; swap inheritance for delegation.

@@ -5,7 +5,7 @@
 //   - red-green-refactor.md    : red-green-refactor cycle, the two rules, Fake It, Triangulate,
 //                                Obvious Implementation, and the lz-tpp seam (PRIN-01);
 //   - tidying.md               : structural / behavioral separation, coupling, cohesion, options,
-//                                PLUS >=1 link into ../fowler-catalog/<slug>.md (PRIN-02 core: the
+//                                PLUS >=1 link into ../refactorings-catalog/<slug>.md (PRIN-02 core: the
 //                                overlapping Fowler refactorings are cross-referenced by LINK, PRESENCE
 //                                only -- link RESOLUTION is check-crossrefs's job, no second resolver);
 //   - refactoring-without-tests.md : seams, characterization test, the change algorithm, Sprout, Wrap,
@@ -37,7 +37,7 @@ const PLUGIN_REFERENCES = path.join(repoRoot, "plugins", "lz-tdd", "references")
 
 // Per-file core topic tokens (D-08 scope; RESEARCH topic-token map). Each entry: a label + a
 // line-matching pattern (case-insensitive). tidying.md also carries a topic asserting >=1
-// fowler-catalog cross-link; PRESENCE only -- link resolution is check-crossrefs's job.
+// refactorings-catalog cross-link; PRESENCE only -- link resolution is check-crossrefs's job.
 const FILES = [
   {
     name: "red-green-refactor.md",
@@ -61,7 +61,7 @@ const FILES = [
       { label: "options", re: /options/i },
       // Accept the dirname-relative forms check-crossrefs resolves (bare or ./), not ../,
       // which from references/ would resolve outside the tree and fail the crossref gate.
-      { label: ">=1 fowler-catalog cross-link", re: /\]\((?:\.\/)?fowler-catalog\/[a-z0-9-]+\.md/ },
+      { label: ">=1 refactorings-catalog cross-link", re: /\]\((?:\.\/)?refactorings-catalog\/[a-z0-9-]+\.md/ },
     ],
   },
   {

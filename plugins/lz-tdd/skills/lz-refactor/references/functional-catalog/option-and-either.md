@@ -1,7 +1,7 @@
 # Option and Either
 
 Use when: a value may be absent or a call may fail, and callers keep guarding with null checks or try/catch before they can use the result.
-Correspondence: alternative-to -> [Null Object](../extra-patterns-catalog/null-object.md#null-object), [Introduce Null Object](../kerievsky-catalog/introduce-null-object.md#introduce-null-object)
+Correspondence: alternative-to -> [Null Object](../extra-patterns-catalog/null-object.md#null-object), [Introduce Null Object](../pattern-refactorings-catalog/introduce-null-object.md#introduce-null-object)
 Keep the OO form when: one benign stand-in object can satisfy every caller without per-call branching (a true Null Object), the absence carries behavior rather than only data, or house style forbids union return types.
 
 ## Idiom

@@ -89,11 +89,11 @@ Refactor step, improving structure without changing behavior:
 - A code smell, how to recognize it, and the refactorings it points to:
   `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/smells.md`
 - A mechanical refactoring such as Extract Function:
-  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/fowler-catalog/README.md`
+  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/refactorings-catalog/README.md`
 - A pattern-directed refactoring, toward a design pattern or away from one:
-  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/kerievsky-catalog/README.md`
+  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/pattern-refactorings-catalog/README.md`
 - One of the 23 classic design patterns:
-  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/gof-catalog/README.md`
+  `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/patterns-catalog/README.md`
 - Null Object, Factory, Creation Method, Composed Method or Collecting Parameter:
   `${CLAUDE_PLUGIN_ROOT}/skills/lz-refactor/references/extra-patterns-catalog/README.md`
 - A functional idiom, or how a design pattern dissolves into one:

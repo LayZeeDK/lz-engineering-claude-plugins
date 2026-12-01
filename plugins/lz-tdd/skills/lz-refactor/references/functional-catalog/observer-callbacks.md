@@ -1,7 +1,7 @@
 # Observer Callbacks
 
 Use when: one object needs to tell an open-ended set of interested parties that something changed, and those parties should not be coupled to the notifier's concrete type.
-Correspondence: dissolves-from -> [Observer](../gof-catalog/observer.md#observer), [Replace Hard-Coded Notifications with Observer](../kerievsky-catalog/replace-hard-coded-notifications-with-observer.md#replace-hard-coded-notifications-with-observer)
+Correspondence: dissolves-from -> [Observer](../patterns-catalog/observer.md#observer), [Replace Hard-Coded Notifications with Observer](../pattern-refactorings-catalog/replace-hard-coded-notifications-with-observer.md#replace-hard-coded-notifications-with-observer)
 Keep the OO form when: an observer owns identity or coordinated mutable state, the notification path sits on a measured hot path, subscriber variants churn constantly, or the surrounding house style is object-oriented.
 
 ## Idiom
@@ -65,7 +65,7 @@ function createWeatherStation() {
 }
 ```
 
-Same behavior; mechanics: [Replace Command with Function](../fowler-catalog/replace-command-with-function.md#replace-command-with-function), run tests between steps.
+Same behavior; mechanics: [Replace Command with Function](../refactorings-catalog/replace-command-with-function.md#replace-command-with-function), run tests between steps.
 
 ## When each fits
 

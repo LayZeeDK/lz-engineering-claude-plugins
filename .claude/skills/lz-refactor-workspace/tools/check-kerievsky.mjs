@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // KRV-01/02/04 completeness + per-Kerievsky-leaf contract checker (27-scope, name-identity model).
 // A sibling of check-catalog.mjs: the Fowler 62-checker stays untouched. The catalog is one leaf
-// file per pattern-directed refactoring under kerievsky-catalog/<slug>.md (README.md is the index,
+// file per pattern-directed refactoring under pattern-refactorings-catalog/<slug>.md (README.md is the index,
 // not a leaf). Asserts:
 //   - each of the 27 canonical Kerievsky names is present EXACTLY once as a leaf's level-1 heading
 //     (identity, not just cardinality -- closes the WR-02 gap), no dupes, no unknown/typo heading;
@@ -14,12 +14,12 @@
 //                                     `n/a` sentinel (the 4 table-absent utilities) come from the
 //                                     book's authoritative Refactoring Directions table (08-06)
 //       GoF pattern:                  linkify gate (D-08/D-11): a GoF-23 name links to
-//                                     ../gof-catalog/<slug>.md#<slug>; an extra-5 name links to
+//                                     ../patterns-catalog/<slug>.md#<slug>; an extra-5 name links to
 //                                     ../extra-patterns-catalog/<slug>.md#<slug>; a token in neither
 //                                     set (n/a -- utility, Class / type-safe value) stays free text.
 //                                     Exact-name set lookup, never substring (Factory vs Factory
 //                                     Method, Pitfall 1). RED on ~23 un-linkified tokens pre-Wave-3.
-//       Composed Fowler primitive(s): >=1 link matching ../fowler-catalog/<slug>.md#<slug> (KRV-01,
+//       Composed Fowler primitive(s): >=1 link matching ../refactorings-catalog/<slug>.md#<slug> (KRV-01,
 //                                     PRESENCE only -- link RESOLUTION is check-crossrefs's job);
 //   - the 3 named de-patterning (Away) cases (Inline Singleton, Move Accumulation to Visitor,
 //     Encapsulate Composite with Builder) are present AND carry Direction: Away plus an
@@ -27,7 +27,7 @@
 //   - no draft-scaffolding phrases leak into a leaf (uppercase TODO / "once it exists" / etc.);
 //   - each leaf's `Use when:` line is mirrored verbatim into its README index row.
 // check-hygiene already guards no-verbatim GoF/Kerievsky text + ASCII-only (DST-04). Throwaway; node
-// builtins only; mirrors check-catalog.mjs. RED against the empty kerievsky-catalog by design (0/27)
+// builtins only; mirrors check-catalog.mjs. RED against the empty pattern-refactorings-catalog by design (0/27)
 // -- that is the expected Wave-1 baseline, not a failure.
 //   node .claude/skills/lz-refactor-workspace/tools/check-kerievsky.mjs
 import fs from "node:fs";
@@ -40,7 +40,7 @@ import { SCAFFOLD_RES } from "./lib/scaffold-phrases.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 // tools -> lz-refactor-workspace -> skills -> .claude -> repo root
 const repoRoot = path.resolve(here, "..", "..", "..", "..");
-const CATALOG = path.join(repoRoot, "plugins", "lz-tdd", "skills", "lz-refactor", "references", "kerievsky-catalog");
+const CATALOG = path.join(repoRoot, "plugins", "lz-tdd", "skills", "lz-refactor", "references", "pattern-refactorings-catalog");
 const README = path.join(CATALOG, "README.md");
 
 // The 27 canonical Kerievsky pattern-directed refactoring names (public facts, industriallogic.com
@@ -94,11 +94,11 @@ const AWAY = new Set([
 ]);
 
 // The GoF pattern: linkify gate (D-08/D-11). Every leaf's `GoF pattern:` token is one of three
-// outcomes: a GoF-23 name MUST link to ../gof-catalog/<slug>.md#<slug>; an extra-5 name MUST link to
+// outcomes: a GoF-23 name MUST link to ../patterns-catalog/<slug>.md#<slug>; an extra-5 name MUST link to
 // ../extra-patterns-catalog/<slug>.md#<slug>; a token in NEITHER set (the `n/a -- utility` sentinels +
 // `Class / type-safe value`) MUST carry NO gof/extra link (free text). Membership is EXACT-name set
 // lookup, NEVER substring -- so `Factory` (extra) maps to extra-patterns-catalog/factory.md and is
-// never confused with `Factory Method` (gof-catalog/factory-method.md), Pitfall 1. Pre-Wave-3 the 23
+// never confused with `Factory Method` (patterns-catalog/factory-method.md), Pitfall 1. Pre-Wave-3 the 23
 // pattern tokens are plain names with no link -> 23 FAILs (the EXPECTED instrument-first RED baseline);
 // the 4 free-text tokens PASS. RESOLUTION of the link target is check-crossrefs's job.
 const GOF23 = new Set([
@@ -179,7 +179,7 @@ const walkMd = (dir) => {
   return out;
 };
 
-// Collect every leaf: { name, tag, file, base, text }. A leaf is a kerievsky-catalog/*.md that is
+// Collect every leaf: { name, tag, file, base, text }. A leaf is a pattern-refactorings-catalog/*.md that is
 // not the README and not a *-walkthrough.md overflow companion. Its identity is the single level-1
 // `# <Name>` heading, with a trailing `[tag]` (if any) stripped off the name.
 const collectLeaves = () => {
@@ -337,7 +337,7 @@ for (const name of NAMES) {
       // File part uses the filename slug (slugFor); anchor part uses the GitHub anchor slug
       // (githubSlug) -- the same function check-crossrefs validates with, so build and
       // validation cannot diverge (WR-02). Identical for the clean GoF/extra names today.
-      const want = `../gof-catalog/${slugFor(declaredName)}.md#${githubSlug(declaredName)}`;
+      const want = `../patterns-catalog/${slugFor(declaredName)}.md#${githubSlug(declaredName)}`;
 
       if (linkUrl !== want) {
         missing.push(`GoF pattern "${declaredName}" must link to ${want}`);
@@ -348,7 +348,7 @@ for (const name of NAMES) {
       if (linkUrl !== want) {
         missing.push(`GoF pattern "${declaredName}" must link to ${want}`);
       }
-    } else if (linkUrl && /\.\.\/(?:gof-catalog|extra-patterns-catalog)\//.test(linkUrl)) {
+    } else if (linkUrl && /\.\.\/(?:patterns-catalog|extra-patterns-catalog)\//.test(linkUrl)) {
       // Token naming no real pattern (n/a -- utility, Class / type-safe value) MUST stay free text.
       missing.push(`GoF pattern free-text token "${declaredName}" must not carry a gof/extra link`);
     }
@@ -356,7 +356,7 @@ for (const name of NAMES) {
 
   // Composed Fowler primitive(s): PRESENCE of >=1 cross-link to a Fowler leaf H1 anchor. Resolution
   // is check-crossrefs's job; this only proves the leaf declares its composition.
-  if (!/^Composed Fowler primitive\(s\):.*\]\(\.\.\/fowler-catalog\/[a-z0-9-]+\.md#[a-z0-9-]+\)/m.test(leaf.text)) {
+  if (!/^Composed Fowler primitive\(s\):.*\]\(\.\.\/refactorings-catalog\/[a-z0-9-]+\.md#[a-z0-9-]+\)/m.test(leaf.text)) {
     missing.push("Composed Fowler primitive cross-link");
   }
 

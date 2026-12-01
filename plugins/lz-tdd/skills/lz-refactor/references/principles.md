@@ -48,12 +48,12 @@ a separate scheduled activity:
   See the [Duplicated Code](smells/duplicated-code.md) smell.
 - **Preparatory**: before adding a feature or fixing a bug, restructure so the change becomes easy
   ("make the change easy, then make the easy change"). Pick the seam via the `Use when` lines in the
-  [catalog index](fowler-catalog/README.md).
+  [catalog index](refactorings-catalog/README.md).
 - **Comprehension**: as you come to understand code you are reading, fold that understanding back
-  into it: [Rename Variable](fowler-catalog/rename-variable.md),
-  [Extract Function](fowler-catalog/extract-function.md),
-  [Extract Variable](fowler-catalog/extract-variable.md),
-  [Decompose Conditional](fowler-catalog/decompose-conditional.md).
+  into it: [Rename Variable](refactorings-catalog/rename-variable.md),
+  [Extract Function](refactorings-catalog/extract-function.md),
+  [Extract Variable](refactorings-catalog/extract-variable.md),
+  [Decompose Conditional](refactorings-catalog/decompose-conditional.md).
 - **Litter-pickup**: tidy small messes you pass through, as far as is cheap.
 
 Planned, dedicated refactoring is the exception; prefer continuous, opportunistic cleanup.

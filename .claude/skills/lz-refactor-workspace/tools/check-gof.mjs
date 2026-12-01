@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // GOF-01/02/03 completeness + per-GoF-leaf contract checker (LOCKED 23-scope model).
 // A sibling of check-catalog.mjs: the Fowler 62-checker stays untouched. The catalog is one leaf
-// file per pattern under gof-catalog/<slug>.md (README.md is the index, not a leaf). Asserts:
+// file per pattern under patterns-catalog/<slug>.md (README.md is the index, not a leaf). Asserts:
 //   - each of the 23 canonical GoF names (grouped by family: Creational 5 / Structural 7 /
 //     Behavioral 11) is present EXACTLY once as a leaf's level-1 heading (identity, not just
 //     cardinality), no dupes, no unknown/typo heading;
@@ -21,7 +21,7 @@
 //   - the README carries the 3 family headings (Creational / Structural / Behavioral, D-05);
 //   - no draft-scaffolding phrases leak into a leaf (uppercase TODO / "once it exists" / etc.).
 // check-hygiene already guards no-verbatim GoF text + ASCII-only (DST-04). Throwaway; node builtins
-// only; mirrors check-catalog.mjs. RED against the empty gof-catalog by design (0/23) -- that is the
+// only; mirrors check-catalog.mjs. RED against the empty patterns-catalog by design (0/23) -- that is the
 // expected instrument-first Wave-1 baseline, not a failure.
 //   node .claude/skills/lz-refactor-workspace/tools/check-gof.mjs
 import fs from "node:fs";
@@ -34,7 +34,7 @@ import { sectionBody } from "./lib/section-body.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 // tools -> lz-refactor-workspace -> skills -> .claude -> repo root
 const repoRoot = path.resolve(here, "..", "..", "..", "..");
-const CATALOG = path.join(repoRoot, "plugins", "lz-tdd", "skills", "lz-refactor", "references", "gof-catalog");
+const CATALOG = path.join(repoRoot, "plugins", "lz-tdd", "skills", "lz-refactor", "references", "patterns-catalog");
 const README = path.join(CATALOG, "README.md");
 
 // The 23 canonical GoF pattern names (public facts, Design Patterns catalog), grouped by the three
@@ -84,9 +84,9 @@ const FAMILY_OF = new Map([
 // Related -> Away required-3 (D-09). For exactly these 3 leaves, the exact Kerievsky Direction:Away
 // back-link string must appear in the leaf body (PRESENCE only; RESOLUTION is check-crossrefs's job).
 const REQUIRED_AWAY = new Map([
-  ["Singleton", "../kerievsky-catalog/inline-singleton.md#inline-singleton"],
-  ["Composite", "../kerievsky-catalog/encapsulate-composite-with-builder.md#encapsulate-composite-with-builder"],
-  ["Iterator", "../kerievsky-catalog/move-accumulation-to-visitor.md#move-accumulation-to-visitor"],
+  ["Singleton", "../pattern-refactorings-catalog/inline-singleton.md#inline-singleton"],
+  ["Composite", "../pattern-refactorings-catalog/encapsulate-composite-with-builder.md#encapsulate-composite-with-builder"],
+  ["Iterator", "../pattern-refactorings-catalog/move-accumulation-to-visitor.md#move-accumulation-to-visitor"],
 ]);
 
 let failures = 0;
@@ -133,7 +133,7 @@ const walkMd = (dir) => {
   return out;
 };
 
-// Collect every leaf: { name, tag, file, base, text }. A leaf is a gof-catalog/*.md that is not
+// Collect every leaf: { name, tag, file, base, text }. A leaf is a patterns-catalog/*.md that is not
 // the README. Its identity is the single level-1 `# <Name>` heading, with a trailing `[tag]` (if
 // any) stripped off the name.
 const collectLeaves = () => {

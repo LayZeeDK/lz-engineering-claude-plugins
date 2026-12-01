@@ -18,7 +18,7 @@ module means a given change lands in one place, with a smaller blast radius.
 
 ## Candidate refactorings
 
-- [Split Phase](../fowler-catalog/split-phase.md#split-phase): pick when the two concerns run in sequence (prepare, then process); separate them into distinct phases.
-- [Extract Function](../fowler-catalog/extract-function.md#extract-function): pick when the concerns are interleaved statements; name and separate each before moving it.
-- [Move Function](../fowler-catalog/move-function.md#move-function): pick when the separated behavior belongs in another module dedicated to that concern.
-- [Extract Class](../fowler-catalog/extract-class.md#extract-class): pick when one of the concerns is a cohesive cluster of data and behavior that deserves its own class.
+- [Split Phase](../refactorings-catalog/split-phase.md#split-phase): pick when the two concerns run in sequence (prepare, then process); separate them into distinct phases.
+- [Extract Function](../refactorings-catalog/extract-function.md#extract-function): pick when the concerns are interleaved statements; name and separate each before moving it.
+- [Move Function](../refactorings-catalog/move-function.md#move-function): pick when the separated behavior belongs in another module dedicated to that concern.
+- [Extract Class](../refactorings-catalog/extract-class.md#extract-class): pick when one of the concerns is a cohesive cluster of data and behavior that deserves its own class.

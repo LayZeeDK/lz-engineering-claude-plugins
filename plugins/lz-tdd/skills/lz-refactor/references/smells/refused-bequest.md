@@ -20,7 +20,7 @@ is warranted, reshape the hierarchy or replace inheritance with delegation.
 
 ## Candidate refactorings
 
-- [Push Down Method](../fowler-catalog/push-down-method.md#push-down-method): pick when only some subclasses want a parent method; push it down to those that use it.
-- [Push Down Field](../fowler-catalog/push-down-field.md#push-down-field): pick when a parent field is used by only some subclasses; push it down to them.
-- [Replace Subclass with Delegate](../fowler-catalog/replace-subclass-with-delegate.md#replace-subclass-with-delegate): pick when a subclass refuses the bequest; make it delegate to the former parent instead.
-- [Replace Superclass with Delegate](../fowler-catalog/replace-superclass-with-delegate.md#replace-superclass-with-delegate): pick when the parent is the wrong base; swap inheritance for delegation from the child's side.
+- [Push Down Method](../refactorings-catalog/push-down-method.md#push-down-method): pick when only some subclasses want a parent method; push it down to those that use it.
+- [Push Down Field](../refactorings-catalog/push-down-field.md#push-down-field): pick when a parent field is used by only some subclasses; push it down to them.
+- [Replace Subclass with Delegate](../refactorings-catalog/replace-subclass-with-delegate.md#replace-subclass-with-delegate): pick when a subclass refuses the bequest; make it delegate to the former parent instead.
+- [Replace Superclass with Delegate](../refactorings-catalog/replace-superclass-with-delegate.md#replace-superclass-with-delegate): pick when the parent is the wrong base; swap inheritance for delegation from the child's side.

@@ -15,4 +15,4 @@ Every exposed internal is something other code can now depend on, so you lose th
 
 ## Candidate refactorings
 
-- [Encapsulate Classes with Factory](../kerievsky-catalog/encapsulate-classes-with-factory.md#encapsulate-classes-with-factory): pick when clients construct a family of related concrete classes directly and should instead depend only on a shared interface plus one factory that hands out instances.
+- [Encapsulate Classes with Factory](../pattern-refactorings-catalog/encapsulate-classes-with-factory.md#encapsulate-classes-with-factory): pick when clients construct a family of related concrete classes directly and should instead depend only on a shared interface plus one factory that hands out instances.

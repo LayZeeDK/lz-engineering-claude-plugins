@@ -1,8 +1,8 @@
 ---
 type: tool_used
 tool: Read
-input_match: 'references[\\/]+fowler-catalog[\\/]+introduce-parameter-object\.md'
+input_match: 'references[\\/]+(fowler|refactorings)-catalog[\\/]+introduce-parameter-object\.md'
 arm: with-only
 ---
 
-The fowler-catalog/introduce-parameter-object.md reference was read.
+The introduce-parameter-object.md catalog leaf was read.

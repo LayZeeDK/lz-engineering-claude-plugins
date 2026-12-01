@@ -1,7 +1,7 @@
 # Function Composition
 
 Use when: behavior is built by wrapping or sequencing same-shaped steps, and you want to vary the order or set of steps without a wrapper class per step.
-Correspondence: dissolves-from -> [Decorator](../gof-catalog/decorator.md#decorator), [Chain of Responsibility](../gof-catalog/chain-of-responsibility.md#chain-of-responsibility), [Template Method](../gof-catalog/template-method.md#template-method), [Builder](../gof-catalog/builder.md#builder), [Composed Method](../extra-patterns-catalog/composed-method.md#composed-method), [Collecting Parameter](../extra-patterns-catalog/collecting-parameter.md#collecting-parameter), [Encapsulate Composite with Builder](../kerievsky-catalog/encapsulate-composite-with-builder.md#encapsulate-composite-with-builder), [Compose Method](../kerievsky-catalog/compose-method.md#compose-method), [Move Embellishment to Decorator](../kerievsky-catalog/move-embellishment-to-decorator.md#move-embellishment-to-decorator), [Form Template Method](../kerievsky-catalog/form-template-method.md#form-template-method), [Move Accumulation to Collecting Parameter](../kerievsky-catalog/move-accumulation-to-collecting-parameter.md#move-accumulation-to-collecting-parameter)
+Correspondence: dissolves-from -> [Decorator](../patterns-catalog/decorator.md#decorator), [Chain of Responsibility](../patterns-catalog/chain-of-responsibility.md#chain-of-responsibility), [Template Method](../patterns-catalog/template-method.md#template-method), [Builder](../patterns-catalog/builder.md#builder), [Composed Method](../extra-patterns-catalog/composed-method.md#composed-method), [Collecting Parameter](../extra-patterns-catalog/collecting-parameter.md#collecting-parameter), [Encapsulate Composite with Builder](../pattern-refactorings-catalog/encapsulate-composite-with-builder.md#encapsulate-composite-with-builder), [Compose Method](../pattern-refactorings-catalog/compose-method.md#compose-method), [Move Embellishment to Decorator](../pattern-refactorings-catalog/move-embellishment-to-decorator.md#move-embellishment-to-decorator), [Form Template Method](../pattern-refactorings-catalog/form-template-method.md#form-template-method), [Move Accumulation to Collecting Parameter](../pattern-refactorings-catalog/move-accumulation-to-collecting-parameter.md#move-accumulation-to-collecting-parameter)
 Keep the OO form when: steps need coordinated mutable state, a decorator must expose extra methods beyond the shared interface, or a measured hot path cannot afford a closure per step.
 
 ## Idiom
@@ -68,7 +68,7 @@ const format: TextTransform = pipe(trim, toLower);
 const result: string = format("  HELLO  ");
 ```
 
-Same behavior; mechanics: run [Move Embellishment to Decorator](../kerievsky-catalog/move-embellishment-to-decorator.md#move-embellishment-to-decorator) in reverse: replace each wrapping decorator with one function in the pipe, run tests between steps.
+Same behavior; mechanics: run [Move Embellishment to Decorator](../pattern-refactorings-catalog/move-embellishment-to-decorator.md#move-embellishment-to-decorator) in reverse: replace each wrapping decorator with one function in the pipe, run tests between steps.
 
 ## When each fits
 

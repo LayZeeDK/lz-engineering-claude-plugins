@@ -161,18 +161,18 @@ request and no skill in this loop owns it; say so plainly and answer directly.
    refactorings. The index is navigation-only, so never guess a refactoring from it.
 3. Route by smell kind to a NAMED refactoring:
    - Mechanical smell (Long Function, Duplicated Code, Feature Envy) -> a Fowler refactoring from the
-     [Fowler catalog](references/fowler-catalog/README.md).
+     [Fowler catalog](references/refactorings-catalog/README.md).
    - Repeated / complex-structure smell (Conditional Complexity, Combinatorial Explosion) -> a
      CANDIDATE Kerievsky pattern-directed refactoring from the
-     [Kerievsky catalog](references/kerievsky-catalog/README.md) (look the target pattern up in the
-     [GoF](references/gof-catalog/README.md) or
+     [Kerievsky catalog](references/pattern-refactorings-catalog/README.md) (look the target pattern up in the
+     [GoF](references/patterns-catalog/README.md) or
      [extra-patterns](references/extra-patterns-catalog/README.md) catalog). Route to the candidate
      but do not present it as chosen; step 4 decides whether it earns its keep.
    - OPEN the candidate refactoring's leaf and read it in full before step 4; its mechanics and
      when-not-to-apply notes live only there. Every leaf is addressable without its index:
-     `references/<catalog>/<kebab-case-name>.md` (`fowler-catalog`, `kerievsky-catalog`, `gof-catalog`,
+     `references/<catalog>/<kebab-case-name>.md` (`refactorings-catalog`, `pattern-refactorings-catalog`, `patterns-catalog`,
      `extra-patterns-catalog`, `functional-catalog`) and `references/smells/<kebab-case-name>.md`.
-     For a Kerievsky candidate, that is its kerievsky-catalog leaf. If a built path does not exist,
+     For a Kerievsky candidate, that is its pattern-refactorings-catalog leaf. If a built path does not exist,
      follow the link in the smell leaf or the catalog README instead of guessing another name.
 4. For a pattern-directed refactoring (a Kerievsky candidate, or a GoF or extra pattern it routes
    to), decide whether the pattern earns its keep by one net-cost count, and STATE the verdict before
@@ -209,7 +209,7 @@ request and no skill in this loop owns it; say so plainly and answer directly.
    sum, group-by, union, classify, or none) and DECIDE whether a clearer collection pipeline expresses
    that same intent WITHOUT changing behavior -- answer yes or no with a one-line reason. A plain
    sequence-building loop, or a `.reduce()` / accumulator that hides a group-by, sum, or union, earns a
-   yes ([Replace Loop with Pipeline](references/fowler-catalog/replace-loop-with-pipeline.md):
+   yes ([Replace Loop with Pipeline](references/refactorings-catalog/replace-loop-with-pipeline.md):
    `map` / `filter` / `reduce` / `flatMap` producing the result); a loop that exits early may still
    become `find` / `some` / `every`. The audit covers loops you relocate into a helper you extract, not
    only loops left in place -- extracting a helper does not exempt its loop from the audit. In
@@ -248,7 +248,7 @@ REFACTOR line.
 ## Fowler catalog (mechanical refactorings)
 
 When routing a mechanical smell or looking up a named Fowler refactoring, consult the catalog
-index: [references/fowler-catalog/README.md](references/fowler-catalog/README.md)
+index: [references/refactorings-catalog/README.md](references/refactorings-catalog/README.md)
 
 ## Smell taxonomy (trigger table)
 
@@ -266,13 +266,13 @@ goes before or after a behavior change, and whether it pays for itself now, cons
 
 When routing a structural / pattern-directed smell or looking up a named Kerievsky refactoring
 (including de-patterning), consult the catalog index:
-[references/kerievsky-catalog/README.md](references/kerievsky-catalog/README.md)
+[references/pattern-refactorings-catalog/README.md](references/pattern-refactorings-catalog/README.md)
 
 ## Target pattern catalogs (GoF + extra patterns)
 
 When a pattern-directed refactoring names a target pattern to move toward or away from, look the
 pattern itself up in the target-pattern catalogs: the 23 classic Gang-of-Four patterns in
-[references/gof-catalog/README.md](references/gof-catalog/README.md), and the non-GoF-23 patterns
+[references/patterns-catalog/README.md](references/patterns-catalog/README.md), and the non-GoF-23 patterns
 (Null Object, Factory, Creation Method, Composed Method, Collecting Parameter) in
 [references/extra-patterns-catalog/README.md](references/extra-patterns-catalog/README.md).
 

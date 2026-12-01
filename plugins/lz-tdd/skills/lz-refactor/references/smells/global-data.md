@@ -20,4 +20,4 @@ is reachable from everywhere.
 
 ## Candidate refactorings
 
-- [Encapsulate Variable](../fowler-catalog/encapsulate-variable.md#encapsulate-variable): pick as the first move for any global; wrap it in access functions so every read and write goes through one place you can guard, log, or later restrict.
+- [Encapsulate Variable](../refactorings-catalog/encapsulate-variable.md#encapsulate-variable): pick as the first move for any global; wrap it in access functions so every read and write goes through one place you can guard, log, or later restrict.

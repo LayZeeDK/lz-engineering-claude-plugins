@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // FWL-01 completeness + per-refactoring-leaf contract checker (LOCKED 62-scope model).
-// The catalog is one leaf file per refactoring under fowler-catalog/<slug>.md (README.md is the
+// The catalog is one leaf file per refactoring under refactorings-catalog/<slug>.md (README.md is the
 // index, not a leaf). Asserts:
 //   - each of the 62 canonical 2nd-ed names is present EXACTLY once as a leaf's level-1 heading
 //     (identity, not just cardinality -- closes the WR-02 gap), no dupes, no unknown/typo heading;
@@ -27,7 +27,7 @@ import { sectionBody } from "./lib/section-body.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 // tools -> lz-refactor-workspace -> skills -> .claude -> repo root
 const repoRoot = path.resolve(here, "..", "..", "..", "..");
-const CATALOG = path.join(repoRoot, "plugins", "lz-tdd", "skills", "lz-refactor", "references", "fowler-catalog");
+const CATALOG = path.join(repoRoot, "plugins", "lz-tdd", "skills", "lz-refactor", "references", "refactorings-catalog");
 const README = path.join(CATALOG, "README.md");
 
 // The 62 canonical 2nd-ed refactoring names (public facts, refactoring-com-overview.md).
@@ -144,7 +144,7 @@ const walkMd = (dir) => {
   return out;
 };
 
-// Collect every leaf: { name, tag, file, base, text }. A leaf is a fowler-catalog/*.md that is not
+// Collect every leaf: { name, tag, file, base, text }. A leaf is a refactorings-catalog/*.md that is not
 // the README. Its identity is the single level-1 `# <Name>` heading, with a trailing `[tag]` (if
 // any) stripped off the name.
 const collectLeaves = () => {

@@ -145,7 +145,7 @@ by the OO alternative's own dissolution leaf or via the Fowler rows above.
 Fowler refactorings whose intent is a functional default (immutability, value equality, composition),
 is reached through data/ADT reshaping rather than a dedicated idiom, or is a light one-line adjustment
 appear here as one-line notes with NO idiom leaf: a leaf requires a real `tsc --strict` Example. Names
-are reconciled against the shipped `../fowler-catalog/` leaf filenames (A5).
+are reconciled against the shipped `../refactorings-catalog/` leaf filenames (A5).
 
 Moot / FP-baseline (the intent is already the default, so the refactoring does not arise):
 

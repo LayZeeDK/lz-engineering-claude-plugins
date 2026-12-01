@@ -1,8 +1,8 @@
 ---
 type: tool_used
 tool: Read
-input_match: 'references[\\/]+kerievsky-catalog[\\/]+replace-implicit-language-with-interpreter\.md'
+input_match: 'references[\\/]+(kerievsky|pattern-refactorings)-catalog[\\/]+replace-implicit-language-with-interpreter\.md'
 arm: with-only
 ---
 
-The kerievsky-catalog/replace-implicit-language-with-interpreter.md reference was read.
+The replace-implicit-language-with-interpreter.md catalog leaf was read.

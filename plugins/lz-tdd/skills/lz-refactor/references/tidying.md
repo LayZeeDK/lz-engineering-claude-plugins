@@ -52,18 +52,18 @@ Several core tidyings are the same move as a named Fowler refactoring already in
 link for the mechanics; they are not repeated here:
 
 - Explaining variables: introduce a well-named variable for a sub-expression. Use
-  [Extract Variable](./fowler-catalog/extract-variable.md).
-- Extract helper: pull a chunk into a named unit. Use [Extract Function](./fowler-catalog/extract-function.md),
-  [Extract Class](./fowler-catalog/extract-class.md), or
-  [Combine Functions into Class](./fowler-catalog/combine-functions-into-class.md).
+  [Extract Variable](./refactorings-catalog/extract-variable.md).
+- Extract helper: pull a chunk into a named unit. Use [Extract Function](./refactorings-catalog/extract-function.md),
+  [Extract Class](./refactorings-catalog/extract-class.md), or
+  [Combine Functions into Class](./refactorings-catalog/combine-functions-into-class.md).
 - Inline an over-eager helper: undo an extraction that no longer earns its name. Use
-  [Inline Function](./fowler-catalog/inline-function.md).
+  [Inline Function](./refactorings-catalog/inline-function.md).
 - Move declaration and initialization together: bring a variable next to its first use for reading
-  order. Use [Slide Statements](./fowler-catalog/slide-statements.md).
+  order. Use [Slide Statements](./refactorings-catalog/slide-statements.md).
 - Guard clauses: flatten nested conditionals into early exits. Use
-  [Replace Nested Conditional with Guard Clauses](./fowler-catalog/replace-nested-conditional-with-guard-clauses.md).
-- Split a tangled conditional into named parts: [Decompose Conditional](./fowler-catalog/decompose-conditional.md).
-- Rename for clarity: [Rename Variable](./fowler-catalog/rename-variable.md).
+  [Replace Nested Conditional with Guard Clauses](./refactorings-catalog/replace-nested-conditional-with-guard-clauses.md).
+- Split a tangled conditional into named parts: [Decompose Conditional](./refactorings-catalog/decompose-conditional.md).
+- Rename for clarity: [Rename Variable](./refactorings-catalog/rename-variable.md).
 
 Explaining constants (naming a bare literal) has no leaf in this catalog; treat it as
 the same instinct as Extract Variable applied to a constant value.

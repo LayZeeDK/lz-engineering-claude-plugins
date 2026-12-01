@@ -10,7 +10,7 @@
 //         (with a non-ignore ts fence INSIDE it), `## When each fits`. No unknown/typo H1.
 //   C2 -- `Correspondence:` value is the closed enum {dissolves-from | alternative-to} (matching the
 //         leaf's expected direction) + >=1 pattern link of the shape
-//         ../{gof,kerievsky,extra-patterns,fowler}-catalog/<slug>.md#<anchor> (fowler-catalog is an
+//         ../{patterns,pattern-refactorings,extra-patterns,refactorings}-catalog/<slug>.md#<anchor> (refactorings-catalog is an
 //         accepted resolution-only target per A3/OQ2 -- lens/transducers/normalized-store).
 //   C3 -- selector-mirror (N:1): each leaf's `Use when:` appears verbatim in >=1 README row linking
 //         to that leaf (bare slug.md OR slug.md#pattern-anchor).
@@ -90,12 +90,12 @@ const EXPECTED = LEAVES.length; // 19
 
 // The three OO catalogs whose 55 leaves (23 + 27 + 5) each carry a `Functional alternative:` line
 // (D-09). Fowler is deliberately absent: Fowler participates via the README map rows only (D-10).
-const OO_LEAF_DIRS = ["gof-catalog", "kerievsky-catalog", "extra-patterns-catalog"];
+const OO_LEAF_DIRS = ["patterns-catalog", "pattern-refactorings-catalog", "extra-patterns-catalog"];
 
 // Fowler moot / data-modeling / light-note source items (RESEARCH.md S12.3: 3 moot + 8
 // data-modeling + 3 light). Each must appear as a one-line README NOTE with NO functional-catalog
 // leaf link (C7) -- a moot/data-modeling item must not silently acquire a leaf. Exact membership is
-// reconciled against the shipped fowler-catalog leaf names when the README notes are authored (A5,
+// reconciled against the shipped refactorings-catalog leaf names when the README notes are authored (A5,
 // plan 08.2-05); this set is the instrument's starting contract.
 const NOTE_ITEMS = [
   // moot / FP-baseline (3)
@@ -350,9 +350,9 @@ for (const spec of LEAVES) {
       missing.push(`Correspondence enum "${enumMatch[1]}" != expected "${spec.correspondence}"`);
     }
 
-    // >=1 pattern link; fowler-catalog accepted as a resolution-only target (A3/OQ2).
-    if (!/\]\(\.\.\/(gof|kerievsky|extra-patterns|fowler)-catalog\/[a-z0-9-]+\.md#[a-z0-9-]+\)/.test(val)) {
-      missing.push("Correspondence link ../{gof,kerievsky,extra-patterns,fowler}-catalog/<slug>.md#<anchor>");
+    // >=1 pattern link; refactorings-catalog accepted as a resolution-only target (A3/OQ2).
+    if (!/\]\(\.\.\/(patterns|pattern-refactorings|extra-patterns|refactorings)-catalog\/[a-z0-9-]+\.md#[a-z0-9-]+\)/.test(val)) {
+      missing.push("Correspondence link ../{patterns,pattern-refactorings,extra-patterns,refactorings}-catalog/<slug>.md#<anchor>");
     }
   }
 

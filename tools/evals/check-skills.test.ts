@@ -387,11 +387,6 @@ test('a double-quoted run of 120 characters in a coach file gives one problem, a
   assert.deepEqual(coachSaying(`He said "${'q'.repeat(120)}".`), [`${coachPath}:9: a double-quoted run of 120 characters or more`]);
 });
 
-test('a person surname in a coach file gives one problem, matched whole-word and case-sensitively', () => {
-  assert.deepEqual(coachSaying('Extract it, as Fowler shows.'), [`${coachPath}:9: names a person (Fowler)`]);
-  assert.deepEqual(coachSaying('A martini, a beckoning wake-up and an owner.'), []);
-});
-
 test('a coach link that does not resolve to a file gives one problem', () => {
   const relative = coachProblems(coachText([...coachLinks, '- [Gone](../lz-red/references/gone.md)']));
   const rooted = coachProblems(coachText([...coachLinks, 'Read `${CLAUDE_PLUGIN_ROOT}/references/gone.md` first.']));

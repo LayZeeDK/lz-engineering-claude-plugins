@@ -1,8 +1,9 @@
 // Skill-contract check: each doing skill (lz-red, lz-tpp, lz-refactor) has a `## Doing the step` section before its
 // `## Decision procedure`, every report line its examples show passes the committed line graders under
 // evals/**/graders/, and neither its SKILL.md nor its references keep the advise-only stance; lz-tdd-coach exists,
-// names no person, links the doing skills' references in place, and holds only ASCII, the public contact and short
-// quotes; every description fits the skill listing. Repository-only; nothing here ships with the plugin.
+// links the doing skills' references in place, and holds only ASCII, the public contact and short quotes; every
+// description fits the skill listing. Names of people are check-citations.ts's job, from ATTRIBUTION.md.
+// Repository-only; nothing here ships with the plugin.
 //
 //   node tools/evals/check-skills.ts [skill...]   prints one line per problem and exits 1, or the OK line and exits 0;
 //                                                  an unknown skill name prints the usage line and exits 2
@@ -27,30 +28,6 @@ const pluginRoot = 'plugins/lz-tdd';
 const descriptionCap = 1536;
 // A double-quoted run this long reads as a verbatim quote, which the public repo keeps out (check-hygiene.mjs's limit).
 const quoteLimit = 120;
-// Surnames of the authors the doing skills cite; lz-tdd-coach explains the steps without naming a person.
-const personName = new RegExp(
-  `\\b(?:${[
-    'Martin',
-    'Bernhardt',
-    'Metz',
-    'Owen',
-    'Feathers',
-    'Beck',
-    'Fowler',
-    'Kerievsky',
-    'Gamma',
-    'Helm',
-    'Johnson',
-    'Vlissides',
-    'Khorikov',
-    'Wake',
-    'Freeman',
-    'Pryce',
-    'Meszaros',
-  ].join('|')})\\b`,
-  'g',
-);
-
 // Phrases with which the doing skills told the agent to advise and leave the edit and the test run to the developer.
 // Matched lower-case after folding every whitespace run to one space.
 const stancePhrases = [
@@ -403,10 +380,6 @@ function checkCoach(repo: string, problems: string[]): void {
 
       if ([...line.matchAll(/"([^"]*)"/g)].some(([, quoted = '']) => quoted.length >= quoteLimit)) {
         problems.push(`${where}: a double-quoted run of ${String(quoteLimit)} characters or more`);
-      }
-
-      for (const [name] of line.matchAll(personName)) {
-        problems.push(`${where}: names a person (${name})`);
       }
 
       if (file.endsWith('.md')) {

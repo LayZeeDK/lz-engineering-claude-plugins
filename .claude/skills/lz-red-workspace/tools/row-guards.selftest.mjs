@@ -425,8 +425,8 @@ const PROVENANCE_ROW_DROPPED = dropLine(BACKING, "[Mockist counterpoint, stated 
 check("correspondence: every shipped row has a provenance row -> PASS", verdict(everyRecommendationHasProvenance(SHIPPED, BACKING)), true);
 check("correspondence: a provenance row deleted -> FAIL", verdict(everyRecommendationHasProvenance(SHIPPED, PROVENANCE_ROW_DROPPED)), false);
 check("correspondence: a shipped row renamed without its provenance row -> FAIL", verdict(everyRecommendationHasProvenance(SHIPPED_RENAMED, BACKING)), false);
-check("correspondence: empty provenance text -> FAIL (anti-vacuity)", verdict(everyRecommendationHasProvenance(SHIPPED, "")), false);
-check("correspondence: empty shipped text -> FAIL (anti-vacuity)", verdict(everyRecommendationHasProvenance("", BACKING)), false);
+check("correspondence: empty provenance text -> FAIL (an empty file cannot pass)", verdict(everyRecommendationHasProvenance(SHIPPED, "")), false);
+check("correspondence: empty shipped text -> FAIL (an empty file cannot pass)", verdict(everyRecommendationHasProvenance("", BACKING)), false);
 console.log("");
 
 // ---------------------------------------------------------------------------------------------

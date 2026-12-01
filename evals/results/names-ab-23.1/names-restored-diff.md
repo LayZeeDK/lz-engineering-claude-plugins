@@ -1,157 +1,147 @@
 # Names-restored tree: what differs from the shipped no-names text
 
-The names arm of the 23.1 names A/B. Branch `eval/names-restored-23.1`, one commit
-`a5b659b2db66b957720a1cf8ac3f254f00d36f56` (`chore(23.1-08): names-restored lz-tdd tree for the names A/B`), parent
-`8203c8a4`. Plugin tree `ce9fc3d4446a3504c03004873817b855af056127`. The no-names arm is `aeea9b62`, plugin tree
-`246ad1363aa5884c029282db1ef2ee07d0b0c6d8`, equal to the parent's. The branch is not merged anywhere and is never
+The names arm of the 23.1 names A/B. Branch `eval/names-restored-23.1`, head
+`3672f4ac5f51a5236fadf56e1383afd1af475953` (`chore(23.1-08): make the names-restored tree names-only`), on top of the
+first build `a5b659b2` (`chore(23.1-08): names-restored lz-tdd tree for the names A/B`), whose parent is `8203c8a4`.
+Plugin tree `3a3ee37d210bc6c7313cbf3a857d8d4ed686eee3`. The no-names arm is `aeea9b62`, plugin tree
+`246ad1363aa5884c029282db1ef2ee07d0b0c6d8`, equal to `8203c8a4`'s. The branch is not merged anywhere and is never
 shipped.
 
 ## How it was built
 
-The name-removal commits of the 23.1 sweep were reverse-applied newest first (`git apply -R --3way`), and every
-conflict was resolved by hand. The rule for each hunk: names, citations, access tiers and `Sources` sections come back;
-everything a non-name change did stays as at the parent (planning ids removed, field labels, folder and file renames,
-reworded guidance, the four skill descriptions). Where a restored passage carried a planning id or an authoring note,
-the id or the note was dropped and the name kept.
+First build (`a5b659b2`): the name-removal commits of the 23.1 sweep were reverse-applied newest first
+(`git apply -R --3way`), and every conflict was resolved by hand.
 
-`git diff --name-only 8203c8a4 a5b659b2 -- . ':(exclude)plugins/lz-tdd'` prints nothing: only `plugins/lz-tdd` differs.
+Review and fix (`3672f4ac`): a neutral reviewer read the `8203c8a4..a5b659b2` diff and found 13 changes that were not
+source naming: restored titles and link texts, internal authoring terms (provenance callouts, owned/unowned access
+tiers, an `Access tier` column), sentences that replaced the parent's wording and lost its detail, relabelled fields,
+a duplicated IDE sentence, a `.planning/` link with a checker name, and a duplicated Node results bullet. The fix
+commit restores the parent's text for each of those and only adds the source on top. The rule for every file: the
+parent's wording, meaning, field labels, titles, link texts, columns and structure stay; a name, title, citation,
+`Sources` section or `Source:` line is added beside them (an inline parenthetical, a trailing citation, or a plain
+`Sources` list).
 
-## `git diff --stat 8203c8a4 a5b659b2`
+`git diff --name-only 8203c8a4 3672f4ac -- . ':(exclude)plugins/lz-tdd'` prints nothing: only `plugins/lz-tdd` differs.
+
+## `git diff --stat 8203c8a4 3672f4ac`
 
 ```text
- plugins/lz-tdd/.claude-plugin/plugin.json          |   5 +-
- plugins/lz-tdd/references/red-green-refactor.md    |  55 +++++----
- plugins/lz-tdd/skills/lz-red/SKILL.md              |   9 +-
- .../skills/lz-red/references/anti-patterns.md      |  58 ++++++---
- plugins/lz-tdd/skills/lz-red/references/naming.md  |  28 ++++-
- .../skills/lz-red/references/principle-backing.md  | 131 +++++++++++++--------
- .../references/test-structure-and-assertions.md    |  45 +++++--
- .../lz-red/references/testing-stance/README.md     |   6 +
- .../references/testing-stance/functional-core.md   |  12 +-
- .../references/testing-stance/message-matrix.md    |  24 +++-
- .../references/testing-stance/seams-and-legacy.md  |  15 ++-
- .../references/three-laws-and-test-selection.md    |  50 +++++---
- .../references/vitest-typescript-mechanics.md      |  31 ++++-
- plugins/lz-tdd/skills/lz-refactor/SKILL.md         |  54 ++++-----
- .../references/extra-patterns-catalog/README.md    |  15 ++-
- .../references/extra-patterns-catalog/factory.md   |   2 +-
- .../references/functional-catalog/README.md        |  49 ++++----
- .../pattern-refactorings-catalog/README.md         |  43 ++++---
- .../pattern-refactorings-catalog/compose-method.md |   2 +-
- .../introduce-null-object.md                       |   2 +-
- .../move-accumulation-to-collecting-parameter.md   |   2 +-
- .../replace-constructors-with-creation-methods.md  |   2 +-
- .../replace-type-code-with-class.md                |   2 +-
- .../references/patterns-catalog/README.md          |  13 +-
- .../references/patterns-catalog/factory-method.md  |   8 +-
- .../references/patterns-catalog/singleton.md       |   3 +-
- .../skills/lz-refactor/references/principles.md    |  12 +-
- .../references/refactoring-without-tests.md        |  23 ++--
- .../references/refactorings-catalog/README.md      |  40 +++----
- .../refactorings-catalog/return-modified-value.md  |   2 +-
- .../lz-tdd/skills/lz-refactor/references/smells.md |  59 ++++++----
- ...lternative-classes-with-different-interfaces.md |   2 +
- .../references/smells/combinatorial-explosion.md   |   2 +
- .../references/smells/conditional-complexity.md    |   2 +
- .../references/smells/duplicated-code.md           |   2 +
- .../references/smells/indecent-exposure.md         |   2 +
- .../lz-refactor/references/smells/large-class.md   |   2 +
- .../lz-refactor/references/smells/lazy-element.md  |   2 +-
- .../lz-refactor/references/smells/long-function.md |   2 +-
- .../references/smells/oddball-solution.md          |   2 +
- .../references/smells/primitive-obsession.md       |   2 +
- .../references/smells/repeated-switches.md         |   2 +-
- .../references/smells/shotgun-surgery.md           |   2 +-
- .../skills/lz-refactor/references/tidying.md       |  34 ++++--
- plugins/lz-tdd/skills/lz-tpp/SKILL.md              |  12 +-
- .../lz-tpp/references/fibonacci-worked-example.md  |  18 +--
- .../skills/lz-tpp/references/transformations.md    |  32 +++--
- .../skills/lz-tpp/references/typescript-and-tco.md |  32 +++--
- 48 files changed, 634 insertions(+), 320 deletions(-)
+ plugins/lz-tdd/.claude-plugin/plugin.json          |  5 +-
+ plugins/lz-tdd/references/red-green-refactor.md    | 42 +++++----
+ plugins/lz-tdd/skills/lz-red/SKILL.md              |  9 +-
+ .../skills/lz-red/references/anti-patterns.md      | 40 ++++++---
+ plugins/lz-tdd/skills/lz-red/references/naming.md  | 11 ++-
+ .../skills/lz-red/references/principle-backing.md  | 99 +++++++++++++---------
+ .../references/test-structure-and-assertions.md    | 25 ++++--
+ .../lz-red/references/testing-stance/README.md     |  6 ++
+ .../references/testing-stance/functional-core.md   |  8 +-
+ .../references/testing-stance/message-matrix.md    | 14 ++-
+ .../references/testing-stance/seams-and-legacy.md  |  7 +-
+ .../references/three-laws-and-test-selection.md    | 18 +++-
+ .../references/vitest-typescript-mechanics.md      | 11 ++-
+ plugins/lz-tdd/skills/lz-refactor/SKILL.md         | 14 +--
+ .../references/extra-patterns-catalog/README.md    |  7 +-
+ .../references/extra-patterns-catalog/factory.md   |  2 +-
+ .../references/functional-catalog/README.md        | 10 ++-
+ .../pattern-refactorings-catalog/README.md         | 15 +++-
+ .../pattern-refactorings-catalog/compose-method.md |  2 +-
+ .../replace-constructors-with-creation-methods.md  |  2 +-
+ .../references/patterns-catalog/README.md          |  7 +-
+ .../references/patterns-catalog/factory-method.md  |  3 +-
+ .../references/patterns-catalog/singleton.md       |  3 +-
+ .../skills/lz-refactor/references/principles.md    | 14 ++-
+ .../references/refactoring-without-tests.md        | 10 ++-
+ .../references/refactorings-catalog/README.md      |  4 +-
+ .../lz-tdd/skills/lz-refactor/references/smells.md | 12 ++-
+ ...lternative-classes-with-different-interfaces.md |  2 +
+ .../references/smells/combinatorial-explosion.md   |  2 +
+ .../references/smells/conditional-complexity.md    |  2 +
+ .../references/smells/duplicated-code.md           |  2 +
+ .../references/smells/indecent-exposure.md         |  2 +
+ .../lz-refactor/references/smells/large-class.md   |  2 +
+ .../lz-refactor/references/smells/lazy-element.md  |  2 +
+ .../lz-refactor/references/smells/long-function.md |  2 +
+ .../references/smells/oddball-solution.md          |  2 +
+ .../references/smells/primitive-obsession.md       |  2 +
+ .../references/smells/repeated-switches.md         |  2 +
+ .../references/smells/shotgun-surgery.md           |  2 +
+ .../skills/lz-refactor/references/tidying.md       | 11 ++-
+ plugins/lz-tdd/skills/lz-tpp/SKILL.md              | 10 +--
+ .../lz-tpp/references/fibonacci-worked-example.md  |  9 +-
+ .../skills/lz-tpp/references/transformations.md    | 26 ++++--
+ .../skills/lz-tpp/references/typescript-and-tco.md | 19 ++++-
+ 44 files changed, 355 insertions(+), 144 deletions(-)
 ```
 
-## What was restored, file by file
+## What was added, file by file
 
-Paths below are relative to `plugins/lz-tdd/`.
+Paths below are relative to `plugins/lz-tdd/`. Every file keeps the parent's text; the list says what was added.
 
 Plugin and shared reference:
 
-- `.claude-plugin/plugin.json`: the plugin description names the TPP author and the two refactoring authors again;
-  keywords `gang-of-four`, `fowler` and `kerievsky` are back (`clean-code` stays dropped).
-- `references/red-green-refactor.md`: the old title naming the TDD book, the old scope paragraph, the access-tier
-  callout, the author-named green-bar paragraph (in the parent's meaning), the "compresses ... paraphrased here" and
-  "names three ways" attributions, and a `Sources` section.
+- `.claude-plugin/plugin.json`: the plugin description names the TPP author and the two refactoring authors;
+  keywords `gang-of-four`, `fowler` and `kerievsky` (`clean-code` stays dropped).
+- `references/red-green-refactor.md`: the TDD book and author in the scope paragraph, inline citations on the
+  green-bar paragraph (Fowler Ch. 4 and three Beck posts), "(Beck's)" on the two rules and the three ways, `Sources`.
 
 lz-red:
 
-- `SKILL.md`: the pointer label "Source-to-recommendation backing and owned/unowned access tiers:" and the
-  testing-stance labels with author names in front of the parent's descriptions.
-- `references/anti-patterns.md`: provenance callout, inline author tags on the anti-patterns, the counterpoint from
-  the mock-objects book, `Sources`.
-- `references/naming.md`: provenance callout, the naming author's possessive, the "Why (... owned; oracle-verified)"
-  label, `Sources`.
-- `references/principle-backing.md`: the table is `| Recommendation | Why | Source | Access tier |` again (the parent's
-  Why column kept), the named positions list, `Sources`.
-- `references/test-structure-and-assertions.md`, `references/three-laws-and-test-selection.md`: author and book names
-  in the text, `Sources`.
-- `references/vitest-typescript-mechanics.md`: author names; the parent's "retagged" wording became "the backing for
-  this criterion in principle-backing.md"; `Sources`.
-- `references/testing-stance/README.md`, `functional-core.md`, `message-matrix.md`, `seams-and-legacy.md`: provenance
-  callouts, author names, `Sources`.
+- `SKILL.md`: the pointer label says the backing file names its sources; the testing-stance labels carry the author
+  names in front of the parent's descriptions.
+- `references/anti-patterns.md`: inline author tags on the anti-patterns, a Metz citation on the parent's sentence, a
+  mock-objects-book parenthetical on the parent's counterpoint, `Sources`.
+- `references/naming.md`: a trailing citation on the parent's Why label, `Sources`.
+- `references/principle-backing.md`: the parent's `| Recommendation | Why |` table and contract, each Why cell ending
+  in its source in parentheses, the positions list naming its four authors, `Sources`.
+- `references/test-structure-and-assertions.md`, `references/three-laws-and-test-selection.md`,
+  `references/vitest-typescript-mechanics.md`: author and book citations on the parent's sentences, `Sources`.
+- `references/testing-stance/README.md`, `functional-core.md`, `message-matrix.md`, `seams-and-legacy.md`: author
+  names beside the parent's terms, `Sources`.
 
 lz-refactor:
 
-- `SKILL.md`: the refactoring, pattern-refactoring, design-pattern and legacy-code author names in the body and the
-  headings. The description line is the parent's, byte for byte.
-- `references/principles.md`: the title with book and chapter, the backing links naming the TDD author, the
-  attribution section.
-- `references/refactoring-without-tests.md`: the legacy-code author in the title and scope, the tier callout,
-  `Sources`.
-- `references/tidying.md`: the author in the title and scope, the callout, `Sources`.
-- `references/smells.md`: title, scope, per-smell source tags, the section naming the pattern-refactoring book,
-  `Sources`.
-- `references/smells/*.md` (12 leaves): the `Source:` line.
-- `references/refactorings-catalog/README.md`, `return-modified-value.md`: the book in the title, chapter headings,
-  "1st-ed aliases", the provenance legend.
-- `references/pattern-refactorings-catalog/README.md`: the book in the title, chapter headings, the qualifiers,
-  `Sources`. The "Pattern" column header stays the parent's.
-- Five pattern-refactoring leaves (`compose-method`, `introduce-null-object`,
-  `move-accumulation-to-collecting-parameter`, `replace-type-code-with-class`,
-  `replace-constructors-with-creation-methods`): the qualifier values naming the pattern books; the field labels stay
-  the parent's.
-- `references/patterns-catalog/README.md`, `factory-method.md`, `singleton.md`: the design-pattern book names,
-  `Sources`.
-- `references/extra-patterns-catalog/README.md`, `factory.md`: names, `Sources`.
-- `references/functional-catalog/README.md`: the three book names and `Sources`; the folder references stay the
-  parent's.
+- `SKILL.md`: the refactoring, pattern-refactoring, design-pattern and legacy-code authors named in parentheses on the
+  parent's body text. Headings and the description line are the parent's, byte for byte.
+- `references/principles.md`: the book and chapter in one added sentence, the TDD and tidying books named after the
+  parent's link texts, an attribution section.
+- `references/refactoring-without-tests.md`, `references/tidying.md`: the author and book in the scope, short
+  possessives, `Sources`.
+- `references/smells.md`: the two books in the scope, `Sources`.
+- `references/smells/*.md` (12 leaves): a `Source:` line before "How to recognize"; the alias leaves keep their
+  `*Aliases:*` field.
+- `references/refactorings-catalog/README.md`: the book in the scope and the online-catalog note; the "Marker legend"
+  and "Earlier names" labels are the parent's.
+- `references/pattern-refactorings-catalog/README.md`, `compose-method.md`,
+  `replace-constructors-with-creation-methods.md`: the book in the scope, the pattern authors named after the parent's
+  "(not one of the 23 classic design patterns)" qualifier, `Sources` in the README.
+- `references/patterns-catalog/README.md`, `factory-method.md`, `singleton.md`, `references/extra-patterns-catalog/README.md`,
+  `factory.md`, `references/functional-catalog/README.md`: the pattern books named, `Sources`.
 
 lz-tpp:
 
-- `SKILL.md`: the TPP author's possessive, "source-sanctioned", "provenance", and the heuristic paragraph in the
-  parent's meaning with "its author himself hedges it".
-- `references/fibonacci-worked-example.md`: the attributions to the Fibonacci TPP post, "its provenance".
-- `references/transformations.md`: the "(TPP post)" and "(FibTPP post)" labels and a `Sources` section.
-- `references/typescript-and-tco.md`: "source-sanctioned", the `Sources` table-of-contents entry and section, the
-  compatibility-table credit, the "author's own example" note; "quoted above" became "restated above".
+- `SKILL.md`: the TPP author named beside the parent's sentences.
+- `references/fibonacci-worked-example.md`: citations to the Fibonacci TPP post and the original TPP post.
+- `references/transformations.md`: "(TPP post)" and "(FibTPP post)" labels, citations on the parent's hedge sentence,
+  `Sources`.
+- `references/typescript-and-tco.md`: the compatibility-table credit, citations to the FibTPP post, `Sources`.
 
-`ATTRIBUTION.md` is unchanged. The access-tier column and the owned/unowned tier tags came back with the names, as
-part of the same attribution text. The name parts of commits d5ae800f and d84e4970, which mixed names with other
-changes, were restored too; their other changes stay as at the parent.
+`ATTRIBUTION.md` is unchanged.
 
-## Not restored, or not restored as it was
+## Not restored
 
 | Item | Why |
 |---|---|
 | The four skill descriptions | Must stay byte-identical across the arms, so the A/B measures the body text only (check below). |
-| Field labels (`Pattern:`, the "Pattern" column, `Why` labels) | Changed by non-name commits; they stay as at the parent. |
-| Planning ids and authoring notes (requirement ids, phase numbers, the copyright-handling sentence, re-attribution history, the principle-backing history section, the seams callout history) | Planning notes, not names; they came back with the reverted text and were removed again. `rg` for the id prefixes returns nothing in the tree. |
-| The verbatim quotations in `lz-tpp/references/transformations.md` | Verbatim text from a copyrighted source; only the source labels and the `Sources` section came back. |
-| The instrument-divergence paragraph in `lz-red/references/vitest-typescript-mechanics.md` | Removed by a non-name commit (c5025e72), so it stays out. |
-| The `.planning/` link in the `Sources` section of `lz-refactor/references/functional-catalog/README.md` | Part of the restored `Sources` section; it points at an uncommitted path for a plugin user. The provenance check flags it. |
+| Titles, headings, link texts, field labels, columns | The parent's stay; the source is added beside them. |
+| Provenance callouts, access tiers, the `Access tier` column, oracle and clean-room notes, review history | Internal authoring terms, not source names. |
+| Sentences that replaced the parent's wording | The parent's sentence stays with a citation added. |
+| Planning ids, `.planning/` links, checker names | Planning notes, not names. |
+| The duplicated IDE sentence (principles.md) and Node results bullet with its Contents entry (typescript-and-tco.md) | Duplicates of text the parent already has elsewhere. |
+| The verbatim quotations in `lz-tpp/references/transformations.md` | Verbatim text from a copyrighted source. |
 
 ## Descriptions check
 
-`desc.mjs 8203c8a4 a5b659b2` (a scratch script that compares the `description` frontmatter of the four SKILL.md files
+`desc.mjs 8203c8a4 3672f4ac` (a scratch script that compares the `description` frontmatter of the four SKILL.md files
 at two refs):
 
 | Skill | Result |
@@ -161,28 +151,27 @@ at two refs):
 | lz-refactor | identical (1562 chars) |
 | lz-tdd-coach | identical (1390 chars) |
 
-The plugin description in `plugin.json` differs (restored names); the skill listing reads the skill descriptions, not
-that field.
+The whole frontmatter blocks of the four SKILL.md files are byte-identical to `8203c8a4` as well. The plugin
+description in `plugin.json` differs (names); the skill listing reads the skill descriptions, not that field.
 
 ## Checkers on the names-restored tree (checkers unchanged)
 
 Run with the branch checked out, 2026-12-01.
 
-`node tools/evals/check-citations.ts`: exit 1, `[ERROR] 500 citation(s)` in 46 files. Every hit is a restored name,
-title, chapter or source label. Top files: `lz-red/references/principle-backing.md` 109,
-`lz-refactor/references/smells.md` 45, `lz-red/references/anti-patterns.md` 34, `lz-refactor/SKILL.md` 27,
-`references/red-green-refactor.md` 26, `lz-refactor/references/pattern-refactorings-catalog/README.md` 26,
-`lz-red/references/test-structure-and-assertions.md` 25. On the parent the same command prints
+`node tools/evals/check-citations.ts`: exit 1, `[ERROR] 368 citation(s)` in 43 files. Every hit is an added name,
+title, chapter or source label. Top files: `lz-red/references/principle-backing.md` 96,
+`lz-red/references/anti-patterns.md` 21, `references/red-green-refactor.md` 21,
+`lz-red/references/test-structure-and-assertions.md` 18, `lz-red/references/three-laws-and-test-selection.md` 16,
+`lz-refactor/references/pattern-refactorings-catalog/README.md` 14. On the parent the same command prints
 `[OK] no citations in 197 files`.
 
-`node tools/evals/check-provenance.ts`: exit 1, `[ERROR] 33 planning note(s)` in 32 files: 20 `## Sources` headings,
-12 `Source:` lines (the smell leaves) and 1 `.planning/` link (inside the functional-catalog `Sources` section). No
-planning id or phase number is flagged.
+`node tools/evals/check-provenance.ts`: exit 1, `[ERROR] 32 planning note(s)`: 20 `## Sources` headings and 12
+`Source:` lines (the smell leaves). No `.planning/` link, planning id or phase number is flagged.
 
-`node tools/evals/check-skills.ts`: OK, 4 skills. `node tools/evals/check-cases.ts`: OK, 21 suites, 179 cases.
+`check-skills.ts` and `check-cases.ts` pass. The two workspace check steps pass on the tree, including the
+cross-reference and dead-link checks (every added link resolves).
 
 ## Staging
 
-`node tools/evals/eval.ts stage a5b659b2db66b957720a1cf8ac3f254f00d36f56` exits 0 with
-`dist/eval/a5b659b2db66/lz-tdd-a4d3511199fe`; the staged copy carries the restored names (for example the lz-tpp
-SKILL.md and `transformations.md`), and the aeea9b62 copy carries none outside `ATTRIBUTION.md`.
+`node tools/evals/eval.ts stage 3672f4ac5f51a5236fadf56e1383afd1af475953` exits 0 with
+`dist/eval/3672f4ac5f51/lz-tdd-a4d3511199fe`.

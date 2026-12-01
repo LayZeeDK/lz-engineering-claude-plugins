@@ -3,7 +3,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const repo = join(import.meta.dirname, '..', '..');
+import { evalRepo } from './cases.ts';
+
+const repo = evalRepo(process.env);
 const skills = join(repo, 'plugins', 'lz-tdd', 'skills');
 
 function folded(path: string): string {

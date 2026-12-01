@@ -2,91 +2,63 @@
 
 ## Transformations vs refactorings
 
-Verbatim (TPP post), source spelling preserved:
-
-> "Refactorings are simple operations that change the structure of code without changing
-> it's [sic] behavior. Transformations are simple operations that change the behavior of code.
-> Transformations can be used as the sole means for passing the currently failing test in
-> the red/green/refactor cycle."
-
-In short: a refactoring changes structure but preserves behavior; a transformation changes
-behavior and is the means by which a failing (red) test is made to pass.
+Both are small code changes inside the red/green/refactor cycle. A refactoring changes
+structure but preserves behavior. A transformation changes behavior, and transformations alone
+are enough to make the current failing (red) test pass.
 
 ## The premise and the mantra
 
-The premise (TPP post):
-
-> "My premise is that if you choose the tests and implementations that employ
-> transformations that are higher on the list, you will avoid the impasse."
+The premise: choose each next test, and the code that passes it, so that the step needs a
+transformation from near the top of the list. Working that way is what keeps the impasse away.
 
 The "impasse" is the local-maximum problem: a poor sequence of tests and implementations
 can force a point where no small change makes the next test pass and the whole algorithm
 must be rewritten -- breaking the tight red/green/refactor loop. Preferring higher-priority
 transformations is meant to avoid reaching that point.
 
-Priority is a complexity/risk ordering (TPP post):
+Priority tracks cost and risk. A transformation near the top of the list is a smaller, safer
+change than one further down, and a test that can only be met by a complex change makes you
+take a larger risk to get it green.
 
-> "the transformations at the top of the list are simpler, and less risky, than the
-> transformations that are lower in the list."
-
-> "the more complexity required by the test the larger the risk you take to get that test
-> to pass."
-
-The mantra (TPP post):
-
-> "As the tests get more specific, the code gets more generic."
+The mantra: each new test pins down a narrower case, and the production code that passes it
+grows more general.
 
 ## TPP is a provisional heuristic
 
-The author frames the ordering as informal and uncertain, not a rigid law. Each hedge is
-quoted verbatim and cited to the post it actually came from (attribution is split across
-both posts):
-
-- "I have roughly ordered the transformations by their complexity" -- "roughly ordered"
-  (TPP post)
-- "The transformations as described are informal at best." -- "informal at best"
-  (TPP post)
-- "Is the priority order presented in this blog correct? (not likely)" -- "not likely"
-  (TPP post)
-- "Are these the right transformations? (probably not)" (TPP post)
-- "Is there really a priority? (I think so, but it might be more complicated than a simple
-  ordinal sequence)" (TPP post)
-- "the priority list is language specific" (FibTPP post)
+The order is rough and informal: it sorts the transformations by approximate complexity, it may
+be wrong in places, and the best order depends on the language.
 
 Treat the list as a heuristic: prefer the higher-priority transformation, but a deviation
 with a stated reason is legitimate.
 
 ## Canonical transformation priority list
 
-The canonical list is the revised 14-item list from the FibTPP post (it explicitly revises
-the earlier 12-item list). Entries are verbatim-faithful with arrows normalized to ASCII
-`->`; descriptions are given where the source gives them (FibTPP post):
+The canonical list is the revised 14-item list, which replaced an earlier 12-item version.
+Every entry keeps its name, with arrows written in ASCII as `->`; a short gloss follows where
+one helps:
 
-1. `({} -> nil)` -- no code at all -> code that employs nil
+1. `({} -> nil)` -- from an empty body to code that returns nil
 2. `(nil -> constant)`
-3. `(constant -> constant+)` -- a simple constant to a more complex constant
-4. `(constant -> scalar)` -- replacing a constant with a variable or an argument
-5. `(statement -> statements)` -- adding more unconditional statements
-6. `(unconditional -> if)` -- splitting the execution path
+3. `(constant -> constant+)` -- a bare constant becomes a richer one
+4. `(constant -> scalar)` -- a variable or an argument takes the constant's place
+5. `(statement -> statements)` -- more statements, none of them under a condition
+6. `(unconditional -> if)` -- the code path forks in two
 7. `(scalar -> array)`
 8. `(array -> container)`
 9. `(statement -> tail-recursion)`
 10. `(if -> while)`
 11. `(statement -> recursion)`
-12. `(expression -> function)` -- replacing an expression with a function or algorithm
-13. `(variable -> assignment)` -- replacing the value of a variable
-14. `(case)` -- adding a case (or else) to an existing switch or if
+12. `(expression -> function)` -- an expression gives way to a function call or a whole algorithm
+13. `(variable -> assignment)` -- a variable's value is changed in place
+14. `(case)` -- one more case (or else) on a switch or if that already exists
 
 ## Notation notes
 
-- Arrow normalization: the primary sources render some arrows (notably the `({} -> nil)`
-  entry) with a non-ASCII dash glyph while other arrows use ASCII. This repo is ASCII-only,
-  so every arrow here is normalized to ASCII `->`. This is a rendering normalization only;
-  no transformation name or meaning is changed.
+- Arrows: every arrow in this reference is the ASCII `->`, because this repo is ASCII-only.
+  The arrow is notation only; it carries no part of a transformation's name or meaning.
 - Glossary of the tokens used in the list:
   - `{}` = no code at all / an empty body.
-  - `nil` = null / a nothing-ish return value (the posts use "nil" and "null"
-    interchangeably).
+  - `nil` = null / a nothing-ish return value (nil and null mean the same thing here).
   - `constant+` = a more complex constant than a bare `nil` / `0` / `""`.
   - `scalar` = a variable or an argument (a generalization of a constant).
   - `array` = an indexed sequence.
@@ -96,21 +68,9 @@ the earlier 12-item list). Entries are verbatim-faithful with arrows normalized 
 
 ## Amended red-green-refactor process
 
-If you accept the priority premise, amend ordinary TDD with the following (verbatim block,
-TPP post):
+Taking the premise on board adds three rules to ordinary TDD:
 
-> * When passing a test, prefer higher priority transformations.
-> * When posing a test choose one that can be passed with higher priority transformations.
-> * When an implementation seems to require a low priority transformation, backtrack to see
->   if there is a simpler test to pass.
-
-## Sources / citations
-
-- TPP post -- Robert C. Martin, "The Transformation Priority Premise" (Clean Coder Blog):
-  https://blog.cleancoder.com/uncle-bob/2013/05/27/TheTransformationPriorityPremise.html
-  Source of: the transformations-vs-refactorings definition, the premise, the priority
-  rationale, the mantra, the author's hedges (except "language specific"), and the amended
-  red-green-refactor process.
-- FibTPP post -- Robert C. Martin, "Fib. The T-P Premise." (Clean Coder Blog):
-  https://blog.cleancoder.com/uncle-bob/2013/05/27/FibTPP.html
-  Source of: the canonical revised 14-item list and the "language specific" caveat.
+- To pass a test, reach for the highest-priority transformation that does it.
+- To pick the next test, favor one that a high-priority transformation can pass.
+- When the code seems to need a low-priority transformation, step back and look for a simpler
+  test to pass first.

@@ -17,8 +17,8 @@ tail-recursion)`, 10 `(if -> while)`, 11 `(statement -> recursion)`, and 13 `(va
 assignment)`.
 
 One-sentence overlay: the TS/JS overlay -- prefer `(if -> while)` #10 and `(variable ->
-assignment)` #13 above the recursion transformations #9 and #11 -- is a source-sanctioned
-heuristic (see "The TS/JS overlay" below), not a contradiction of the canonical list and not
+assignment)` #13 above the recursion transformations #9 and #11 -- is a heuristic with a stated
+reason (see "The TS/JS overlay" below), not a contradiction of the canonical list and not
 dogma.
 
 ## Contents
@@ -37,8 +37,7 @@ dogma.
   - Pattern 5: Fold / reduce (TEACH, secondary)
   - Pattern 6: Mutual-recursion trampolining (MENTION)
 - Transformation vs refactoring, and the decision guide
-- The TS/JS overlay (source-sanctioned, not dogma)
-- Sources
+- The TS/JS overlay (a heuristic, not dogma)
 
 ---
 
@@ -209,7 +208,9 @@ In practice, TypeScript/JavaScript has no reliable tail-call optimization. As of
 JavaScriptCore (Safari) implements ES6 proper tail calls (PTC). V8 (Chrome, Node.js, Deno,
 Edge, Electron) and SpiderMonkey (Firefox) do not implement proper tail calls. Verified
 empirically: Node v24.18.0 (V8 13.6) throws `RangeError: Maximum call stack size exceeded` on
-deep tail recursion at roughly 10,000 frames.
+deep tail recursion at roughly 10,000 frames. V8 once implemented proper tail calls and then
+removed them, in part because dropped stack frames make debugging harder, and the TC39 proposal
+for explicit syntactic tail calls stalled without shipping.
 
 | Engine | Runtimes | ES6 proper tail calls |
 |--------|----------|-----------------------|
@@ -217,7 +218,7 @@ deep tail recursion at roughly 10,000 frames.
 | V8 | Chrome, Node.js, Deno, Edge, Electron | NO (Chrome 0/2; empirical overflow) |
 | SpiderMonkey | Firefox | NO (0/2) |
 
-Do NOT trust the kangax/compat-table "Node 2/2" proper-tail-calls cell. The ES6 compat-table
+Do NOT trust the ES6 compatibility table's "Node 2/2" proper-tail-calls cell. The ES6 compat-table
 reports proper tail calls PASSING for Node (2/2) while reporting FAILING for Chrome (0/2),
 even though both run V8. That Node cell is a reporting/harness artifact -- a false positive.
 Running the exact compat-table test on Node v24 throws `RangeError`. The authoritative signal
@@ -426,16 +427,15 @@ Decision guide -- the list points at a recursion transformation and there is no 
       iteration (trampolining tree recursion is awkward -- avoid).
     - Already-CPS / async pipeline: CPS plus a trampoline (only here does CPS earn its keep).
 
-## The TS/JS overlay (source-sanctioned, not dogma)
+## The TS/JS overlay (a heuristic, not dogma)
 
 The overlay -- prefer `(if -> while)` and `(variable -> assignment)` above the recursion
-transformations -- is not an opinion bolted onto TPP. It is the direct consequence of the TCO
-reality above, and it is sanctioned by the premise's own author, who notes the priority list
-is language specific (FibTPP post):
+transformations -- is not an opinion bolted onto TPP. It follows directly from the TCO reality
+above and from the premise's own caveat that the best order depends on the language.
 
-> "In Java, for example, we might move (if -> while) and (variable -> assignment) above
-> (statement -> tail-recursion) so that iteration is always preferred above recursion, and
-> assignment is preferred above parameter passing."
+In a language without reliable tail calls, such as Java, lifting `(if -> while)` and
+`(variable -> assignment)` over `(statement -> tail-recursion)` means a loop beats recursion,
+and updating a variable beats handing the new value down as a parameter.
 
 TypeScript/JavaScript sits in the same bucket as Java here (non-functional, no reliable TCO),
 so the same reordering applies. Frame this as a heuristic with a stated reason (the TCO
@@ -444,19 +444,3 @@ still above `(if -> while)` #10, and a stated-reason deviation from the overlay 
 Reserve trampolines and generators for genuinely recursive shapes (tree traversal, mutual
 recursion, parser/interpreter code) where a loop would obscure the algorithm and depth safety
 still matters.
-
-## Sources
-
-- Robert C. Martin, "Fib. The T-P Premise." (Clean Coder Blog):
-  https://blog.cleancoder.com/uncle-bob/2013/05/27/FibTPP.html -- the language-specific
-  ordering caveat quoted above.
-- ECMAScript 6 compatibility table (kangax/compat-table):
-  https://compat-table.github.io/compat-table/es6/ -- per-engine PTC status (with the Node
-  false-positive caveat noted above).
-- "ES2015, ES2016, and beyond" (V8 blog): https://v8.dev/blog/modern-javascript -- V8
-  implemented then removed proper tail calls, and the debugging rationale.
-- tc39/proposal-ptc-syntax: https://github.com/tc39/proposal-ptc-syntax -- syntactic tail
-  calls, stalled and unshipped.
-- Engine status and every code pattern above were verified by executing on Node v24.18.0
-  (V8 13.6) with `tsc --strict`; naive recursion overflows near 10,000 frames, each
-  stack-safe pattern survives depth 1,000,000.

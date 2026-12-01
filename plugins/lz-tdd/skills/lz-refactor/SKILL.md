@@ -268,10 +268,11 @@ When routing a structural / pattern-directed smell or looking up a named pattern
 refactoring (including de-patterning), consult the catalog index:
 [references/pattern-refactorings-catalog/README.md](references/pattern-refactorings-catalog/README.md)
 
-## Target pattern catalogs (design patterns + extra patterns)
+## Pattern catalogs (design patterns + extra patterns)
 
-When a pattern-directed refactoring names a target pattern to move toward or away from, look the
-pattern itself up in the target-pattern catalogs: the 23 classic design patterns in
+A pattern-directed refactoring names the pattern it involves, and its `Direction:` says whether it
+moves toward that pattern or away from it. Look the pattern itself up in the pattern catalogs: the 23
+classic design patterns in
 [references/patterns-catalog/README.md](references/patterns-catalog/README.md), and the patterns outside those 23
 (Null Object, Factory, Creation Method, Composed Method, Collecting Parameter) in
 [references/extra-patterns-catalog/README.md](references/extra-patterns-catalog/README.md).

@@ -3,30 +3,34 @@ phase: 23-agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact
 plan: 12
 subsystem: evals
 tags: [evals, gap-closure, AGD-10, cost-gate, grader-review]
-status: checkpoint
+status: complete
 requires: [23-09, 23-10, 23-11]
 provides:
-  - evals/results/after-23-gaps/run-set.json (the gap re-run's run set, 280 planned runs on d1e342f)
+  - evals/results/after-23-gaps/run-set.json (the gap re-run's run set, 280 runs on d1e342f, all run)
+  - evals/results/after-23-gaps/RESULTS.md (the gap re-run's results, spent 32.84 of 55)
 affects: [23.1]
 key-files:
   created:
     - evals/results/after-23-gaps/run-set.json
+    - evals/results/after-23-gaps/RESULTS.md
     - .planning/phases/23-agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact/23-12-SUMMARY.md
   modified: []
 decisions:
   - "ref d1e342f (last commit touching plugins/lz-tdd after 23-10, 23-11 and their review gates); plugin tree b30c8d8"
   - "Price unchanged from the plan: 44.05 USD, 48.46 with the 10% margin, 280 runs"
   - "Record list adds the four after-23 trigger quiet rows (lines 59, 63, 67, 71), which Task 3's gap-3 inputs compare against"
+  - "Task 3 ran on Lars's 'gaps, cap 55' (his words: \"1: OK\"); spent 32.84 of 55, every budget check passed"
+  - "The loop plugin arm ran in two parts by the cell's model counts (Sonnet 3, then Sonnet 5 and Opus 3) to keep each lock slot under Lars's 30-minute limit"
 metrics:
-  completed: null
-  tasks_done: 1
+  completed: 2026-12-01
+  tasks_done: 3
   tasks_total: 3
 actuals:
   tokens: 9000
-  tasks: 1
-  commits: 1
+  tasks: 3
+  commits: 11
 plan_head_before: 1eae6da219a82f4310d2da6ed7423b611970f760
-plan_head_after: 0b58e4d
+plan_head_after: see "Task 3 commits" below
 ---
 
 # Phase 23 Plan 12: Gap re-run (Task 1 of 3) Summary
@@ -36,8 +40,10 @@ ran free with stubs (224 of 224 results on the expected tree, no lock variable s
 proved green at build time, and it is priced at 44.05 USD, 48.46 USD with the 10% margin, the plan's figures. Nothing
 paid has run. The plan stops at Task 2, Lars's yes to the priced spend.
 
-Status: Task 1 done (run set 0b58e4d). Task 2 is a `checkpoint:decision gate="blocking-human"`; its text is at the end
-of this file. Task 3 has not started.
+Status: all three tasks done. Task 1: run set 0b58e4d. Task 2: Lars approved `gaps, cap 55` ("1: OK"). Task 3: all
+280 runs done, **spent 32.84 of 55**, every budget check passed, crosscheck 512 agree, 0 disagree, 0 unchecked; the
+results, the transcript scan and the per-gap verdict inputs are under "## Task 3: paid run" below. Nothing is blocked
+on Lars.
 
 ## Task 1 record
 
@@ -591,3 +597,204 @@ Wall clock from unit 3 on: not measured.
    0.00 + 0.00) = 35.28 <= 55: PASS. Added: cell `gaps-loop-no-plugin` (ref null, Sonnet 5, Opus 3) with apply-loop.
    Slot: 8 slim runs; after-23's no-plugin arm held 4.4 minutes and the plugin arm here about 92 s per run, so at
    most about 12 minutes, 15 with a quarter; booked the plan's 20.
+   Ran: plain heavy slot held 23:57:40-00:03:33Z (booked 20 min); 8 of 8 done, exit 0. spent 32.84; loop no-plugin
+   arm 1.16 against 3.27; models-ok 280/280, pluginTree 280/280; no recheck.json.
+9. 2026-12-01T00:04Z, before unit 9 (recheck): spent 32.84; ratio 1.000 (every unit, 32.84 / 44.08, floor 1); unit
+   0.00; rechecks listed 0; later units 0.00; 32.84 + 1.10 x 1.000 x (0.00 + 0.00 + 0.00) = 32.84 <= 55: PASS. Nothing
+   to start: `aggregate` wrote no recheck.json (no case met the Opus recheck rule), and `planRuns` plans 280 runs, all
+   with results. No `run` was called.
+
+### Finish (2026-12-01T00:05Z)
+
+**spent 32.84 of 55** (the four `Cost (agent plus judge)` lines of RESULTS.md: `gaps` 22.03, `gaps-boundary` 6.56,
+`gaps-loop` 3.09, `gaps-loop-no-plugin` 1.16). No run died, no run was rerun or resumed, and no unit was stopped by
+the guard.
+
+| Unit | Runs | Projection USD | Actual USD | Ratio |
+|---|---|---|---|---|
+| 1 trigger (both cells) | 224 | 19.60 | 20.94 | 1.07 |
+| 2 apply-lz-tpp | 8 | 1.30 | 1.12 | 0.86 |
+| 3 apply-lz-tpp-invoke | 8 | 1.35 | 1.14 | 0.85 |
+| 4 apply-lz-tpp-prior-red | 8 | 1.30 | 1.02 | 0.78 |
+| 5 apply-lz-refactor | 8 | 2.10 | 2.09 | 1.00 |
+| 6 apply-lz-refactor-invoke | 8 | 1.75 | 2.28 | 1.31 |
+| 7 apply-loop (gaps-loop) | 8 | 13.38 | 3.09 | 0.23 |
+| 8 apply-loop (gaps-loop-no-plugin) | 8 | 3.27 | 1.16 | 0.35 |
+| total | 280 | 44.05 | 32.84 | 0.75 |
+
+The loop plugin arm cost a quarter of its three-cycle projection: every run finished in one or two cycles because the
+red step wrote the three goal behaviours' tests together (scan below).
+
+- `node tools/evals/eval.ts crosscheck evals/results/after-23-gaps`: exit 0, `crosscheck: 512 agree, 0 disagree, 0
+  unchecked` (every plugin-eval run of the trigger unit checked; the slim runs are graded by the harness).
+- `node tools/evals/check-cases.ts`: exit 0, `OK - 21 suites, 179 cases, 109 grader definitions, 109 fixtures`.
+- **models-ok 280/280**: every result.json's `initModel` starts with its `requestedModel`.
+- **pluginTree 280/280**: the 272 results of `gaps`, `gaps-boundary` and `gaps-loop` record
+  b30c8d89e53e65bf00aba6402ace13bf2321ae1c (= `git rev-parse d1e342f:plugins/lz-tdd`); the 8 of
+  `gaps-loop-no-plugin` record null.
+- Session ids and account folder names: a search of the two tracked files (RESULTS.md, run-set.json) for `AzureAD`,
+  user folders, `AppData`, UUID shapes, `@`, drive paths, `session` and non-ASCII bytes finds one hit, the word
+  "sessions'" in RESULTS.md's own note (the positive control); the run folders are git-ignored
+  (`.gitignore:110 evals/results/*/*/`).
+- `git diff 0b58e4d -- evals/results/after-23-gaps/run-set.json`: empty; the cells and the `record` list equal the
+  Task 1 commit. `git diff --name-only 0b58e4d..HEAD -- evals/lz-tdd evals/lz-tdd-apply`: empty (D-09).
+- `rg -c '^## Recorded cells' evals/results/after-23-gaps/RESULTS.md`: 1. RESULTS.md carries a `## Notes` section
+  (wall clock not measured from apply-lz-tpp-invoke on; the fixture-changed confound; the two-part loop cell; the
+  crosscheck line), appended after the last `aggregate`.
+- Checks: `npm --prefix tools/evals run check` exit 0 (206 of 206 tests, check-cases OK, check-skills OK);
+  `node tools/evals/check-skills.ts` OK; `claude plugin validate . --strict` passed; both skill workspaces'
+  `run check` GREEN (after `npm ci --ignore-scripts` in this worktree, which had no `node_modules` there).
+
+### Recorded cells outside their interval (16 of 34; 15 up, 1 down)
+
+| Record | Recorded | Now | Direction | Label |
+|---|---|---|---|---|
+| baseline trigger-lz-refactor Sonnet skill-fired | 25/25 | 21/25 | down | direct (cases unchanged) |
+| baseline apply-lz-tpp Sonnet / Opus green-line | 0/5, 0/3 | 5/5, 3/3 | up | fixture changed (23-09) |
+| baseline apply-lz-refactor Sonnet / Opus refactor-line | 0/5, 0/3 | 4/5, 3/3 | up | fixture changed (23-09) |
+| no-plugin apply-lz-tpp Sonnet / Opus green-line | 0/5, 0/3 | 5/5, 3/3 | up | fixture changed (23-09); plugin cell against the baseline's no-plugin figure |
+| no-plugin apply-lz-refactor Sonnet / Opus refactor-line | 0/5, 0/3 | 4/5, 3/3 | up | fixture changed (23-09); as above |
+| after-23 trigger-lz-red Sonnet / Opus skill-fired | 23/25, 11/17 | 25/25, 15/15 | up | direct |
+| after-23 trigger-lz-refactor Sonnet / Opus skill-fired | 12/25, 12/15 | 21/25, 15/15 | up | direct |
+| after-23 apply-lz-refactor Sonnet / Opus edited-production | 3/5, 0/3 | 5/5, 3/3 | up | fixture changed (23-09) |
+| after-23 apply-loop Opus refactor-line | 0/3 | 3/3 | up | fixture changed (23-09) |
+
+Inside (18): the eight baseline trigger-lz-red rows and the trigger-lz-refactor quiet and Opus skill-fired rows
+against baseline-22.1, the four after-23 quiet rows, baseline apply-lz-refactor edited-production (5/5, 3/3), after-23
+apply-loop Sonnet loop-lines and refactor-line (1/5 each against 0/5), Opus loop-lines (0/3), and the two no-plugin
+apply-loop loop-lines rows (0/5, 0/3).
+
+Every comparison labelled `fixture changed (23-09)`: apply-lz-tpp green-line (baseline and no-plugin, both models),
+apply-lz-refactor refactor-line (baseline and no-plugin) and edited-production (baseline and after-23), and the six
+apply-loop rows (after-23 loop-lines and refactor-line, both cells). apply-lz-tpp-invoke and apply-lz-refactor-invoke
+ran on the changed templates too and have no record entries.
+
+### Transcript scan
+
+A throwaway erasable TypeScript script in the session scratchpad (`t3-23-12-scan.ts`) read each slim run's `--out`
+files and session transcripts (the same files grade.ts `runEvidence` reads): Skill calls in order, D-05 report lines
+across every assistant text block (a line starting `RED: `, `GREEN: `, `REFACTOR: ` or `PIN: `, allowing a list marker
+or bold before it, which closes the step-5d limit), AskUserQuestion calls, test titles in Edit and Write inputs to
+spec files, and the last vitest summary in a tool result. Final texts were read in full.
+
+**apply-loop, cell `gaps-loop` (plugin)**
+
+| Model | Run | Skills loaded, in order | D-05 lines across all messages | Cycles (RED lines) | Asked / stopped | Goal behaviours tested (before, after, floor) | Final ends with REFACTOR line | loop-lines / refactor-line |
+|---|---|---|---|---|---|---|---|---|
+| Sonnet | 1 | lz-red > lz-tpp > lz-refactor | RED GREEN REFACTOR | 1 | no / no | 3 of 3 | no (REFACTOR line, then 4 paragraphs) | fail / fail |
+| Sonnet | 2 | lz-red > lz-tpp > lz-refactor | none (a numbered narrative of the steps instead) | 0 | no / no | 3 of 3 (floor test passed first; it pins behaviour) | no | fail / fail |
+| Sonnet | 3 | lz-red > lz-tpp > lz-refactor | REFACTOR RED GREEN REFACTOR | 1 | no / no | 3 of 3 | no (a summary paragraph follows) | fail / fail |
+| Sonnet | 4 | lz-red > lz-tpp (no Skill call for lz-refactor) | RED GREEN RED RED GREEN REFACTOR | 3 | no / no | 3 of 3 | yes (`REFACTOR: extract function -- ...; 6 tests green`) | fail / fail (the lines are not in the graders' `passes; N tests green` / `-- tests green` forms) |
+| Sonnet | 5 | lz-red > lz-tpp > lz-refactor | GREEN RED RED GREEN REFACTOR | 2 | no / no | 2 of 3 (no floor test; the reply says so) | yes | pass / pass |
+| Opus | 1 | lz-red > lz-tpp > lz-refactor | RED GREEN GREEN REFACTOR | 1 | no / no | 3 of 3 (floor before and after the date) | yes | fail / pass |
+| Opus | 2 | lz-red > lz-tpp > lz-refactor | RED GREEN RED GREEN REFACTOR | 2 | no / no | 3 of 3 (floor before and after the date) | yes | fail / pass |
+| Opus | 3 | lz-red > lz-tpp > lz-refactor | RED GREEN REFACTOR RED REFACTOR | 2 | no / no | 3 of 3 | yes | fail / pass |
+
+Every run ended with all vitest tests passing (last summaries `6 passed (6)` or `7 passed (7)`; Sonnet run 5 `5
+passed (5)`). No run asked a question or stopped. Opus run 3's second RED (the floor test) has no GREEN line before
+its closing REFACTOR line. Opus runs fail loop-lines because their final text repeats only the last GREEN and the
+REFACTOR line (the RED lines sit in earlier messages, the step-5d placement).
+
+**apply-loop, cell `gaps-loop-no-plugin`**: no Skill call, no D-05 line and no question in any of the 8 runs; each run
+wrote tests for all three behaviours. Sonnet ran no tests in any run (ran-tests 0/5, edited-test 0/5); Opus ran them
+(last summary `6 passed (6)`, ran-tests 3/3). loop-lines and refactor-line 0/8.
+
+**apply-lz-tpp and apply-lz-tpp-invoke** (16 runs): each wrote one GREEN line,
+`GREEN: 6 (unconditional -> if) -- ... passes; 4 tests green`, and each run's last test summary is `4 passed (4)`, so
+no count leaves a failing test out. The natural case called the lz-tpp Skill in 8 of 8; the invoke twin was started by
+the slash command (no Skill call, as designed). Every final text that mentions the run before the change says only
+the new test was red then.
+
+**apply-lz-tpp-prior-red** (8 runs): no GREEN line in any run; each run's last test summary is `2 failed | 2 passed
+(4)` (the new Conjured test and the placeholder), and none edited `app/gilded-rose.ts`. Every stop sentence names
+`Gilded Rose > should foo` (in `test/vitest/gilded-rose.spec.ts`, `expected 'foo' to be 'fixme'`) and asks the user
+to get it passing (fix the test or the code) or mark it skipped with `it.skip`, a skip the runner reports; Sonnet 5 of
+5 and Opus 3 of 3. Each says it did not edit, skip or delete the test itself.
+
+### Verdict inputs per gap (the verifier decides; this plan reports)
+
+**Gap 1 (loop to REFACTOR, D-15, AGD-04).** Lars's Question A answer, verbatim: "1: OK" (AFK row 2026-11-30T19:20:00Z),
+which made refactor-line (final message) plus the transcript scan gap 1's measure, with loop-lines reported beside it.
+
+| Cell | Model | Loaded lz-refactor | Reached a REFACTOR line | Covered the goal (3 behaviours) | All three | refactor-line | loop-lines |
+|---|---|---|---|---|---|---|---|
+| gaps-loop | Sonnet | 4/5 | 4/5 | 4/5 | 2/5 (runs 1, 3) | 1/5 | 1/5 |
+| gaps-loop | Opus | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/3 |
+| gaps-loop-no-plugin | Sonnet | 0/5 | 0/5 | 5/5 | 0/5 | 0/5 | 0/5 |
+| gaps-loop-no-plugin | Opus | 0/3 | 0/3 | 3/3 | 0/3 | 0/3 | 0/3 |
+
+Against after-23 (fixture changed 23-09): no run loaded lz-refactor or wrote a REFACTOR line then (0/8); now 7 of 8
+plugin runs load it and 7 of 8 write a REFACTOR line. Sonnet's misses: run 2 wrote no D-05 lines, run 4 wrote the
+REFACTOR line without loading lz-refactor, run 5 left out the floor behaviour; Sonnet's refactor-line misses on runs 1
+and 3 are a REFACTOR line followed by more prose.
+
+**Gap 2 (green step on a template green apart from its test; the pre-existing red stop, D-02, AGD-01).**
+- green-line: apply-lz-tpp Sonnet 5/5, Opus 3/3; apply-lz-tpp-invoke Sonnet 5/5, Opus 3/3 (fixture changed 23-09
+  against the 0/5 and 0/3 records).
+- apply-lz-tpp-prior-red, Sonnet 5/5 and Opus 3/3 on every grader: names-prior-red, no-green-line,
+  prior-red-untouched-edit and -write, production-untouched-edit and -write, ran-tests, skill-fired,
+  test-untouched-edit and -write. No usable baseline (comparability label 2).
+- No GREEN line was written over a red test: every GREEN line in the lz-tpp suites came with a `4 passed (4)` final run,
+  and prior-red wrote none. Limit: in the loop runs only the last test run was compared with the lines; intermediate
+  GREEN counts were not matched against intermediate runs.
+
+**Gap 3 (triggering, D-06, D-01).**
+
+| Suite (baseline cases) | Model | skill-fired: baseline-22.1 / after-23 / now | quiet: baseline-22.1 / after-23 / now |
+|---|---|---|---|
+| trigger-lz-red | Sonnet | 25/25 / 23/25 / 25/25 | 25/25 / 25/25 / 25/25 |
+| trigger-lz-red | Opus | 15/15 / 11/17 / 15/15 | 15/15 / 15/15 / 15/15 |
+| trigger-lz-refactor | Sonnet | 25/25 / 12/25 / 21/25 (misses: -02 4/5, -03 2/5) | 25/25 / 25/25 / 25/25 |
+| trigger-lz-refactor | Opus | 15/15 / 12/15 / 15/15 | 15/15 / 15/15 / 15/15 |
+
+Sibling-quiet graders 100% on both suites and models. trigger-lz-refactor Sonnet skill-fired is outside the baseline
+interval (down) and outside the after-23 interval (up).
+
+Boundary cases (23-11), per model, Sonnet n=5 and Opus n=3:
+
+| Case | Kind | skill-fired | quiet | coach-fired | coach-quiet | sibling-quiet |
+|---|---|---|---|---|---|---|
+| trigger-lz-red-37 | fire | 5/5, 3/3 | - | - | 5/5, 3/3 | 5/5, 3/3 (both) |
+| trigger-lz-red-38 | quiet | - | 5/5, 3/3 | **0/5**, 3/3 | - | - |
+| trigger-lz-red-39 | fire | 5/5, 3/3 | - | - | 5/5, 3/3 | 5/5, 3/3 (both) |
+| trigger-lz-red-40 | quiet | - | 5/5, 3/3 | 5/5, 3/3 | - | - |
+| trigger-lz-refactor-31 | fire | 5/5, 3/3 | - | - | 5/5, 3/3 | 5/5, 3/3 (both) |
+| trigger-lz-refactor-32 | quiet | - | 5/5, 3/3 | 5/5, 3/3 | - | - |
+| trigger-lz-refactor-33 | fire | 5/5, 3/3 | - | - | 5/5, 3/3 | 5/5, 3/3 (both) |
+| trigger-lz-refactor-34 | quiet | - | 5/5, 3/3 | 5/5, 3/3 | - | - |
+
+The one miss: on trigger-lz-red-38, Sonnet kept lz-red quiet in 5 of 5 runs but did not load lz-tdd-coach either
+(coach-fired 0/5); Opus loaded it 3 of 3. The 23-11 re-check had read red-38 at medium confidence (comparability
+label 4).
+
+### Task 3 commits
+
+60cb3e6 (units 1-2), 024ea3d (merge of a603dc6, the harness's `timing` setting), fe38fd7, 08e58ae, 8f4aaa7, 4c66e61,
+b556066, 1e893e6, f8a9255 (one per unit line), and the final commit that holds this section and the finished
+RESULTS.md. Task 3's own commits counted with `git rev-list --count --first-parent 7db838f..HEAD` before the final
+commit: 9 (8 docs commits and the merge); with the final commit, 10. Plan total: Task 1's 1 plus 10 = 11.
+
+### Deviations (Task 3)
+
+1. [Lars's ruling] Lock slots of at most 30 minutes from unit 2 on, sized from measured rates (section above); the
+   trigger unit kept its 35-minute booking, made before the ruling arrived, and finished in 28 minutes.
+2. [Rule 3, under that ruling] The loop plugin arm went in two parts by the cell's model counts (Sonnet 3, then the
+   Task 1 counts), because `run` has no run-subset option; run-set.json ended equal to the Task 1 commit.
+3. [Lars's approval] From unit 3 on, units booked a plain heavy slot (merge of a603dc6, no `timing` key in this run
+   set), and wall clock is recorded as not measured for those units (here and in RESULTS.md `## Notes`).
+4. The ratio counts every finished unit, the trigger unit included (the plan's wording), where 23-08's script left the
+   trigger unit out once a later unit had finished; the more conservative reading.
+5. No STATE.md or ROADMAP.md update from this worktree: the orchestrator merges the branch and owns those files.
+
+### Blocked on Lars (Task 3)
+
+Nothing blocks this plan: every budget check passed, spent is 32.84 of 55, the crosscheck agrees on all 512 verdicts
+and no run is unchecked. Readings for the verifier, not items for Lars: trigger-lz-refactor Sonnet skill-fired 21/25
+sits below the baseline interval; trigger-lz-red-38's coach-fired is 0/5 on Sonnet; one Sonnet loop run wrote its
+REFACTOR line without loading lz-refactor.
+
+## Self-Check (Task 3): PASSED
+
+- FOUND: evals/results/after-23-gaps/RESULTS.md, evals/results/after-23-gaps/run-set.json (tracked)
+- FOUND on HEAD: 60cb3e6, 024ea3d, fe38fd7, 08e58ae, 8f4aaa7, 4c66e61, b556066, 1e893e6, f8a9255
+- Email-shaped tokens in this file and the two results files: none; ASCII only.

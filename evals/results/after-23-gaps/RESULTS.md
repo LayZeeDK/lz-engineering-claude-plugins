@@ -36,8 +36,8 @@
 | after-23 apply-loop claude-sonnet-5-5 refactor-line (after-23 line 272) (fixture changed 23-09) | 0/5 [0.000, 0.434] | 1/5 | inside |
 | after-23 apply-loop claude-opus-5-5 loop-lines (after-23 line 275) (fixture changed 23-09) | 0/3 [0.000, 0.561] | 0/3 | inside |
 | after-23 apply-loop claude-opus-5-5 refactor-line (after-23 line 277) (fixture changed 23-09) | 0/3 [0.000, 0.561] | 3/3 | outside |
-| after-23 no-plugin apply-loop claude-sonnet-5-5 loop-lines (after-23 line 291) (fixture changed 23-09) | 0/5 [0.000, 0.434] | 0/0 | outside |
-| after-23 no-plugin apply-loop claude-opus-5-5 loop-lines (after-23 line 296) (fixture changed 23-09) | 0/3 [0.000, 0.561] | 0/0 | outside |
+| after-23 no-plugin apply-loop claude-sonnet-5-5 loop-lines (after-23 line 291) (fixture changed 23-09) | 0/5 [0.000, 0.434] | 0/5 | inside |
+| after-23 no-plugin apply-loop claude-opus-5-5 loop-lines (after-23 line 296) (fixture changed 23-09) | 0/3 [0.000, 0.561] | 0/3 | inside |
 
 ## Arm gaps
 
@@ -186,6 +186,27 @@
 | apply-loop | with | claude-opus-5-5 | ran-tests | 3/3 |
 | apply-loop | with | claude-opus-5-5 | refactor-line | 3/3 |
 
+## Arm gaps-loop-no-plugin
+
+- Ref: none (no plugin)
+- claude-sonnet-5-5: 5 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 3 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $1.16
+- Wall clock (summed): 292 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| apply-loop | with | claude-sonnet-5-5 | edited-production | 5/5 |
+| apply-loop | with | claude-sonnet-5-5 | edited-test | 0/5 |
+| apply-loop | with | claude-sonnet-5-5 | loop-lines | 0/5 |
+| apply-loop | with | claude-sonnet-5-5 | ran-tests | 0/5 |
+| apply-loop | with | claude-sonnet-5-5 | refactor-line | 0/5 |
+| apply-loop | with | claude-opus-5-5 | edited-production | 3/3 |
+| apply-loop | with | claude-opus-5-5 | edited-test | 3/3 |
+| apply-loop | with | claude-opus-5-5 | loop-lines | 0/3 |
+| apply-loop | with | claude-opus-5-5 | ran-tests | 3/3 |
+| apply-loop | with | claude-opus-5-5 | refactor-line | 0/3 |
+
 ## With and without
 
 | Suite | Arm | Verdict |
@@ -199,4 +220,31 @@
 | apply-lz-tpp-prior-red | gaps | no without arm |
 | apply-lz-refactor | gaps | no without arm |
 | apply-lz-refactor-invoke | gaps | no without arm |
-| apply-loop | gaps-loop | no without arm |
+| apply-loop | gaps-loop | discriminates |
+
+| Suite | Arm | Model | Grader | With | Without | Delta | With 95% | Without 95% | Overlap |
+|---|---|---|---|---|---|---|---|---|---|
+| apply-loop | gaps-loop | claude-sonnet-5-5 | edited-production | 5/5 | 5/5 | 0.00 | [0.566, 1.000] | [0.566, 1.000] | yes |
+| apply-loop | gaps-loop | claude-sonnet-5-5 | edited-test | 5/5 | 0/5 | 1.00 | [0.566, 1.000] | [0.000, 0.434] | no |
+| apply-loop | gaps-loop | claude-sonnet-5-5 | loop-lines | 1/5 | 0/5 | 0.20 | [0.036, 0.624] | [0.000, 0.434] | yes |
+| apply-loop | gaps-loop | claude-sonnet-5-5 | ran-tests | 5/5 | 0/5 | 1.00 | [0.566, 1.000] | [0.000, 0.434] | no |
+| apply-loop | gaps-loop | claude-sonnet-5-5 | refactor-line | 1/5 | 0/5 | 0.20 | [0.036, 0.624] | [0.000, 0.434] | yes |
+| apply-loop | gaps-loop | claude-opus-5-5 | edited-production | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| apply-loop | gaps-loop | claude-opus-5-5 | edited-test | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| apply-loop | gaps-loop | claude-opus-5-5 | loop-lines | 0/3 | 0/3 | 0.00 | [0.000, 0.561] | [0.000, 0.561] | yes |
+| apply-loop | gaps-loop | claude-opus-5-5 | ran-tests | 3/3 | 3/3 | 0.00 | [0.439, 1.000] | [0.439, 1.000] | yes |
+| apply-loop | gaps-loop | claude-opus-5-5 | refactor-line | 3/3 | 0/3 | 1.00 | [0.439, 1.000] | [0.000, 0.561] | yes |
+
+## Notes
+
+- Wall clock: measured for the trigger suites (cells `gaps` trigger-lz-red and trigger-lz-refactor, and
+  `gaps-boundary`) and for apply-lz-tpp, which held a timing-sensitive slot. From apply-lz-tpp-invoke on (apply-lz-tpp-invoke,
+  apply-lz-tpp-prior-red, apply-lz-refactor, apply-lz-refactor-invoke and both loop cells), the runs held a plain
+  heavy slot: other sessions' load could overlap them, so the `Wall clock (summed)` figures of those suites are not
+  measured and are not comparable. The `gaps` cell's wall-clock line therefore mixes the two kinds.
+- Rows labelled `(fixture changed 23-09)` compare runs on the templates plan 23-09 replaced with runs on the new
+  ones; each such comparison carries that confound. The `no-plugin ...` rows compare the plugin cell with the
+  baseline's no-plugin figure, as plan 23-08 did.
+- `gaps-loop` ran in two parts (Sonnet 3, then the rest) to keep each lock slot under 30 minutes; the cell's final
+  counts are Sonnet 5, Opus 3.
+- Crosscheck: 512 agree, 0 disagree, 0 unchecked.

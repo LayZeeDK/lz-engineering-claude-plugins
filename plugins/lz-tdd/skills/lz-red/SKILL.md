@@ -168,7 +168,7 @@ reference leaf that carries the detail; do not restate a leaf's content here.
    not-yet-defined symbol counts as that failure. Read that clause at its own scope: it governs when to
    stop WRITING the test, and it is not yet the bar you hand forward. Law 2 sizes the test; step 5
    decides what you hand to the green step. Two different questions that happen to share the word
-   failure. (Law 3 is step 6.) The owned spine and the
+   failure. (Law 3 is step 6.) The spine and the
    test-selection moves -- running test list, one small step, the degenerate starter case, and
    triangulation -- live in
    [references/three-laws-and-test-selection.md](references/three-laws-and-test-selection.md); read it
@@ -204,7 +204,7 @@ reference leaf that carries the detail; do not restate a leaf's content here.
    the green step, and that is lz-tpp's job, not this skill's. The only production code the red step
    writes is the not-implemented stand-in from "Doing the step". Always qualify the word "stub" by
    side: a production-side stub is the symbol's own unwritten implementation, while a
-   collaborator-side stub stands in for something else entirely. Owned sources assign the bare word to
+   collaborator-side stub stands in for something else entirely. Common usage assigns the bare word to
    opposite sides, so when a developer uses it unqualified, settle which side they mean from the code
    and the request, and ask only when neither settles it.
 

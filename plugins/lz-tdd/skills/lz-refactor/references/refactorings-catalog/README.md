@@ -7,8 +7,8 @@ per-refactoring leaf file, never inlined here.
 
 Marker legend:
 
-- `[web-only]`: listed in the online version of this catalog but not in the printed one (the only
-  such entry is Return Modified Value).
+- `[web-only]`: a later addition outside the core printed list (the only such entry is Return
+  Modified Value).
 
 ## A first set of refactorings (the basic set)
 

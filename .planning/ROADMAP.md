@@ -68,7 +68,7 @@ validation deps live only in a dev-only eval workspace.
 - [x] **Phase 22: Three-way classifier correctness (lz-refactor + lz-red)** - Make the three skills' request classifiers exhaustive, mutually exclusive, and keyed on one axis, so no request in the red-green-refactor loop falls through or is claimed by two skills (ADDED 2026-08-03) (completed 2026-08-03)
 - [x] **Phase 22.1: Eval harness on claude plugin eval and slim claude -p, plus a baseline on today's skill text** (INSERTED 2026-11-24, moved from Phase 24) (completed 2026-11-28)
 - [x] **Phase 23: Agent-as-developer conversion of lz-red, lz-tpp and lz-refactor, plus the new lz-tdd-coach skill** (completed 2026-12-01)
-- [ ] **Phase 23.1: Source-name sweep of lz-tdd** (INSERTED 2026-11-24)
+- [x] **Phase 23.1: Source-name sweep of lz-tdd** (INSERTED 2026-11-24) (completed 2026-12-03)
 - [ ] **Phase 23.1.1: Sonnet trigger lift for lz-refactor and lz-tdd-coach** (INSERTED 2026-12-01)
 - [ ] **Phase 23.1.2: Reference-reading lift for lz-tdd skills** (INSERTED 2026-12-03)
 - [ ] **Phase 23.2: TDDux identity** (INSERTED 2026-11-26)

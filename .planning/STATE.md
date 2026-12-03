@@ -51,7 +51,10 @@ written by a previous session is the author's reading too, so measure the PREMIS
 
 
 Phase: 23.1 -- Source-name sweep of lz-tdd: 8 plans in 6 waves, planned 2026-11-30; all 8 merged by 2026-12-03 (plan
-08's names A/B e538a5ca). Phase-close chain next. Then 23.1.1 (Sonnet trigger lift, paid run approved at a cap of
+08's names A/B e538a5ca). COMPLETED 2026-12-03: verification 45/47 with both human items answered (2e429d08), code
+review fixed WR-01..04 (051682d1), security 23/23 closed (1f0e704a), validation nyquist-compliant (1fcd5fb0), learnings
+extracted (23.1-LEARNINGS.md). Estimate recalibration skipped by Lars's 2026-12-01 ruling to leave
+estimation-calibration.json as it is. Next: 23.1.1 (Sonnet trigger lift, paid run approved at a cap of
 about 31 USD), then 23.1.2 (reference-reading lift, inserted 2026-12-03 on Lars's verbatim "1: OK"; free transcript
 analysis first, paid rerun gated on his cap), then 23.2 (TDDux identity).
 

@@ -164,12 +164,14 @@ function readCredits(text: string): { credits: Credit[]; problems: string[] } {
 
 const subtitleSeparator = /: |, /;
 
-// A title as written and, for "Title: A Subtitle" or "Title, A Subtitle", the short title; a "The" title also without
-// "The". A one-word form such as "Boundaries" is a plain word in the plugin's prose, so only forms of two words or more
-// count.
+// A title as written and, for "Title: A Subtitle" or "Title, A Subtitle", the short title; for a short title "Words of
+// Something", the words before " of ", as in "99 Bottles", when two or more stay after a leading "The"; and a "The" title
+// also without "The". A one-word form such as "Boundaries" is a plain word in the plugin's prose, so only forms of two
+// words or more count.
 function titleForms(title: string): string[] {
   const short = title.split(subtitleSeparator)[0] ?? title;
-  const forms = short === title ? [title] : [title, short];
+  const beforeOf = short.split(' of ')[0] ?? short;
+  const forms = [...new Set([title, short, ...(/\s/.test(beforeOf.replace(/^The /, '')) ? [beforeOf] : [])])];
 
   return forms.flatMap((form) => (form.startsWith('The ') ? [form, form.slice(4)] : [form])).filter((form) => /\s/.test(form));
 }
@@ -194,13 +196,31 @@ export function creditNeedles(text: string, concepts: readonly Concept[] = conce
 }
 
 // Forms that stand in for a source without naming it, so ATTRIBUTION.md cannot list them: pronouns and "the book"
-// phrases in any case, group labels and acronyms in prose only as written (a lower-case "gof" belongs to the token
-// rules), and the hyphenated labels and the blog host in any case.
-const pronounAndPhraseStandIns = /\b(?:she|hers?|he|his|him|himself|the (?:book|talk|article|essay|post|chapter|blog|authors?))\b/gi;
-const labelStandIns = /\b(?:GoF|Gang of Four|GOOS|POODR|Uncle Bob)\b/g;
+// phrases in any case, group labels and the readers' abbreviations of credited books in prose only as written (a
+// lower-case "gof" belongs to the token rules), and the hyphenated labels and the blog host in any case. ATTRIBUTION.md
+// lists each book by its full title, and an abbreviation such as TDDbE or xUTP is a convention, not the title's
+// initials, so the abbreviations are listed here.
+// A phrase joined by a hyphen, as in "the post-refactor run", and the author of a test or of code are ordinary prose.
+const pronounAndPhraseStandIns =
+  /\b(?:she|hers?|he|his|him|himself|the (?:book|talk|article|essay|post|chapter|blog)(?!-)|the authors?(?! of (?:the|an?|this|that|each|every) (?:tests?|code|changes?|commits?|functions?|class(?:es)?|methods?|modules?)\b))\b/gi;
+const labelStandIns = /\b(?:GoF|Gang of Four|GOOS|POODR|Uncle Bob|TDD[bB]E|TDD [bB]y Example|WELC|[xX]UTP)\b/g;
 const joinedLabelStandIns = /(?<![a-z0-9])(?:gang-of-four|uncle-bob|cleancoder)(?![a-z0-9])/gi;
-// Group labels that name a source as a folder or file name, as in "gof-catalog".
-const pathLabels: readonly string[] = ['gof', 'goos', 'poodr'];
+// Group labels and abbreviations that name a source as a folder or file name, as in "gof-catalog".
+const pathLabels: readonly string[] = ['gof', 'goos', 'poodr', 'tddbe', 'welc', 'xutp'];
+
+export interface OrdinaryWord {
+  readonly token: string;
+  readonly reason: string;
+}
+
+// A credited surname that is also an ordinary word counts as a token only inside a path, so "wake-up", `wake()` and
+// "northwind" stay; the full name, the surname as written and in all caps in prose, and a path holding it still count.
+// Each entry is a visible decision with its reason.
+const ordinaryWords: readonly OrdinaryWord[] = [
+  { token: 'wake', reason: 'an ordinary word, as in "wake-up" and a `wake()` call' },
+  { token: 'north', reason: 'an ordinary word, as in a "north-south" split' },
+  { token: 'helm', reason: 'an ordinary word, and the name of a deployment tool a code span may hold' },
+];
 
 function surname(name: string): string {
   return name.split(' ').at(-1) ?? name;
@@ -231,21 +251,41 @@ function titlePattern(title: string): RegExp {
 
 // A surname or group label is a token in any case where it is joined to the text around it: after a link target's
 // "](", a slash, a hyphen, an underscore, a dot or a quote, or before a hyphen, a slash, an underscore, a file extension
-// or a quote, as in "ash-notes.md", "../ash/", "gof / ash" and a JSON "ash"; inside a code span; or anywhere in a URL,
-// as in "example.org/joash".
+// or a quote, as in "ash-notes.md", "../ash/", "gof / ash" and a JSON "ash"; inside a code span, a backtick run of any
+// length opening it; or anywhere in a URL, as in "example.org/joash".
+// shortcut: a span is found by the parity of backtick runs, so a span holding a shorter run (``a ` b``) misreads the
+// rest of its line; parse spans as CommonMark does when shipped text uses that form.
 function tokenPatterns(needles: readonly string[]): RegExp[] {
   const any = `(?:${needles.map(phrase).join('|')})`;
+  const run = '`+(?!`)';
 
   return [
     new RegExp(`(?:(?<=\\]\\(|[-/_."]|/ )${any}(?![a-z0-9])|(?<![a-z0-9])${any}(?=[-/_"]|\\s/|\\.[a-z]))`, 'gi'),
-    new RegExp(`(?<![a-z0-9])${any}(?![a-z0-9])(?<=^(?:[^\`\\n]*\`[^\`\\n]*\`)*[^\`\\n]*\`[^\`\\n]*)(?=[^\`\\n]*\`)`, 'gim'),
+    new RegExp(
+      `(?<![a-z0-9])${any}(?![a-z0-9])(?<=^(?:[^\`\\n]*${run}[^\`\\n]*${run})*[^\`\\n]*${run}[^\`\\n]*)(?=[^\`\\n]*\`)`,
+      'gim',
+    ),
     new RegExp(`${any}(?<=[a-z]://[^\\s)>\\]"]*)`, 'gi'),
   ];
 }
 
+// An ordinary-word surname is a token only as a whole path segment: after a link target's "](" or a slash, or before a
+// slash or a file name ending in .md or .json, as in "refs/wake-notes.md" and "north.md".
+function pathTokenPatterns(needles: readonly string[]): RegExp[] {
+  if (needles.length === 0) {
+    return [];
+  }
+
+  const any = `(?:${needles.map(phrase).join('|')})`;
+
+  return [new RegExp(`(?:(?<=\\]\\(|/)${any}(?![a-z0-9])|(?<![a-z0-9])${any}(?=(?:[-_.][a-z0-9]+)*(?:\\.(?:md|json)\\b|/)))`, 'gi')];
+}
+
 function needlePatterns(titles: readonly string[], authors: readonly string[]): RegExp[] {
   const surnames = [...new Set(authors.map(surname))];
-  const prose = [...new Set([...authors, ...surnames])].map((name) => wholeWords(phrase(name)));
+  const prose = [...new Set([...authors, ...surnames].flatMap((name) => [name, name.toUpperCase()]))].map((name) => wholeWords(phrase(name)));
+  const ordinary = new Set(ordinaryWords.map(({ token }) => token));
+  const tokens = [...surnames, ...pathLabels];
 
   return [
     chapterCitation,
@@ -254,7 +294,8 @@ function needlePatterns(titles: readonly string[], authors: readonly string[]): 
     joinedLabelStandIns,
     ...titles.map(titlePattern),
     ...prose,
-    ...tokenPatterns([...surnames, ...pathLabels]),
+    ...tokenPatterns(tokens.filter((token) => !ordinary.has(token.toLowerCase()))),
+    ...pathTokenPatterns(tokens.filter((token) => ordinary.has(token.toLowerCase()))),
   ];
 }
 

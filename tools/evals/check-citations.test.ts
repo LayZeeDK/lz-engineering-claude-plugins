@@ -363,10 +363,13 @@ test('the committed ATTRIBUTION.md parses without a problem into these needles, 
       'xUnit Test Patterns: Refactoring Test Code',
       'xUnit Test Patterns',
       '99 Bottles of OOP',
+      '99 Bottles',
       'Practical Object-Oriented Design: An Agile Primer Using Ruby',
       'Practical Object-Oriented Design',
       'The Magic Tricks of Testing',
       'Magic Tricks of Testing',
+      'The Magic Tricks',
+      'Magic Tricks',
       'The Design of Tests',
       'Design of Tests',
       'TDD: Where Did It All Go Wrong?',
@@ -441,6 +444,100 @@ test('entries under Technical references add no title and no author', () => {
     authors: ['Jo Ash', 'Pat Quill', 'Sam Wren'],
     problems: [],
   });
+});
+
+test('a title "Words of Something" also yields the words before " of ", when two or more words stay after "The"', () => {
+  assert.deepEqual(
+    creditNeedles(attribution({ books: '- Jo Ash, _Ninety Bottles of Code_ (2001).', talks: '- Pat Quill: The Long Tricks of Testing (2010); The Shape of Tests.' }), [])
+      .titles,
+    [
+      'Ninety Bottles of Code',
+      'Ninety Bottles',
+      'The Long Tricks of Testing',
+      'Long Tricks of Testing',
+      'The Long Tricks',
+      'Long Tricks',
+      'The Shape of Tests',
+      'Shape of Tests',
+      'Plain Piece',
+    ],
+  );
+  assert.deepEqual(
+    byLine(citations({ 'ATTRIBUTION.md': attribution({ books: '- Jo Ash, _Ninety Bottles of Code_ (2001).' }), 'notes.md': 'Per Ninety Bottles, name it.' })),
+    ['1 Ninety Bottles'],
+  );
+});
+
+test('the common abbreviations of credited books are reported, and as tokens inside a path', () => {
+  const text = [
+    'As in TDDbE, TDDBE, TDD by Example and TDD By Example, fake it first.',
+    'WELC and xUTP agree; see welc-notes.md and refs/xutp/.',
+    'A welcome tddbe in prose stays.',
+  ].join('\n');
+
+  assert.deepEqual(byLine(citations({ 'notes.md': text })), [
+    '1 TDDbE',
+    '1 TDDBE',
+    '1 TDD by Example',
+    '1 TDD By Example',
+    '2 WELC',
+    '2 xUTP',
+    '2 welc',
+    '2 xutp',
+  ]);
+});
+
+test('an author name or surname in all caps is reported in prose', () => {
+  assert.deepEqual(byLine(citations({ 'notes.md': 'ASH said so, and so did JO ASH; Ash too.' })), ['1 ASH', '1 JO ASH', '1 Ash']);
+});
+
+test('a surname inside a double-backtick code span is reported, and text after a closed span is not inside one', () => {
+  assert.deepEqual(byLine(citations({ 'notes.md': 'Read ``ash`` here.\nRun ``make`` and then quill stays.\nRun ``make`` then `quill`.' })), [
+    '1 ash',
+    '3 quill',
+  ]);
+});
+
+const ordinaryWordCredits = attribution({ articles: '- Bill Wake: Plain Piece (2003).\n- Dan North: Other Piece (2006).\n- Ann Helm: Third Piece (2007).' });
+
+test('a surname that is an ordinary word stays clean in a hyphenated compound, a code span, inside a URL word and in prose', () => {
+  const text = [
+    'A martini, a beckoning wake-up and an owner.',
+    'A north-south split; north and wake in prose.',
+    'Call `wake()` then `helm` and `north`.',
+    'See https://example.org/docs/wakeup.html and https://example.org/northwind/.',
+    'Before the post-refactor run, check the author of the test and the authors of each change.',
+  ].join('\n');
+
+  assert.deepEqual(citations({ 'ATTRIBUTION.md': ordinaryWordCredits, 'notes.md': text }), []);
+});
+
+test('a surname that is an ordinary word is still reported as a full name, as written, in all caps and inside a path', () => {
+  const text = [
+    'Bill Wake and Dan North agree; Wake said so, and HELM too.',
+    'See refs/wake-notes.md, [n](north.md), `references/helm/x.md` and https://example.org/wake/.',
+    'The post says so, and so does the author.',
+  ].join('\n');
+
+  assert.deepEqual(byLine(citations({ 'ATTRIBUTION.md': ordinaryWordCredits, 'notes.md': text })), [
+    '1 Bill Wake',
+    '1 Dan North',
+    '1 Wake',
+    '1 HELM',
+    '2 wake',
+    '2 north',
+    '2 helm',
+    '2 wake',
+    '3 The post',
+    '3 the author',
+  ]);
+});
+
+test('a surname that is not an ordinary word is still reported in a hyphenated compound, a code span and inside a URL word', () => {
+  assert.deepEqual(
+    byLine(citations({ 'notes.md': 'An ash-up, a `quill()` call and https://example.org/joashwind/.' })),
+    ['1 ash', '1 quill', '1 ash'],
+  );
 });
 
 test('a title holding a regex metacharacter matches only its literal text', () => {

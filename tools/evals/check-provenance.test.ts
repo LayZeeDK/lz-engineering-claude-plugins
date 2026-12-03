@@ -79,6 +79,42 @@ test('a Sources heading is a planning note with a tab or several spaces after ##
   assert.deepEqual(notes('##\tSources\n##  Sources\n   ## Sources\n    ## Sources is code'), ['1 ## Sources', '2 ## Sources', '3 ## Sources']);
 });
 
+test('a Sources or Source heading at any level is a planning note, also with a parenthetical or colon after it', () => {
+  assert.deepEqual(notes('# Sources\n### Sources\n## Source\n###### SOURCES:\n## Sources (placeholder)'), [
+    '1 # Sources',
+    '2 ### Sources',
+    '3 ## Source',
+    '4 ###### SOURCES',
+    '5 ## Sources',
+  ]);
+});
+
+test('a Source: or Sources: label is a planning note in bold, after a list marker or quote, and as Source tags:', () => {
+  const text = [
+    '**Source:** a talk',
+    '**Sources**: a talk',
+    '- Source: a talk',
+    '  * Source: owned, oracle-verified',
+    '1. Source: a talk',
+    '> Source: a talk',
+    'Sources: a talk',
+    'Source tags: x',
+    '- __Source tag__: x',
+  ].join('\n');
+
+  assert.deepEqual(notes(text), [
+    '1 **Source:',
+    '2 **Sources**:',
+    '3 Source:',
+    '4 Source:',
+    '5 Source:',
+    '6 Source:',
+    '7 Sources:',
+    '8 Source tags:',
+    '9 __Source tag__:',
+  ]);
+});
+
 test('every shipped file gets the rules, ATTRIBUTION.md included', () => {
   const dir = repo('Clean.', { 'plugins/lz-tdd/ATTRIBUTION.md': '# Attribution\n\nCredit rule LAW-02.\n' });
 
@@ -90,7 +126,8 @@ test('text that only looks like a planning id or note is not one', () => {
     'Ticket T-1, a Tier-1 pattern, Law-3, UTF-8, ISO-8601, ES-2015, x-10 and A-1.',
     'Each phase 2 build; a Source: label mid-line; ### Sources and sinks; planning/ alone.',
     '### Sources and sinks',
-    'Sources: are not the label.',
+    '## Source code layout',
+    'Source code and a Sources list are not the label.',
   ].join('\n');
 
   assert.deepEqual(notes(text), []);

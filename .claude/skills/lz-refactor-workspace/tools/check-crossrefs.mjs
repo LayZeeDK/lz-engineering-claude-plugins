@@ -27,6 +27,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 // tools -> lz-refactor-workspace -> skills -> .claude -> repo root
 const repoRoot = path.resolve(here, "..", "..", "..", "..");
 const REFERENCES = path.join(repoRoot, "plugins", "lz-tdd", "skills", "lz-refactor", "references");
+// The plugin-wide references dir: red-green-refactor.md lives here since commit 23c8ee2 (see check-backing.mjs).
+const PLUGIN_REFERENCES = path.join(repoRoot, "plugins", "lz-tdd", "references");
 const CATALOG = path.join(REFERENCES, "refactorings-catalog");
 const KERIEVSKY = path.join(REFERENCES, "pattern-refactorings-catalog");
 const GOF = path.join(REFERENCES, "patterns-catalog");
@@ -121,19 +123,22 @@ if (fs.existsSync(SMELLS_INDEX)) {
 }
 
 // Phase 9 (D-09, RESEARCH Pitfall 3): add SKILL.md + principles.md + the 3 backing refs as SOURCES so
-// their outbound coach cross-links and the Beck->Fowler links get resolution-checked. Each is
-// existsSync-guarded so the 2 absent Beck files (pre-Wave-2) are simply skipped -- the same
-// extend-the-source-set move 08.1 (gof/extra) and 08.2 (functional) made. principles.md stays a
-// file-level hub TARGET below; adding it as a SOURCE is orthogonal (its outbound links get checked).
+// their outbound coach cross-links and the Beck->Fowler links get resolution-checked -- the same
+// extend-the-source-set move 08.1 (gof/extra) and 08.2 (functional) made. A listed file that does
+// not exist FAILS, like the scan floor below: a skipped entry would leave its links unchecked while
+// the list says they are checked. principles.md stays a file-level hub TARGET below; adding it as a
+// SOURCE is orthogonal (its outbound links get checked).
 for (const extra of [
   path.join(REFERENCES, "..", "SKILL.md"), // the coach router, one dir UP from references/
   path.join(REFERENCES, "principles.md"),
-  path.join(REFERENCES, "red-green-refactor.md"),
+  path.join(PLUGIN_REFERENCES, "red-green-refactor.md"),
   path.join(REFERENCES, "tidying.md"),
   path.join(REFERENCES, "refactoring-without-tests.md"),
 ]) {
   if (fs.existsSync(extra)) {
     sourceFiles.push(extra);
+  } else {
+    report(false, "listed source file exists", path.relative(repoRoot, extra));
   }
 }
 

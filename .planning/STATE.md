@@ -152,8 +152,8 @@ it. 4: OK 5: OK"):
 Last activity: 2026-12-03 -- Phase 23.1 wave 6 complete: 23.1-08 names A/B merged (e538a5ca). 240 of 240 runs,
 43.19 of 51 USD. The pre-registered rule reads "no-names does worse": 5 of 170 comparisons fall below the
 names-restored 95% Wilson interval (chance about 4.3), 3 of them Opus leaf-read at n=3; 3 fall above it. Keeping the
-no-names text or acting on the rows is Lars's call (23.1-08-SUMMARY `## Verdict`); the run continues with the no-names
-text as the default. Parts 4-8 ran without the heavy lock (Lars, 2026-12-03, verbatim: "Do not use heavy locks
+no-names text or acting on the rows was Lars's call (23.1-08-SUMMARY `## Verdict`); Claude recommended keeping the
+no-names text. Lars, 2026-12-03, verbatim: "1: OK" -- the shipped no-names text stays. Parts 4-8 ran without the heavy lock (Lars, 2026-12-03, verbatim: "Do not use heavy locks
 anymore. No other sessions are running."). Checks with tsc, both workspace checks and plugin validate --strict pass
 after the merge. D-05 send to the lz-oop session owed: that session is not running.
 Prior activity: 2026-12-01 -- Phase 23.1 wave 5 complete: 23.1-07 merged (ba731ca6). check-citations runs over

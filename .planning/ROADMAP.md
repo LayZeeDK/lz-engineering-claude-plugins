@@ -70,6 +70,7 @@ validation deps live only in a dev-only eval workspace.
 - [x] **Phase 23: Agent-as-developer conversion of lz-red, lz-tpp and lz-refactor, plus the new lz-tdd-coach skill** (completed 2026-12-01)
 - [ ] **Phase 23.1: Source-name sweep of lz-tdd** (INSERTED 2026-11-24)
 - [ ] **Phase 23.1.1: Sonnet trigger lift for lz-refactor and lz-tdd-coach** (INSERTED 2026-12-01)
+- [ ] **Phase 23.1.2: Reference-reading lift for lz-tdd skills** (INSERTED 2026-12-03)
 - [ ] **Phase 23.2: TDDux identity** (INSERTED 2026-11-26)
 
 ## Phase Details
@@ -621,6 +622,26 @@ skills and measures that. A separate arm keeps each change's effect apart.
 Plans:
 - [ ] TBD (run /gsd-plan-phase 23.1.1 to break down)
 
+### Phase 23.1.2: Reference-reading lift for lz-tdd skills (INSERTED)
+
+**Goal:** The lz-tdd skills open the reference leaves their task needs. The leaf-read grader shows they often do not:
+Sonnet fails it 0/5 on most apply cases (after-23-gaps), several names-restored rows were 0/n in the 23.1 names A/B,
+and three of that A/B's five below-interval verdicts were Opus leaf-read at n=3.
+**Steps:** (1) a free analysis of the transcripts of the 23.1 names A/B and after-23-gaps runs: for each run that
+skipped its leaf, which leaf the task needed, which skill line points to it, and what the model did instead; (2) a fix
+to the skill text from that analysis, reviewed by thermos:thermo-nuclear-reviewer,
+thermos:thermo-nuclear-code-quality-reviewer and plugin-dev:skill-reviewer; (3) a priced leaf-read rerun with more
+than 3 runs a cell, which waits for Lars's yes on an option and a USD cap (estimate about 10-15 USD for the affected
+cells, inferred; every case about 31 USD an arm).
+**Why separate from 23.1.1:** 23.1.1 measures triggers; a skill-text change in the same run would confound it.
+**Lars, 2026-12-03, verbatim:** "1: OK" to inserting this phase after the trigger lift.
+**Requirements**: TBD
+**Depends on:** Phase 23.1.1
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 23.1.2 to break down)
+
 ### Phase 23.2: TDDux identity (INSERTED)
 
 **Goal:** The plugin, its marketplace and its skills carry the TDDux identity, tagline "If it quacks like a bug...",
@@ -654,7 +675,7 @@ replaced, for example in environment variables. Public environment variables sho
 environment variables should use `_TDDUX_INTERNAL_` but generally avoid environment variables." So the harness's
 `LZ_EVAL_*` variables are renamed too, and the phase first asks of each one whether it needs to exist.
 **Requirements**: TBD
-**Depends on:** Phase 23.1.1
+**Depends on:** Phase 23.1.2
 **Plans:** 0 plans
 
 Plans:

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -44,6 +44,16 @@ test('a named path that does not exist is a problem, not a crash', () => {
     problems: ['plugins/lz-tdd/refernces: no such file or folder'],
     files: [],
   });
+});
+
+test('a folder reached through a link is not walked', () => {
+  const dir = repo({ 'notes.md': 'x' });
+  const outside = `${root}/outside${String(repos)}`;
+  mkdirSync(outside, { recursive: true });
+  writeFileSync(`${outside}/elsewhere.md`, 'y');
+  symlinkSync(outside, `${dir}/plugins/lz-tdd/linked`, 'junction');
+
+  assert.deepEqual(scannedFiles(dir, ['plugins/lz-tdd']), { problems: [], files: ['plugins/lz-tdd/notes.md'] });
 });
 
 test('named files and folders are scanned, each file once', () => {

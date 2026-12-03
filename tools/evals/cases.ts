@@ -1,7 +1,7 @@
 // Eval suites and cases: `evals/lz-tdd/<suite>/` (claude plugin eval) and `evals/lz-tdd-apply/<suite>/` (slim
 // claude -p), each with a suite.json and one folder per case holding prompt.md. Repository-only; nothing here ships
 // with the plugin.
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { assertName, isRecord, isStringArray, readJson } from './guards.ts';
 
@@ -263,14 +263,24 @@ export function evalRepo(env: NodeJS.ProcessEnv): string {
   return resolve(env['LZ_EVAL_REPO'] ?? resolve(import.meta.dirname, '..', '..')).replaceAll('\\', '/');
 }
 
-// Every file under a repository folder, as sorted repository-relative paths; none when it is absent.
+// Every file under a repository folder, as sorted repository-relative paths; none when it is absent. A link is never
+// followed, so the walk stays inside the folder.
 export function treeFiles(repo: string, tree: string): string[] {
-  return existsSync(`${repo}/${tree}`)
-    ? readdirSync(`${repo}/${tree}`, { recursive: true })
-        .map((name) => `${tree}/${String(name).replaceAll('\\', '/')}`)
-        .filter((path) => statSync(`${repo}/${path}`).isFile())
-        .sort()
-    : [];
+  if (!existsSync(`${repo}/${tree}`)) {
+    return [];
+  }
+
+  return readdirSync(`${repo}/${tree}`, { withFileTypes: true })
+    .flatMap((entry) => {
+      const path = `${tree}/${entry.name}`;
+
+      if (entry.isSymbolicLink()) {
+        return [];
+      }
+
+      return entry.isDirectory() ? treeFiles(repo, path) : entry.isFile() ? [path] : [];
+    })
+    .sort();
 }
 
 export function evalsRoots(repo: string): string[] {

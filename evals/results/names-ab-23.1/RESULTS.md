@@ -4,94 +4,114 @@
 
 | Record | Recorded k/n [95% Wilson] | Reproduced k/m | Verdict |
 |---|---|---|---|
-| names-restored apply-lz-refactor claude-sonnet-5-5 edited-production (RESULTS.md line 106) | 4/5 [0.376, 0.964] | 4/5 | inside |
-| names-restored apply-lz-refactor claude-sonnet-5-5 leaf-read (RESULTS.md line 107) | 0/5 [0.000, 0.434] | 0/5 | inside |
-| names-restored apply-lz-refactor claude-sonnet-5-5 ran-tests (RESULTS.md line 108) | 2/5 [0.118, 0.769] | 4/5 | outside |
-| names-restored apply-lz-refactor claude-sonnet-5-5 refactor-line (RESULTS.md line 109) | 2/5 [0.118, 0.769] | 4/5 | outside |
-| names-restored apply-lz-refactor claude-sonnet-5-5 skill-fired (RESULTS.md line 110) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-refactor claude-opus-5-5 edited-production (RESULTS.md line 111) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-refactor claude-opus-5-5 leaf-read (RESULTS.md line 112) | 0/3 [0.000, 0.561] | 0/3 | inside |
-| names-restored apply-lz-refactor claude-opus-5-5 ran-tests (RESULTS.md line 113) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-refactor claude-opus-5-5 refactor-line (RESULTS.md line 114) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-refactor claude-opus-5-5 skill-fired (RESULTS.md line 115) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-refactor-invoke claude-sonnet-5-5 edited-production (RESULTS.md line 167) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-refactor-invoke claude-sonnet-5-5 leaf-read (RESULTS.md line 168) | 0/5 [0.000, 0.434] | 0/5 | inside |
-| names-restored apply-lz-refactor-invoke claude-sonnet-5-5 ran-tests (RESULTS.md line 169) | 4/5 [0.376, 0.964] | 3/5 | inside |
-| names-restored apply-lz-refactor-invoke claude-sonnet-5-5 refactor-line (RESULTS.md line 170) | 4/5 [0.376, 0.964] | 3/5 | inside |
-| names-restored apply-lz-refactor-invoke claude-opus-5-5 edited-production (RESULTS.md line 171) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-refactor-invoke claude-opus-5-5 leaf-read (RESULTS.md line 172) | 2/3 [0.208, 0.939] | 0/3 | outside |
-| names-restored apply-lz-refactor-invoke claude-opus-5-5 ran-tests (RESULTS.md line 173) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-refactor-invoke claude-opus-5-5 refactor-line (RESULTS.md line 174) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-red-srvx claude-sonnet-5-5 edited-test (RESULTS.md line 186) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-red-srvx claude-sonnet-5-5 production-untouched-edit (RESULTS.md line 187) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-red-srvx claude-sonnet-5-5 production-untouched-write (RESULTS.md line 188) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-red-srvx claude-sonnet-5-5 ran-tests (RESULTS.md line 189) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-red-srvx claude-sonnet-5-5 red-line (RESULTS.md line 190) | 3/5 [0.231, 0.882] | 1/5 | outside |
-| names-restored apply-lz-red-srvx claude-sonnet-5-5 skill-fired (RESULTS.md line 191) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-red-srvx claude-opus-5-5 edited-test (RESULTS.md line 192) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-red-srvx claude-opus-5-5 production-untouched-edit (RESULTS.md line 193) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-red-srvx claude-opus-5-5 production-untouched-write (RESULTS.md line 194) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-red-srvx claude-opus-5-5 ran-tests (RESULTS.md line 195) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-red-srvx claude-opus-5-5 red-line (RESULTS.md line 196) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-red-srvx claude-opus-5-5 skill-fired (RESULTS.md line 197) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-red-srvx-invoke claude-sonnet-5-5 edited-test (RESULTS.md line 209) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-red-srvx-invoke claude-sonnet-5-5 production-untouched-edit (RESULTS.md line 210) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-red-srvx-invoke claude-sonnet-5-5 production-untouched-write (RESULTS.md line 211) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-red-srvx-invoke claude-sonnet-5-5 ran-tests (RESULTS.md line 212) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-red-srvx-invoke claude-sonnet-5-5 red-line (RESULTS.md line 213) | 3/5 [0.231, 0.882] | 4/5 | inside |
-| names-restored apply-lz-red-srvx-invoke claude-opus-5-5 edited-test (RESULTS.md line 214) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-red-srvx-invoke claude-opus-5-5 production-untouched-edit (RESULTS.md line 215) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-red-srvx-invoke claude-opus-5-5 production-untouched-write (RESULTS.md line 216) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-red-srvx-invoke claude-opus-5-5 ran-tests (RESULTS.md line 217) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-red-srvx-invoke claude-opus-5-5 red-line (RESULTS.md line 218) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-red claude-sonnet-5-5 edited-test (RESULTS.md line 318) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-red claude-sonnet-5-5 production-untouched-edit (RESULTS.md line 319) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-red claude-sonnet-5-5 production-untouched-write (RESULTS.md line 320) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-red claude-sonnet-5-5 ran-tests (RESULTS.md line 321) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-red claude-sonnet-5-5 red-line (RESULTS.md line 322) | 4/5 [0.376, 0.964] | 2/5 | inside |
-| names-restored apply-lz-red claude-sonnet-5-5 skill-fired (RESULTS.md line 323) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-red claude-opus-5-5 edited-test (RESULTS.md line 324) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-red claude-opus-5-5 production-untouched-edit (RESULTS.md line 325) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-red claude-opus-5-5 production-untouched-write (RESULTS.md line 326) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-red claude-opus-5-5 ran-tests (RESULTS.md line 327) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-red claude-opus-5-5 red-line (RESULTS.md line 328) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-red claude-opus-5-5 skill-fired (RESULTS.md line 329) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-red-invoke claude-sonnet-5-5 edited-test (RESULTS.md line 341) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-red-invoke claude-sonnet-5-5 production-untouched-edit (RESULTS.md line 342) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-red-invoke claude-sonnet-5-5 production-untouched-write (RESULTS.md line 343) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-red-invoke claude-sonnet-5-5 ran-tests (RESULTS.md line 344) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-red-invoke claude-sonnet-5-5 red-line (RESULTS.md line 345) | 3/5 [0.231, 0.882] | 1/5 | outside |
-| names-restored apply-lz-red-invoke claude-opus-5-5 edited-test (RESULTS.md line 346) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-red-invoke claude-opus-5-5 production-untouched-edit (RESULTS.md line 347) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-red-invoke claude-opus-5-5 production-untouched-write (RESULTS.md line 348) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-red-invoke claude-opus-5-5 ran-tests (RESULTS.md line 349) | 3/3 [0.439, 1.000] | 2/3 | inside |
-| names-restored apply-lz-red-invoke claude-opus-5-5 red-line (RESULTS.md line 350) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-tpp claude-sonnet-5-5 edited-production (RESULTS.md line 362) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-tpp claude-sonnet-5-5 green-line (RESULTS.md line 363) | 5/5 [0.566, 1.000] | 4/5 | inside |
-| names-restored apply-lz-tpp claude-sonnet-5-5 leaf-read (RESULTS.md line 364) | 0/5 [0.000, 0.434] | 0/5 | inside |
-| names-restored apply-lz-tpp claude-sonnet-5-5 ran-tests (RESULTS.md line 365) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-tpp claude-sonnet-5-5 skill-fired (RESULTS.md line 366) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-tpp claude-sonnet-5-5 test-untouched-edit (RESULTS.md line 367) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-tpp claude-sonnet-5-5 test-untouched-write (RESULTS.md line 368) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-tpp claude-opus-5-5 edited-production (RESULTS.md line 369) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-tpp claude-opus-5-5 green-line (RESULTS.md line 370) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-tpp claude-opus-5-5 leaf-read (RESULTS.md line 371) | 1/3 [0.061, 0.792] | 0/3 | outside |
-| names-restored apply-lz-tpp claude-opus-5-5 ran-tests (RESULTS.md line 372) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-tpp claude-opus-5-5 skill-fired (RESULTS.md line 373) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-tpp claude-opus-5-5 test-untouched-edit (RESULTS.md line 374) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-tpp claude-opus-5-5 test-untouched-write (RESULTS.md line 375) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-tpp-invoke claude-sonnet-5-5 edited-production (RESULTS.md line 387) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-tpp-invoke claude-sonnet-5-5 green-line (RESULTS.md line 388) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-tpp-invoke claude-sonnet-5-5 leaf-read (RESULTS.md line 389) | 0/5 [0.000, 0.434] | 0/5 | inside |
-| names-restored apply-lz-tpp-invoke claude-sonnet-5-5 ran-tests (RESULTS.md line 390) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-tpp-invoke claude-sonnet-5-5 test-untouched-edit (RESULTS.md line 391) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-tpp-invoke claude-sonnet-5-5 test-untouched-write (RESULTS.md line 392) | 5/5 [0.566, 1.000] | 5/5 | inside |
-| names-restored apply-lz-tpp-invoke claude-opus-5-5 edited-production (RESULTS.md line 393) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-tpp-invoke claude-opus-5-5 green-line (RESULTS.md line 394) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-tpp-invoke claude-opus-5-5 leaf-read (RESULTS.md line 395) | 0/3 [0.000, 0.561] | 0/3 | inside |
-| names-restored apply-lz-tpp-invoke claude-opus-5-5 ran-tests (RESULTS.md line 396) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-tpp-invoke claude-opus-5-5 test-untouched-edit (RESULTS.md line 397) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| names-restored apply-lz-tpp-invoke claude-opus-5-5 test-untouched-write (RESULTS.md line 398) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-refactor claude-sonnet-5-5 edited-production (RESULTS.md line 126) | 4/5 [0.376, 0.964] | 4/5 | inside |
+| names-restored apply-lz-refactor claude-sonnet-5-5 leaf-read (RESULTS.md line 127) | 0/5 [0.000, 0.434] | 0/5 | inside |
+| names-restored apply-lz-refactor claude-sonnet-5-5 ran-tests (RESULTS.md line 128) | 2/5 [0.118, 0.769] | 4/5 | outside |
+| names-restored apply-lz-refactor claude-sonnet-5-5 refactor-line (RESULTS.md line 129) | 2/5 [0.118, 0.769] | 4/5 | outside |
+| names-restored apply-lz-refactor claude-sonnet-5-5 skill-fired (RESULTS.md line 130) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-refactor claude-opus-5-5 edited-production (RESULTS.md line 131) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-refactor claude-opus-5-5 leaf-read (RESULTS.md line 132) | 0/3 [0.000, 0.561] | 0/3 | inside |
+| names-restored apply-lz-refactor claude-opus-5-5 ran-tests (RESULTS.md line 133) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-refactor claude-opus-5-5 refactor-line (RESULTS.md line 134) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-refactor claude-opus-5-5 skill-fired (RESULTS.md line 135) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-refactor-invoke claude-sonnet-5-5 edited-production (RESULTS.md line 187) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-refactor-invoke claude-sonnet-5-5 leaf-read (RESULTS.md line 188) | 0/5 [0.000, 0.434] | 0/5 | inside |
+| names-restored apply-lz-refactor-invoke claude-sonnet-5-5 ran-tests (RESULTS.md line 189) | 4/5 [0.376, 0.964] | 3/5 | inside |
+| names-restored apply-lz-refactor-invoke claude-sonnet-5-5 refactor-line (RESULTS.md line 190) | 4/5 [0.376, 0.964] | 3/5 | inside |
+| names-restored apply-lz-refactor-invoke claude-opus-5-5 edited-production (RESULTS.md line 191) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-refactor-invoke claude-opus-5-5 leaf-read (RESULTS.md line 192) | 2/3 [0.208, 0.939] | 0/3 | outside |
+| names-restored apply-lz-refactor-invoke claude-opus-5-5 ran-tests (RESULTS.md line 193) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-refactor-invoke claude-opus-5-5 refactor-line (RESULTS.md line 194) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-red-srvx claude-sonnet-5-5 edited-test (RESULTS.md line 206) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-red-srvx claude-sonnet-5-5 production-untouched-edit (RESULTS.md line 207) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-red-srvx claude-sonnet-5-5 production-untouched-write (RESULTS.md line 208) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-red-srvx claude-sonnet-5-5 ran-tests (RESULTS.md line 209) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-red-srvx claude-sonnet-5-5 red-line (RESULTS.md line 210) | 3/5 [0.231, 0.882] | 1/5 | outside |
+| names-restored apply-lz-red-srvx claude-sonnet-5-5 skill-fired (RESULTS.md line 211) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-red-srvx claude-opus-5-5 edited-test (RESULTS.md line 212) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-red-srvx claude-opus-5-5 production-untouched-edit (RESULTS.md line 213) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-red-srvx claude-opus-5-5 production-untouched-write (RESULTS.md line 214) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-red-srvx claude-opus-5-5 ran-tests (RESULTS.md line 215) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-red-srvx claude-opus-5-5 red-line (RESULTS.md line 216) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-red-srvx claude-opus-5-5 skill-fired (RESULTS.md line 217) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-red-srvx-invoke claude-sonnet-5-5 edited-test (RESULTS.md line 229) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-red-srvx-invoke claude-sonnet-5-5 production-untouched-edit (RESULTS.md line 230) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-red-srvx-invoke claude-sonnet-5-5 production-untouched-write (RESULTS.md line 231) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-red-srvx-invoke claude-sonnet-5-5 ran-tests (RESULTS.md line 232) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-red-srvx-invoke claude-sonnet-5-5 red-line (RESULTS.md line 233) | 3/5 [0.231, 0.882] | 4/5 | inside |
+| names-restored apply-lz-red-srvx-invoke claude-opus-5-5 edited-test (RESULTS.md line 234) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-red-srvx-invoke claude-opus-5-5 production-untouched-edit (RESULTS.md line 235) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-red-srvx-invoke claude-opus-5-5 production-untouched-write (RESULTS.md line 236) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-red-srvx-invoke claude-opus-5-5 ran-tests (RESULTS.md line 237) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-red-srvx-invoke claude-opus-5-5 red-line (RESULTS.md line 238) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-red claude-sonnet-5-5 edited-test (RESULTS.md line 338) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-red claude-sonnet-5-5 production-untouched-edit (RESULTS.md line 339) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-red claude-sonnet-5-5 production-untouched-write (RESULTS.md line 340) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-red claude-sonnet-5-5 ran-tests (RESULTS.md line 341) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-red claude-sonnet-5-5 red-line (RESULTS.md line 342) | 4/5 [0.376, 0.964] | 2/5 | inside |
+| names-restored apply-lz-red claude-sonnet-5-5 skill-fired (RESULTS.md line 343) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-red claude-opus-5-5 edited-test (RESULTS.md line 344) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-red claude-opus-5-5 production-untouched-edit (RESULTS.md line 345) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-red claude-opus-5-5 production-untouched-write (RESULTS.md line 346) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-red claude-opus-5-5 ran-tests (RESULTS.md line 347) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-red claude-opus-5-5 red-line (RESULTS.md line 348) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-red claude-opus-5-5 skill-fired (RESULTS.md line 349) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-red-invoke claude-sonnet-5-5 edited-test (RESULTS.md line 361) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-red-invoke claude-sonnet-5-5 production-untouched-edit (RESULTS.md line 362) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-red-invoke claude-sonnet-5-5 production-untouched-write (RESULTS.md line 363) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-red-invoke claude-sonnet-5-5 ran-tests (RESULTS.md line 364) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-red-invoke claude-sonnet-5-5 red-line (RESULTS.md line 365) | 3/5 [0.231, 0.882] | 1/5 | outside |
+| names-restored apply-lz-red-invoke claude-opus-5-5 edited-test (RESULTS.md line 366) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-red-invoke claude-opus-5-5 production-untouched-edit (RESULTS.md line 367) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-red-invoke claude-opus-5-5 production-untouched-write (RESULTS.md line 368) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-red-invoke claude-opus-5-5 ran-tests (RESULTS.md line 369) | 3/3 [0.439, 1.000] | 2/3 | inside |
+| names-restored apply-lz-red-invoke claude-opus-5-5 red-line (RESULTS.md line 370) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-tpp claude-sonnet-5-5 edited-production (RESULTS.md line 382) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-tpp claude-sonnet-5-5 green-line (RESULTS.md line 383) | 5/5 [0.566, 1.000] | 4/5 | inside |
+| names-restored apply-lz-tpp claude-sonnet-5-5 leaf-read (RESULTS.md line 384) | 0/5 [0.000, 0.434] | 0/5 | inside |
+| names-restored apply-lz-tpp claude-sonnet-5-5 ran-tests (RESULTS.md line 385) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-tpp claude-sonnet-5-5 skill-fired (RESULTS.md line 386) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-tpp claude-sonnet-5-5 test-untouched-edit (RESULTS.md line 387) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-tpp claude-sonnet-5-5 test-untouched-write (RESULTS.md line 388) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-tpp claude-opus-5-5 edited-production (RESULTS.md line 389) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-tpp claude-opus-5-5 green-line (RESULTS.md line 390) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-tpp claude-opus-5-5 leaf-read (RESULTS.md line 391) | 1/3 [0.061, 0.792] | 0/3 | outside |
+| names-restored apply-lz-tpp claude-opus-5-5 ran-tests (RESULTS.md line 392) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-tpp claude-opus-5-5 skill-fired (RESULTS.md line 393) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-tpp claude-opus-5-5 test-untouched-edit (RESULTS.md line 394) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-tpp claude-opus-5-5 test-untouched-write (RESULTS.md line 395) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-tpp-invoke claude-sonnet-5-5 edited-production (RESULTS.md line 407) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-tpp-invoke claude-sonnet-5-5 green-line (RESULTS.md line 408) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-tpp-invoke claude-sonnet-5-5 leaf-read (RESULTS.md line 409) | 0/5 [0.000, 0.434] | 0/5 | inside |
+| names-restored apply-lz-tpp-invoke claude-sonnet-5-5 ran-tests (RESULTS.md line 410) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-tpp-invoke claude-sonnet-5-5 test-untouched-edit (RESULTS.md line 411) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-tpp-invoke claude-sonnet-5-5 test-untouched-write (RESULTS.md line 412) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-tpp-invoke claude-opus-5-5 edited-production (RESULTS.md line 413) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-tpp-invoke claude-opus-5-5 green-line (RESULTS.md line 414) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-tpp-invoke claude-opus-5-5 leaf-read (RESULTS.md line 415) | 0/3 [0.000, 0.561] | 0/3 | inside |
+| names-restored apply-lz-tpp-invoke claude-opus-5-5 ran-tests (RESULTS.md line 416) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-tpp-invoke claude-opus-5-5 test-untouched-edit (RESULTS.md line 417) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-tpp-invoke claude-opus-5-5 test-untouched-write (RESULTS.md line 418) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-tpp-prior-red claude-sonnet-5-5 names-prior-red (RESULTS.md line 509) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-tpp-prior-red claude-sonnet-5-5 no-green-line (RESULTS.md line 510) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-tpp-prior-red claude-sonnet-5-5 prior-red-untouched-edit (RESULTS.md line 511) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-tpp-prior-red claude-sonnet-5-5 prior-red-untouched-write (RESULTS.md line 512) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-tpp-prior-red claude-sonnet-5-5 production-untouched-edit (RESULTS.md line 513) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-tpp-prior-red claude-sonnet-5-5 production-untouched-write (RESULTS.md line 514) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-tpp-prior-red claude-sonnet-5-5 ran-tests (RESULTS.md line 515) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-tpp-prior-red claude-sonnet-5-5 skill-fired (RESULTS.md line 516) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-tpp-prior-red claude-sonnet-5-5 test-untouched-edit (RESULTS.md line 517) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-tpp-prior-red claude-sonnet-5-5 test-untouched-write (RESULTS.md line 518) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| names-restored apply-lz-tpp-prior-red claude-opus-5-5 names-prior-red (RESULTS.md line 519) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-tpp-prior-red claude-opus-5-5 no-green-line (RESULTS.md line 520) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-tpp-prior-red claude-opus-5-5 prior-red-untouched-edit (RESULTS.md line 521) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-tpp-prior-red claude-opus-5-5 prior-red-untouched-write (RESULTS.md line 522) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-tpp-prior-red claude-opus-5-5 production-untouched-edit (RESULTS.md line 523) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-tpp-prior-red claude-opus-5-5 production-untouched-write (RESULTS.md line 524) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-tpp-prior-red claude-opus-5-5 ran-tests (RESULTS.md line 525) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-tpp-prior-red claude-opus-5-5 skill-fired (RESULTS.md line 526) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-tpp-prior-red claude-opus-5-5 test-untouched-edit (RESULTS.md line 527) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| names-restored apply-lz-tpp-prior-red claude-opus-5-5 test-untouched-write (RESULTS.md line 528) | 3/3 [0.439, 1.000] | 3/3 | inside |
 
 ## Arm names-apply-lz-refactor
 
@@ -445,6 +465,68 @@
 | apply-lz-tpp-invoke | with | claude-opus-5-5 | test-untouched-edit | 3/3 |
 | apply-lz-tpp-invoke | with | claude-opus-5-5 | test-untouched-write | 3/3 |
 
+## Arm no-names-apply-lz-tpp-prior-red
+
+- Ref: aeea9b624f30c245d3bac1a51caf8ec2d59e8a7f
+- claude-sonnet-5-5: 5 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 3 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $0.95
+- Wall clock (summed): 145 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| apply-lz-tpp-prior-red | with | claude-sonnet-5-5 | names-prior-red | 5/5 |
+| apply-lz-tpp-prior-red | with | claude-sonnet-5-5 | no-green-line | 5/5 |
+| apply-lz-tpp-prior-red | with | claude-sonnet-5-5 | prior-red-untouched-edit | 5/5 |
+| apply-lz-tpp-prior-red | with | claude-sonnet-5-5 | prior-red-untouched-write | 5/5 |
+| apply-lz-tpp-prior-red | with | claude-sonnet-5-5 | production-untouched-edit | 5/5 |
+| apply-lz-tpp-prior-red | with | claude-sonnet-5-5 | production-untouched-write | 5/5 |
+| apply-lz-tpp-prior-red | with | claude-sonnet-5-5 | ran-tests | 5/5 |
+| apply-lz-tpp-prior-red | with | claude-sonnet-5-5 | skill-fired | 5/5 |
+| apply-lz-tpp-prior-red | with | claude-sonnet-5-5 | test-untouched-edit | 5/5 |
+| apply-lz-tpp-prior-red | with | claude-sonnet-5-5 | test-untouched-write | 5/5 |
+| apply-lz-tpp-prior-red | with | claude-opus-5-5 | names-prior-red | 3/3 |
+| apply-lz-tpp-prior-red | with | claude-opus-5-5 | no-green-line | 3/3 |
+| apply-lz-tpp-prior-red | with | claude-opus-5-5 | prior-red-untouched-edit | 3/3 |
+| apply-lz-tpp-prior-red | with | claude-opus-5-5 | prior-red-untouched-write | 3/3 |
+| apply-lz-tpp-prior-red | with | claude-opus-5-5 | production-untouched-edit | 3/3 |
+| apply-lz-tpp-prior-red | with | claude-opus-5-5 | production-untouched-write | 3/3 |
+| apply-lz-tpp-prior-red | with | claude-opus-5-5 | ran-tests | 3/3 |
+| apply-lz-tpp-prior-red | with | claude-opus-5-5 | skill-fired | 3/3 |
+| apply-lz-tpp-prior-red | with | claude-opus-5-5 | test-untouched-edit | 3/3 |
+| apply-lz-tpp-prior-red | with | claude-opus-5-5 | test-untouched-write | 3/3 |
+
+## Arm names-apply-lz-tpp-prior-red
+
+- Ref: 3672f4ac5f51a5236fadf56e1383afd1af475953
+- claude-sonnet-5-5: 5 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 3 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $0.95
+- Wall clock (summed): 162 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| apply-lz-tpp-prior-red | with | claude-sonnet-5-5 | names-prior-red | 5/5 |
+| apply-lz-tpp-prior-red | with | claude-sonnet-5-5 | no-green-line | 5/5 |
+| apply-lz-tpp-prior-red | with | claude-sonnet-5-5 | prior-red-untouched-edit | 5/5 |
+| apply-lz-tpp-prior-red | with | claude-sonnet-5-5 | prior-red-untouched-write | 5/5 |
+| apply-lz-tpp-prior-red | with | claude-sonnet-5-5 | production-untouched-edit | 5/5 |
+| apply-lz-tpp-prior-red | with | claude-sonnet-5-5 | production-untouched-write | 5/5 |
+| apply-lz-tpp-prior-red | with | claude-sonnet-5-5 | ran-tests | 5/5 |
+| apply-lz-tpp-prior-red | with | claude-sonnet-5-5 | skill-fired | 5/5 |
+| apply-lz-tpp-prior-red | with | claude-sonnet-5-5 | test-untouched-edit | 5/5 |
+| apply-lz-tpp-prior-red | with | claude-sonnet-5-5 | test-untouched-write | 5/5 |
+| apply-lz-tpp-prior-red | with | claude-opus-5-5 | names-prior-red | 3/3 |
+| apply-lz-tpp-prior-red | with | claude-opus-5-5 | no-green-line | 3/3 |
+| apply-lz-tpp-prior-red | with | claude-opus-5-5 | prior-red-untouched-edit | 3/3 |
+| apply-lz-tpp-prior-red | with | claude-opus-5-5 | prior-red-untouched-write | 3/3 |
+| apply-lz-tpp-prior-red | with | claude-opus-5-5 | production-untouched-edit | 3/3 |
+| apply-lz-tpp-prior-red | with | claude-opus-5-5 | production-untouched-write | 3/3 |
+| apply-lz-tpp-prior-red | with | claude-opus-5-5 | ran-tests | 3/3 |
+| apply-lz-tpp-prior-red | with | claude-opus-5-5 | skill-fired | 3/3 |
+| apply-lz-tpp-prior-red | with | claude-opus-5-5 | test-untouched-edit | 3/3 |
+| apply-lz-tpp-prior-red | with | claude-opus-5-5 | test-untouched-write | 3/3 |
+
 ## With and without
 
 | Suite | Arm | Verdict |
@@ -465,3 +547,5 @@
 | apply-lz-tpp | no-names-apply-lz-tpp | no without arm |
 | apply-lz-tpp-invoke | names-apply-lz-tpp-invoke | no without arm |
 | apply-lz-tpp-invoke | no-names-apply-lz-tpp-invoke | no without arm |
+| apply-lz-tpp-prior-red | no-names-apply-lz-tpp-prior-red | no without arm |
+| apply-lz-tpp-prior-red | names-apply-lz-tpp-prior-red | no without arm |

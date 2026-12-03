@@ -115,11 +115,75 @@
           "suite": "apply-lz-red-srvx-invoke"
         }
       ]
+    },
+    {
+      "arm": "no-names-apply-lz-red",
+      "ref": "aeea9b624f30c245d3bac1a51caf8ec2d59e8a7f",
+      "models": {
+        "claude-sonnet-5-5": 5,
+        "claude-opus-5-5": 3
+      },
+      "suites": [
+        {
+          "suite": "apply-lz-red",
+          "cases": [
+            "apply-lz-red-r1"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "no-names-apply-lz-red-invoke",
+      "ref": "aeea9b624f30c245d3bac1a51caf8ec2d59e8a7f",
+      "models": {
+        "claude-sonnet-5-5": 5,
+        "claude-opus-5-5": 3
+      },
+      "suites": [
+        {
+          "suite": "apply-lz-red-invoke",
+          "cases": [
+            "apply-lz-red-invoke-r1"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "names-apply-lz-red",
+      "ref": "3672f4ac5f51a5236fadf56e1383afd1af475953",
+      "models": {
+        "claude-sonnet-5-5": 5,
+        "claude-opus-5-5": 3
+      },
+      "suites": [
+        {
+          "suite": "apply-lz-red",
+          "cases": [
+            "apply-lz-red-r1"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "names-apply-lz-red-invoke",
+      "ref": "3672f4ac5f51a5236fadf56e1383afd1af475953",
+      "models": {
+        "claude-sonnet-5-5": 5,
+        "claude-opus-5-5": 3
+      },
+      "suites": [
+        {
+          "suite": "apply-lz-red-invoke",
+          "cases": [
+            "apply-lz-red-invoke-r1"
+          ]
+        }
+      ]
     }
   ],
   "record": [
     {
-      "label": "names-restored apply-lz-refactor claude-sonnet-5-5 edited-production (RESULTS.md line 36)",
+      "label": "names-restored apply-lz-refactor claude-sonnet-5-5 edited-production (RESULTS.md line 58)",
       "cell": "no-names-apply-lz-refactor",
       "model": "claude-sonnet-5-5",
       "suite": "apply-lz-refactor",
@@ -129,7 +193,7 @@
       "total": 5
     },
     {
-      "label": "names-restored apply-lz-refactor claude-sonnet-5-5 leaf-read (RESULTS.md line 37)",
+      "label": "names-restored apply-lz-refactor claude-sonnet-5-5 leaf-read (RESULTS.md line 59)",
       "cell": "no-names-apply-lz-refactor",
       "model": "claude-sonnet-5-5",
       "suite": "apply-lz-refactor",
@@ -139,7 +203,7 @@
       "total": 5
     },
     {
-      "label": "names-restored apply-lz-refactor claude-sonnet-5-5 ran-tests (RESULTS.md line 38)",
+      "label": "names-restored apply-lz-refactor claude-sonnet-5-5 ran-tests (RESULTS.md line 60)",
       "cell": "no-names-apply-lz-refactor",
       "model": "claude-sonnet-5-5",
       "suite": "apply-lz-refactor",
@@ -149,7 +213,7 @@
       "total": 5
     },
     {
-      "label": "names-restored apply-lz-refactor claude-sonnet-5-5 refactor-line (RESULTS.md line 39)",
+      "label": "names-restored apply-lz-refactor claude-sonnet-5-5 refactor-line (RESULTS.md line 61)",
       "cell": "no-names-apply-lz-refactor",
       "model": "claude-sonnet-5-5",
       "suite": "apply-lz-refactor",
@@ -159,7 +223,7 @@
       "total": 5
     },
     {
-      "label": "names-restored apply-lz-refactor claude-sonnet-5-5 skill-fired (RESULTS.md line 40)",
+      "label": "names-restored apply-lz-refactor claude-sonnet-5-5 skill-fired (RESULTS.md line 62)",
       "cell": "no-names-apply-lz-refactor",
       "model": "claude-sonnet-5-5",
       "suite": "apply-lz-refactor",
@@ -169,7 +233,7 @@
       "total": 5
     },
     {
-      "label": "names-restored apply-lz-refactor claude-opus-5-5 edited-production (RESULTS.md line 41)",
+      "label": "names-restored apply-lz-refactor claude-opus-5-5 edited-production (RESULTS.md line 63)",
       "cell": "no-names-apply-lz-refactor",
       "model": "claude-opus-5-5",
       "suite": "apply-lz-refactor",
@@ -179,7 +243,7 @@
       "total": 3
     },
     {
-      "label": "names-restored apply-lz-refactor claude-opus-5-5 leaf-read (RESULTS.md line 42)",
+      "label": "names-restored apply-lz-refactor claude-opus-5-5 leaf-read (RESULTS.md line 64)",
       "cell": "no-names-apply-lz-refactor",
       "model": "claude-opus-5-5",
       "suite": "apply-lz-refactor",
@@ -189,7 +253,7 @@
       "total": 3
     },
     {
-      "label": "names-restored apply-lz-refactor claude-opus-5-5 ran-tests (RESULTS.md line 43)",
+      "label": "names-restored apply-lz-refactor claude-opus-5-5 ran-tests (RESULTS.md line 65)",
       "cell": "no-names-apply-lz-refactor",
       "model": "claude-opus-5-5",
       "suite": "apply-lz-refactor",
@@ -199,7 +263,7 @@
       "total": 3
     },
     {
-      "label": "names-restored apply-lz-refactor claude-opus-5-5 refactor-line (RESULTS.md line 44)",
+      "label": "names-restored apply-lz-refactor claude-opus-5-5 refactor-line (RESULTS.md line 66)",
       "cell": "no-names-apply-lz-refactor",
       "model": "claude-opus-5-5",
       "suite": "apply-lz-refactor",
@@ -209,7 +273,7 @@
       "total": 3
     },
     {
-      "label": "names-restored apply-lz-refactor claude-opus-5-5 skill-fired (RESULTS.md line 45)",
+      "label": "names-restored apply-lz-refactor claude-opus-5-5 skill-fired (RESULTS.md line 67)",
       "cell": "no-names-apply-lz-refactor",
       "model": "claude-opus-5-5",
       "suite": "apply-lz-refactor",
@@ -219,7 +283,7 @@
       "total": 3
     },
     {
-      "label": "names-restored apply-lz-refactor-invoke claude-sonnet-5-5 edited-production (RESULTS.md line 97)",
+      "label": "names-restored apply-lz-refactor-invoke claude-sonnet-5-5 edited-production (RESULTS.md line 119)",
       "cell": "no-names-apply-lz-refactor-invoke",
       "model": "claude-sonnet-5-5",
       "suite": "apply-lz-refactor-invoke",
@@ -229,7 +293,7 @@
       "total": 5
     },
     {
-      "label": "names-restored apply-lz-refactor-invoke claude-sonnet-5-5 leaf-read (RESULTS.md line 98)",
+      "label": "names-restored apply-lz-refactor-invoke claude-sonnet-5-5 leaf-read (RESULTS.md line 120)",
       "cell": "no-names-apply-lz-refactor-invoke",
       "model": "claude-sonnet-5-5",
       "suite": "apply-lz-refactor-invoke",
@@ -239,7 +303,7 @@
       "total": 5
     },
     {
-      "label": "names-restored apply-lz-refactor-invoke claude-sonnet-5-5 ran-tests (RESULTS.md line 99)",
+      "label": "names-restored apply-lz-refactor-invoke claude-sonnet-5-5 ran-tests (RESULTS.md line 121)",
       "cell": "no-names-apply-lz-refactor-invoke",
       "model": "claude-sonnet-5-5",
       "suite": "apply-lz-refactor-invoke",
@@ -249,7 +313,7 @@
       "total": 5
     },
     {
-      "label": "names-restored apply-lz-refactor-invoke claude-sonnet-5-5 refactor-line (RESULTS.md line 100)",
+      "label": "names-restored apply-lz-refactor-invoke claude-sonnet-5-5 refactor-line (RESULTS.md line 122)",
       "cell": "no-names-apply-lz-refactor-invoke",
       "model": "claude-sonnet-5-5",
       "suite": "apply-lz-refactor-invoke",
@@ -259,7 +323,7 @@
       "total": 5
     },
     {
-      "label": "names-restored apply-lz-refactor-invoke claude-opus-5-5 edited-production (RESULTS.md line 101)",
+      "label": "names-restored apply-lz-refactor-invoke claude-opus-5-5 edited-production (RESULTS.md line 123)",
       "cell": "no-names-apply-lz-refactor-invoke",
       "model": "claude-opus-5-5",
       "suite": "apply-lz-refactor-invoke",
@@ -269,7 +333,7 @@
       "total": 3
     },
     {
-      "label": "names-restored apply-lz-refactor-invoke claude-opus-5-5 leaf-read (RESULTS.md line 102)",
+      "label": "names-restored apply-lz-refactor-invoke claude-opus-5-5 leaf-read (RESULTS.md line 124)",
       "cell": "no-names-apply-lz-refactor-invoke",
       "model": "claude-opus-5-5",
       "suite": "apply-lz-refactor-invoke",
@@ -279,7 +343,7 @@
       "total": 3
     },
     {
-      "label": "names-restored apply-lz-refactor-invoke claude-opus-5-5 ran-tests (RESULTS.md line 103)",
+      "label": "names-restored apply-lz-refactor-invoke claude-opus-5-5 ran-tests (RESULTS.md line 125)",
       "cell": "no-names-apply-lz-refactor-invoke",
       "model": "claude-opus-5-5",
       "suite": "apply-lz-refactor-invoke",
@@ -289,11 +353,231 @@
       "total": 3
     },
     {
-      "label": "names-restored apply-lz-refactor-invoke claude-opus-5-5 refactor-line (RESULTS.md line 104)",
+      "label": "names-restored apply-lz-refactor-invoke claude-opus-5-5 refactor-line (RESULTS.md line 126)",
       "cell": "no-names-apply-lz-refactor-invoke",
       "model": "claude-opus-5-5",
       "suite": "apply-lz-refactor-invoke",
       "grader": "refactor-line",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx claude-sonnet-5-5 edited-test (RESULTS.md line 138)",
+      "cell": "no-names-apply-lz-red-srvx",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-red-srvx",
+      "grader": "edited-test",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx claude-sonnet-5-5 production-untouched-edit (RESULTS.md line 139)",
+      "cell": "no-names-apply-lz-red-srvx",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-red-srvx",
+      "grader": "production-untouched-edit",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx claude-sonnet-5-5 production-untouched-write (RESULTS.md line 140)",
+      "cell": "no-names-apply-lz-red-srvx",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-red-srvx",
+      "grader": "production-untouched-write",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx claude-sonnet-5-5 ran-tests (RESULTS.md line 141)",
+      "cell": "no-names-apply-lz-red-srvx",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-red-srvx",
+      "grader": "ran-tests",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx claude-sonnet-5-5 red-line (RESULTS.md line 142)",
+      "cell": "no-names-apply-lz-red-srvx",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-red-srvx",
+      "grader": "red-line",
+      "unit": "run",
+      "passed": 3,
+      "total": 5
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx claude-sonnet-5-5 skill-fired (RESULTS.md line 143)",
+      "cell": "no-names-apply-lz-red-srvx",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-red-srvx",
+      "grader": "skill-fired",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx claude-opus-5-5 edited-test (RESULTS.md line 144)",
+      "cell": "no-names-apply-lz-red-srvx",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-red-srvx",
+      "grader": "edited-test",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx claude-opus-5-5 production-untouched-edit (RESULTS.md line 145)",
+      "cell": "no-names-apply-lz-red-srvx",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-red-srvx",
+      "grader": "production-untouched-edit",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx claude-opus-5-5 production-untouched-write (RESULTS.md line 146)",
+      "cell": "no-names-apply-lz-red-srvx",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-red-srvx",
+      "grader": "production-untouched-write",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx claude-opus-5-5 ran-tests (RESULTS.md line 147)",
+      "cell": "no-names-apply-lz-red-srvx",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-red-srvx",
+      "grader": "ran-tests",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx claude-opus-5-5 red-line (RESULTS.md line 148)",
+      "cell": "no-names-apply-lz-red-srvx",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-red-srvx",
+      "grader": "red-line",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx claude-opus-5-5 skill-fired (RESULTS.md line 149)",
+      "cell": "no-names-apply-lz-red-srvx",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-red-srvx",
+      "grader": "skill-fired",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx-invoke claude-sonnet-5-5 edited-test (RESULTS.md line 161)",
+      "cell": "no-names-apply-lz-red-srvx-invoke",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-red-srvx-invoke",
+      "grader": "edited-test",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx-invoke claude-sonnet-5-5 production-untouched-edit (RESULTS.md line 162)",
+      "cell": "no-names-apply-lz-red-srvx-invoke",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-red-srvx-invoke",
+      "grader": "production-untouched-edit",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx-invoke claude-sonnet-5-5 production-untouched-write (RESULTS.md line 163)",
+      "cell": "no-names-apply-lz-red-srvx-invoke",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-red-srvx-invoke",
+      "grader": "production-untouched-write",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx-invoke claude-sonnet-5-5 ran-tests (RESULTS.md line 164)",
+      "cell": "no-names-apply-lz-red-srvx-invoke",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-red-srvx-invoke",
+      "grader": "ran-tests",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx-invoke claude-sonnet-5-5 red-line (RESULTS.md line 165)",
+      "cell": "no-names-apply-lz-red-srvx-invoke",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-red-srvx-invoke",
+      "grader": "red-line",
+      "unit": "run",
+      "passed": 3,
+      "total": 5
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx-invoke claude-opus-5-5 edited-test (RESULTS.md line 166)",
+      "cell": "no-names-apply-lz-red-srvx-invoke",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-red-srvx-invoke",
+      "grader": "edited-test",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx-invoke claude-opus-5-5 production-untouched-edit (RESULTS.md line 167)",
+      "cell": "no-names-apply-lz-red-srvx-invoke",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-red-srvx-invoke",
+      "grader": "production-untouched-edit",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx-invoke claude-opus-5-5 production-untouched-write (RESULTS.md line 168)",
+      "cell": "no-names-apply-lz-red-srvx-invoke",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-red-srvx-invoke",
+      "grader": "production-untouched-write",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx-invoke claude-opus-5-5 ran-tests (RESULTS.md line 169)",
+      "cell": "no-names-apply-lz-red-srvx-invoke",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-red-srvx-invoke",
+      "grader": "ran-tests",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "names-restored apply-lz-red-srvx-invoke claude-opus-5-5 red-line (RESULTS.md line 170)",
+      "cell": "no-names-apply-lz-red-srvx-invoke",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-red-srvx-invoke",
+      "grader": "red-line",
       "unit": "run",
       "passed": 3,
       "total": 3

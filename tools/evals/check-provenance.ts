@@ -95,12 +95,17 @@ interface NotePatterns {
 // only, where a heading is a heading and an id is not sample data. A planning id is a requirement or workflow prefix, a
 // hyphen and exactly two digits, so UTF-16 and ES-2015 stay, or a threat id such as T-23-01. A phase number counts only
 // capitalized, so "each phase 2 build" stays, and not at the start of a heading, where "### Phase 1: write the test"
-// names a step of the page.
+// names a step of the page. A Sources or Source heading counts at any level when nothing but a parenthetical or a colon
+// follows the word, so "### Sources and sinks" stays. A Source: or Sources: label counts at the start of a line, in bold,
+// after list markers or a quote marker, and as "Source tags:", whatever follows it, since a tier-only note such as
+// "Source: owned" names nothing else to catch.
 function planningNotes(prefixes: readonly string[]): NotePatterns {
   const id = new RegExp(`\\b(?:(?:${[...prefixes, ...workflowPrefixes].join('|')})-\\d{2}|T-\\d{2}-\\d{2})\\b`, 'g');
   const phase = /(?<!^ {0,3}#{1,6}[ \t]+)\bPhases? \d+(?:-\d+)?/gm;
+  const sourcesHeading = /(?<=^ {0,3})#{1,6}[ \t]+Sources?(?=[ \t]*(?:[(:]|$))/gim;
+  const sourceLabel = /(?<=^[ \t]*(?:(?:[-*+>]|\d+[.)])[ \t]+)*)(?:\*\*|__)?Sources?(?:[ \t]+tags?)?(?:\*\*|__)?:/gim;
 
-  return { anywhere: [/\.planning\//g], outsideCode: [/(?<=^ {0,3})##[ \t]+Sources\b/gm, /^Source:/gm, id, phase] };
+  return { anywhere: [/\.planning\//g], outsideCode: [sourcesHeading, sourceLabel, id, phase] };
 }
 
 interface FileNotes {

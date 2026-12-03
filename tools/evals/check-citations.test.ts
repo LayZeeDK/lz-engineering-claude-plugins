@@ -363,10 +363,13 @@ test('the committed ATTRIBUTION.md parses without a problem into these needles, 
       'xUnit Test Patterns: Refactoring Test Code',
       'xUnit Test Patterns',
       '99 Bottles of OOP',
+      '99 Bottles',
       'Practical Object-Oriented Design: An Agile Primer Using Ruby',
       'Practical Object-Oriented Design',
       'The Magic Tricks of Testing',
       'Magic Tricks of Testing',
+      'The Magic Tricks',
+      'Magic Tricks',
       'The Design of Tests',
       'Design of Tests',
       'TDD: Where Did It All Go Wrong?',
@@ -441,6 +444,58 @@ test('entries under Technical references add no title and no author', () => {
     authors: ['Jo Ash', 'Pat Quill', 'Sam Wren'],
     problems: [],
   });
+});
+
+test('a title "Words of Something" also yields the words before " of ", when two or more words stay after "The"', () => {
+  assert.deepEqual(
+    creditNeedles(attribution({ books: '- Jo Ash, _Ninety Bottles of Code_ (2001).', talks: '- Pat Quill: The Long Tricks of Testing (2010); The Shape of Tests.' }), [])
+      .titles,
+    [
+      'Ninety Bottles of Code',
+      'Ninety Bottles',
+      'The Long Tricks of Testing',
+      'Long Tricks of Testing',
+      'The Long Tricks',
+      'Long Tricks',
+      'The Shape of Tests',
+      'Shape of Tests',
+      'Plain Piece',
+    ],
+  );
+  assert.deepEqual(
+    byLine(citations({ 'ATTRIBUTION.md': attribution({ books: '- Jo Ash, _Ninety Bottles of Code_ (2001).' }), 'notes.md': 'Per Ninety Bottles, name it.' })),
+    ['1 Ninety Bottles'],
+  );
+});
+
+test('the common abbreviations of credited books are reported, and as tokens inside a path', () => {
+  const text = [
+    'As in TDDbE, TDDBE, TDD by Example and TDD By Example, fake it first.',
+    'WELC and xUTP agree; see welc-notes.md and refs/xutp/.',
+    'A welcome tddbe in prose stays.',
+  ].join('\n');
+
+  assert.deepEqual(byLine(citations({ 'notes.md': text })), [
+    '1 TDDbE',
+    '1 TDDBE',
+    '1 TDD by Example',
+    '1 TDD By Example',
+    '2 WELC',
+    '2 xUTP',
+    '2 welc',
+    '2 xutp',
+  ]);
+});
+
+test('an author name or surname in all caps is reported in prose', () => {
+  assert.deepEqual(byLine(citations({ 'notes.md': 'ASH said so, and so did JO ASH; Ash too.' })), ['1 ASH', '1 JO ASH', '1 Ash']);
+});
+
+test('a surname inside a double-backtick code span is reported, and text after a closed span is not inside one', () => {
+  assert.deepEqual(byLine(citations({ 'notes.md': 'Read ``ash`` here.\nRun ``make`` and then quill stays.\nRun ``make`` then `quill`.' })), [
+    '1 ash',
+    '3 quill',
+  ]);
 });
 
 test('a title holding a regex metacharacter matches only its literal text', () => {

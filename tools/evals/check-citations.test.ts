@@ -498,6 +498,48 @@ test('a surname inside a double-backtick code span is reported, and text after a
   ]);
 });
 
+const ordinaryWordCredits = attribution({ articles: '- Bill Wake: Plain Piece (2003).\n- Dan North: Other Piece (2006).\n- Ann Helm: Third Piece (2007).' });
+
+test('a surname that is an ordinary word stays clean in a hyphenated compound, a code span, inside a URL word and in prose', () => {
+  const text = [
+    'A martini, a beckoning wake-up and an owner.',
+    'A north-south split; north and wake in prose.',
+    'Call `wake()` then `helm` and `north`.',
+    'See https://example.org/docs/wakeup.html and https://example.org/northwind/.',
+    'Before the post-refactor run, check the author of the test and the authors of each change.',
+  ].join('\n');
+
+  assert.deepEqual(citations({ 'ATTRIBUTION.md': ordinaryWordCredits, 'notes.md': text }), []);
+});
+
+test('a surname that is an ordinary word is still reported as a full name, as written, in all caps and inside a path', () => {
+  const text = [
+    'Bill Wake and Dan North agree; Wake said so, and HELM too.',
+    'See refs/wake-notes.md, [n](north.md), `references/helm/x.md` and https://example.org/wake/.',
+    'The post says so, and so does the author.',
+  ].join('\n');
+
+  assert.deepEqual(byLine(citations({ 'ATTRIBUTION.md': ordinaryWordCredits, 'notes.md': text })), [
+    '1 Bill Wake',
+    '1 Dan North',
+    '1 Wake',
+    '1 HELM',
+    '2 wake',
+    '2 north',
+    '2 helm',
+    '2 wake',
+    '3 The post',
+    '3 the author',
+  ]);
+});
+
+test('a surname that is not an ordinary word is still reported in a hyphenated compound, a code span and inside a URL word', () => {
+  assert.deepEqual(
+    byLine(citations({ 'notes.md': 'An ash-up, a `quill()` call and https://example.org/joashwind/.' })),
+    ['1 ash', '1 quill', '1 ash'],
+  );
+});
+
 test('a title holding a regex metacharacter matches only its literal text', () => {
   assert.deepEqual(
     citations({

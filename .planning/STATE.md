@@ -50,8 +50,8 @@ measured against it and does NOT catch it. The standing lesson now extends one l
 written by a previous session is the author's reading too, so measure the PREMISE, not just the fix.
 
 
-Phase: 23.1 -- Source-name sweep of lz-tdd: 8 plans in 6 waves, planned 2026-11-30; plan 01 merged 2026-12-01 (e006144). Plan 23.1-08's paid
-names A/B waits for Lars's option and USD cap. Then 23.1.1 (Sonnet trigger lift, paid run approved at a cap of about
+Phase: 23.1 -- Source-name sweep of lz-tdd: 8 plans in 6 waves, planned 2026-11-30; all 8 merged by 2026-12-03 (plan
+08's names A/B e538a5ca). Phase-close chain next. Then 23.1.1 (Sonnet trigger lift, paid run approved at a cap of about
 31 USD) and 23.2 (TDDux identity).
 
 Previous phase: 23 (agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact) -- 12 of 12 plans merged, completed
@@ -65,7 +65,7 @@ threats_open 0 (2ca0123), validation nyquist-compliant (b28befd), learnings extr
 77.43; 100 owed at milestone end (Pending Todos).
 Earlier phase: 22 (three-way-classifier-correctness-lz-refactor-lz-red) -- 8 of 8 plans executed and merged;
 `gsd-verifier` passed 8/8. HALTED at the blocking-human gate; PR #3 stays held (D-24).
-Plan: 23.1 -- 2 of 8 merged (23.1-01 e006144 plus review fixes e8407b2, 4aa6b848; 23.1-02 82cc4c69; wave 3: 03, 04, 06 merged; wave 4: 05 merged; wave 5: 07 merged ba731ca6); review of 07 running; plan 08 waits for Lars's option and cap
+Plan: 23.1 -- 2 of 8 merged (23.1-01 e006144 plus review fixes e8407b2, 4aa6b848; 23.1-02 82cc4c69; wave 3: 03, 04, 06 merged; wave 4: 05 merged; wave 5: 07 merged ba731ca6; wave 6: 08 merged e538a5ca) -- 8 of 8 merged
 **THE ROUND THAT MATTERED:** the acceptance review BLOCKED the first close. `lz-refactor/SKILL.md`'s
 intro paragraph still routed behavior changes straight to `lz-tpp`, omitting the two-hop its own
 frontmatter, narrative and branch (c) all state -- the exact dead end ROADMAP SC1 names, surviving in
@@ -149,7 +149,14 @@ it. 4: OK 5: OK"):
   core (srvx pair, apply-lz-red pair, apply-lz-tpp trio, apply-lz-refactor pair) plus the six doing suites, 21.74 USD
   a tree, 43.48 both, 47.83 with 10%, cap 51 USD; triggers, renames and the rest go to separate runs later.
   Lars, 2026-12-01, verbatim: "1: OK". Plan 08's Task 1 run set (option C, 65b928d0) is superseded by this design.
-Last activity: 2026-12-01 -- Phase 23.1 wave 5 complete: 23.1-07 merged (ba731ca6). check-citations runs over
+Last activity: 2026-12-03 -- Phase 23.1 wave 6 complete: 23.1-08 names A/B merged (e538a5ca). 240 of 240 runs,
+43.19 of 51 USD. The pre-registered rule reads "no-names does worse": 5 of 170 comparisons fall below the
+names-restored 95% Wilson interval (chance about 4.3), 3 of them Opus leaf-read at n=3; 3 fall above it. Keeping the
+no-names text or acting on the rows is Lars's call (23.1-08-SUMMARY `## Verdict`); the run continues with the no-names
+text as the default. Parts 4-8 ran without the heavy lock (Lars, 2026-12-03, verbatim: "Do not use heavy locks
+anymore. No other sessions are running."). Checks with tsc, both workspace checks and plugin validate --strict pass
+after the merge. D-05 send to the lz-oop session owed: that session is not running.
+Prior activity: 2026-12-01 -- Phase 23.1 wave 5 complete: 23.1-07 merged (ba731ca6). check-citations runs over
 plugins/lz-tdd inside `npm --prefix tools/evals run check` and also rejects `## Sources`, `Source:` lines,
 `.planning/` links, planning ids and `Phase N`; check-skills' own surname list is gone; planning ids and authoring
 notes stripped from 16 shipped files. Checks 257/257 with tsc, both workspace checks and plugin validate --strict

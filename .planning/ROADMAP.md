@@ -588,7 +588,7 @@ Plans:
 - [x] 23.1-07-PLAN.md -- wave 5: whole-tree citation check in npm run check, one source of names, Node 22 and 24
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 23.1-08-PLAN.md -- wave 6: paid names A/B behind Lars's option and USD cap (D-03, D-04, D-13), D-05 send
+- [x] 23.1-08-PLAN.md -- wave 6: paid names A/B behind Lars's option and USD cap (D-03, D-04, D-13), D-05 send
 
 ### Phase 23.1.1: Sonnet trigger lift for lz-refactor and lz-tdd-coach (INSERTED)
 

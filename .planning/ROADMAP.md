@@ -617,14 +617,37 @@ paid run is approved at a 25 USD cap, to run in this phase after 23.1's comparis
 the apply-loop's Sonnet part within the 31 USD cap, with a blocking checkpoint before the Opus loop part that asks
 whether to raise the cap to about 37 USD (else that part is dropped); (2) run the loop on the chosen arm only;
 (3) deleting the shipped principle-backing.md moves to 23.1.2 and the author-name trigger check moves to 23.2.
+**Execution limits (Lars 2026-12-04, verbatim):** "Comply with /lars-shared-machine. You may delegate heavy work to
+CI" (every paid part takes the real heavy lock; replaces the 2026-12-03 no-lock ruling) and "Lower your agent cap to
+2 to prevent hitting the 5h usage limit to soon because you and other sessions run evals" (at most 2 concurrent
+agents, so wave 1's four plans run two at a time).
 **Why after 23.1:** 23.1 changes the lz-refactor description (names removed) and measures it; 23.2 renames the
 skills and measures that. A separate arm keeps each change's effect apart.
 **Requirements**: TBD
 **Depends on:** Phase 23.1
-**Plans:** 0 plans
+**Plans:** 9 plans
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 23.1.1 to break down)
+**Wave 1**
+- [ ] 23.1.1-01-PLAN.md -- check-skills and verify-scaffold count description plus when_to_use against 1,536 (wave 1)
+- [ ] 23.1.1-02-PLAN.md -- routing gate reads when_to_use; evasions W1-W3 prove the new checks (wave 1)
+- [ ] 23.1.1-03-PLAN.md -- coach case trigger-lz-red-41 and code-in-workspace twins of trigger-lz-refactor-02/03 (wave 1)
+- [ ] 23.1.1-04-PLAN.md -- advice-only suite: three cases with no-edit, no-write, no-report-line and named-recommendation graders (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 23.1.1-05-PLAN.md -- one hand-off rule per doing skill held by check-skills; loop paragraphs end on the last report line (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 23.1.1-06-PLAN.md -- Arm A descriptions on the phase branch; Arm B adds when_to_use on eval/when-to-use-23.1.1 (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 23.1.1-07-PLAN.md -- paid A/B trigger run in four locked parts within the cap, then the pre-registered decision rule (wave 4)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 23.1.1-08-PLAN.md -- advice-only and Sonnet loop parts on the chosen arm; checkpoint to Lars on the Opus loop part (wave 5)
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 23.1.1-09-PLAN.md -- ship the chosen arm, Opus loop part if approved, final checks and owed list (wave 6)
 
 ### Phase 23.1.2: Reference-reading lift for lz-tdd skills (INSERTED)
 

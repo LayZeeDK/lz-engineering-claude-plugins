@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: lz-tdd@0.0.3
 milestone_name: lz-red Skill (RED phase) (Phases 15-22)
-current_phase: "23.1"
-current_phase_name: Source-name sweep of lz-tdd
+current_phase: 23.1.1
+current_phase_name: Sonnet trigger lift for lz-refactor and lz-tdd-coach
 status: executing
-stopped_at: Phase 23.1 wave 5 merged; plan 08 waits for Lars's option and cap
-last_updated: "2026-12-01T01:14:15.414Z"
-last_activity: 2026-12-01
-last_activity_desc: Phase 23.1 wave 5 merged (07)
-state_head: 3d661ab0a18da356e6c8577e6c8a64a2643f6d57
+stopped_at: Phase 23.1.1 planned (9 plans, 6 waves); ready to execute
+last_updated: "2026-12-04T22:53:06.324Z"
+last_activity: 2026-12-04
+last_activity_desc: Phase 23.1.1 planned
+state_head: bbd16f1c34b0dd1fd1ec37e5a42bfbc867617edd
 progress:
-  total_phases: 14
+  total_phases: 15
   completed_phases: 11
-  total_plans: 64
-  completed_plans: 56
-  percent: 79
+  total_plans: 73
+  completed_plans: 64
+  percent: 73
 ---
 
 # Project State
@@ -50,7 +50,12 @@ measured against it and does NOT catch it. The standing lesson now extends one l
 written by a previous session is the author's reading too, so measure the PREMISE, not just the fix.
 
 
-Phase: 23.1 -- Source-name sweep of lz-tdd: 8 plans in 6 waves, planned 2026-11-30; all 8 merged by 2026-12-03 (plan
+Phase: 23.1.1 -- Sonnet trigger lift for lz-refactor and lz-tdd-coach: 9 plans in 6 waves, planned 2026-12-04, plan
+checker passed on revision 2 (both findings were records only); READY TO EXECUTE. Execution limits (Lars 2026-12-04,
+verbatim): "Comply with /lars-shared-machine. You may delegate heavy work to CI" and "Lower your agent cap to 2 to
+prevent hitting the 5h usage limit to soon because you and other sessions run evals".
+
+Previous: 23.1 -- Source-name sweep of lz-tdd: 8 plans in 6 waves, planned 2026-11-30; all 8 merged by 2026-12-03 (plan
 08's names A/B e538a5ca). COMPLETED 2026-12-03: verification 45/47 with both human items answered (2e429d08), code
 review fixed WR-01..04 (051682d1), security 23/23 closed (1f0e704a), validation nyquist-compliant (1fcd5fb0), learnings
 extracted (23.1-LEARNINGS.md). Estimate recalibration skipped by Lars's 2026-12-01 ruling to leave

@@ -519,11 +519,19 @@ export const keysOnTestState = (conditionText, tokens = TEST_STATE_TOKENS) => {
 // at all", and conflating the two is what let the vacuous case slip past the caller's null guard.
 // Callers must additionally refuse an implausibly short fold; the gate does that with an explicit
 // floor rather than trusting this function to distinguish absent from empty.
-export const foldedDescription = (text) => {
-  const lines = String(text == null ? "" : text).split("\n");
-  const start = lines.findIndex((l) => /^description:\s*>-?\s*$/.test(l));
+//
+// foldedBlock is the same fold for any top-level key (`when_to_use` joins `description` in the
+// skill listing). Only the FIRST `<key>:` line counts, and a plain scalar there returns null rather
+// than falling through to a later block -- a caller pairs null with hasTopLevelKey to fail closed
+// on a key it cannot read.
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-  if (start === -1) {
+export const foldedBlock = (text, key) => {
+  const lines = String(text == null ? "" : text).split("\n");
+  const k = escapeRegExp(key);
+  const start = lines.findIndex((l) => new RegExp(`^${k}:`).test(l));
+
+  if (start === -1 || !new RegExp(`^${k}:\\s*>-?\\s*$`).test(lines[start])) {
     return null;
   }
 
@@ -550,6 +558,24 @@ export const foldedDescription = (text) => {
   }
 
   return body.join(" ").trim();
+};
+
+export const foldedDescription = (text) => foldedBlock(text, "description");
+
+// True when a `<key>:` line sits inside the frontmatter: after the first `---` line and before the
+// next one. A matching line in the body is not a key.
+export const hasTopLevelKey = (text, key) => {
+  const lines = String(text == null ? "" : text).split("\n");
+  const open = lines.findIndex((l) => /^---\s*$/.test(l));
+
+  if (open === -1) {
+    return false;
+  }
+
+  const close = lines.findIndex((l, i) => i > open && /^---\s*$/.test(l));
+  const keyRe = new RegExp(`^${escapeRegExp(key)}:`);
+
+  return lines.slice(open + 1, close === -1 ? lines.length : close).some((l) => keyRe.test(l));
 };
 
 // Prose between the H1 title and the first `## ` heading, or null when no H1 line is found. This is

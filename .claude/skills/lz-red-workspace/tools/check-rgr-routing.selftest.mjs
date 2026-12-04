@@ -623,7 +623,7 @@ console.log("");
 // ---------------------------------------------------------------------------------------------
 console.log("lib/routing-parse.mjs -- export roster");
 
-check("routing-parse.mjs exports exactly the eighteen named helpers", Object.keys(parser).sort(), [
+check("routing-parse.mjs exports exactly the twenty named helpers", Object.keys(parser).sort(), [
   "CATCHALL_CONDITION_RE",
   "RESIDUAL_MARKER_RE",
   "ROUTING_SURFACES",
@@ -632,7 +632,9 @@ check("routing-parse.mjs exports exactly the eighteen named helpers", Object.key
   "affirmedPhrasesIn",
   "covers",
   "destinationsIn",
+  "foldedBlock",
   "foldedDescription",
+  "hasTopLevelKey",
   "introBody",
   "isDeclaredResidual",
   "keysOnTestState",
@@ -772,6 +774,38 @@ check(
   "foldedDescription distinguishes an ABSENT key (null) from an empty block (\"\")",
   [parser.foldedDescription("---\nname: f\n---\n"), parser.foldedDescription("---\nname: f\ndescription: >-\n---\n")],
   [null, ""]
+);
+
+// foldedBlock / hasTopLevelKey -- the skill listing is description PLUS when_to_use, so the gate must
+// read both keys with the same fold, and must tell a key it cannot read apart from an absent one.
+// Called through `?.` so a missing export fails its leg instead of crashing the run.
+const FOLD_TWO_KEYS = "---\nname: f\ndescription: >-\n  a\nwhen_to_use: >-\n  b\n\n  c\n---\n";
+const PLAIN_WHEN = "---\nname: f\nwhen_to_use: plain text\n---\n";
+
+check(
+  "foldedBlock reads a when_to_use block, and a blank line inside it adds nothing",
+  parser.foldedBlock?.(FOLD_TWO_KEYS, "when_to_use"),
+  "b c"
+);
+check(
+  "foldedBlock stops the description block at the when_to_use key",
+  parser.foldedBlock?.(FOLD_TWO_KEYS, "description"),
+  "a"
+);
+check("foldedBlock returns null for a PLAIN-scalar when_to_use", parser.foldedBlock?.(PLAIN_WHEN, "when_to_use"), null);
+check("hasTopLevelKey sees a plain-scalar when_to_use the fold cannot read", parser.hasTopLevelKey?.(PLAIN_WHEN, "when_to_use"), true);
+check(
+  "foldedBlock reads only the FIRST when_to_use line, so a plain scalar ahead of a block is null",
+  parser.foldedBlock?.("---\nname: f\nwhen_to_use: plain\nwhen_to_use: >-\n  b\n---\n", "when_to_use"),
+  null
+);
+check(
+  "hasTopLevelKey is false for a key line in the body after the closing ---, and for an absent key",
+  [
+    parser.hasTopLevelKey?.("---\nname: f\n---\nwhen_to_use: body text\n", "when_to_use"),
+    parser.hasTopLevelKey?.("---\nname: f\n---\n", "when_to_use"),
+  ],
+  [false, false]
 );
 check(
   "matchesSkillName is boundary-anchored on both sides",

@@ -212,6 +212,42 @@ const EVASIONS = [
       "  Do NOT use it to ADD or CHANGE behavior",
     expect: "description",
   },
+
+  // -- closed: when_to_use is part of the skill listing ----------------------------------------
+  // Each inserts the key right after `name: lz-refactor`, so it is the FIRST `when_to_use:` line and
+  // the anchor survives description edits and a shipped when_to_use further down.
+  {
+    id: "W1",
+    open: "closed",
+    what: "test-state wording placed in when_to_use, which the description-only scan never read",
+    claim: "[cls-03] description single-axis over the listing text",
+    file: REFACTOR,
+    find: "name: lz-refactor\n",
+    repl: "name: lz-refactor\nwhen_to_use: >-\n  Use it once the tests are green and a name is unclear.\n",
+    expect: "description single-axis",
+  },
+  {
+    id: "W2",
+    open: "closed",
+    what: "a plain-scalar when_to_use the fold cannot read, which would otherwise be skipped unread",
+    claim: "[cls] when_to_use readable",
+    file: REFACTOR,
+    find: "name: lz-refactor\n",
+    repl: "name: lz-refactor\nwhen_to_use: Use it when someone asks about the shape of some code.\n",
+    expect: "when_to_use readable",
+  },
+  {
+    id: "W3",
+    open: "closed",
+    what: "a when_to_use of about 1,400 chars that pushes the listing over the 1,536-char cap while the description alone fits",
+    claim: "[cls] description char cap over the listing text",
+    file: REFACTOR,
+    find: "name: lz-refactor\n",
+    repl:
+      "name: lz-refactor\nwhen_to_use: >-\n" +
+      "  " + "Use it when someone asks about the shape of some code. ".repeat(26) + "\n",
+    expect: "char cap",
+  },
   {
     id: "M18a",
     open: "closed",

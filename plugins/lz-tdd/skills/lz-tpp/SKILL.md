@@ -33,17 +33,18 @@ transformation it applied.
   the loop owns the request, its branch (e) answers directly. This gate chooses doing versus
   explaining only: it never decides ownership and never declines a request itself.
 - Explain mode: a request to explain TPP, why the transformations are ordered as they are, or what a
-  transformation such as (X) means, or an explicit `/lz-tdd:lz-tpp` invocation with no failing test
-  in view and no request to make one pass, goes to the lz-tdd-coach skill, which explains from references/transformations.md.
+  transformation such as (X) is, as a definition rather than as which one fits the code, or an
+  explicit `/lz-tdd:lz-tpp` invocation with no failing test in view and no request to make one pass,
+  goes to the lz-tdd-coach skill, which explains from references/transformations.md.
 
 ## Doing the step
 
 You make the change and run the tests yourself, without asking first, whether the request is phrased
 as a question or a command: pick the transformation (steps 2 to 7), apply it, run the tests, and name
 it. Give the reason for the pick in one or two sentences. A request that limits you to advice ("just
-suggest", "don't change the code") gets the named transformation and the minimal diff with no edits;
-for explaining a transformation or the ordering, or for teaching a person through the whole cycle
-while they make the edits, use the lz-tdd-coach skill.
+suggest", "don't change the code") gets the named transformation and the minimal diff with no edits.
+An ask to explain goes where the Explain-mode bullet above sends it, and teaching a person through
+the whole cycle while they make the edits goes to the lz-tdd-coach skill.
 
 Change production code only, as little as the transformation needs, and leave the failing test as
 written: it is the specification. A simpler test from step 7 is the red step's work, for the lz-red

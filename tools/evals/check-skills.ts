@@ -1,6 +1,7 @@
 // Skill-contract check: each doing skill (lz-red, lz-tpp, lz-refactor) has a `## Doing the step` section before its
 // `## Decision procedure`, every report line its examples show passes the committed line graders under
-// evals/**/graders/, and neither its SKILL.md nor its references keep the advise-only stance; lz-tdd-coach exists,
+// evals/**/graders/, its `## Two modes` Explain-mode bullet alone carries the hand-off phrase and its Doing section
+// points to that bullet, and neither its SKILL.md nor its references keep the advise-only stance; lz-tdd-coach exists,
 // links the doing skills' references in place, and holds only ASCII, the public contact and short quotes; every
 // skill's listing text (its description, plus one space and its when_to_use when it has one) fits the skill listing.
 // Names of people are check-citations.ts's job, from ATTRIBUTION.md.
@@ -23,6 +24,9 @@ export interface SkillReport {
 
 const doingHeading = '## Doing the step';
 const procedureHeading = '## Decision procedure';
+const modesHeading = '## Two modes';
+// The one wording of the hand-off to lz-tdd-coach: its Explain-mode bullet carries it, and its Doing section only points there.
+const handOffPhrase = 'as a definition rather than as which one fits the code';
 const coachSkill = 'lz-tdd-coach';
 const pluginRoot = 'plugins/lz-tdd';
 // The skill listing appends when_to_use to the description and truncates the pair past this many characters.
@@ -75,10 +79,10 @@ function sectionStarts(lines: readonly string[], heading: string): number[] {
   return lines.flatMap((line, index) => (line.trimEnd() === heading ? [index] : []));
 }
 
-// The body of the single `## Doing the step` section, up to the next `## ` heading, or null.
-export function doingSection(text: string): string | null {
+// The lines of the first section under the heading, up to the next `## ` heading, or null.
+function sectionLines(text: string, heading: string): string[] | null {
   const lines = textLines(text);
-  const [start] = sectionStarts(lines, doingHeading);
+  const [start] = sectionStarts(lines, heading);
 
   if (start === undefined) {
     return null;
@@ -87,7 +91,31 @@ export function doingSection(text: string): string | null {
   const rest = lines.slice(start + 1);
   const end = rest.findIndex((line) => line.startsWith('## '));
 
-  return (end === -1 ? rest : rest.slice(0, end)).join('\n');
+  return end === -1 ? rest : rest.slice(0, end);
+}
+
+// The body of the single `## Doing the step` section, up to the next `## ` heading, or null.
+export function doingSection(text: string): string | null {
+  return sectionLines(text, doingHeading)?.join('\n') ?? null;
+}
+
+function foldSpace(text: string): string {
+  return text.replace(/\s+/g, ' ').trim();
+}
+
+// The `- Explain mode:` bullet of the `## Two modes` section, up to the next bullet or heading, whitespace folded.
+export function explainBullet(text: string): string | null {
+  const lines = sectionLines(text, modesHeading) ?? [];
+  const start = lines.findIndex((line) => line.startsWith('- Explain mode:'));
+
+  if (start === -1) {
+    return null;
+  }
+
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((line) => line.startsWith('- ') || line.startsWith('## '));
+
+  return foldSpace([lines[start] ?? '', ...(end === -1 ? rest : rest.slice(0, end))].join(' '));
 }
 
 function frontmatterLines(text: string): string[] {
@@ -350,6 +378,8 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
     problems.push(`${path}: ${doingHeading} does not name the next skill ${next}`);
   }
 
+  checkHandOff(path, text, section, problems);
+
   const own = exampleLines(section).filter((candidate) => candidate.startsWith(prefix));
 
   if (own.every(isNoShell)) {
@@ -365,6 +395,26 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
   }
 
   return own.length;
+}
+
+// The hand-off rule lives once, in the Explain-mode bullet; the Doing section points to it instead of restating it.
+function checkHandOff(path: string, text: string, section: string, problems: string[]): void {
+  const bullet = explainBullet(text);
+  const doing = foldSpace(section);
+
+  if (bullet === null) {
+    problems.push(`${path}: ${modesHeading} has no Explain-mode bullet`);
+  } else if (!bullet.includes(handOffPhrase)) {
+    problems.push(`${path}: Explain-mode bullet lacks the hand-off phrase`);
+  }
+
+  if (doing.includes(handOffPhrase) || doing.includes('is or means')) {
+    problems.push(`${path}: ${doingHeading} restates the hand-off rule; point to the Explain-mode bullet`);
+  }
+
+  if (!doing.includes('Explain-mode bullet')) {
+    problems.push(`${path}: ${doingHeading} does not point to the Explain-mode bullet`);
+  }
 }
 
 function checkCoach(repo: string, problems: string[]): void {

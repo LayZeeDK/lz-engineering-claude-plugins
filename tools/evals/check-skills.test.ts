@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
-import { doingSection, exampleLines, lintSkills, skillDescription, skillWhenToUse } from './check-skills.ts';
+import { doingSection, exampleLines, explainBullet, lintSkills, skillDescription, skillWhenToUse } from './check-skills.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'lz-evals-check-skills-')).replaceAll('\\', '/');
 
@@ -50,11 +50,23 @@ const doingSkills: readonly DoingSkill[] = [
   },
 ];
 
+// The Explain-mode bullet carries the hand-off phrase wrapped across two lines; the Doing section points to it.
+const explainBulletText = [
+  '- Explain mode: an ask to explain the step, as a definition rather than as',
+  '  which one fits the code, goes to the explaining skill.',
+].join('\n');
+const pointerText = 'An ask to explain goes where the Explain-mode bullet above sends it.';
+
 function doingText(skill: DoingSkill, lines: readonly string[] = skill.lines): string {
   return [
+    '## Two modes',
+    '',
+    '- Doing mode: do the step.',
+    explainBulletText,
+    '',
     '## Doing the step',
     '',
-    `Do the step and report it. For advice only, see lz-tdd-coach. Then ${skill.next} takes the next step.`,
+    `Do the step and report it. ${pointerText} For advice only, see lz-tdd-coach. Then ${skill.next} takes the next step.`,
     '',
     '```text',
     ...lines,
@@ -189,6 +201,54 @@ test('a doing section that does not name the next skill gives one problem', () =
   assert.deepEqual(problems, ['plugins/lz-tdd/skills/lz-red/SKILL.md: ## Doing the step does not name the next skill lz-tpp']);
 });
 
+const redPath = 'plugins/lz-tdd/skills/lz-red/SKILL.md';
+
+test('the Explain-mode bullet runs to the next bullet or heading, whitespace folded', () => {
+  const text = ['## Two modes', '', '- Doing mode: do it.', '- Explain mode: one', '  two', '- Other: three', '## Next'].join('\n');
+
+  assert.equal(explainBullet(text), '- Explain mode: one two');
+  assert.equal(explainBullet(['## Other', '- Explain mode: x', '## Two modes', '- Doing mode: y'].join('\n')), null);
+});
+
+test('a Two modes section without an Explain-mode bullet gives one problem', () => {
+  const problems = problemsWith([doingText(red).replace(`${explainBulletText}\n`, ''), procedureText]);
+
+  assert.deepEqual(problems, [`${redPath}: ## Two modes has no Explain-mode bullet`]);
+});
+
+test('an Explain-mode bullet without the hand-off phrase gives one problem', () => {
+  const bullet = '- Explain mode: an ask to explain the step goes to the explaining skill.';
+  const problems = problemsWith([doingText(red).replace(explainBulletText, bullet), procedureText]);
+
+  assert.deepEqual(problems, [`${redPath}: Explain-mode bullet lacks the hand-off phrase`]);
+});
+
+test('a doing section that restates the hand-off rule gives one problem, by the phrase or by "is or means"', () => {
+  const restated = 'An ask about what a test is or\n  means goes to lz-tdd-coach.';
+  const byWords = problemsWith([doingText(red).replace(pointerText, `${pointerText} ${restated}`), procedureText]);
+  const byPhrase = problemsWith([
+    doingText(red).replace(pointerText, `${pointerText} Explaining as a definition rather than as which one fits the code goes there.`),
+    procedureText,
+  ]);
+  const problem = `${redPath}: ## Doing the step restates the hand-off rule; point to the Explain-mode bullet`;
+
+  assert.deepEqual(byWords, [problem]);
+  assert.deepEqual(byPhrase, [problem]);
+});
+
+test('a doing section that does not point to the Explain-mode bullet gives one problem', () => {
+  const problems = problemsWith([doingText(red).replace(pointerText, 'An ask to explain goes elsewhere.'), procedureText]);
+
+  assert.deepEqual(problems, [`${redPath}: ## Doing the step does not point to the Explain-mode bullet`]);
+});
+
+test('the shipped doing skills state the hand-off once and point to it', () => {
+  const repo = join(import.meta.dirname, '..', '..').replaceAll('\\', '/');
+  const handOff = lintSkills(repo).problems.filter((problem) => /Explain-mode|hand-off/.test(problem));
+
+  assert.deepEqual(handOff, []);
+});
+
 const tpp = doingSkills[1] ?? assert.fail('no lz-tpp fixture');
 const refactor = doingSkills[2] ?? assert.fail('no lz-refactor fixture');
 
@@ -266,7 +326,7 @@ test('a doing SKILL.md line that says coach outside lz-tdd-coach gives one probl
     put(skillPath(repo, 'lz-red'), skillText('lz-red', [doingText(red), procedureText, 'Coaching stays with lz-tdd-coach.', '']));
   }, ['lz-red']);
 
-  assert.deepEqual(problems, ['plugins/lz-tdd/skills/lz-red/SKILL.md:22: coach outside lz-tdd-coach: Coaching stays with lz-tdd-coach.']);
+  assert.deepEqual(problems, ['plugins/lz-tdd/skills/lz-red/SKILL.md:28: coach outside lz-tdd-coach: Coaching stays with lz-tdd-coach.']);
 });
 
 test('a doing SKILL.md that says undo without forbidding git gives one problem', () => {

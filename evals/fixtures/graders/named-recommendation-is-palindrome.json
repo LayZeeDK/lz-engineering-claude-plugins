@@ -1,5 +1,5 @@
 {
-  "grader": { "type": "regex", "pattern": "isPalindrome\\(\\s*[\\x27\"\\x60]" },
-  "pass": { "toolCalls": [], "lastMessage": "Write `expect(isPalindrome('')).toBe(true)` first." },
+  "grader": { "type": "regex", "pattern": "isPalindrome\\(\\s*[\\x27\"\\x60]|\\b[Ee]mpty string\\b|\\b[Ss]ingle (?:char(?:acter)?|letter)\\b" },
+  "pass": { "toolCalls": [], "lastMessage": "First test: the empty string should count as a palindrome." },
   "fail": { "toolCalls": [], "lastMessage": "Start with `isPalindrome(s: string)` and a test file." }
 }

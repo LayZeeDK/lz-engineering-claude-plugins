@@ -1,0 +1,5 @@
+{
+  "grader": { "type": "regex", "pattern": "isPalindrome\\(\\s*[\\x27\"\\x60]" },
+  "pass": { "toolCalls": [], "lastMessage": "Write `expect(isPalindrome('')).toBe(true)` first." },
+  "fail": { "toolCalls": [], "lastMessage": "Start with `isPalindrome(s: string)` and a test file." }
+}

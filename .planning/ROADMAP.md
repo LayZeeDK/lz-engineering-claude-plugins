@@ -617,6 +617,8 @@ paid run is approved at a 25 USD cap, to run in this phase after 23.1's comparis
 the apply-loop's Sonnet part within the 31 USD cap, with a blocking checkpoint before the Opus loop part that asks
 whether to raise the cap to about 37 USD (else that part is dropped); (2) run the loop on the chosen arm only;
 (3) deleting the shipped principle-backing.md moves to 23.1.2 and the author-name trigger check moves to 23.2.
+**Cap raise (Lars 2026-12-05, verbatim):** "Approve eval cap raise for Opus loop" -- plan 08's checkpoint answered:
+cap about 37 USD, the Opus loop part runs.
 **Execution limits (Lars 2026-12-04, verbatim):** "Comply with /lars-shared-machine. You may delegate heavy work to
 CI" (every paid part takes the real heavy lock; replaces the 2026-12-03 no-lock ruling) and "Lower your agent cap to
 2 to prevent hitting the 5h usage limit to soon because you and other sessions run evals" (at most 2 concurrent

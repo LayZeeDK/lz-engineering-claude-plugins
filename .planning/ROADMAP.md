@@ -613,6 +613,10 @@ right after 23.1's names comparison, so the wording change isn't measured togeth
 (both options, both models, cap 25 USD) waits for your yes." and "Case 38: keep it unchanged and add one realistic
 coach case, plus the code-in-workspace twins of cases 02 and 03. I recommend doing all three." Claude's reading: the
 paid run is approved at a 25 USD cap, to run in this phase after 23.1's comparison.
+**Ruling (Lars 2026-12-04, verbatim "1-3: OK")** on Claude's three recommendations from the 23.1.1 research: (1) run
+the apply-loop's Sonnet part within the 31 USD cap, with a blocking checkpoint before the Opus loop part that asks
+whether to raise the cap to about 37 USD (else that part is dropped); (2) run the loop on the chosen arm only;
+(3) deleting the shipped principle-backing.md moves to 23.1.2 and the author-name trigger check moves to 23.2.
 **Why after 23.1:** 23.1 changes the lz-refactor description (names removed) and measures it; 23.2 renames the
 skills and measures that. A separate arm keeps each change's effect apart.
 **Requirements**: TBD

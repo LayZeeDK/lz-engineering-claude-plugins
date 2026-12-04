@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
-import { doingSection, exampleLines, lintSkills, skillDescription } from './check-skills.ts';
+import { doingSection, exampleLines, lintSkills, skillDescription, skillWhenToUse } from './check-skills.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'lz-evals-check-skills-')).replaceAll('\\', '/');
 
@@ -345,6 +345,49 @@ test('a one-line description is read as it stands and a folded one is joined wit
   assert.equal(skillDescription('no frontmatter'), null);
 });
 
+test('when_to_use is read like the description: one line as it stands, a block folded, null when absent', () => {
+  assert.equal(skillWhenToUse('---\nname: x\nwhen_to_use: Use it now.\n---\n'), 'Use it now.');
+  assert.equal(skillWhenToUse('---\ndescription: d\nwhen_to_use: >-\n  one\n\n  two\nname: x\n---\n'), 'one two');
+  assert.equal(skillWhenToUse('---\nname: x\ndescription: d\n---\n'), null);
+});
+
+// A SKILL.md whose folded description has the given length, followed by a `when_to_use: >-` block of the given text.
+function withListing(text: string, descriptionLength: number, whenToUse: string): string {
+  return text.replace('  Does one step of TDD.', `  ${'d'.repeat(descriptionLength)}\nwhen_to_use: >-\n${whenToUse}`);
+}
+
+test('a description plus when_to_use over 1536 characters gives one problem naming both parts', () => {
+  const problems = problemsAfter((repo) => {
+    put(skillPath(repo, 'lz-red'), withListing(skillText('lz-red', [doingText(red), procedureText]), 1500, `  ${'w'.repeat(40)}`));
+  }, ['lz-red']);
+
+  assert.deepEqual(problems, ['plugins/lz-tdd/skills/lz-red/SKILL.md: description plus when_to_use is 1541 chars (cap 1536)']);
+});
+
+test('a description plus when_to_use under 1536 characters gives no problem', () => {
+  const problems = problemsAfter((repo) => {
+    put(skillPath(repo, 'lz-red'), withListing(skillText('lz-red', [doingText(red), procedureText]), 1400, `  ${'w'.repeat(100)}`));
+  }, ['lz-red']);
+
+  assert.deepEqual(problems, []);
+});
+
+test('the shipped lz-refactor description length plus a 30-character when_to_use gives one problem naming 1543', () => {
+  const problems = problemsAfter((repo) => {
+    put(skillPath(repo, 'lz-red'), withListing(skillText('lz-red', [doingText(red), procedureText]), 1512, `  ${'w'.repeat(30)}`));
+  }, ['lz-red']);
+
+  assert.deepEqual(problems, ['plugins/lz-tdd/skills/lz-red/SKILL.md: description plus when_to_use is 1543 chars (cap 1536)']);
+});
+
+test('a when_to_use key with no text gives one problem, never a skip', () => {
+  const problems = problemsAfter((repo) => {
+    put(skillPath(repo, 'lz-red'), withListing(skillText('lz-red', [doingText(red), procedureText]), 100, ''));
+  }, ['lz-red']);
+
+  assert.deepEqual(problems, ['plugins/lz-tdd/skills/lz-red/SKILL.md: when_to_use is empty']);
+});
+
 test('a missing lz-tdd-coach gives exactly one problem', () => {
   const problems = problemsAfter((repo) => {
     rmSync(skillPath(repo, 'lz-tdd-coach'));
@@ -360,6 +403,12 @@ function coachProblems(text: string): readonly string[] {
 }
 
 const coachPath = 'plugins/lz-tdd/skills/lz-tdd-coach/SKILL.md';
+
+test('a coach whose description plus when_to_use is over 1536 characters gives one problem', () => {
+  const problems = coachProblems(withListing(coachText(), 1500, `  ${'w'.repeat(40)}`));
+
+  assert.deepEqual(problems, [`${coachPath}: description plus when_to_use is 1541 chars (cap 1536)`]);
+});
 
 test('a coach whose frontmatter name is not lz-tdd-coach gives one problem', () => {
   const problems = coachProblems(coachText().replace('name: lz-tdd-coach', 'name: lz-tdd-explain'));

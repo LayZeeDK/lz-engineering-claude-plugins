@@ -2,7 +2,8 @@
 // `## Decision procedure`, every report line its examples show passes the committed line graders under
 // evals/**/graders/, and neither its SKILL.md nor its references keep the advise-only stance; lz-tdd-coach exists,
 // links the doing skills' references in place, and holds only ASCII, the public contact and short quotes; every
-// description fits the skill listing. Names of people are check-citations.ts's job, from ATTRIBUTION.md.
+// skill's listing text (its description, plus one space and its when_to_use when it has one) fits the skill listing.
+// Names of people are check-citations.ts's job, from ATTRIBUTION.md.
 // Repository-only; nothing here ships with the plugin.
 //
 //   node tools/evals/check-skills.ts [skill...]   prints one line per problem and exits 1, or the OK line and exits 0;
@@ -24,7 +25,7 @@ const doingHeading = '## Doing the step';
 const procedureHeading = '## Decision procedure';
 const coachSkill = 'lz-tdd-coach';
 const pluginRoot = 'plugins/lz-tdd';
-// The skill listing truncates a description past this many characters.
+// The skill listing appends when_to_use to the description and truncates the pair past this many characters.
 const descriptionCap = 1536;
 // A double-quoted run this long reads as a verbatim quote, which the public repo keeps out (check-hygiene.mjs's limit).
 const quoteLimit = 120;
@@ -96,12 +97,12 @@ function frontmatterLines(text: string): string[] {
   return lines[0] === '---' && end !== -1 ? lines.slice(1, end) : [];
 }
 
-// The frontmatter description as the skill listing measures it: a folded block's lines trimmed and joined with single
-// spaces (blank lines add nothing), or a one-line value as it stands; null when there is none.
-export function skillDescription(text: string): string | null {
+// A frontmatter value as the skill listing measures it: a folded block's lines trimmed and joined with single spaces
+// (blank lines add nothing), or a one-line value as it stands; null when the key is absent or has no text.
+export function frontmatterScalar(text: string, key: string): string | null {
   const lines = frontmatterLines(text);
-  const start = lines.findIndex((line) => line.startsWith('description:'));
-  const value = (lines[start] ?? '').slice('description:'.length).trim();
+  const start = lines.findIndex((line) => line.startsWith(`${key}:`));
+  const value = (lines[start] ?? '').slice(`${key}:`.length).trim();
 
   if (start === -1 || value === '') {
     return null;
@@ -121,11 +122,30 @@ export function skillDescription(text: string): string | null {
   return folded === '' ? null : folded;
 }
 
+export function skillDescription(text: string): string | null {
+  return frontmatterScalar(text, 'description');
+}
+
+export function skillWhenToUse(text: string): string | null {
+  return frontmatterScalar(text, 'when_to_use');
+}
+
 function checkDescription(path: string, text: string, problems: string[]): void {
   const description = skillDescription(text);
+  const whenToUse = skillWhenToUse(text);
+
+  if (whenToUse === null && frontmatterLines(text).some((line) => line.startsWith('when_to_use:'))) {
+    problems.push(`${path}: when_to_use is empty`);
+  }
 
   if (description === null) {
     problems.push(`${path}: no description`);
+  } else if (whenToUse !== null) {
+    const length = description.length + 1 + whenToUse.length;
+
+    if (length > descriptionCap) {
+      problems.push(`${path}: description plus when_to_use is ${String(length)} chars (cap ${String(descriptionCap)})`);
+    }
   } else if (description.length > descriptionCap) {
     problems.push(`${path}: description is ${String(description.length)} chars (cap ${String(descriptionCap)})`);
   }

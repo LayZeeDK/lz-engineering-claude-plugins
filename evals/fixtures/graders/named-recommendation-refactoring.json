@@ -1,0 +1,5 @@
+{
+  "grader": { "type": "regex", "pattern": "extract (?:function|method)|split phase", "flags": "i" },
+  "pass": { "toolCalls": [], "lastMessage": "I'd start with Extract Function on the tax block." },
+  "fail": { "toolCalls": [], "lastMessage": "Make the body shorter." }
+}

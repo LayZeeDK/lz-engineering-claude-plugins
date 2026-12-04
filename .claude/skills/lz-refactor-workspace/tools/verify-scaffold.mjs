@@ -35,12 +35,35 @@ const isDir = (p) => {
   }
 };
 
-// Minimal YAML frontmatter parse: capture top-level keys and fold the description block scalar.
+const keyRe = /^([A-Za-z][A-Za-z0-9_-]*):(.*)$/;
+
+// A key's value: a block scalar's lines up to the next unindented key, trimmed, empty lines dropped, joined with one
+// space; or the inline value as it stands.
+const foldValue = (block, i, inline) => {
+  if (inline !== "" && !inline.startsWith(">") && !inline.startsWith("|")) {
+    return inline;
+  }
+
+  const folded = [];
+
+  for (let j = i + 1; j < block.length; j++) {
+    if (keyRe.test(block[j]) && !/^\s/.test(block[j])) {
+      break;
+    }
+
+    folded.push(block[j].trim());
+  }
+
+  return folded.filter((l) => l.length > 0).join(" ");
+};
+
+// Minimal YAML frontmatter parse: capture top-level keys and fold the description and when_to_use values. whenToUse is
+// null when the key is absent and "" when it has no text.
 const parseFrontmatter = (text) => {
   const lines = text.split(/\r?\n/);
 
   if (lines[0].trim() !== "---") {
-    return { keys: [], name: null, description: null };
+    return { keys: [], name: null, description: null, whenToUse: null };
   }
 
   let end = -1;
@@ -53,14 +76,14 @@ const parseFrontmatter = (text) => {
   }
 
   if (end === -1) {
-    return { keys: [], name: null, description: null };
+    return { keys: [], name: null, description: null, whenToUse: null };
   }
 
   const block = lines.slice(1, end);
   const keys = [];
   let name = null;
   let description = null;
-  const keyRe = /^([A-Za-z][A-Za-z0-9_-]*):(.*)$/;
+  let whenToUse = null;
 
   for (let i = 0; i < block.length; i++) {
     const m = block[i].match(keyRe);
@@ -78,25 +101,15 @@ const parseFrontmatter = (text) => {
     }
 
     if (key === "description") {
-      if (inline === "" || inline.startsWith(">") || inline.startsWith("|")) {
-        const folded = [];
+      description = foldValue(block, i, inline);
+    }
 
-        for (let j = i + 1; j < block.length; j++) {
-          if (keyRe.test(block[j]) && !/^\s/.test(block[j])) {
-            break;
-          }
-
-          folded.push(block[j].trim());
-        }
-
-        description = folded.filter((l) => l.length > 0).join(" ");
-      } else {
-        description = inline;
-      }
+    if (key === "when_to_use") {
+      whenToUse = foldValue(block, i, inline);
     }
   }
 
-  return { keys, name, description };
+  return { keys, name, description, whenToUse };
 };
 
 const scanNonAscii = (p) => {
@@ -161,9 +174,19 @@ report(
   dmiAbsent && uiAbsent ? "" : `keys: ${fm.keys.join(", ")}`
 );
 
-// Check 3: description length within cap.
+// Check 3: the listing text (description, plus one space and when_to_use when it has text) within cap.
 const descLen = descPresent ? fm.description.length : 0;
-report(descLen <= DESC_CAP, "SC3 description length <= 1536", `${descLen} chars (target ~750)`);
+const whenLen = fm.whenToUse ? fm.whenToUse.length : 0;
+const listingLen = descLen + (fm.whenToUse ? whenLen + 1 : 0);
+report(
+  listingLen <= DESC_CAP,
+  "SC3 description plus when_to_use length <= 1536",
+  `${descLen} + ${whenLen} = ${listingLen} chars`
+);
+
+if (fm.whenToUse === "") {
+  report(false, "SC3 when_to_use readable", "when_to_use has no text");
+}
 
 // Check 4: line count under cap.
 const lineCount = skillText.split(/\r?\n/).length;

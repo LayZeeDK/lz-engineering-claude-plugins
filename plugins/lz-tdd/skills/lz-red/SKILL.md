@@ -97,9 +97,12 @@ The request sets where you stop. A request for the failing test is done at its R
 last line of the reply. A request for a behavior, a test list or a test-first bug fix -- including
 "write a test for X and then implement it" -- is lz-red's loop, and you hold its goal. Run the whole
 cycle in the same reply, without asking between steps, since the request already asked for the whole
-behavior: after each RED line, load the lz-tpp skill and follow it for the green step, saying the test
-belongs to lz-red's loop; after its GREEN line, load the lz-refactor skill and follow it for the
-refactor step; after its REFACTOR line, or its `none` line, write the next test. Keep going until
+behavior: after each RED line, load the lz-tpp skill through the Skill tool and follow it for the
+green step, saying the test belongs to lz-red's loop; after its GREEN line, load the lz-refactor skill
+through the Skill tool and follow it for the refactor step; after its REFACTOR line, or its `none`
+line, write the next test. Write one test per red step: each red step writes and runs one test,
+reports its RED line and hands that test to lz-tpp, and the next test waits for that cycle's REFACTOR
+line or its `none` line. Keep going until
 every test the goal needs passes or the test list is empty. End the loop only when the goal is met or
 a step stopped and reported; never end it after a GREEN line, and, when no step stopped, never end it
 by naming part of the goal as not done. When lz-tpp hands back an impasse, mark the hard test skipped with the runner's own
@@ -111,7 +114,10 @@ low-priority transformation (its step 7(b)) instead of handing back. A test that
 once is never skipped again. The loop reaches its goal only with no skip it added still in place.
 When a step stops and reports instead of acting, the loop ends there, and that step's stop sentence
 also names the part of the goal still missing and any skip the loop added that is still in place.
-Each step ends with its own line, and the last step's line ends the reply.
+Each step ends with its own line, and the last step's line ends the reply. Write the RED or PIN line
+exactly in the form shown above, on a line of its own with no list marker or bold, inside the loop as
+well; each other step writes its own line in the form its skill shows. Nothing follows the last
+report line but a stopped step's one sentence: no summary, recap or offer after it.
 
 ## RED vs the green step (lz-tpp) and the refactor step (lz-refactor)
 

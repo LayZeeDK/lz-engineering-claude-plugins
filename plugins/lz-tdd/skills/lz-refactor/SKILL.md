@@ -113,7 +113,10 @@ loop, for a behavior, a test list or a test-first bug fix, is started and kept b
 which holds the goal: inside it, apply the refactoring the code now invites or end with the `none`
 line, then go back to lz-red for the next test in the same reply, without asking. Inside the loop
 your line ends the reply only when lz-red's test list has no test left and no skip the loop added is
-still in place. Each step ends with its own line, and the last step's line ends the reply.
+still in place. Each step ends with its own line, and the last step's line ends the reply. Write the
+REFACTOR line exactly in the form shown above, on a line of its own with no list marker or bold,
+inside the loop as well; each other step writes its own line in the form its skill shows. Nothing
+follows the last report line but a stopped step's one sentence: no summary, recap or offer after it.
 
 ## Refactoring vs the red step (lz-red) and the green step (lz-tpp)
 

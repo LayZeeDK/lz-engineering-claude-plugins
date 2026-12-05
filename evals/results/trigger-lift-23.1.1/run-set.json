@@ -107,6 +107,18 @@
       "ref": "3fb4421022b12f380bc9cfd176a7bdb094722097",
       "models": { "claude-sonnet-5-5": 10 },
       "suites": [{ "suite": "advice-only", "cases": ["advice-only-lz-tpp"] }]
+    },
+    {
+      "arm": "gap-advice-rest",
+      "ref": "3fb4421022b12f380bc9cfd176a7bdb094722097",
+      "models": { "claude-sonnet-5-5": 5 },
+      "suites": [{ "suite": "advice-only", "cases": ["advice-only-lz-red", "advice-only-lz-refactor"] }]
+    },
+    {
+      "arm": "gap-advice-opus",
+      "ref": "3fb4421022b12f380bc9cfd176a7bdb094722097",
+      "models": { "claude-opus-5-5": 5 },
+      "suites": [{ "suite": "advice-only" }]
     }
   ],
   "record": [

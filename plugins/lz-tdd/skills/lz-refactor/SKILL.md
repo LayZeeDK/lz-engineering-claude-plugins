@@ -17,8 +17,8 @@ description: >-
   Do NOT use it to ADD or CHANGE behavior -- the red step comes first, so use lz-red for the failing
   test and lz-tpp to pass it. Nor use it to write new code from scratch.
 when_to_use: >-
-  Even with no smell named: "what would you do with this?", "anything you'd refactor?",
-  "which refactoring cures this long switch?", "best fix for a god class?"
+  No smell or the word refactor needed: "what would you do with this?", "anything you'd refactor?";
+  also which-fix asks: "what cures these data clumps?"
 ---
 
 # lz-refactor: Refactor step

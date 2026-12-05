@@ -1,6 +1,6 @@
 # Run set trigger-lift-23.1.1
 
-partial: 232 of 237 planned runs have results
+partial: 234 of 237 planned runs have results
 
 ## Recorded cells
 
@@ -70,11 +70,11 @@ partial: 232 of 237 planned runs have results
 | a-red38: after-23-gaps trigger-lz-red-38 claude-sonnet-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 5/5 [0.566, 1.000] | 5/5 | inside |
 | a-red38: after-23-gaps trigger-lz-red-38 claude-opus-5-5 coach-fired (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
 | a-red38: after-23-gaps trigger-lz-red-38 claude-opus-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
-| chosen-loop: after-23-gaps apply-loop claude-sonnet-5-5 edited-production (after-23-gaps line 178) (cross-day) (skill text changed 23.1 and 23.1.1) | 5/5 [0.566, 1.000] | 0/0 | outside |
-| chosen-loop: after-23-gaps apply-loop claude-sonnet-5-5 edited-test (after-23-gaps line 179) (cross-day) (skill text changed 23.1 and 23.1.1) | 5/5 [0.566, 1.000] | 0/0 | outside |
-| chosen-loop: after-23-gaps apply-loop claude-sonnet-5-5 loop-lines (after-23-gaps line 180) (cross-day) (skill text changed 23.1 and 23.1.1) | 1/5 [0.036, 0.624] | 0/0 | outside |
-| chosen-loop: after-23-gaps apply-loop claude-sonnet-5-5 ran-tests (after-23-gaps line 181) (cross-day) (skill text changed 23.1 and 23.1.1) | 5/5 [0.566, 1.000] | 0/0 | outside |
-| chosen-loop: after-23-gaps apply-loop claude-sonnet-5-5 refactor-line (after-23-gaps line 182) (cross-day) (skill text changed 23.1 and 23.1.1) | 1/5 [0.036, 0.624] | 0/0 | outside |
+| chosen-loop: after-23-gaps apply-loop claude-sonnet-5-5 edited-production (after-23-gaps line 178) (cross-day) (skill text changed 23.1 and 23.1.1) | 5/5 [0.566, 1.000] | 1/2 | outside |
+| chosen-loop: after-23-gaps apply-loop claude-sonnet-5-5 edited-test (after-23-gaps line 179) (cross-day) (skill text changed 23.1 and 23.1.1) | 5/5 [0.566, 1.000] | 1/2 | outside |
+| chosen-loop: after-23-gaps apply-loop claude-sonnet-5-5 loop-lines (after-23-gaps line 180) (cross-day) (skill text changed 23.1 and 23.1.1) | 1/5 [0.036, 0.624] | 0/2 | outside |
+| chosen-loop: after-23-gaps apply-loop claude-sonnet-5-5 ran-tests (after-23-gaps line 181) (cross-day) (skill text changed 23.1 and 23.1.1) | 5/5 [0.566, 1.000] | 1/2 | outside |
+| chosen-loop: after-23-gaps apply-loop claude-sonnet-5-5 refactor-line (after-23-gaps line 182) (cross-day) (skill text changed 23.1 and 23.1.1) | 1/5 [0.036, 0.624] | 1/2 | inside |
 
 ## Arm a-base
 
@@ -337,6 +337,21 @@ partial: 232 of 237 planned runs have results
 | advice-only | with | claude-opus-5-5 | no-write | 9/9 |
 | advice-only | with | claude-opus-5-5 | skill-fired | 9/9 |
 
+## Arm chosen-loop
+
+- Ref: d19ef14aa10390ede0cafb8c8a2ea35f263a0b8b
+- claude-sonnet-5-5: 2 runs; models that ran (CLI output): claude-sonnet-5-5
+- Cost (agent plus judge): $0.34
+- Wall clock (summed): 78 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| apply-loop | with | claude-sonnet-5-5 | edited-production | 1/2 |
+| apply-loop | with | claude-sonnet-5-5 | edited-test | 1/2 |
+| apply-loop | with | claude-sonnet-5-5 | loop-lines | 0/2 |
+| apply-loop | with | claude-sonnet-5-5 | ran-tests | 1/2 |
+| apply-loop | with | claude-sonnet-5-5 | refactor-line | 1/2 |
+
 ## With and without
 
 | Suite | Arm | Verdict |
@@ -356,3 +371,4 @@ partial: 232 of 237 planned runs have results
 | trigger-lz-red | a-red38 | no without arm |
 | trigger-lz-red | a-red41 | no without arm |
 | advice-only | chosen-advice | no without arm |
+| apply-loop | chosen-loop | no without arm |

@@ -106,7 +106,8 @@ function foldSpace(text: string): string {
   return text.replace(/\s+/g, ' ').trim();
 }
 
-// The `- Explain mode:` bullet of the `## Two modes` section, up to the next bullet or heading, whitespace folded.
+// The `- Explain mode:` bullet of the `## Two modes` section, up to a blank line, the next bullet or a heading,
+// whitespace folded.
 export function explainBullet(text: string): string | null {
   const lines = sectionLines(text, modesHeading) ?? [];
   const start = lines.findIndex((line) => line.startsWith('- Explain mode:'));
@@ -116,7 +117,7 @@ export function explainBullet(text: string): string | null {
   }
 
   const rest = lines.slice(start + 1);
-  const end = rest.findIndex((line) => line.startsWith('- ') || line.startsWith('## '));
+  const end = rest.findIndex((line) => line.trim() === '' || line.startsWith('- ') || line.startsWith('#'));
 
   return foldSpace([lines[start] ?? '', ...(end === -1 ? rest : rest.slice(0, end))].join(' '));
 }

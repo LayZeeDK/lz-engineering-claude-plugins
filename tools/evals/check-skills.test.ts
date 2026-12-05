@@ -216,6 +216,11 @@ test('the Explain-mode bullet runs to the next bullet or heading, whitespace fol
   assert.equal(explainBullet(['## Other', '- Explain mode: x', '## Two modes', '- Doing mode: y'].join('\n')), null);
 });
 
+test('the Explain-mode bullet ends at a blank line or a lower heading, so a later paragraph is not part of it', () => {
+  assert.equal(explainBullet(['## Two modes', '- Explain mode: one', '  two', '', 'A paragraph after the list.'].join('\n')), '- Explain mode: one two');
+  assert.equal(explainBullet(['## Two modes', '- Explain mode: one', '### Notes', 'three'].join('\n')), '- Explain mode: one');
+});
+
 test('a Two modes section without an Explain-mode bullet gives one problem', () => {
   const problems = problemsWith([doingText(red).replace(`${explainBulletText}\n`, ''), procedureText]);
 

@@ -110,9 +110,11 @@ A reply that does not do the refactor step -- advice only, a hand-off to a sibli
 The request sets where you stop. A refactor request is done at its REFACTOR line, which is the last
 line of the reply; a sweep runs to its fixpoint first ("Whole-package / directory sweeps"). lz-red's
 loop, for a behavior, a test list or a test-first bug fix, is started and kept by the lz-red skill,
-which holds the goal: inside it, apply the refactoring the code now invites or end with the `none`
-line, then go back to lz-red for the next test in the same reply, without asking. Inside the loop
-your line ends the reply only when lz-red's goal is met, as lz-red defines it. Write the REFACTOR
+which holds the goal: inside it, apply the refactoring the code now invites or decline it, and write
+its REFACTOR line, or the `none` line, before going back to lz-red for the next test, in every
+cycle, in the same reply and without asking. Inside the loop your line ends the reply only when
+lz-red's goal is met, as lz-red defines it, and that last message then lists the loop's report lines
+as lz-red's loop paragraph says. Write the REFACTOR
 line exactly in the form shown above, as plain text on a line of its own, with no list marker, bold
 or code block, inside the loop as well. The reply ends on the last
 report line, followed only by a stopped step's one sentence: a next step the answer names goes before

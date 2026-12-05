@@ -1,7 +1,7 @@
 # Currying and Partial Application
 
 Use when: several calls share the same leading arguments, and you keep threading the same configuration through every call or assembling it with a builder.
-Correspondence: alternative-to -> [Builder](../gof-catalog/builder.md#builder), [Extract Parameter](../kerievsky-catalog/extract-parameter.md#extract-parameter)
+Correspondence: alternative-to -> [Builder](../patterns-catalog/builder.md#builder), [Extract Parameter](../pattern-refactorings-catalog/extract-parameter.md#extract-parameter)
 Keep the OO form when: many optional parts are assembled and validated together, the half-built state must be inspected or adjusted before completion, or a fluent builder reads better to your team than nested calls.
 
 ## Idiom
@@ -54,7 +54,7 @@ const format = makeFormatter("api")("warn");
 const line = format("disk almost full");
 ```
 
-Same behavior; mechanics: [Extract Parameter](../kerievsky-catalog/extract-parameter.md#extract-parameter), run tests between steps.
+Same behavior; mechanics: [Extract Parameter](../pattern-refactorings-catalog/extract-parameter.md#extract-parameter), run tests between steps.
 
 ## When each fits
 

@@ -1,7 +1,7 @@
 # Immutable Snapshot
 
 Use when: you need to save a value so you can return to it later (undo, rollback, time-travel) and the value is already immutable.
-Correspondence: dissolves-from -> [Memento](../gof-catalog/memento.md#memento)
+Correspondence: dissolves-from -> [Memento](../patterns-catalog/memento.md#memento)
 Keep the OO form when: the owner refuses to expose the state a snapshot would capture, the object has identity or coordinated mutable state, capture sits on a measured hot path, or the surrounding house style is object-oriented.
 
 ## Idiom
@@ -14,7 +14,11 @@ Before, an editor hands out and restores opaque memento objects:
 
 ```ts
 class EditorMemento {
-  constructor(readonly content: string) {}
+  readonly content: string;
+
+  constructor(content: string) {
+    this.content = content;
+  }
 }
 
 class Editor {
@@ -53,7 +57,7 @@ function demo(): string {
 }
 ```
 
-Same behavior; mechanics: [Change Reference to Value](../fowler-catalog/change-reference-to-value.md#change-reference-to-value), run tests between steps.
+Same behavior; mechanics: [Change Reference to Value](../refactorings-catalog/change-reference-to-value.md#change-reference-to-value), run tests between steps.
 
 ## When each fits
 

@@ -1,0 +1,73 @@
+# Test Naming
+
+Scope: how to NAME a unit test so the name states the behavior the test pins -- behavior-oriented
+("should ...") naming as the primary convention, with three-part
+(unit-of-work / scenario / expected-behavior) naming as a design-agnostic alternative. A test name
+is documentation of the behavior, not of the method under test.
+
+## Behavior naming (primary)
+
+- Convention: name a test as a short sentence about what the code is supposed to do, conventionally
+  opening with the word should, so the name reads as a small specification of observable behavior.
+- When-to-use: as the default for new tests and new codebases; this is the primary convention this
+  skill writes.
+- Why: a name that states the behavior tells a reader what broke straight from the
+  test report, without opening the test body. The name becomes documentation of intent rather than a
+  label for the function that happens to be called.
+
+## Three-part naming (alternative)
+
+- Convention: a structured convention names a test in three segments -- the unit of work under test,
+  the scenario or state it runs under, and the result expected of it -- joined into one identifier.
+  For example, a withdrawal test might read as: withdraw, when the balance is too low, is rejected;
+  joined, that becomes `withdraw_balanceTooLow_isRejected`.
+- When-to-use: when the codebase already uses this three-part scheme; match it rather than
+  introducing a competing style.
+- Why: the three segments make every name record what is exercised, under what
+  condition, and what should result, which keeps names uniform and searchable across a suite that
+  adopts the scheme.
+
+## Name the behavior, not the method
+
+- Convention: name a test for the behavior it pins, not for the method or function it happens to
+  call. Avoid names that echo the implementation -- the method name, the class -- because those leak
+  how the code works rather than what it guarantees.
+- When-to-use: always, and especially watch for names that are just a function name plus a word like
+  works or test.
+- Why: let the name describe the behavior the code exhibits for its callers, not the
+  internal step that produces it. A name tied to behavior survives a rename or a reshaping of the code
+  underneath it, so the suite keeps reading as a description of what the object does rather than a
+  mirror of its internals.
+
+## Match the codebase's naming stance
+
+- Convention: before imposing any scheme, look at how the existing tests are named and match that
+  stance -- should sentences, three-part identifiers, or another house convention -- so the suite
+  stays consistent.
+- When-to-use: when adding tests to an existing codebase that already has an established naming style.
+- Why: consistency within a suite matters more than the merits of any one convention.
+  A reader scans a uniform suite faster, and a skill that respects the house style is adopted rather
+  than resisted.
+
+A behavior-oriented name reads as a sentence about what the code should do. The production body below
+is shown for context only; at red time it is the not-yet-implemented form:
+
+```ts
+import { describe, it, expect } from 'vitest';
+
+// The name states the behavior, opening with 'should'.
+describe('isEven', () => {
+  it('should report zero as even', () => {
+    // Arrange
+    const input = 0;
+    // Act
+    const result = isEven(input);
+    // Assert
+    expect(result).toBe(true);
+  });
+});
+
+function isEven(value: number): boolean {
+  return value % 2 === 0;
+}
+```

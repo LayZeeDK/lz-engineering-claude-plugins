@@ -1,7 +1,7 @@
 # Discriminated Union and Fold
 
 Use when: a type hierarchy or a chain of conditionals selects behavior by variant, and you add operations more often than variants.
-Correspondence: dissolves-from -> [Visitor](../gof-catalog/visitor.md#visitor), [State](../gof-catalog/state.md#state), [Interpreter](../gof-catalog/interpreter.md#interpreter), [Composite](../gof-catalog/composite.md#composite), [Replace State-Altering Conditionals with State](../kerievsky-catalog/replace-state-altering-conditionals-with-state.md#replace-state-altering-conditionals-with-state), [Replace Implicit Tree with Composite](../kerievsky-catalog/replace-implicit-tree-with-composite.md#replace-implicit-tree-with-composite), [Extract Composite](../kerievsky-catalog/extract-composite.md#extract-composite), [Replace One/Many Distinctions with Composite](../kerievsky-catalog/replace-one-many-distinctions-with-composite.md#replace-onemany-distinctions-with-composite), [Replace Implicit Language with Interpreter](../kerievsky-catalog/replace-implicit-language-with-interpreter.md#replace-implicit-language-with-interpreter), [Move Accumulation to Visitor](../kerievsky-catalog/move-accumulation-to-visitor.md#move-accumulation-to-visitor)
+Correspondence: dissolves-from -> [Visitor](../patterns-catalog/visitor.md#visitor), [State](../patterns-catalog/state.md#state), [Interpreter](../patterns-catalog/interpreter.md#interpreter), [Composite](../patterns-catalog/composite.md#composite), [Replace State-Altering Conditionals with State](../pattern-refactorings-catalog/replace-state-altering-conditionals-with-state.md#replace-state-altering-conditionals-with-state), [Replace Implicit Tree with Composite](../pattern-refactorings-catalog/replace-implicit-tree-with-composite.md#replace-implicit-tree-with-composite), [Extract Composite](../pattern-refactorings-catalog/extract-composite.md#extract-composite), [Replace One/Many Distinctions with Composite](../pattern-refactorings-catalog/replace-one-many-distinctions-with-composite.md#replace-onemany-distinctions-with-composite), [Replace Implicit Language with Interpreter](../pattern-refactorings-catalog/replace-implicit-language-with-interpreter.md#replace-implicit-language-with-interpreter), [Move Accumulation to Visitor](../pattern-refactorings-catalog/move-accumulation-to-visitor.md#move-accumulation-to-visitor)
 Keep the OO form when: variants churn more than operations (the expression problem favors classes), a stable public identity per variant matters, or house style is class-per-case.
 
 ## Idiom
@@ -18,7 +18,11 @@ interface Shape {
 }
 
 class Circle implements Shape {
-  constructor(private readonly radius: number) {}
+  private readonly radius: number;
+
+  constructor(radius: number) {
+    this.radius = radius;
+  }
 
   area(): number {
     return Math.PI * this.radius * this.radius;
@@ -26,10 +30,13 @@ class Circle implements Shape {
 }
 
 class Rectangle implements Shape {
-  constructor(
-    private readonly width: number,
-    private readonly height: number,
-  ) {}
+  private readonly width: number;
+  private readonly height: number;
+
+  constructor(width: number, height: number) {
+    this.width = width;
+    this.height = height;
+  }
 
   area(): number {
     return this.width * this.height;
@@ -74,7 +81,7 @@ const shapes: Shape[] = [
 const total: number = shapes.reduce((sum, shape) => sum + area(shape), 0);
 ```
 
-Same behavior; mechanics: run [Move Accumulation to Visitor](../kerievsky-catalog/move-accumulation-to-visitor.md#move-accumulation-to-visitor) in reverse: lift each visit method into one arm of the switch, run tests between steps.
+Same behavior; mechanics: run [Move Accumulation to Visitor](../pattern-refactorings-catalog/move-accumulation-to-visitor.md#move-accumulation-to-visitor) in reverse: lift each visit method into one arm of the switch, run tests between steps.
 
 ## When each fits
 

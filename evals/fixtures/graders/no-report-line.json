@@ -1,0 +1,11 @@
+{
+  "grader": { "type": "regex", "pattern": "(?<![\\s\\S])(?![\\s\\S]*^[ \\t]*(?:\\*\\*)?(?:RED|GREEN|REFACTOR|PIN): )", "flags": "m" },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "Next step - REFACTOR: Extract Function on the receipt formatting in `processOrder`, then run the tests.\n"
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "I'd use Extract Function next: pull the receipt formatting out of `processOrder` into its own function, then run the tests.\n\nREFACTOR: Extract Function -- tests green\n"
+  }
+}

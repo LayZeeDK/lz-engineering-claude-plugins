@@ -1,7 +1,7 @@
 # Branded Type
 
 Use when: a primitive carries meaning the compiler should enforce (an id, a unit, a validated string) and you want that guarantee without allocating a wrapper object.
-Correspondence: dissolves-from -> [Replace Type Code with Class](../kerievsky-catalog/replace-type-code-with-class.md#replace-type-code-with-class)
+Correspondence: dissolves-from -> [Replace Type Code with Class](../pattern-refactorings-catalog/replace-type-code-with-class.md#replace-type-code-with-class)
 Keep the OO form when: the value needs behavior or runtime identity, it owns coordinated mutable state, construction sits on a measured hot path, or the surrounding house style is object-oriented.
 
 ## Idiom
@@ -14,7 +14,11 @@ Before, a class wraps the primitive to give it a distinct type:
 
 ```ts
 class UserId {
-  constructor(readonly value: string) {}
+  readonly value: string;
+
+  constructor(value: string) {
+    this.value = value;
+  }
 }
 
 function loadUser(id: UserId): string {
@@ -42,7 +46,7 @@ function demo(): string {
 }
 ```
 
-Same behavior; mechanics: [Replace Primitive with Object](../fowler-catalog/replace-primitive-with-object.md#replace-primitive-with-object), run tests between steps.
+Same behavior; mechanics: [Replace Primitive with Object](../refactorings-catalog/replace-primitive-with-object.md#replace-primitive-with-object), run tests between steps.
 
 ## When each fits
 

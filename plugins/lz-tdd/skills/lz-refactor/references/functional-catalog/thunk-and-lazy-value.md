@@ -1,7 +1,7 @@
 # Thunk and Lazy Value
 
 Use when: you need to defer, queue, or memoize a single operation, and a command or proxy object exists only to hold that one deferred call.
-Correspondence: dissolves-from -> [Command](../gof-catalog/command.md#command), [Proxy](../gof-catalog/proxy.md#proxy), [Replace Conditional Dispatcher with Command](../kerievsky-catalog/replace-conditional-dispatcher-with-command.md#replace-conditional-dispatcher-with-command)
+Correspondence: dissolves-from -> [Command](../patterns-catalog/command.md#command), [Proxy](../patterns-catalog/proxy.md#proxy), [Replace Conditional Dispatcher with Command](../pattern-refactorings-catalog/replace-conditional-dispatcher-with-command.md#replace-conditional-dispatcher-with-command)
 Keep the OO form when: the operation must be serialized, inspected, or undone (a tagged-data command), or coordinated mutable state must live behind the deferral.
 
 ## Idiom
@@ -18,10 +18,13 @@ interface Command {
 }
 
 class AddItemCommand implements Command {
-  constructor(
-    private readonly cart: string[],
-    private readonly item: string,
-  ) {}
+  private readonly cart: string[];
+  private readonly item: string;
+
+  constructor(cart: string[], item: string) {
+    this.cart = cart;
+    this.item = item;
+  }
 
   execute(): void {
     this.cart.push(this.item);
@@ -49,7 +52,7 @@ const command: Command = addItem(cart, "book");
 command();
 ```
 
-Same behavior; mechanics: run [Replace Conditional Dispatcher with Command](../kerievsky-catalog/replace-conditional-dispatcher-with-command.md#replace-conditional-dispatcher-with-command) in reverse: replace each command object with a nullary closure that captures its arguments, run tests between steps.
+Same behavior; mechanics: run [Replace Conditional Dispatcher with Command](../pattern-refactorings-catalog/replace-conditional-dispatcher-with-command.md#replace-conditional-dispatcher-with-command) in reverse: replace each command object with a nullary closure that captures its arguments, run tests between steps.
 
 ## When each fits
 

@@ -22,4 +22,5 @@ visible and lets the collection pipeline carry the mechanics.
 
 ## Candidate refactorings
 
-- [Replace Loop with Pipeline](../fowler-catalog/replace-loop-with-pipeline.md#replace-loop-with-pipeline): pick when the loop is a chain of filter/map/reduce steps; make each step explicit as a pipeline operation.
+- [Replace Loop with Pipeline](../refactorings-catalog/replace-loop-with-pipeline.md#replace-loop-with-pipeline): pick when the loop is a chain of filter/map/reduce steps; make each step explicit as a pipeline operation.
+- [Transducers](../functional-catalog/transducers.md#transducers): pick when that pipeline would build a fresh array at every stage over a large collection and a profile shows those passes cost; compose the steps into one reducer that does the work in a single pass.

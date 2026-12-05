@@ -1,17 +1,18 @@
 # Fibonacci Worked Example -- TPP Applied Test-by-Test
 
-This is the canonical Transformation Priority Premise (TPP) worked example, taken from
-Robert C. Martin's "Fib. The T-P Premise." post (the FibTPP post) and translated from its
-Java into TypeScript. It walks the Fibonacci function one failing test at a time, and at
+This is a standard Transformation Priority Premise (TPP) worked example: a Fibonacci kata
+worked through the transformations, written in TypeScript. It walks the Fibonacci function one
+failing test at a time, and at
 each step it names the single transformation applied and that transformation's position on
-the canonical 14-item list. The walk is monotonic: at every step it takes the
+the canonical 14-item list. Through step 3 the walk is monotonic: each step takes the
 highest-priority (lowest-numbered) transformation that passes the then-current test, which
-is exactly the discipline the premise asks for.
+is exactly the discipline the premise asks for. Steps 4 and 5 then show the ordering on code
+that already passes; the note before step 4 says how a live cycle treats them.
 
 Priority-number convention used throughout: a LOWER number means a HIGHER priority (a
 simpler, less risky change). "#9" means list position 9. This file is reached one level
 deep from `SKILL.md` and is self-contained: it links to no other reference file. The full
-14-item list, its provenance, and the ordering rationale live in the transformations
+14-item list, the ordering's caveats, and the ordering rationale live in the transformations
 reference; the "no reliable TCO in JS/TS" reason and the complete stack-safe pattern catalog
 live in the TypeScript/TCO reference.
 
@@ -29,7 +30,7 @@ live in the TypeScript/TCO reference.
 
 ## The test suite
 
-The behavior is language-agnostic; only the syntax changes from the FibTPP Java. We drive
+The behavior is language-agnostic; another language changes only the syntax. We drive
 `of(n)` (the nth Fibonacci number, zero-indexed) with these tests, added one at a time in
 this order:
 
@@ -122,11 +123,15 @@ tail-recursive, and JS/TS engines do not reliably optimize tail calls, so deep i
 overflow the stack. Preferring a higher-priority transformation here is what avoids that
 trap.
 
+Steps 4 and 5 show the ordering itself, not a live cycle. No new failing test drives them, so in a
+real cycle they are refactorings for the refactor step, and an agent following the skill's TypeScript
+overlay (decision step 6) picks the loop form directly when the tests first ask for the general case.
+
 ## Step 4 -- prefer tail recursion
 
-The revised FibTPP list inserts `(statement -> tail-recursion)` #9 ABOVE `(if -> while)` #10
+The revised 14-item list places `(statement -> tail-recursion)` #9 ABOVE `(if -> while)` #10
 precisely so that, when recursion is warranted, the tail-recursive form is preferred over
-arbitrary recursion. Reach for #9 with an accumulator helper that carries the running pair
+arbitrary recursion. Reach for #9 with an accumulator function that carries the running pair
 of Fibonacci values in tail position:
 
 ```ts
@@ -148,7 +153,7 @@ function ofAcc(a: number, b: number, n: number): number {
 ```
 
 Transformation applied: `(statement -> tail-recursion)` #9. The recursive call is now the
-last thing the helper does, so no work is pending after it returns.
+last thing the accumulator function does, so no work is pending after it returns.
 
 The outer `if (n <= 1)` guard is now redundant -- `ofAcc(0, 1, 0)` already returns `0` and
 `ofAcc(0, 1, 1)` already returns `1`. Dropping it is a structure-only REFACTORING (behavior
@@ -172,8 +177,8 @@ function ofAcc(a: number, b: number, n: number): number {
 ## Step 5 -- unwind to a loop for stack safety
 
 On the canonical list the walk could stop at tail recursion. But because JS/TS lacks
-reliable tail-call optimization, the tail-recursive helper still grows the call stack and
-overflows on large `n`. Following FibTPP's own language-specificity note, unwind the
+reliable tail-call optimization, the tail-recursive function still grows the call stack and
+overflows on large `n`. Because the best order depends on the language, unwind the
 recursion into iteration: convert the recursive `if` into a loop with `(if -> while)` #10,
 and reassign the carried values with `(variable -> assignment)` #13:
 
@@ -203,7 +208,7 @@ others), are documented in the TypeScript/TCO reference; they are not repeated h
 
 ## Why (case) sits at the bottom
 
-FibTPP's key lesson is that this priority ordering is exactly what PREVENTS a degenerate
+The key lesson of this kata is that the priority ordering is exactly what PREVENTS a degenerate
 solution. Without a rule against it, the "cheapest" way to pass each new Fibonacci test is
 to bolt on another branch -- `switch (n) { case 0: return 0; case 1: return 1; ... }` -- a
 lookup table that never generalizes. That is why `(case)` was added at position 14 as the
@@ -215,7 +220,7 @@ degenerate switch.
 ## Word Wrap -- the impasse illustration
 
 Fibonacci flows cleanly from one high-priority transformation to the next. The Word Wrap
-kata (from the original TPP post) illustrates the opposite case -- the impasse -- and is
+kata illustrates the opposite case -- the impasse -- and is
 referenced here only as that illustration, not re-walked. In Word Wrap you can reach a point
 where the only way to pass the current failing test is a low-priority transformation such as
 `(expression -> function)`, i.e. writing a whole algorithm at once. The premise's most

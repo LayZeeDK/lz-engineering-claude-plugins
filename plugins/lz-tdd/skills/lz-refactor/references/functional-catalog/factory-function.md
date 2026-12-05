@@ -1,7 +1,7 @@
 # Factory Function
 
 Use when: construction logic is spread across factory classes or subclasses, and choosing what to build is really a lookup by a variant key.
-Correspondence: dissolves-from -> [Abstract Factory](../gof-catalog/abstract-factory.md#abstract-factory), [Factory Method](../gof-catalog/factory-method.md#factory-method), [Factory](../extra-patterns-catalog/factory.md#factory), [Creation Method](../extra-patterns-catalog/creation-method.md#creation-method), [Replace Constructors with Creation Methods](../kerievsky-catalog/replace-constructors-with-creation-methods.md#replace-constructors-with-creation-methods), [Move Creation Knowledge to Factory](../kerievsky-catalog/move-creation-knowledge-to-factory.md#move-creation-knowledge-to-factory), [Encapsulate Classes with Factory](../kerievsky-catalog/encapsulate-classes-with-factory.md#encapsulate-classes-with-factory), [Introduce Polymorphic Creation with Factory Method](../kerievsky-catalog/introduce-polymorphic-creation-with-factory-method.md#introduce-polymorphic-creation-with-factory-method), [Chain Constructors](../kerievsky-catalog/chain-constructors.md#chain-constructors)
+Correspondence: dissolves-from -> [Abstract Factory](../patterns-catalog/abstract-factory.md#abstract-factory), [Factory Method](../patterns-catalog/factory-method.md#factory-method), [Factory](../extra-patterns-catalog/factory.md#factory), [Creation Method](../extra-patterns-catalog/creation-method.md#creation-method), [Replace Constructors with Creation Methods](../pattern-refactorings-catalog/replace-constructors-with-creation-methods.md#replace-constructors-with-creation-methods), [Move Creation Knowledge to Factory](../pattern-refactorings-catalog/move-creation-knowledge-to-factory.md#move-creation-knowledge-to-factory), [Encapsulate Classes with Factory](../pattern-refactorings-catalog/encapsulate-classes-with-factory.md#encapsulate-classes-with-factory), [Introduce Polymorphic Creation with Factory Method](../pattern-refactorings-catalog/introduce-polymorphic-creation-with-factory-method.md#introduce-polymorphic-creation-with-factory-method), [Chain Constructors](../pattern-refactorings-catalog/chain-constructors.md#chain-constructors)
 Keep the OO form when: creation involves coordinated mutable state or lifecycle, the product family churns with new operations, or house style expects an injectable factory object.
 
 ## Idiom
@@ -72,7 +72,7 @@ const createButton = (theme: Theme): Button => buttonFactories[theme]();
 const button: Button = createButton("dark");
 ```
 
-Same behavior; mechanics: run [Replace Constructors with Creation Methods](../kerievsky-catalog/replace-constructors-with-creation-methods.md#replace-constructors-with-creation-methods): replace each factory class with a named creation function, run tests between steps.
+Same behavior; mechanics: run [Replace Constructors with Creation Methods](../pattern-refactorings-catalog/replace-constructors-with-creation-methods.md#replace-constructors-with-creation-methods): replace each factory class with a named creation function, run tests between steps.
 
 ## When each fits
 

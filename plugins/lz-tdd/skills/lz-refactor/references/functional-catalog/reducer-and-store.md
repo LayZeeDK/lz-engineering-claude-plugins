@@ -1,7 +1,7 @@
 # Reducer and Store
 
 Use when: several components coordinate through a central object and you want their state transitions to be pure, replayable, and testable in isolation.
-Correspondence: dissolves-from -> [Mediator](../gof-catalog/mediator.md#mediator)
+Correspondence: dissolves-from -> [Mediator](../patterns-catalog/mediator.md#mediator)
 Keep the OO form when: the coordinator owns identity or coordinated mutable state, sits on a measured hot path, faces constant new-variant churn (the expression problem), or the surrounding house style is object-oriented.
 
 ## Idiom
@@ -26,10 +26,13 @@ class SubmitButton implements Component {
 }
 
 class DialogMediator {
+  private readonly submit: SubmitButton;
   private nameFilled = false;
   private termsAccepted = false;
 
-  constructor(private readonly submit: SubmitButton) {}
+  constructor(submit: SubmitButton) {
+    this.submit = submit;
+  }
 
   changed(field: "name" | "terms", value: boolean): void {
     if (field === "name") {
@@ -73,7 +76,7 @@ function dispatch(action: Action): boolean {
 }
 ```
 
-Same behavior; mechanics: [Combine Functions into Transform](../fowler-catalog/combine-functions-into-transform.md#combine-functions-into-transform), run tests between steps.
+Same behavior; mechanics: [Combine Functions into Transform](../refactorings-catalog/combine-functions-into-transform.md#combine-functions-into-transform), run tests between steps.
 
 ## When each fits
 

@@ -1,22 +1,20 @@
 #!/usr/bin/env node
 // PRIN-01/02/03 principle-backing structural gate (D-09). A sibling of check-principles.mjs (NOT an
 // overload of that FWL-03-specific checker): same line-oriented topic-token presence model, same
-// [PASS]/[FAIL] + SUMMARY + process.exit(0|1) convention. Asserts, per no-oracle backing reference:
-//   - beck-tdd-by-example.md   : red-green-refactor cycle, the two rules, Fake It, Triangulate,
+// [PASS]/[FAIL] + SUMMARY + process.exit(0|1) convention. Asserts, per backing reference:
+//   - red-green-refactor.md    : red-green-refactor cycle, the two rules, Fake It, Triangulate,
 //                                Obvious Implementation, and the lz-tpp seam (PRIN-01);
-//   - beck-tidy-first.md       : structural / behavioral separation, coupling, cohesion, options,
-//                                PLUS >=1 link into ../fowler-catalog/<slug>.md (PRIN-02 core: the
+//   - tidying.md               : structural / behavioral separation, coupling, cohesion, options,
+//                                PLUS >=1 link into ../refactorings-catalog/<slug>.md (PRIN-02 core: the
 //                                overlapping Fowler refactorings are cross-referenced by LINK, PRESENCE
 //                                only -- link RESOLUTION is check-crossrefs's job, no second resolver);
 //   - refactoring-without-tests.md : seams, characterization test, the change algorithm, Sprout, Wrap,
 //                                Subclass and Override, Extract Interface (PRIN-03).
-// For ALL THREE: the visible no-oracle provenance tag (/no-oracle/i) must be present AND no draft
-// SCAFFOLD phrase may leak (TODO / TBD / placeholder / "once it exists" / "to be authored"). A missing
-// file is a FAIL, mirroring check-principles handling of an absent file.
+// For ALL THREE: no draft SCAFFOLD phrase may leak (TODO / TBD / placeholder / "once it exists" / "to be authored"). A missing
+// file is a FAIL, mirroring check-principles handling of an absent file. A `## Sources` heading is
+// tools/evals/check-provenance.ts's job, tree-wide.
 // Line-oriented (a soft-wrapped token cannot false-negative -- the Phase 2/3 lesson). Throwaway; node
-// builtins only. RED against the phase-open tree BY DESIGN (2 Beck files absent + the Feathers stub's
-// `## Sources (placeholder)` trips the SCAFFOLD guard) -- that is the EXPECTED instrument-first Wave-1
-// baseline, not a failure. PRIN-01/02/03 close only when the Wave-2 authoring turns this gate GREEN.
+// builtins only.
 //   node .claude/skills/lz-refactor-workspace/tools/check-backing.mjs
 import fs from "node:fs";
 import path from "node:path";
@@ -27,13 +25,21 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 // tools -> lz-refactor-workspace -> skills -> .claude -> repo root
 const repoRoot = path.resolve(here, "..", "..", "..", "..");
 const REFERENCES = path.join(repoRoot, "plugins", "lz-tdd", "skills", "lz-refactor", "references");
+// Commit 23c8ee2 (2026-07-29) promoted the red-green-refactor reference out of the lz-refactor skill and into
+// the PLUGIN-wide references dir, because lz-red consumes it too (lz-red/SKILL.md via
+// ${CLAUDE_PLUGIN_ROOT}, lz-refactor/references/principles.md via ../../../). Entries carry a `dir`
+// override for that split, mirroring check-red-references.mjs -- NOT an existsSync skip: a tolerated
+// absence would silence this file's six topic checks plus its tag/scaffold gates (PRIN-01) instead of
+// verifying them, which is the fail-open shape this gate exists to prevent.
+const PLUGIN_REFERENCES = path.join(repoRoot, "plugins", "lz-tdd", "references");
 
 // Per-file core topic tokens (D-08 scope; RESEARCH topic-token map). Each entry: a label + a
-// line-matching pattern (case-insensitive). beck-tidy-first also carries a topic asserting >=1
-// fowler-catalog cross-link; PRESENCE only -- link resolution is check-crossrefs's job.
+// line-matching pattern (case-insensitive). tidying.md also carries a topic asserting >=1
+// refactorings-catalog cross-link; PRESENCE only -- link resolution is check-crossrefs's job.
 const FILES = [
   {
-    name: "beck-tdd-by-example.md",
+    name: "red-green-refactor.md",
+    dir: PLUGIN_REFERENCES,
     topics: [
       { label: "red-green-refactor cycle", re: /red-green-refactor/i },
       { label: "the two rules", re: /two rules/i },
@@ -44,7 +50,7 @@ const FILES = [
     ],
   },
   {
-    name: "beck-tidy-first.md",
+    name: "tidying.md",
     topics: [
       { label: "structural change", re: /structural/i },
       { label: "behavioral change", re: /behavioral/i },
@@ -53,7 +59,7 @@ const FILES = [
       { label: "options", re: /options/i },
       // Accept the dirname-relative forms check-crossrefs resolves (bare or ./), not ../,
       // which from references/ would resolve outside the tree and fail the crossref gate.
-      { label: ">=1 fowler-catalog cross-link", re: /\]\((?:\.\/)?fowler-catalog\/[a-z0-9-]+\.md/ },
+      { label: ">=1 refactorings-catalog cross-link", re: /\]\((?:\.\/)?refactorings-catalog\/[a-z0-9-]+\.md/ },
     ],
   },
   {
@@ -70,9 +76,6 @@ const FILES = [
   },
 ];
 
-// The no-oracle provenance tag every backing reference must carry (D-07).
-const NO_ORACLE = /no-oracle/i;
-
 let failures = 0;
 
 const report = (ok, label, detail) => {
@@ -83,14 +86,15 @@ const report = (ok, label, detail) => {
   console.log(`  [${ok ? "PASS" : "FAIL"}] ${label}${detail ? " -- " + detail : ""}`);
 };
 
-console.log("PRIN-01/02/03 principle-backing topic + provenance check (no-oracle)");
+console.log("PRIN-01/02/03 principle-backing topic + shape check");
 console.log(`  references dir: ${path.relative(repoRoot, REFERENCES)}`);
+console.log(`  plugin-wide references dir: ${path.relative(repoRoot, PLUGIN_REFERENCES)}`);
 console.log("");
 
 let filesPresent = 0;
 
 for (const spec of FILES) {
-  const filePath = path.join(REFERENCES, spec.name);
+  const filePath = path.join(spec.dir ?? REFERENCES, spec.name);
 
   if (!fs.existsSync(filePath)) {
     report(false, `${spec.name} exists`, "not found");
@@ -106,9 +110,6 @@ for (const spec of FILES) {
     report(hit, `${spec.name}: ${topic.label}`, hit ? "" : "topic token absent");
   }
 
-  const hasTag = lines.some((line) => NO_ORACLE.test(line));
-  report(hasTag, `${spec.name}: no-oracle tag`, hasTag ? "" : "no-oracle tag absent");
-
   const scaffold = SCAFFOLD_RES.find((re) => re.test(text));
   report(!scaffold, `${spec.name}: no scaffold phrase`, scaffold ? `matches ${scaffold}` : "");
 }
@@ -116,7 +117,7 @@ for (const spec of FILES) {
 console.log("");
 
 if (failures === 0) {
-  console.log(`SUMMARY: PRIN-01/02/03 backing GREEN -- ${filesPresent}/${FILES.length} references authored with core topics + no-oracle tag`);
+  console.log(`SUMMARY: PRIN-01/02/03 backing GREEN -- ${filesPresent}/${FILES.length} references authored with core topics`);
   process.exit(0);
 }
 

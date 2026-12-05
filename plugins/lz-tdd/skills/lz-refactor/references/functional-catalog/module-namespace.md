@@ -1,7 +1,7 @@
 # Module Namespace
 
 Use when: a class exists only to provide one shared instance or to group related operations, and a module of functions would carry the same contract.
-Correspondence: dissolves-from -> [Singleton](../gof-catalog/singleton.md#singleton), [Facade](../gof-catalog/facade.md#facade), [Inline Singleton](../kerievsky-catalog/inline-singleton.md#inline-singleton), [Limit Instantiation with Singleton](../kerievsky-catalog/limit-instantiation-with-singleton.md#limit-instantiation-with-singleton)
+Correspondence: dissolves-from -> [Singleton](../patterns-catalog/singleton.md#singleton), [Facade](../patterns-catalog/facade.md#facade), [Inline Singleton](../pattern-refactorings-catalog/inline-singleton.md#inline-singleton), [Limit Instantiation with Singleton](../pattern-refactorings-catalog/limit-instantiation-with-singleton.md#limit-instantiation-with-singleton)
 Keep the OO form when: you need more than one independent instance, coordinated mutable state with a lifecycle, or dependency injection that a shared module binding would make hard to vary in tests.
 
 ## Idiom
@@ -63,7 +63,7 @@ export const temperature = {
 const boilingF: number = temperature.fahrenheit(100);
 ```
 
-Same behavior; mechanics: run [Inline Singleton](../kerievsky-catalog/inline-singleton.md#inline-singleton). Move the singleton's methods to module-level functions and its single instance to a module binding, run tests between steps.
+Same behavior; mechanics: run [Inline Singleton](../pattern-refactorings-catalog/inline-singleton.md#inline-singleton). Move the singleton's methods to module-level functions and its single instance to a module binding, run tests between steps.
 
 ## When each fits
 

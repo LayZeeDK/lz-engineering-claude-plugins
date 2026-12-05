@@ -10,7 +10,7 @@
     {
       "name": "lz-tdd",
       "source": "./plugins/lz-tdd",
-      "description": "Test-driven development guidance for Claude Code: the lz-tpp skill for Transformation Priority Premise coaching at the green step and the lz-refactor skill for Fowler and Kerievsky refactoring coaching at the refactor step.",
+      "description": "Test-driven development skills for Claude Code that do the red-green-refactor steps: lz-red writes and runs the next failing unit test, lz-tpp makes it pass with the highest-priority Transformation Priority Premise transformation, and lz-refactor applies Fowler and Kerievsky refactorings, each running the tests; lz-tdd-coach explains the ideas and guides a person through the cycle without editing.",
       "category": "development"
     }
   ]

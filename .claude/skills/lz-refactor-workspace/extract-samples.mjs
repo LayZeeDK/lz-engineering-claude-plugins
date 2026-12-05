@@ -20,9 +20,9 @@ const REFERENCES = path.join(repoRoot, "plugins", "lz-tdd", "skills", "lz-refact
 // so a slug that coincides across catalogs cannot silently overwrite another's sample module (false
 // green -- e.g. gof factory-method vs extra factory). walkMd's .md filter also picks up *-walkthrough.md.
 const CATALOGS = [
-  { dir: path.join(REFERENCES, "fowler-catalog"), prefix: "fowler" },
-  { dir: path.join(REFERENCES, "kerievsky-catalog"), prefix: "kerievsky" },
-  { dir: path.join(REFERENCES, "gof-catalog"), prefix: "gof" },
+  { dir: path.join(REFERENCES, "refactorings-catalog"), prefix: "fowler" },
+  { dir: path.join(REFERENCES, "pattern-refactorings-catalog"), prefix: "kerievsky" },
+  { dir: path.join(REFERENCES, "patterns-catalog"), prefix: "gof" },
   { dir: path.join(REFERENCES, "extra-patterns-catalog"), prefix: "extra" },
   { dir: path.join(REFERENCES, "functional-catalog"), prefix: "functional" },
 ];

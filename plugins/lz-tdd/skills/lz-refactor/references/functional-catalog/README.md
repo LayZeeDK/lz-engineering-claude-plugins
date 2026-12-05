@@ -1,13 +1,14 @@
 # Functional Catalog (de-patterning idioms + native FP): index
 
-Scope: the functional renderings of the OO patterns and pattern-directed refactorings (how a GoF
-pattern, a Kerievsky refactoring, or a Fowler FP-analog dissolves into a functional idiom) AND the
+Scope: the functional renderings of the OO patterns and pattern-directed refactorings (how a classic
+design pattern, a pattern-directed refactoring, or a mechanical refactoring with a functional analog
+dissolves into a functional idiom) AND the
 native FP patterns offered alongside an OO alternative (Option/Either, functor/monad, lens/optics,
-currying/partial application, transducers). Coach mode routes a de-patterning or functional-alternative
-decision here; reference mode looks up a named idiom here. This is a THIN index: entry content lives
-in per-idiom leaf files, never inlined here (SKEL-04). Every TypeScript Example is `tsc --strict`-clean.
+currying/partial application, transducers). The decision procedure routes a de-patterning or
+functional-alternative decision here; lz-tdd-coach looks up a named idiom here. This is a THIN index: entry content lives
+in per-idiom leaf files, never inlined here. Every TypeScript Example is `tsc --strict`-clean.
 
-N:1 contract: unlike the sibling catalogs (gof / kerievsky / extra-patterns), whose READMEs are 1:1
+N:1 contract: unlike the sibling catalogs (patterns / pattern-refactorings / extra-patterns), whose READMEs are 1:1
 selector-mirrors of one leaf per row, THIS index is an N:1 pattern -> idiom map: many OO patterns and
 refactorings fan into one idiom leaf (for example Visitor / State / Interpreter / Composite all map to
 Discriminated Union and Fold). Each map row still mirrors its target leaf's `Use when:` selector
@@ -17,18 +18,18 @@ the bare leaf (`<slug>.md`).
 
 The `Correspondence` value on each leaf is the closed enum `dissolves-from` (an OO pattern dissolves
 into this idiom) or `alternative-to` (a native FP idiom offered alongside an OO alternative). Each
-gof / kerievsky / extra-patterns leaf carries a one-line `Functional alternative:` cross-link to its
+patterns / pattern-refactorings / extra-patterns leaf carries a one-line `Functional alternative:` cross-link to its
 idiom leaf, and each idiom leaf's `Correspondence:` links back (bidirectional integrity).
 
 ## Pattern -> idiom map
 
 Every dissolvable source item resolves to an idiom leaf below. The `Correspondence` cell states how the
 target leaf relates to the source: `dissolves-from` when the OO structure disappears into the idiom,
-`alternative-to` when the idiom is a native FP option offered beside the OO form. Fowler refactorings
+`alternative-to` when the idiom is a native FP option offered beside the OO form. Mechanical refactorings
 whose intent is a functional default, is reached by data reshaping, or is a light one-line adjustment do
 not resolve to a leaf: they are the one-line notes under `## Notes`.
 
-### GoF patterns (23)
+### Design patterns (23)
 
 | OO pattern | Correspondence | Idiom leaf | Use when |
 |---|---|---|---|
@@ -56,12 +57,12 @@ not resolve to a leaf: they are the one-line notes under `## Notes`.
 | Template Method | dissolves-from | [Function Composition](function-composition.md#template-method) | behavior is built by wrapping or sequencing same-shaped steps, and you want to vary the order or set of steps without a wrapper class per step. |
 | Visitor | dissolves-from | [Discriminated Union and Fold](discriminated-union-and-fold.md#visitor) | a type hierarchy or a chain of conditionals selects behavior by variant, and you add operations more often than variants. |
 
-### Kerievsky refactorings (27)
+### Pattern-directed refactorings (27)
 
-Each Kerievsky refactoring inherits the idiom leaf (and, for an N:1 leaf, the residual anchor) of the
-GoF pattern it targets. The three Ch.11 utilities map to the nearest idiom (A4: no checker exemption).
+Each pattern-directed refactoring inherits the idiom leaf (and, for an N:1 leaf, the residual anchor) of
+the pattern it targets. The three utilities map to the nearest idiom (A4: no checker exemption).
 
-| Kerievsky refactoring | Correspondence | Idiom leaf | Use when |
+| Pattern-directed refactoring | Correspondence | Idiom leaf | Use when |
 |---|---|---|---|
 | Replace Constructors with Creation Methods | dissolves-from | [Factory Function](factory-function.md#creation-method) | construction logic is spread across factory classes or subclasses, and choosing what to build is really a lookup by a variant key. |
 | Move Creation Knowledge to Factory | dissolves-from | [Factory Function](factory-function.md#factory) | construction logic is spread across factory classes or subclasses, and choosing what to build is really a lookup by a variant key. |
@@ -101,13 +102,14 @@ GoF pattern it targets. The three Ch.11 utilities map to the nearest idiom (A4: 
 | Composed Method | dissolves-from | [Function Composition](function-composition.md#composed-method) | behavior is built by wrapping or sequencing same-shaped steps, and you want to vary the order or set of steps without a wrapper class per step. |
 | Collecting Parameter | dissolves-from | [Function Composition](function-composition.md#collecting-parameter) | behavior is built by wrapping or sequencing same-shaped steps, and you want to vary the order or set of steps without a wrapper class per step. |
 
-### Fowler FP-analog refactorings (15)
+### Mechanical refactorings with functional analogs (15)
 
-The FP-analog subset of the Fowler catalog folds into existing idiom leaves through these rows only.
-Fowler leaves carry no `Functional alternative:` line (D-10). The paradigm-neutral Fowler refactorings
-already ship functional-style examples and stay out of this catalog.
+The mechanical refactorings that have a functional analog fold into existing idiom leaves through these
+rows only. Mechanical refactoring leaves carry no `Functional alternative:` line. The
+paradigm-neutral mechanical refactorings already ship functional-style examples and stay out of this
+catalog.
 
-| Fowler refactoring | Correspondence | Idiom leaf | Use when |
+| Mechanical refactoring | Correspondence | Idiom leaf | Use when |
 |---|---|---|---|
 | Replace Type Code with Subclasses | dissolves-from | [Discriminated Union and Fold](discriminated-union-and-fold.md) | a type hierarchy or a chain of conditionals selects behavior by variant, and you add operations more often than variants. |
 | Replace Conditional with Polymorphism | dissolves-from | [Discriminated Union and Fold](discriminated-union-and-fold.md) | a type hierarchy or a chain of conditionals selects behavior by variant, and you add operations more often than variants. |
@@ -129,23 +131,23 @@ already ship functional-style examples and stay out of this catalog.
 
 Native FP idioms offered ALONGSIDE an OO alternative rather than dissolving one. Each links to the OO
 form it competes with; two carry mutual back-links (Null Object, Extract Parameter), the rest are reached
-by the OO alternative's own dissolution leaf or via the Fowler rows above.
+by the OO alternative's own dissolution leaf or via the mechanical refactoring rows above.
 
 | OO alternative | Correspondence | Idiom leaf | Use when |
 |---|---|---|---|
 | Null Object; exceptions | alternative-to | [Option and Either](option-and-either.md) | a value may be absent or a call may fail, and callers keep guarding with null checks or try/catch before they can use the result. |
 | Iterator | alternative-to | [Functor and Monad](functor-and-monad.md) | you keep unwrapping a container, applying one step, and re-wrapping it by hand at every stage of a transformation. |
-| Hide Delegate, Remove Middle Man (Fowler) | alternative-to | [Lens and Optics](lens-and-optics.md) | reading or updating a value buried several levels deep in immutable data forces long access chains and hand-written copy-on-write spreads. |
+| Hide Delegate, Remove Middle Man (refactorings) | alternative-to | [Lens and Optics](lens-and-optics.md) | reading or updating a value buried several levels deep in immutable data forces long access chains and hand-written copy-on-write spreads. |
 | Builder; Extract Parameter | alternative-to | [Currying and Partial Application](currying-and-partial-application.md) | several calls share the same leading arguments, and you keep threading the same configuration through every call or assembling it with a builder. |
-| Replace Loop with Pipeline (Fowler) | alternative-to | [Transducers](transducers.md) | a chain of map and filter over a large collection allocates a fresh intermediate array at every stage, and those passes show up in a profile. |
-| Change Value to Reference (Fowler); Mediator | alternative-to | [Normalized Store](normalized-store.md) | the same entity is copied into many records, and an edit to one copy silently fails to reach the others. |
+| Replace Loop with Pipeline (refactoring) | alternative-to | [Transducers](transducers.md) | a chain of map and filter over a large collection allocates a fresh intermediate array at every stage, and those passes show up in a profile. |
+| Change Value to Reference (refactoring); Mediator | alternative-to | [Normalized Store](normalized-store.md) | the same entity is copied into many records, and an edit to one copy silently fails to reach the others. |
 
-## Notes (Fowler: moot / data-modeling / light)
+## Notes (mechanical refactorings: moot / data-modeling / light)
 
-Fowler refactorings whose intent is a functional default (immutability, value equality, composition),
+Mechanical refactorings whose intent is a functional default (immutability, value equality, composition),
 is reached through data/ADT reshaping rather than a dedicated idiom, or is a light one-line adjustment
 appear here as one-line notes with NO idiom leaf: a leaf requires a real `tsc --strict` Example. Names
-are reconciled against the shipped `../fowler-catalog/` leaf filenames (A5).
+are reconciled against the shipped `../refactorings-catalog/` leaf filenames (A5).
 
 Moot / FP-baseline (the intent is already the default, so the refactoring does not arise):
 
@@ -169,12 +171,3 @@ Light functional notes (a one-line data adjustment, no dedicated idiom):
 - Move Field: a field moves by reshaping the record types that hold it, a plain data edit with no accessor ceremony.
 - Encapsulate Variable: shared state is reached through functions, and a value that needs a guarantee becomes an opaque or branded type (Encapsulate Record folds in here too).
 - Encapsulate Collection: expose a ReadonlyArray and return new collections from pure operations instead of handing out a mutable one.
-
-## Sources
-
-- `.planning/research/functional-depatterning-ts.md` Sections 10-13: the LOCKED design source of
-  record for this catalog (the pattern -> FP-idiom -> TS-feature disappearance map, the full-corpus
-  Stays-OO analysis, the board-ratified leaf template, and the N:1 map). This phase has no owned book
-  oracle (D-06); the committed research artifact plus `check-functional` plus `tsc --strict` are the
-  correctness anchor. Idioms, examples, and prose are original words with original TypeScript: no
-  verbatim book or artifact prose or code (DST-04).

@@ -19,12 +19,14 @@ when its scope spans only a couple of lines, the risk is small and the smell is 
 
 ## Candidate refactorings
 
-- [Encapsulate Variable](../fowler-catalog/encapsulate-variable.md#encapsulate-variable): pick when the data is read and written directly; route access through functions so updates have one controllable path.
-- [Split Variable](../fowler-catalog/split-variable.md#split-variable): pick when one variable is reassigned for two different purposes; give each purpose its own variable.
-- [Slide Statements](../fowler-catalog/slide-statements.md#slide-statements): pick when update code is scattered; gather it, then [Extract Function](../fowler-catalog/extract-function.md#extract-function) so mutation lives in one place.
-- [Separate Query from Modifier](../fowler-catalog/separate-query-from-modifier.md#separate-query-from-modifier): pick when a function both returns a value and mutates state; split the two.
-- [Remove Setting Method](../fowler-catalog/remove-setting-method.md#remove-setting-method): pick when a field should be set once at creation and never change afterward.
-- [Replace Derived Variable with Query](../fowler-catalog/replace-derived-variable-with-query.md#replace-derived-variable-with-query): pick when a mutable variable merely caches something computable from other data.
-- [Change Reference to Value](../fowler-catalog/change-reference-to-value.md#change-reference-to-value): pick when a shared mutable sub-object would be safer as an immutable value replaced wholesale.
-- [Combine Functions into Class](../fowler-catalog/combine-functions-into-class.md#combine-functions-into-class): pick to gather the functions that update the data so fewer places can change it.
-- [Combine Functions into Transform](../fowler-catalog/combine-functions-into-transform.md#combine-functions-into-transform): pick when the updates derive new values from source data; compute them in one transform instead.
+- [Encapsulate Variable](../refactorings-catalog/encapsulate-variable.md#encapsulate-variable): pick when the data is read and written directly; route access through functions so updates have one controllable path.
+- [Split Variable](../refactorings-catalog/split-variable.md#split-variable): pick when one variable is reassigned for two different purposes; give each purpose its own variable.
+- [Slide Statements](../refactorings-catalog/slide-statements.md#slide-statements): pick when update code is scattered; gather it, then [Extract Function](../refactorings-catalog/extract-function.md#extract-function) so mutation lives in one place.
+- [Separate Query from Modifier](../refactorings-catalog/separate-query-from-modifier.md#separate-query-from-modifier): pick when a function both returns a value and mutates state; split the two.
+- [Remove Setting Method](../refactorings-catalog/remove-setting-method.md#remove-setting-method): pick when a field should be set once at creation and never change afterward.
+- [Replace Derived Variable with Query](../refactorings-catalog/replace-derived-variable-with-query.md#replace-derived-variable-with-query): pick when a mutable variable merely caches something computable from other data.
+- [Change Reference to Value](../refactorings-catalog/change-reference-to-value.md#change-reference-to-value): pick when a shared mutable sub-object would be safer as an immutable value replaced wholesale.
+- [Combine Functions into Class](../refactorings-catalog/combine-functions-into-class.md#combine-functions-into-class): pick to gather the functions that update the data so fewer places can change it.
+- [Combine Functions into Transform](../refactorings-catalog/combine-functions-into-transform.md#combine-functions-into-transform): pick when the updates derive new values from source data; compute them in one transform instead.
+- [Encapsulate Collection](../refactorings-catalog/encapsulate-collection.md#encapsulate-collection): pick when a class hands out its own list or set and callers change it directly; give the class add and remove methods and hand out a copy or a read-only view.
+- [Return Modified Value](../refactorings-catalog/return-modified-value.md#return-modified-value): pick when a function delivers its result by changing a variable it shares with its caller; return the new value and let the caller assign it.

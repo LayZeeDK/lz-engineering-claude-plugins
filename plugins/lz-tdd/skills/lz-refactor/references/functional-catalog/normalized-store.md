@@ -1,7 +1,7 @@
 # Normalized Store
 
 Use when: the same entity is copied into many records, and an edit to one copy silently fails to reach the others.
-Correspondence: alternative-to -> [Change Value to Reference](../fowler-catalog/change-value-to-reference.md#change-value-to-reference), [Mediator](../gof-catalog/mediator.md#mediator)
+Correspondence: alternative-to -> [Change Value to Reference](../refactorings-catalog/change-value-to-reference.md#change-value-to-reference), [Mediator](../patterns-catalog/mediator.md#mediator)
 Keep the OO form when: the entities are genuine interchangeable values with no shared identity (money, dates), the copies are meant to diverge independently, or a central coordinator already owns the cross-object interaction.
 
 ## Idiom
@@ -49,7 +49,7 @@ function customerNames(
 }
 ```
 
-Same behavior; mechanics: [Change Value to Reference](../fowler-catalog/change-value-to-reference.md#change-value-to-reference), run tests between steps.
+Same behavior; mechanics: [Change Value to Reference](../refactorings-catalog/change-value-to-reference.md#change-value-to-reference), run tests between steps.
 
 ## When each fits
 

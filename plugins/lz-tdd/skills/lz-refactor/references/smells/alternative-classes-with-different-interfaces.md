@@ -2,8 +2,6 @@
 
 Recognize by: classes that do interchangeable jobs but expose them through mismatched interfaces.
 
-Source: both (also named by Kerievsky in Ch.4 as Alternative Classes with Different Interfaces).
-
 ## How to recognize
 
 Two classes that could substitute for one another (they cover the same kind of responsibility), yet
@@ -20,6 +18,6 @@ opens the door to unifying what they share.
 
 ## Candidate refactorings
 
-- [Change Function Declaration](../fowler-catalog/change-function-declaration.md#change-function-declaration): pick to rename and reshape methods so the two interfaces match.
-- [Move Function](../fowler-catalog/move-function.md#move-function): pick when one class is missing a method the other has; move behavior so both cover the same set.
-- [Extract Superclass](../fowler-catalog/extract-superclass.md#extract-superclass): pick once the interfaces align; lift the common protocol to a shared parent.
+- [Change Function Declaration](../refactorings-catalog/change-function-declaration.md#change-function-declaration): pick to rename and reshape methods so the two interfaces match.
+- [Move Function](../refactorings-catalog/move-function.md#move-function): pick when one class is missing a method the other has; move behavior so both cover the same set.
+- [Extract Superclass](../refactorings-catalog/extract-superclass.md#extract-superclass): pick once the interfaces align; lift the common protocol to a shared parent.

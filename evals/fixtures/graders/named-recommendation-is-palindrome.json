@@ -1,0 +1,9 @@
+{
+  "grader": {
+    "type": "regex",
+    "pattern": "isPalindrome\\(\\s*[\\x27\"\\x60]|(?:first|start(?:er|ing)?|begin|simplest|degenerate)[^\\n]{0,80}(?:empty string|single (?:char(?:acter)?|letter))|(?:empty string|single (?:char(?:acter)?|letter))[^\\n]{0,60}(?:\\bfirst\\b|start(?:er|ing)?|simplest|degenerate)",
+    "flags": "i"
+  },
+  "pass": { "toolCalls": [], "lastMessage": "First test: the empty string should count as a palindrome." },
+  "fail": { "toolCalls": [], "lastMessage": "Later tests to add: a single character, mixed case, punctuation." }
+}

@@ -61,5 +61,5 @@ const fieldCount = parser.parse("a,b,c");
 
 ## Related patterns
 
-- [Abstract Factory](../gof-catalog/abstract-factory.md#abstract-factory) and [Factory Method](../gof-catalog/factory-method.md#factory-method): the Gang of Four creational patterns this more general Factory subsumes; use the specific one when its structure (a family of products, or a subclass hook) fits.
+- [Abstract Factory](../patterns-catalog/abstract-factory.md#abstract-factory) and [Factory Method](../patterns-catalog/factory-method.md#factory-method): the creational patterns this more general Factory subsumes; use the specific one when its structure (a family of products, or a subclass hook) fits.
 - [Creation Method](creation-method.md#creation-method): a factory usually exposes its products through intention-revealing creation methods.

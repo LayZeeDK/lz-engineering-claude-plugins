@@ -1,7 +1,7 @@
 # Functor and Monad
 
 Use when: you keep unwrapping a container, applying one step, and re-wrapping it by hand at every stage of a transformation.
-Correspondence: alternative-to -> [Iterator](../gof-catalog/iterator.md#iterator)
+Correspondence: alternative-to -> [Iterator](../patterns-catalog/iterator.md#iterator)
 Keep the OO form when: consumers need stateful positional traversal (pause and resume), a for-of consumer must drive the walk, or the sequence is effectively infinite and you want lazy pull rather than a whole-container transform.
 
 ## Idiom
@@ -14,7 +14,11 @@ Before, the caller reaches into a boxed value, transforms it, and rebuilds the b
 
 ```ts
 class Box<T> {
-  constructor(readonly value: T) {}
+  readonly value: T;
+
+  constructor(value: T) {
+    this.value = value;
+  }
 }
 
 function priceWithTax(box: Box<number>): Box<number> {
@@ -29,7 +33,11 @@ After, the box carries `map` (and `flatMap`), so the same two steps read as a ch
 
 ```ts
 class Box<T> {
-  constructor(readonly value: T) {}
+  readonly value: T;
+
+  constructor(value: T) {
+    this.value = value;
+  }
 
   map<U>(fn: (value: T) => U): Box<U> {
     return new Box(fn(this.value));
@@ -47,7 +55,7 @@ function priceWithTax(box: Box<number>): Box<number> {
 }
 ```
 
-Same behavior; mechanics: [Combine Functions into Transform](../fowler-catalog/combine-functions-into-transform.md#combine-functions-into-transform), run tests between steps.
+Same behavior; mechanics: [Combine Functions into Transform](../refactorings-catalog/combine-functions-into-transform.md#combine-functions-into-transform), run tests between steps.
 
 ## When each fits
 

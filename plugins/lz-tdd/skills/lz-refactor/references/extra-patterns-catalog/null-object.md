@@ -55,7 +55,11 @@ class NullNotifier implements Notifier {
 // The service always holds a Notifier; a caller with none supplies the null object rather
 // than null, so register() has no absence check.
 class SignupService {
-  constructor(private readonly notifier: Notifier) {}
+  private readonly notifier: Notifier;
+
+  constructor(notifier: Notifier) {
+    this.notifier = notifier;
+  }
 
   register(user: string): void {
     this.notifier.send(`welcome ${user}`);
@@ -68,5 +72,5 @@ quiet.register("ada");
 
 ## Related patterns
 
-- [Strategy](../gof-catalog/strategy.md#strategy): a null object behaves like a do-nothing strategy plugged in where a real behavior would go.
-- [State](../gof-catalog/state.md#state): a neutral state object can play a similar role for a context that has an "inactive" state.
+- [Strategy](../patterns-catalog/strategy.md#strategy): a null object behaves like a do-nothing strategy plugged in where a real behavior would go.
+- [State](../patterns-catalog/state.md#state): a neutral state object can play a similar role for a context that has an "inactive" state.

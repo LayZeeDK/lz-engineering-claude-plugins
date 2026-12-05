@@ -1,7 +1,7 @@
 # Memoization and Interning
 
 Use when: many uses want the same immutable value and you would rather share one copy by key than allocate a fresh one every time.
-Correspondence: dissolves-from -> [Flyweight](../gof-catalog/flyweight.md#flyweight)
+Correspondence: dissolves-from -> [Flyweight](../patterns-catalog/flyweight.md#flyweight)
 Keep the OO form when: the shared object owns identity or coordinated mutable state, lookup sits on a measured hot path with its own tuning, variant churn is constant, or the surrounding house style is object-oriented.
 
 ## Idiom
@@ -14,7 +14,11 @@ Before, a factory class caches shared glyphs in a field:
 
 ```ts
 class Glyph {
-  constructor(readonly char: string) {}
+  readonly char: string;
+
+  constructor(char: string) {
+    this.char = char;
+  }
 }
 
 class GlyphFactory {
@@ -54,7 +58,7 @@ function createGlyphPool(): (char: string) => Glyph {
 }
 ```
 
-Same behavior; mechanics: [Replace Constructor with Factory Function](../fowler-catalog/replace-constructor-with-factory-function.md#replace-constructor-with-factory-function), run tests between steps.
+Same behavior; mechanics: [Replace Constructor with Factory Function](../refactorings-catalog/replace-constructor-with-factory-function.md#replace-constructor-with-factory-function), run tests between steps.
 
 ## When each fits
 

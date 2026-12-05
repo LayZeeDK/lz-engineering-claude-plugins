@@ -1,7 +1,7 @@
 # Generator
 
 Use when: you need sequential access to a series of values and want the traversal produced lazily rather than materialized up front.
-Correspondence: dissolves-from -> [Iterator](../gof-catalog/iterator.md#iterator)
+Correspondence: dissolves-from -> [Iterator](../patterns-catalog/iterator.md#iterator)
 Keep the OO form when: the cursor owns identity or coordinated mutable state, iteration sits on a measured hot path, traversal variants churn constantly, or the surrounding house style is object-oriented.
 
 ## Idiom
@@ -14,12 +14,11 @@ Before, an iterator object tracks the current position by hand:
 
 ```ts
 class RangeIterator {
+  private readonly end: number;
   private current: number;
 
-  constructor(
-    private readonly end: number,
-    start = 0,
-  ) {
+  constructor(end: number, start = 0) {
+    this.end = end;
     this.current = start;
   }
 
@@ -57,7 +56,7 @@ function collect(count: number): number[] {
 }
 ```
 
-Same behavior; mechanics: [Extract Function](../fowler-catalog/extract-function.md#extract-function), run tests between steps.
+Same behavior; mechanics: [Extract Function](../refactorings-catalog/extract-function.md#extract-function), run tests between steps.
 
 ## When each fits
 

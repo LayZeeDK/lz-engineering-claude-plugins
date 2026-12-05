@@ -30,11 +30,15 @@ Reach for it when a class has several constructors that differ only by parameter
 // Each Creation Method is an intention-revealing named builder that returns an instance,
 // used in place of a bare or overloaded constructor.
 class Color {
-  private constructor(
-    readonly red: number,
-    readonly green: number,
-    readonly blue: number,
-  ) {}
+  readonly red: number;
+  readonly green: number;
+  readonly blue: number;
+
+  private constructor(red: number, green: number, blue: number) {
+    this.red = red;
+    this.green = green;
+    this.blue = blue;
+  }
 
   static fromRgb(red: number, green: number, blue: number): Color {
     return new Color(red, green, blue);
@@ -52,4 +56,4 @@ const mid = Color.fromGray(128);
 ## Related patterns
 
 - [Factory](factory.md#factory): creation methods frequently live on a factory that concentrates the creation of a family of products.
-- [Factory Method](../gof-catalog/factory-method.md#factory-method): differs in that a factory method is overridden by subclasses to choose the product, whereas a creation method simply gives construction an intention-revealing name.
+- [Factory Method](../patterns-catalog/factory-method.md#factory-method): differs in that a factory method is overridden by subclasses to choose the product, whereas a creation method simply gives construction an intention-revealing name.

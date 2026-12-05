@@ -1,7 +1,7 @@
 # Structural Clone
 
 Use when: you want a fresh value seeded from an existing one and would rather copy its data than route creation through a clone method on a class.
-Correspondence: dissolves-from -> [Prototype](../gof-catalog/prototype.md#prototype)
+Correspondence: dissolves-from -> [Prototype](../patterns-catalog/prototype.md#prototype)
 Keep the OO form when: copying must run class-specific logic, the object has identity or coordinated mutable state, cloning sits on a measured hot path, or the surrounding house style is object-oriented.
 
 ## Idiom
@@ -18,10 +18,13 @@ interface Prototype {
 }
 
 class Circle implements Prototype {
-  constructor(
-    public radius: number,
-    public color: string,
-  ) {}
+  public radius: number;
+  public color: string;
+
+  constructor(radius: number, color: string) {
+    this.radius = radius;
+    this.color = color;
+  }
 
   clone(): Circle {
     return new Circle(this.radius, this.color);
@@ -46,7 +49,7 @@ function demo(): Circle {
 }
 ```
 
-Same behavior; mechanics: [Substitute Algorithm](../fowler-catalog/substitute-algorithm.md#substitute-algorithm), run tests between steps.
+Same behavior; mechanics: [Substitute Algorithm](../refactorings-catalog/substitute-algorithm.md#substitute-algorithm), run tests between steps.
 
 ## When each fits
 

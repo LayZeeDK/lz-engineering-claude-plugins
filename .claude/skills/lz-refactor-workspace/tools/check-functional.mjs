@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// FUN-01..04 functional-catalog gate (C1-C8, LOCKED 19-idiom-leaf by-idiom model). A faithful
+// FUN-01..04 functional-catalog gate (C1-C7, LOCKED 19-idiom-leaf by-idiom model). A faithful
 // sibling of check-gof.mjs / check-kerievsky.mjs: node builtins only; imports the shared anchor
 // slug helper; resolves repoRoot the same way; reports with the same [PASS]/[FAIL] +
 // SUMMARY: ... GREEN/RED + process.exit(0|1) convention. The catalog is one leaf file per FP idiom
@@ -10,7 +10,7 @@
 //         (with a non-ignore ts fence INSIDE it), `## When each fits`. No unknown/typo H1.
 //   C2 -- `Correspondence:` value is the closed enum {dissolves-from | alternative-to} (matching the
 //         leaf's expected direction) + >=1 pattern link of the shape
-//         ../{gof,kerievsky,extra-patterns,fowler}-catalog/<slug>.md#<anchor> (fowler-catalog is an
+//         ../{patterns,pattern-refactorings,extra-patterns,refactorings}-catalog/<slug>.md#<anchor> (refactorings-catalog is an
 //         accepted resolution-only target per A3/OQ2 -- lens/transducers/normalized-store).
 //   C3 -- selector-mirror (N:1): each leaf's `Use when:` appears verbatim in >=1 README row linking
 //         to that leaf (bare slug.md OR slug.md#pattern-anchor).
@@ -27,8 +27,7 @@
 //         to extract-samples.mjs / `npm run typecheck`, which now walks functional-catalog too).
 //   C7 -- note discipline: every NOTE_ITEMS source (Fowler moot / data-modeling / light) appears as
 //         a one-line README note with NO functional-catalog leaf link.
-//   C8 -- README `## Sources` cites `.planning/research/functional-depatterning-ts.md` (the no-oracle
-//         correctness anchor; D-06).
+// A `## Sources` heading or a `.planning/` link in the README is tools/evals/check-provenance.ts's job, tree-wide.
 // Link RESOLUTION (target file exists + anchor resolves) is DELEGATED to check-crossrefs (which now
 // lists functional-catalog as a source dir) -- there is NO second resolver here: the FILENAME is the
 // kebab-case slug of the leaf H1 while the #anchor uses the imported githubSlug, so a demanded anchor
@@ -90,12 +89,12 @@ const EXPECTED = LEAVES.length; // 19
 
 // The three OO catalogs whose 55 leaves (23 + 27 + 5) each carry a `Functional alternative:` line
 // (D-09). Fowler is deliberately absent: Fowler participates via the README map rows only (D-10).
-const OO_LEAF_DIRS = ["gof-catalog", "kerievsky-catalog", "extra-patterns-catalog"];
+const OO_LEAF_DIRS = ["patterns-catalog", "pattern-refactorings-catalog", "extra-patterns-catalog"];
 
 // Fowler moot / data-modeling / light-note source items (RESEARCH.md S12.3: 3 moot + 8
 // data-modeling + 3 light). Each must appear as a one-line README NOTE with NO functional-catalog
 // leaf link (C7) -- a moot/data-modeling item must not silently acquire a leaf. Exact membership is
-// reconciled against the shipped fowler-catalog leaf names when the README notes are authored (A5,
+// reconciled against the shipped refactorings-catalog leaf names when the README notes are authored (A5,
 // plan 08.2-05); this set is the instrument's starting contract.
 const NOTE_ITEMS = [
   // moot / FP-baseline (3)
@@ -271,7 +270,7 @@ for (const leaf of leaves) {
 const rows = readmeRowsBySlug();
 const readmeText = fs.existsSync(README) ? fs.readFileSync(README, "utf8") : "";
 
-console.log("FUN-01..04 functional-catalog completeness + per-leaf contract check (19-idiom scope, C1-C8)");
+console.log("FUN-01..04 functional-catalog completeness + per-leaf contract check (19-idiom scope, C1-C7)");
 console.log(`  catalog dir: ${path.relative(repoRoot, FUNCTIONAL)}`);
 console.log(`  leaf files found: ${leaves.length}`);
 console.log("");
@@ -350,9 +349,9 @@ for (const spec of LEAVES) {
       missing.push(`Correspondence enum "${enumMatch[1]}" != expected "${spec.correspondence}"`);
     }
 
-    // >=1 pattern link; fowler-catalog accepted as a resolution-only target (A3/OQ2).
-    if (!/\]\(\.\.\/(gof|kerievsky|extra-patterns|fowler)-catalog\/[a-z0-9-]+\.md#[a-z0-9-]+\)/.test(val)) {
-      missing.push("Correspondence link ../{gof,kerievsky,extra-patterns,fowler}-catalog/<slug>.md#<anchor>");
+    // >=1 pattern link; refactorings-catalog accepted as a resolution-only target (A3/OQ2).
+    if (!/\]\(\.\.\/(patterns|pattern-refactorings|extra-patterns|refactorings)-catalog\/[a-z0-9-]+\.md#[a-z0-9-]+\)/.test(val)) {
+      missing.push("Correspondence link ../{patterns,pattern-refactorings,extra-patterns,refactorings}-catalog/<slug>.md#<anchor>");
     }
   }
 
@@ -518,13 +517,6 @@ for (const item of NOTE_ITEMS) {
   const hasLeafLink = noteLines.some((l) => /\]\([a-z0-9-]+\.md(?:#[a-z0-9-]+)?\)/.test(l));
   report(!hasLeafLink, `note: ${item}`, hasLeafLink ? "note must not carry a functional-catalog leaf link" : "");
 }
-
-// --- C8: README ## Sources cites the research artifact ---
-console.log("");
-const hasSourcesHeading = /^##\s+Sources\s*$/m.test(readmeText);
-const citesResearch = readmeText.includes(".planning/research/functional-depatterning-ts.md");
-report(hasSourcesHeading && citesResearch, "C8 README ## Sources cites .planning/research/functional-depatterning-ts.md",
-  hasSourcesHeading ? (citesResearch ? "" : "citation missing") : "## Sources heading missing");
 
 console.log("");
 console.log(`  [INFO] OO leaves checked for Functional alternative: -- ${ooChecked} (expected 55)`);

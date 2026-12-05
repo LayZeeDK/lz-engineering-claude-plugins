@@ -20,6 +20,6 @@ frequent refactoring, so a mysterious name left in place quietly taxes every lat
 
 ## Candidate refactorings
 
-- [Change Function Declaration](../fowler-catalog/change-function-declaration.md#change-function-declaration): pick when the unclear name is on a function; rename it (and revisit its parameter names in the same pass).
-- [Rename Variable](../fowler-catalog/rename-variable.md#rename-variable): pick when the unclear name is a local variable or temp.
-- [Rename Field](../fowler-catalog/rename-field.md#rename-field): pick when the unclear name is a record or class field that outlives a single call.
+- [Change Function Declaration](../refactorings-catalog/change-function-declaration.md#change-function-declaration): pick when the unclear name is on a function; rename it (and revisit its parameter names in the same pass).
+- [Rename Variable](../refactorings-catalog/rename-variable.md#rename-variable): pick when the unclear name is a local variable or temp.
+- [Rename Field](../refactorings-catalog/rename-field.md#rename-field): pick when the unclear name is a record or class field that outlives a single call.

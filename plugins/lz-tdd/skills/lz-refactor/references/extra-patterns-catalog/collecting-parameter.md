@@ -24,7 +24,7 @@ Reach for it when you are breaking a large result-building method into smaller o
 - Ties the accumulation to specific types: the collector and the objects that feed it must
   agree on a shared interface, so it reads poorly when the objects are heterogeneous. When
   accumulation has to span unrelated element classes, moving the logic into a
-  [Visitor](../gof-catalog/visitor.md#visitor) is the better fit.
+  [Visitor](../patterns-catalog/visitor.md#visitor) is the better fit.
 
 ## Example
 
@@ -56,7 +56,11 @@ class NotEmpty implements Rule {
 }
 
 class MaxLength implements Rule {
-  constructor(private readonly limit: number) {}
+  private readonly limit: number;
+
+  constructor(limit: number) {
+    this.limit = limit;
+  }
 
   check(value: string, problems: Problems): void {
     if (value.length > this.limit) {
@@ -77,5 +81,5 @@ const found = problems.all;
 
 ## Related patterns
 
-- [Visitor](../gof-catalog/visitor.md#visitor): preferred when the accumulation must run across a structure of unrelated element classes; a collecting parameter suits a set of objects that already share an interface.
+- [Visitor](../patterns-catalog/visitor.md#visitor): preferred when the accumulation must run across a structure of unrelated element classes; a collecting parameter suits a set of objects that already share an interface.
 - [Composed Method](composed-method.md#composed-method): a collecting parameter is what lets the small methods a composed method calls each add to one shared result.

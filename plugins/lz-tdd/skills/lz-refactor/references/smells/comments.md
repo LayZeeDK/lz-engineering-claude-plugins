@@ -18,6 +18,6 @@ into a name or a small function makes the intent live in the code, where it stay
 
 ## Candidate refactorings
 
-- [Extract Function](../fowler-catalog/extract-function.md#extract-function): pick when a comment introduces a block; extract that block and let its name carry the comment's meaning.
-- [Change Function Declaration](../fowler-catalog/change-function-declaration.md#change-function-declaration): pick when a comment explains what a badly-named function does; rename it instead.
-- [Introduce Assertion](../fowler-catalog/introduce-assertion.md#introduce-assertion): pick when a comment states an assumption the code relies on; make it an executable assertion.
+- [Extract Function](../refactorings-catalog/extract-function.md#extract-function): pick when a comment introduces a block; extract that block and let its name carry the comment's meaning.
+- [Change Function Declaration](../refactorings-catalog/change-function-declaration.md#change-function-declaration): pick when a comment explains what a badly-named function does; rename it instead.
+- [Introduce Assertion](../refactorings-catalog/introduce-assertion.md#introduce-assertion): pick when a comment states an assumption the code relies on; make it an executable assertion.

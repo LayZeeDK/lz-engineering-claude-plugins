@@ -1,8 +1,7 @@
-# Refactoring Principles (Fowler, Refactoring 2nd ed, Ch.2)
+# Refactoring principles
 
-Reference for the principles that back the coach's recommendations. Coach mode cites a principle when
-justifying a recommendation; reference mode explains one on demand. Distilled in original words; no
-verbatim book prose (DST-04).
+Reference for the principles that back the skill's refactorings. The decision procedure cites a
+principle when it backs a step; lz-tdd-coach explains one on request.
 
 ## What refactoring is
 
@@ -24,7 +23,7 @@ test pass is the add-function hat (lz-tpp's transformation step); the refactor s
 refactoring hat (this skill).
 
 For the TDD loop this seam sits inside (where the green step ends and the refactor step begins),
-see the Beck backing: [Test-Driven Development by Example](beck-tdd-by-example.md).
+see the [red-green-refactor reference](../../../references/red-green-refactor.md).
 
 ## Why refactor
 
@@ -48,25 +47,26 @@ a separate scheduled activity:
   See the [Duplicated Code](smells/duplicated-code.md) smell.
 - **Preparatory**: before adding a feature or fixing a bug, restructure so the change becomes easy
   ("make the change easy, then make the easy change"). Pick the seam via the `Use when` lines in the
-  [catalog index](fowler-catalog/README.md).
+  [catalog index](refactorings-catalog/README.md).
 - **Comprehension**: as you come to understand code you are reading, fold that understanding back
-  into it: [Rename Variable](fowler-catalog/rename-variable.md),
-  [Extract Function](fowler-catalog/extract-function.md),
-  [Extract Variable](fowler-catalog/extract-variable.md),
-  [Decompose Conditional](fowler-catalog/decompose-conditional.md).
+  into it: [Rename Variable](refactorings-catalog/rename-variable.md),
+  [Extract Function](refactorings-catalog/extract-function.md),
+  [Extract Variable](refactorings-catalog/extract-variable.md),
+  [Decompose Conditional](refactorings-catalog/decompose-conditional.md).
 - **Litter-pickup**: tidy small messes you pass through, as far as is cheap.
 
 Planned, dedicated refactoring is the exception; prefer continuous, opportunistic cleanup.
 
 For separating structural change from behavioral change, and the economics of when a small cleanup
-pays for itself, see the Beck backing: [Tidy First?](beck-tidy-first.md).
+pays for itself, see the [tidying reference](tidying.md).
 
 ## How to refactor safely
 
 - Take the smallest steps that keep the code working; run the tests after each step.
-- Commit after each green run, so there is always a known-good state to return to.
-- On a failure you cannot immediately explain, revert to the last green commit and redo in smaller
-  steps. Do not debug forward from a broken refactoring.
+- Keep a known-good state after each green run to return to. Commit only when the developer asks;
+  otherwise the last green state is the code as it stood at the last passing run.
+- On a red run, undo your own edits back to the last green state and stop. Do not debug forward
+  from a broken refactoring.
 - Rest the loop on self-testing code: tests that check themselves and run fast enough to run
   constantly. Never refactor on a red suite: get to green first.
 - Prefer your IDE's automated refactoring for a move where one exists; a syntax-tree-based automated
@@ -108,9 +108,3 @@ Refactoring and performance optimization are the same kind of code manipulation 
 clarity versus speed. Prefer readable code first, then optimize with measurement: clear structure
 makes performance work more targeted, not less; where a measured hot spot needs it, optimize that
 spot with data. Do not obscure the whole codebase pre-emptively for speculative speed.
-
-## Attribution
-
-Refactoring's practice grew from the Smalltalk community (Ward Cunningham, Kent Beck) and Bill
-Opdyke's thesis, and was brought to a wide audience by Martin Fowler; the two-hats framing is Kent
-Beck's. Many catalog refactorings are automated by modern IDEs. (Context only; not a coach decision.)

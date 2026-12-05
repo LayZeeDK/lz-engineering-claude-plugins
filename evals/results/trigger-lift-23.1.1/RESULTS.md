@@ -1,7 +1,5 @@
 # Run set trigger-lift-23.1.1
 
-partial: 132 of 160 planned runs have results
-
 ## Recorded cells
 
 | Record | Recorded k/n [95% Wilson] | Reproduced k/m | Verdict |
@@ -30,22 +28,22 @@ partial: 132 of 160 planned runs have results
 | a-pick: after-23-gaps trigger-lz-refactor claude-opus-5-5 sibling-quiet-lz-tpp (after-23-gaps line 163) (cross-day) (description changed 23.1) | 6/6 [0.610, 1.000] | 6/6 | inside |
 | a-pick: after-23-gaps trigger-lz-refactor claude-sonnet-5-5 skill-fired (after-23-gaps line 158) (cross-day) (description changed 23.1) | 10/10 [0.722, 1.000] | 10/10 | outside |
 | a-pick: after-23-gaps trigger-lz-refactor claude-opus-5-5 skill-fired (after-23-gaps line 164) (cross-day) (description changed 23.1) | 6/6 [0.610, 1.000] | 6/6 | inside |
-| a-teach: after-23-gaps trigger-lz-refactor-34 claude-sonnet-5-5 coach-fired (23-12 run folders, per case) (cross-day) (description changed 23.1) | 5/5 [0.566, 1.000] | 4/4 | inside |
-| a-teach: after-23-gaps trigger-lz-refactor-34 claude-sonnet-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 5/5 [0.566, 1.000] | 3/4 | inside |
-| a-teach: after-23-gaps trigger-lz-refactor-34 claude-opus-5-5 coach-fired (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 0/0 | outside |
-| a-teach: after-23-gaps trigger-lz-refactor-34 claude-opus-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 0/0 | outside |
-| b-pick: after-23-gaps trigger-lz-refactor claude-sonnet-5-5 coach-quiet (after-23-gaps line 155) (cross-day) (description changed 23.1) | 10/10 [0.722, 1.000] | 0/0 | outside |
-| b-pick: after-23-gaps trigger-lz-refactor claude-opus-5-5 coach-quiet (after-23-gaps line 161) (cross-day) (description changed 23.1) | 6/6 [0.610, 1.000] | 0/0 | outside |
-| b-pick: after-23-gaps trigger-lz-refactor claude-sonnet-5-5 sibling-quiet-lz-red (after-23-gaps line 156) (cross-day) (description changed 23.1) | 10/10 [0.722, 1.000] | 0/0 | outside |
-| b-pick: after-23-gaps trigger-lz-refactor claude-opus-5-5 sibling-quiet-lz-red (after-23-gaps line 162) (cross-day) (description changed 23.1) | 6/6 [0.610, 1.000] | 0/0 | outside |
-| b-pick: after-23-gaps trigger-lz-refactor claude-sonnet-5-5 sibling-quiet-lz-tpp (after-23-gaps line 157) (cross-day) (description changed 23.1) | 10/10 [0.722, 1.000] | 0/0 | outside |
-| b-pick: after-23-gaps trigger-lz-refactor claude-opus-5-5 sibling-quiet-lz-tpp (after-23-gaps line 163) (cross-day) (description changed 23.1) | 6/6 [0.610, 1.000] | 0/0 | outside |
-| b-pick: after-23-gaps trigger-lz-refactor claude-sonnet-5-5 skill-fired (after-23-gaps line 158) (cross-day) (description changed 23.1) | 10/10 [0.722, 1.000] | 0/0 | outside |
-| b-pick: after-23-gaps trigger-lz-refactor claude-opus-5-5 skill-fired (after-23-gaps line 164) (cross-day) (description changed 23.1) | 6/6 [0.610, 1.000] | 0/0 | outside |
-| b-teach: after-23-gaps trigger-lz-refactor-34 claude-sonnet-5-5 coach-fired (23-12 run folders, per case) (cross-day) (description changed 23.1) | 5/5 [0.566, 1.000] | 0/0 | outside |
-| b-teach: after-23-gaps trigger-lz-refactor-34 claude-sonnet-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 5/5 [0.566, 1.000] | 0/0 | outside |
-| b-teach: after-23-gaps trigger-lz-refactor-34 claude-opus-5-5 coach-fired (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 0/0 | outside |
-| b-teach: after-23-gaps trigger-lz-refactor-34 claude-opus-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 0/0 | outside |
+| a-teach: after-23-gaps trigger-lz-refactor-34 claude-sonnet-5-5 coach-fired (23-12 run folders, per case) (cross-day) (description changed 23.1) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| a-teach: after-23-gaps trigger-lz-refactor-34 claude-sonnet-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 5/5 [0.566, 1.000] | 4/5 | inside |
+| a-teach: after-23-gaps trigger-lz-refactor-34 claude-opus-5-5 coach-fired (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| a-teach: after-23-gaps trigger-lz-refactor-34 claude-opus-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| b-pick: after-23-gaps trigger-lz-refactor claude-sonnet-5-5 coach-quiet (after-23-gaps line 155) (cross-day) (description changed 23.1) | 10/10 [0.722, 1.000] | 10/10 | outside |
+| b-pick: after-23-gaps trigger-lz-refactor claude-opus-5-5 coach-quiet (after-23-gaps line 161) (cross-day) (description changed 23.1) | 6/6 [0.610, 1.000] | 6/6 | inside |
+| b-pick: after-23-gaps trigger-lz-refactor claude-sonnet-5-5 sibling-quiet-lz-red (after-23-gaps line 156) (cross-day) (description changed 23.1) | 10/10 [0.722, 1.000] | 10/10 | outside |
+| b-pick: after-23-gaps trigger-lz-refactor claude-opus-5-5 sibling-quiet-lz-red (after-23-gaps line 162) (cross-day) (description changed 23.1) | 6/6 [0.610, 1.000] | 6/6 | inside |
+| b-pick: after-23-gaps trigger-lz-refactor claude-sonnet-5-5 sibling-quiet-lz-tpp (after-23-gaps line 157) (cross-day) (description changed 23.1) | 10/10 [0.722, 1.000] | 10/10 | outside |
+| b-pick: after-23-gaps trigger-lz-refactor claude-opus-5-5 sibling-quiet-lz-tpp (after-23-gaps line 163) (cross-day) (description changed 23.1) | 6/6 [0.610, 1.000] | 6/6 | inside |
+| b-pick: after-23-gaps trigger-lz-refactor claude-sonnet-5-5 skill-fired (after-23-gaps line 158) (cross-day) (description changed 23.1) | 10/10 [0.722, 1.000] | 10/10 | outside |
+| b-pick: after-23-gaps trigger-lz-refactor claude-opus-5-5 skill-fired (after-23-gaps line 164) (cross-day) (description changed 23.1) | 6/6 [0.610, 1.000] | 6/6 | inside |
+| b-teach: after-23-gaps trigger-lz-refactor-34 claude-sonnet-5-5 coach-fired (23-12 run folders, per case) (cross-day) (description changed 23.1) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| b-teach: after-23-gaps trigger-lz-refactor-34 claude-sonnet-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| b-teach: after-23-gaps trigger-lz-refactor-34 claude-opus-5-5 coach-fired (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| b-teach: after-23-gaps trigger-lz-refactor-34 claude-opus-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
 
 ## Arm a-base
 
@@ -141,14 +139,51 @@ partial: 132 of 160 planned runs have results
 ## Arm a-teach
 
 - Ref: d19ef14aa10390ede0cafb8c8a2ea35f263a0b8b
-- claude-sonnet-5-5: 4 runs; models that ran (CLI output): claude-sonnet-5-5
-- Cost (agent plus judge): $0.37
-- Wall clock (summed): 99 s
+- claude-sonnet-5-5: 5 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 3 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $1.00
+- Wall clock (summed): 197 s
 
 | Suite | Side | Model | Grader | Passed |
 |---|---|---|---|---|
-| trigger-lz-refactor | with | claude-sonnet-5-5 | coach-fired | 4/4 |
-| trigger-lz-refactor | with | claude-sonnet-5-5 | quiet | 3/4 |
+| trigger-lz-refactor | with | claude-sonnet-5-5 | coach-fired | 5/5 |
+| trigger-lz-refactor | with | claude-sonnet-5-5 | quiet | 4/5 |
+| trigger-lz-refactor | with | claude-opus-5-5 | coach-fired | 3/3 |
+| trigger-lz-refactor | with | claude-opus-5-5 | quiet | 3/3 |
+
+## Arm b-pick
+
+- Ref: 6d800e77b46d256a320d5c8d2af42eecf6ecd1d4
+- claude-sonnet-5-5: 10 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 6 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $1.82
+- Wall clock (summed): 253 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| trigger-lz-refactor | with | claude-sonnet-5-5 | coach-quiet | 10/10 |
+| trigger-lz-refactor | with | claude-sonnet-5-5 | sibling-quiet-lz-red | 10/10 |
+| trigger-lz-refactor | with | claude-sonnet-5-5 | sibling-quiet-lz-tpp | 10/10 |
+| trigger-lz-refactor | with | claude-sonnet-5-5 | skill-fired | 10/10 |
+| trigger-lz-refactor | with | claude-opus-5-5 | coach-quiet | 6/6 |
+| trigger-lz-refactor | with | claude-opus-5-5 | sibling-quiet-lz-red | 6/6 |
+| trigger-lz-refactor | with | claude-opus-5-5 | sibling-quiet-lz-tpp | 6/6 |
+| trigger-lz-refactor | with | claude-opus-5-5 | skill-fired | 6/6 |
+
+## Arm b-teach
+
+- Ref: 6d800e77b46d256a320d5c8d2af42eecf6ecd1d4
+- claude-sonnet-5-5: 5 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 3 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $0.89
+- Wall clock (summed): 153 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| trigger-lz-refactor | with | claude-sonnet-5-5 | coach-fired | 5/5 |
+| trigger-lz-refactor | with | claude-sonnet-5-5 | quiet | 5/5 |
+| trigger-lz-refactor | with | claude-opus-5-5 | coach-fired | 3/3 |
+| trigger-lz-refactor | with | claude-opus-5-5 | quiet | 3/3 |
 
 ## With and without
 
@@ -158,5 +193,7 @@ partial: 132 of 160 planned runs have results
 | trigger-lz-refactor | b-base | no without arm |
 | trigger-lz-refactor | a-pick | no without arm |
 | trigger-lz-refactor | a-teach | no without arm |
+| trigger-lz-refactor | b-pick | no without arm |
+| trigger-lz-refactor | b-teach | no without arm |
 | trigger-lz-refactor-ws | b-ws | no without arm |
 | trigger-lz-refactor-ws | a-ws | no without arm |

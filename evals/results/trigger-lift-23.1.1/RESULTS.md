@@ -55,9 +55,49 @@
 | trigger-lz-refactor | with | claude-opus-5-5 | sibling-quiet-lz-tpp | 15/15 |
 | trigger-lz-refactor | with | claude-opus-5-5 | skill-fired | 15/15 |
 
+## Arm b-ws
+
+- Ref: 6d800e77b46d256a320d5c8d2af42eecf6ecd1d4
+- claude-sonnet-5-5: 10 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 6 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $2.18
+- Wall clock (summed): 405 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| trigger-lz-refactor-ws | with | claude-sonnet-5-5 | coach-quiet | 10/10 |
+| trigger-lz-refactor-ws | with | claude-sonnet-5-5 | sibling-quiet-lz-red | 10/10 |
+| trigger-lz-refactor-ws | with | claude-sonnet-5-5 | sibling-quiet-lz-tpp | 10/10 |
+| trigger-lz-refactor-ws | with | claude-sonnet-5-5 | skill-fired | 10/10 |
+| trigger-lz-refactor-ws | with | claude-opus-5-5 | coach-quiet | 6/6 |
+| trigger-lz-refactor-ws | with | claude-opus-5-5 | sibling-quiet-lz-red | 6/6 |
+| trigger-lz-refactor-ws | with | claude-opus-5-5 | sibling-quiet-lz-tpp | 6/6 |
+| trigger-lz-refactor-ws | with | claude-opus-5-5 | skill-fired | 6/6 |
+
+## Arm a-ws
+
+- Ref: d19ef14aa10390ede0cafb8c8a2ea35f263a0b8b
+- claude-sonnet-5-5: 10 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 6 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $2.16
+- Wall clock (summed): 365 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| trigger-lz-refactor-ws | with | claude-sonnet-5-5 | coach-quiet | 10/10 |
+| trigger-lz-refactor-ws | with | claude-sonnet-5-5 | sibling-quiet-lz-red | 10/10 |
+| trigger-lz-refactor-ws | with | claude-sonnet-5-5 | sibling-quiet-lz-tpp | 10/10 |
+| trigger-lz-refactor-ws | with | claude-sonnet-5-5 | skill-fired | 10/10 |
+| trigger-lz-refactor-ws | with | claude-opus-5-5 | coach-quiet | 6/6 |
+| trigger-lz-refactor-ws | with | claude-opus-5-5 | sibling-quiet-lz-red | 6/6 |
+| trigger-lz-refactor-ws | with | claude-opus-5-5 | sibling-quiet-lz-tpp | 6/6 |
+| trigger-lz-refactor-ws | with | claude-opus-5-5 | skill-fired | 6/6 |
+
 ## With and without
 
 | Suite | Arm | Verdict |
 |---|---|---|
 | trigger-lz-refactor | a-base | no without arm |
 | trigger-lz-refactor | b-base | no without arm |
+| trigger-lz-refactor-ws | b-ws | no without arm |
+| trigger-lz-refactor-ws | a-ws | no without arm |

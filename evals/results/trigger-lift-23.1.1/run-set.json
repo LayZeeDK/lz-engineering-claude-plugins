@@ -11,6 +11,18 @@
       "ref": "6d800e77b46d256a320d5c8d2af42eecf6ecd1d4",
       "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
       "suites": [{ "suite": "trigger-lz-refactor", "cases": ["trigger-lz-refactor-01", "trigger-lz-refactor-02", "trigger-lz-refactor-03", "trigger-lz-refactor-04", "trigger-lz-refactor-05"] }]
+    },
+    {
+      "arm": "b-ws",
+      "ref": "6d800e77b46d256a320d5c8d2af42eecf6ecd1d4",
+      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
+      "suites": [{ "suite": "trigger-lz-refactor-ws" }]
+    },
+    {
+      "arm": "a-ws",
+      "ref": "d19ef14aa10390ede0cafb8c8a2ea35f263a0b8b",
+      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
+      "suites": [{ "suite": "trigger-lz-refactor-ws" }]
     }
   ],
   "record": [

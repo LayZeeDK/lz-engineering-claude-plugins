@@ -38,8 +38,12 @@ const isDir = (p) => {
 const keyRe = /^([A-Za-z][A-Za-z0-9_-]*):(.*)$/;
 
 // A key's value: a block scalar's lines up to the next unindented key, trimmed, empty lines dropped, joined with one
-// space; or the inline value as it stands.
+// space; or the inline value as it stands. A quoted empty value (`""` or `''`) has no text.
 const foldValue = (block, i, inline) => {
+  if (inline === '""' || inline === "''") {
+    return "";
+  }
+
   if (inline !== "" && !inline.startsWith(">") && !inline.startsWith("|")) {
     return inline;
   }

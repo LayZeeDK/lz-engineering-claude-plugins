@@ -793,6 +793,14 @@ check(
   "a"
 );
 check("foldedBlock returns null for a PLAIN-scalar when_to_use", parser.foldedBlock?.(PLAIN_WHEN, "when_to_use"), null);
+check(
+  "foldedBlock reads a quoted empty when_to_use (\"\" or '') as empty, not as unreadable",
+  [
+    parser.foldedBlock?.('---\nname: f\nwhen_to_use: ""\n---\n', "when_to_use"),
+    parser.foldedBlock?.("---\nname: f\nwhen_to_use: ''\n---\n", "when_to_use"),
+  ],
+  ["", ""]
+);
 check("hasTopLevelKey sees a plain-scalar when_to_use the fold cannot read", parser.hasTopLevelKey?.(PLAIN_WHEN, "when_to_use"), true);
 check(
   "foldedBlock reads only the FIRST when_to_use line, so a plain scalar ahead of a block is null",

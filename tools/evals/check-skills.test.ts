@@ -483,6 +483,18 @@ test('a when_to_use key with no text gives one problem, never a skip', () => {
   assert.deepEqual(problems, ['plugins/lz-tdd/skills/lz-red/SKILL.md: when_to_use is empty']);
 });
 
+test('a quoted empty when_to_use ("" or \'\') reads as empty and gives the empty problem', () => {
+  for (const quoted of ['""', "''"]) {
+    assert.equal(skillWhenToUse(`---\nname: x\nwhen_to_use: ${quoted}\n---\n`), null);
+    const problems = problemsAfter((repo) => {
+      const text = skillText('lz-red', [doingText(red), procedureText]);
+      put(skillPath(repo, 'lz-red'), text.replace('  Does one step of TDD.', `  Does one step of TDD.\nwhen_to_use: ${quoted}`));
+    }, ['lz-red']);
+
+    assert.deepEqual(problems, ['plugins/lz-tdd/skills/lz-red/SKILL.md: when_to_use is empty']);
+  }
+});
+
 test('a missing lz-tdd-coach gives exactly one problem', () => {
   const problems = problemsAfter((repo) => {
     rmSync(skillPath(repo, 'lz-tdd-coach'));

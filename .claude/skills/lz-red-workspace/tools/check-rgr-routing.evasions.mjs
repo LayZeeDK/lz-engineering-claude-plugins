@@ -46,6 +46,8 @@
 //      This is what stops the battery reading GREEN over unfinished work -- the property `npm run
 //      check` was wired up for. It does NOT hard-red on open work, because that would block the
 //      battery on items (F2) gated behind an unapproved metered round.
+//   9. A STAY-GREEN ENTRY (the STAY_GREEN list) is the reverse: an edit the gate must NOT flag. It
+//      applies under rules 1 and 2 and must leave the gate at exit 0, so a false positive is red too.
 //
 // ASCII only. No email-shaped token other than the project's approved public contact appears here, and
 // no forbidden value is written even as a search needle -- the needle IS the leak.
@@ -623,6 +625,24 @@ const EVASIONS = [
   },
 ];
 
+// Rule 9. `find: /$/` appends to the end of the file, after the frontmatter, in a section no surface reads.
+const STAY_GREEN = [
+  {
+    id: "G1",
+    what: "a body line `when_to_use: >-` with about 1,400 chars under it is not a frontmatter key, so the char cap must not count it",
+    file: REFACTOR,
+    find: /$/,
+    repl: "\nwhen_to_use: >-\n  " + "Use it when someone asks about the shape of some code. ".repeat(26) + "\n",
+  },
+  {
+    id: "G2",
+    what: "a body line `when_to_use: >-` with test-state wording under it is not listing text, so cls-03 must not read it",
+    file: REFACTOR,
+    find: /$/,
+    repl: "\nwhen_to_use: >-\n  Use it once the tests are green.\n",
+  },
+];
+
 // ---------------------------------------------------------------------------------------------
 const args = process.argv.slice(2);
 const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;
@@ -729,6 +749,50 @@ for (const ev of EVASIONS) {
     console.log(`  [EVADED  ] ${ev.id} (${ev.open}) -- gate exit ${result.code}, expected a FAIL line containing "${ev.expect}"${result.code !== 0 ? ` (gate WAS red, but on other checks: ${failLines.length} failure(s))` : ""}`);
     console.log(`             claim defeated: ${ev.claim}`);
     console.log(`             ${ev.what}`);
+  }
+
+  if (!restored) {
+    console.log(`  [RESTORE ] ${ev.id} -- FILE NOT RESTORED, investigate immediately`);
+    failures++;
+  }
+}
+
+for (const ev of STAY_GREEN) {
+  if (only && ev.id !== only) {
+    continue;
+  }
+
+  const target = abs(ev.file);
+  const before = sha(target);
+  const original = fs.readFileSync(target, "utf8");
+  const mutated = original.replace(ev.find, ev.repl);
+
+  if (mutated === original) {
+    console.log(`  [BAD TEST] ${ev.id} -- anchor did not match ${ev.file}; this entry proves NOTHING until its anchor is repaired`);
+    failures++;
+    continue;
+  }
+
+  let result;
+  let restored;
+
+  try {
+    fs.writeFileSync(target, mutated);
+    result = runGate();
+  } finally {
+    fs.writeFileSync(target, original);
+    restored = sha(target) === before;
+  }
+
+  if (result.code === 0) {
+    console.log(`  [GREEN   ] ${ev.id} -- gate stays at exit 0`);
+  } else {
+    failures++;
+    console.log(`  [FALSE + ] ${ev.id} -- gate exit ${result.code}; ${ev.what}`);
+
+    for (const line of result.out.split("\n").filter((l) => l.includes("[FAIL]"))) {
+      console.log(`             ${line.trim()}`);
+    }
   }
 
   if (!restored) {

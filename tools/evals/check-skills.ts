@@ -30,7 +30,8 @@ const modesHeading = '## Two modes';
 const handOffPhrase = 'as a definition rather than as which one fits the code';
 const coachSkill = 'lz-tdd-coach';
 const pluginRoot = 'plugins/lz-tdd';
-// The skill listing appends when_to_use to the description and truncates the pair past this many characters.
+// The skill listing appends when_to_use to the description and truncates the pair past this many characters. The
+// one-character separator counted between the two is an assumption (RESEARCH A2), not a measured fact.
 const descriptionCap = 1536;
 // A double-quoted run this long reads as a verbatim quote, which the public repo keeps out (check-hygiene.mjs's limit).
 const quoteLimit = 120;
@@ -127,13 +128,14 @@ function frontmatterLines(text: string): string[] {
 }
 
 // A frontmatter value as the skill listing measures it: a folded block's lines trimmed and joined with single spaces
-// (blank lines add nothing), or a one-line value as it stands; null when the key is absent or has no text.
+// (blank lines add nothing), or a one-line value as it stands; null when the key is absent or has no text (a quoted
+// empty value included).
 export function frontmatterScalar(text: string, key: string): string | null {
   const lines = frontmatterLines(text);
   const start = lines.findIndex((line) => line.startsWith(`${key}:`));
   const value = (lines[start] ?? '').slice(`${key}:`.length).trim();
 
-  if (start === -1 || value === '') {
+  if (start === -1 || value === '' || value === '""' || value === "''") {
     return null;
   }
 

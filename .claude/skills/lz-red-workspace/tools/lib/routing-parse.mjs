@@ -531,6 +531,11 @@ export const foldedBlock = (text, key) => {
   const k = escapeRegExp(key);
   const start = lines.findIndex((l) => new RegExp(`^${k}:`).test(l));
 
+  // A quoted empty value (`""` or `''`) has no text, the same as an empty block.
+  if (start !== -1 && new RegExp(`^${k}:\\s*(""|'')\\s*$`).test(lines[start])) {
+    return "";
+  }
+
   if (start === -1 || !new RegExp(`^${k}:\\s*>-?\\s*$`).test(lines[start])) {
     return null;
   }

@@ -1278,8 +1278,8 @@ for (const skill of SKILLS) {
   }
 
   // The floor above stays on the description part alone: a short when_to_use is normal, a short
-  // description still means the fold truncated.
-  const when = foldedBlock(text, "when_to_use");
+  // description still means the fold truncated. A `when_to_use:` line in the body is not a key.
+  const when = hasTopLevelKey(text, "when_to_use") ? foldedBlock(text, "when_to_use") : null;
   const listing = listingText(folded, when);
   const room = DESCRIPTION_CHAR_CAP - listing.length;
 
@@ -1326,7 +1326,7 @@ for (const skill of SKILLS) {
   }
 
   // Over the listing text, so test-state wording cannot hide in when_to_use.
-  const listing = listingText(folded, foldedBlock(text, "when_to_use"));
+  const listing = listingText(folded, hasTopLevelKey(text, "when_to_use") ? foldedBlock(text, "when_to_use") : null);
   const offenders = keysOnTestState(listing);
 
   report(

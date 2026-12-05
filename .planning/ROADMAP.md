@@ -627,7 +627,7 @@ agents, so wave 1's four plans run two at a time).
 skills and measures that. A separate arm keeps each change's effect apart.
 **Requirements**: TBD
 **Depends on:** Phase 23.1
-**Plans:** 9 plans
+**Plans:** 11 plans
 
 Plans:
 **Wave 1**
@@ -650,6 +650,12 @@ Plans:
 
 **Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 23.1.1-09-PLAN.md -- ship the chosen arm, Opus loop part if approved, final checks and owed list (wave 6)
+
+**Gap closure, wave 1** *(after 23.1.1-VERIFICATION.md gaps_found; closes MH-7)*
+- [ ] 23.1.1-10-PLAN.md -- loop text writes each cycle's RED, GREEN and REFACTOR lines and closes on all of them; grader proof; reviewer trio before any paid run (gap wave 1)
+
+**Gap closure, wave 2** *(blocked on gap wave 1 and its reviewer gate)*
+- [ ] 23.1.1-11-PLAN.md -- 5 Sonnet loop runs and 10 approved advice-only-lz-tpp runs on the reviewed text, decided by pre-registered Rules A and B (gap wave 2)
 
 ### Phase 23.1.2: Reference-reading lift for lz-tdd skills (INSERTED)
 

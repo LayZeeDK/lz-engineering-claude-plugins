@@ -1,0 +1,63 @@
+# Run set trigger-lift-23.1.1
+
+## Recorded cells
+
+| Record | Recorded k/n [95% Wilson] | Reproduced k/m | Verdict |
+|---|---|---|---|
+| a-base: baseline trigger-lz-refactor claude-sonnet-5-5 skill-fired (baseline-22.1 line 39) (cross-day) (description changed 23.1) | 25/25 [0.867, 1.000] | 25/25 | inside |
+| a-base: baseline trigger-lz-refactor claude-sonnet-5-5 sibling-quiet-lz-red (baseline-22.1 line 37) (cross-day) (description changed 23.1) | 25/25 [0.867, 1.000] | 25/25 | inside |
+| a-base: baseline trigger-lz-refactor claude-sonnet-5-5 sibling-quiet-lz-tpp (baseline-22.1 line 38) (cross-day) (description changed 23.1) | 25/25 [0.867, 1.000] | 25/25 | inside |
+| a-base: baseline trigger-lz-refactor claude-opus-5-5 skill-fired (baseline-22.1 line 43) (cross-day) (description changed 23.1) | 15/15 [0.796, 1.000] | 15/15 | inside |
+| a-base: baseline trigger-lz-refactor claude-opus-5-5 sibling-quiet-lz-red (baseline-22.1 line 41) (cross-day) (description changed 23.1) | 15/15 [0.796, 1.000] | 15/15 | inside |
+| a-base: baseline trigger-lz-refactor claude-opus-5-5 sibling-quiet-lz-tpp (baseline-22.1 line 42) (cross-day) (description changed 23.1) | 15/15 [0.796, 1.000] | 15/15 | inside |
+| a-base: after-23-gaps trigger-lz-refactor claude-sonnet-5-5 skill-fired (after-23-gaps line 62) (cross-day) (description changed 23.1) | 21/25 [0.653, 0.936] | 25/25 | outside |
+| a-base: after-23-gaps trigger-lz-refactor claude-opus-5-5 skill-fired (after-23-gaps line 66) (cross-day) (description changed 23.1) | 15/15 [0.796, 1.000] | 15/15 | inside |
+| b-base: baseline trigger-lz-refactor claude-sonnet-5-5 skill-fired (baseline-22.1 line 39) (cross-day) (description changed 23.1) | 25/25 [0.867, 1.000] | 25/25 | inside |
+| b-base: baseline trigger-lz-refactor claude-sonnet-5-5 sibling-quiet-lz-red (baseline-22.1 line 37) (cross-day) (description changed 23.1) | 25/25 [0.867, 1.000] | 25/25 | inside |
+| b-base: baseline trigger-lz-refactor claude-sonnet-5-5 sibling-quiet-lz-tpp (baseline-22.1 line 38) (cross-day) (description changed 23.1) | 25/25 [0.867, 1.000] | 25/25 | inside |
+| b-base: baseline trigger-lz-refactor claude-opus-5-5 skill-fired (baseline-22.1 line 43) (cross-day) (description changed 23.1) | 15/15 [0.796, 1.000] | 15/15 | inside |
+| b-base: baseline trigger-lz-refactor claude-opus-5-5 sibling-quiet-lz-red (baseline-22.1 line 41) (cross-day) (description changed 23.1) | 15/15 [0.796, 1.000] | 15/15 | inside |
+| b-base: baseline trigger-lz-refactor claude-opus-5-5 sibling-quiet-lz-tpp (baseline-22.1 line 42) (cross-day) (description changed 23.1) | 15/15 [0.796, 1.000] | 15/15 | inside |
+| b-base: after-23-gaps trigger-lz-refactor claude-sonnet-5-5 skill-fired (after-23-gaps line 62) (cross-day) (description changed 23.1) | 21/25 [0.653, 0.936] | 25/25 | outside |
+| b-base: after-23-gaps trigger-lz-refactor claude-opus-5-5 skill-fired (after-23-gaps line 66) (cross-day) (description changed 23.1) | 15/15 [0.796, 1.000] | 15/15 | inside |
+
+## Arm a-base
+
+- Ref: d19ef14aa10390ede0cafb8c8a2ea35f263a0b8b
+- claude-sonnet-5-5: 25 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 15 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $4.81
+- Wall clock (summed): 766 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| trigger-lz-refactor | with | claude-sonnet-5-5 | sibling-quiet-lz-red | 25/25 |
+| trigger-lz-refactor | with | claude-sonnet-5-5 | sibling-quiet-lz-tpp | 25/25 |
+| trigger-lz-refactor | with | claude-sonnet-5-5 | skill-fired | 25/25 |
+| trigger-lz-refactor | with | claude-opus-5-5 | sibling-quiet-lz-red | 15/15 |
+| trigger-lz-refactor | with | claude-opus-5-5 | sibling-quiet-lz-tpp | 15/15 |
+| trigger-lz-refactor | with | claude-opus-5-5 | skill-fired | 15/15 |
+
+## Arm b-base
+
+- Ref: 6d800e77b46d256a320d5c8d2af42eecf6ecd1d4
+- claude-sonnet-5-5: 25 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 15 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $4.52
+- Wall clock (summed): 692 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| trigger-lz-refactor | with | claude-sonnet-5-5 | sibling-quiet-lz-red | 25/25 |
+| trigger-lz-refactor | with | claude-sonnet-5-5 | sibling-quiet-lz-tpp | 25/25 |
+| trigger-lz-refactor | with | claude-sonnet-5-5 | skill-fired | 25/25 |
+| trigger-lz-refactor | with | claude-opus-5-5 | sibling-quiet-lz-red | 15/15 |
+| trigger-lz-refactor | with | claude-opus-5-5 | sibling-quiet-lz-tpp | 15/15 |
+| trigger-lz-refactor | with | claude-opus-5-5 | skill-fired | 15/15 |
+
+## With and without
+
+| Suite | Arm | Verdict |
+|---|---|---|
+| trigger-lz-refactor | a-base | no without arm |
+| trigger-lz-refactor | b-base | no without arm |

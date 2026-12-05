@@ -87,7 +87,7 @@ special case for its input); when a test other than the new one fails before the
 paragraph above says what the stop sentence names); when two candidates in turn failed, or an undo
 left a test red (the undo paragraph says what to name); or when code that does not compile is already
 in view. A stopped step ends with one sentence naming why it stopped and what is needed, and no
-report line. Inside lz-red's loop that sentence also names the part of the goal still missing and
+report line of its own. Inside lz-red's loop that sentence also names the part of the goal still missing and
 any skip the loop added that is still in place.
 
 End every completed step that changed code with one report line,

@@ -119,13 +119,13 @@ above -- as plain text on a line of its own, with no list marker, bold or code b
 as well. Inside the loop, each step writes its line as soon as its last run ends (with no shell tool,
 as soon as its edit is made), before the next step's first tool call: the RED line before lz-tpp
 takes the test, a PIN line before the next test, the GREEN line before the refactor step, and the
-REFACTOR line, or its `none` line, before the next test. That holds in every cycle, also after the
+REFACTOR line (`none` when no refactoring earns its keep) before the next test. That holds in every cycle, also after the
 first, when all three skills are already loaded and no Skill call comes between the steps. The reply
 ends on the last report line, followed only by a stopped step's one sentence: a next step the answer
 names goes before the report lines, and no summary, recap or offer comes after them. Inside the loop,
 the reply's last message, the text after its last tool call, closes with every report line the loop
 wrote, one per line in the order the steps ran and in the same plain form, then only a stopped step's
-one sentence; the last step's line is written once, as the last line of that list. That message is
+one sentence; when the goal is met, the last step's line is written once, as the last line of that list. That message is
 often all the caller sees, as in a non-interactive run or for a parent agent, so the list holds
 whether the goal was met or a step stopped.
 

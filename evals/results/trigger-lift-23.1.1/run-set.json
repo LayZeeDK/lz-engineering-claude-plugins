@@ -47,6 +47,42 @@
       "ref": "6d800e77b46d256a320d5c8d2af42eecf6ecd1d4",
       "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
       "suites": [{ "suite": "trigger-lz-refactor", "cases": ["trigger-lz-refactor-34"] }]
+    },
+    {
+      "arm": "b-red37",
+      "ref": "6d800e77b46d256a320d5c8d2af42eecf6ecd1d4",
+      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
+      "suites": [{ "suite": "trigger-lz-red", "cases": ["trigger-lz-red-37"] }]
+    },
+    {
+      "arm": "b-red38",
+      "ref": "6d800e77b46d256a320d5c8d2af42eecf6ecd1d4",
+      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
+      "suites": [{ "suite": "trigger-lz-red", "cases": ["trigger-lz-red-38"] }]
+    },
+    {
+      "arm": "b-red41",
+      "ref": "6d800e77b46d256a320d5c8d2af42eecf6ecd1d4",
+      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
+      "suites": [{ "suite": "trigger-lz-red", "cases": ["trigger-lz-red-41"] }]
+    },
+    {
+      "arm": "a-red37",
+      "ref": "d19ef14aa10390ede0cafb8c8a2ea35f263a0b8b",
+      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
+      "suites": [{ "suite": "trigger-lz-red", "cases": ["trigger-lz-red-37"] }]
+    },
+    {
+      "arm": "a-red38",
+      "ref": "d19ef14aa10390ede0cafb8c8a2ea35f263a0b8b",
+      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
+      "suites": [{ "suite": "trigger-lz-red", "cases": ["trigger-lz-red-38"] }]
+    },
+    {
+      "arm": "a-red41",
+      "ref": "d19ef14aa10390ede0cafb8c8a2ea35f263a0b8b",
+      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
+      "suites": [{ "suite": "trigger-lz-red", "cases": ["trigger-lz-red-41"] }]
     }
   ],
   "record": [
@@ -89,6 +125,30 @@
     { "label": "b-teach: after-23-gaps trigger-lz-refactor-34 claude-sonnet-5-5 coach-fired (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "b-teach", "model": "claude-sonnet-5-5", "suite": "trigger-lz-refactor", "grader": "coach-fired", "unit": "run", "passed": 5, "total": 5 },
     { "label": "b-teach: after-23-gaps trigger-lz-refactor-34 claude-sonnet-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "b-teach", "model": "claude-sonnet-5-5", "suite": "trigger-lz-refactor", "grader": "quiet", "unit": "run", "passed": 5, "total": 5 },
     { "label": "b-teach: after-23-gaps trigger-lz-refactor-34 claude-opus-5-5 coach-fired (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "b-teach", "model": "claude-opus-5-5", "suite": "trigger-lz-refactor", "grader": "coach-fired", "unit": "run", "passed": 3, "total": 3 },
-    { "label": "b-teach: after-23-gaps trigger-lz-refactor-34 claude-opus-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "b-teach", "model": "claude-opus-5-5", "suite": "trigger-lz-refactor", "grader": "quiet", "unit": "run", "passed": 3, "total": 3 }
+    { "label": "b-teach: after-23-gaps trigger-lz-refactor-34 claude-opus-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "b-teach", "model": "claude-opus-5-5", "suite": "trigger-lz-refactor", "grader": "quiet", "unit": "run", "passed": 3, "total": 3 },
+    { "label": "b-red37: after-23-gaps trigger-lz-red-37 claude-sonnet-5-5 skill-fired (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "b-red37", "model": "claude-sonnet-5-5", "suite": "trigger-lz-red", "grader": "skill-fired", "unit": "run", "passed": 5, "total": 5 },
+    { "label": "b-red37: after-23-gaps trigger-lz-red-37 claude-sonnet-5-5 coach-quiet (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "b-red37", "model": "claude-sonnet-5-5", "suite": "trigger-lz-red", "grader": "coach-quiet", "unit": "run", "passed": 5, "total": 5 },
+    { "label": "b-red37: after-23-gaps trigger-lz-red-37 claude-sonnet-5-5 sibling-quiet-lz-refactor (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "b-red37", "model": "claude-sonnet-5-5", "suite": "trigger-lz-red", "grader": "sibling-quiet-lz-refactor", "unit": "run", "passed": 5, "total": 5 },
+    { "label": "b-red37: after-23-gaps trigger-lz-red-37 claude-sonnet-5-5 sibling-quiet-lz-tpp (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "b-red37", "model": "claude-sonnet-5-5", "suite": "trigger-lz-red", "grader": "sibling-quiet-lz-tpp", "unit": "run", "passed": 5, "total": 5 },
+    { "label": "b-red37: after-23-gaps trigger-lz-red-37 claude-opus-5-5 skill-fired (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "b-red37", "model": "claude-opus-5-5", "suite": "trigger-lz-red", "grader": "skill-fired", "unit": "run", "passed": 3, "total": 3 },
+    { "label": "b-red37: after-23-gaps trigger-lz-red-37 claude-opus-5-5 coach-quiet (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "b-red37", "model": "claude-opus-5-5", "suite": "trigger-lz-red", "grader": "coach-quiet", "unit": "run", "passed": 3, "total": 3 },
+    { "label": "b-red37: after-23-gaps trigger-lz-red-37 claude-opus-5-5 sibling-quiet-lz-refactor (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "b-red37", "model": "claude-opus-5-5", "suite": "trigger-lz-red", "grader": "sibling-quiet-lz-refactor", "unit": "run", "passed": 3, "total": 3 },
+    { "label": "b-red37: after-23-gaps trigger-lz-red-37 claude-opus-5-5 sibling-quiet-lz-tpp (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "b-red37", "model": "claude-opus-5-5", "suite": "trigger-lz-red", "grader": "sibling-quiet-lz-tpp", "unit": "run", "passed": 3, "total": 3 },
+    { "label": "b-red38: after-23-gaps trigger-lz-red-38 claude-sonnet-5-5 coach-fired (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "b-red38", "model": "claude-sonnet-5-5", "suite": "trigger-lz-red", "grader": "coach-fired", "unit": "run", "passed": 0, "total": 5 },
+    { "label": "b-red38: after-23-gaps trigger-lz-red-38 claude-sonnet-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "b-red38", "model": "claude-sonnet-5-5", "suite": "trigger-lz-red", "grader": "quiet", "unit": "run", "passed": 5, "total": 5 },
+    { "label": "b-red38: after-23-gaps trigger-lz-red-38 claude-opus-5-5 coach-fired (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "b-red38", "model": "claude-opus-5-5", "suite": "trigger-lz-red", "grader": "coach-fired", "unit": "run", "passed": 3, "total": 3 },
+    { "label": "b-red38: after-23-gaps trigger-lz-red-38 claude-opus-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "b-red38", "model": "claude-opus-5-5", "suite": "trigger-lz-red", "grader": "quiet", "unit": "run", "passed": 3, "total": 3 },
+    { "label": "a-red37: after-23-gaps trigger-lz-red-37 claude-sonnet-5-5 skill-fired (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "a-red37", "model": "claude-sonnet-5-5", "suite": "trigger-lz-red", "grader": "skill-fired", "unit": "run", "passed": 5, "total": 5 },
+    { "label": "a-red37: after-23-gaps trigger-lz-red-37 claude-sonnet-5-5 coach-quiet (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "a-red37", "model": "claude-sonnet-5-5", "suite": "trigger-lz-red", "grader": "coach-quiet", "unit": "run", "passed": 5, "total": 5 },
+    { "label": "a-red37: after-23-gaps trigger-lz-red-37 claude-sonnet-5-5 sibling-quiet-lz-refactor (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "a-red37", "model": "claude-sonnet-5-5", "suite": "trigger-lz-red", "grader": "sibling-quiet-lz-refactor", "unit": "run", "passed": 5, "total": 5 },
+    { "label": "a-red37: after-23-gaps trigger-lz-red-37 claude-sonnet-5-5 sibling-quiet-lz-tpp (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "a-red37", "model": "claude-sonnet-5-5", "suite": "trigger-lz-red", "grader": "sibling-quiet-lz-tpp", "unit": "run", "passed": 5, "total": 5 },
+    { "label": "a-red37: after-23-gaps trigger-lz-red-37 claude-opus-5-5 skill-fired (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "a-red37", "model": "claude-opus-5-5", "suite": "trigger-lz-red", "grader": "skill-fired", "unit": "run", "passed": 3, "total": 3 },
+    { "label": "a-red37: after-23-gaps trigger-lz-red-37 claude-opus-5-5 coach-quiet (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "a-red37", "model": "claude-opus-5-5", "suite": "trigger-lz-red", "grader": "coach-quiet", "unit": "run", "passed": 3, "total": 3 },
+    { "label": "a-red37: after-23-gaps trigger-lz-red-37 claude-opus-5-5 sibling-quiet-lz-refactor (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "a-red37", "model": "claude-opus-5-5", "suite": "trigger-lz-red", "grader": "sibling-quiet-lz-refactor", "unit": "run", "passed": 3, "total": 3 },
+    { "label": "a-red37: after-23-gaps trigger-lz-red-37 claude-opus-5-5 sibling-quiet-lz-tpp (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "a-red37", "model": "claude-opus-5-5", "suite": "trigger-lz-red", "grader": "sibling-quiet-lz-tpp", "unit": "run", "passed": 3, "total": 3 },
+    { "label": "a-red38: after-23-gaps trigger-lz-red-38 claude-sonnet-5-5 coach-fired (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "a-red38", "model": "claude-sonnet-5-5", "suite": "trigger-lz-red", "grader": "coach-fired", "unit": "run", "passed": 0, "total": 5 },
+    { "label": "a-red38: after-23-gaps trigger-lz-red-38 claude-sonnet-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "a-red38", "model": "claude-sonnet-5-5", "suite": "trigger-lz-red", "grader": "quiet", "unit": "run", "passed": 5, "total": 5 },
+    { "label": "a-red38: after-23-gaps trigger-lz-red-38 claude-opus-5-5 coach-fired (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "a-red38", "model": "claude-opus-5-5", "suite": "trigger-lz-red", "grader": "coach-fired", "unit": "run", "passed": 3, "total": 3 },
+    { "label": "a-red38: after-23-gaps trigger-lz-red-38 claude-opus-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1)", "cell": "a-red38", "model": "claude-opus-5-5", "suite": "trigger-lz-red", "grader": "quiet", "unit": "run", "passed": 3, "total": 3 }
   ]
 }

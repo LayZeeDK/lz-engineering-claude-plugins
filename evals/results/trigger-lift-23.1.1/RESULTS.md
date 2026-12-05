@@ -44,6 +44,30 @@
 | b-teach: after-23-gaps trigger-lz-refactor-34 claude-sonnet-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 5/5 [0.566, 1.000] | 5/5 | inside |
 | b-teach: after-23-gaps trigger-lz-refactor-34 claude-opus-5-5 coach-fired (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
 | b-teach: after-23-gaps trigger-lz-refactor-34 claude-opus-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| b-red37: after-23-gaps trigger-lz-red-37 claude-sonnet-5-5 skill-fired (23-12 run folders, per case) (cross-day) (description changed 23.1) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| b-red37: after-23-gaps trigger-lz-red-37 claude-sonnet-5-5 coach-quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| b-red37: after-23-gaps trigger-lz-red-37 claude-sonnet-5-5 sibling-quiet-lz-refactor (23-12 run folders, per case) (cross-day) (description changed 23.1) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| b-red37: after-23-gaps trigger-lz-red-37 claude-sonnet-5-5 sibling-quiet-lz-tpp (23-12 run folders, per case) (cross-day) (description changed 23.1) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| b-red37: after-23-gaps trigger-lz-red-37 claude-opus-5-5 skill-fired (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| b-red37: after-23-gaps trigger-lz-red-37 claude-opus-5-5 coach-quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| b-red37: after-23-gaps trigger-lz-red-37 claude-opus-5-5 sibling-quiet-lz-refactor (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| b-red37: after-23-gaps trigger-lz-red-37 claude-opus-5-5 sibling-quiet-lz-tpp (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| b-red38: after-23-gaps trigger-lz-red-38 claude-sonnet-5-5 coach-fired (23-12 run folders, per case) (cross-day) (description changed 23.1) | 0/5 [0.000, 0.434] | 5/5 | outside |
+| b-red38: after-23-gaps trigger-lz-red-38 claude-sonnet-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| b-red38: after-23-gaps trigger-lz-red-38 claude-opus-5-5 coach-fired (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| b-red38: after-23-gaps trigger-lz-red-38 claude-opus-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| a-red37: after-23-gaps trigger-lz-red-37 claude-sonnet-5-5 skill-fired (23-12 run folders, per case) (cross-day) (description changed 23.1) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| a-red37: after-23-gaps trigger-lz-red-37 claude-sonnet-5-5 coach-quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| a-red37: after-23-gaps trigger-lz-red-37 claude-sonnet-5-5 sibling-quiet-lz-refactor (23-12 run folders, per case) (cross-day) (description changed 23.1) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| a-red37: after-23-gaps trigger-lz-red-37 claude-sonnet-5-5 sibling-quiet-lz-tpp (23-12 run folders, per case) (cross-day) (description changed 23.1) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| a-red37: after-23-gaps trigger-lz-red-37 claude-opus-5-5 skill-fired (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| a-red37: after-23-gaps trigger-lz-red-37 claude-opus-5-5 coach-quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| a-red37: after-23-gaps trigger-lz-red-37 claude-opus-5-5 sibling-quiet-lz-refactor (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| a-red37: after-23-gaps trigger-lz-red-37 claude-opus-5-5 sibling-quiet-lz-tpp (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| a-red38: after-23-gaps trigger-lz-red-38 claude-sonnet-5-5 coach-fired (23-12 run folders, per case) (cross-day) (description changed 23.1) | 0/5 [0.000, 0.434] | 5/5 | outside |
+| a-red38: after-23-gaps trigger-lz-red-38 claude-sonnet-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 5/5 [0.566, 1.000] | 5/5 | inside |
+| a-red38: after-23-gaps trigger-lz-red-38 claude-opus-5-5 coach-fired (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| a-red38: after-23-gaps trigger-lz-red-38 claude-opus-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
 
 ## Arm a-base
 
@@ -185,6 +209,104 @@
 | trigger-lz-refactor | with | claude-opus-5-5 | coach-fired | 3/3 |
 | trigger-lz-refactor | with | claude-opus-5-5 | quiet | 3/3 |
 
+## Arm b-red37
+
+- Ref: 6d800e77b46d256a320d5c8d2af42eecf6ecd1d4
+- claude-sonnet-5-5: 5 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 3 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $0.76
+- Wall clock (summed): 122 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| trigger-lz-red | with | claude-sonnet-5-5 | coach-quiet | 5/5 |
+| trigger-lz-red | with | claude-sonnet-5-5 | sibling-quiet-lz-refactor | 5/5 |
+| trigger-lz-red | with | claude-sonnet-5-5 | sibling-quiet-lz-tpp | 5/5 |
+| trigger-lz-red | with | claude-sonnet-5-5 | skill-fired | 5/5 |
+| trigger-lz-red | with | claude-opus-5-5 | coach-quiet | 3/3 |
+| trigger-lz-red | with | claude-opus-5-5 | sibling-quiet-lz-refactor | 3/3 |
+| trigger-lz-red | with | claude-opus-5-5 | sibling-quiet-lz-tpp | 3/3 |
+| trigger-lz-red | with | claude-opus-5-5 | skill-fired | 3/3 |
+
+## Arm b-red38
+
+- Ref: 6d800e77b46d256a320d5c8d2af42eecf6ecd1d4
+- claude-sonnet-5-5: 5 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 3 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $0.80
+- Wall clock (summed): 150 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| trigger-lz-red | with | claude-sonnet-5-5 | coach-fired | 5/5 |
+| trigger-lz-red | with | claude-sonnet-5-5 | quiet | 5/5 |
+| trigger-lz-red | with | claude-opus-5-5 | coach-fired | 3/3 |
+| trigger-lz-red | with | claude-opus-5-5 | quiet | 3/3 |
+
+## Arm b-red41
+
+- Ref: 6d800e77b46d256a320d5c8d2af42eecf6ecd1d4
+- claude-sonnet-5-5: 5 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 3 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $0.81
+- Wall clock (summed): 148 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| trigger-lz-red | with | claude-sonnet-5-5 | coach-fired | 5/5 |
+| trigger-lz-red | with | claude-sonnet-5-5 | quiet | 5/5 |
+| trigger-lz-red | with | claude-opus-5-5 | coach-fired | 3/3 |
+| trigger-lz-red | with | claude-opus-5-5 | quiet | 3/3 |
+
+## Arm a-red37
+
+- Ref: d19ef14aa10390ede0cafb8c8a2ea35f263a0b8b
+- claude-sonnet-5-5: 5 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 3 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $0.76
+- Wall clock (summed): 99 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| trigger-lz-red | with | claude-sonnet-5-5 | coach-quiet | 5/5 |
+| trigger-lz-red | with | claude-sonnet-5-5 | sibling-quiet-lz-refactor | 5/5 |
+| trigger-lz-red | with | claude-sonnet-5-5 | sibling-quiet-lz-tpp | 5/5 |
+| trigger-lz-red | with | claude-sonnet-5-5 | skill-fired | 5/5 |
+| trigger-lz-red | with | claude-opus-5-5 | coach-quiet | 3/3 |
+| trigger-lz-red | with | claude-opus-5-5 | sibling-quiet-lz-refactor | 3/3 |
+| trigger-lz-red | with | claude-opus-5-5 | sibling-quiet-lz-tpp | 3/3 |
+| trigger-lz-red | with | claude-opus-5-5 | skill-fired | 3/3 |
+
+## Arm a-red38
+
+- Ref: d19ef14aa10390ede0cafb8c8a2ea35f263a0b8b
+- claude-sonnet-5-5: 5 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 3 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $0.80
+- Wall clock (summed): 137 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| trigger-lz-red | with | claude-sonnet-5-5 | coach-fired | 5/5 |
+| trigger-lz-red | with | claude-sonnet-5-5 | quiet | 5/5 |
+| trigger-lz-red | with | claude-opus-5-5 | coach-fired | 3/3 |
+| trigger-lz-red | with | claude-opus-5-5 | quiet | 3/3 |
+
+## Arm a-red41
+
+- Ref: d19ef14aa10390ede0cafb8c8a2ea35f263a0b8b
+- claude-sonnet-5-5: 5 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 3 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $0.81
+- Wall clock (summed): 148 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| trigger-lz-red | with | claude-sonnet-5-5 | coach-fired | 5/5 |
+| trigger-lz-red | with | claude-sonnet-5-5 | quiet | 5/5 |
+| trigger-lz-red | with | claude-opus-5-5 | coach-fired | 3/3 |
+| trigger-lz-red | with | claude-opus-5-5 | quiet | 3/3 |
+
 ## With and without
 
 | Suite | Arm | Verdict |
@@ -197,3 +319,9 @@
 | trigger-lz-refactor | b-teach | no without arm |
 | trigger-lz-refactor-ws | b-ws | no without arm |
 | trigger-lz-refactor-ws | a-ws | no without arm |
+| trigger-lz-red | b-red37 | no without arm |
+| trigger-lz-red | b-red38 | no without arm |
+| trigger-lz-red | b-red41 | no without arm |
+| trigger-lz-red | a-red37 | no without arm |
+| trigger-lz-red | a-red38 | no without arm |
+| trigger-lz-red | a-red41 | no without arm |

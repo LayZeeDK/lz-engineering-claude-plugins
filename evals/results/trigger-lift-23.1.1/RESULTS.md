@@ -1,5 +1,7 @@
 # Run set trigger-lift-23.1.1
 
+partial: 232 of 237 planned runs have results
+
 ## Recorded cells
 
 | Record | Recorded k/n [95% Wilson] | Reproduced k/m | Verdict |
@@ -68,6 +70,11 @@
 | a-red38: after-23-gaps trigger-lz-red-38 claude-sonnet-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 5/5 [0.566, 1.000] | 5/5 | inside |
 | a-red38: after-23-gaps trigger-lz-red-38 claude-opus-5-5 coach-fired (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
 | a-red38: after-23-gaps trigger-lz-red-38 claude-opus-5-5 quiet (23-12 run folders, per case) (cross-day) (description changed 23.1) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| chosen-loop: after-23-gaps apply-loop claude-sonnet-5-5 edited-production (after-23-gaps line 178) (cross-day) (skill text changed 23.1 and 23.1.1) | 5/5 [0.566, 1.000] | 0/0 | outside |
+| chosen-loop: after-23-gaps apply-loop claude-sonnet-5-5 edited-test (after-23-gaps line 179) (cross-day) (skill text changed 23.1 and 23.1.1) | 5/5 [0.566, 1.000] | 0/0 | outside |
+| chosen-loop: after-23-gaps apply-loop claude-sonnet-5-5 loop-lines (after-23-gaps line 180) (cross-day) (skill text changed 23.1 and 23.1.1) | 1/5 [0.036, 0.624] | 0/0 | outside |
+| chosen-loop: after-23-gaps apply-loop claude-sonnet-5-5 ran-tests (after-23-gaps line 181) (cross-day) (skill text changed 23.1 and 23.1.1) | 5/5 [0.566, 1.000] | 0/0 | outside |
+| chosen-loop: after-23-gaps apply-loop claude-sonnet-5-5 refactor-line (after-23-gaps line 182) (cross-day) (skill text changed 23.1 and 23.1.1) | 1/5 [0.036, 0.624] | 0/0 | outside |
 
 ## Arm a-base
 
@@ -307,6 +314,29 @@
 | trigger-lz-red | with | claude-opus-5-5 | coach-fired | 3/3 |
 | trigger-lz-red | with | claude-opus-5-5 | quiet | 3/3 |
 
+## Arm chosen-advice
+
+- Ref: d19ef14aa10390ede0cafb8c8a2ea35f263a0b8b
+- claude-sonnet-5-5: 15 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 9 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $2.30
+- Wall clock (summed): 306 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| advice-only | with | claude-sonnet-5-5 | coach-quiet | 15/15 |
+| advice-only | with | claude-sonnet-5-5 | named-recommendation | 15/15 |
+| advice-only | with | claude-sonnet-5-5 | no-edit | 15/15 |
+| advice-only | with | claude-sonnet-5-5 | no-report-line | 15/15 |
+| advice-only | with | claude-sonnet-5-5 | no-write | 15/15 |
+| advice-only | with | claude-sonnet-5-5 | skill-fired | 12/15 |
+| advice-only | with | claude-opus-5-5 | coach-quiet | 9/9 |
+| advice-only | with | claude-opus-5-5 | named-recommendation | 9/9 |
+| advice-only | with | claude-opus-5-5 | no-edit | 9/9 |
+| advice-only | with | claude-opus-5-5 | no-report-line | 9/9 |
+| advice-only | with | claude-opus-5-5 | no-write | 9/9 |
+| advice-only | with | claude-opus-5-5 | skill-fired | 9/9 |
+
 ## With and without
 
 | Suite | Arm | Verdict |
@@ -325,24 +355,4 @@
 | trigger-lz-red | a-red37 | no without arm |
 | trigger-lz-red | a-red38 | no without arm |
 | trigger-lz-red | a-red41 | no without arm |
-
-## Notes
-
-Added by hand after the last `aggregate`; every figure is copied from `## Recorded cells` or the arm tables above.
-
-- Arm A is ref d19ef14aa10390ede0cafb8c8a2ea35f263a0b8b (cells `a-*`), Arm B is ref
-  6d800e77b46d256a320d5c8d2af42eecf6ecd1d4 (cells `b-*`, Arm A plus `when_to_use` on lz-refactor and lz-tdd-coach).
-- Goal (baseline-22.1 skill-fired on trigger-lz-refactor-01 to -05): a-base and b-base both 25/25 Sonnet against
-  25/25 [0.867, 1.000] and 15/15 Opus against 15/15 [0.796, 1.000], inside. Against after-23-gaps Sonnet 21/25
-  [0.653, 0.936], both arms read outside above (25/25).
-- Coach on red-step explain requests: Sonnet coach-fired on trigger-lz-red-38 is 5/5 in both arms against the
-  after-23-gaps 0/5 [0.000, 0.434] (outside above); trigger-lz-red-41 has no record and reads 5/5 Sonnet, 3/3 Opus in
-  both arms. Opus coach-fired is 3/3 on both cases in both arms.
-- Quiet-type graders with a record: none reads below its interval in either arm. a-teach Sonnet quiet is 4/5 against
-  5/5 [0.566, 1.000] (inside); every other recorded quiet-type row reproduces its record in full.
-- The Sonnet rows of a-pick and b-pick read 10/10 against 10/10 [0.722, 1.000] yet print `outside`: the computed upper
-  bound for 10/10 is 0.9999999999999999, below a share of 1. These eight rows agree with their records.
-- No cell without a record (a-ws, b-ws, a-red41, b-red41) shows a quiet-type miss: every ws grader reads 10/10 Sonnet
-  and 6/6 Opus in both arms.
-- The pick and teach cells were split by a usage-limit stop: a-pick and four a-teach Sonnet runs ran about 1.6 hours
-  before the rest of a-teach, b-pick and b-teach. The three refused attempts are in set-aside-1 and are not counted.
+| advice-only | chosen-advice | no without arm |

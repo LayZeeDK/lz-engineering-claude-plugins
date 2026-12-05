@@ -242,6 +242,14 @@ test('a doing section that restates the hand-off rule gives one problem, by the 
   assert.deepEqual(byPhrase, [problem]);
 });
 
+test('a doing section that restates the hand-off rule in other capitals gives the same problem', () => {
+  const problem = `${redPath}: ## Doing the step restates the hand-off rule; point to the Explain-mode bullet`;
+
+  for (const restated of ['An ask about what one Is or\n  Means goes to lz-tdd-coach.', 'Explaining As A Definition Rather Than As Which One Fits The Code goes there.']) {
+    assert.deepEqual(problemsWith([doingText(red).replace(pointerText, `${pointerText} ${restated}`), procedureText]), [problem]);
+  }
+});
+
 test('a doing section that does not point to the Explain-mode bullet gives one problem', () => {
   const problems = problemsWith([doingText(red).replace(pointerText, 'An ask to explain goes elsewhere.'), procedureText]);
 

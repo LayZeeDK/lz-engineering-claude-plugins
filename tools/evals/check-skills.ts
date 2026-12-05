@@ -1,8 +1,9 @@
 // Skill-contract check: each doing skill (lz-red, lz-tpp, lz-refactor) has a `## Doing the step` section before its
 // `## Decision procedure`, every report line its examples show passes the committed line graders under
-// evals/**/graders/, its `## Two modes` Explain-mode bullet alone carries the hand-off phrase and its Doing section
-// points to that bullet, and neither its SKILL.md nor its references keep the advise-only stance; lz-tdd-coach exists,
-// links the doing skills' references in place, and holds only ASCII, the public contact and short quotes; every
+// evals/**/graders/, its `## Two modes` Explain-mode bullet carries the hand-off phrase, its Doing section points to that
+// bullet and repeats neither the phrase nor "is or means" (in any case), and neither its SKILL.md nor its references
+// keep the advise-only stance; lz-tdd-coach exists, links the doing skills' references in place, and holds only ASCII,
+// the public contact and short quotes; every
 // skill's listing text (its description, plus one space and its when_to_use when it has one) fits the skill listing,
 // and the lz-refactor and lz-tdd-coach descriptions carry the hand-off phrase.
 // Names of people are check-citations.ts's job, from ATTRIBUTION.md.
@@ -414,10 +415,12 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
   return own.length;
 }
 
-// The hand-off rule lives once, in the Explain-mode bullet; the Doing section points to it instead of restating it.
+// The Explain-mode bullet carries the hand-off phrase; the Doing section points to it and, in any case, repeats neither
+// the phrase nor "is or means".
 function checkHandOff(path: string, text: string, section: string, problems: string[]): void {
   const bullet = explainBullet(text);
   const doing = foldSpace(section);
+  const doingLower = doing.toLowerCase();
 
   if (bullet === null) {
     problems.push(`${path}: ${modesHeading} has no Explain-mode bullet`);
@@ -425,7 +428,7 @@ function checkHandOff(path: string, text: string, section: string, problems: str
     problems.push(`${path}: Explain-mode bullet lacks the hand-off phrase`);
   }
 
-  if (doing.includes(handOffPhrase) || doing.includes('is or means')) {
+  if (doingLower.includes(handOffPhrase) || doingLower.includes('is or means')) {
     problems.push(`${path}: ${doingHeading} restates the hand-off rule; point to the Explain-mode bullet`);
   }
 

@@ -325,3 +325,24 @@
 | trigger-lz-red | a-red37 | no without arm |
 | trigger-lz-red | a-red38 | no without arm |
 | trigger-lz-red | a-red41 | no without arm |
+
+## Notes
+
+Added by hand after the last `aggregate`; every figure is copied from `## Recorded cells` or the arm tables above.
+
+- Arm A is ref d19ef14aa10390ede0cafb8c8a2ea35f263a0b8b (cells `a-*`), Arm B is ref
+  6d800e77b46d256a320d5c8d2af42eecf6ecd1d4 (cells `b-*`, Arm A plus `when_to_use` on lz-refactor and lz-tdd-coach).
+- Goal (baseline-22.1 skill-fired on trigger-lz-refactor-01 to -05): a-base and b-base both 25/25 Sonnet against
+  25/25 [0.867, 1.000] and 15/15 Opus against 15/15 [0.796, 1.000], inside. Against after-23-gaps Sonnet 21/25
+  [0.653, 0.936], both arms read outside above (25/25).
+- Coach on red-step explain requests: Sonnet coach-fired on trigger-lz-red-38 is 5/5 in both arms against the
+  after-23-gaps 0/5 [0.000, 0.434] (outside above); trigger-lz-red-41 has no record and reads 5/5 Sonnet, 3/3 Opus in
+  both arms. Opus coach-fired is 3/3 on both cases in both arms.
+- Quiet-type graders with a record: none reads below its interval in either arm. a-teach Sonnet quiet is 4/5 against
+  5/5 [0.566, 1.000] (inside); every other recorded quiet-type row reproduces its record in full.
+- The Sonnet rows of a-pick and b-pick read 10/10 against 10/10 [0.722, 1.000] yet print `outside`: the computed upper
+  bound for 10/10 is 0.9999999999999999, below a share of 1. These eight rows agree with their records.
+- No cell without a record (a-ws, b-ws, a-red41, b-red41) shows a quiet-type miss: every ws grader reads 10/10 Sonnet
+  and 6/6 Opus in both arms.
+- The pick and teach cells were split by a usage-limit stop: a-pick and four a-teach Sonnet runs ran about 1.6 hours
+  before the rest of a-teach, b-pick and b-teach. The three refused attempts are in set-aside-1 and are not counted.

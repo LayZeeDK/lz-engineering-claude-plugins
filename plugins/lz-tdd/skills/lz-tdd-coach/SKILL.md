@@ -1,11 +1,10 @@
 ---
 name: lz-tdd-coach
 description: >-
-  This skill should be used when someone asks to explain or teach a test-driven development idea,
-  or to walk them through red-green-refactor while they write the code themselves; it never
-  changes a file. A question about a named idea, asked as a definition rather than as which one
-  fits the code, is this skill's; a question about which test, transformation or refactoring fits
-  the code, with no request for an explanation, belongs to lz-red, lz-tpp or lz-refactor. Use it
+  This skill should be used when someone asks to explain or teach a test-driven development idea;
+  it never changes a file. A question about a named idea, asked as a definition rather than as
+  which one fits the code, is this skill's; a question about which test, transformation or
+  refactoring fits the code belongs to lz-red, lz-tpp or lz-refactor. Use it
   when someone asks what the Transformation Priority Premise is, what a transformation such as
   (constant -> scalar) or ({} -> nil) means, or why the transformation ordering is what it is;
   asks to explain a refactoring, a code smell, a refactoring principle, or a design pattern; asks

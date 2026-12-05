@@ -17,6 +17,9 @@ description: >-
   the agent should write the failing test, make a failing test pass, or refactor code -- lz-red,
   lz-tpp and lz-refactor do those steps -- or for advice on a single step without edits, which that
   step's own skill gives.
+when_to_use: >-
+  Asks such as "why should my new test look like the tests beside it?", "what is
+  triangulation?", "why is Feature Envy a smell?", "why does (constant -> scalar) come first?"
 ---
 
 # lz-tdd-coach: Explain and guide test-driven development

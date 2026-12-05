@@ -467,7 +467,7 @@ test('a description plus when_to_use under 1536 characters gives no problem', ()
   assert.deepEqual(problems, []);
 });
 
-test('the shipped lz-refactor description length plus a 30-character when_to_use gives one problem naming 1543', () => {
+test('a 1512-character description plus a 30-character when_to_use gives one problem naming 1543', () => {
   const problems = problemsAfter((repo) => {
     put(skillPath(repo, 'lz-red'), withListing(skillText('lz-red', [doingText(red), procedureText]), 1512, `  ${'w'.repeat(30)}`));
   }, ['lz-red']);

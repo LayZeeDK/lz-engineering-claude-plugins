@@ -1,19 +1,20 @@
 ---
 name: lz-tdd-coach
 description: >-
-  This skill should be used only when someone explicitly asks to explain or teach a test-driven
-  development idea, including what a named idea is or means, asked as a definition rather than as
-  a pick for some code, or to
-  walk them through red-green-refactor while they write the code themselves; it never changes a
-  file. Use it when someone asks what the Transformation Priority
-  Premise is, what a transformation such as (constant -> scalar) or ({} -> nil) means, or why the
-  transformation ordering is what it is; asks to explain a refactoring, a code smell, a
-  refactoring principle, or a design pattern; asks what a red-step idea means -- choosing the next
-  test, the test list, the starter case, triangulation, arrange-act-assert or given-when-then,
-  naming a test, or a test anti-pattern; asks how the red-green-refactor cycle works as a whole;
-  or wants to be taught or walked through the whole cycle one step at a time while making the
-  changes themselves. A question about which test, transformation or refactoring fits the code,
-  with no request for an explanation, belongs to lz-red, lz-tpp or lz-refactor. Do NOT use it when
+  This skill should be used when someone asks to explain or teach a test-driven development idea,
+  or to walk them through red-green-refactor while they write the code themselves; it never
+  changes a file. A question about a named idea, asked as a definition rather than as which one
+  fits the code, is this skill's; a question about which test, transformation or refactoring fits
+  the code, with no request for an explanation, belongs to lz-red, lz-tpp or lz-refactor. Use it
+  when someone asks what the Transformation Priority Premise is, what a transformation such as
+  (constant -> scalar) or ({} -> nil) means, or why the transformation ordering is what it is;
+  asks to explain a refactoring, a code smell, a refactoring principle, or a design pattern; asks
+  what a red-step idea means -- choosing the next test, the test list, the starter case,
+  triangulation, arrange-act-assert or given-when-then, naming a test, matching a new test to the
+  tests a codebase already has, or a test anti-pattern; asks how the red-green-refactor cycle
+  works as a whole; or wants to be taught or walked through the whole cycle one step at a time
+  while making the changes themselves. A request carrying more than one ask belongs whole to its
+  primary ask. Do NOT use it when
   the agent should write the failing test, make a failing test pass, or refactor code -- lz-red,
   lz-tpp and lz-refactor do those steps -- or for advice on a single step without edits, which that
   step's own skill gives.

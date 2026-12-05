@@ -3,7 +3,8 @@
 // evals/**/graders/, its `## Two modes` Explain-mode bullet alone carries the hand-off phrase and its Doing section
 // points to that bullet, and neither its SKILL.md nor its references keep the advise-only stance; lz-tdd-coach exists,
 // links the doing skills' references in place, and holds only ASCII, the public contact and short quotes; every
-// skill's listing text (its description, plus one space and its when_to_use when it has one) fits the skill listing.
+// skill's listing text (its description, plus one space and its when_to_use when it has one) fits the skill listing,
+// and the lz-refactor and lz-tdd-coach descriptions carry the hand-off phrase.
 // Names of people are check-citations.ts's job, from ATTRIBUTION.md.
 // Repository-only; nothing here ships with the plugin.
 //
@@ -156,6 +157,15 @@ export function skillDescription(text: string): string | null {
 
 export function skillWhenToUse(text: string): string | null {
   return frontmatterScalar(text, 'when_to_use');
+}
+
+// The lz-refactor and lz-tdd-coach descriptions split an explain ask from a pick ask with the same words as the bodies.
+function checkDescriptionHandOff(path: string, text: string, problems: string[]): void {
+  const description = skillDescription(text);
+
+  if (description !== null && !description.includes(handOffPhrase)) {
+    problems.push(`${path}: description lacks the hand-off phrase`);
+  }
 }
 
 function checkDescription(path: string, text: string, problems: string[]): void {
@@ -331,6 +341,11 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
   const lines = textLines(text);
   const section = doingSection(text);
   checkDescription(path, text, problems);
+
+  if (skill === 'lz-refactor') {
+    checkDescriptionHandOff(path, text, problems);
+  }
+
   const folded = text.replace(/\s+/g, ' ').toLowerCase();
 
   if (/\b(undo|undoing|undone|revert|roll back)\b/.test(folded) && !folded.includes(undoRule)) {
@@ -433,6 +448,7 @@ function checkCoach(repo: string, problems: string[]): void {
   }
 
   checkDescription(path, text, problems);
+  checkDescriptionHandOff(path, text, problems);
   const linked: string[] = [];
 
   for (const file of treeFiles(repo, `${pluginRoot}/skills/${coachSkill}`)) {

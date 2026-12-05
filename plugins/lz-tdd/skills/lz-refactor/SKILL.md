@@ -10,14 +10,13 @@ description: >-
   existing code (applying one to it, or refactoring away from one / de-patterning) -- even when they
   only ask "what would you do with this?" or "anything you'd refactor?" and never name a smell or
   say the word refactor. Use it also when a developer has just finished making a test pass and asks
-  what now. It names the next refactoring the code invites, then applies it in
-  small behavior-preserving steps and runs the tests after each. Only when the developer asks what a
-  refactoring, smell, principle or pattern is or means, or asks to have one explained, use
-  lz-tdd-coach. Do NOT use it to
+  what now, or asks only which named refactoring suits a smell they describe. It names the next
+  refactoring the code invites, then applies it in small behavior-preserving steps and runs the
+  tests after each. A request to explain a refactoring, smell, principle or pattern, asked as a
+  definition rather than as which one fits the code, goes to lz-tdd-coach. Do NOT use it to
   make a failing or red test pass -- that is the green/transformation step; use lz-tpp instead.
   Do NOT use it to ADD or CHANGE behavior -- the red step comes first, so use lz-red for the failing
-  test and lz-tpp to pass it. Nor use it for writing new code from scratch, or for a design question
-  about how to structure something that does not exist yet.
+  test and lz-tpp to pass it. Nor use it to write new code from scratch.
 ---
 
 # lz-refactor: Refactor step

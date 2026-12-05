@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -77,8 +77,14 @@ function doingText(skill: DoingSkill, lines: readonly string[] = skill.lines): s
 
 const procedureText = ['## Decision procedure', '', '1. Classify the request.', ''].join('\n');
 
+// The lz-refactor and lz-tdd-coach descriptions carry the hand-off phrase, on a line before the rest of the text.
+const handOffLine = '  An ask as a definition rather than as which one fits the code goes to lz-tdd-coach.';
+const handOffSkills = ['lz-refactor', 'lz-tdd-coach'];
+
 function skillText(name: string, sections: readonly string[]): string {
-  return ['---', `name: ${name}`, 'description: >-', '  Does one step of TDD.', '---', '', `# ${name}: one step`, '', ...sections].join('\n');
+  const handOff = handOffSkills.includes(name) ? [handOffLine] : [];
+
+  return ['---', `name: ${name}`, 'description: >-', ...handOff, '  Does one step of TDD.', '---', '', `# ${name}: one step`, '', ...sections].join('\n');
 }
 
 function skillPath(repo: string, name: string): string {
@@ -242,11 +248,40 @@ test('a doing section that does not point to the Explain-mode bullet gives one p
   assert.deepEqual(problems, [`${redPath}: ## Doing the step does not point to the Explain-mode bullet`]);
 });
 
-test('the shipped doing skills state the hand-off once and point to it', () => {
+test('the shipped skills state the hand-off once, point to it, and carry it in the lz-refactor and coach descriptions', () => {
   const repo = join(import.meta.dirname, '..', '..').replaceAll('\\', '/');
   const handOff = lintSkills(repo).problems.filter((problem) => /Explain-mode|hand-off/.test(problem));
 
   assert.deepEqual(handOff, []);
+});
+
+function withoutHandOff(name: string): (repo: string) => void {
+  return (repo) => {
+    const path = skillPath(repo, name);
+    put(path, readFileSync(path, 'utf8').replace(`${handOffLine}\n`, ''));
+  };
+}
+
+test('an lz-refactor description without the hand-off phrase gives one problem', () => {
+  const problems = problemsAfter(withoutHandOff('lz-refactor'), ['lz-refactor']);
+
+  assert.deepEqual(problems, ['plugins/lz-tdd/skills/lz-refactor/SKILL.md: description lacks the hand-off phrase']);
+});
+
+test('a coach description without the hand-off phrase gives one problem', () => {
+  const problems = problemsAfter(withoutHandOff('lz-tdd-coach'), ['lz-tdd-coach']);
+
+  assert.deepEqual(problems, ['plugins/lz-tdd/skills/lz-tdd-coach/SKILL.md: description lacks the hand-off phrase']);
+});
+
+test('the lz-red and lz-tpp descriptions need not carry the hand-off phrase', () => {
+  const repo = cleanRepo();
+
+  for (const name of ['lz-red', 'lz-tpp']) {
+    assert.equal(skillDescription(readFileSync(skillPath(repo, name), 'utf8')), 'Does one step of TDD.');
+  }
+
+  assert.deepEqual(lintSkills(repo, ['lz-red', 'lz-tpp']).problems, []);
 });
 
 const tpp = doingSkills[1] ?? assert.fail('no lz-tpp fixture');
@@ -465,7 +500,8 @@ function coachProblems(text: string): readonly string[] {
 const coachPath = 'plugins/lz-tdd/skills/lz-tdd-coach/SKILL.md';
 
 test('a coach whose description plus when_to_use is over 1536 characters gives one problem', () => {
-  const problems = coachProblems(withListing(coachText(), 1500, `  ${'w'.repeat(40)}`));
+  // The hand-off line and its joining space count toward the description.
+  const problems = coachProblems(withListing(coachText(), 1500 - handOffLine.trim().length - 1, `  ${'w'.repeat(40)}`));
 
   assert.deepEqual(problems, [`${coachPath}: description plus when_to_use is 1541 chars (cap 1536)`]);
 });
@@ -481,27 +517,27 @@ function coachSaying(sentence: string): readonly string[] {
 }
 
 test('a non-ASCII byte in a coach file gives one problem', () => {
-  assert.deepEqual(coachSaying(`A caf${String.fromCharCode(0xe9)} example.`), [`${coachPath}:9: non-ASCII byte`]);
+  assert.deepEqual(coachSaying(`A caf${String.fromCharCode(0xe9)} example.`), [`${coachPath}:10: non-ASCII byte`]);
 });
 
 test('an email-shaped token other than the public contact in a coach file gives one problem', () => {
   // Built at run time so this file holds no email-shaped token but the public contact.
   const problems = coachSaying(`Write to larsbrinknielsen@gmail.com or someone${'@'}example.org.`);
 
-  assert.deepEqual(problems, [`${coachPath}:9: an email-shaped token other than the public contact`]);
+  assert.deepEqual(problems, [`${coachPath}:10: an email-shaped token other than the public contact`]);
 });
 
 test('a double-quoted run of 120 characters in a coach file gives one problem, and one of 119 none', () => {
   assert.deepEqual(coachSaying(`He said "${'q'.repeat(119)}".`), []);
-  assert.deepEqual(coachSaying(`He said "${'q'.repeat(120)}".`), [`${coachPath}:9: a double-quoted run of 120 characters or more`]);
+  assert.deepEqual(coachSaying(`He said "${'q'.repeat(120)}".`), [`${coachPath}:10: a double-quoted run of 120 characters or more`]);
 });
 
 test('a coach link that does not resolve to a file gives one problem', () => {
   const relative = coachProblems(coachText([...coachLinks, '- [Gone](../lz-red/references/gone.md)']));
   const rooted = coachProblems(coachText([...coachLinks, 'Read `${CLAUDE_PLUGIN_ROOT}/references/gone.md` first.']));
 
-  assert.deepEqual(relative, [`${coachPath}:14: link ../lz-red/references/gone.md does not resolve to a file in plugins/lz-tdd/`]);
-  assert.deepEqual(rooted, [`${coachPath}:14: link \${CLAUDE_PLUGIN_ROOT}/references/gone.md does not resolve to a file in plugins/lz-tdd/`]);
+  assert.deepEqual(relative, [`${coachPath}:15: link ../lz-red/references/gone.md does not resolve to a file in plugins/lz-tdd/`]);
+  assert.deepEqual(rooted, [`${coachPath}:15: link \${CLAUDE_PLUGIN_ROOT}/references/gone.md does not resolve to a file in plugins/lz-tdd/`]);
 });
 
 test('a coach that links no file in a doing skill references tree gives one floor problem per tree', () => {

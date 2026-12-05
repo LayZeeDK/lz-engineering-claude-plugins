@@ -113,9 +113,9 @@ line of the reply; a sweep runs to its fixpoint first ("Whole-package / director
 loop, for a behavior, a test list or a test-first bug fix, is started and kept by the lz-red skill,
 which holds the goal: inside it, apply the refactoring the code now invites or end with the `none`
 line, then go back to lz-red for the next test in the same reply, without asking. Inside the loop
-your line ends the reply only when lz-red's test list has no test left and no skip the loop added is
-still in place. Write the REFACTOR line exactly in the form shown above, as plain text on a line of
-its own, with no list marker, bold or code block, inside the loop as well. The reply ends on the last
+your line ends the reply only when lz-red's goal is met, as lz-red defines it. Write the REFACTOR
+line exactly in the form shown above, as plain text on a line of its own, with no list marker, bold
+or code block, inside the loop as well. The reply ends on the last
 report line, followed only by a stopped step's one sentence: a next step the answer names goes before
 the report line, and no summary, recap or offer comes after it.
 

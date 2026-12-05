@@ -102,8 +102,8 @@ loaded in this reply) and follow it for the green step, saying the test belongs 
 after its GREEN line, follow the lz-refactor skill for the refactor step, loading it the same way;
 after its REFACTOR line, write the next test. Write one test per red step: each red step writes and
 runs one test, and the next test waits until that test's cycle has ended, at its REFACTOR line, or
-at its PIN line when the test pinned behavior that already worked. Keep going until
-every test the goal needs passes or the test list is empty. End the loop only when the goal is met or
+at its PIN line when the test pinned behavior that already worked, or when an impasse hand-back has it
+skipped. Keep going until every test the goal needs passes. End the loop only when the goal is met or
 a step stopped and reported; never end it after a GREEN line, and, when no step stopped, never end it
 by naming part of the goal as not done. When lz-tpp hands back an impasse, mark the hard test skipped with the runner's own
 skip, keep it on the test list, and write a simpler test first. Once the simpler tests pass, remove

@@ -111,13 +111,13 @@ no GREEN line of its own; a sibling that acts ends with its own line.
 Where you stop depends on whether the test came from lz-red's loop, which lz-red starts and keeps
 for a behavior, a test list or a test-first bug fix. Outside it, a request to make a failing test
 pass is done at its GREEN line, which is the last line of the reply. Inside it, the GREEN line is not
-the last line of the reply: load the lz-refactor skill next through the Skill tool and follow it for
-the refactor step, in the same reply and without asking; it returns to lz-red for the next test. A
-step that stopped and reported ends the loop. Each step ends with its own line, and the last step's
-line ends the reply. Write the GREEN line exactly in the form shown above, on a line of its own with
-no list marker or bold, inside the loop as well; each other step writes its own line in the form its
-skill shows. Nothing follows the last report line but a stopped step's one sentence: no summary,
-recap or offer after it.
+the last line of the reply: load the lz-refactor skill next through the Skill tool (unless it is
+already loaded in this reply) and follow it for the refactor step, in the same reply and without
+asking; it returns to lz-red for the next test. A step that stopped and reported ends the loop. Write
+the GREEN line exactly in the form shown above, as plain text on a line of its own, with no list
+marker, bold or code block, inside the loop as well. The reply ends on the last report line, followed
+only by a stopped step's one sentence: a next step the answer names goes before the report line, and
+no summary, recap or offer comes after it.
 
 ## Transformations vs refactorings
 

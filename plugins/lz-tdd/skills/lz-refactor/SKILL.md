@@ -45,9 +45,10 @@ Law 1 gates production code behind a failing test, and reaches lz-tpp once that 
   in the loop owns the request, its branch (e) answers directly. This gate chooses doing versus
   explaining only: it never decides ownership and never declines a request itself.
 - Explain mode: a request that explicitly asks to explain a refactoring, a code smell, a design
-  pattern or a refactoring principle, as a definition rather than as which one fits the code, or an
-  explicit `/lz-tdd:lz-refactor` invocation with no code in view, goes to the lz-tdd-coach skill,
-  which explains from these references.
+  pattern or a refactoring principle, or asks what one is or means,
+  as a definition rather than as which one fits the code, or an explicit `/lz-tdd:lz-refactor`
+  invocation with no code in view, goes to the lz-tdd-coach skill, which explains from these
+  references.
 
 ## Doing the step
 
@@ -113,10 +114,10 @@ loop, for a behavior, a test list or a test-first bug fix, is started and kept b
 which holds the goal: inside it, apply the refactoring the code now invites or end with the `none`
 line, then go back to lz-red for the next test in the same reply, without asking. Inside the loop
 your line ends the reply only when lz-red's test list has no test left and no skip the loop added is
-still in place. Each step ends with its own line, and the last step's line ends the reply. Write the
-REFACTOR line exactly in the form shown above, on a line of its own with no list marker or bold,
-inside the loop as well; each other step writes its own line in the form its skill shows. Nothing
-follows the last report line but a stopped step's one sentence: no summary, recap or offer after it.
+still in place. Write the REFACTOR line exactly in the form shown above, as plain text on a line of
+its own, with no list marker, bold or code block, inside the loop as well. The reply ends on the last
+report line, followed only by a stopped step's one sentence: a next step the answer names goes before
+the report line, and no summary, recap or offer comes after it.
 
 ## Refactoring vs the red step (lz-red) and the green step (lz-tpp)
 

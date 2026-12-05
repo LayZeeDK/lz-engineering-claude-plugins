@@ -115,10 +115,11 @@ REFACTOR line (`none` when no refactoring earns its keep, as above; an undone re
 not `none`) before going back to lz-red for the next test, in every cycle, in the same reply and
 without asking. Inside the loop your line ends the reply only when lz-red's goal is met, as lz-red
 defines it, and that last message then lists the loop's report lines as lz-red's loop paragraph says,
-with your line written once, as the last line of that list. Write the REFACTOR line exactly in the form shown above, as
-plain text on a line of its own, with no list marker, bold or code block, inside the loop as well.
-The reply ends on the last report line, followed only by a stopped step's one sentence: a next step
-the answer names goes before the report lines, and no summary, recap or offer comes after them.
+with your line written once, as the last line of that list. Write the REFACTOR line exactly in the
+form shown above, as plain text on a line of its own, with no list marker, bold or code block, inside
+the loop as well. The reply ends on the last report line, followed only by a stopped step's one
+sentence: a next step the answer names goes before the report lines, and no summary, recap or offer
+comes after them.
 
 ## Refactoring vs the red step (lz-red) and the green step (lz-tpp)
 

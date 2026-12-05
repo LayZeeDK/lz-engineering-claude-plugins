@@ -115,9 +115,17 @@ once is never skipped again. The loop reaches its goal only with no skip it adde
 When a step stops and reports instead of acting, the loop ends there, and that step's stop sentence
 also names the part of the goal still missing and any skip the loop added that is still in place.
 Each step writes its report line exactly in the form its skill shows -- yours is the RED or PIN line
-above -- as plain text on a line of its own, with no list marker, bold or code block, inside the loop
-as well. The reply ends on the last report line, followed only by a stopped step's one sentence: a
-next step the answer names goes before the report line, and no summary, recap or offer comes after it.
+above -- as plain text on a line of its own, with no list marker, bold or code block. Inside the
+loop, each step writes its line as soon as its last run ends, before the next step's first tool call:
+the RED line before lz-tpp takes the test, a PIN line before the next test, the GREEN line before the
+refactor step, and the REFACTOR line, or its `none` line, before the next test. That holds in every
+cycle, also after the first, when all three skills are already loaded and no Skill call comes
+between the steps. The reply ends on the last report line, followed only by a stopped step's one
+sentence: a next step the answer names goes before the report lines, and no summary, recap or offer
+comes after them. Inside the loop, the reply's last message, the text after its last tool call, ends
+with every report line the loop wrote, one per line in the order the steps ran: that list is the
+report itself, not a recap, since that message is often all the caller sees, as in a non-interactive
+run or for a parent agent.
 
 ## RED vs the green step (lz-tpp) and the refactor step (lz-refactor)
 

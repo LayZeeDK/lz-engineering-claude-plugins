@@ -28,3 +28,20 @@ item until a phase plans it.
 - **RESULTS.md Notes.** `aggregate` rewrites RESULTS.md and drops hand-written Notes; keep notes out of the
   generated file or make aggregate keep them.
 - **lz-refactor quiet cases 17-21** were never run in this phase's run set.
+
+## From the code review (23.1.1-REVIEW.md), left open by Claude's decision (2026-12-05)
+
+Fixing these now would change text or graders that the phase's measurements and Lars's overrides rest on, so each
+goes to the phase that re-measures it.
+
+- **WR-01 and WR-02 (shipped SKILL.md text), with IN-02 and IN-03:** to phase 23.2 with the other loop-text items
+  already deferred there (WR-02 is the "undone GREEN line still listed" item). WR-01: lz-refactor's "asks only which
+  named refactoring" trigger reads two ways, and the body has no path for a described smell with no code. IN-02: the
+  lz-refactor description no longer excludes design questions about code that does not exist yet. IN-03: the coach
+  body has no rule for the second ask.
+- **WR-03 and WR-04 (advice-only graders):** to the loop re-measure phase, with a fixture fail case for each
+  counterexample in the review. WR-03 did not change this phase's figures: a scan of the last message of all 59
+  advice-only runs (scratch wr03-scan.ts, loose forms included: list item, code span, block quote) finds 0 report
+  lines. WR-04 makes named-recommendation an upper bound; the content of those replies was not re-judged.
+- **IN-04:** when_to_use support in three checkers with no shipped skill using the key. Keep until 23.2 decides
+  whether any skill adopts when_to_use; delete the support then if none does.

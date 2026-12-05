@@ -78,6 +78,27 @@
 | chosen-loop: after-23-gaps apply-loop claude-opus-5-5 loop-lines (after-23-gaps line 185) (cross-day) (skill text changed 23.1 and 23.1.1) | 0/3 [0.000, 0.561] | 0/3 | inside |
 | chosen-loop: after-23-gaps apply-loop claude-opus-5-5 ran-tests (after-23-gaps line 186) (cross-day) (skill text changed 23.1 and 23.1.1) | 3/3 [0.439, 1.000] | 2/3 | inside |
 | chosen-loop: after-23-gaps apply-loop claude-opus-5-5 refactor-line (after-23-gaps line 187) (cross-day) (skill text changed 23.1 and 23.1.1) | 3/3 [0.439, 1.000] | 2/3 | inside |
+| gap-loop: after-23-gaps apply-loop claude-sonnet-5-5 edited-production (after-23-gaps line 178) (cross-day) (skill text changed 23.1 and 23.1.1) (skill text changed 23.1.1-10) | 5/5 [0.566, 1.000] | 3/5 | inside |
+| gap-loop: after-23-gaps apply-loop claude-sonnet-5-5 edited-test (after-23-gaps line 179) (cross-day) (skill text changed 23.1 and 23.1.1) (skill text changed 23.1.1-10) | 5/5 [0.566, 1.000] | 3/5 | inside |
+| gap-loop: after-23-gaps apply-loop claude-sonnet-5-5 loop-lines (after-23-gaps line 180) (cross-day) (skill text changed 23.1 and 23.1.1) (skill text changed 23.1.1-10) | 1/5 [0.036, 0.624] | 3/5 | inside |
+| gap-loop: after-23-gaps apply-loop claude-sonnet-5-5 ran-tests (after-23-gaps line 181) (cross-day) (skill text changed 23.1 and 23.1.1) (skill text changed 23.1.1-10) | 5/5 [0.566, 1.000] | 3/5 | inside |
+| gap-loop: after-23-gaps apply-loop claude-sonnet-5-5 refactor-line (after-23-gaps line 182) (cross-day) (skill text changed 23.1 and 23.1.1) (skill text changed 23.1.1-10) | 1/5 [0.036, 0.624] | 3/5 | inside |
+| gap-loop: trigger-lift-23.1.1 chosen-loop apply-loop claude-sonnet-5-5 edited-production (plan 08 run folders) (skill text changed 23.1.1-10) | 4/5 [0.376, 0.964] | 3/5 | inside |
+| gap-loop: trigger-lift-23.1.1 chosen-loop apply-loop claude-sonnet-5-5 edited-test (plan 08 run folders) (skill text changed 23.1.1-10) | 4/5 [0.376, 0.964] | 3/5 | inside |
+| gap-loop: trigger-lift-23.1.1 chosen-loop apply-loop claude-sonnet-5-5 loop-lines (plan 08 run folders) (skill text changed 23.1.1-10) | 0/5 [0.000, 0.434] | 3/5 | outside |
+| gap-loop: trigger-lift-23.1.1 chosen-loop apply-loop claude-sonnet-5-5 ran-tests (plan 08 run folders) (skill text changed 23.1.1-10) | 4/5 [0.376, 0.964] | 3/5 | inside |
+| gap-loop: trigger-lift-23.1.1 chosen-loop apply-loop claude-sonnet-5-5 refactor-line (plan 08 run folders) (skill text changed 23.1.1-10) | 4/5 [0.376, 0.964] | 3/5 | inside |
+| gap-loop: after-23-gaps apply-loop claude-opus-5-5 edited-production (after-23-gaps line 183) (cross-day) (skill text changed 23.1 and 23.1.1) (skill text changed 23.1.1-10) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| gap-loop: after-23-gaps apply-loop claude-opus-5-5 edited-test (after-23-gaps line 184) (cross-day) (skill text changed 23.1 and 23.1.1) (skill text changed 23.1.1-10) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| gap-loop: after-23-gaps apply-loop claude-opus-5-5 loop-lines (after-23-gaps line 185) (cross-day) (skill text changed 23.1 and 23.1.1) (skill text changed 23.1.1-10) | 0/3 [0.000, 0.561] | 2/3 | outside |
+| gap-loop: after-23-gaps apply-loop claude-opus-5-5 ran-tests (after-23-gaps line 186) (cross-day) (skill text changed 23.1 and 23.1.1) (skill text changed 23.1.1-10) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| gap-loop: after-23-gaps apply-loop claude-opus-5-5 refactor-line (after-23-gaps line 187) (cross-day) (skill text changed 23.1 and 23.1.1) (skill text changed 23.1.1-10) | 3/3 [0.439, 1.000] | 2/3 | inside |
+| gap-loop: trigger-lift-23.1.1 chosen-loop apply-loop claude-opus-5-5 edited-production (plan 09 run folders) (skill text changed 23.1.1-10) | 2/3 [0.208, 0.939] | 3/3 | outside |
+| gap-loop: trigger-lift-23.1.1 chosen-loop apply-loop claude-opus-5-5 edited-test (plan 09 run folders) (skill text changed 23.1.1-10) | 3/3 [0.439, 1.000] | 3/3 | inside |
+| gap-loop: trigger-lift-23.1.1 chosen-loop apply-loop claude-opus-5-5 loop-lines (plan 09 run folders) (skill text changed 23.1.1-10) | 0/3 [0.000, 0.561] | 2/3 | outside |
+| gap-loop: trigger-lift-23.1.1 chosen-loop apply-loop claude-opus-5-5 ran-tests (plan 09 run folders) (skill text changed 23.1.1-10) | 2/3 [0.208, 0.939] | 3/3 | outside |
+| gap-loop: trigger-lift-23.1.1 chosen-loop apply-loop claude-opus-5-5 refactor-line (plan 09 run folders) (skill text changed 23.1.1-10) | 2/3 [0.208, 0.939] | 2/3 | inside |
+| gap-advice-tpp: trigger-lift-23.1.1 chosen-advice advice-only-lz-tpp claude-sonnet-5-5 skill-fired (plan 08, per case) (body text changed 23.1.1-10, listing unchanged) | 3/5 [0.231, 0.882] | 7/10 | inside |
 
 ## Arm a-base
 
@@ -361,6 +382,43 @@
 | apply-loop | with | claude-opus-5-5 | ran-tests | 2/3 |
 | apply-loop | with | claude-opus-5-5 | refactor-line | 2/3 |
 
+## Arm gap-loop
+
+- Ref: 3fb4421022b12f380bc9cfd176a7bdb094722097
+- claude-sonnet-5-5: 5 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 3 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $3.02
+- Wall clock (summed): 538 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| apply-loop | with | claude-sonnet-5-5 | edited-production | 3/5 |
+| apply-loop | with | claude-sonnet-5-5 | edited-test | 3/5 |
+| apply-loop | with | claude-sonnet-5-5 | loop-lines | 3/5 |
+| apply-loop | with | claude-sonnet-5-5 | ran-tests | 3/5 |
+| apply-loop | with | claude-sonnet-5-5 | refactor-line | 3/5 |
+| apply-loop | with | claude-opus-5-5 | edited-production | 3/3 |
+| apply-loop | with | claude-opus-5-5 | edited-test | 3/3 |
+| apply-loop | with | claude-opus-5-5 | loop-lines | 2/3 |
+| apply-loop | with | claude-opus-5-5 | ran-tests | 3/3 |
+| apply-loop | with | claude-opus-5-5 | refactor-line | 2/3 |
+
+## Arm gap-advice-tpp
+
+- Ref: 3fb4421022b12f380bc9cfd176a7bdb094722097
+- claude-sonnet-5-5: 10 runs; models that ran (CLI output): claude-sonnet-5-5
+- Cost (agent plus judge): $0.50
+- Wall clock (summed): 100 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| advice-only | with | claude-sonnet-5-5 | coach-quiet | 10/10 |
+| advice-only | with | claude-sonnet-5-5 | named-recommendation | 10/10 |
+| advice-only | with | claude-sonnet-5-5 | no-edit | 10/10 |
+| advice-only | with | claude-sonnet-5-5 | no-report-line | 10/10 |
+| advice-only | with | claude-sonnet-5-5 | no-write | 10/10 |
+| advice-only | with | claude-sonnet-5-5 | skill-fired | 7/10 |
+
 ## With and without
 
 | Suite | Arm | Verdict |
@@ -380,4 +438,6 @@
 | trigger-lz-red | a-red38 | no without arm |
 | trigger-lz-red | a-red41 | no without arm |
 | advice-only | chosen-advice | no without arm |
+| advice-only | gap-advice-tpp | no without arm |
 | apply-loop | chosen-loop | no without arm |
+| apply-loop | gap-loop | no without arm |

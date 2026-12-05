@@ -419,6 +419,38 @@
 | advice-only | with | claude-sonnet-5-5 | no-write | 10/10 |
 | advice-only | with | claude-sonnet-5-5 | skill-fired | 7/10 |
 
+## Arm gap-advice-rest
+
+- Ref: 3fb4421022b12f380bc9cfd176a7bdb094722097
+- claude-sonnet-5-5: 10 runs; models that ran (CLI output): claude-sonnet-5-5
+- Cost (agent plus judge): $0.76
+- Wall clock (summed): 131 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| advice-only | with | claude-sonnet-5-5 | coach-quiet | 10/10 |
+| advice-only | with | claude-sonnet-5-5 | named-recommendation | 10/10 |
+| advice-only | with | claude-sonnet-5-5 | no-edit | 10/10 |
+| advice-only | with | claude-sonnet-5-5 | no-report-line | 10/10 |
+| advice-only | with | claude-sonnet-5-5 | no-write | 10/10 |
+| advice-only | with | claude-sonnet-5-5 | skill-fired | 9/10 |
+
+## Arm gap-advice-opus
+
+- Ref: 3fb4421022b12f380bc9cfd176a7bdb094722097
+- claude-opus-5-5: 15 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $2.32
+- Wall clock (summed): 245 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| advice-only | with | claude-opus-5-5 | coach-quiet | 15/15 |
+| advice-only | with | claude-opus-5-5 | named-recommendation | 15/15 |
+| advice-only | with | claude-opus-5-5 | no-edit | 15/15 |
+| advice-only | with | claude-opus-5-5 | no-report-line | 15/15 |
+| advice-only | with | claude-opus-5-5 | no-write | 15/15 |
+| advice-only | with | claude-opus-5-5 | skill-fired | 15/15 |
+
 ## With and without
 
 | Suite | Arm | Verdict |
@@ -439,5 +471,7 @@
 | trigger-lz-red | a-red41 | no without arm |
 | advice-only | chosen-advice | no without arm |
 | advice-only | gap-advice-tpp | no without arm |
+| advice-only | gap-advice-rest | no without arm |
+| advice-only | gap-advice-opus | no without arm |
 | apply-loop | chosen-loop | no without arm |
 | apply-loop | gap-loop | no without arm |

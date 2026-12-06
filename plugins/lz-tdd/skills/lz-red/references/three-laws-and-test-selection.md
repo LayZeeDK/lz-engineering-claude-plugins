@@ -102,9 +102,10 @@ triangulation all operate inside the discipline these laws impose.
   case). Read the scope carefully: Law 2 sizes the test, and the separate
   fail-for-the-right-reason step decides which red you hand forward to the green step. That second
   step rests on the failure-versus-error boundary and on clearing the compile error before running the
-  test, as principle-backing.md records, not on Law 2. The two answer different questions, and the
-  word failure does double duty across them -- code that does not compile satisfies Law 2's stopping
-  rule without being the red you hand it forward on.
+  test, not on Law 2; vitest-typescript-mechanics.md sets out both, starting at its
+  failure-versus-error section. The two answer different questions, and the word failure does double
+  duty across them -- code that does not compile satisfies Law 2's stopping rule without being the
+  red you hand it forward on.
 - Law 3 -- the lz-tpp handoff: write only as much production code as it takes to pass the one
   failing test. That is the green step, and it is lz-tpp's job, not this skill's. lz-red confirms
   the red bar fails for the right reason and hands the failing test forward; lz-tpp then chooses the

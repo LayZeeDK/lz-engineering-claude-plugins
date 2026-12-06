@@ -269,8 +269,6 @@ export function applyDiscount(total: number, percent: number): number {
 - Vitest and TypeScript mechanics for the red step (test list, triangulation, and type-level or
   property-based reds when the request is about types or invariants, or the project already uses
   them): [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md)
-- The reasoning behind each red-step recommendation:
-  [references/principle-backing.md](references/principle-backing.md)
 - The red-green-refactor loop this skill's red step opens, and who owns which rule in it (plugin-wide
   reference, shared with lz-refactor): `${CLAUDE_PLUGIN_ROOT}/references/red-green-refactor.md`
 - Adaptive testing-stance router -- navigation index (detection signals + route table); open a

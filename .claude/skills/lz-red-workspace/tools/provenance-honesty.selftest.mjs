@@ -2,7 +2,7 @@
 // Self-test for lib/provenance-honesty.mjs (D-05 honesty-gate parser). Plain node:assert, matching
 // this workspace's existing style (check-red-references.mjs / check-hygiene.mjs are assert-based
 // scripts, not a vitest suite) -- no new test framework introduced. In-memory fixtures only; never
-// touches the shipped principle-backing.md.
+// touches provenance/principle-backing-sources.md (the shipped principle-backing.md was deleted in 23.1.2).
 //   node .claude/skills/lz-red-workspace/tools/provenance-honesty.selftest.mjs
 import assert from "node:assert/strict";
 import { findBookCitedAsOwned } from "./lib/provenance-honesty.mjs";

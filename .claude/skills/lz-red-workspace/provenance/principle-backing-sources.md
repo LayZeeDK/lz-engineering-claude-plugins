@@ -2,18 +2,18 @@
 
 This file is NOT shipped. It holds the source-to-recommendation map for lz-red's red-step recommendations, moved
 out of the shipped `plugins/lz-tdd/skills/lz-red/references/principle-backing.md` in Phase 23.1, when the shipped
-tree stopped naming people and works (credit lives in `plugins/lz-tdd/ATTRIBUTION.md`). The shipped file keeps
-every recommendation and its reasoning; this file keeps who backs each one and how the backing was checked.
+tree stopped naming people and works (credit lives in `plugins/lz-tdd/ATTRIBUTION.md`). The shipped file, which
+kept every recommendation and its reasoning, was deleted in Phase 23.1.2; this file keeps who backs each one and
+how the backing was checked.
 
 The tables below are the shipped tables as they stood before the move, cell for cell, with one exception: the
 naming row's Recommendation cell reads `Three-part naming` here because the shipped label dropped the person's
-name, and the correspondence guard keys on that cell. Their links are relative to the shipped `references/`
-folder, not to this file.
+name. Their links are relative to the shipped `references/` folder, not to this file.
 
 Guards that read this file: the row-scoped guards in `tools/lib/row-guards.mjs`, the D-05 honesty gate in
 `tools/lib/provenance-honesty.mjs`, the tier and source checks in `tools/check-red-references.mjs` (each labelled
-with this file's path), and the correspondence guard there, which fails when the shipped file and this file do
-not hold the same recommendation rows.
+with this file's path). The correspondence guard that tied this file to the shipped file was deleted with that
+file in Phase 23.1.2.
 
 ## Per-entry content contract
 

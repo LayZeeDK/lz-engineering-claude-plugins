@@ -83,7 +83,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SCAFFOLD_RES } from "./lib/scaffold-phrases.mjs";
 import { findBookCitedAsOwned } from "./lib/provenance-honesty.mjs";
-import { ROW_SCOPED_GUARDS, RETIRED_LABELS, everyRecommendationHasProvenance } from "./lib/row-guards.mjs";
+import { ROW_SCOPED_GUARDS, RETIRED_LABELS } from "./lib/row-guards.mjs";
 import { scanTables } from "./lib/pipe-table.mjs";
 import { packageLinkGate, trackedFiles, trackedNonFiles } from "./lib/package-links.mjs";
 
@@ -94,7 +94,7 @@ const REFERENCES = path.join(repoRoot, "plugins", "lz-tdd", "skills", "lz-red", 
 // The lz-red skill ROOT (parent of references/). The SKILL.md FILES entry resolves against it via a
 // per-entry `dir` override, since the checker otherwise reads only references/ (Pitfall 2).
 const SKILL_ROOT = path.join(repoRoot, "plugins", "lz-tdd", "skills", "lz-red");
-// [23.1] The repository-only source map behind principle-backing.md. Phase 23.1 moved the Source and
+// [23.1] The repository-only source map behind principle-backing.md (deleted in 23.1.2). Phase 23.1 moved the Source and
 // Access tier columns out of the shipped file (the shipped tree names no people or works), so every
 // guard whose needle is a source, a tier or a name reads this file instead, under a label naming it.
 const PROVENANCE_PATH = path.join(here, "..", "provenance", "principle-backing-sources.md");
@@ -310,33 +310,8 @@ const FILES = [
     // the wrapped tail and is the file's only occurrence, so it gates the removal for real.
     absent: { label: "[j9m] no stale later-phase marker", re: /later phase/i },
   },
-  {
-    name: "principle-backing.md",
-    requireFence: false,
-    topics: [
-      // [23.1] The tier topics and the named-source topic moved to the post-loop PROVENANCE_TOPICS block,
-      // under labels that name the provenance file they read: the shipped file carries no tier and no name.
-      // [lc9] SCOPED TO THE COLUMN THE LABEL NAMES. The old needle /\]\([^)]+\.md/ matched ANY markdown
-      // link anywhere in the file -- a Sources bullet or a prose cross-link satisfied a label that says
-      // "recommendation". Anchoring to a row's FIRST cell is what makes it a Recommendation-column link,
-      // since Recommendation is column 0 of this table.
-      { label: ">= 1 recommendation link", re: /^\|\s*\[[^\]]+\]\([^)]+\.md/ },
-      // [2ig] FIVE file-scoped topics REMOVED here, each REPLACED by a row-scoped guard in the
-      // post-loop [2ig] block below. Every one of them named a specific table ROW in its own label
-      // while its needle matched anywhere in the file, so the row could be deleted outright and the
-      // guard still reported PASS. Measured decoy counts, worst first:
-      //   `lz-tpp seam backing row` (/seam|handoff/i)                 -> 6 decoy prose lines
-      //   `[j9m] failure-vs-error boundary row` (/failure|error .../i) -> 5 decoy prose lines
-      //   `[j9m] test-double taxonomy backing row`                    -> 1 decoy prose cross-link
-      //   `Three Laws backing row` (/three laws/i)                    -> 1 decoy section lead-in
-      //   `[wev G16] kanban-cycle essay ...`                           -> 1 decoy prose bullet
-      // Their replacements assert the ROW's own cell (and, for the seam row, the CANONICAL tier string
-      // rather than a bare non-empty tier, which on this table could never fail). Removal-and-
-      // replacement pairings are recorded in 260729-2ig-RED-BASELINE.md so no guard was silently
-      // dropped, and the six retired labels are asserted ABSENT by the roster gate.
-    ],
-    absent: { label: "no stale deferral marker", re: /Phase 18/i },
-  },
+  // [23.1.2] The principle-backing.md entry left with the shipped file, deleted on Lars's 2026-12-04
+  // ruling; its three checks are in RETIRED_LABELS.
   {
     // NET-NEW (D-13, Pitfall 2): the SKILL.md decision procedure sits at the skill ROOT, so it resolves
     // via the `dir` override (the checker reads references/ only by default). requireNonIgnoreFence
@@ -563,7 +538,6 @@ report(
 // just the six Beck rows re-tiered in Phase 17.1. See lib/provenance-honesty.mjs.
 // [23.1] The Source and Access tier columns now live in the provenance file, so the gate reads it, and
 // every check that opens that file carries PROVENANCE_LABEL in its label.
-const principleBackingPath = path.join(REFERENCES, "principle-backing.md");
 const PROVENANCE_LABEL = "provenance/principle-backing-sources.md";
 
 if (fs.existsSync(PROVENANCE_PATH)) {
@@ -926,8 +900,7 @@ report(
 // made. Its row-scoped half, `mockistCounterpointRowAttributed`, retired with it.
 //
 // The row guards below read the provenance file, which holds the Source and Access tier columns the
-// shipped file no longer carries; `backingText` (the shipped file) feeds the correspondence guard.
-const backingText = readOrEmpty(principleBackingPath);
+// shipped file no longer carries; the shipped file itself was deleted in 23.1.2.
 const provenanceText = readOrEmpty(PROVENANCE_PATH);
 
 // [SCOPE 0.0.3] N8 inline-rule PRESENCE gate REMOVED, for the same reason as SEAM-02 above: it
@@ -981,18 +954,6 @@ for (const guard of TWO_IG_GUARDS) {
 
   report(guardOk, guard.label, guardOk ? "" : why);
 }
-
-// [23.1] CORRESPONDENCE GUARD. The row guards above moved to the repository-only provenance file, and a
-// guard over a copy nobody edits cannot fail -- the objection recorded above TWO_IG_GUARDS. This guard
-// ties the copy to the shipped file: the shipped principle-backing.md and the provenance file must hold
-// the same set of first cells, in both directions. A recommendation added or renamed in the shipped
-// text without its provenance row turns the battery red, and so does a recommendation deleted from the
-// shipped text while its provenance row stays, which the row guards alone would not see. It fails on an
-// empty file on either side. An inline literal, so the roster's NEW_LABELS copy catches a rename.
-const CORRESPONDENCE_LABEL = "principle-backing.md: [23.1] same recommendation rows as provenance/principle-backing-sources.md";
-const correspondence = everyRecommendationHasProvenance(backingText, provenanceText);
-
-report(correspondence.ok, CORRESPONDENCE_LABEL, correspondence.why);
 
 // [2ig] ROSTER INTEGRITY. The LAST report, and it snapshots the count BEFORE its own emission so the
 // literal below equals the guard total and the arithmetic stays legible.
@@ -1084,7 +1045,13 @@ report(correspondence.ok, CORRESPONDENCE_LABEL, correspondence.why);
 //
 // The paragraph it read told a user's session about this repository's own eval gate, so it left the
 // shipped text. The advanced-red topic was relabelled at the same time and still counts once.
-const EXPECTED_CHECKS = 124;
+//
+// [23.1.2] -4 for the deleted shipped file, so 120:
+//
+//   124 ([23.1] instrument divergence recorded) - 4 (the deleted file's three FILES-entry topics and its correspondence guard) = 120
+//
+// The four labels are recorded in RETIRED_LABELS, so restoring any of them fails the roster.
+const EXPECTED_CHECKS = 120;
 const ROSTER_LABEL = "[2ig] roster integrity: exact emitted-check count";
 
 // Every label the surviving [2ig] round and the [lc9] round ADD, composed exactly as emitted
@@ -1125,6 +1092,9 @@ const ROSTER_LABEL = "[2ig] roster integrity: exact emitted-check count";
 // [23.1] Still 13 entries, now 6 literals and 7 rename-blind: the correspondence guard's label joins as
 // a literal, and FOWLER_LABEL_LABEL, one of the four constant-derived entries, left with the retired N7
 // gate.
+//
+// [23.1.2] 12 entries, now 5 literals and 7 rename-blind: the correspondence guard's literal left with the
+// deleted shipped file, and its label is in RETIRED_LABELS.
 const NEW_LABELS = [
   ...TWO_IG_GUARDS.map((guard) => guard.label),
   "[wev G17] no bare unqualified contested word in the shipped tree",
@@ -1138,8 +1108,6 @@ const NEW_LABELS = [
   RAGGED_TABLE_LABEL,
   LINK_RESOLVES_LABEL,
   TAXONOMY_COPY_LABEL,
-  // [23.1] Spelled out, not the constant, so a rename at the emission site fires missingNewLabels.
-  "principle-backing.md: [23.1] same recommendation rows as provenance/principle-backing-sources.md",
 ];
 
 const emittedBeforeRoster = emitted;

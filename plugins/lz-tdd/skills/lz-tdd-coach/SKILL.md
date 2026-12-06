@@ -65,8 +65,6 @@ Red step, choosing and writing the next failing test:
 - Failure versus error, failing for the right reason, and the runner mechanics (the running test
   list, triangulating over examples, test doubles used with restraint, watch mode), with Vitest and
   TypeScript: `${CLAUDE_PLUGIN_ROOT}/skills/lz-red/references/vitest-typescript-mechanics.md`
-- The reasoning behind each red-step recommendation:
-  `${CLAUDE_PLUGIN_ROOT}/skills/lz-red/references/principle-backing.md`
 - The codebase's testing stance, how to detect it, and how a stance is chosen:
   `${CLAUDE_PLUGIN_ROOT}/skills/lz-red/references/testing-stance/README.md`, then the stance itself:
   functional core and imperative shell

@@ -31,7 +31,7 @@
 // needle IS the leak. ASCII only.
 import assert from "node:assert/strict";
 import { parseRows, scanTables, findLinkTargets } from "./lib/pipe-table.mjs";
-import { ROW_SCOPED_GUARDS, OLD_NEEDLES, RETIRED_LABELS, everyRecommendationHasProvenance } from "./lib/row-guards.mjs";
+import { ROW_SCOPED_GUARDS, OLD_NEEDLES, RETIRED_LABELS } from "./lib/row-guards.mjs";
 
 // ---------------------------------------------------------------------------------------------
 // Fixture builders. Lines are assembled from an ARRAY of double-quoted strings rather than a template
@@ -389,8 +389,8 @@ check("kanbanEssayNamedInRow: row citing the BOOK instead of the essay -> FAIL",
 check("kanbanEssayNamedInRow: empty text -> FAIL (anti-vacuity)", verdict(ROW_SCOPED_GUARDS.kanbanEssayNamedInRow("")), false);
 
 // -- [23.1] Case 5, mockistCounterpointRowAttributed, is deleted with its guard (retired with the N7
-// attribution gate). BACKING keeps the mockist row: the parseRows count and the correspondence fixtures
-// below use it.
+// attribution gate). BACKING keeps the mockist row: the parseRows count uses it (the correspondence
+// fixtures that also used it were deleted in 23.1.2).
 
 // -- exactly-one-row rule: a DUPLICATED row must FAIL as loudly as a missing one, or the guard silently
 // asserts about whichever copy it happened to find first.
@@ -406,31 +406,6 @@ check("kanbanEssayNamedInRow: empty text -> FAIL (anti-vacuity)", verdict(ROW_SC
 const DUPLICATED_THREE_LAWS = mutate(BACKING, /^(\| \[Three Laws of TDD spine\].*)$/m, "$1\n$1");
 
 check("oneRow: a DUPLICATED target row -> FAIL (exactly one, or fail)", verdict(ROW_SCOPED_GUARDS.threeLawsRowBacked(DUPLICATED_THREE_LAWS)), false);
-console.log("");
-
-// -- [23.1] everyRecommendationHasProvenance. The shipped file is a two-column Recommendation | Why table;
-// the provenance file is the three-column BACKING shape. Both tables must hold the same first cells, in
-// both directions. Fixtures: the shipped rows mirror all five of BACKING's rows.
-console.log("lib/row-guards.mjs -- [23.1] shipped-to-provenance correspondence");
-const SHIPPED = [
-  "| Recommendation | Why |",
-  "| --- | --- |",
-  "| [Three Laws of TDD spine](three-laws-and-test-selection.md) | Order of work. |",
-  "| [Fail for the right reason: the failure-versus-error boundary](vitest-typescript-mechanics.md) | An error is not a red. |",
-  "| [Fail for the right reason: clear the compile error, then run and fail](vitest-typescript-mechanics.md) | Compile, then fail. |",
-  "| [Classify-first and the forward lz-tpp handoff](three-laws-and-test-selection.md) | Keeps the steps apart. |",
-  "| [Mockist counterpoint, stated fairly](anti-patterns.md) | A coherent position. |",
-].join("\n");
-const SHIPPED_RENAMED = mutate(SHIPPED, "[Three Laws of TDD spine]", "[Three Laws spine]");
-const SHIPPED_ROW_DROPPED = dropLine(SHIPPED, "[Three Laws of TDD spine]");
-const PROVENANCE_ROW_DROPPED = dropLine(BACKING, "[Mockist counterpoint, stated fairly]");
-
-check("correspondence: the same rows on both sides -> PASS", verdict(everyRecommendationHasProvenance(SHIPPED, BACKING)), true);
-check("correspondence: a shipped row deleted, its provenance row kept -> FAIL", verdict(everyRecommendationHasProvenance(SHIPPED_ROW_DROPPED, BACKING)), false);
-check("correspondence: a provenance row deleted -> FAIL", verdict(everyRecommendationHasProvenance(SHIPPED, PROVENANCE_ROW_DROPPED)), false);
-check("correspondence: a shipped row renamed without its provenance row -> FAIL", verdict(everyRecommendationHasProvenance(SHIPPED_RENAMED, BACKING)), false);
-check("correspondence: empty provenance text -> FAIL (an empty file cannot pass)", verdict(everyRecommendationHasProvenance(SHIPPED, "")), false);
-check("correspondence: empty shipped text -> FAIL (an empty file cannot pass)", verdict(everyRecommendationHasProvenance("", BACKING)), false);
 console.log("");
 
 // ---------------------------------------------------------------------------------------------
@@ -454,7 +429,7 @@ check(
   Object.keys(OLD_NEEDLES).sort(),
   Object.keys(ROW_SCOPED_GUARDS).sort()
 );
-check("RETIRED_LABELS carries exactly seventy-six composed labels", RETIRED_LABELS.length, 76);
+check("RETIRED_LABELS carries exactly eighty composed labels", RETIRED_LABELS.length, 80);
 // [lc9] REPLACES the `/^[a-z-]+\.md: /` shape assertion, which FAILS on four of the 58 added retirements
 // -- the auto-generated scaffold label puts its bracket prefix FIRST, the byte-identity label has no
 // colon after the filename, the owned-source label has no filename prefix at all, and a

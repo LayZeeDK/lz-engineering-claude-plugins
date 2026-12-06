@@ -4,16 +4,16 @@ milestone: lz-tdd@0.0.3
 milestone_name: lz-red Skill (RED phase) (Phases 15-22)
 current_phase: 23.1.2
 current_phase_name: Reference-reading lift for lz-tdd skills
-status: planning
+status: executing
 stopped_at: Phase 23.1.1 complete, ready to plan Phase 23.1.2
-last_updated: "2026-12-06T13:15:20.368Z"
+last_updated: "2026-12-06T14:07:40.527Z"
 last_activity: 2026-12-06
-last_activity_desc: Phase 23.1.1 complete, transitioned to Phase 23.1.2
-state_head: a070a05e1a0551d52bcfd28a6184bb49aa7e3c98
+last_activity_desc: Phase 23.1.2 execution started
+state_head: ddbc66dd433e4004958f93734c78102fb5f6679b
 progress:
   total_phases: 15
   completed_phases: 12
-  total_plans: 75
+  total_plans: 79
   completed_plans: 75
   percent: 80
 ---
@@ -25,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-18 -- started milestone lz-tdd@0.0.3)
 
 **Core value:** `lz-tpp` helps Claude choose the next code transformation by TPP priority during red-green-refactor TDD, and explains the premise on demand. lz-tdd@0.0.2 added `lz-refactor` (refactor step); lz-tdd@0.0.3 adds `lz-red` (red step) to complete the loop.
-**Current focus:** Phase 23 -- Agent-as-developer conversion of lz-red, lz-tpp and lz-refactor, plus the new lz-tdd-coach skill
+**Current focus:** Phase 23.1.2 -- Reference-reading lift for lz-tdd skills
 **Milestone:** lz-tdd@0.0.3 (lz-red Skill, RED phase) -- planning (started 2026-07-18)
 
 ## Current Position
@@ -50,7 +50,7 @@ measured against it and does NOT catch it. The standing lesson now extends one l
 written by a previous session is the author's reading too, so measure the PREMISE, not just the fix.
 
 
-Phase: 23.1.2 -- Reference-reading lift for lz-tdd skills: not planned yet; next is /gsd-plan-phase 23.1.2. Carry
+Phase: 23.1.2 (Reference-reading lift for lz-tdd skills) -- EXECUTING: 4 plans (ddbc66dd), wave 1 = 01 and 02. Carry
 in: deleting the shipped principle-backing.md (Lars 2026-12-04, "1-3: OK"). Step 3's paid rerun waits for Lars's yes
 on an option and a USD cap.
 
@@ -81,7 +81,7 @@ threats_open 0 (2ca0123), validation nyquist-compliant (b28befd), learnings extr
 77.43; 100 owed at milestone end (Pending Todos).
 Earlier phase: 22 (three-way-classifier-correctness-lz-refactor-lz-red) -- 8 of 8 plans executed and merged;
 `gsd-verifier` passed 8/8. HALTED at the blocking-human gate; PR #3 stays held (D-24).
-Plan: 23.1 -- 2 of 8 merged (23.1-01 e006144 plus review fixes e8407b2, 4aa6b848; 23.1-02 82cc4c69; wave 3: 03, 04, 06 merged; wave 4: 05 merged; wave 5: 07 merged ba731ca6; wave 6: 08 merged e538a5ca) -- 8 of 8 merged
+Plan: 23.1.2 -- 0 of 4 merged (prior: 23.1 -- 8 of 8 merged)
 **THE ROUND THAT MATTERED:** the acceptance review BLOCKED the first close. `lz-refactor/SKILL.md`'s
 intro paragraph still routed behavior changes straight to `lz-tpp`, omitting the two-hop its own
 frontmatter, narrative and branch (c) all state -- the exact dead end ROADMAP SC1 names, surviving in
@@ -102,7 +102,7 @@ PASS at the wave-1 RED baseline to 2 FAIL / 52 PASS after wave 2, and the two su
 22-04's targets (`beck-seam` scan floor; `laws-classify` bare catch-all). All nine corpus cases now
 have exactly one owner, c6 is not regressed, and descriptions sit at lz-red 1439 / lz-tpp 840 /
 lz-refactor 1369 against the 1536 cap.
-Status: Ready to plan
+Status: Executing Phase 23.1.2
 Artifacts:
 22-CONTEXT.md + 22-DISCUSSION-LOG.md (d0a8b03), 22-RESEARCH.md (de101bf), 22-VALIDATION.md +
 context amendments (17173c2), 22-PATTERNS.md (3bf4d3b), 7 plans (2dcc1af) + targeted revision
@@ -165,7 +165,9 @@ it. 4: OK 5: OK"):
   core (srvx pair, apply-lz-red pair, apply-lz-tpp trio, apply-lz-refactor pair) plus the six doing suites, 21.74 USD
   a tree, 43.48 both, 47.83 with 10%, cap 51 USD; triggers, renames and the rest go to separate runs later.
   Lars, 2026-12-01, verbatim: "1: OK". Plan 08's Task 1 run set (option C, 65b928d0) is superseded by this design.
-Last activity: 2026-12-06 -- Phase 23.1.1 complete, transitioned to Phase 23.1.2. Close chain: re-verify 8/8, code
+Last activity: 2026-12-06 -- Phase 23.1.2 planned (research ea16cfee, patterns 14170111, 4 plans ddbc66dd; checker
+passed after one revision) and execution started.
+Prior activity: 2026-12-06 -- Phase 23.1.1 closed: re-verify 8/8 after the review fixes,
 review, security, validation (loop-text.test.ts added), learnings; phases 23 and 23.1 learnings backfilled into the
 global store (they had never been pooled).
 Prior activity: 2026-12-03 -- Phase 23.1 wave 6 complete: 23.1-08 names A/B merged (e538a5ca). 240 of 240 runs,

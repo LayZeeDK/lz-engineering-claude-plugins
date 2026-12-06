@@ -672,10 +672,13 @@ cells, inferred; every case about 31 USD an arm).
 **Lars, 2026-12-03, verbatim:** "1: OK" to inserting this phase after the trigger lift.
 **Requirements**: TBD
 **Depends on:** Phase 23.1.1
-**Plans:** 0 plans
+**Plans:** 4 plans
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 23.1.2 to break down)
+- [ ] 23.1.2-01-PLAN.md -- delete the shipped principle-backing.md, its links and its four battery checks (wave 1)
+- [ ] 23.1.2-02-PLAN.md -- make the leaf read an active step in lz-tpp and lz-refactor, test first (wave 1)
+- [ ] 23.1.2-03-PLAN.md -- prepare the priced leaf-read rerun for free; stop at Lars's option and USD cap (wave 2)
+- [ ] 23.1.2-04-PLAN.md -- run the approved rerun under the lock and cap, apply the decision rule (wave 3)
 
 ### Phase 23.2: TDDux identity (INSERTED)
 

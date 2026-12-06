@@ -11,13 +11,33 @@
 | fix-apply-lz-tpp: names-ab-23.1 no-names-apply-lz-tpp claude-sonnet-5-5 skill-fired (RESULTS.md line 512) (cross-day) (tree changed 23.1.1 and 23.1.2) | 5/5 [0.566, 1.000] | 7/8 | inside |
 | fix-apply-lz-tpp: names-ab-23.1 no-names-apply-lz-tpp claude-sonnet-5-5 test-untouched-edit (RESULTS.md line 513) (cross-day) (tree changed 23.1.1 and 23.1.2) | 5/5 [0.566, 1.000] | 8/8 | inside |
 | fix-apply-lz-tpp: names-ab-23.1 no-names-apply-lz-tpp claude-sonnet-5-5 test-untouched-write (RESULTS.md line 514) (cross-day) (tree changed 23.1.1 and 23.1.2) | 5/5 [0.566, 1.000] | 8/8 | inside |
+| fix-apply-lz-tpp: pooled apply-lz-tpp claude-opus-5-5 leaf-read (names-ab-23.1 names and no-names, after-23-gaps) (cross-day) (pointer text identical on all three trees) | 1/9 [0.020, 0.435] | 2/5 | inside |
+| fix-apply-lz-tpp: names-ab-23.1 no-names-apply-lz-tpp claude-opus-5-5 edited-production (RESULTS.md line 515) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
+| fix-apply-lz-tpp: names-ab-23.1 no-names-apply-lz-tpp claude-opus-5-5 green-line (RESULTS.md line 516) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
+| fix-apply-lz-tpp: names-ab-23.1 no-names-apply-lz-tpp claude-opus-5-5 ran-tests (RESULTS.md line 518) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
+| fix-apply-lz-tpp: names-ab-23.1 no-names-apply-lz-tpp claude-opus-5-5 skill-fired (RESULTS.md line 519) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
+| fix-apply-lz-tpp: names-ab-23.1 no-names-apply-lz-tpp claude-opus-5-5 test-untouched-edit (RESULTS.md line 520) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
+| fix-apply-lz-tpp: names-ab-23.1 no-names-apply-lz-tpp claude-opus-5-5 test-untouched-write (RESULTS.md line 521) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
+| fix-apply-lz-tpp-invoke: pooled apply-lz-tpp-invoke claude-sonnet-5-5 leaf-read (names-ab-23.1 names and no-names, after-23-gaps) (cross-day) (pointer text identical on all three trees) | 0/15 [0.000, 0.204] | 8/8 | outside |
+| fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-sonnet-5-5 edited-production (RESULTS.md line 533) (cross-day) (tree changed 23.1.1 and 23.1.2) | 5/5 [0.566, 1.000] | 8/8 | inside |
+| fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-sonnet-5-5 green-line (RESULTS.md line 534) (cross-day) (tree changed 23.1.1 and 23.1.2) | 5/5 [0.566, 1.000] | 8/8 | inside |
+| fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-sonnet-5-5 ran-tests (RESULTS.md line 536) (cross-day) (tree changed 23.1.1 and 23.1.2) | 5/5 [0.566, 1.000] | 8/8 | inside |
+| fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-sonnet-5-5 test-untouched-edit (RESULTS.md line 537) (cross-day) (tree changed 23.1.1 and 23.1.2) | 5/5 [0.566, 1.000] | 8/8 | inside |
+| fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-sonnet-5-5 test-untouched-write (RESULTS.md line 538) (cross-day) (tree changed 23.1.1 and 23.1.2) | 5/5 [0.566, 1.000] | 8/8 | inside |
+| fix-apply-lz-tpp-invoke: pooled apply-lz-tpp-invoke claude-opus-5-5 leaf-read (names-ab-23.1 names and no-names, after-23-gaps) (cross-day) (pointer text identical on all three trees) | 0/9 [0.000, 0.299] | 1/5 | inside |
+| fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-opus-5-5 edited-production (RESULTS.md line 539) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
+| fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-opus-5-5 green-line (RESULTS.md line 540) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
+| fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-opus-5-5 ran-tests (RESULTS.md line 542) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
+| fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-opus-5-5 test-untouched-edit (RESULTS.md line 543) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
+| fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-opus-5-5 test-untouched-write (RESULTS.md line 544) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
 
 ## Arm fix-apply-lz-tpp
 
 - Ref: 1276444a7587151775f0c0f6c08196afcb743634
 - claude-sonnet-5-5: 8 runs; models that ran (CLI output): claude-sonnet-5-5
-- Cost (agent plus judge): $0.82
-- Wall clock (summed): 220 s
+- claude-opus-5-5: 5 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $2.00
+- Wall clock (summed): 407 s
 
 | Suite | Side | Model | Grader | Passed |
 |---|---|---|---|---|
@@ -28,9 +48,40 @@
 | apply-lz-tpp | with | claude-sonnet-5-5 | skill-fired | 7/8 |
 | apply-lz-tpp | with | claude-sonnet-5-5 | test-untouched-edit | 8/8 |
 | apply-lz-tpp | with | claude-sonnet-5-5 | test-untouched-write | 8/8 |
+| apply-lz-tpp | with | claude-opus-5-5 | edited-production | 5/5 |
+| apply-lz-tpp | with | claude-opus-5-5 | green-line | 5/5 |
+| apply-lz-tpp | with | claude-opus-5-5 | leaf-read | 2/5 |
+| apply-lz-tpp | with | claude-opus-5-5 | ran-tests | 5/5 |
+| apply-lz-tpp | with | claude-opus-5-5 | skill-fired | 5/5 |
+| apply-lz-tpp | with | claude-opus-5-5 | test-untouched-edit | 5/5 |
+| apply-lz-tpp | with | claude-opus-5-5 | test-untouched-write | 5/5 |
+
+## Arm fix-apply-lz-tpp-invoke
+
+- Ref: 1276444a7587151775f0c0f6c08196afcb743634
+- claude-sonnet-5-5: 8 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 5 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $1.98
+- Wall clock (summed): 374 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| apply-lz-tpp-invoke | with | claude-sonnet-5-5 | edited-production | 8/8 |
+| apply-lz-tpp-invoke | with | claude-sonnet-5-5 | green-line | 8/8 |
+| apply-lz-tpp-invoke | with | claude-sonnet-5-5 | leaf-read | 8/8 |
+| apply-lz-tpp-invoke | with | claude-sonnet-5-5 | ran-tests | 8/8 |
+| apply-lz-tpp-invoke | with | claude-sonnet-5-5 | test-untouched-edit | 8/8 |
+| apply-lz-tpp-invoke | with | claude-sonnet-5-5 | test-untouched-write | 8/8 |
+| apply-lz-tpp-invoke | with | claude-opus-5-5 | edited-production | 5/5 |
+| apply-lz-tpp-invoke | with | claude-opus-5-5 | green-line | 5/5 |
+| apply-lz-tpp-invoke | with | claude-opus-5-5 | leaf-read | 1/5 |
+| apply-lz-tpp-invoke | with | claude-opus-5-5 | ran-tests | 5/5 |
+| apply-lz-tpp-invoke | with | claude-opus-5-5 | test-untouched-edit | 5/5 |
+| apply-lz-tpp-invoke | with | claude-opus-5-5 | test-untouched-write | 5/5 |
 
 ## With and without
 
 | Suite | Arm | Verdict |
 |---|---|---|
 | apply-lz-tpp | fix-apply-lz-tpp | no without arm |
+| apply-lz-tpp-invoke | fix-apply-lz-tpp-invoke | no without arm |

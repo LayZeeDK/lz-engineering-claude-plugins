@@ -54,9 +54,9 @@ Law 1 gates production code behind a failing test, and reaches lz-tpp once that 
 You make the change and run the tests yourself, without asking first, whether the request is phrased
 as a question or a command: pick the refactoring and open its catalog leaf with the Read tool (steps
 2 to 4), state the step-4 verdict before any code when the pick is pattern-directed (a mechanical
-move needs none), apply it in the smallest behavior-preserving steps (step 5), and name it. Give the reason for the pick in one or two
-sentences. A request that limits you to advice ("just suggest", "don't change the code") gets the
-named refactoring and the smallest next step with no edits. An ask to explain goes where the
+move needs none), apply it in the smallest behavior-preserving steps (step 5), and name it. Give
+the reason for the pick in one or two sentences. A request that limits you to advice ("just
+suggest", "don't change the code") gets the named refactoring and the smallest next step with no edits. An ask to explain goes where the
 Explain-mode bullet above sends it, and teaching a person through the whole cycle while they make
 the edits goes to the lz-tdd-coach skill.
 
@@ -104,8 +104,9 @@ REFACTOR: none -- the switch has two cases and no duplication to remove
 REFACTOR: Extract Function -- tests not run (no shell tool)
 ```
 
-Each catalog name in the line names a catalog leaf you opened with the Read tool in this reply; a move
-that has no catalog leaf goes in the line in plain words, after the catalog names.
+Each catalog name in the line names a catalog leaf you opened with the Read tool in this reply. A move
+goes in the line in plain words, after the catalog names, only after you looked for its leaf (step 3's
+path, then the smell leaf's links) and the catalogs have none.
 
 A reply that does not do the refactor step -- advice only, a hand-off to a sibling skill, or branch
 (e) -- ends with no REFACTOR line of its own; a sibling that acts ends with its own line.
@@ -228,7 +229,8 @@ request and no skill in this loop owns it; say so plainly and answer directly.
    element (`for (const x of a) b.add(x)`), is a spread (`new Set([...b, ...a])`), not a `flatMap` -- and
    if the merged-into target is external, leave it (mark no). Mark no for a loop with a side effect (I/O, logging, external
    mutation), an index or neighbor dependency, several accumulators at once, or on a measured hot path
-   (the Replace Pipeline with Loop reverse case). Then handle the yes list as step 5 handles any
+   (the Replace Pipeline with Loop reverse case). Before the first conversion, open the Replace Loop with
+   Pipeline leaf with the Read tool. Then handle the yes list as step 5 handles any
    refactoring: convert them in behavior-preserving steps within the scope you were asked to touch,
    or, on an advice-only request, list them as the next steps. This audit is not
    a mandate to convert every loop -- an unwarranted pipeline is as unwelcome as an unwarranted pattern.
@@ -242,9 +244,8 @@ refactoring, run its step-4 APPLY/DECLINE verdict when it is pattern-directed, a
 a mechanical move) perform it in behavior-preserving
 steps with the tests green after each (on DECLINE keep the simpler form and scan on); keep going
 across rounds without asking between them. Each refactoring the sweep applies goes through step 3 as
-well: open its catalog leaf with the Read tool before the first edit that applies it, and follow its
-mechanics. Lead with the
-pattern-directed, de-patterning, and seam judgment calls, where this skill earns its keep over an
+well: open its catalog leaf with the Read tool before its step-4 verdict (for a mechanical move,
+before its first edit), and follow its mechanics. Lead with the pattern-directed, de-patterning, and seam judgment calls, where this skill earns its keep over an
 unaided model; do not churn a package with mechanical edits for their own sake. Stop and report on
 the step-5 blast-radius guard, and write characterization tests first on an untested target (step
 5); hand a behavior change to the sibling step 1 names and exclude it from the

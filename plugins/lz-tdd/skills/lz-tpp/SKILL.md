@@ -41,8 +41,9 @@ transformation it applied.
 
 You make the change and run the tests yourself, without asking first, whether the request is phrased
 as a question or a command: pick the transformation from the list in references/transformations.md
-(steps 2 to 7), apply it, run the tests, and name it. Give the reason for the pick in one or two sentences. A request that limits you to advice ("just
-suggest", "don't change the code") gets the named transformation and the minimal diff with no edits.
+(steps 2 to 7), apply it, run the tests, and name it. Give the reason for the pick in one or two
+sentences. A request that limits you to advice ("just suggest", "don't change the code") gets the
+named transformation and the minimal diff with no edits.
 An ask to explain goes where the Explain-mode bullet above sends it, and teaching a person through
 the whole cycle while they make the edits goes to the lz-tdd-coach skill.
 
@@ -93,14 +94,14 @@ missing and any skip the loop added that is still in place.
 End every completed step that changed code with one report line,
 `GREEN: <number> (<transformation>) -- <test name> passes; <n> tests green`, or with no shell tool
 `GREEN: <number> (<transformation>) -- <test name> passes: not run (no shell tool)`, using the number
-and name from the list step 4 reads, references/transformations.md, the test's full name as the runner prints it, and the count from
-the module runs' summaries. `<n> tests green` means every test of the module runs passed, so a run with any
-failing test gets no GREEN line. When the change is not the highest-priority transformation that works
+and name from references/transformations.md (the list step 4 reads), the test's full name as the
+runner prints it, and the count from the module runs' summaries. `<n> tests green` means every
+test of the module runs passed, so a run with any failing test gets no GREEN line. When the change is not the highest-priority transformation that works
 (step 6 moved the pick), add `-- deviation: <reason>`. When it replaces the not-implemented stand-in lz-red
 created, or combines two transformations, name the highest-numbered one the change needs:
 
 ```text
-GREEN: 5 (statement -> statements) -- trims the spaces around a tag name passes; 4 tests green
+GREEN: 5 (statement -> statements) -- wraps the tag name in angle brackets passes; 4 tests green
 GREEN: 10 (if -> while) -- sums every item in the cart passes; 4 tests green -- deviation: chosen over 9 (statement -> tail-recursion) because JavaScript has no reliable tail-call optimization
 GREEN: 3 (constant -> constant+) -- greets a guest with no name passes: not run (no shell tool)
 ```
@@ -186,12 +187,11 @@ plainly and answer directly.
    decided ownership from the ask alone.
 3. Enumerate the candidate minimal changes that would make the red test pass.
 4. Open references/transformations.md with the Read tool before you rank, once in each reply, and
-   classify and map each candidate to its canonical 14-item list as a behavior change (specific ->
+   classify and map each candidate to the canonical 14-item list there as a behavior change (specific ->
    generic). Take each candidate's number and name from that list, not from memory or from this
    skill's examples; the GREEN line reports them.
-5. Pick the highest-priority (lowest-numbered) available transformation, and NAME it
-   (for example, use `(statement -> statements)`: add the statement that trims the input before
-   the one that returns it).
+5. Pick the highest-priority (lowest-numbered) available transformation, and NAME it with the
+   number and name step 4 took from the list.
 6. Apply the TS/JS overlay when it changes the pick: prefer `(if -> while)` and
    `(variable -> assignment)` above the recursion transformations, because JS/TS lacks
    reliable tail-call optimization -- a heuristic with a stated reason, not a contradiction of the

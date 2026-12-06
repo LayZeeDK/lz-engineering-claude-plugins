@@ -16,6 +16,10 @@ const readSentences: ReadonlyArray<[string, RegExp]> = [
   ['lz-tpp', /Open\s+(references[/][a-z-]+\.md)\s+with\s+the\s+Read\s+tool/g],
   ['lz-tpp', /not\s+from\s+memory\s+or\s+from\s+this\s+skill's\s+examples/g],
   ['lz-tpp', /the\s+list\s+step\s+4\s+reads/g],
+  ['lz-refactor', /pick\s+the\s+refactoring\s+and\s+open\s+its\s+catalog\s+leaf\s+with\s+the\s+Read\s+tool/g],
+  ['lz-refactor', /OPEN\s+the\s+candidate\s+refactoring's\s+leaf\s+with\s+the\s+Read\s+tool/g],
+  ['lz-refactor', /before\s+the\s+first\s+edit\s+that\s+applies\s+it/g],
+  ['lz-refactor', /catalog\s+leaf\s+you\s+opened\s+with\s+the\s+Read\s+tool\s+in\s+this\s+reply/g],
 ];
 
 for (const [name, pattern] of readSentences) {

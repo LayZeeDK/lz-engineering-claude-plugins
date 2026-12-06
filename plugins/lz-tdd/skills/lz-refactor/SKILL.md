@@ -52,9 +52,9 @@ Law 1 gates production code behind a failing test, and reaches lz-tpp once that 
 ## Doing the step
 
 You make the change and run the tests yourself, without asking first, whether the request is phrased
-as a question or a command: pick the refactoring (steps 2 to 4), state the step-4 verdict before any
-code when the pick is pattern-directed (a mechanical move needs none), apply it in the
-smallest behavior-preserving steps (step 5), and name it. Give the reason for the pick in one or two
+as a question or a command: pick the refactoring and open its catalog leaf with the Read tool (steps
+2 to 4), state the step-4 verdict before any code when the pick is pattern-directed (a mechanical
+move needs none), apply it in the smallest behavior-preserving steps (step 5), and name it. Give the reason for the pick in one or two
 sentences. A request that limits you to advice ("just suggest", "don't change the code") gets the
 named refactoring and the smallest next step with no edits. An ask to explain goes where the
 Explain-mode bullet above sends it, and teaching a person through the whole cycle while they make
@@ -103,6 +103,9 @@ REFACTOR: Extract Function (x2) -- tests green
 REFACTOR: none -- the switch has two cases and no duplication to remove
 REFACTOR: Extract Function -- tests not run (no shell tool)
 ```
+
+Each catalog name in the line names a catalog leaf you opened with the Read tool in this reply; a move
+that has no catalog leaf goes in the line in plain words, after the catalog names.
 
 A reply that does not do the refactor step -- advice only, a hand-off to a sibling skill, or branch
 (e) -- ends with no REFACTOR line of its own; a sibling that acts ends with its own line.
@@ -174,8 +177,8 @@ request and no skill in this loop owns it; say so plainly and answer directly.
      [design patterns](references/patterns-catalog/README.md) or
      [extra-patterns](references/extra-patterns-catalog/README.md) catalog). Route to the candidate
      but do not present it as chosen; step 4 decides whether it earns its keep.
-   - OPEN the candidate refactoring's leaf and read it in full before step 4; its mechanics and
-     when-not-to-apply notes live only there. Every leaf is addressable without its index:
+   - OPEN the candidate refactoring's leaf with the Read tool and read it in full before step 4; its
+     mechanics and when-not-to-apply notes live only there. Every leaf is addressable without its index:
      `references/<catalog>/<kebab-case-name>.md` (`refactorings-catalog`, `pattern-refactorings-catalog`, `patterns-catalog`,
      `extra-patterns-catalog`, `functional-catalog`) and `references/smells/<kebab-case-name>.md`.
      For a pattern-directed candidate, that is its pattern-refactorings-catalog leaf. If a built path does not exist,
@@ -238,7 +241,9 @@ each smell in turn and drive to a fixpoint: scan for the next warranted, in-scop
 refactoring, run its step-4 APPLY/DECLINE verdict when it is pattern-directed, and on APPLY (or for
 a mechanical move) perform it in behavior-preserving
 steps with the tests green after each (on DECLINE keep the simpler form and scan on); keep going
-across rounds without asking between them. Lead with the
+across rounds without asking between them. Each refactoring the sweep applies goes through step 3 as
+well: open its catalog leaf with the Read tool before the first edit that applies it, and follow its
+mechanics. Lead with the
 pattern-directed, de-patterning, and seam judgment calls, where this skill earns its keep over an
 unaided model; do not churn a package with mechanical edits for their own sake. Stop and report on
 the step-5 blast-radius guard, and write characterization tests first on an untested target (step

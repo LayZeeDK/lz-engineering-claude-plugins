@@ -31,7 +31,7 @@ const verdicts = (lastMessage: string): Record<string, boolean> =>
 
 // Example lines straight from the shipped skills.
 const red = 'RED: applyDiscount should take ten percent off a total -- fails: AssertionError, expected 90, received NaN';
-const green = 'GREEN: 6 (unconditional -> if) -- Conjured items lose two quality a day passes; 3 tests green';
+const green = 'GREEN: 5 (statement -> statements) -- trims the spaces around a tag name passes; 4 tests green';
 const refactor = 'REFACTOR: Extract Function (x2) -- tests green';
 
 test('a closing list of the shipped example lines in step order passes loop-lines and refactor-line', () => {

@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: lz-tdd@0.0.3
 milestone_name: lz-red Skill (RED phase) (Phases 15-22)
-current_phase: 23.1.1
-current_phase_name: Sonnet trigger lift for lz-refactor and lz-tdd-coach
-status: executing
-stopped_at: Phase 23.1.1 planned (9 plans, 6 waves); ready to execute
-last_updated: "2026-12-04T22:53:06.324Z"
-last_activity: 2026-12-04
-last_activity_desc: Phase 23.1.1 planned
-state_head: bbd16f1c34b0dd1fd1ec37e5a42bfbc867617edd
+current_phase: 23.1.2
+current_phase_name: Reference-reading lift for lz-tdd skills
+status: planning
+stopped_at: Phase 23.1.1 complete, ready to plan Phase 23.1.2
+last_updated: "2026-12-06T13:15:20.368Z"
+last_activity: 2026-12-06
+last_activity_desc: Phase 23.1.1 complete, transitioned to Phase 23.1.2
+state_head: a070a05e1a0551d52bcfd28a6184bb49aa7e3c98
 progress:
   total_phases: 15
-  completed_phases: 11
-  total_plans: 73
-  completed_plans: 64
-  percent: 73
+  completed_phases: 12
+  total_plans: 75
+  completed_plans: 75
+  percent: 80
 ---
 
 # Project State
@@ -50,10 +50,17 @@ measured against it and does NOT catch it. The standing lesson now extends one l
 written by a previous session is the author's reading too, so measure the PREMISE, not just the fix.
 
 
-Phase: 23.1.1 -- Sonnet trigger lift for lz-refactor and lz-tdd-coach: 9 plans in 6 waves, planned 2026-12-04, plan
-checker passed on revision 2 (both findings were records only); READY TO EXECUTE. Execution limits (Lars 2026-12-04,
-verbatim): "Comply with /lars-shared-machine. You may delegate heavy work to CI" and "Lower your agent cap to 2 to
-prevent hitting the 5h usage limit to soon because you and other sessions run evals".
+Phase: 23.1.2 -- Reference-reading lift for lz-tdd skills: not planned yet; next is /gsd-plan-phase 23.1.2. Carry
+in: deleting the shipped principle-backing.md (Lars 2026-12-04, "1-3: OK"). Step 3's paid rerun waits for Lars's yes
+on an option and a USD cap.
+
+Previous: 23.1.1 -- Sonnet trigger lift for lz-refactor and lz-tdd-coach: 11 plans (9 plus 2 gap-closure). COMPLETED
+2026-12-06: verification passed 8/8, MH-7 and MH-8 by Lars's overrides (a070a05e, re-run after the review fixes);
+code review 4 fixed, 7 left open with reasons (d5622a52); security verified, threats_open 0, AR-01 (4c471789);
+validation nyquist-compliant (a576967c); learnings 24 items (1627c8f7). Carried work in the phase's
+deferred-items.md. Eval spend 36.12 of 45 USD. Execution limits (Lars 2026-12-04, verbatim): "Comply with
+/lars-shared-machine. You may delegate heavy work to CI" and "Lower your agent cap to 2 to prevent hitting the 5h
+usage limit to soon because you and other sessions run evals".
 
 Previous: 23.1 -- Source-name sweep of lz-tdd: 8 plans in 6 waves, planned 2026-11-30; all 8 merged by 2026-12-03 (plan
 08's names A/B e538a5ca). COMPLETED 2026-12-03: verification 45/47 with both human items answered (2e429d08), code
@@ -95,7 +102,7 @@ PASS at the wave-1 RED baseline to 2 FAIL / 52 PASS after wave 2, and the two su
 22-04's targets (`beck-seam` scan floor; `laws-classify` bare catch-all). All nine corpus cases now
 have exactly one owner, c6 is not regressed, and descriptions sit at lz-red 1439 / lz-tpp 840 /
 lz-refactor 1369 against the 1536 cap.
-Status: Ready to execute
+Status: Ready to plan
 Artifacts:
 22-CONTEXT.md + 22-DISCUSSION-LOG.md (d0a8b03), 22-RESEARCH.md (de101bf), 22-VALIDATION.md +
 context amendments (17173c2), 22-PATTERNS.md (3bf4d3b), 7 plans (2dcc1af) + targeted revision
@@ -158,7 +165,10 @@ it. 4: OK 5: OK"):
   core (srvx pair, apply-lz-red pair, apply-lz-tpp trio, apply-lz-refactor pair) plus the six doing suites, 21.74 USD
   a tree, 43.48 both, 47.83 with 10%, cap 51 USD; triggers, renames and the rest go to separate runs later.
   Lars, 2026-12-01, verbatim: "1: OK". Plan 08's Task 1 run set (option C, 65b928d0) is superseded by this design.
-Last activity: 2026-12-03 -- Phase 23.1 wave 6 complete: 23.1-08 names A/B merged (e538a5ca). 240 of 240 runs,
+Last activity: 2026-12-06 -- Phase 23.1.1 complete, transitioned to Phase 23.1.2. Close chain: re-verify 8/8, code
+review, security, validation (loop-text.test.ts added), learnings; phases 23 and 23.1 learnings backfilled into the
+global store (they had never been pooled).
+Prior activity: 2026-12-03 -- Phase 23.1 wave 6 complete: 23.1-08 names A/B merged (e538a5ca). 240 of 240 runs,
 43.19 of 51 USD. The pre-registered rule reads "no-names does worse": 5 of 170 comparisons fall below the
 names-restored 95% Wilson interval (chance about 4.3), 3 of them Opus leaf-read at n=3; 3 fall above it. Keeping the
 no-names text or acting on the rows was Lars's call (23.1-08-SUMMARY `## Verdict`); Claude recommended keeping the
@@ -352,6 +362,7 @@ Prior entry: 2026-07-29 -- **THE FIX LOOP IS STOPPED, AWAITING AN OWNER DECISION
 | 21 | 4 | - | - |
 | 22.1 | 9 | - | - |
 | 23 | 12 | - | - |
+| 23.1.1 | 11 | - | - |
 
 **Recent Trend:**
 
@@ -833,7 +844,7 @@ Items acknowledged and carried forward from previous milestone close:
 
 Last session: 2026-11-29 (resumed on Lars's word, AFK; log in
 .planning/phases/23-agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact/23-AFK-LOG.md)
-Stopped at: Phase 23 complete, ready to execute Phase 23.1
+Stopped at: Phase 23.1.1 complete, ready to plan Phase 23.1.2
 Resume file: none (HANDOFF.json and .continue-here.md retired at resume)
 Earlier session: 2026-11-25 (AFK run, `/gsd-plan-phase 22.1`; log in .planning/afk/afk-run-2026-11-25.md)
 Earlier: Phase 22.1 context gathered (31d105d); D-11 settled by Lars ("D-11, which suites get ported: OK", option B).

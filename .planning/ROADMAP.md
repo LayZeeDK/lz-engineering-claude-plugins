@@ -69,7 +69,7 @@ validation deps live only in a dev-only eval workspace.
 - [x] **Phase 22.1: Eval harness on claude plugin eval and slim claude -p, plus a baseline on today's skill text** (INSERTED 2026-11-24, moved from Phase 24) (completed 2026-11-28)
 - [x] **Phase 23: Agent-as-developer conversion of lz-red, lz-tpp and lz-refactor, plus the new lz-tdd-coach skill** (completed 2026-12-01)
 - [x] **Phase 23.1: Source-name sweep of lz-tdd** (INSERTED 2026-11-24) (completed 2026-12-03)
-- [ ] **Phase 23.1.1: Sonnet trigger lift for lz-refactor and lz-tdd-coach** (INSERTED 2026-12-01)
+- [x] **Phase 23.1.1: Sonnet trigger lift for lz-refactor and lz-tdd-coach** (INSERTED 2026-12-01) (completed 2026-12-06)
 - [ ] **Phase 23.1.2: Reference-reading lift for lz-tdd skills** (INSERTED 2026-12-03)
 - [ ] **Phase 23.2: TDDux identity** (INSERTED 2026-11-26)
 
@@ -627,35 +627,35 @@ agents, so wave 1's four plans run two at a time).
 skills and measures that. A separate arm keeps each change's effect apart.
 **Requirements**: TBD
 **Depends on:** Phase 23.1
-**Plans:** 11 plans
+**Plans:** 11/11 plans complete
 
 Plans:
 **Wave 1**
-- [ ] 23.1.1-01-PLAN.md -- check-skills and verify-scaffold count description plus when_to_use against 1,536 (wave 1)
-- [ ] 23.1.1-02-PLAN.md -- routing gate reads when_to_use; evasions W1-W3 prove the new checks (wave 1)
-- [ ] 23.1.1-03-PLAN.md -- coach case trigger-lz-red-41 and code-in-workspace twins of trigger-lz-refactor-02/03 (wave 1)
-- [ ] 23.1.1-04-PLAN.md -- advice-only suite: three cases with no-edit, no-write, no-report-line and named-recommendation graders (wave 1)
+- [x] 23.1.1-01-PLAN.md -- check-skills and verify-scaffold count description plus when_to_use against 1,536 (wave 1)
+- [x] 23.1.1-02-PLAN.md -- routing gate reads when_to_use; evasions W1-W3 prove the new checks (wave 1)
+- [x] 23.1.1-03-PLAN.md -- coach case trigger-lz-red-41 and code-in-workspace twins of trigger-lz-refactor-02/03 (wave 1)
+- [x] 23.1.1-04-PLAN.md -- advice-only suite: three cases with no-edit, no-write, no-report-line and named-recommendation graders (wave 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 23.1.1-05-PLAN.md -- one hand-off rule per doing skill held by check-skills; loop paragraphs end on the last report line (wave 2)
+- [x] 23.1.1-05-PLAN.md -- one hand-off rule per doing skill held by check-skills; loop paragraphs end on the last report line (wave 2)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 23.1.1-06-PLAN.md -- Arm A descriptions on the phase branch; Arm B adds when_to_use on eval/when-to-use-23.1.1 (wave 3)
+- [x] 23.1.1-06-PLAN.md -- Arm A descriptions on the phase branch; Arm B adds when_to_use on eval/when-to-use-23.1.1 (wave 3)
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 23.1.1-07-PLAN.md -- paid A/B trigger run in four locked parts within the cap, then the pre-registered decision rule (wave 4)
+- [x] 23.1.1-07-PLAN.md -- paid A/B trigger run in four locked parts within the cap, then the pre-registered decision rule (wave 4)
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 23.1.1-08-PLAN.md -- advice-only and Sonnet loop parts on the chosen arm; checkpoint to Lars on the Opus loop part (wave 5)
+- [x] 23.1.1-08-PLAN.md -- advice-only and Sonnet loop parts on the chosen arm; checkpoint to Lars on the Opus loop part (wave 5)
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 23.1.1-09-PLAN.md -- ship the chosen arm, Opus loop part if approved, final checks and owed list (wave 6)
+- [x] 23.1.1-09-PLAN.md -- ship the chosen arm, Opus loop part if approved, final checks and owed list (wave 6)
 
 **Gap closure, wave 1** *(after 23.1.1-VERIFICATION.md gaps_found; closes MH-7)*
-- [ ] 23.1.1-10-PLAN.md -- loop text writes each cycle's RED, GREEN and REFACTOR lines and closes on all of them; grader proof; reviewer trio before any paid run (gap wave 1)
+- [x] 23.1.1-10-PLAN.md -- loop text writes each cycle's RED, GREEN and REFACTOR lines and closes on all of them; grader proof; reviewer trio before any paid run (gap wave 1)
 
 **Gap closure, wave 2** *(blocked on gap wave 1 and its reviewer gate)*
-- [ ] 23.1.1-11-PLAN.md -- 5 Sonnet loop runs and 10 approved advice-only-lz-tpp runs on the reviewed text, decided by pre-registered Rules A and B (gap wave 2)
+- [x] 23.1.1-11-PLAN.md -- 5 Sonnet loop runs and 10 approved advice-only-lz-tpp runs on the reviewed text, decided by pre-registered Rules A and B (gap wave 2)
 
 ### Phase 23.1.2: Reference-reading lift for lz-tdd skills (INSERTED)
 

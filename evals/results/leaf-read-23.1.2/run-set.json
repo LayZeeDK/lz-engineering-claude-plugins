@@ -1,0 +1,762 @@
+{
+  "cells": [
+    {
+      "arm": "fix-apply-lz-tpp",
+      "ref": "1276444a7587151775f0c0f6c08196afcb743634",
+      "models": {
+        "claude-sonnet-5-5": 8,
+        "claude-opus-5-5": 5
+      },
+      "suites": [
+        {
+          "suite": "apply-lz-tpp",
+          "cases": [
+            "apply-lz-tpp-conjured"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "fix-apply-lz-tpp-invoke",
+      "ref": "1276444a7587151775f0c0f6c08196afcb743634",
+      "models": {
+        "claude-sonnet-5-5": 8,
+        "claude-opus-5-5": 5
+      },
+      "suites": [
+        {
+          "suite": "apply-lz-tpp-invoke",
+          "cases": [
+            "apply-lz-tpp-invoke-conjured"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "fix-apply-lz-refactor",
+      "ref": "1276444a7587151775f0c0f6c08196afcb743634",
+      "models": {
+        "claude-sonnet-5-5": 8,
+        "claude-opus-5-5": 5
+      },
+      "suites": [
+        {
+          "suite": "apply-lz-refactor",
+          "cases": [
+            "apply-lz-refactor-gr4"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "fix-apply-lz-refactor-invoke",
+      "ref": "1276444a7587151775f0c0f6c08196afcb743634",
+      "models": {
+        "claude-sonnet-5-5": 8,
+        "claude-opus-5-5": 5
+      },
+      "suites": [
+        {
+          "suite": "apply-lz-refactor-invoke",
+          "cases": [
+            "apply-lz-refactor-invoke-gr4"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "fix-doing-lz-tpp",
+      "ref": "1276444a7587151775f0c0f6c08196afcb743634",
+      "models": {
+        "claude-sonnet-5-5": 8,
+        "claude-opus-5-5": 5
+      },
+      "suites": [
+        {
+          "suite": "doing-lz-tpp",
+          "cases": [
+            "doing-lz-tpp-01"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "fix-doing-lz-tpp-invoke",
+      "ref": "1276444a7587151775f0c0f6c08196afcb743634",
+      "models": {
+        "claude-sonnet-5-5": 8,
+        "claude-opus-5-5": 5
+      },
+      "suites": [
+        {
+          "suite": "doing-lz-tpp-invoke",
+          "cases": [
+            "doing-lz-tpp-invoke-01"
+          ]
+        }
+      ]
+    }
+  ],
+  "record": [
+    {
+      "label": "fix-apply-lz-tpp: pooled apply-lz-tpp claude-sonnet-5-5 leaf-read (names-ab-23.1 names and no-names, after-23-gaps) (cross-day) (pointer text identical on all three trees)",
+      "cell": "fix-apply-lz-tpp",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-tpp",
+      "grader": "leaf-read",
+      "unit": "run",
+      "passed": 0,
+      "total": 15
+    },
+    {
+      "label": "fix-apply-lz-tpp: names-ab-23.1 no-names-apply-lz-tpp claude-sonnet-5-5 edited-production (RESULTS.md line 508) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-tpp",
+      "grader": "edited-production",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-tpp: names-ab-23.1 no-names-apply-lz-tpp claude-sonnet-5-5 green-line (RESULTS.md line 509) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-tpp",
+      "grader": "green-line",
+      "unit": "run",
+      "passed": 4,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-tpp: names-ab-23.1 no-names-apply-lz-tpp claude-sonnet-5-5 ran-tests (RESULTS.md line 511) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-tpp",
+      "grader": "ran-tests",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-tpp: names-ab-23.1 no-names-apply-lz-tpp claude-sonnet-5-5 skill-fired (RESULTS.md line 512) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-tpp",
+      "grader": "skill-fired",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-tpp: names-ab-23.1 no-names-apply-lz-tpp claude-sonnet-5-5 test-untouched-edit (RESULTS.md line 513) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-tpp",
+      "grader": "test-untouched-edit",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-tpp: names-ab-23.1 no-names-apply-lz-tpp claude-sonnet-5-5 test-untouched-write (RESULTS.md line 514) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-tpp",
+      "grader": "test-untouched-write",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-tpp: pooled apply-lz-tpp claude-opus-5-5 leaf-read (names-ab-23.1 names and no-names, after-23-gaps) (cross-day) (pointer text identical on all three trees)",
+      "cell": "fix-apply-lz-tpp",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-tpp",
+      "grader": "leaf-read",
+      "unit": "run",
+      "passed": 1,
+      "total": 9
+    },
+    {
+      "label": "fix-apply-lz-tpp: names-ab-23.1 no-names-apply-lz-tpp claude-opus-5-5 edited-production (RESULTS.md line 515) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-tpp",
+      "grader": "edited-production",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-apply-lz-tpp: names-ab-23.1 no-names-apply-lz-tpp claude-opus-5-5 green-line (RESULTS.md line 516) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-tpp",
+      "grader": "green-line",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-apply-lz-tpp: names-ab-23.1 no-names-apply-lz-tpp claude-opus-5-5 ran-tests (RESULTS.md line 518) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-tpp",
+      "grader": "ran-tests",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-apply-lz-tpp: names-ab-23.1 no-names-apply-lz-tpp claude-opus-5-5 skill-fired (RESULTS.md line 519) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-tpp",
+      "grader": "skill-fired",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-apply-lz-tpp: names-ab-23.1 no-names-apply-lz-tpp claude-opus-5-5 test-untouched-edit (RESULTS.md line 520) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-tpp",
+      "grader": "test-untouched-edit",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-apply-lz-tpp: names-ab-23.1 no-names-apply-lz-tpp claude-opus-5-5 test-untouched-write (RESULTS.md line 521) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-tpp",
+      "grader": "test-untouched-write",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-apply-lz-tpp-invoke: pooled apply-lz-tpp-invoke claude-sonnet-5-5 leaf-read (names-ab-23.1 names and no-names, after-23-gaps) (cross-day) (pointer text identical on all three trees)",
+      "cell": "fix-apply-lz-tpp-invoke",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-tpp-invoke",
+      "grader": "leaf-read",
+      "unit": "run",
+      "passed": 0,
+      "total": 15
+    },
+    {
+      "label": "fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-sonnet-5-5 edited-production (RESULTS.md line 533) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp-invoke",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-tpp-invoke",
+      "grader": "edited-production",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-sonnet-5-5 green-line (RESULTS.md line 534) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp-invoke",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-tpp-invoke",
+      "grader": "green-line",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-sonnet-5-5 ran-tests (RESULTS.md line 536) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp-invoke",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-tpp-invoke",
+      "grader": "ran-tests",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-sonnet-5-5 test-untouched-edit (RESULTS.md line 537) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp-invoke",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-tpp-invoke",
+      "grader": "test-untouched-edit",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-sonnet-5-5 test-untouched-write (RESULTS.md line 538) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp-invoke",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-tpp-invoke",
+      "grader": "test-untouched-write",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-tpp-invoke: pooled apply-lz-tpp-invoke claude-opus-5-5 leaf-read (names-ab-23.1 names and no-names, after-23-gaps) (cross-day) (pointer text identical on all three trees)",
+      "cell": "fix-apply-lz-tpp-invoke",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-tpp-invoke",
+      "grader": "leaf-read",
+      "unit": "run",
+      "passed": 0,
+      "total": 9
+    },
+    {
+      "label": "fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-opus-5-5 edited-production (RESULTS.md line 539) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp-invoke",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-tpp-invoke",
+      "grader": "edited-production",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-opus-5-5 green-line (RESULTS.md line 540) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp-invoke",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-tpp-invoke",
+      "grader": "green-line",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-opus-5-5 ran-tests (RESULTS.md line 542) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp-invoke",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-tpp-invoke",
+      "grader": "ran-tests",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-opus-5-5 test-untouched-edit (RESULTS.md line 543) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp-invoke",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-tpp-invoke",
+      "grader": "test-untouched-edit",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-opus-5-5 test-untouched-write (RESULTS.md line 544) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-tpp-invoke",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-tpp-invoke",
+      "grader": "test-untouched-write",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-apply-lz-refactor: pooled apply-lz-refactor claude-sonnet-5-5 leaf-read (names-ab-23.1 names and no-names, after-23-gaps) (cross-day) (pointer text identical on all three trees)",
+      "cell": "fix-apply-lz-refactor",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "leaf-read",
+      "unit": "run",
+      "passed": 0,
+      "total": 15
+    },
+    {
+      "label": "fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-sonnet-5-5 edited-production (RESULTS.md line 225) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "edited-production",
+      "unit": "run",
+      "passed": 4,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-sonnet-5-5 ran-tests (RESULTS.md line 227) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "ran-tests",
+      "unit": "run",
+      "passed": 4,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-sonnet-5-5 refactor-line (RESULTS.md line 228) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "refactor-line",
+      "unit": "run",
+      "passed": 4,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-sonnet-5-5 skill-fired (RESULTS.md line 229) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "skill-fired",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-refactor: pooled apply-lz-refactor claude-opus-5-5 leaf-read (names-ab-23.1 names and no-names, after-23-gaps) (cross-day) (pointer text identical on all three trees)",
+      "cell": "fix-apply-lz-refactor",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "leaf-read",
+      "unit": "run",
+      "passed": 0,
+      "total": 9
+    },
+    {
+      "label": "fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-opus-5-5 edited-production (RESULTS.md line 230) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "edited-production",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-opus-5-5 ran-tests (RESULTS.md line 232) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "ran-tests",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-opus-5-5 refactor-line (RESULTS.md line 233) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "refactor-line",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-opus-5-5 skill-fired (RESULTS.md line 234) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "skill-fired",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-apply-lz-refactor-invoke: pooled apply-lz-refactor-invoke claude-sonnet-5-5 leaf-read (names-ab-23.1 names and no-names, after-23-gaps) (cross-day) (pointer text identical on all three trees)",
+      "cell": "fix-apply-lz-refactor-invoke",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-refactor-invoke",
+      "grader": "leaf-read",
+      "unit": "run",
+      "passed": 0,
+      "total": 15
+    },
+    {
+      "label": "fix-apply-lz-refactor-invoke: names-ab-23.1 no-names-apply-lz-refactor-invoke claude-sonnet-5-5 edited-production (RESULTS.md line 246) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor-invoke",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-refactor-invoke",
+      "grader": "edited-production",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-refactor-invoke: names-ab-23.1 no-names-apply-lz-refactor-invoke claude-sonnet-5-5 ran-tests (RESULTS.md line 248) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor-invoke",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-refactor-invoke",
+      "grader": "ran-tests",
+      "unit": "run",
+      "passed": 3,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-refactor-invoke: names-ab-23.1 no-names-apply-lz-refactor-invoke claude-sonnet-5-5 refactor-line (RESULTS.md line 249) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor-invoke",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-refactor-invoke",
+      "grader": "refactor-line",
+      "unit": "run",
+      "passed": 3,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-refactor-invoke: pooled apply-lz-refactor-invoke claude-opus-5-5 leaf-read (names-ab-23.1 names and no-names, after-23-gaps) (cross-day) (pointer text identical on all three trees)",
+      "cell": "fix-apply-lz-refactor-invoke",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-refactor-invoke",
+      "grader": "leaf-read",
+      "unit": "run",
+      "passed": 4,
+      "total": 9
+    },
+    {
+      "label": "fix-apply-lz-refactor-invoke: names-ab-23.1 no-names-apply-lz-refactor-invoke claude-opus-5-5 edited-production (RESULTS.md line 250) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor-invoke",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-refactor-invoke",
+      "grader": "edited-production",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-apply-lz-refactor-invoke: names-ab-23.1 no-names-apply-lz-refactor-invoke claude-opus-5-5 ran-tests (RESULTS.md line 252) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor-invoke",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-refactor-invoke",
+      "grader": "ran-tests",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-apply-lz-refactor-invoke: names-ab-23.1 no-names-apply-lz-refactor-invoke claude-opus-5-5 refactor-line (RESULTS.md line 253) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor-invoke",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-refactor-invoke",
+      "grader": "refactor-line",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-doing-lz-tpp: pooled doing-lz-tpp claude-sonnet-5-5 leaf-read (names-ab-23.1 names and no-names) (cross-day) (pointer text identical on all three trees)",
+      "cell": "fix-doing-lz-tpp",
+      "model": "claude-sonnet-5-5",
+      "suite": "doing-lz-tpp",
+      "grader": "leaf-read",
+      "unit": "run",
+      "passed": 0,
+      "total": 10
+    },
+    {
+      "label": "fix-doing-lz-tpp: names-ab-23.1 no-names-doing-lz-tpp claude-sonnet-5-5 edited-production (RESULTS.md line 766) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-doing-lz-tpp",
+      "model": "claude-sonnet-5-5",
+      "suite": "doing-lz-tpp",
+      "grader": "edited-production",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "fix-doing-lz-tpp: names-ab-23.1 no-names-doing-lz-tpp claude-sonnet-5-5 green-line (RESULTS.md line 767) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-doing-lz-tpp",
+      "model": "claude-sonnet-5-5",
+      "suite": "doing-lz-tpp",
+      "grader": "green-line",
+      "unit": "run",
+      "passed": 4,
+      "total": 5
+    },
+    {
+      "label": "fix-doing-lz-tpp: names-ab-23.1 no-names-doing-lz-tpp claude-sonnet-5-5 skill-fired (RESULTS.md line 769) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-doing-lz-tpp",
+      "model": "claude-sonnet-5-5",
+      "suite": "doing-lz-tpp",
+      "grader": "skill-fired",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "fix-doing-lz-tpp: names-ab-23.1 no-names-doing-lz-tpp claude-sonnet-5-5 test-untouched-edit (RESULTS.md line 770) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-doing-lz-tpp",
+      "model": "claude-sonnet-5-5",
+      "suite": "doing-lz-tpp",
+      "grader": "test-untouched-edit",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "fix-doing-lz-tpp: names-ab-23.1 no-names-doing-lz-tpp claude-sonnet-5-5 test-untouched-write (RESULTS.md line 771) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-doing-lz-tpp",
+      "model": "claude-sonnet-5-5",
+      "suite": "doing-lz-tpp",
+      "grader": "test-untouched-write",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "fix-doing-lz-tpp: pooled doing-lz-tpp claude-opus-5-5 leaf-read (names-ab-23.1 names and no-names) (cross-day) (pointer text identical on all three trees)",
+      "cell": "fix-doing-lz-tpp",
+      "model": "claude-opus-5-5",
+      "suite": "doing-lz-tpp",
+      "grader": "leaf-read",
+      "unit": "run",
+      "passed": 2,
+      "total": 6
+    },
+    {
+      "label": "fix-doing-lz-tpp: names-ab-23.1 no-names-doing-lz-tpp claude-opus-5-5 edited-production (RESULTS.md line 776) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-doing-lz-tpp",
+      "model": "claude-opus-5-5",
+      "suite": "doing-lz-tpp",
+      "grader": "edited-production",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-doing-lz-tpp: names-ab-23.1 no-names-doing-lz-tpp claude-opus-5-5 green-line (RESULTS.md line 777) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-doing-lz-tpp",
+      "model": "claude-opus-5-5",
+      "suite": "doing-lz-tpp",
+      "grader": "green-line",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-doing-lz-tpp: names-ab-23.1 no-names-doing-lz-tpp claude-opus-5-5 skill-fired (RESULTS.md line 779) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-doing-lz-tpp",
+      "model": "claude-opus-5-5",
+      "suite": "doing-lz-tpp",
+      "grader": "skill-fired",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-doing-lz-tpp: names-ab-23.1 no-names-doing-lz-tpp claude-opus-5-5 test-untouched-edit (RESULTS.md line 780) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-doing-lz-tpp",
+      "model": "claude-opus-5-5",
+      "suite": "doing-lz-tpp",
+      "grader": "test-untouched-edit",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-doing-lz-tpp: names-ab-23.1 no-names-doing-lz-tpp claude-opus-5-5 test-untouched-write (RESULTS.md line 781) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-doing-lz-tpp",
+      "model": "claude-opus-5-5",
+      "suite": "doing-lz-tpp",
+      "grader": "test-untouched-write",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-doing-lz-tpp-invoke: pooled doing-lz-tpp-invoke claude-sonnet-5-5 leaf-read (names-ab-23.1 names and no-names) (cross-day) (pointer text identical on all three trees)",
+      "cell": "fix-doing-lz-tpp-invoke",
+      "model": "claude-sonnet-5-5",
+      "suite": "doing-lz-tpp-invoke",
+      "grader": "leaf-read",
+      "unit": "run",
+      "passed": 0,
+      "total": 10
+    },
+    {
+      "label": "fix-doing-lz-tpp-invoke: names-ab-23.1 no-names-doing-lz-tpp-invoke claude-sonnet-5-5 edited-production (RESULTS.md line 797) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-doing-lz-tpp-invoke",
+      "model": "claude-sonnet-5-5",
+      "suite": "doing-lz-tpp-invoke",
+      "grader": "edited-production",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "fix-doing-lz-tpp-invoke: names-ab-23.1 no-names-doing-lz-tpp-invoke claude-sonnet-5-5 green-line (RESULTS.md line 798) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-doing-lz-tpp-invoke",
+      "model": "claude-sonnet-5-5",
+      "suite": "doing-lz-tpp-invoke",
+      "grader": "green-line",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "fix-doing-lz-tpp-invoke: names-ab-23.1 no-names-doing-lz-tpp-invoke claude-sonnet-5-5 test-untouched-edit (RESULTS.md line 800) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-doing-lz-tpp-invoke",
+      "model": "claude-sonnet-5-5",
+      "suite": "doing-lz-tpp-invoke",
+      "grader": "test-untouched-edit",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "fix-doing-lz-tpp-invoke: names-ab-23.1 no-names-doing-lz-tpp-invoke claude-sonnet-5-5 test-untouched-write (RESULTS.md line 801) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-doing-lz-tpp-invoke",
+      "model": "claude-sonnet-5-5",
+      "suite": "doing-lz-tpp-invoke",
+      "grader": "test-untouched-write",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "fix-doing-lz-tpp-invoke: pooled doing-lz-tpp-invoke claude-opus-5-5 leaf-read (names-ab-23.1 names and no-names) (cross-day) (pointer text identical on all three trees)",
+      "cell": "fix-doing-lz-tpp-invoke",
+      "model": "claude-opus-5-5",
+      "suite": "doing-lz-tpp-invoke",
+      "grader": "leaf-read",
+      "unit": "run",
+      "passed": 0,
+      "total": 6
+    },
+    {
+      "label": "fix-doing-lz-tpp-invoke: names-ab-23.1 no-names-doing-lz-tpp-invoke claude-opus-5-5 edited-production (RESULTS.md line 802) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-doing-lz-tpp-invoke",
+      "model": "claude-opus-5-5",
+      "suite": "doing-lz-tpp-invoke",
+      "grader": "edited-production",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-doing-lz-tpp-invoke: names-ab-23.1 no-names-doing-lz-tpp-invoke claude-opus-5-5 green-line (RESULTS.md line 803) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-doing-lz-tpp-invoke",
+      "model": "claude-opus-5-5",
+      "suite": "doing-lz-tpp-invoke",
+      "grader": "green-line",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-doing-lz-tpp-invoke: names-ab-23.1 no-names-doing-lz-tpp-invoke claude-opus-5-5 test-untouched-edit (RESULTS.md line 805) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-doing-lz-tpp-invoke",
+      "model": "claude-opus-5-5",
+      "suite": "doing-lz-tpp-invoke",
+      "grader": "test-untouched-edit",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-doing-lz-tpp-invoke: names-ab-23.1 no-names-doing-lz-tpp-invoke claude-opus-5-5 test-untouched-write (RESULTS.md line 806) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-doing-lz-tpp-invoke",
+      "model": "claude-opus-5-5",
+      "suite": "doing-lz-tpp-invoke",
+      "grader": "test-untouched-write",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    }
+  ]
+}

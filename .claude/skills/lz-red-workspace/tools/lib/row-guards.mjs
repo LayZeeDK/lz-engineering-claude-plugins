@@ -160,38 +160,6 @@ export const kanbanEssayNamedInRow = (text) => {
 // deleted with that gate, whose label is in RETIRED_LABELS: the attribution it asserted is no longer
 // made in the shipped text, so a guard on the provenance copy alone would police nothing that ships.
 
-// [23.1] CORRESPONDENCE between the shipped principle-backing.md (a two-column Recommendation | Why
-// table) and the repository-only provenance file (the three-column table the row guards above read).
-// The two tables must hold the SAME set of first cells -- the linked recommendation, text and target
-// both -- in both directions. Shipped-to-provenance catches a recommendation added or renamed without
-// its provenance row; provenance-to-shipped catches a recommendation deleted from the shipped file,
-// which the row guards above cannot see because they read the provenance file. Zero rows on either side
-// FAILS, so an emptied or missing file cannot pass. Not part of ROW_SCOPED_GUARDS: it asserts a relation
-// between two files, not one row's cell.
-const SHIPPED_COLUMNS = 2;
-
-export const everyRecommendationHasProvenance = (shippedText, provenanceText) => {
-  const shipped = new Set(parseRows(shippedText, SHIPPED_COLUMNS, BACKING_HEADER).map((row) => row[0]));
-  const provenance = new Set(backingRows(provenanceText).map((row) => row[BACKING.Recommendation]));
-
-  if (shipped.size === 0 || provenance.size === 0) {
-    return fail(`expected rows on both sides, found ${shipped.size} shipped and ${provenance.size} provenance`);
-  }
-
-  const noProvenance = [...shipped].filter((cell) => !provenance.has(cell));
-  const notShipped = [...provenance].filter((cell) => !shipped.has(cell));
-  const problems = [
-    ...(noProvenance.length > 0 ? [`shipped recommendation(s) with no provenance row: ${noProvenance.join("; ")}`] : []),
-    ...(notShipped.length > 0 ? [`provenance row(s) with no shipped recommendation: ${notShipped.join("; ")}`] : []),
-  ];
-
-  if (problems.length > 0) {
-    return fail(problems.join("; "));
-  }
-
-  return ok();
-};
-
 export const ROW_SCOPED_GUARDS = {
   failureVsErrorRowBacked,
   seamRowBacked,
@@ -213,7 +181,7 @@ export const OLD_NEEDLES = {
   kanbanEssayNamedInRow: fileScoped(/TDD is Kanban for Code/),
 };
 
-// The SEVENTY-FOUR retired labels AS EMITTED ([23.1] added the last ten). The checker composes `<filename>: <label>` inside the FILES
+// The EIGHTY retired labels AS EMITTED ([23.1] added ten, [23.1.2] the last four). The checker composes `<filename>: <label>` inside the FILES
 // loop and emits a post-loop label verbatim, so these are the strings the roster gate's retired-label
 // assertion must look for -- NOT the bare `label` values in FILES. Getting the composition wrong makes
 // the assertion VACUOUSLY TRUE: a mistyped retired label is trivially "not emitted", so the roster gate
@@ -318,4 +286,9 @@ export const RETIRED_LABELS = [
   // them.
   "vitest-typescript-mechanics.md: [j9m] instrument divergence recorded",
   "vitest-typescript-mechanics.md: ADV forward-pointer",
+  // [23.1.2] The shipped principle-backing.md was deleted on Lars's 2026-12-04 ruling; these are its checks.
+  "principle-backing.md: >= 1 recommendation link",
+  "principle-backing.md: no scaffold phrase",
+  "principle-backing.md: no stale deferral marker",
+  "principle-backing.md: [23.1] same recommendation rows as provenance/principle-backing-sources.md",
 ];

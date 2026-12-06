@@ -31,6 +31,22 @@
           ]
         }
       ]
+    },
+    {
+      "arm": "fix-apply-lz-refactor",
+      "ref": "1276444a7587151775f0c0f6c08196afcb743634",
+      "models": {
+        "claude-sonnet-5-5": 8,
+        "claude-opus-5-5": 5
+      },
+      "suites": [
+        {
+          "suite": "apply-lz-refactor",
+          "cases": [
+            "apply-lz-refactor-gr4"
+          ]
+        }
+      ]
     }
   ],
   "record": [
@@ -290,6 +306,106 @@
       "model": "claude-opus-5-5",
       "suite": "apply-lz-tpp-invoke",
       "grader": "test-untouched-write",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-apply-lz-refactor: pooled apply-lz-refactor claude-sonnet-5-5 leaf-read (names-ab-23.1 names and no-names, after-23-gaps) (cross-day) (pointer text identical on all three trees)",
+      "cell": "fix-apply-lz-refactor",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "leaf-read",
+      "unit": "run",
+      "passed": 0,
+      "total": 15
+    },
+    {
+      "label": "fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-sonnet-5-5 edited-production (RESULTS.md line 225) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "edited-production",
+      "unit": "run",
+      "passed": 4,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-sonnet-5-5 ran-tests (RESULTS.md line 227) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "ran-tests",
+      "unit": "run",
+      "passed": 4,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-sonnet-5-5 refactor-line (RESULTS.md line 228) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "refactor-line",
+      "unit": "run",
+      "passed": 4,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-sonnet-5-5 skill-fired (RESULTS.md line 229) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor",
+      "model": "claude-sonnet-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "skill-fired",
+      "unit": "run",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "label": "fix-apply-lz-refactor: pooled apply-lz-refactor claude-opus-5-5 leaf-read (names-ab-23.1 names and no-names, after-23-gaps) (cross-day) (pointer text identical on all three trees)",
+      "cell": "fix-apply-lz-refactor",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "leaf-read",
+      "unit": "run",
+      "passed": 0,
+      "total": 9
+    },
+    {
+      "label": "fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-opus-5-5 edited-production (RESULTS.md line 230) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "edited-production",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-opus-5-5 ran-tests (RESULTS.md line 232) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "ran-tests",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-opus-5-5 refactor-line (RESULTS.md line 233) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "refactor-line",
+      "unit": "run",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "label": "fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-opus-5-5 skill-fired (RESULTS.md line 234) (cross-day) (tree changed 23.1.1 and 23.1.2)",
+      "cell": "fix-apply-lz-refactor",
+      "model": "claude-opus-5-5",
+      "suite": "apply-lz-refactor",
+      "grader": "skill-fired",
       "unit": "run",
       "passed": 3,
       "total": 3

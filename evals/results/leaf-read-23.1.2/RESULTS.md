@@ -30,6 +30,16 @@
 | fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-opus-5-5 ran-tests (RESULTS.md line 542) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
 | fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-opus-5-5 test-untouched-edit (RESULTS.md line 543) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
 | fix-apply-lz-tpp-invoke: names-ab-23.1 no-names-apply-lz-tpp-invoke claude-opus-5-5 test-untouched-write (RESULTS.md line 544) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
+| fix-apply-lz-refactor: pooled apply-lz-refactor claude-sonnet-5-5 leaf-read (names-ab-23.1 names and no-names, after-23-gaps) (cross-day) (pointer text identical on all three trees) | 0/15 [0.000, 0.204] | 6/8 | outside |
+| fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-sonnet-5-5 edited-production (RESULTS.md line 225) (cross-day) (tree changed 23.1.1 and 23.1.2) | 4/5 [0.376, 0.964] | 8/8 | outside |
+| fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-sonnet-5-5 ran-tests (RESULTS.md line 227) (cross-day) (tree changed 23.1.1 and 23.1.2) | 4/5 [0.376, 0.964] | 0/8 | outside |
+| fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-sonnet-5-5 refactor-line (RESULTS.md line 228) (cross-day) (tree changed 23.1.1 and 23.1.2) | 4/5 [0.376, 0.964] | 8/8 | outside |
+| fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-sonnet-5-5 skill-fired (RESULTS.md line 229) (cross-day) (tree changed 23.1.1 and 23.1.2) | 5/5 [0.566, 1.000] | 8/8 | inside |
+| fix-apply-lz-refactor: pooled apply-lz-refactor claude-opus-5-5 leaf-read (names-ab-23.1 names and no-names, after-23-gaps) (cross-day) (pointer text identical on all three trees) | 0/9 [0.000, 0.299] | 3/5 | outside |
+| fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-opus-5-5 edited-production (RESULTS.md line 230) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
+| fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-opus-5-5 ran-tests (RESULTS.md line 232) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
+| fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-opus-5-5 refactor-line (RESULTS.md line 233) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
+| fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-opus-5-5 skill-fired (RESULTS.md line 234) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
 
 ## Arm fix-apply-lz-tpp
 
@@ -79,9 +89,31 @@
 | apply-lz-tpp-invoke | with | claude-opus-5-5 | test-untouched-edit | 5/5 |
 | apply-lz-tpp-invoke | with | claude-opus-5-5 | test-untouched-write | 5/5 |
 
+## Arm fix-apply-lz-refactor
+
+- Ref: 1276444a7587151775f0c0f6c08196afcb743634
+- claude-sonnet-5-5: 8 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 5 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $5.19
+- Wall clock (summed): 1094 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| apply-lz-refactor | with | claude-sonnet-5-5 | edited-production | 8/8 |
+| apply-lz-refactor | with | claude-sonnet-5-5 | leaf-read | 6/8 |
+| apply-lz-refactor | with | claude-sonnet-5-5 | ran-tests | 0/8 |
+| apply-lz-refactor | with | claude-sonnet-5-5 | refactor-line | 8/8 |
+| apply-lz-refactor | with | claude-sonnet-5-5 | skill-fired | 8/8 |
+| apply-lz-refactor | with | claude-opus-5-5 | edited-production | 5/5 |
+| apply-lz-refactor | with | claude-opus-5-5 | leaf-read | 3/5 |
+| apply-lz-refactor | with | claude-opus-5-5 | ran-tests | 5/5 |
+| apply-lz-refactor | with | claude-opus-5-5 | refactor-line | 5/5 |
+| apply-lz-refactor | with | claude-opus-5-5 | skill-fired | 5/5 |
+
 ## With and without
 
 | Suite | Arm | Verdict |
 |---|---|---|
 | apply-lz-tpp | fix-apply-lz-tpp | no without arm |
 | apply-lz-tpp-invoke | fix-apply-lz-tpp-invoke | no without arm |
+| apply-lz-refactor | fix-apply-lz-refactor | no without arm |

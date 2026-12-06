@@ -12,7 +12,8 @@
 // [23.1] TARGET. The table these guards read moved from the shipped principle-backing.md to the
 // repository-only provenance/principle-backing-sources.md, with one first-cell label changed (the
 // naming row reads `Three-part naming`); the checker hands them that file's text, and their labels name
-// that file. The correspondence guard below keeps its rows in step with the shipped file.
+// that file. The shipped file, and the correspondence guard that kept the two in step, were deleted in
+// 23.1.2.
 //
 // [lc9] SCOPE NOW. Four row-scoped guards, all over the provenance table. The count-re-derivation half
 // of this module -- and the two row-scoped guards keyed on rows of the development-time test-double

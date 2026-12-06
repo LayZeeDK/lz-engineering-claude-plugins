@@ -389,8 +389,8 @@ check("kanbanEssayNamedInRow: row citing the BOOK instead of the essay -> FAIL",
 check("kanbanEssayNamedInRow: empty text -> FAIL (anti-vacuity)", verdict(ROW_SCOPED_GUARDS.kanbanEssayNamedInRow("")), false);
 
 // -- [23.1] Case 5, mockistCounterpointRowAttributed, is deleted with its guard (retired with the N7
-// attribution gate). BACKING keeps the mockist row: the parseRows count and the correspondence fixtures
-// below use it.
+// attribution gate). BACKING keeps the mockist row: the parseRows count uses it (the correspondence
+// fixtures that also used it were deleted in 23.1.2).
 
 // -- exactly-one-row rule: a DUPLICATED row must FAIL as loudly as a missing one, or the guard silently
 // asserts about whichever copy it happened to find first.

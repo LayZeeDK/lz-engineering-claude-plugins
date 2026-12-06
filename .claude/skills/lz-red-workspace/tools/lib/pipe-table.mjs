@@ -17,23 +17,23 @@
 // pipe, which a bare `line.split("|")` miscounts as a cell boundary.
 //
 // [23.1] TARGET. The principle-backing table named below moved, with one first-cell label changed, to the repository-only
-// provenance/principle-backing-sources.md; the shipped principle-backing.md keeps a two-column
-// Recommendation | Why table that `parseRows` reads only for the correspondence guard.
+// provenance/principle-backing-sources.md. The shipped copy, a two-column Recommendation | Why table
+// that `parseRows` read only for the correspondence guard, was deleted in 23.1.2 along with that guard.
 //
-// SCOPE. `parseRows` has exactly ONE cell-level target left: principle-backing.md. The second target it
+// SCOPE. `parseRows` has exactly ONE cell-level target left: provenance/principle-backing-sources.md. The second target it
 // was originally measured against was the test-double vocabulary map, which quick-260729-lc9 removed
 // from the shipped tree entirely -- so that document's census is deleted here rather than carried under
 // a new heading, because a measurement of a file this module no longer reads is a stale claim by
 // construction. The general rule, which every comment in this workspace's instruments follows: state
 // the invariant, not a number a later change can falsify.
 //
-// MEASURED against that one target at authoring time (2026-07-29), which is what makes the narrow shape
-// safe TODAY:
+// MEASURED against these tables at authoring time (2026-07-29), when they still lived in the shipped
+// principle-backing.md (deleted in 23.1.2), which is what made the narrow shape safe then:
 //   principle-backing.md    -- 37 lines start with `|`, every one splits to exactly 5 parts
 //     (3 columns), 2 separator rows, 2 header rows, 33 data rows, 0 empty data cells.
 // The two principle-backing tables share a column count and a header first cell, so ONE call returns
-// the data rows of BOTH. That is wanted: every guard over that file asks about a row, not about which
-// of the two tables holds it.
+// the data rows of BOTH. That is wanted: every guard over the provenance file asks about a row, not
+// about which of the two tables holds it.
 //
 // `scanTables` and `findLinkTargets`, by contrast, are GENERAL over any tree a caller hands them, so
 // they carry no per-file measurement at all and none may be added: their callers assert what they SAW

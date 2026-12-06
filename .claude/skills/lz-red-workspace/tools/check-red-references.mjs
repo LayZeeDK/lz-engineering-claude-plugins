@@ -94,7 +94,7 @@ const REFERENCES = path.join(repoRoot, "plugins", "lz-tdd", "skills", "lz-red", 
 // The lz-red skill ROOT (parent of references/). The SKILL.md FILES entry resolves against it via a
 // per-entry `dir` override, since the checker otherwise reads only references/ (Pitfall 2).
 const SKILL_ROOT = path.join(repoRoot, "plugins", "lz-tdd", "skills", "lz-red");
-// [23.1] The repository-only source map behind principle-backing.md. Phase 23.1 moved the Source and
+// [23.1] The repository-only source map behind principle-backing.md (deleted in 23.1.2). Phase 23.1 moved the Source and
 // Access tier columns out of the shipped file (the shipped tree names no people or works), so every
 // guard whose needle is a source, a tier or a name reads this file instead, under a label naming it.
 const PROVENANCE_PATH = path.join(here, "..", "provenance", "principle-backing-sources.md");

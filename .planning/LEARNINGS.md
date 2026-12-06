@@ -150,3 +150,865 @@ The recorded 13/13 cell reproduced 10/13, outside its Wilson interval; EVH-09 pa
 
 **Impact:** the reproduction gate cannot be read as green for that cell.
 **Source:** 22.1-06-SUMMARY.md, 22.1-VERIFICATION.md
+
+## phase-23 decisions Build the skill-contract check first and prove it RED before any skill text changes
+
+`tools/evals/check-skills.ts` was written and committed before the conversion, with a recorded RED baseline of 64
+problems at efb6c11; each later plan turned part of it GREEN. It grades every doing skill's report line through the
+committed 22.1 graders (`readGraders` + `gradeRun`) instead of copying their regexes, and imports `publicContact` and
+`emailShaped` from check-cases.ts so the two hygiene scans share one allowlist.
+
+**Rationale:** Every later acceptance becomes a measurement, so "the skill now does the step" is a falsifiable claim
+rather than a review opinion; one grader source and one allowlist cannot drift apart.
+**Source:** 23-01-PLAN.md, 23-01-SUMMARY.md
+
+## phase-23 decisions Convert lz-red first as the tracer, then copy its shape to lz-tpp and lz-refactor
+
+lz-red got `## Doing the step`, the `- Doing mode:` / `- Explain mode:` labels and graded RED examples first; lz-tpp
+and lz-refactor followed the same shape. Transitional mode-gate regexes accepted both label sets until Plan 05 retired
+the old ones.
+
+**Rationale:** lz-red's procedure already wrote the test and only one clause and one paragraph forbade running it, so
+it was the thinnest full slice through skill text, references, routing gate, evasions suite and the new check.
+**Source:** 23-02-PLAN.md, 23-02-SUMMARY.md, 23-04-SUMMARY.md, 23-05-SUMMARY.md
+
+## phase-23 decisions lz-tdd-coach routes to the existing references in place and never copies them
+
+The coach links all 23 top-level references through `${CLAUDE_PLUGIN_ROOT}` paths and reaches catalog and smell leaves
+through a one-paragraph naming rule. Paths that contain a person's name in lower case stay as paths, because the files
+do not move (D-14); the prose beside each names only the topic.
+
+**Rationale:** Listing every leaf would add over 150 lines and repeat the indexes; links in place keep one copy of each
+reference.
+**Source:** 23-03-SUMMARY.md
+
+## phase-23 decisions The green step runs the new test, then the changed module's tests (D-04), not the whole suite
+
+The 23-04 executor shipped "the whole suite" because the orchestrator brief said so; the orchestrator reverted that in
+cbd7eaf to match D-04. Plan 23-10 later moved the module run before the edit as well as after it.
+
+**Rationale:** D-04 is a recorded phase decision; a brief that contradicts it is a mistake, not an override.
+**Source:** 23-04-SUMMARY.md, 23-10-SUMMARY.md
+
+## phase-23 decisions A refactoring that turns a test red is undone and the step stops; undo never goes through git
+
+The plan's "take a smaller one" was not shipped. Undo means reversing the skill's own edits, never `git checkout`,
+`restore`, `stash` or `reset`, which would discard the developer's uncommitted work (review finding U5-3). The refactor
+run keeps the project's own test command rather than a module-only run (U5-4 left open on purpose).
+
+**Rationale:** A refactoring can break callers outside the changed module, so a module-only run would miss what the
+refactor step most needs to catch; git-level undo destroys work the skill did not make.
+**Source:** 23-05-SUMMARY.md
+
+## phase-23 decisions Mark the two doing-lz-refactor refactor-line rows not comparable instead of widening the grader
+
+The doing suites give the model no shell, so a run that follows the converted lz-refactor writes
+`REFACTOR: <names> -- tests not run (no shell tool)`, which refactor-line rejects by design. Claude resolved the
+23-08 Blocked item by the alternative: no grader change, both rows labelled not comparable.
+
+**Rationale:** AFK ruling 3 (2026-11-26) made refactor-line score shell runs only and check-skills enforces it;
+widening the grader would reverse a recorded ruling for two rows.
+**Source:** 23-08-SUMMARY.md, 23-AFK-LOG.md
+
+## phase-23 decisions Template overlays go in before the arm, and a single overlay stays a string
+
+`buildTemplate` now copies overlays (a string or an ordered non-empty list) before it arms the approvals snapshot. An
+existing string overlay is not converted to a list.
+
+**Rationale:** An overlay must be able to change what the snapshot records (the green templates remove the Conjured
+item from it); keeping strings as strings leaves existing template folder names and hashes unchanged.
+**Source:** 23-09-SUMMARY.md
+
+## phase-23 decisions lz-tpp stops on a test that was red before the green step (Lars's gap-2 ruling)
+
+lz-tpp runs the module's tests before editing; a pre-existing red test stops the step with nothing to undo. The stop
+sentence names each failing test as the runner prints it and says what the developer needs to do: make it pass or mark
+it skipped with the framework's own skip. lz-tpp never deletes, comments out, skips or edits it, and never reports a
+count that leaves it out. GREEN grammar and grader unchanged. Lars ruled "1: OK" after oracle reports from xUnit Test
+Patterns and Canon TDD.
+
+**Rationale:** Sonnet wrote GREEN over pre-existing red tests in 7 of 10 runs; running the tests first makes the stop
+cheap and leaves nothing to revert.
+**Source:** 23-10-SUMMARY.md, 23-AFK-LOG.md
+
+## phase-23 decisions Keep D-01: only an explicit ask to explain goes to lz-tdd-coach
+
+A question about the developer's code gets the step done (D-01); an ask to explain, define or look up an idea goes to
+the coach (D-14). Lars chose option (A), "1: OK", and trigger-lz-refactor-06, -07 and -09 were retagged to expect the
+coach (4e9b39d). The extension of the rule to lz-red and lz-tpp is Claude's reading of Lars's "2: OK", told to Lars.
+
+**Rationale:** Moving the explain triggers to the coach had pulled real doing asks ("which refactoring fits here?") away
+from lz-refactor; the explicit-ask line restores them without taking explanation asks from the coach.
+**Source:** 23-11-SUMMARY.md, 23-AFK-LOG.md
+
+## phase-23 decisions Gap 1 is measured by refactor-line plus a transcript scan, not by loop-lines
+
+loop-lines reads only the final message, and D-05 gives each step exactly one report line written at the end of that
+step. Lars answered Question A with "1: OK": refactor-line on the final message plus a transcript scan (lz-refactor
+loaded, RED, GREEN and REFACTOR in order across the run's messages, each goal behaviour tested) is gap 1's evidence;
+loop-lines is still reported beside it.
+
+**Rationale:** Changing the skill to repeat lines would break D-05; changing loop-lines would break D-09; a recorded
+decision moves only with Lars.
+**Source:** 23-12-SUMMARY.md, 23-AFK-LOG.md
+
+## phase-23 decisions Close Phase 23 with three overrides deferred to Phase 23.1.1, "not accepted as is"
+
+The Sonnet loop output (truth 5), trigger-lz-refactor Sonnet recall 21/25 (truth 13) and the unexercised advice-only
+path (truth 9) passed by override, each deferred to Phase 23.1.1 with ROADMAP tracking. Lars's ruling, verbatim: "1:
+OK". 23.1.1's cap went from 25 to about 31 USD to add a loop re-run and an advice-only eval case.
+
+**Rationale:** What Phase 23 delivers is measured (doing step on all three skills, the D-02 stop, D-05 lines, coach
+split, the loop on Opus); the remaining items are Sonnet-side or measurement-side and 23.1.1 must re-measure them rather
+than inherit this verdict.
+**Source:** 23-VERIFICATION.md
+
+## phase-23 decisions A paid run books a timing-sensitive lock only when its run set sets `timing`
+
+Lars approved dropping the timing-sensitive flag for the rest of 23-12 ("1: OK"); a603dc6 added a per-run-set `timing`
+setting, default off. Units 3 to 9 of 23-12 ran on a plain heavy slot with wall clock recorded as not measured.
+
+**Rationale:** The harness had booked every paid run as timing-sensitive, which blocks other sessions more than the
+measurement needs.
+**Source:** 23-12-SUMMARY.md, 23-AFK-LOG.md
+
+## phase-23 decisions README "will not do" bullets claim only what each SKILL.md states
+
+"Commit unless asked" appears for lz-refactor only, because lz-red's and lz-tpp's SKILL.md say nothing about
+committing. If the no-commit rule should hold for all three, it goes into those SKILL.md files first.
+
+**Rationale:** The README would otherwise claim behaviour the skills do not state (T-23-21).
+**Source:** 23-07-SUMMARY.md
+
+## phase-23 decisions Fowler Sources go to Phase 23.1's ATTRIBUTION.md, not into shipped references
+
+D-11 item C9 was not added to the shipped references; Lars approved the move with "2: OK".
+
+**Rationale:** D-16 puts source attribution in one shipped ATTRIBUTION.md rather than spreading it through references.
+**Source:** 23-07-SUMMARY.md, 23-AFK-LOG.md
+
+## phase-23 lessons A regex change alone left the mode gate GREEN on the old label
+
+Changing the mode-gate split to read only `- Doing mode:` / `- Explain mode:` did not fail on an old `- Coach mode:`
+label: without the new label the split kept the whole section and admission passed on its tokens. A label-presence
+check was needed, then evasion entries M18a and M18b to keep proving it.
+
+**Context:** Found by the 23-05 mutation proof on a temp copy; a selector edit is not proven until a mutation turns the
+gate RED.
+**Source:** 23-05-SUMMARY.md
+
+## phase-23 lessons The grader review missed that fixture red tests meet the converted stop rules
+
+The gilded-rose templates held the kata's `should foo` placeholder and an armed snapshot recording old Conjured
+behaviour. The converted lz-tpp stopped or wrote `2 of 4 tests green` (green-line 0/8), and lz-refactor refused to
+refactor without a green safety net (edited-production fell to 3/5, 0/3, 0/5, 0/3). Step 6a of the 23-08 grader review
+did not catch it; four gap plans and a second paid run followed.
+
+**Context:** A skill that adds stop rules changes what a fixture's pre-existing failures do; check that the template is
+green apart from the step's own test before a paid run.
+**Source:** 23-08-SUMMARY.md, 23-09-PLAN.md, 23-AFK-LOG.md
+
+## phase-23 lessons A new grader that passes every saved run, violators included, does not discriminate
+
+names-prior-red matched `should foo`, which also names a green approvals test, so it passed 8 of 8 saved runs including
+the two that wrote GREEN over the red test. The prior-red case also had no grader for "change no code" (CR-01); a run
+that edited `app/gilded-rose.ts` and only left out the GREEN line passed all eight graders.
+
+**Context:** The free re-grade showed the 8/8 but the plan read it as fine; the code review caught both before the paid
+23-12 run, which added production-untouched graders and narrowed the pattern.
+**Source:** 23-REVIEW.md, 23-10-SUMMARY.md, 23-12-SUMMARY.md
+
+## phase-23 lessons loop-lines reads only the final message
+
+A slim run's `lastMessage` is the final assistant text. Opus runs that wrote RED lines in earlier messages failed
+loop-lines while working as D-05 asks; in 23-12 every Opus loop run failed loop-lines and passed refactor-line.
+
+**Context:** A grader that reads one message cannot judge a multi-step loop; the gap-1 measure moved to refactor-line
+plus a transcript scan.
+**Source:** 23-12-SUMMARY.md
+
+## phase-23 lessons The template cache key ignored overlay content, and nothing proved the green templates green
+
+The folder name and `sameRecipe` hashed only the recipe JSON, so an overlay change reused a stale folder (WR-02). The
+"green" claim rested on one manual measurement, with no build-time proof (WR-03). Both were fixed before 23-12: overlay
+tree ids in the key and a `"green": true` build check.
+
+**Context:** A cache keyed on a path rather than its content serves stale fixtures without warning.
+**Source:** 23-REVIEW.md, 23-12-SUMMARY.md
+
+## phase-23 lessons Worktree executors without `node_modules` could not run `npm run check` as one command
+
+Plans 23-04, 23-06, 23-07, 23-08 and 23-10 ran every step but `tsc` one by one, since `tsc` exits 1 with TS2688 and
+installing was not allowed. From 23-08 Task 3, 23-09, 23-11 and 23-12 on, executors ran `npm ci --ignore-scripts` from
+the committed lockfiles in worktrees whose `node_modules` did not link into the main checkout.
+
+**Context:** Briefs for worktree executors should say up front whether a clean install is allowed, or the orchestrator
+must run the full checks after the merge.
+**Source:** 23-04-SUMMARY.md, 23-10-SUMMARY.md, 23-11-SUMMARY.md, 23-12-SUMMARY.md
+
+## phase-23 lessons Worktree isolation refuses the GSD plan-commit ledger in the shared git folder
+
+Executors could not write the ledger under `.git/worktrees/<id>/`; each recorded the base commit in the SUMMARY
+frontmatter and measured `commits` with `git rev-list --count <base>..HEAD` instead.
+
+**Context:** Recurred in 23-02, 23-03, 23-04, 23-10 and 23-12; plan for it rather than rediscovering it per plan.
+**Source:** 23-02-SUMMARY.md, 23-03-SUMMARY.md, 23-10-SUMMARY.md
+
+## phase-23 lessons Reviewer gates belong to the orchestrator, because executors have no Agent tool
+
+Every skill-text plan left its G1 gate (contract reviewer plus unprimed reviewer) for the orchestrator after the merge,
+and the fixes landed in follow-up commits.
+
+**Context:** Plans that put a review gate inside a task cannot be met by the executor; the gate runs after the executor
+returns.
+**Source:** 23-04-SUMMARY.md, 23-10-SUMMARY.md
+
+## phase-23 lessons An orchestrator brief that contradicts a recorded decision gets followed
+
+The 23-04 executor ranked the brief over the plan and shipped "run the whole suite", contradicting D-04; the
+orchestrator had to revert it.
+
+**Context:** Briefs must quote the CONTEXT decisions they touch, not paraphrase them more loosely.
+**Source:** 23-04-SUMMARY.md
+
+## phase-23 lessons A slot-end guard that misparsed the lock status killed a paid run seconds after it started
+
+The guard broke on the ", pid" suffix of the status line, stopped the 23-08 unit 2 tree right after the acquire and
+released the lock. Its outer loop re-armed, so the old guard was still running later and would have acted on the next
+acquire.
+
+**Context:** A guard should exit without stopping anything when it cannot parse, and stale guards must be stopped once
+replaced.
+**Source:** 23-08-SUMMARY.md, 23-AFK-LOG.md
+
+## phase-23 lessons Unprimed reviewer records lived only in the session transcript
+
+The 23-02 and 23-03 gates had unprimed reviewers, but no SUMMARY named them; the orchestrator recovered the records
+from transcript eb5dc786 so Question B was not needed.
+
+**Context:** Name each reviewer (and which one was unprimed) in the plan SUMMARY when the gate closes.
+**Source:** 23-12-SUMMARY.md, 23-AFK-LOG.md
+
+## phase-23 lessons Moving explain triggers to the coach cost lz-refactor its triggering
+
+After the conversion trigger-lz-refactor skill-fired fell to Sonnet 12/25 and Opus 12/15 (baseline 25/25, 15/15), and
+trigger-lz-red Opus to 11/17. The explicit-explanation boundary brought lz-red back to baseline and lz-refactor to
+21/25 and 15/15; Sonnet's 21/25 is still below the baseline interval.
+
+**Context:** Description edits that move triggers between skills need the trigger suites re-run, not only the routing
+gate.
+**Source:** 23-08-SUMMARY.md, 23-12-SUMMARY.md
+
+## phase-23 lessons Per-line substring checks miss phrases split by a line wrap or read through CRLF
+
+The variant single-axis check joins added lines and collapses whitespace before matching, and splits on `/\r?\n/`; a
+phrase split between an added line and an unchanged line (V6-3) is still not caught.
+
+**Context:** SKILL.md prose is hard-wrapped; a text guard over it must match across wraps.
+**Source:** 23-06-SUMMARY.md
+
+## phase-23 lessons A stale scratchpad file with the same name gave a commit the wrong subject
+
+The first 23-01 Task 1 commit took a message file left by an earlier session; it was amended before push. Later
+message files used names unique to the plan.
+
+**Context:** Commit-message files in a shared scratchpad need names unique to the plan or task.
+**Source:** 23-01-SUMMARY.md
+
+## phase-23 patterns Instrument-first RED baseline
+
+Write the check, prove it RED on today's text and record the full output, then let each plan turn its part GREEN.
+
+**When to use:** Any phase whose acceptance is a text or behaviour contract that a script can measure.
+**Source:** 23-01-SUMMARY.md
+
+## phase-23 patterns Tracer slice, then copy the proven shape
+
+Convert the thinnest complete slice first (lz-red), keep transitional selectors that accept both shapes, then tighten
+them when the last slice lands.
+
+**When to use:** The same structural change across several sibling skills or modules.
+**Source:** 23-02-PLAN.md, 23-05-SUMMARY.md
+
+## phase-23 patterns Mutation proof on a temp copy through a root override
+
+Copy the plugin and corpus into a temp folder, mutate one label, run the gate with `RGR_ROUTING_ROOT` pointed at the
+copy, print FAIL, SUMMARY and exit code, and delete the copy in a `finally`.
+
+**When to use:** Proving a gate catches a change without touching the real tree.
+**Source:** 23-05-SUMMARY.md
+
+## phase-23 patterns Content-hash stamp beside generated trees
+
+Build mode deletes the stamp, runs the builder and writes a new stamp (source digest plus a digest per built tree) only
+on exit 0; verify fails on a missing or stale stamp, a tree edited after the build, or a missing file.
+
+**When to use:** Any generated tree that later runs depend on and that can go stale silently.
+**Source:** 23-06-SUMMARY.md
+
+## phase-23 patterns Free stub dry run, then a budget check before every paid unit
+
+Plan runs with `planRuns`, run the plugin-eval suites against stubs (pluginTree checked on every result), price per
+unit from measured means, then before each unit check
+`spent + 1.10 x ratio x (this unit + rechecks listed + every later unit) <= cap` and write the line before starting.
+
+**When to use:** Any metered eval run under a USD cap.
+**Source:** 23-08-SUMMARY.md, 23-12-SUMMARY.md
+
+## phase-23 patterns Free re-grade of saved runs before a paid run
+
+Grade the new case's graders against saved transcripts with `readGraders`, `gradeRun` and `runEvidence` to see which
+runs they pass and fail before spending.
+
+**When to use:** Adding or changing a grader whose behaviour can be checked on runs already paid for; read a grader
+that passes every run as a warning.
+**Source:** 23-10-SUMMARY.md
+
+## phase-23 patterns Minimal-pair boundary trigger cases
+
+Pairs that share the code and setting and differ only in the explicit explanation ask, tagged `boundary`, never
+`baseline`; quiet prompts avoid "no code changes" clauses that would pull toward the advice path.
+
+**When to use:** Pinning a routing line between two skills.
+**Source:** 23-11-SUMMARY.md
+
+## phase-23 patterns Contract reviewer plus an unprimed reviewer, with re-check rounds
+
+One reviewer briefed with the plan's must_haves, rulings and rule list; one with a neutral from-scratch brief. The
+orchestrator fixes, then the same reviewers re-check until findings are closed, declined with a reason, or carried.
+
+**When to use:** Every skill or reference text change (D-10, AGD-11).
+**Source:** 23-05-SUMMARY.md, 23-10-SUMMARY.md, 23-11-SUMMARY.md
+
+## phase-23 patterns One fixture per grader key, check-cases RED then GREEN
+
+Write the case's graders, run check-cases to see "has no fixture" for each new key, then add pass and fail fixtures
+with real near misses.
+
+**When to use:** Adding eval cases with new grader keys.
+**Source:** 23-10-SUMMARY.md, 23-11-SUMMARY.md, 23-REVIEW.md
+
+## phase-23 patterns Source rule and comparability labels for before/after tables
+
+Re-graded baseline cells are read from the Notes, never the table; rows run on changed fixtures carry
+`(fixture changed 23-09)`; rows a grader cannot score are marked not comparable.
+
+**When to use:** Comparing a new eval arm with a baseline that was re-graded or ran on other fixtures.
+**Source:** 23-08-SUMMARY.md, 23-12-SUMMARY.md
+
+## phase-23 patterns Split a heavy unit by the cell's model counts to fit a 30-minute slot
+
+`run` has no run-subset option, so the loop arm ran with `claude-sonnet-5-5: 3` first, then raised to the full counts,
+each part sized from the measured rate of the part before.
+
+**When to use:** A paid unit that may overrun Lars's 30-minute heavy-lock limit.
+**Source:** 23-12-SUMMARY.md
+
+## phase-23 surprises The 23-12 loop arm cost 3.09 USD against 13.38 projected
+
+The projection assumed three cycles per run; each run finished in one or two cycles because the red step wrote the
+three goal behaviours' tests together.
+
+**Impact:** 23-12 spent 32.84 of the 55 USD cap (0.75 of the 44.05 projection). It also exposed that the red step
+writes several tests at once, now part of 23.1.1's scope ("one test at a time in the red step").
+**Source:** 23-12-SUMMARY.md, 23-VERIFICATION.md, 23-AFK-LOG.md
+
+## phase-23 surprises 23-08 also came in under its projection, but per suite the costs scattered
+
+23-08 spent 47.97 of 60 USD; the loop cost 3.20 against its 7.73 projection, while apply-lz-tpp ran 1.37 times its
+projection. In 23-12 apply-lz-refactor-invoke ran 1.31 times and the trigger unit 1.07 times.
+
+**Impact:** Per-suite means from earlier runs miss by up to a third either way; the per-unit stop ratio is what keeps
+the cap safe.
+**Source:** 23-08-SUMMARY.md, 23-12-SUMMARY.md
+
+## phase-23 surprises Plan token estimates were far above the recorded actuals
+
+Plans estimated 55000 to 150000 tokens; SUMMARY `actuals.tokens` record 2000 to 10100 (for example 23-01 110000 vs
+9700, 23-10 65000 vs 5100, 23-03 70000 vs 2000). 23-05 records its figure as unmeasured.
+
+**Impact:** Claude's reading, not stated in the artifacts: the two fields likely count different things, so a
+calibration from them would mislead until it is clear what each field counts.
+**Source:** 23-01-PLAN.md, 23-01-SUMMARY.md, 23-03-SUMMARY.md, 23-05-SUMMARY.md, 23-10-PLAN.md, 23-10-SUMMARY.md
+
+## phase-23 surprises The first verification found three gaps, and the phase grew from 8 to 12 plans
+
+gsd-verifier returned gaps_found 17/23: the loop never reached REFACTOR, Sonnet wrote GREEN over pre-existing red tests
+7 of 10, and triggering regressed. Gap plans 23-09 to 23-12 and a second paid run followed.
+
+**Impact:** Four more plans, two more review gates and 32.84 USD more spend before the phase could close.
+**Source:** 23-AFK-LOG.md, 23-09-PLAN.md, 23-12-PLAN.md
+
+## phase-23 surprises In 23-08 no loop run reached REFACTOR, though the report lines did reach the final message
+
+apply-loop loop-lines and refactor-line were 0/8; runs ended with RED and GREEN or no line, and 2 Opus runs offered the
+next step instead. After 23-10, 7 of 8 plugin runs loaded lz-refactor and wrote a REFACTOR line.
+
+**Impact:** The lz-tpp to lz-refactor hand-off needed explicit "without asking" loop wording in all three skills.
+**Source:** 23-08-SUMMARY.md, 23-12-SUMMARY.md
+
+## phase-23 surprises doing-lz-tpp-invoke stopped discriminating because the converted skill edits on invoke
+
+edited-production went from 0/5 and 0/3 to 5/5 and 3/3 on the with side, so both sides edit and the suite no longer
+separates them.
+
+**Impact:** A behaviour change in the skill can erase the with/without contrast a suite relied on; read
+"discriminates" per suite after each conversion.
+**Source:** 23-08-SUMMARY.md
+
+## phase-23 surprises A Sonnet loop run wrote a REFACTOR line without loading lz-refactor
+
+In 23-12 Sonnet run 4 loaded lz-red and lz-tpp only, yet ended with a REFACTOR line.
+
+**Impact:** A report line alone does not prove the skill ran; the transcript scan's "Skills loaded" column is needed
+beside the line graders.
+**Source:** 23-12-SUMMARY.md
+
+## phase-23 surprises trigger-lz-red-38 kept lz-red quiet on Sonnet but never loaded the coach
+
+coach-fired 0/5 on Sonnet, 3/3 on Opus; the 23-11 re-check had read this case at medium confidence.
+
+**Impact:** Recorded as an advisory; 23.1.1 keeps case 38 unchanged and adds a realistic coach case.
+**Source:** 23-12-SUMMARY.md, 23-VERIFICATION.md
+
+## phase-23 surprises The converted lz-refactor refused to refactor on a red placeholder and asked to run jest
+
+Several 23-08 apply-lz-refactor runs asked to run `npx jest`, which is not on the allow list, and asked Lars to fix the
+placeholder, as its stop rule demands; on the old text the model refactored anyway.
+
+**Impact:** Stop rules that work as written can read as regressions on an imperfect fixture; this fed the 23-09
+green templates.
+**Source:** 23-08-SUMMARY.md
+
+## phase-23 surprises Plan facts measured at planning time had moved by execution
+
+Plans 02-05 had added a lead-in paragraph inside step 1 of all three skills, though 23-06 said no plan edits step 1;
+the variant trees built at `<repo>/out/`, not `variants/out/`; `.oracle/clean-code/` existed, so RCM moved to the
+in-oracle list in PROJECT.md.
+
+**Impact:** Executors re-measured the plan's "Measured at HEAD" facts before editing, which caught each difference.
+**Source:** 23-06-SUMMARY.md, 23-07-SUMMARY.md
+
+## phase-23 surprises Usage limits, pauses and an account switch interrupted both paid runs
+
+23-08 stopped at a 5-hour usage limit in unit 2, lost two runs to the guard error, and waited out two Lars pauses
+("All heavy work must pause between 10:50 and 12:10 today"); 23-12 held after unit 2 for an account switch and a
+harness change. The refused runs recorded no cost and no run was lost twice.
+
+**Impact:** Paid runs must be resumable unit by unit with per-unit commits; both runs finished inside their caps
+despite the stops.
+**Source:** 23-08-SUMMARY.md, 23-12-SUMMARY.md, 23-AFK-LOG.md
+
+## phase-23.1 decisions Names A/B redesigned as names-only, apples to apples
+
+Plan 08's option C run set was replaced by a names-restored tree (HEAD's plugins/lz-tdd with only names, citations
+and Sources put back) run against the no-names tree the same day, interleaved, on the apply core plus six doing
+suites. Triggers, renames and loops go to separate runs.
+
+**Rationale:** Lars, 2026-12-01, verbatim: "1: Can we isolate a more apples-to-apples names (reused) vs. no-names run?", then "1: OK".
+**Source:** 23.1-08-SUMMARY.md (Redesign), .planning/STATE.md
+
+## phase-23.1 decisions Pre-registered rule: any outside-below verdict reads "no-names does worse"
+
+A no-names share below the lower bound of the names-restored 95% Wilson interval counts as worse; the rule was fixed
+before the runs, and outside-above verdicts are reported only.
+
+**Rationale:** a fixed reading rule keeps the verdict from being chosen after seeing the data.
+**Source:** 23.1-08-SUMMARY.md (Verdict), evals/results/names-ab-23.1/RESULTS.md
+
+## phase-23.1 decisions Keep the shipped no-names text despite the rule's reading
+
+The rule read "no-names does worse" (5 of 170 below; chance about 4.3). Lars answered "1: OK" to Claude's
+recommendation to keep the no-names text.
+
+**Rationale:** 5 is near chance, 3 of the 5 are Opus leaf-read at n=3, and 3 verdicts point the other way.
+**Source:** 23.1-08-SUMMARY.md (Blocked on Lars), .planning/STATE.md
+
+## phase-23.1 decisions Phase 23.1.2 inserted for reference reading
+
+The leaf-read rows were not acted on inside 23.1; a separate reference-reading lift phase, 23.1.2, was inserted
+2026-12-03 on Lars's verbatim "1: OK".
+
+**Rationale:** a targeted leaf-read test is a separate, priced run, not part of the names decision.
+**Source:** .planning/STATE.md
+
+## phase-23.1 decisions Heavy lock replaced by a scratch stub for parts 4-8
+
+After Lars's "Do not use heavy locks anymore. No other sessions are running.", the runner pointed LZ_EVAL_HEAVY_LOCK
+at a scratch stub that exits 0, since the harness has no opt-out. No committed code changed. Recorded as accepted
+deviation AR-23.1-01.
+
+**Rationale:** Lars's ruling; the lock coordinates sessions and is not a security control.
+**Source:** 23.1-AFK-LOG.md, 23.1-SECURITY.md
+
+## phase-23.1 decisions Checks take their needles from ATTRIBUTION.md
+
+check-citations derives author and title needles from the shipped ATTRIBUTION.md (creditNeedles), plus a fixed label
+list for abbreviations the file cannot express (GoF, GOOS, TDDbE, WELC, xUTP). Concept collisions go in a reasoned
+allowlist (D-06), added only after a RED-run hit.
+
+**Rationale:** one owner for the credited works; the check follows the attribution file.
+**Source:** 23.1-01-SUMMARY.md, 23.1-02-SUMMARY.md, 23.1-REVIEW-FIX.md, 23.1-VERIFICATION.md
+
+## phase-23.1 decisions Review fixes scoped to WR-01..04; IN-01..04 left open
+
+The fixer took the four warnings only; the four info findings stay open and recorded.
+
+**Rationale:** orchestrator scope for the required code review gate.
+**Source:** 23.1-REVIEW-FIX.md
+
+## phase-23.1 lessons A first names-restored tree was not names-only
+
+Reverse-applying the sweep commits brought back 13 non-name changes (titles, access tiers, relabelled fields,
+duplicated sentences, a .planning link). A neutral reviewer of the 8203c8a4..a5b659b2 diff found them; fix 3672f4ac
+made the tree names-only.
+
+**Context:** an A/B arm built by reverting commits needs its own diff review before it is run.
+**Source:** 23.1-08-SUMMARY.md (section 1a)
+
+## phase-23.1 lessons Pattern checks had gaps in both directions
+
+check-provenance missed heading levels and list/bold/quote forms of Source notes (WR-01); check-citations missed
+short titles, acronyms and all-caps surnames (WR-02) while flagging ordinary words like wake, north and helm (WR-03).
+
+**Context:** each was measured with a probe line; fixes started from failing tests.
+**Source:** 23.1-REVIEW.md, 23.1-REVIEW-FIX.md
+
+## phase-23.1 lessons A no-op entry hid behind existsSync
+
+check-crossrefs listed a red-green-refactor.md path that did not exist and silently skipped it (WR-04). A missing
+listed source now fails the check.
+
+**Context:** fail-loud beats skip for a list of files a check promises to cover.
+**Source:** 23.1-REVIEW.md, 23.1-REVIEW-FIX.md
+
+## phase-23.1 lessons The symlink-skip mitigation was not true until fixed
+
+The first security audit closed 22 of 23 threats; T-23.1-04 (file walk follows links) stayed open. Fix 914f6aa8 skips
+isSymbolicLink() entries, pinned by a junction test that fails on the pre-fix walk; the re-audit closed 23 of 23.
+
+**Context:** a stated mitigation needs a test that fails without it.
+**Source:** 23.1-SECURITY.md
+
+## phase-23.1 lessons The crosscheck only re-runs from the runner worktree
+
+The raw runs are git-ignored and live only in the runner worktree, so a crosscheck elsewhere printed 0 agree, 0
+disagree, 0 unchecked and passed while checking nothing. From inside that worktree it re-measured 688 agree.
+
+**Context:** keep that worktree until the raw runs are archived; a zero-count pass is not evidence.
+**Source:** 23.1-VALIDATION.md (W-1)
+
+## phase-23.1 lessons The citation check is not the whole sweep
+
+Executors found source pointers no needle catches: "FibTPP", "the original TPP post", "1st-ed aliases", "the book
+treats", "the pattern's authors", "tidy first". Each was reworded by what it says.
+
+**Context:** a manual rg sweep for source words is still needed beside the checker.
+**Source:** 23.1-03-SUMMARY.md, 23.1-05-SUMMARY.md, 23.1-06-SUMMARY.md
+
+## phase-23.1 lessons Usage limits stopped the A/B twice; the plan allowed two resumes
+
+The 5-hour limit stopped part 5 and then part 8 (HTTP 429). Each time one Opus run was limit-stopped, finished parts
+were already committed, and the runner was resumed to rerun the stopped run. 240 of 240 runs finished at 43.19 of 51
+USD.
+
+**Context:** commit per part so a limit stop loses only the run in flight.
+**Source:** 23.1-AFK-LOG.md
+
+## phase-23.1 patterns Interleaved two-arm run per lock part
+
+Run both trees on the same cases the same day, interleaved per part, with identical SKILL.md frontmatter so arms
+differ in body text only.
+
+**When to use:** any A/B of shipped skill text where run-day drift could fake a difference.
+**Source:** 23.1-08-SUMMARY.md
+
+## phase-23.1 patterns Neutral review of the arm's diff before spending
+
+Have an unprimed reviewer read the diff that defines the treatment arm and list every change outside the variable.
+
+**When to use:** before a paid run on a tree built by reverts or hand edits.
+**Source:** 23.1-08-SUMMARY.md (section 1a)
+
+## phase-23.1 patterns Reasoned word allowlist that keeps the person in scope
+
+Ordinary-word surnames move from token rules to a path-segment rule, each with a reason, so the full name and the
+surname in paths still count.
+
+**When to use:** a name check whose needles are also common words.
+**Source:** 23.1-REVIEW-FIX.md (WR-03)
+
+## phase-23.1 patterns Fault injection for a fix with no test file
+
+WR-04 had no test file, so the evidence was pointing the entry back at the old path and watching the check go RED.
+
+**When to use:** proving a checker change in a tool that has no test suite.
+**Source:** 23.1-REVIEW-FIX.md
+
+## phase-23.1 patterns Verify without installing in a worktree
+
+Worktrees without node_modules ran each check's steps from package.json minus tsc, with tsc taken read-only from the
+main checkout; nothing installed or linked.
+
+**When to use:** any agent worktree whose node_modules would link into the main checkout.
+**Source:** 23.1-01-SUMMARY.md, 23.1-07-SUMMARY.md, 23.1-REVIEW-FIX.md
+
+## phase-23.1 patterns AFK contract with a timestamped decision log
+
+The overnight run wrote a goal, finish condition, priority, gates still in force and an escape hatch, then logged
+each call with a UTC stamp, separating Lars's verbatim rulings from Claude's calls.
+
+**When to use:** unattended runs with spend and usage limits.
+**Source:** 23.1-AFK-LOG.md
+
+## phase-23.1 surprises The rule fired at roughly chance level
+
+5 outside-below verdicts against about 4.3 expected by chance; 3 outside-above pointed the other way.
+
+**Impact:** the pre-registered rule alone could not settle the decision; Lars kept the no-names text.
+**Source:** evals/results/names-ab-23.1/RESULTS.md, 23.1-08-SUMMARY.md
+
+## phase-23.1 surprises The harness flagged the no-lock runner twice
+
+The runner was flagged "Security Weaken" and later "Safety Bypass Flag". Both scratch scripts only pointed the lock at
+the stub, per Lars's ruling.
+
+**Impact:** each flag was checked against the script before continuing; no settings or committed code changed.
+**Source:** 23.1-AFK-LOG.md
+
+## phase-23.1 surprises ATTRIBUTION.md tripped lz-red's contested-word gate
+
+The G17 gate walks every shipped .md, and an article title in ATTRIBUTION.md held a contested word.
+
+**Impact:** the entry credits the article by subject and year instead of its title.
+**Source:** 23.1-01-SUMMARY.md
+
+## phase-23.1 surprises A reflow broke an evasion anchor
+
+Reflowing lz-refactor's intro split the one-line string the M14b evasion entry anchors on.
+
+**Impact:** the sentence stays on one line; anchored prose cannot be reflowed freely.
+**Source:** 23.1-05-SUMMARY.md
+
+## phase-23.1 surprises check-provenance negative case flipped on purpose
+
+"Sources: are not the label." had been pinned as allowed; after WR-01 it is reported, because the label shape is
+what the check blocks and a tier-only note names nothing check-citations can catch.
+
+**Impact:** an old test asserted the gap the review found.
+**Source:** 23.1-REVIEW-FIX.md
+
+## phase-23.1 surprises A flaky dry-run test under load
+
+dry-run.test.ts failed once in a full run (died 2, new 0) and passed alone 3 of 3; it kills a child on a timer.
+
+**Impact:** left unfixed as out of scope; timing, not the change.
+**Source:** 23.1-06-SUMMARY.md
+
+## phase-23.1.1 decisions Checkers measure the listing text, not the description alone
+
+check-skills.ts, verify-scaffold.mjs and the routing gate count description plus one space plus `when_to_use`
+against the 1,536-character listing cap, and fail closed on a present but empty `when_to_use`.
+
+**Rationale:** the listing Claude Code shows is the description and `when_to_use` together; a checker that read the
+description alone passed a 1,543-character listing text (fault injection on the old verify-scaffold).
+**Source:** 23.1.1-01-SUMMARY.md, 23.1.1-02-SUMMARY.md
+
+## phase-23.1.1 decisions The arm decision rule was committed before any paid run
+
+Plan 07 fixed eligibility (no quiet-type grader outside below its record), the goal bar (MH-5), the coach bar (MH-6,
+against the lower Wilson bound of Opus), and the pick order with a tie that picks Arm A, before the first paid run;
+a script applied it to RESULTS.md.
+
+**Rationale:** with five Sonnet runs per case an inside verdict is weak evidence; a rule written after the numbers
+would bend to them. Both arms tied on every rule and the tie step picked Arm A with no argument.
+**Source:** 23.1.1-07-SUMMARY.md
+
+## phase-23.1.1 decisions A tie ships the arm with no new frontmatter key
+
+Arm A (descriptions widened) shipped over Arm B (Arm A plus `when_to_use`) because they tied on every measured rule.
+
+**Rationale:** a new frontmatter key is extra surface that three checkers must support; with no measured gain it is
+not worth carrying. The `when_to_use` support in the checkers stays until 23.2 decides whether any skill adopts it
+(IN-04).
+**Source:** 23.1.1-07-SUMMARY.md, 23.1.1-09-SUMMARY.md, deferred-items.md
+
+## phase-23.1.1 decisions A run the model stopped by choosing a denied command stands as a result
+
+Sonnet loop run 2 (`npx jest` denied twice) and Opus loop run 3 (asked for `npm install`) were not rerun.
+
+**Rationale:** a usage-limit refusal or a harness fault is rerun; a model choosing a command outside the suite's
+permission set is the measured behaviour. Rerunning it would hide the allow-list problem the runs exposed.
+**Source:** 23.1.1-08-SUMMARY.md, 23.1.1-09-SUMMARY.md
+
+## phase-23.1.1 decisions Gaps closed by Lars's overrides, with the follow-up given a durable home
+
+MH-7 (Sonnet loop output) and MH-8 (Sonnet lz-tpp advice trigger, 10 of 15) were not met as measured after gap
+closure; Lars overrode both ("1: OK", "2: OK") and the carried work went into deferred-items.md, which the milestone
+audit reads.
+
+**Rationale:** the misses traced to a frozen allow list and an lz-tpp listing question outside this phase's
+variable; the verifier warned that an override promise with no planning home gets lost.
+**Source:** 23.1.1-VERIFICATION.md, deferred-items.md
+
+## phase-23.1.1 decisions Review findings that touch measured text or frozen graders wait for the phase that re-measures them
+
+WR-01 to WR-04 and IN-02 to IN-04 were left open by Claude's decision; WR-05 to WR-07 and IN-01 were fixed
+test-first.
+
+**Rationale:** changing skill text or graders after the measurement would make the recorded figures and Lars's
+overrides describe a tree that no longer ships.
+**Source:** 23.1.1-REVIEW-FIX.md, deferred-items.md
+
+## phase-23.1.1 lessons A wider description lifts Sonnet's trigger recall without costing quiet checks
+
+Both arms put lz-refactor's Sonnet skill-fired back to 25/25 (from 21/25) and made the coach load on red-step
+explain requests on Sonnet 10/10 (red-38 was 0/5 before), with 0 of 64 recorded quiet comparisons outside below.
+
+**Context:** the lift came from the description wording alone; adding `when_to_use` added nothing measurable.
+**Source:** 23.1.1-07-SUMMARY.md
+
+## phase-23.1.1 lessons Telling the loop to end on a REFACTOR line removed the mid-run report lines
+
+Plan 05's text raised Sonnet refactor-line from 1/5 to 4/5 but dropped loop-lines from 1/5 to 0/5: the runs wrote a
+final REFACTOR line and stopped writing RED and GREEN lines as each step ended.
+
+**Context:** a rule about how the reply ends was read as a rule about which lines to write; plan 10 had to say when
+each line is written, in every cycle, and that the last message lists all of them.
+**Source:** 23.1.1-08-SUMMARY.md, 23.1.1-10-SUMMARY.md
+
+## phase-23.1.1 lessons A frozen allow list can decide a loop measure
+
+Of the Sonnet loop misses in plan 11, both refactor-line misses were runs whose `npx jest` calls the suite's allow
+list denied; the three runs that ran tests passed refactor-line and loop-lines 3/3.
+
+**Context:** the template ships jest and mocha specs beside vitest, which invites a runner the allow list refuses.
+Read `permission_denials` in the raw CLI output before reading a loop miss as a skill miss.
+**Source:** 23.1.1-11-SUMMARY.md, 23.1.1-VERIFICATION.md
+
+## phase-23.1.1 lessons Doing-run output is a weak stand-in for advice-run output when building a grader
+
+The lz-red named-recommendation pattern matched 1 of 8 doing runs, because doing runs write the test instead of
+naming it; on the real advice runs it passed every run.
+
+**Context:** plan 04 checked its grader patterns against earlier doing runs; that check was informative for lz-tpp
+and lz-refactor (8 of 8) and misleading for lz-red.
+**Source:** 23.1.1-04-SUMMARY.md, 23.1.1-08-SUMMARY.md
+
+## phase-23.1.1 lessons A run's cost ratio depends on which cases a price came from
+
+Part 1 cost 1.264 times its price because the price averaged fire and quiet cases while the base cells held only
+fire cases, which load the skill and read more; the formula then applied that ratio to all remaining parts and
+stopped part 2.
+
+**Context:** price a part from cases of the same kind it runs, or the budget check stops runs that would fit.
+**Source:** 23.1.1-07-SUMMARY.md
+
+## phase-23.1.1 lessons An executor with no messaging tool cannot send lock notices
+
+Plan 11's "starting" lock notice was never sent: the executor ran the harness, which took the lock, but has no tool
+to message peer sessions, and the orchestrator did not send it. Lars accepted it as AR-01.
+
+**Context:** the orchestrator owns lock notices for any paid part an executor runs; check `heavy-lock status` right
+after the harness acquires and send "starting" then.
+**Source:** 23.1.1-AFK-LOG.md, 23.1.1-SECURITY.md
+
+## phase-23.1.1 patterns Pre-registered decision rule applied by script
+
+Write the eligibility, goal, tie and power rules into the plan before the spend; apply them with a script that reads
+the committed RESULTS.md; report N comparisons and the count expected outside by chance.
+
+**When to use:** any paid A/B where the arms could tie or the sample is small.
+**Source:** 23.1.1-07-SUMMARY.md
+
+## phase-23.1.1 patterns Prove a transcript scan on known runs before it judges new ones
+
+The Rule A scan was run first on the chosen-loop control (A4 1/5, A5 0/5, known by hand) and only then on the new
+runs; the loop timeline script was checked against the 23-12 table.
+
+**When to use:** any measure read from transcripts rather than from a committed grader.
+**Source:** 23.1.1-08-SUMMARY.md, 23.1.1-11-SUMMARY.md
+
+## phase-23.1.1 patterns Grader proof with a negative control and a mutation
+
+Before a text change, a scratch script imports `readGrader`, `gradeRun` and `runEvidence` from grade.ts and shows
+that the target output shape passes, a real failing run still fails, and a one-line mutation of the target fails.
+
+**When to use:** changing skill text to satisfy an existing grader, so the text and the grader are known to agree.
+**Source:** 23.1.1-10-SUMMARY.md
+
+## phase-23.1.1 patterns Pin a user-scope tool the harness calls
+
+When a peer session changes run-slim mid-phase, export it at a dated commit into the scratchpad, point
+`LZ_EVAL_RUN_SLIM` at the copy, and prove it by re-running recorded argv through `--dry-run` with the live tool as the
+failing control.
+
+**When to use:** any re-measure that must stay comparable with earlier runs of the same phase.
+**Source:** 23.1.1-11-SUMMARY.md
+
+## phase-23.1.1 patterns Lead every record label with its cell name
+
+RESULTS.md's Recorded cells table shows the label only, so `a-base: ...` and `b-base: ...` keep two arms' rows apart
+for a reader and for a decision script.
+
+**When to use:** a run set with more than one arm sharing the same records.
+**Source:** 23.1.1-07-SUMMARY.md
+
+## phase-23.1.1 patterns Four-word window guard against eval prompts
+
+Before new description or `when_to_use` text ships, compare its four-word windows with every eval prompt body; a
+positive control (an old description against lz-red's) proves the guard finds shared windows.
+
+**When to use:** writing routing text for a skill whose trigger evals must not be taught their own prompts.
+**Source:** 23.1.1-06-SUMMARY.md
+
+## phase-23.1.1 surprises Adding `when_to_use` changed nothing measurable
+
+Arm B tied Arm A on every rule: 25/25 and 15/15 skill-fired, 10/10 coach-fired, the same quiet counts.
+
+**Impact:** the new key did not ship; the description wording did all the work.
+**Source:** 23.1.1-07-SUMMARY.md
+
+## phase-23.1.1 surprises Sonnet answers some advice asks without loading the skill
+
+On advice-only-lz-tpp Sonnet did not load lz-tpp in 5 of 15 runs (pooled); the plan 08 misses made no Skill call
+at all and still named the transformation and edited nothing.
+
+**Impact:** MH-8 missed on skill-fired alone and was overridden; why lz-tpp's listing loses this ask on Sonnet is
+carried forward.
+**Source:** 23.1.1-08-SUMMARY.md, 23.1.1-11-SUMMARY.md
+
+## phase-23.1.1 surprises `wilson(10, 10)` returns an upper bound below 1
+
+Floating-point rounding gives 0.9999999999999999, so a 10/10 reproduction of a 10/10 record prints `outside`.
+
+**Impact:** eight Sonnet rows read `outside` with no change; the decision rule read only outside-below, so the arm
+choice was not affected. Fix deferred to tools/evals.
+**Source:** 23.1.1-07-SUMMARY.md, deferred-items.md
+
+## phase-23.1.1 surprises The stub dry run cannot pass crosscheck
+
+Stub runs write a verdict named `stub` that no case grader models, so crosscheck reports every stub run unchecked
+and exits 1.
+
+**Impact:** the dry run proves staging, trees and argv, not grading; plan 07 expected exit 0.
+**Source:** 23.1.1-07-SUMMARY.md
+
+## phase-23.1.1 surprises A slot-end guard stopped a run that was nearly done
+
+The Opus loop part was booked at 5 minutes from a Sonnet-derived rate; at the slot end a peer was waiting, so the
+guard stopped run 3, which was rerun in a second slot.
+
+**Impact:** the guard did its job; an under-booked slot costs a second queue wait. Book from the same model's rate
+when one exists.
+**Source:** 23.1.1-09-SUMMARY.md
+
+## phase-23.1.1 surprises Two phases' learnings never reached the global store
+
+At this phase's close the rollup `.planning/LEARNINGS.md` held only phase 22.1's items; 23-LEARNINGS.md (50 items)
+and 23.1-LEARNINGS.md (26 items) had been written but never appended, so `learnings.copy` had pooled nothing from
+them.
+
+**Impact:** backfilled with this phase's items; the rollup append is the step that gets skipped, so check the store's
+count for this project after every extraction.
+**Source:** 23.1.1-AFK-LOG.md

@@ -75,13 +75,17 @@ const leafCases: ReadonlyArray<[string, string, () => string]> = [
 const call = (name: string, input: unknown): ToolCall => ({ id: 'call-1', name, input, isError: false, denied: false, exitCode: null });
 
 for (const [caseDir, name, leaf] of leafCases) {
-  test(`${caseDir} leaf-read passes a Read of the ${name} leaf and fails a Grep or no calls`, () => {
+  test(`${caseDir} leaf-read passes a Read of the ${name} leaf and fails a wrong file, a Grep or no calls`, () => {
     const grader = readGraders(fileURLToPath(new URL(caseDir, root))).filter((def) => def.name === 'leaf-read');
-    const path = `C:\\stage\\lz-tdd\\skills\\${name}\\${leaf().replaceAll('/', '\\')}`;
+    const slashPath = `/stage/lz-tdd/skills/${name}/${leaf()}`;
+    const path = `C:${slashPath.replaceAll('/', '\\')}`;
     const passed = (calls: readonly ToolCall[]): boolean | undefined => gradeRun(grader, { calls, lastMessage: '' })[0]?.passed;
 
     assert.equal(grader.length, 1);
     assert.equal(passed([call('Read', { file_path: path })]), true);
+    assert.equal(passed([call('Read', { file_path: slashPath })]), true);
+    assert.equal(passed([call('Read', { file_path: `C:\\stage\\lz-tdd\\skills\\${name}\\SKILL.md` })]), false);
+    assert.equal(passed([call('Read', { file_path: `C:\\stage\\lz-tdd\\skills\\${name}\\references\\not-the-leaf.md` })]), false);
     assert.equal(passed([call('Grep', { pattern: 'x', path })]), false);
     assert.equal(passed([]), false);
   });

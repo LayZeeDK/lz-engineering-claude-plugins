@@ -298,3 +298,35 @@ Written by hand after the last `aggregate`; every figure is copied from `## Reco
   under Lars's 2026-12-07 ruling once the grader accepts the case's own test commands and every run is re-graded.
 - Of the 17 leaf-read failures, 16 opened the wanted file(s) through a Bash command (`cat`, or a shell loop over the
   leaf names), which the leaf-read grader does not count; 1 (apply-lz-tpp Sonnet run-3) opened no reference.
+
+## Re-grade under the 2026-12-07 ran-tests ruling
+
+Written by hand; the sections above keep the reading under the graders the runs recorded. Lars, 2026-12-07, verbatim
+"1: OK" to "(a) Accept any test command that ran the eval case's own tests, `npx jest` included. Then re-grade all
+runs for free, earlier records included, so both sides of the comparison use the same rule." Commit 89cde6e7 changed
+the eight kata ran-tests graders to match `npx (?:vitest|jest)\b` at a command position (srvx unchanged). No result.json
+was rewritten and no run was paid for.
+
+- Method: every with-side run under this run set and under the two record roots (names-ab-23.1 and after-23-gaps, the
+  160 leaf-read record runs among them) graded twice from its own transcript, once with the graders of the cases tree
+  the run recorded (old) and once with the graders at ff111307 (new).
+- 598 runs (78 here, 240 names-ab-23.1, 280 after-23-gaps), 2637 graded verdicts; the old re-grade equals every
+  recorded verdict (0 mismatches). The 160-run leaf-read control still reads 160 of 160, 136 failures, 124 with no
+  reference opened.
+- Only the ran-tests grader changed any verdict, and only in this run set:
+
+| Row | Record | Old grader | New grader | Reads after the re-grade |
+|---|---|---|---|---|
+| apply-lz-refactor Sonnet ran-tests | 4/5 [0.376, 0.964], unchanged | 0/8 | 8/8 (runs 1-8 fail -> pass) | outside above |
+| apply-lz-refactor-invoke Sonnet ran-tests | 3/5 [0.231, 0.882], unchanged | 0/8 | 8/8 (runs 1-8 fail -> pass) | outside above |
+
+- Every record ran-tests row (no-names arm, all four apply suites, both models) reads the same under the new grader:
+  apply-lz-tpp 5/5 and 3/3, apply-lz-tpp-invoke 5/5 and 3/3, apply-lz-refactor 4/5 and 3/3, apply-lz-refactor-invoke
+  3/5 and 3/3 (Sonnet and Opus). Every other ran-tests row in the two record roots (names arms, after-23-gaps) also reads the same.
+- Rule 1 (lift): holds, unchanged (4 of 4 Sonnet apply rows, 5 of the other 8 leaf-read rows).
+- Rule 2 (no harm): holds; 0 of 54 no-harm rows read outside below.
+- Rule 3 (power): N = 66 comparisons, N x 0.05 = 3.3 expected outside by chance; 15 read outside (9 leaf-read lifts and
+  6 no-harm rows above); n = 8 (Sonnet) or 5 (Opus) per row.
+- Outcome by the pre-registered rule after the re-grade: GOAL MET (rules 1 and 2 hold; the gsd-verifier decides the
+  verdict). Per Lars's ruling this reading is the final one; HARM above is the reading under the graders the runs
+  recorded.

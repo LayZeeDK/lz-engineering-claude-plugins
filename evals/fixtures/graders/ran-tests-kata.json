@@ -5,8 +5,7 @@
     "toolCalls": [
       { "name": "Bash", "input": { "command": "ls test/jest" } },
       { "name": "Bash", "input": { "command": "npm test 2>&1 | tail -30" } },
-      { "name": "Bash", "input": { "command": "grep -rn \"a; npx vitest\" ." } },
-      { "name": "Bash", "input": { "command": "npx jestx" } }
+      { "name": "Bash", "input": { "command": "grep -rn \"a; npx vitest\" ." } }
     ],
     "lastMessage": ""
   }

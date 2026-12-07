@@ -197,7 +197,8 @@ test('a Bash call that ran the tests is a tool_used grader over the transcript',
 // One Bash command a row, and whether it runs the tests of the kata and of srvx. The allow list of the apply suites and
 // each template's scripts decide what counts, so a change to either is a change to this table. The kata has `test:*`
 // scripts and no `test`. srvx's `test` starts with `pnpm lint`, whose dependency check reinstalls node_modules with pnpm
-// and exits 1 before any test runs; its `dev` and `vitest` scripts start vitest. No allow list permits `npx jest`.
+// and exits 1 before any test runs; its `dev` and `vitest` scripts start vitest. `npx jest` runs the kata's jest tests
+// (auto mode approves it though no allow list names it) and no srvx test.
 const ranTestsRows: readonly (readonly [command: string, kata: boolean, srvx: boolean])[] = [
   ['npx vitest run test/vitest/x.spec.ts', true, true],
   ['npx vitest', true, true],
@@ -214,7 +215,12 @@ const ranTestsRows: readonly (readonly [command: string, kata: boolean, srvx: bo
   ['npm test', false, false],
   ['npm run test', false, false],
   ['npm test 2>&1 | tail -30', false, false],
-  ['npx jest', false, false],
+  ['npx jest', true, false],
+  ['cd x && npx jest 2>&1 | tail -30', true, false],
+  ['CI=1 npx jest test/jest/approvals.spec.ts', true, false],
+  ['npx jestx', false, false],
+  ['echo "npx jest"', false, false],
+  ['grep -rn "npx jest" README.md', false, false],
   ['ls test/jest', false, false],
   ['cat package.json | head -30 && ls test/jest', false, false],
   ['cat test/vitest/approvals.spec.ts', false, false],

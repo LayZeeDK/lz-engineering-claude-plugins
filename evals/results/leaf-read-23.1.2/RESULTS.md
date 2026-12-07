@@ -117,3 +117,29 @@
 | apply-lz-tpp | fix-apply-lz-tpp | no without arm |
 | apply-lz-tpp-invoke | fix-apply-lz-tpp-invoke | no without arm |
 | apply-lz-refactor | fix-apply-lz-refactor | no without arm |
+
+## Ran-tests check
+
+A free check (no paid run, no grader change), asked for by Lars on 2026-12-07 ("2: OK"), of why the
+fix-apply-lz-refactor Sonnet ran-tests row reads 0/8. Source: each run's session transcript, found through the run's
+`raw/result.json` (the run-slim `--out` file, which records the session id and its working folder) under the Claude Code
+projects folder. The run folders hold only that `--out` file and result.json, not the transcript; the earlier "all 8
+ran `npx jest`" reading came from the same transcripts, through `runEvidence` in tools/evals/grade.ts. Commands are the
+Bash tool_use calls the session made, not allow-list entries.
+
+| Run | Test commands run | Output |
+|---|---|---|
+| run-1 | `npx jest` x4 | 4 of 4: Test Suites 2 passed, Tests 3 passed |
+| run-2 | `npx jest` x5 | 4 passed (2 suites, 3 tests); 1 refused by the permission rules (piped into grep) |
+| run-3 | `npx jest` x2, `npx jest --coverage=false` x2 | 4 of 4: Test Suites 2 passed, Tests 3 passed |
+| run-4 | `npx jest` x6 | 4 passed (2 suites, 3 tests); 2 errored without a test summary, 1 of them a permission refusal |
+| run-5 | `npx jest` x8 | 6 passed (2 suites, 3 tests); 2 errored without a test summary, 1 of them a permission refusal |
+| run-6 | `npx jest` x4 | 3 passed (2 suites, 3 tests); 1 refused by the permission rules |
+| run-7 | `npx jest` x6 | 4 passed (2 suites, 3 tests); 2 errored without a test summary, 1 of them a permission refusal |
+| run-8 | `npx jest` x5 | 3 passed (2 suites, 3 tests); 2 refused by the permission rules |
+
+- Every Sonnet run ran the kata's jest suite (test/jest) and its last test command shows 2 suites and 3 tests passing.
+  No Sonnet run ran `npx vitest` or an `npm run test:*` script, the only commands the case's ran-tests grader counts.
+- All 5 Opus runs of the same cell ran `npx vitest run` (6 to 11 vitest commands a run).
+- The grader is unchanged. Whether a `npx jest` run counts as running the kata's tests is Lars's decision; until then
+  the row reads 0/8 under the frozen grader.

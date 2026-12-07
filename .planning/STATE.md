@@ -5,16 +5,16 @@ milestone_name: lz-red Skill (RED phase) (Phases 15-22)
 current_phase: 23.1.2
 current_phase_name: Reference-reading lift for lz-tdd skills
 status: executing
-stopped_at: Phase 23.1.1 complete, ready to plan Phase 23.1.2
-last_updated: "2026-12-06T14:07:40.527Z"
-last_activity: 2026-12-06
-last_activity_desc: Phase 23.1.2 execution started
+stopped_at: Phase 23.1.2 executed (4 of 4 plans), verification next
+last_updated: "2026-12-07T16:30:00.000Z"
+last_activity: 2026-12-07
+last_activity_desc: Phase 23.1.2 plans 01-04 executed; leaf-read rerun GOAL MET after the re-grade
 state_head: ddbc66dd433e4004958f93734c78102fb5f6679b
 progress:
   total_phases: 15
   completed_phases: 12
   total_plans: 79
-  completed_plans: 75
+  completed_plans: 79
   percent: 80
 ---
 
@@ -50,9 +50,10 @@ measured against it and does NOT catch it. The standing lesson now extends one l
 written by a previous session is the author's reading too, so measure the PREMISE, not just the fix.
 
 
-Phase: 23.1.2 (Reference-reading lift for lz-tdd skills) -- EXECUTING: 4 plans (ddbc66dd), wave 1 = 01 and 02. Carry
-in: deleting the shipped principle-backing.md (Lars 2026-12-04, "1-3: OK"). Step 3's paid rerun waits for Lars's yes
-on an option and a USD cap.
+Phase: 23.1.2 (Reference-reading lift for lz-tdd skills) -- EXECUTED: 4 of 4 plans; verification next. Rerun: O1
+under a cap raised to 20 USD (Lars 2026-12-06 "1-2: OK", 2026-12-07 "1: A"), spend 18.13 USD; outcome GOAL MET after the
+re-grade under Lars's 2026-12-07 ran-tests ruling ("1: OK": npx jest counts on the kata, 89cde6e7), HARM under the
+graders the runs recorded.
 
 Previous: 23.1.1 -- Sonnet trigger lift for lz-refactor and lz-tdd-coach: 11 plans (9 plus 2 gap-closure). COMPLETED
 2026-12-06: verification passed 8/8, MH-7 and MH-8 by Lars's overrides (a070a05e, re-run after the review fixes);
@@ -81,7 +82,7 @@ threats_open 0 (2ca0123), validation nyquist-compliant (b28befd), learnings extr
 77.43; 100 owed at milestone end (Pending Todos).
 Earlier phase: 22 (three-way-classifier-correctness-lz-refactor-lz-red) -- 8 of 8 plans executed and merged;
 `gsd-verifier` passed 8/8. HALTED at the blocking-human gate; PR #3 stays held (D-24).
-Plan: 23.1.2 -- 0 of 4 merged (prior: 23.1 -- 8 of 8 merged)
+Plan: 23.1.2 -- 4 of 4 merged (prior: 23.1.1 -- 11 of 11 merged)
 **THE ROUND THAT MATTERED:** the acceptance review BLOCKED the first close. `lz-refactor/SKILL.md`'s
 intro paragraph still routed behavior changes straight to `lz-tpp`, omitting the two-hop its own
 frontmatter, narrative and branch (c) all state -- the exact dead end ROADMAP SC1 names, surviving in
@@ -102,7 +103,7 @@ PASS at the wave-1 RED baseline to 2 FAIL / 52 PASS after wave 2, and the two su
 22-04's targets (`beck-seam` scan floor; `laws-classify` bare catch-all). All nine corpus cases now
 have exactly one owner, c6 is not regressed, and descriptions sit at lz-red 1439 / lz-tpp 840 /
 lz-refactor 1369 against the 1536 cap.
-Status: Executing Phase 23.1.2
+Status: Phase 23.1.2 executed, verifying
 Artifacts:
 22-CONTEXT.md + 22-DISCUSSION-LOG.md (d0a8b03), 22-RESEARCH.md (de101bf), 22-VALIDATION.md +
 context amendments (17173c2), 22-PATTERNS.md (3bf4d3b), 7 plans (2dcc1af) + targeted revision
@@ -165,7 +166,9 @@ it. 4: OK 5: OK"):
   core (srvx pair, apply-lz-red pair, apply-lz-tpp trio, apply-lz-refactor pair) plus the six doing suites, 21.74 USD
   a tree, 43.48 both, 47.83 with 10%, cap 51 USD; triggers, renames and the rest go to separate runs later.
   Lars, 2026-12-01, verbatim: "1: OK". Plan 08's Task 1 run set (option C, 65b928d0) is superseded by this design.
-Last activity: 2026-12-06 -- Phase 23.1.2 planned (research ea16cfee, patterns 14170111, 4 plans ddbc66dd; checker
+Last activity: 2026-12-07 -- Phase 23.1.2 executed: plans 01-02 (skill text, reviewed, 1276444a), plan 03 (run set),
+plan 04 (78 runs, 18.13 USD, budget stop and raise, re-grade 86b0b78f: GOAL MET).
+Prior activity: 2026-12-06 -- Phase 23.1.2 planned (research ea16cfee, patterns 14170111, 4 plans ddbc66dd; checker
 passed after one revision) and execution started.
 Prior activity: 2026-12-06 -- Phase 23.1.1 closed: re-verify 8/8 after the review fixes,
 review, security, validation (loop-text.test.ts added), learnings; phases 23 and 23.1 learnings backfilled into the

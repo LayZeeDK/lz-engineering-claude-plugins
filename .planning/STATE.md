@@ -905,6 +905,12 @@ Superseded Open next (2026-07-16): /gsd-audit-milestone lz-tdd@0.0.2 (user-scope
 
 ## Operator Next Steps
 
+- Milestone lz-tdd@0.0.3 close order after phase 23.2 (Lars, 2026-12-07, verbatim "1: OK" to swapping mutation
+  testing ahead of the review round): (1) `/gsd-audit-milestone` and any gap phases; (2) mutation testing to 100 in
+  the Evals mutation CI workflow; (3) the `/lars-review` round over the final code (`/thermos`,
+  `/open-code-review:delegate-review`, `/security-review`, `/security-audit:security-audit`); (4) a last CI run so the
+  review fixes keep mutation at 100; (5) the draft PR to `main` with `.planning/`, merge only on Lars's yes.
+
 - Phase 9 is CLOSED: 4/4 plans (09-01 instrument-first harness incl. IN-02 retired + check-backing gate;
   09-02 inline coach decision procedure in SKILL.md; 09-03 three no-oracle Beck/Feathers refs; 09-04 D-06
   Beck pointers + finalize gate). Full battery GREEN + typecheck + claude plugin validate . PASS.

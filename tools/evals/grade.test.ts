@@ -10,13 +10,14 @@ import {
   gradeRun,
   projectFolder,
   readGrader,
+  readRecordedGraders,
   runEvidence,
   sessionTranscripts,
   traceEvidence,
   type GraderDef,
 } from './grade.ts';
 import type { PlannedRun, RunResult } from './run-set.ts';
-import { caseTarget } from './stage.ts';
+import { caseTarget, git } from './stage.ts';
 import { toolCalls, type ToolCall } from './trace.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'lz-evals-grade-')).replaceAll('\\', '/');
@@ -543,4 +544,23 @@ test('crosscheckRunSet leaves a run unchecked when no stage holds the cases tree
   const report = crosscheckRunSet([run], stageRoot);
   assert.deepEqual([report.agree, report.unchecked.length], [0, 1]);
   assert.match(report.unchecked[0]?.reason ?? '', /no stage holds the cases tree cases-a\+cases-b/);
+});
+
+test('readRecordedGraders picks the cases tree by position under any root name: the plain root reads the first, -apply the second', () => {
+  for (const rootName of ['old-plugin', 'new-plugin']) {
+    const repo = `${root}/recorded-${rootName}`;
+    put(`${repo}/evals/${rootName}/s/c/graders/plain.md`, '---\ntype: tool_used\ntool: Skill\n---\n');
+    put(`${repo}/evals/${rootName}-apply/s/c/graders/applied.md`, '---\ntype: tool_used\ntool: Bash\n---\n');
+    git(repo, ['init', '-q']);
+    git(repo, ['add', '.']);
+    const trees = [rootName, `${rootName}-apply`].map((name) => git(repo, ['write-tree', `--prefix=evals/${name}/`]));
+    const casesTree = trees.join('+');
+    const read = (caseDir: string): string[] => readRecordedGraders(caseDir, casesTree).map((def) => `${def.name}:${def.tool ?? ''}`);
+
+    assert.deepEqual(read(`${repo}/evals/${rootName}/s/c`), ['plain:Skill']);
+    assert.deepEqual(read(`${repo}/evals/${rootName}-apply/s/c`), ['applied:Bash']);
+    assert.deepEqual(readRecordedGraders(`${repo}/evals/${rootName}-apply/s/c`, `${trees[0] ?? ''}+none`), []);
+    assert.throws(() => readRecordedGraders(`${repo}/cases/${rootName}/s/c`, casesTree), /cannot read its graders from the cases tree/);
+    assert.throws(() => readRecordedGraders(`${repo}/evals/${rootName}/s/c`, trees[0] ?? ''), /cannot read its graders from the cases tree/);
+  }
 });

@@ -27,11 +27,11 @@ export interface PortedCase {
   readonly graders: readonly GraderSpec[];
 }
 
-// The current sets, in the order their queries are numbered, and the set recorded at a commit.
+// The current sets, in the order their queries are numbered, and the set recorded at a commit: sha names the record
+// in its tag, blob is the recorded file's object id, so reading it needs no path that a later rename could move.
 export interface TriggerSpec {
   readonly files: readonly string[];
-  // readFrom: the commit the record is read from when sha was never published.
-  readonly record: { readonly sha: string; readonly readFrom?: string; readonly path: string };
+  readonly record: { readonly sha: string; readonly blob: string };
 }
 
 interface Entry {
@@ -51,7 +51,7 @@ export function triggerSpec(repo: string, skill: string): TriggerSpec {
   if (skill === 'lz-red') {
     return {
       files: [`${ws}/heldout-d09.json`, `${ws}/trigger-eval.json`, `${ws}/d07-chunks/negatives.json`],
-      record: { sha: '8cd13a8', path: `${ws}/heldout-d09.json` },
+      record: { sha: '8cd13a8', blob: '035f7a73da313f02a8577875113345b3b711c4be' },
     };
   }
 
@@ -63,15 +63,15 @@ export function triggerSpec(repo: string, skill: string): TriggerSpec {
 
     return {
       files: [`${ws}/trigger-eval.json`, ...chunks],
-      // 5f586da was never published; d85ffeb holds the identical file.
-      record: { sha: '5f586da', readFrom: 'd85ffeb', path: `${ws}/trigger-eval.json` },
+      // 5f586da was never published; the blob is the identical file that d85ffeb holds.
+      record: { sha: '5f586da', blob: 'e6a62cac0bc8baf1b9c7e895ebc4c19e407249d6' },
     };
   }
 
   if (skill === 'lz-refactor') {
     return {
       files: [`${ws}/trigger-eval.json`, `${ws}/d07-chunks/negatives.json`],
-      record: { sha: 'f23c7f8', path: `${ws}/trigger-eval.json` },
+      record: { sha: 'f23c7f8', blob: 'a0896b2e659ad14508caa181615481b2d4c8c21c' },
     };
   }
 
@@ -137,7 +137,7 @@ export function triggerCases(repo: string, skill: string, spec: TriggerSpec = tr
   }
 
   const recorded = new Set(
-    parseEntries(JSON.parse(git(repo, ['show', `${spec.record.readFrom ?? spec.record.sha}:${spec.record.path}`])), spec.record.path, false)
+    parseEntries(JSON.parse(git(repo, ['cat-file', 'blob', spec.record.blob])), `blob ${spec.record.blob}`, false)
       .filter((entry) => !entry.canary)
       .map((entry) => entry.query),
   );

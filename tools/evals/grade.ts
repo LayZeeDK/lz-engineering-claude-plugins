@@ -128,17 +128,18 @@ export function readGraders(caseDir: string): GraderDef[] {
     : [];
 }
 
-// A case's graders as the cases tree a result records holds them: stage.ts's casesTree, `<evals/lz-tdd tree>+<evals/
-// lz-tdd-apply tree>`, read from the repository's objects. A result that records no cases tree is read from the
+// A case's graders as the cases tree a result records holds them: stage.ts's casesTree, `<plain root tree>+<-apply
+// root tree>`, read from the repository's objects. The case path is `<repo>/evals/<root>/<suite>/<case>`; the root may
+// have any name, and an `-apply` suffix selects the second tree. A result that records no cases tree is read from the
 // working tree.
 export function readRecordedGraders(caseDir: string, casesTree: string | null): GraderDef[] {
   if (casesTree === null) {
     return readGraders(caseDir);
   }
 
-  const found = /^(.+)\/evals\/(lz-tdd|lz-tdd-apply)\/([^/]+\/[^/]+)$/.exec(caseDir);
+  const found = /^(.+)\/evals\/([^/]+?)(-apply)?\/([^/]+\/[^/]+)$/.exec(caseDir);
   const trees = casesTree.split('+');
-  const tree = trees[found?.[2] === 'lz-tdd' ? 0 : 1];
+  const tree = trees[found?.[3] === undefined ? 0 : 1];
 
   if (found === null || trees.length !== 2 || tree === undefined) {
     throw new Error(`${caseDir}: cannot read its graders from the cases tree ${casesTree}`);
@@ -148,7 +149,7 @@ export function readRecordedGraders(caseDir: string, casesTree: string | null): 
     return [];
   }
 
-  const [, repo = '', , relative = ''] = found;
+  const [, repo = '', , , relative = ''] = found;
 
   return git(repo, ['ls-tree', '--name-only', tree, '--', `${relative}/graders/`])
     .split('\n')

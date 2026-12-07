@@ -7,7 +7,7 @@ import { after, test } from 'node:test';
 
 import { evalRepo } from './cases.ts';
 import { readGraders } from './grade.ts';
-import { routingCases, routingSettings, triggerCases, triggerSettings, writeSuite, type PortedCase } from './port-cases.ts';
+import { routingCases, routingSettings, skills, triggerCases, triggerSettings, triggerSpec, writeSuite, type PortedCase } from './port-cases.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'lz-evals-port-')).replaceAll('\\', '/');
 
@@ -67,10 +67,11 @@ function sourceRepo(held: readonly Entry[], forward: readonly Entry[], chunk: re
   return { repo, sha };
 }
 
-function spec(sha: string): { files: string[]; record: { sha: string; path: string } } {
+// The recorded set is the heldout file as the record commit holds it, named by its blob id.
+function spec(repo: string, sha: string): { files: string[]; record: { sha: string; blob: string } } {
   return {
     files: [`${ws}/heldout-d09.json`, `${ws}/trigger-eval.json`, `${ws}/d07-chunks/negatives.json`],
-    record: { sha, path: `${ws}/heldout-d09.json` },
+    record: { sha, blob: git(repo, ['rev-parse', `${sha}:${ws}/heldout-d09.json`]) },
   };
 }
 
@@ -81,7 +82,7 @@ test('triggerCases unions the sets by query in first-appearance order, names and
   const { repo, sha } = sourceRepo([canary, { query: 'held fire 0', should_trigger: true }], [...entries(2, 1, 'fwd'), { query: 'held fire 1', should_trigger: true }], entries(0, 2, 'chunk'));
   put(`${repo}/${ws}/heldout-d09.json`, JSON.stringify(held));
   commitAll(repo);
-  const cases = triggerCases(repo, 'lz-red', spec(sha));
+  const cases = triggerCases(repo, 'lz-red', spec(repo, sha));
 
   assert.equal(cases.length, 11 + 1 + 3 + 2);
   assert.deepEqual(cases.slice(0, 3).map((c) => [c.name, c.body]), [
@@ -95,14 +96,38 @@ test('triggerCases unions the sets by query in first-appearance order, names and
   assert.deepEqual(cases.at(-1)?.tags, ['trigger', 'lz-red', 'quiet', 'chunk']);
 });
 
-test('a record with readFrom is read from that commit and still tags its queries with the recorded sha', () => {
+test('a record is read by its blob id after the file folder was renamed, and tags its queries with the recorded sha', () => {
   const { repo, sha } = sourceRepo(entries(5, 5, 'held'), [], []);
-  const cases = triggerCases(repo, 'lz-red', { ...spec('0abc123'), record: { sha: '0abc123', readFrom: sha, path: `${ws}/heldout-d09.json` } });
+  const recorded = spec(repo, sha);
+  git(repo, ['mv', '.claude', 'renamed-workspace']);
+  commitAll(repo);
+  put(`${repo}/${ws}/heldout-d09.json`, JSON.stringify(entries(5, 5, 'held')));
+  put(`${repo}/${ws}/trigger-eval.json`, '[]');
+  put(`${repo}/${ws}/d07-chunks/negatives.json`, '[]');
+  const cases = triggerCases(repo, 'lz-red', { ...recorded, record: { sha: '0abc123', blob: recorded.record.blob } });
 
   assert.deepEqual(
     cases.filter((c) => c.tags.includes('rec-0abc123')).map((c) => c.body),
     ['held fire 0\n', 'held fire 1\n'],
   );
+});
+
+test('a record whose blob the repository lacks throws an error naming the blob', () => {
+  const { repo, sha } = sourceRepo(entries(5, 5, 'held'), [], []);
+  const missing = 'f'.repeat(40);
+
+  assert.throws(() => triggerCases(repo, 'lz-red', { ...spec(repo, sha), record: { sha, blob: missing } }), new RegExp(`cat-file blob ${missing}`));
+});
+
+test('every real trigger record names its commit and a 40-hex blob id', () => {
+  const repo = evalRepo(process.env);
+
+  for (const skill of skills) {
+    const { record } = triggerSpec(repo, skill);
+
+    assert.deepEqual(Object.keys(record).sort(), ['blob', 'sha'], skill);
+    assert.match(record.blob, /^[0-9a-f]{40}$/, skill);
+  }
 });
 
 test('baseline goes on the first five fire and first five quiet cases that are not canaries', () => {
@@ -111,7 +136,7 @@ test('baseline goes on the first five fire and first five quiet cases that are n
   put(`${repo}/${ws}/trigger-eval.json`, '[]');
   put(`${repo}/${ws}/d07-chunks/negatives.json`, '[]');
   commitAll(repo);
-  const cases = triggerCases(repo, 'lz-red', spec(sha));
+  const cases = triggerCases(repo, 'lz-red', spec(repo, sha));
   const baseline = cases.filter((c) => c.tags.includes('baseline'));
 
   assert.deepEqual(
@@ -124,20 +149,20 @@ test('fewer than five non-canary cases of a label, or one query with two labels,
   const few = sourceRepo([], [], []);
   put(`${few.repo}/${ws}/heldout-d09.json`, JSON.stringify(entries(5, 4, 'h')));
   commitAll(few.repo);
-  assert.throws(() => triggerCases(few.repo, 'lz-red', spec(few.sha)), /fewer than 5 quiet/);
+  assert.throws(() => triggerCases(few.repo, 'lz-red', spec(few.repo, few.sha)), /fewer than 5 quiet/);
 
   const clash = sourceRepo([], entries(5, 5, 'h'), [{ query: 'h fire 0', should_trigger: false }]);
   put(`${clash.repo}/${ws}/heldout-d09.json`, '[]');
   commitAll(clash.repo);
-  assert.throws(() => triggerCases(clash.repo, 'lz-red', spec(clash.sha)), /h fire 0.*two labels/);
+  assert.throws(() => triggerCases(clash.repo, 'lz-red', spec(clash.repo, clash.sha)), /h fire 0.*two labels/);
 });
 
 test('a fire case grades its skill fired and both siblings quiet; a quiet case grades its skill quiet', () => {
   const { repo, sha } = sourceRepo([], entries(5, 5, 'h'), []);
   put(`${repo}/${ws}/heldout-d09.json`, '[]');
   commitAll(repo);
-  const [fire] = triggerCases(repo, 'lz-red', spec(sha));
-  const quiet = triggerCases(repo, 'lz-red', spec(sha)).at(-1);
+  const [fire] = triggerCases(repo, 'lz-red', spec(repo, sha));
+  const quiet = triggerCases(repo, 'lz-red', spec(repo, sha)).at(-1);
 
   assert.deepEqual(fire?.graders, [
     { name: 'skill-fired', skill: 'lz-red', quiet: false },

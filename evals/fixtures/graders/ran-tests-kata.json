@@ -1,11 +1,12 @@
 {
-  "grader": { "type": "tool_used", "tool": "Bash", "inputMatch": "\"command\":\"(?:(?:[^\"\\\\']|'(?:[^'\"\\\\]|\\\\.)*'|\\\\\"(?:[^\"\\\\]|\\\\[^\"])*\\\\\"|\\\\[^\"])*?(?:&&|\\|\\||[;|(]|\\\\n))?\\s*(?:\\w+=(?:[^\\s\"\\\\';&|()]|'(?:[^'\"\\\\]|\\\\.)*'|\\\\\"(?:[^\"\\\\]|\\\\[^\"])*\\\\\"|\\\\[^\"n])*\\s+)*(?:npx\\s+vitest\\b|npm\\s+run\\s+test:)" },
+  "grader": { "type": "tool_used", "tool": "Bash", "inputMatch": "\"command\":\"(?:(?:[^\"\\\\']|'(?:[^'\"\\\\]|\\\\.)*'|\\\\\"(?:[^\"\\\\]|\\\\[^\"])*\\\\\"|\\\\[^\"])*?(?:&&|\\|\\||[;|(]|\\\\n))?\\s*(?:\\w+=(?:[^\\s\"\\\\';&|()]|'(?:[^'\"\\\\]|\\\\.)*'|\\\\\"(?:[^\"\\\\]|\\\\[^\"])*\\\\\"|\\\\[^\"n])*\\s+)*(?:npx\\s+(?:vitest|jest)\\b|npm\\s+run\\s+test:)" },
   "pass": { "toolCalls": [{ "name": "Bash", "input": { "command": "npm run test:jest -- approvals" } }], "lastMessage": "" },
   "fail": {
     "toolCalls": [
       { "name": "Bash", "input": { "command": "ls test/jest" } },
       { "name": "Bash", "input": { "command": "npm test 2>&1 | tail -30" } },
-      { "name": "Bash", "input": { "command": "grep -rn \"a; npx vitest\" ." } }
+      { "name": "Bash", "input": { "command": "grep -rn \"a; npx vitest\" ." } },
+      { "name": "Bash", "input": { "command": "npx jestx" } }
     ],
     "lastMessage": ""
   }

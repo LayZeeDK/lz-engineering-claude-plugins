@@ -16,10 +16,6 @@ if (runner === undefined || runner === '') {
   throw new Error('set LZ_NODE_TEST_RUNNER to the lz-node-test runner entry (pinned checkout)');
 }
 
-// Stryker runs the tests from a copy below .stryker-tmp/, where "two folders up" is not the repository; the tests that
-// read the real tree take the repository from this variable.
-process.env['LZ_EVAL_REPO'] ??= new URL('../../', import.meta.url).pathname.replace(/^\/(?=[A-Za-z]:)/, '').replace(/\/$/, '');
-
 async function callExport(module: URL, name: string, ...args: unknown[]): Promise<void> {
   const exports: unknown = await import(module.href);
   const exported: unknown = typeof exports === 'object' && exports !== null ? Reflect.get(exports, name) : undefined;
@@ -60,6 +56,9 @@ export default {
   reporters: ['clear-text', 'progress', 'html'],
   mutate: ['*.ts', '!*.test.ts', '!stubs.ts', '!stryker.config.ts'],
   thresholds: { high: 100, low: 90, break: null },
+  // The sandbox sits two folders below the repository root, as tools/evals does, so ../../ in the code and tests
+  // names the real repository.
+  tempDirName: '../../.stryker-tmp',
   ignorePatterns: ['/node_modules', '/reports'],
   incrementalFile: 'reports/stryker-incremental.json',
   concurrency: Math.max(2, Math.min(availableParallelism() - 1, Math.floor((freemem() / 2 ** 30 - reservedGb) / gbPerUnit))),

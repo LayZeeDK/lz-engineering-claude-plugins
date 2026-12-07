@@ -70,7 +70,7 @@ validation deps live only in a dev-only eval workspace.
 - [x] **Phase 23: Agent-as-developer conversion of lz-red, lz-tpp and lz-refactor, plus the new lz-tdd-coach skill** (completed 2026-12-01)
 - [x] **Phase 23.1: Source-name sweep of lz-tdd** (INSERTED 2026-11-24) (completed 2026-12-03)
 - [x] **Phase 23.1.1: Sonnet trigger lift for lz-refactor and lz-tdd-coach** (INSERTED 2026-12-01) (completed 2026-12-06)
-- [ ] **Phase 23.1.2: Reference-reading lift for lz-tdd skills** (INSERTED 2026-12-03)
+- [x] **Phase 23.1.2: Reference-reading lift for lz-tdd skills** (INSERTED 2026-12-03) (completed 2026-12-07)
 - [ ] **Phase 23.2: TDDux identity** (INSERTED 2026-11-26)
 
 ## Phase Details
@@ -672,13 +672,13 @@ cells, inferred; every case about 31 USD an arm).
 **Lars, 2026-12-03, verbatim:** "1: OK" to inserting this phase after the trigger lift.
 **Requirements**: TBD
 **Depends on:** Phase 23.1.1
-**Plans:** 4 plans
+**Plans:** 4/4 plans complete
 
 Plans:
-- [ ] 23.1.2-01-PLAN.md -- delete the shipped principle-backing.md, its links and its four battery checks (wave 1)
-- [ ] 23.1.2-02-PLAN.md -- make the leaf read an active step in lz-tpp and lz-refactor, test first (wave 1)
-- [ ] 23.1.2-03-PLAN.md -- prepare the priced leaf-read rerun for free; stop at Lars's option and USD cap (wave 2)
-- [ ] 23.1.2-04-PLAN.md -- run the approved rerun under the lock and cap, apply the decision rule (wave 3)
+- [x] 23.1.2-01-PLAN.md -- delete the shipped principle-backing.md, its links and its four battery checks (wave 1)
+- [x] 23.1.2-02-PLAN.md -- make the leaf read an active step in lz-tpp and lz-refactor, test first (wave 1)
+- [x] 23.1.2-03-PLAN.md -- prepare the priced leaf-read rerun for free; stop at Lars's option and USD cap (wave 2)
+- [x] 23.1.2-04-PLAN.md -- run the approved rerun under the lock and cap, apply the decision rule (wave 3)
 
 ### Phase 23.2: TDDux identity (INSERTED)
 

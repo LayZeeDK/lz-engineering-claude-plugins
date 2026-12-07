@@ -4,18 +4,18 @@ milestone: lz-tdd@0.0.3
 milestone_name: lz-red Skill (RED phase) (Phases 15-22)
 current_phase: "23.2"
 current_phase_name: TDDux identity
-status: planning
-stopped_at: Phase 23.1.2 complete, ready to plan Phase 23.2
-last_updated: "2026-12-07T21:12:14.523Z"
+status: executing
+stopped_at: Phase 23.2 planned (13 plans), ready to execute
+last_updated: "2026-12-07T23:46:52.102Z"
 last_activity: 2026-12-07
 last_activity_desc: Phase 23.1.2 complete, transitioned to Phase 23.2
-state_head: c5209ce3c4bb6f04e1606f13336a324c92b36280
+state_head: 737354469a51e62a3fc3f2d647a7436d53afaae4
 progress:
   total_phases: 15
   completed_phases: 13
-  total_plans: 79
+  total_plans: 92
   completed_plans: 79
-  percent: 87
+  percent: 86
 ---
 
 # Project State
@@ -50,8 +50,11 @@ measured against it and does NOT catch it. The standing lesson now extends one l
 written by a previous session is the author's reading too, so measure the PREMISE, not just the fix.
 
 
-Phase: 23.2 (TDDux identity) -- READY TO PLAN. Carry in: 23.1.1 deferred-items.md, its review WR-01..04 and
-IN-02..04, and 23.1.2 review IN-01..IN-07.
+Phase: 23.2 (TDDux identity) -- READY TO EXECUTE. 13 plans in 5 waves (c6f05d40..): history readers, muir
+Stryker switch, shipped-text carry-ins, name guard + marketplace spike, when_to_use removal (wave 1); madrox table
+tests, workspace mutation (wave 2); mechanical rename (wave 3); identity text + guard in CI, live planning docs,
+trigger-check prep (wave 4); paid trigger check, core set, cap 35 USD under Lars's "1-3: OK" (wave 5). Deferred to
+0.0.4: 23.1.1 WR-01, WR-03, WR-04, IN-02, deferred-items D2-D5 and D7; 23.1.2 IN-06, IN-07.
 
 Previous: 23.1.2 -- Reference-reading lift for lz-tdd skills: 4 plans. COMPLETED 2026-12-07 (verify 7/7, review
 0C/1W/7I with WR-01 fixed, security 23/23, validation nyquist-compliant, 15 learnings). Rerun: O1
@@ -107,7 +110,7 @@ PASS at the wave-1 RED baseline to 2 FAIL / 52 PASS after wave 2, and the two su
 22-04's targets (`beck-seam` scan floor; `laws-classify` bare catch-all). All nine corpus cases now
 have exactly one owner, c6 is not regressed, and descriptions sit at lz-red 1439 / lz-tpp 840 /
 lz-refactor 1369 against the 1536 cap.
-Status: Ready to plan
+Status: Ready to execute
 Artifacts:
 22-CONTEXT.md + 22-DISCUSSION-LOG.md (d0a8b03), 22-RESEARCH.md (de101bf), 22-VALIDATION.md +
 context amendments (17173c2), 22-PATTERNS.md (3bf4d3b), 7 plans (2dcc1af) + targeted revision

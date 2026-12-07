@@ -714,10 +714,31 @@ environment variables should use `_TDDUX_INTERNAL_` but generally avoid environm
 `LZ_EVAL_*` variables are renamed too, and the phase first asks of each one whether it needs to exist.
 **Requirements**: TBD
 **Depends on:** Phase 23.1.2
-**Plans:** 0 plans
+**Plans:** 13 plans
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 23.2 to break down)
+**Wave 1**
+- [ ] 23.2-01-PLAN.md -- history readers find the plugin and recorded sets by position and blob; exact wilson end points (wave 1)
+- [ ] 23.2-02-PLAN.md -- heavy-lock path and owner as CLI flags; e2e runner folder overrides dropped (wave 1)
+- [ ] 23.2-03-PLAN.md -- Evals mutation CI green again: sandbox depth fix, published @muirjs runner and mutators, test-code config, per-row cache, measured concurrency (wave 1)
+- [ ] 23.2-04-PLAN.md -- shipped carry-ins: one shipped-text reader, example lines tied to skills, four body fixes (wave 1)
+- [ ] 23.2-05-PLAN.md -- old-name guard in report mode; isolated marketplace rename spike (wave 1)
+- [ ] 23.2-06-PLAN.md -- when_to_use support removed; check-skills refuses the key (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 23.2-07-PLAN.md -- madrox tables for the tools/evals tests' literal-row loops (wave 2)
+- [ ] 23.2-13-PLAN.md -- mutation testing of the five node:test-covered workspace scripts on the @muirjs packages (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 23.2-08-PLAN.md -- mechanical rename to tddux with replay proof, renames entry, stale comments (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 23.2-09-PLAN.md -- TDDux identity, tagline and migration text; guard in check and CI (wave 4)
+- [ ] 23.2-10-PLAN.md -- live planning docs, tddux@0.0.3 label, post-merge hand-offs (wave 4)
+- [ ] 23.2-11-PLAN.md -- trigger-check run set, records, decision rule, stub dry run, part table (wave 4)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 23.2-12-PLAN.md -- paid core-set trigger check under the heavy lock, cap 35 USD (wave 5)
 
 ## Backlog
 

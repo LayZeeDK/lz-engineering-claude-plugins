@@ -40,6 +40,14 @@
 | fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-opus-5-5 ran-tests (RESULTS.md line 232) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
 | fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-opus-5-5 refactor-line (RESULTS.md line 233) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
 | fix-apply-lz-refactor: names-ab-23.1 no-names-apply-lz-refactor claude-opus-5-5 skill-fired (RESULTS.md line 234) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
+| fix-apply-lz-refactor-invoke: pooled apply-lz-refactor-invoke claude-sonnet-5-5 leaf-read (names-ab-23.1 names and no-names, after-23-gaps) (cross-day) (pointer text identical on all three trees) | 0/15 [0.000, 0.204] | 6/8 | outside |
+| fix-apply-lz-refactor-invoke: names-ab-23.1 no-names-apply-lz-refactor-invoke claude-sonnet-5-5 edited-production (RESULTS.md line 246) (cross-day) (tree changed 23.1.1 and 23.1.2) | 5/5 [0.566, 1.000] | 5/8 | inside |
+| fix-apply-lz-refactor-invoke: names-ab-23.1 no-names-apply-lz-refactor-invoke claude-sonnet-5-5 ran-tests (RESULTS.md line 248) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/5 [0.231, 0.882] | 0/8 | outside |
+| fix-apply-lz-refactor-invoke: names-ab-23.1 no-names-apply-lz-refactor-invoke claude-sonnet-5-5 refactor-line (RESULTS.md line 249) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/5 [0.231, 0.882] | 8/8 | outside |
+| fix-apply-lz-refactor-invoke: pooled apply-lz-refactor-invoke claude-opus-5-5 leaf-read (names-ab-23.1 names and no-names, after-23-gaps) (cross-day) (pointer text identical on all three trees) | 4/9 [0.189, 0.733] | 2/5 | inside |
+| fix-apply-lz-refactor-invoke: names-ab-23.1 no-names-apply-lz-refactor-invoke claude-opus-5-5 edited-production (RESULTS.md line 250) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
+| fix-apply-lz-refactor-invoke: names-ab-23.1 no-names-apply-lz-refactor-invoke claude-opus-5-5 ran-tests (RESULTS.md line 252) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
+| fix-apply-lz-refactor-invoke: names-ab-23.1 no-names-apply-lz-refactor-invoke claude-opus-5-5 refactor-line (RESULTS.md line 253) (cross-day) (tree changed 23.1.1 and 23.1.2) | 3/3 [0.439, 1.000] | 5/5 | inside |
 
 ## Arm fix-apply-lz-tpp
 
@@ -110,6 +118,25 @@
 | apply-lz-refactor | with | claude-opus-5-5 | refactor-line | 5/5 |
 | apply-lz-refactor | with | claude-opus-5-5 | skill-fired | 5/5 |
 
+## Arm fix-apply-lz-refactor-invoke
+
+- Ref: 1276444a7587151775f0c0f6c08196afcb743634
+- claude-sonnet-5-5: 8 runs; models that ran (CLI output): claude-sonnet-5-5
+- claude-opus-5-5: 5 runs; models that ran (CLI output): claude-opus-5-5
+- Cost (agent plus judge): $5.40
+- Wall clock (summed): 1150 s
+
+| Suite | Side | Model | Grader | Passed |
+|---|---|---|---|---|
+| apply-lz-refactor-invoke | with | claude-sonnet-5-5 | edited-production | 5/8 |
+| apply-lz-refactor-invoke | with | claude-sonnet-5-5 | leaf-read | 6/8 |
+| apply-lz-refactor-invoke | with | claude-sonnet-5-5 | ran-tests | 0/8 |
+| apply-lz-refactor-invoke | with | claude-sonnet-5-5 | refactor-line | 8/8 |
+| apply-lz-refactor-invoke | with | claude-opus-5-5 | edited-production | 5/5 |
+| apply-lz-refactor-invoke | with | claude-opus-5-5 | leaf-read | 2/5 |
+| apply-lz-refactor-invoke | with | claude-opus-5-5 | ran-tests | 5/5 |
+| apply-lz-refactor-invoke | with | claude-opus-5-5 | refactor-line | 5/5 |
+
 ## With and without
 
 | Suite | Arm | Verdict |
@@ -117,6 +144,7 @@
 | apply-lz-tpp | fix-apply-lz-tpp | no without arm |
 | apply-lz-tpp-invoke | fix-apply-lz-tpp-invoke | no without arm |
 | apply-lz-refactor | fix-apply-lz-refactor | no without arm |
+| apply-lz-refactor-invoke | fix-apply-lz-refactor-invoke | no without arm |
 
 ## Ran-tests check
 

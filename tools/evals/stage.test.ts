@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
-import { caseTarget, casesTree, git, pluginTree, resolveCommit, stageRef } from './stage.ts';
+import { caseTarget, casesTree, git, pluginDir, pluginTree, resolveCommit, stageRef } from './stage.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'lz-evals-stage-')).replaceAll('\\', '/');
 
@@ -104,6 +104,62 @@ test('resolveCommit gives the full sha of a ref and names a ref that is no commi
   assert.equal(resolveCommit(repo, 'HEAD'), sha);
   assert.equal(resolveCommit(repo, sha.slice(0, 7)), sha);
   assert.throws(() => resolveCommit(repo, 'no-such-ref'), /no-such-ref names no commit/);
+});
+
+function bareRepo(name: string): string {
+  const repo = `${root}/${name}`;
+  mkdirSync(repo, { recursive: true });
+  git(repo, ['init', '-q']);
+
+  return repo;
+}
+
+test('stageRef stages the plugin folder each commit holds, on both sides of a plugin-folder rename', () => {
+  const repo = bareRepo('rename');
+  put(`${repo}/plugins/old-plugin/.claude-plugin/plugin.json`, '{"name":"demo"}\n');
+  put(`${repo}/plugins/old-plugin/skills/demo/SKILL.md`, '---\nname: demo\ndescription: demo\n---\n');
+  const before = commitAll(repo, 'old folder');
+  git(repo, ['mv', 'plugins/old-plugin', 'plugins/new-plugin']);
+  const after = commitAll(repo, 'renamed folder');
+  const stageRoot = `${root}/rename-out`;
+
+  assert.deepEqual([pluginDir(repo, before), pluginDir(repo, after)], ['plugins/old-plugin', 'plugins/new-plugin']);
+  assert.equal(pluginTree(repo, before), pluginTree(repo, after));
+
+  for (const sha of [before, after]) {
+    const staged = stageRef(repo, stageRoot, sha);
+    const dir = `${stageRoot}/${sha.slice(0, 12)}`;
+    assert.equal(staged.pluginTree, pluginTree(repo, sha));
+    assert.deepEqual(readdirSync(`${dir}/plugin`).sort(), ['.claude-plugin', 'skills']);
+    assert.equal(readFileSync(`${dir}/plugin/.claude-plugin/plugin.json`, 'utf8'), '{"name":"demo"}\n');
+    assert.equal(readFileSync(`${dir}/plugin/skills/demo/SKILL.md`, 'utf8'), '---\nname: demo\ndescription: demo\n---\n');
+  }
+});
+
+test('pluginDir refuses a commit with two plugin folders and names the sha and the count', () => {
+  const repo = bareRepo('two-plugins');
+  put(`${repo}/plugins/first-plugin/.claude-plugin/plugin.json`, '{"name":"first"}\n');
+  put(`${repo}/plugins/second-plugin/.claude-plugin/plugin.json`, '{"name":"second"}\n');
+  const sha = commitAll(repo, 'two plugins');
+
+  assert.throws(() => pluginDir(repo, sha), new RegExp(`^Error: ${sha} has 2 plugin folders under plugins/; staging needs exactly one$`));
+  assert.throws(() => stageRef(repo, `${root}/two-plugins-out`, sha), /has 2 plugin folders/);
+});
+
+test('pluginDir refuses a commit with no plugins folder and names the count 0', () => {
+  const repo = bareRepo('no-plugins');
+  put(`${repo}/README.md`, 'No plugin here.\n');
+  const sha = commitAll(repo, 'no plugins');
+
+  assert.throws(() => pluginDir(repo, sha), new RegExp(`^Error: ${sha} has 0 plugin folders under plugins/; staging needs exactly one$`));
+});
+
+test('pluginDir counts only folders under plugins/, so a lone file there leaves the count at 0', () => {
+  const repo = bareRepo('file-only');
+  put(`${repo}/plugins/README.md`, 'Only a file.\n');
+  const sha = commitAll(repo, 'file only');
+
+  assert.throws(() => pluginDir(repo, sha), /has 0 plugin folders/);
 });
 
 test('casesTree is none when HEAD has no evals folder', () => {

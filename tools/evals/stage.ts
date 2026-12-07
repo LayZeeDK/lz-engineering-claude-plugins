@@ -42,8 +42,22 @@ export function resolveCommit(repo: string, ref: string): string {
   return sha;
 }
 
+// The one folder under <sha>:plugins, whatever its name, so a commit on either side of a plugin-folder rename stages
+// from the same code. A commit without exactly one such folder is refused rather than guessed at.
+export function pluginDir(repo: string, sha: string): string {
+  const result = gitIn(repo, ['ls-tree', '--name-only', '-d', `${sha}:plugins`]);
+  const names = result.status === 0 ? result.stdout.split('\n').filter((name) => name !== '') : [];
+  const [name, ...others] = names;
+
+  if (name === undefined || others.length > 0) {
+    throw new Error(`${sha} has ${String(names.length)} plugin folders under plugins/; staging needs exactly one`);
+  }
+
+  return `plugins/${name}`;
+}
+
 export function pluginTree(repo: string, sha: string): string {
-  return git(repo, ['rev-parse', `${sha}:plugins/lz-tdd`]);
+  return git(repo, ['rev-parse', `${sha}:${pluginDir(repo, sha)}`]);
 }
 
 // The committed trees of the two case roots, `<evals/lz-tdd>+<evals/lz-tdd-apply>` (`none` for a root HEAD lacks), or
@@ -176,7 +190,8 @@ export interface StagedRef {
 // Builds plugin/ once per commit, and the case target of HEAD's committed cases tree once per tree.
 export function stageRef(repo: string, stageRoot: string, sha: string): StagedRef {
   const dir = stageDir(stageRoot, sha);
-  const plugin = pluginTree(repo, sha);
+  const folder = pluginDir(repo, sha);
+  const plugin = git(repo, ['rev-parse', `${sha}:${folder}`]);
 
   if (!existsSync(`${dir}/plugin`)) {
     const tmp = `${dir}.tmp-${String(process.pid)}`;
@@ -184,7 +199,7 @@ export function stageRef(repo: string, stageRoot: string, sha: string): StagedRe
     mkdirSync(tmp, { recursive: true });
 
     try {
-      archiveInto(repo, `${sha}:plugins/lz-tdd`, `${tmp}/plugin`, `${tmp}/plugin`);
+      archiveInto(repo, `${sha}:${folder}`, `${tmp}/plugin`, `${tmp}/plugin`);
       mkdirSync(dir, { recursive: true });
       renameSync(`${tmp}/plugin`, `${dir}/plugin`);
     } finally {

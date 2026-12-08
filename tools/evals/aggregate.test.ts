@@ -596,6 +596,7 @@ test('readResultFacts reads every fact, a verdict without scored as scored', () 
 
 muirTestEach([
   ['null', null],
+  ['schema version 2', { ...validResult, schemaVersion: 2 }],
   ['a numeric cases tree', { ...validResult, casesTree: 5 }],
   ['a without side that is no list', { ...validResult, arms: { ...validResult.arms, without: 'x' } }],
   ['a null verdict', { ...validResult, arms: { ...validResult.arms, with: [null] } }],

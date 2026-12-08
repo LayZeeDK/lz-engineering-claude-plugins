@@ -381,7 +381,8 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
     return 0;
   }
 
-  if (doingStart !== undefined && sectionStarts(lines.slice(0, doingStart), procedureHeading).length > 0) {
+  // The doing section exists, so doingStart is set.
+  if (sectionStarts(lines.slice(0, doingStart), procedureHeading).length > 0) {
     problems.push(`${path}: ${doingHeading} must come before ${procedureHeading}`);
   }
 

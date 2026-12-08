@@ -637,7 +637,8 @@ test('line graders are read suite by suite and case by case in name order', () =
   const repo = cleanRepo();
   const extra = [2, 3, 4, 5, 6].map((index) => `doing-y${String(index)}`);
 
-  for (const [index, suite] of extra.entries()) {
+  // Made last name first, so a listing in the order the folders were made is not name order.
+  for (const [index, suite] of [...extra.entries()].reverse()) {
     put(`${repo}/evals/tddux/${suite}/suite.json`, '{"backend":"plugin-eval"}\n');
     grader(`${repo}/evals/tddux/${suite}/${suite}-01/graders/red-line.md`, `RED: never ${String(index)}`);
   }
@@ -710,6 +711,15 @@ muirTestEach([
   '- [Site](https://example.org)',
 ])('a coach line %j gives no problem', (line) => {
   assert.deepEqual(coachProblems(coachText([...coachLinks, line])), []);
+});
+
+test('a coach link into a doing skill references tree that names no file does not count as linking that tree', () => {
+  const problems = coachProblems(coachText(['- [Gone](../tddux-red/references/gone.md)', ...coachLinks.slice(1)]));
+
+  assert.deepEqual(problems, [
+    `${coachPath}:12: link ../tddux-red/references/gone.md does not resolve to a file in plugins/tddux/`,
+    `${coachPath}: links no file in plugins/tddux/skills/tddux-red/references/`,
+  ]);
 });
 
 test('a link in a coach file that is not Markdown is not resolved', () => {

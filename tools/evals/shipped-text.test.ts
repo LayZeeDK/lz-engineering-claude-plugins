@@ -41,6 +41,10 @@ muirTestEach([
   assert.deepEqual(matches('Jo Ash', patterns), [{ line: 1, column: 1, text: 'Jo Ash' }]);
 });
 
+test('a hit that starts where the last one ends is kept', () => {
+  assert.deepEqual(located('a.md', matches('JoJo', [/Jo/g])), ['a.md:1:1: Jo', 'a.md:1:3: Jo']);
+});
+
 test('a pattern without the g flag is refused, not counted', () => {
   assert.throws(() => countMatches('ab', /a(b)/), TypeError);
 });

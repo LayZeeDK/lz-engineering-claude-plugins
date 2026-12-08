@@ -236,10 +236,10 @@ export function npmCliPath(execPath: string, platform: NodeJS.Platform): string 
   return posix.join(posix.dirname(posix.dirname(execPath)), 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js');
 }
 
-// Stryker disable all: spawns npm and vitest, which the unit tests replace
 // A .cmd shim cannot be spawned without a shell, so npm runs as its own script under this Node.js.
 const npmCli = npmCliPath(process.execPath, process.platform);
 
+// Stryker disable all: starts real npm and vitest processes, in the tests too (eval.test.ts runs eval.ts with this toolchain)
 export const kataToolchain: Toolchain = {
   install: (dir) => {
     const result = spawnSync(process.execPath, [npmCli, 'ci', '--ignore-scripts', '--no-audit', '--no-fund'], {

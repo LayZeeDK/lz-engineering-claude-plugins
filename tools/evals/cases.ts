@@ -189,7 +189,7 @@ const suiteKeys = new Set([
   'skill',
 ]);
 
-function suiteField(file: string, key: string, valid: boolean): void {
+function suiteField(file: string, key: string, valid: boolean): asserts valid {
   if (!valid) {
     throw new Error(`${file}: ${key} has the wrong type or value`);
   }
@@ -248,11 +248,11 @@ export function readSuite(dir: string): Suite {
     backend,
     ablation,
     allowTools,
-    scaffold: scaffold === true,
-    heavy: heavy === true,
-    allow: typeof allow === 'string' ? allow : null,
-    timeoutMinutes: typeof timeoutMinutes === 'number' ? timeoutMinutes : 15,
-    invokeTwin: typeof invokeTwin === 'string' ? invokeTwin : null,
+    scaffold,
+    heavy,
+    allow,
+    timeoutMinutes,
+    invokeTwin,
     target: typeof target === 'string' ? assertName('template', target) : null,
     skill: typeof skill === 'string' ? assertName('skill', skill) : null,
   };
@@ -274,10 +274,7 @@ export function treeFiles(repo: string, tree: string): string[] {
     .flatMap((entry) => {
       const path = `${tree}/${entry.name}`;
 
-      if (entry.isSymbolicLink()) {
-        return [];
-      }
-
+      // A link's entry is neither a directory nor a file, so it is skipped.
       return entry.isDirectory() ? treeFiles(repo, path) : entry.isFile() ? [path] : [];
     })
     .sort();
@@ -294,7 +291,7 @@ export function findSuite(roots: readonly string[], name: string): Suite {
     throw new Error(`suite ${name}: expected one folder with a suite.json under ${roots.join(', ')}, found ${String(found.length)}`);
   }
 
-  return readSuite(found[0] ?? '');
+  return readSuite(String(found[0]));
 }
 
 export interface CaseInfo {

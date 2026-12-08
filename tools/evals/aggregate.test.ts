@@ -6,7 +6,7 @@ import { after, test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
-import { aggregate, mergeRecheck, readResultFacts, recheckCases, renderResults, wilson, type GraderCount, type Summary } from './aggregate.ts';
+import { aggregate, mergeRecheck, overlaps, readResultFacts, recheckCases, renderResults, wilson, type GraderCount, type Summary } from './aggregate.ts';
 import type { Suite } from './cases.ts';
 import { writeResult, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
 import { git } from './stage.ts';
@@ -112,6 +112,18 @@ test('wilson gives the 95% interval of a pass rate', () => {
       [0.439, 1],
       [0, 0.434],
     ],
+  );
+});
+
+test('overlaps counts intervals that touch at either end as overlapping, and apart ones on either side as not', () => {
+  assert.deepEqual(
+    [
+      overlaps([0, 0.5], [0.5, 1]),
+      overlaps([0.5, 1], [0, 0.5]),
+      overlaps([0, 0.4], [0.5, 1]),
+      overlaps([0.5, 1], [0, 0.4]),
+    ],
+    [true, true, false, false],
   );
 });
 

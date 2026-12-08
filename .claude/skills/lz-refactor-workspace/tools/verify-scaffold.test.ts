@@ -25,16 +25,16 @@ function runOnCopy(change: (text: string) => string): { status: number | null; s
   return { status, stdout };
 }
 
-test('the shipped skill copied unchanged passes', () => {
-  assert.equal(runOnCopy((text) => text).status, 0);
+test('the shipped skill copied unchanged passes, and SC3 reports the description length alone', () => {
+  const { status, stdout } = runOnCopy((text) => text);
+
+  assert.equal(status, 0);
+  assert.match(stdout, /\[PASS\] SC3 description length <= 1536 -- \d+ chars\n/);
 });
 
-test('a quoted empty when_to_use ("" or \'\') reads as empty: no length counted and the readable check fails', () => {
-  for (const quoted of ['""', "''"]) {
-    const { status, stdout } = runOnCopy((text) => text.replace('name: lz-refactor\n', `name: lz-refactor\nwhen_to_use: ${quoted}\n`));
+test('a description over 1536 characters fails SC3', () => {
+  const { status, stdout } = runOnCopy((text) => text.replace('description: >-\n', `description: >-\n  ${'x'.repeat(1536)}\n`));
 
-    assert.equal(status, 1);
-    assert.match(stdout, /\[FAIL\] SC3 when_to_use readable -- when_to_use has no text/);
-    assert.match(stdout, /SC3 description plus when_to_use length <= 1536 -- \d+ \+ 0 = /);
-  }
+  assert.equal(status, 1);
+  assert.match(stdout, /\[FAIL\] SC3 description length <= 1536 -- \d+ chars\n/);
 });

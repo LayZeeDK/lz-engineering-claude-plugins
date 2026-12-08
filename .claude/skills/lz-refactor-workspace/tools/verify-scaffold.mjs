@@ -61,13 +61,12 @@ const foldValue = (block, i, inline) => {
   return folded.filter((l) => l.length > 0).join(" ");
 };
 
-// Minimal YAML frontmatter parse: capture top-level keys and fold the description and when_to_use values. whenToUse is
-// null when the key is absent and "" when it has no text.
+// Minimal YAML frontmatter parse: capture top-level keys and fold the description value.
 const parseFrontmatter = (text) => {
   const lines = text.split(/\r?\n/);
 
   if (lines[0].trim() !== "---") {
-    return { keys: [], name: null, description: null, whenToUse: null };
+    return { keys: [], name: null, description: null };
   }
 
   let end = -1;
@@ -80,14 +79,13 @@ const parseFrontmatter = (text) => {
   }
 
   if (end === -1) {
-    return { keys: [], name: null, description: null, whenToUse: null };
+    return { keys: [], name: null, description: null };
   }
 
   const block = lines.slice(1, end);
   const keys = [];
   let name = null;
   let description = null;
-  let whenToUse = null;
 
   for (let i = 0; i < block.length; i++) {
     const m = block[i].match(keyRe);
@@ -107,13 +105,9 @@ const parseFrontmatter = (text) => {
     if (key === "description") {
       description = foldValue(block, i, inline);
     }
-
-    if (key === "when_to_use") {
-      whenToUse = foldValue(block, i, inline);
-    }
   }
 
-  return { keys, name, description, whenToUse };
+  return { keys, name, description };
 };
 
 const scanNonAscii = (p) => {
@@ -178,19 +172,9 @@ report(
   dmiAbsent && uiAbsent ? "" : `keys: ${fm.keys.join(", ")}`
 );
 
-// Check 3: the listing text (description, plus one space and when_to_use when it has text) within cap.
+// Check 3: the description, which is the skill listing text, within cap.
 const descLen = descPresent ? fm.description.length : 0;
-const whenLen = fm.whenToUse ? fm.whenToUse.length : 0;
-const listingLen = descLen + (fm.whenToUse ? whenLen + 1 : 0);
-report(
-  listingLen <= DESC_CAP,
-  "SC3 description plus when_to_use length <= 1536",
-  `${descLen} + ${whenLen} = ${listingLen} chars`
-);
-
-if (fm.whenToUse === "") {
-  report(false, "SC3 when_to_use readable", "when_to_use has no text");
-}
+report(descLen <= DESC_CAP, "SC3 description length <= 1536", `${descLen} chars`);
 
 // Check 4: line count under cap.
 const lineCount = skillText.split(/\r?\n/).length;

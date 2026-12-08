@@ -108,7 +108,12 @@ function foldSpace(text: string): string {
 // The `- Explain mode:` bullet of the `## Two modes` section, up to a blank line, the next bullet or a heading,
 // whitespace folded.
 export function explainBullet(text: string): string | null {
-  const lines = sectionLines(text, modesHeading) ?? [];
+  const lines = sectionLines(text, modesHeading);
+
+  if (lines === null) {
+    return null;
+  }
+
   const start = lines.findIndex((line) => line.startsWith('- Explain mode:'));
 
   if (start === -1) {
@@ -118,14 +123,15 @@ export function explainBullet(text: string): string | null {
   const rest = lines.slice(start + 1);
   const end = rest.findIndex((line) => line.trim() === '' || line.startsWith('- ') || line.startsWith('#'));
 
-  return foldSpace([lines[start] ?? '', ...(end === -1 ? rest : rest.slice(0, end))].join(' '));
+  return foldSpace([String(lines[start]), ...(end === -1 ? rest : rest.slice(0, end))].join(' '));
 }
 
+// The lines between the opening and the closing `---`, or none when the text does not open with a closed frontmatter.
 function frontmatterLines(text: string): string[] {
-  const lines = textLines(text);
-  const end = lines.indexOf('---', 1);
+  const [first, ...rest] = textLines(text);
+  const end = rest.indexOf('---');
 
-  return lines[0] === '---' && end !== -1 ? lines.slice(1, end) : [];
+  return rest.slice(0, first === '---' && end !== -1 ? end : 0);
 }
 
 // A frontmatter value as the skill listing measures it: a folded block's lines trimmed and joined with single spaces
@@ -134,9 +140,10 @@ function frontmatterLines(text: string): string[] {
 export function frontmatterScalar(text: string, key: string): string | null {
   const lines = frontmatterLines(text);
   const start = lines.findIndex((line) => line.startsWith(`${key}:`));
+  // An absent key reads as an empty value.
   const value = (lines[start] ?? '').slice(`${key}:`.length).trim();
 
-  if (start === -1 || value === '' || value === '""' || value === "''") {
+  if (value === '' || value === '""' || value === "''") {
     return null;
   }
 
@@ -145,7 +152,7 @@ export function frontmatterScalar(text: string, key: string): string | null {
   }
 
   const rest = lines.slice(start + 1);
-  const end = rest.findIndex((line) => line.trim() !== '' && !/^\s/.test(line));
+  const end = rest.findIndex((line) => /^\S/.test(line));
   const folded = (end === -1 ? rest : rest.slice(0, end))
     .map((line) => line.trim())
     .filter((line) => line !== '')
@@ -185,15 +192,15 @@ function checkDescription(path: string, text: string, problems: string[]): void 
 export function exampleLines(section: string): string[] {
   const found: string[] = [];
   let fence: string | null = null;
-  let info = '';
+  let info: string | undefined;
 
   for (const line of textLines(section).map((raw) => raw.trim())) {
     const marker = /^(`{3,}|~{3,})\s*(\S*)/.exec(line);
 
     if (fence === null && marker !== null) {
-      fence = marker[1] ?? '';
-      info = marker[2] ?? '';
-    } else if (fence !== null && line === fence) {
+      fence = String(marker[1]);
+      info = marker[2];
+    } else if (line === fence) {
       fence = null;
     } else if (fence !== null && info === 'text' && /^(RED|GREEN|REFACTOR): /.test(line)) {
       found.push(line);
@@ -219,11 +226,9 @@ function shown(repo: string, path: string): string {
   return normal.startsWith(`${repo}/`) ? normal.slice(repo.length + 1) : normal;
 }
 
-function subfolders(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .sort();
+// The folder's entry names, sorted. A file among them leads nowhere: no file holds a suite.json or a graders folder.
+function children(dir: string): string[] {
+  return readdirSync(dir).sort();
 }
 
 // The committed `<kind>-line` graders of the wanted kinds, by `<kind> <backend>`, one per distinct definition.
@@ -233,11 +238,11 @@ function readLineGraders(repo: string, kinds: readonly Kind[], problems: string[
   const roots = kinds.length === 0 ? [] : evalsRoots(repo).filter((dir) => existsSync(dir));
 
   for (const root of roots) {
-    for (const name of subfolders(root).filter((folder) => existsSync(`${root}/${folder}/suite.json`))) {
+    for (const name of children(root).filter((folder) => existsSync(`${root}/${folder}/suite.json`))) {
       try {
         const suite = readSuite(`${root}/${name}`);
 
-        for (const caseName of subfolders(suite.dir)) {
+        for (const caseName of children(suite.dir)) {
           for (const def of readGraders(`${suite.dir}/${caseName}`).filter((candidate) => names.has(candidate.name))) {
             const group = `${def.name.slice(0, -'-line'.length)} ${suite.backend}`;
             const unique = groups.get(group) ?? new Map<string, LineGrader>();
@@ -296,7 +301,11 @@ export function lintSkills(repo: string, only?: readonly string[]): SkillReport 
 
   const stanceTrees = selected.map(({ skill }) => `${pluginRoot}/skills/${skill}`);
 
-  for (const tree of selected.length > 0 ? [...stanceTrees, `${pluginRoot}/references`] : []) {
+  if (selected.length > 0) {
+    stanceTrees.push(`${pluginRoot}/references`);
+  }
+
+  for (const tree of stanceTrees) {
     checkStance(repo, tree, problems);
   }
 
@@ -351,7 +360,7 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
   }
 
   lines.forEach((line, index) => {
-    if (/coach/i.test(line.replaceAll(coachSkill, ''))) {
+    if (line.split(coachSkill).some((part) => /coach/i.test(part))) {
       problems.push(`${path}:${String(index + 1)}: coach outside ${coachSkill}: ${line.trim()}`);
     }
   });
@@ -373,7 +382,7 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
     return 0;
   }
 
-  if (doingStart !== undefined && procedureStart !== undefined && doingStart > procedureStart) {
+  if (doingStart !== undefined && sectionStarts(lines.slice(0, doingStart), procedureHeading).length > 0) {
     problems.push(`${path}: ${doingHeading} must come before ${procedureHeading}`);
   }
 
@@ -443,7 +452,7 @@ function checkCoach(repo: string, problems: string[]): void {
 
   checkDescription(path, text, problems);
   checkDescriptionHandOff(path, text, problems);
-  const linked: string[] = [];
+  const linked = new Set<string>();
 
   for (const file of treeFiles(repo, `${pluginRoot}/skills/${coachSkill}`)) {
     // latin1 maps each byte to one character, so a byte above 0x7f shows as one.
@@ -458,12 +467,14 @@ function checkCoach(repo: string, problems: string[]): void {
         problems.push(`${where}: an email-shaped token other than the public contact`);
       }
 
-      if ([...line.matchAll(/"([^"]*)"/g)].some(([, quoted = '']) => quoted.length >= quoteLimit)) {
+      if ([...line.matchAll(/"([^"]*)"/g)].some(([, quoted]) => String(quoted).length >= quoteLimit)) {
         problems.push(`${where}: a double-quoted run of ${String(quoteLimit)} characters or more`);
       }
 
       if (file.endsWith('.md')) {
-        linked.push(...resolveLinks(repo, file, line, where, problems));
+        for (const target of resolveLinks(repo, file, line, where, problems)) {
+          linked.add(target);
+        }
       }
     });
   }
@@ -472,7 +483,7 @@ function checkCoach(repo: string, problems: string[]): void {
   for (const { skill } of doingSkills) {
     const tree = `${pluginRoot}/skills/${skill}/references/`;
 
-    if (!linked.some((target) => target.startsWith(tree))) {
+    if (![...linked].some((target) => target.startsWith(tree))) {
       problems.push(`${path}: links no file in ${tree}`);
     }
   }
@@ -481,27 +492,26 @@ function checkCoach(repo: string, problems: string[]): void {
 // The repository-relative files a line's links name: each `${CLAUDE_PLUGIN_ROOT}/<path>` from the plugin root, and each
 // relative Markdown link from the file's folder. A link that leaves the plugin or names no file is a problem.
 function resolveLinks(repo: string, file: string, line: string, where: string, problems: string[]): string[] {
-  const rooted = [...line.matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/([^\s`)'"<>#]+)/g)].map(([link, path = '']) => ({
+  // Each pattern's one group always takes part in a match, so String() only narrows its type.
+  const rooted = [...line.matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/([^\s`)'"<>#]+)/g)].map(([link, path]) => ({
     link,
-    target: posix.join(pluginRoot, path),
+    target: posix.join(pluginRoot, String(path)),
   }));
   const relative = [...line.matchAll(/\]\(([^)\s]+)\)/g)]
-    .map(([, link = '']) => link)
+    .map(([, link]) => String(link))
     .filter((link) => !link.startsWith('${') && !link.startsWith('#') && !/^[A-Za-z][A-Za-z0-9+.-]*:/.test(link))
-    .map((link) => ({ link, target: posix.join(posix.dirname(file), link.replace(/#.*$/, '')) }));
-  const resolved: string[] = [];
+    .map((link) => ({ link, target: posix.join(posix.dirname(file), link.replace(/#.*/, '')) }));
+  const links = [...rooted, ...relative].map(({ link, target }) => ({
+    link,
+    target,
+    inside: target.startsWith(`${pluginRoot}/`) && existsSync(`${repo}/${target}`) && statSync(`${repo}/${target}`).isFile(),
+  }));
 
-  for (const { link, target } of [...rooted, ...relative]) {
-    const inside = target.startsWith(`${pluginRoot}/`) && existsSync(`${repo}/${target}`) && statSync(`${repo}/${target}`).isFile();
-
-    if (inside) {
-      resolved.push(target);
-    } else {
-      problems.push(`${where}: link ${link} does not resolve to a file in ${pluginRoot}/`);
-    }
+  for (const { link } of links.filter(({ inside }) => !inside)) {
+    problems.push(`${where}: link ${link} does not resolve to a file in ${pluginRoot}/`);
   }
 
-  return resolved;
+  return links.filter(({ inside }) => inside).map(({ target }) => target);
 }
 
 // A no-shell line is graded by the plugin-eval graders only. RED and GREEN no-shell lines must pass them; a no-shell

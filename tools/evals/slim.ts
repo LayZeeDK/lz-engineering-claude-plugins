@@ -419,7 +419,9 @@ export function runScaffold(bytes: Buffer, cwd: string, rawDir: string, env: Nod
       cwd,
       env: cleanEnv(env, home),
       encoding: 'utf8',
+      // Stryker disable next-line MuirProteusJsNumericLiteral: 120 s +/-1 ms; no script can end inside that one millisecond reproducibly, so no run tells them apart
       timeout: 120_000,
+      // Stryker disable next-line BooleanLiteral: windowsHide only keeps a console window from showing on Windows; no output, status or file changes
       windowsHide: true,
     });
     writeFileSync(`${rawDir}/scaffold.stdout.txt`, result.stdout ?? '');
@@ -473,7 +475,7 @@ export async function startSlimRun(run: PlannedRun, ctx: SlimContext): Promise<R
 export async function resumeSlimRun(run: PlannedRun, ctx: SlimContext, session: string): Promise<RunOutcome> {
   const input = slimInput(run, ctx);
   const args = resumeArgs(input, session);
-  const out = args[args.indexOf('--out') + 1] ?? '';
+  const out = String(args[args.indexOf('--out') + 1]);
   writeFileSync(`${input.rawDir}/continue.txt`, 'Continue the task from where you stopped.\n');
   rmSync(`${input.rawDir}/refused.txt`, { force: true });
   const { status } = await spawnLogged(ctx.runSlim, args, input.rawDir, `run-slim-resume-${String(nextResume(input.rawDir))}`);

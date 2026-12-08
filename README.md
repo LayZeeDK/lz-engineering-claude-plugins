@@ -1,6 +1,8 @@
-# tddux
+# TDDux
 
-Engineering-focused plugins for Claude Code. The first plugin, `tddux`, bundles four
+If it quacks like a bug...
+
+TDDux is a test-driven-development plugin for Claude Code. The plugin, `tddux`, bundles four
 test-driven-development skills. Three of them do the steps of the red-green-refactor loop
 themselves: `tddux-red` writes the next failing unit test and runs it, `tddux-tpp` makes it pass
 with the highest-priority transformation from Robert C. Martin's Transformation Priority
@@ -37,6 +39,42 @@ In Claude Code, add the marketplace and install the plugin:
 /plugin marketplace add tddux/tddux
 /plugin install tddux@tddux
 ```
+
+Then invoke the skills by name, or let Claude pick them up while you work:
+
+```
+/tddux:tddux-red
+/tddux:tddux-tpp
+/tddux:tddux-refactor
+/tddux:tddux-coach
+```
+
+## Moving an existing install
+
+The plugin, its skills and this marketplace were renamed. If you installed the plugin
+under its old name, `lz-tdd` from the `lz-engineering-claude-plugins` marketplace, remove
+the old marketplace and add the new one:
+
+```
+/plugin marketplace remove lz-engineering-claude-plugins
+/plugin marketplace add tddux/tddux
+/plugin install tddux@tddux
+/reload-plugins
+```
+
+Removing the old marketplace also uninstalls `lz-tdd@lz-engineering-claude-plugins` and
+deletes the plugin's saved options and data. `lz-tdd` keeps none, so nothing is lost.
+Updating the old marketplace in place instead leaves you with no plugin installed, so use
+the steps above.
+
+The skill commands change with the names:
+
+| Old command | New command |
+| --- | --- |
+| `/lz-tdd:lz-tpp` | `/tddux:tddux-tpp` |
+| `/lz-tdd:lz-refactor` | `/tddux:tddux-refactor` |
+
+`/tddux:tddux-red` and `/tddux:tddux-coach` are new skills with no old command.
 
 ## What tddux-red does
 

@@ -53,6 +53,12 @@ plugin manifest moves to version 0.0.3.
 
 ### Changed
 
+- **Renamed to TDDux**: the plugin, its skills and the marketplace are now named TDDux
+  (`tddux`), with the tagline "If it quacks like a bug...". Install with
+  `/plugin marketplace add tddux/tddux` and `/plugin install tddux@tddux`; the skills are
+  `/tddux:tddux-red`, `/tddux:tddux-tpp`, `/tddux:tddux-refactor` and `/tddux:tddux-coach`.
+  To move an existing install, follow the "Moving an existing install" section of
+  `README.md`.
 - **`tddux-tpp` does the green step**: it applies the highest-priority transformation that
   makes the failing test pass, runs the new test and then the tests of the module it
   changed, and ends with

@@ -1,6 +1,6 @@
 # The red-green-refactor loop
 
-Scope: the core of the test-first loop that all three tddux skills sit inside. This is a plugin-wide
+Scope: the core of the test-first loop that the three tddux skills that do the steps sit inside. This is a plugin-wide
 reference; its inbound citations today are tddux-red's SKILL.md and tddux-refactor's principles.md, and it
 names the seams each of the three steps owns and the seams it hands off.
 The red step is tddux-red's concern, the green step is tddux-tpp's, and the refactor step begins where

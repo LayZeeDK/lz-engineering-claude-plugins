@@ -8,7 +8,7 @@
   "description": "NON-shipped compile harness + checker battery for the tddux-refactor Fowler catalog (FWL-01..FWL-04). Not part of the shipped plugin; the shipped skill stays dependency-free Markdown.",
   "scripts": {
     "typecheck": "node extract-samples.mjs",
-    "check": "tsc -p tsconfig.tools.json && node --test tools/check-erasable-ts.test.ts tools/check-no-new-js.test.ts tools/is-main.test.ts tools/verify-scaffold.test.ts &&node tools/check-erasable-ts.ts && node tools/check-no-new-js.ts && node tools/check-catalog.mjs && node tools/check-kerievsky.mjs && node tools/check-gof.mjs && node tools/check-extra-patterns.mjs && node tools/check-smells.mjs && node tools/check-crossrefs.mjs && node tools/check-principles.mjs && node tools/check-hygiene.mjs && node tools/check-functional.mjs && node tools/check-backing.mjs && node tools/verify-scaffold.mjs"
+    "check": "tsc -p tsconfig.tools.json && node --test tools/check-erasable-ts.test.ts tools/check-no-new-js.test.ts tools/is-main.test.ts tools/verify-scaffold.test.ts && node tools/check-erasable-ts.ts && node tools/check-no-new-js.ts && node tools/check-catalog.mjs && node tools/check-kerievsky.mjs && node tools/check-gof.mjs && node tools/check-extra-patterns.mjs && node tools/check-smells.mjs && node tools/check-crossrefs.mjs && node tools/check-principles.mjs && node tools/check-hygiene.mjs && node tools/check-functional.mjs && node tools/check-backing.mjs && node tools/verify-scaffold.mjs && node extract-samples.mjs"
   },
   "devDependencies": {
     "@muirjs/proteus-js": "0.0.2",

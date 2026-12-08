@@ -237,7 +237,7 @@ export function copyTraces(json: unknown, rawDir: string, tempRoot: string = tmp
   const traces = { with: copy('with'), without: copy('without') };
 
   for (const sandbox of sandboxes) {
-    rmSync(sandbox, { recursive: true, force: true });
+    rmSync(sandbox, { recursive: true });
   }
 
   return traces;

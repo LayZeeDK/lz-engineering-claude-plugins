@@ -266,9 +266,12 @@ export function writeSuite(dir: string, suite: Record<string, unknown>, cases: r
   }
 }
 
-// Stryker disable all: command-line entry; port-cases.test.ts calls the generators in-process
 // Below Node.js 22.18.0 import.meta.main is undefined, which would skip the generator and exit 0.
+// Stryker disable next-line ConditionalExpression: the guard is true only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
+// Stryker disable next-line BlockStatement: the block runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
 if (typeof import.meta.main !== 'boolean') {
+  // Stryker disable next-line StringLiteral: the message is thrown only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
+  // Stryker disable next-line CallExpression: the throw runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
   throw new Error('port-cases.ts needs Node.js >= 22.18.0 (import.meta.main)');
 }
 
@@ -290,4 +293,3 @@ if (import.meta.main) {
   writeSuite(`${root}/routing`, { backend: 'plugin-eval', ablation: 'none', skill: null }, routing, routingSettings);
   console.log(`routing: ${String(routing.length)} cases`);
 }
-// Stryker restore all

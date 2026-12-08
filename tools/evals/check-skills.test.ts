@@ -566,15 +566,56 @@ test('a skill filter checks only the named skills and the graders of their kinds
   assert.deepEqual({ problems, skills, lines, graders }, { problems: [], skills: 1, lines: 2, graders: 2 });
 });
 
-test('the command line with an unknown skill name prints the usage line and exits 2', () => {
-  const run = spawnSync(process.execPath, [join(import.meta.dirname, 'check-skills.ts'), 'nope'], {
+// The check run as a script on the named repository, with the test's environment.
+function script(repo: string, args: readonly string[] = []): { status: number | null; stdout: string; stderr: string } {
+  const { status, stdout, stderr } = spawnSync(process.execPath, [join(import.meta.dirname, 'check-skills.ts'), ...args], {
+    cwd: repo,
     encoding: 'utf8',
-    env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: cleanRepo() },
-    windowsHide: true,
+    env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: repo },
   });
 
-  assert.equal(run.status, 2);
-  assert.match(run.stderr, /^usage: node tools\/evals\/check-skills\.ts \[skill\.\.\.\]/m);
+  return { status, stdout, stderr };
+}
+
+const usage = 'usage: node tools/evals/check-skills.ts [skill...]\n  skills: tddux-red, tddux-tpp, tddux-refactor, tddux-coach; none checks all\n';
+
+muirTestEach(['nope', 'tddux-red nope'])('the command line with the skill names %j prints the usage line and exits 2', (args) => {
+  assert.deepEqual(script(cleanRepo(), args.split(' ')), { status: 2, stdout: '', stderr: usage });
+});
+
+test('the command line on a clean repository prints the OK line with the counts and exits 0', () => {
+  assert.deepEqual(script(cleanRepo()), { status: 0, stdout: 'check-skills: OK - 4 skills, 6 example lines, 6 grader definitions\n', stderr: '' });
+});
+
+test('the command line with skill names checks only those skills', () => {
+  assert.deepEqual(script(cleanRepo(), ['tddux-tpp', 'tddux-coach']), {
+    status: 0,
+    stdout: 'check-skills: OK - 2 skills, 2 example lines, 2 grader definitions\n',
+    stderr: '',
+  });
+});
+
+test('the command line prints each problem on its own line and exits 1', () => {
+  const repo = cleanRepo();
+  rmSync(skillPath(repo, 'tddux-tpp'));
+  rmSync(skillPath(repo, 'tddux-coach'));
+
+  assert.deepEqual(script(repo), {
+    status: 1,
+    stdout: 'plugins/tddux/skills/tddux-tpp/SKILL.md: missing\nplugins/tddux/skills/tddux-coach/SKILL.md: missing\n',
+    stderr: '',
+  });
+});
+
+test('imported, not run, the check prints nothing and leaves the exit status alone', () => {
+  const repo = cleanRepo();
+  rmSync(skillPath(repo, 'tddux-coach'));
+  const result = spawnSync(process.execPath, ['--import', new URL('check-skills.ts', import.meta.url).href, '-e', ''], {
+    encoding: 'utf8',
+    env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: repo },
+  });
+
+  assert.deepEqual([result.status, result.stdout], [0, '']);
 });
 
 test('a coach-only check reads no grader, so an unreadable one changes nothing', () => {

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
@@ -246,4 +247,87 @@ test('routingCases gives the nine corpus prompts verbatim with owner and quiet g
     ['quiet-tddux-tpp', true],
     ['quiet-tddux-refactor', true],
   ]);
+});
+
+// A git repository holding a copy of only the records the generator reads, with the three recorded blobs written in.
+function recordsCopy(): string {
+  count += 1;
+  const fixture = `${root}/records-${String(count)}`;
+  const real = evalRepo(process.env);
+  const red = '.claude/skills/tddux-red-workspace';
+  const records = [...skills.flatMap((skill) => triggerSpec(real, skill).files), `${red}/tools/rgr-cases.json`, `${red}/e2e-rgr-routing/prompts`];
+  mkdirSync(fixture, { recursive: true });
+  git(fixture, ['init', '-q']);
+
+  for (const record of records) {
+    cpSync(`${real}/${record}`, `${fixture}/${record}`, { recursive: true });
+  }
+
+  git(fixture, ['add', '-A']);
+
+  for (const skill of skills) {
+    const { blob } = triggerSpec(real, skill).record;
+    const text = spawnSync('git', ['-C', real, 'cat-file', 'blob', blob], { windowsHide: true }).stdout;
+    const written = spawnSync('git', ['-C', fixture, 'hash-object', '-w', '--stdin'], { input: text, encoding: 'utf8', windowsHide: true });
+
+    assert.equal(written.stdout.trim(), blob);
+  }
+
+  return fixture;
+}
+
+// Every file under the folder, by path relative to it, with its text.
+function files(dir: string): Record<string, string> {
+  const paths = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((path) => statSync(`${dir}/${path}`).isFile());
+
+  return Object.fromEntries(paths.sort().map((path) => [path.replaceAll('\\', '/'), readFileSync(`${dir}/${path}`, 'utf8')]));
+}
+
+// The generator run as a script in the repository, with the test's environment naming it.
+function generator(repo: string, imported = false): { status: number | null; stdout: string; stderr: string } {
+  const url = new URL('port-cases.ts', import.meta.url);
+  const args = imported ? ['--import', url.href, '-e', ''] : [fileURLToPath(url)];
+  const { status, stdout, stderr } = spawnSync(process.execPath, args, {
+    cwd: repo,
+    encoding: 'utf8',
+    env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: repo },
+  });
+
+  return { status, stdout, stderr };
+}
+
+test('the command line writes the four suites under the repository its environment names and prints their case counts', () => {
+  const fixture = recordsCopy();
+  const run = generator(fixture);
+  const expected = `${root}/expected-${String(count)}`;
+  const counts: string[] = [];
+
+  for (const skill of skills) {
+    const cases = triggerCases(fixture, skill);
+    writeSuite(`${expected}/trigger-${skill}`, { backend: 'plugin-eval', ablation: 'none', skill }, cases, triggerSettings);
+    counts.push(`trigger-${skill}: ${String(cases.length)} cases\n`);
+  }
+
+  const routing = routingCases(fixture);
+  writeSuite(`${expected}/routing`, { backend: 'plugin-eval', ablation: 'none', skill: null }, routing, routingSettings);
+  counts.push(`routing: ${String(routing.length)} cases\n`);
+
+  assert.deepEqual(run, { status: 0, stdout: counts.join(''), stderr: '' });
+  assert.deepEqual(files(`${fixture}/evals/tddux`), files(expected));
+});
+
+test('the command line on a repository without .claude/skills exits 1 naming the repository, and writes nothing', () => {
+  const empty = `${root}/empty`;
+  mkdirSync(empty, { recursive: true });
+  const run = generator(empty);
+
+  assert.equal(run.status, 1);
+  assert.ok(run.stderr.includes(`${evalRepo({ _TDDUX_INTERNAL_EVAL_REPO: empty })} has no .claude/skills records to port`), run.stderr);
+  assert.deepEqual([run.stdout, existsSync(`${empty}/evals`)], ['', false]);
+});
+
+test('imported, not run, the generator prints nothing and writes nothing', () => {
+  const fixture = recordsCopy();
+
+  assert.deepEqual([generator(fixture, true), existsSync(`${fixture}/evals`)], [{ status: 0, stdout: '', stderr: '' }, false]);
 });

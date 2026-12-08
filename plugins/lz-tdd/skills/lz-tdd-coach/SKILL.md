@@ -28,16 +28,17 @@ every test.
 
 ## When to hand off
 
-The steps themselves belong to the doing skills, which make the change and run the tests:
+The steps themselves belong to the doing skills, which make the change and run the tests. A request
+belongs whole to its primary ask; when that ask is a step, load the skill that does it through the
+Skill tool and follow it instead of answering here:
 
 - A request to write the next failing test goes to lz-red.
 - A request to make a failing test pass goes to lz-tpp.
 - A request to improve the structure of working code without changing what it does goes to
   lz-refactor.
 
-A request belongs whole to its primary ask. When the primary ask is an explanation and the request
-also asks for a step, explain first, then name that step and the skill that does it as the next
-step. When the primary ask is a step, the request belongs to that step's skill.
+When the primary ask is an explanation and the request also asks for a step, explain first, then
+name that step and the skill that does it as the next step.
 
 Advice on a single step ("don't change the code", "just suggest the next test", "I'm writing it
 myself, what should it be?") is answered by that step's skill, which already computes the

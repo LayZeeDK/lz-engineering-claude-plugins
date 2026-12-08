@@ -19,8 +19,8 @@ const loopSentences: ReadonlyArray<[string, RegExp]> = [
   ['lz-refactor', /before\s+going\s+back\s+to\s+lz-red/g],
   ['lz-refactor', /lz-red's\s+loop\s+paragraph/g],
   ['lz-refactor', /lz-tpp's\s+GREEN\s+line\s+no\s+longer\s+holds/g],
-  ['lz-tdd-coach', /When\s+the\s+primary\s+ask\s+is\s+an\s+explanation/g],
-  ['lz-tdd-coach', /When\s+the\s+primary\s+ask\s+is\s+a\s+step,\s+the\s+request\s+belongs\s+to\s+that\s+step's\s+skill/g],
+  ['lz-tdd-coach', /when\s+that\s+ask\s+is\s+a\s+step,\s+load\s+the\s+skill\s+that\s+does\s+it/g],
+  ['lz-tdd-coach', /When\s+the\s+primary\s+ask\s+is\s+an\s+explanation[^.]*explain\s+first,\s+then\s+name\s+that\s+step/g],
 ];
 
 muirTestEach(loopSentences)('%s keeps the loop sentence %s exactly once', (name, pattern) => {
@@ -33,7 +33,7 @@ const verdicts = (lastMessage: string): Record<string, boolean> =>
 
 // Example lines from the shipped skills; the tests below check each line against the skill that ships it.
 const red = 'RED: applyDiscount should take ten percent off a total -- fails: AssertionError, expected 90, received NaN';
-const green = 'GREEN: 5 (statement -> statements) -- adds the shipping fee to the subtotal passes; 4 tests green';
+const green = 'GREEN: 5 (statement -> statements) -- records the order in the audit log before returning it passes; 4 tests green';
 const refactor = 'REFACTOR: Extract Function (x2) -- tests green';
 
 test('lz-red ships the RED example line', () => {

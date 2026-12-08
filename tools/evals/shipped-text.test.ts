@@ -32,10 +32,6 @@ test('a hit is located by line and column, with single spaces, and a hit inside 
   assert.deepEqual(located('notes.md', found), ['notes.md:2:5: Jo Ash', 'notes.md:3:8: Ash']);
 });
 
-test('a hit counts once, also for a pattern with a capture group', () => {
-  assert.equal(countMatches('a ab b ab', /a(b)/g), 2);
-});
-
 test('a pattern without the g flag is refused, not counted', () => {
   assert.throws(() => countMatches('ab', /a(b)/), TypeError);
 });

@@ -1,0 +1,64 @@
+name: Workspace mutation
+
+on:
+  push:
+    paths:
+      - '.claude/skills/lz-red-workspace/**'
+      - '.claude/skills/lz-refactor-workspace/**'
+      - '.github/workflows/workspace-mutation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mutation:
+    name: Mutation testing (${{ matrix.workspace }} ${{ matrix.config }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every run is a full run: the workspaces hold about 1100 mutants in total, so no incremental cache.
+        workspace: [lz-red-workspace, lz-refactor-workspace]
+        config: [src, test-code]
+    env:
+      WORKSPACE: ${{ matrix.workspace }}
+    steps:
+      # The scripts and tests read the repository's tracked files (check-no-new-js.ts runs git ls-files).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            .claude/skills/lz-red-workspace/package-lock.json
+            .claude/skills/lz-refactor-workspace/package-lock.json
+      - run: npm ci --prefix ".claude/skills/$WORKSPACE"
+      - name: Run Stryker
+        working-directory: .claude/skills/${{ matrix.workspace }}
+        env:
+          CONFIG: ${{ matrix.config == 'src' && 'stryker.config.ts' || 'stryker.test-code.config.ts' }}
+        run: >-
+          npx --no stryker run "$CONFIG" --concurrency 4
+          --reporters clear-text,progress-append-only,html,json --dryRunTimeoutMinutes 20
+      # A run whose mutate patterns match no file scores NaN and passes any break.
+      - name: Fail a run without mutants
+        working-directory: .claude/skills/${{ matrix.workspace }}
+        env:
+          REPORT: reports/mutation/${{ matrix.config }}.json
+        run: jq -e '[.files[].mutants[]] | length > 0' "$REPORT"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-report-${{ matrix.workspace }}-${{ matrix.config }}
+          path: |
+            .claude/skills/${{ matrix.workspace }}/reports/mutation/${{ matrix.config }}.html
+            .claude/skills/${{ matrix.workspace }}/reports/mutation/${{ matrix.config }}.json

@@ -110,10 +110,12 @@ Thumbs.db
 evals/results/*/*/
 evals/results/*/recheck.json
 
-# Stryker output of the eval harness's mutation gate (tools/evals/stryker.config.ts): reports,
-# the incremental file and the sandbox are local byproducts of a re-runnable check. The sandbox
-# parent sits at the repository root, two folders above tools/evals.
+# Stryker output of the mutation gates of the eval harness (tools/evals/stryker.config.ts) and of
+# the eval workspaces (.claude/skills/*-workspace/stryker.config.ts): reports, the incremental file
+# and the sandboxes are local byproducts of a re-runnable check. The sandbox parent sits at the
+# repository root, so each sandbox keeps its project's depth below the root.
 tools/evals/reports/
+.claude/skills/*-workspace/reports/
 /.stryker-tmp/
 
 # Clean-room oracle: authoritative copyrighted source excerpts (Fowler/Kerievsky/GoF book

@@ -252,6 +252,7 @@ test('toolCalls skips blocks that are not objects and pairs a call only with a t
 // A tool_result's content and error flag, then the denied flag and exit code the call gets.
 const results: ReadonlyArray<[string, unknown, boolean, boolean, number | null]> = [
   ['an allowed permission decision', 'x', false, false, null],
+  ['an error result without content', undefined, true, false, null],
   ['a non-zero exit of two digits', 'Exit code 12\nfailed', true, false, 12],
   ['an exit code mid-text', 'Error: Exit code 2', true, false, null],
   ['an exit code in a text part', [{ type: 'text', text: 'Exit code 3' }, { type: 'image' }], true, false, 3],

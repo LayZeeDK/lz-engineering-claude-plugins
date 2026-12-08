@@ -176,19 +176,21 @@ function refusal(content: unknown): boolean {
   return /^Permission to use \S+ .*has been denied/.test(resultText(content));
 }
 
+// Both callers match patterns anchored at the start that cannot cross a newline, so only the first line counts, and
+// content that is not text (null, a number, an object as JSON gives it) reads as a line neither pattern matches.
 function resultText(content: unknown): string {
-  const text = Array.isArray(content)
-    ? content
-        .map((part) =>
-          isRecord(part) && typeof part['text'] === 'string'
-            ? part['text']
-            // Stryker disable next-line StringLiteral: both callers match patterns anchored at the start that cannot cross a newline, so only the first part's text can match, and a part without text matches neither pattern whatever it reads as
-            : '',
-        )
-        .join('\n')
-    : content;
+  if (!Array.isArray(content)) {
+    return String(content);
+  }
 
-  return typeof text === 'string' ? text : '';
+  return content
+    .map((part) =>
+      isRecord(part) && typeof part['text'] === 'string'
+        ? part['text']
+        : // Stryker disable next-line StringLiteral: the text standing in for a part without text matches neither pattern, and no match can cross the newline after it
+          '',
+    )
+    .join('\n');
 }
 
 function exitCode(isError: boolean, content: unknown): number | null {

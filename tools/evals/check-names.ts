@@ -96,8 +96,9 @@ const exceptions: readonly Exception[] = [
 ];
 
 // The word lz in any case, the start of a camel-case word (lzTdd, LzTdd) and a camel hump inside one (runLzRed), each
-// with the rest of its token for the report, ending on a word character so a sentence's full stop stays out.
-const needle = /(?:(?<![A-Za-z0-9])[lL][zZ](?![A-Za-z0-9])|(?<![A-Za-z0-9])[lL]z(?=[A-Z])|(?<=[a-z0-9])Lz(?=[A-Z]))(?:[\w@%.-]*\w)?/g;
+// with the rest of its token for the report, ending on a word character so a sentence's full stop stays out. A word
+// starts after a non-alphanumeric or after a backslash escape letter (\nlz-red in a string, \blz-red in a regex).
+const needle = /(?:(?:(?<![A-Za-z0-9])|(?<=\\[A-Za-z]))(?:[lL][zZ](?![A-Za-z0-9])|[lL]z(?=[A-Z]))|(?<=[a-z0-9])Lz(?=[A-Z]))(?:[\w@%.-]*\w)?/g;
 
 // A lockfile's integrity value is base64, which can spell the needle by chance.
 const integrity = /\bsha(?:1|256|384|512)-[A-Za-z0-9+/]+=*/g;

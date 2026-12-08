@@ -86,6 +86,12 @@ test('the uppercase prefix with an underscore, the bare word and a camel-case id
   ]);
 });
 
+test('an old name right after a backslash escape letter is a hit; one glued to a plain word is not', () => {
+  const text = "'intro\\nlz-red' and /\\blz-tpp\\b/ but xlz-red\n";
+
+  assert.deepEqual(lintNames(repo({ 'notes.ts': text })).hits, ['notes.ts:1:9: lz-red', 'notes.ts:1:24: lz-tpp']);
+});
+
 test('a match inside an SRI integrity token is no hit, and a hit after it on the line keeps its column', () => {
   const line = '{"integrity": "sha512-Ab+lz/Q9xw==", "other": "sha1-lz+0", "name": "lz-x"}';
   const report = lintNames(repo({ 'package-lock.json': `${line}\n` }));

@@ -2,19 +2,20 @@
 gsd_state_version: "1.0"
 milestone: tddux@0.0.3
 milestone_name: tddux-red Skill (RED phase) (Phases 15-22)
-current_phase: "23.2"
-status: completed
-stopped_at: Phase 23.2 complete -- all phases complete, milestone close next
-last_updated: "2026-12-08T10:27:13.039Z"
+current_phase: "23.2.1"
+current_phase_name: Mutation score 100 for every milestone mutation config, measured in CI
+status: planning
+stopped_at: Phase 23.2.1 inserted (milestone audit OW-01), ready to plan
+last_updated: "2026-12-08T10:40:47.475Z"
 last_activity: 2026-12-08
 last_activity_desc: Phase 23.2 complete
-state_head: 3a028e5e37bdb6daa0b50a016b0f1408ad04ffb2
+state_head: 6400df72124e4683eee7dd680f50ea75dcd1bd0f
 progress:
-  total_phases: 15
+  total_phases: 16
   completed_phases: 13
   total_plans: 92
   completed_plans: 92
-  percent: 87
+  percent: 81
 ---
 
 # Project State
@@ -439,6 +440,7 @@ Prior entry: 2026-07-29 -- **THE FIX LOOP IS STOPPED, AWAITING AN OWNER DECISION
 - Phase 12 added 2026-07-11: Autonomous multi-round refactoring for whole-package sweeps -- close the trigger + behavior gaps (confirmed 2026-07-11 e2e: natural sweep prompt does not auto-invoke lz-refactor; even force-invoked, coach stops-and-asks instead of driving rounds to completion) via research-informed trigger-opt + skill instruction/description changes, eval-verified in BOTH the Gilded Rose kata and nrwl/nx @nx/eslint-plugin.
 - Phase 17.1 inserted after Phase 17: Perform Phase 16 Beck follow up (URGENT)
 - Phase 22 added: Three-way classifier correctness (lz-refactor + lz-red) -- raised by the unprimed acceptance reviewer on quick 260803-53q; pre-existing since lz-tdd@0.0.2, not a 0.0.3 regression
+- Phase 23.2.1 inserted after Phase 23.2 (2026-12-08): Mutation score 100 for every milestone mutation config, measured in CI (Lars 2026-11-28 ruling; milestone audit OW-01)
 
 ### Decisions
 

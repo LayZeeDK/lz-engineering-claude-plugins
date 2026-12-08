@@ -72,6 +72,7 @@ validation deps live only in a dev-only eval workspace.
 - [x] **Phase 23.1.1: Sonnet trigger lift for lz-refactor and lz-tdd-coach** (INSERTED 2026-12-01) (completed 2026-12-06)
 - [x] **Phase 23.1.2: Reference-reading lift for lz-tdd skills** (INSERTED 2026-12-03) (completed 2026-12-07)
 - [x] **Phase 23.2: TDDux identity** (INSERTED 2026-11-26) (completed 2026-12-08)
+- [ ] **Phase 23.2.1: Mutation score 100 for every milestone mutation config, measured in CI** (INSERTED 2026-12-08)
 
 ## Phase Details
 
@@ -748,6 +749,27 @@ of lz-node-test's StrykerJS `node:test` runner): mutation testing of `node:test`
 `@muirjs/*` packages (the `@muirjs/siryn-node-test` runner and the mutators and table-test packages that fit the code),
 never Stryker's command runner. Lars, verbatim: "muirjs/muir has released npm packages that we should switch to" and
 "All `@muirjs/*` packages relevant to our application (script) and test code should be applied".
+
+### Phase 23.2.1: Mutation score 100 for every milestone mutation config, measured in CI (INSERTED)
+
+**Goal:** Every mutation config the milestone adds scores 100, read from the reports of the `Evals mutation` and
+`Workspace mutation` CI workflows, with `thresholds.break: 100` set in each config once it gets there: tools/evals
+(`stryker.config.ts`, `stryker.test-code.config.ts`) and both workspaces' `stryker.config.ts` and
+`stryker.test-code.config.ts`. Each surviving or uncovered mutant is killed by a test or carries a disable comment
+whose reason shows it is equivalent; no threshold is lowered and no file is dropped from `mutate` to get there. Heavy
+runs go to CI, not the local machine. Lars, 2026-11-28, verbatim: "1: The end result of milestone must have a 100%
+mutation test score. Heavy mutation test runs should be delegated to CI." Scope and Claude's defaults (the
+grandfathered `.mjs` checkers stay out; the "runs as a process" disables are lifted file by file, except where the code
+starts a real external process; the experimental assignment-statement mutator stays off) are in STATE.md's pending
+todo of 2026-11-28. Starting point, CI runs 48030792800 (fba807e7) and 48027911015 (f6f3962e): tools/evals src 852
+survived and 192 no coverage over nine shards, test-code 1 no coverage; tddux-refactor-workspace src 243 survived and
+90 no coverage; tddux-red-workspace src 19 survived and 27 no coverage; both workspace test-code configs at 100.
+**Requirements**: none (milestone audit OW-01)
+**Depends on:** Phase 23.2
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 23.2.1 to break down)
 
 ### Phase 999.1: tddux@0.0.4 -- tddux-audit, tddux-review and explain-on-demand; agent-loop cost and speed (BACKLOG)
 

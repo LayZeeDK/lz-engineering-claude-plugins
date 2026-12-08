@@ -14,7 +14,7 @@ progress:
   total_phases: 16
   completed_phases: 13
   total_plans: 105
-  completed_plans: 96
+  completed_plans: 98
   percent: 81
 ---
 
@@ -93,7 +93,7 @@ threats_open 0 (2ca0123), validation nyquist-compliant (b28befd), learnings extr
 77.43; 100 owed at milestone end (Pending Todos).
 Earlier phase: 22 (three-way-classifier-correctness-lz-refactor-lz-red) -- 8 of 8 plans executed and merged;
 `gsd-verifier` passed 8/8. HALTED at the blocking-human gate; PR #3 stays held (D-24).
-Plan: 4 of 13 merged (01-04); 05 and 06 running
+Plan: 6 of 13 merged (01-06); 07 and 08 running
 **THE ROUND THAT MATTERED:** the acceptance review BLOCKED the first close. `lz-refactor/SKILL.md`'s
 intro paragraph still routed behavior changes straight to `lz-tpp`, omitting the two-hop its own
 frontmatter, narrative and branch (c) all state -- the exact dead end ROADMAP SC1 names, surviving in
@@ -177,9 +177,12 @@ it. 4: OK 5: OK"):
   core (srvx pair, apply-lz-red pair, apply-lz-tpp trio, apply-lz-refactor pair) plus the six doing suites, 21.74 USD
   a tree, 43.48 both, 47.83 with 10%, cap 51 USD; triggers, renames and the rest go to separate runs later.
   Lars, 2026-12-01, verbatim: "1: OK". Plan 08's Task 1 run set (option C, 65b928d0) is superseded by this design.
-Last activity: 2026-12-08 -- Phase 23.2.1 plans 01-04 merged (eba92585): both workspace test-code rows and the
+Last activity: 2026-12-08 -- Phase 23.2.1 plans 05 (e92b22ef: verify-scaffold.mjs at 0 live, refactor src break
+100) and 06 (ef72250c: run-set and plugin-eval spawn code mutated; run-set.ts keeps 10 Windows-only live mutants for
+plan 12, pending D-13) merged. Plans 07 and 08 running.
+Before that: Phase 23.2.1 plans 01-04 merged (eba92585): both workspace test-code rows and the
 red src row gate at break 100; eval.ts, guards.ts, check-no-new-js.ts and check-erasable-ts.ts at 0 live; plan 02
-go/no-go GO (child-process tests see the active mutant). Plans 05 and 06 running.
+go/no-go GO (child-process tests see the active mutant).
 Before that: Phase 23.2.1 planned: 13 plans in 7 waves, decision coverage 14/14, plan check 0
 blockers (one D-01 warning answered in plan 13: the shared tools/evals config takes break 100 last).
 Before that: Phase 23.2 complete (re-verify passed 13/13; isolate run 30727060; ruling 3a028e5e).

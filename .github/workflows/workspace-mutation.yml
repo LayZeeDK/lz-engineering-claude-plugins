@@ -5,6 +5,9 @@ on:
     paths:
       - '.claude/skills/tddux-red-workspace/**'
       - '.claude/skills/tddux-refactor-workspace/**'
+      # The workspace scripts read tracked plugin files: check-no-new-js.ts runs git ls-files, and
+      # verify-scaffold.mjs reads skill trees.
+      - 'plugins/**'
       - '.github/workflows/workspace-mutation.yml'
   workflow_dispatch:
 

@@ -122,7 +122,8 @@ function listed(repo: string): string[] {
 
 function hitsIn(file: string, text: string): Hit[] {
   const lines = text.split('\n');
-  const pathHits = [...file.matchAll(needle)].slice(0, 1).map(([token]) => ({ file, line: 0, column: 0, token, rest: file, lines }));
+  // Each name in the path is judged on its own, as on a line; lintNames reports the path once.
+  const pathHits = [...file.matchAll(needle)].map(({ 0: token, index: at }) => ({ file, line: 0, column: at + 1, token, rest: file.slice(at), lines }));
   const lineHits = lines.flatMap((line, index) =>
     // Blanked to spaces, not removed, so a later hit on the line keeps its column.
     [...line.replace(integrity, (token) => ' '.repeat(token.length)).matchAll(needle)].map(({ 0: token, index: at }) => ({
@@ -145,11 +146,13 @@ function shown({ file, line, column, token }: Hit): string {
 // Scans the repository for old names outside the exceptions.
 export function lintNames(repo: string): NamesReport {
   const files = listed(repo);
-  const hits = files
+  const shownHits = files
     // latin1 maps each byte to one character, so columns count bytes and no file fails to decode.
     .flatMap((file) => hitsIn(file, readFileSync(`${repo}/${file}`).toString('latin1')))
     .filter((hit) => !exceptions.some(({ allows }) => allows(hit)))
     .map(shown);
+  // A path with several old names shows as one path line.
+  const hits = [...new Set(shownHits)];
 
   return { ok: hits.length === 0, hits, files: files.length };
 }

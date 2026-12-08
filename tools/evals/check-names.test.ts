@@ -182,6 +182,15 @@ test('external-repos: another lz- word, or a named repository with more name aft
   ]);
 });
 
+test('a path is judged name by name: an allowed name first does not hide a later old name, and one later is allowed', () => {
+  const clean = 'clean\n';
+
+  assert.deepEqual(
+    hits({ 'lz-oop/lz-red.md': clean, 'lz-tdd@0.0.2/lz-red.md': clean, 'lz-tdd@0.0.2/notes.md': clean, 'docs/lz-oop/notes.md': clean }),
+    ['lz-oop/lz-red.md: path', 'lz-tdd@0.0.2/lz-red.md: path'],
+  );
+});
+
 test('history: files under .planning/ and evals/results/ are not scanned, path or content', () => {
   assert.deepEqual(hits({ '.planning/phases/lz-red.md': 'lz-red\n', 'evals/results/run.json': '"lz-red"\n' }), []);
 });

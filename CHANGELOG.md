@@ -77,6 +77,9 @@ README.
 - **Explaining moves to `tddux-coach`**: `tddux-red`, `tddux-tpp` and `tddux-refactor` no longer
   answer on-demand explanation requests themselves; a question about an idea, or a request
   to be walked through the cycle while making the changes yourself, goes to `tddux-coach`.
+- **One shared cycle reference**: `tddux-refactor`'s `beck-tdd-by-example.md` reference is now
+  `references/red-green-refactor.md` at the plugin root, read by every skill, and the new
+  `ATTRIBUTION.md` lists the books and talks the skills draw on.
 - **More refactorings reachable from smells**: Mutable Data, Duplicated Code, Message
   Chains, Loops and Shotgun Surgery now point to Encapsulate Collection, Return Modified
   Value, Parameterize Function, Functor and Monad, Lens and Optics, Transducers and

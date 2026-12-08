@@ -273,14 +273,15 @@ test('stageRef keeps a case target that is already there and lists its case fold
   const sha = commitAll(repo, 'demo');
   const listed = `${root}/kept-out`;
   const listedTarget = caseTarget(listed, sha, casesTree(repo));
-  mkdirSync(`${listedTarget}/evals/demo-`, { recursive: true });
+  // U+E000 sorts before U+10000 by UTF-8 bytes (a Linux listing) and after it by UTF-16 code units (.sort()).
+  mkdirSync(`${listedTarget}/evals/demo-\u{E000}`, { recursive: true });
   mkdirSync(`${listedTarget}/evals/demo-\u{10000}`, { recursive: true });
   put(`${listedTarget}/evals/notes.md`, 'Not a case.\n');
   const empty = `${root}/kept-empty-out`;
   const emptyTarget = caseTarget(empty, sha, casesTree(repo));
   mkdirSync(emptyTarget, { recursive: true });
 
-  assert.deepEqual(stageRef(repo, listed, sha).cases, ['demo-\u{10000}', 'demo-']);
+  assert.deepEqual(stageRef(repo, listed, sha).cases, ['demo-\u{10000}', 'demo-\u{E000}']);
   assert.deepEqual([stageRef(repo, empty, sha).cases, readdirSync(emptyTarget)], [[], []]);
 });
 

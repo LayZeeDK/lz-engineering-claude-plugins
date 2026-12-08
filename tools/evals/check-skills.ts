@@ -16,6 +16,7 @@ import { posix } from 'node:path';
 import { evalRepo, evalsRoots, readSuite, treeFiles, type Backend } from './cases.ts';
 import { emailShaped, graderKey, publicContact } from './check-cases.ts';
 import { gradeRun, readGraders, type GraderDef } from './grade.ts';
+import { isMain } from './guards.ts';
 
 export interface SkillReport {
   readonly problems: readonly string[];
@@ -534,16 +535,7 @@ function gradeLine(path: string, kind: Kind, line: string, graders: ReadonlyMap<
   }
 }
 
-// Below Node.js 22.18.0 import.meta.main is undefined, which would skip the check and exit 0.
-// Stryker disable next-line ConditionalExpression: the guard is true only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
-// Stryker disable next-line BlockStatement: the block runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
-if (typeof import.meta.main !== 'boolean') {
-  // Stryker disable next-line StringLiteral: the message is thrown only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
-  // Stryker disable next-line CallExpression: the throw runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
-  throw new Error('check-skills.ts needs Node.js >= 22.18.0 (import.meta.main)');
-}
-
-if (import.meta.main) {
+if (isMain(import.meta.main, import.meta.filename)) {
   const names = process.argv.slice(2);
   const known = [...doingSkills.map(({ skill }) => skill), coachSkill];
   const report = names.every((name) => known.includes(name)) ? lintSkills(evalRepo(process.env), names.length > 0 ? names : undefined) : null;

@@ -236,10 +236,10 @@ export function npmCliPath(execPath: string, platform: NodeJS.Platform): string 
   return posix.join(posix.dirname(posix.dirname(execPath)), 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js');
 }
 
-// Stryker disable all: spawns npm and vitest, which the unit tests replace
 // A .cmd shim cannot be spawned without a shell, so npm runs as its own script under this Node.js.
 const npmCli = npmCliPath(process.execPath, process.platform);
 
+// Stryker disable all: starts real npm and vitest processes, in the tests too (eval.test.ts runs eval.ts with this toolchain)
 export const kataToolchain: Toolchain = {
   install: (dir) => {
     const result = spawnSync(process.execPath, [npmCli, 'ci', '--ignore-scripts', '--no-audit', '--no-fund'], {
@@ -529,7 +529,8 @@ export function copyTemplate(dir: string, cwd: string, slimRoot: string): void {
 
   cpSync(dir, cwd, {
     recursive: true,
-    // Stryker disable next-line BooleanLiteral: a template's links are nested ones (node_modules/.bin), and on Linux, where mutants run, Node.js 24's cpSync copies a nested link as a link with dereference true as it does with false; only Windows copies a junction's files
     dereference: true,
+    // Without a filter, Node.js hands the copy to its native cpSyncCopyDir, which ignores dereference for nested links.
+    filter: () => true,
   });
 }

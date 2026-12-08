@@ -9,6 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isMain } from './is-main.ts';
 
 export interface Hit {
   line: number;
@@ -30,8 +31,8 @@ function fenceOf(line: string): { marker: string; rest: string } | undefined {
     return undefined;
   }
 
-  // Stryker disable next-line StringLiteral: both groups take part in every match, so neither default ever applies
-  const [, marker = '', rest = ''] = match;
+  const marker = String(match[1]);
+  const rest = String(match[2]);
 
   return { marker, rest };
 }
@@ -45,8 +46,7 @@ export function tsBlocks(lines: string[]): Block[] {
 
     if (open === undefined) {
       if (fence !== undefined) {
-        // Stryker disable next-line StringLiteral: the pattern matches the empty string and its group always takes part, so the default never applies
-        const info = (/\s*([\w+-]*)/.exec(fence.rest)?.[1] ?? '').toLowerCase();
+        const info = String(/\s*([\w+-]*)/.exec(fence.rest)?.[1]).toLowerCase();
         open = { marker: fence.marker, isTs: tsInfo.has(info), firstLine: index + 2, body: [] };
       }
 
@@ -167,8 +167,7 @@ export function findParameterProperties(markdown: string): Hit[] {
 
         const tokenStart = code.length - parameter.length;
         const line = block.firstLine + (code.slice(0, tokenStart).match(/\n/g)?.length ?? 0);
-        // Stryker disable next-line StringLiteral: line counts lines inside the document, so lines[line - 1] always exists
-        hits.push({ line, text: lines[line - 1] ?? '' });
+        hits.push({ line, text: String(lines[line - 1]) });
       }
     }
   }
@@ -176,16 +175,7 @@ export function findParameterProperties(markdown: string): Hit[] {
   return hits;
 }
 
-// Below Node.js 22.18.0 import.meta.main is undefined, which would skip the check and exit 0.
-// Stryker disable next-line ConditionalExpression: the guard throws only below Node.js 22.18.0, which cannot load this file's tests
-// Stryker disable next-line BlockStatement: the guard throws only below Node.js 22.18.0, which cannot load this file's tests
-if (typeof import.meta.main !== 'boolean') {
-  // Stryker disable next-line CallExpression: the guard throws only below Node.js 22.18.0, which cannot load this file's tests
-  // Stryker disable next-line StringLiteral: the guard throws only below Node.js 22.18.0, which cannot load this file's tests
-  throw new Error('check-erasable-ts needs Node.js >= 22.18.0 (import.meta.main)');
-}
-
-if (import.meta.main) {
+if (isMain(import.meta.main, import.meta.filename)) {
   const here = path.dirname(fileURLToPath(import.meta.url));
   // tools -> tddux-refactor-workspace -> skills -> .claude -> repo root
   const repoRoot = path.resolve(here, '..', '..', '..', '..');

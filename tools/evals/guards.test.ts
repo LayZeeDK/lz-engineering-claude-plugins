@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
-import { assertName, isRecord, isStringArray, jsonLines, readJson, requireRecord } from './guards.ts';
+import { assertName, isMain, isRecord, isStringArray, jsonLines, readJson, requireRecord } from './guards.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-guards-'));
 
@@ -37,6 +37,11 @@ test('isRecord, requireRecord and isStringArray tell JSON objects and name lists
   );
   assert.deepEqual(requireRecord({ a: 1 }, 'thing'), { a: 1 });
   assert.throws(() => requireRecord([], 'thing'), /thing is not a JSON object/);
+});
+
+test('isMain passes import.meta.main through and refuses a Node.js that does not set it', () => {
+  assert.deepEqual([isMain(true, 'cli.ts'), isMain(false, 'cli.ts')], [true, false]);
+  assert.throws(() => isMain(undefined, 'cli.ts'), { message: 'cli.ts needs Node.js >= 22.18.0 (import.meta.main)' });
 });
 
 test('jsonLines keeps one value per parseable line and skips the rest', () => {

@@ -401,6 +401,10 @@ function withWithout(rows: readonly RunRow[]): WithWithout {
   return { verdicts, rows: table };
 }
 
+export function overlaps(a: readonly [number, number], b: readonly [number, number]): boolean {
+  return a[0] <= b[1] && b[0] <= a[1];
+}
+
 function sideRows(
   suite: string,
   arm: string,
@@ -429,8 +433,7 @@ function sideRows(
           delta: withCount.passed / withCount.total - withoutCount.passed / withoutCount.total,
           withInterval,
           withoutInterval,
-          // Stryker disable next-line EqualityOperator: a Wilson lower bound and an upper bound of whole-number counts never meet exactly, so < reads as <=
-          overlap: withInterval[0] <= withoutInterval[1] && withoutInterval[0] <= withInterval[1],
+          overlap: overlaps(withInterval, withoutInterval),
         },
       ];
     }),

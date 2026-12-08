@@ -13,6 +13,7 @@
 import { spawnSync } from 'node:child_process';
 import { lstatSync, readFileSync } from 'node:fs';
 import { evalRepo } from './cases.ts';
+import { isMain } from './guards.ts';
 
 export interface NamesReport {
   readonly ok: boolean;
@@ -163,16 +164,7 @@ export function lintNames(repo: string): NamesReport {
   return { ok: hits.length === 0, hits, files: files.length };
 }
 
-// Below Node.js 22.18.0 import.meta.main is undefined, which would skip the check and exit 0.
-// Stryker disable next-line ConditionalExpression: the guard is true only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
-// Stryker disable next-line BlockStatement: the block runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
-if (typeof import.meta.main !== 'boolean') {
-  // Stryker disable next-line StringLiteral: the message is thrown only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
-  // Stryker disable next-line CallExpression: the throw runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
-  throw new Error('check-names.ts needs Node.js >= 22.18.0 (import.meta.main)');
-}
-
-if (import.meta.main) {
+if (isMain(import.meta.main, import.meta.filename)) {
   const report = lintNames(evalRepo(process.env));
 
   for (const line of report.hits) {

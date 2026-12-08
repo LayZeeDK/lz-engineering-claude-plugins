@@ -22,7 +22,7 @@ const REFERENCES = path.join(repoRoot, "plugins", "tddux", "skills", "tddux-red"
 // The SKILL.md coach procedure carries the VIT-02 worked example. SKILL.md sits at the skill root
 // (parent of references/), so walkMd(REFERENCES) never reaches it; prepend it to the walk. Its
 // basename is "SKILL" (not "readme"), so it passes the README-skip guard; a ts fence extracts as
-// SKILL-1.ts. Today SKILL.md carries no ts fence, so the extractor stays GREEN-on-empty.
+// SKILL-1.ts, or under the file name its first comment line declares.
 const SKILL_MD = path.join(repoRoot, "plugins", "tddux", "skills", "tddux-red", "SKILL.md");
 const SAMPLES = path.join(here, "samples");
 
@@ -139,7 +139,17 @@ for (const file of [SKILL_MD, ...walkMd(REFERENCES)]) {
       code = `${code}\n\nexport {};\n`;
     }
 
-    const outName = `${leaf}-${n}.ts`;
+    // A fence whose first line names its file (`// sum-of.ts -- ...`) is written under that name in a
+    // folder of its own Markdown file, so a test fence's `./sum-of` import resolves to the module fence.
+    const declared = code.match(/^\/\/ ([a-z0-9][a-z0-9.-]*)\.ts\b/);
+    const outName = declared ? `${leaf}/${declared[1]}.ts` : `${leaf}-${n}.ts`;
+
+    if (written.includes(outName)) {
+      console.log(`SUMMARY: RED-SAMPLES RED -- two fences in ${path.relative(repoRoot, file)} declare ${outName}`);
+      process.exit(1);
+    }
+
+    fs.mkdirSync(path.dirname(path.join(SAMPLES, outName)), { recursive: true });
     fs.writeFileSync(path.join(SAMPLES, outName), code, "utf8");
     written.push(outName);
     extracted++;
@@ -150,7 +160,7 @@ console.log(`extract-samples: ${extracted} module(s) extracted, ${skipped} fence
 
 if (extracted === 0) {
   // ponytail: `tsc -p` errors ("No inputs were found") on an empty include set, so an empty
-  // ref set would false-RED. Nothing to compile == vacuously strict-clean; report GREEN.
+  // ref set would false-RED. With nothing to compile there is nothing to fail; report GREEN.
   console.log("SUMMARY: RED-SAMPLES GREEN -- 0 modules to compile (empty-refs baseline)");
   process.exit(0);
 }

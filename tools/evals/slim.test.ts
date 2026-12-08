@@ -426,7 +426,16 @@ test('runScaffold removes the temp HOME it made, also when the script filled or 
   runScaffold(Buffer.from(`${homeOf}rm -rf "$HOME"\n`), cwd, rawDir, process.env);
   const removed = readFileSync(`${cwd}/home.txt`, 'utf8');
 
-  assert.deepEqual([filled === removed, [filled, removed].map((home) => existsSync(home))], [false, [false, false]]);
+  assert.deepEqual(
+    [filled === removed, [filled, removed].map((home) => [existsSync(home), /[/\\]tddux-eval-home-[^/\\]+$/.test(home)])],
+    [
+      false,
+      [
+        [false, true],
+        [false, true],
+      ],
+    ],
+  );
 });
 
 test('runScaffold fails naming the spawn error when the bash it names does not exist, and keeps empty output files', () => {

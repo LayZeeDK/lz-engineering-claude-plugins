@@ -325,7 +325,7 @@ export function planRuns(runSet: RunSet, roots: readonly string[]): PlannedRun[]
 
       return Object.entries(entry.models).flatMap(([model, runs]) =>
         cases.flatMap((caseInfo) =>
-          Array.from({ length: Math.max(runs, recheck.get(`${entry.arm}/${model}/${caseInfo.name}`) ?? 0) }, (_, index) => ({
+          Array.from({ length: Math.max(runs, recheck.get(`${entry.arm}/${model}/${caseInfo.name}`) ?? runs) }, (_, index) => ({
             runDir: `${runSet.dir}/${entry.arm}/${model}/${caseInfo.name}/run-${String(index + 1)}`,
             runSetName: runSet.name,
             arm: entry.arm,
@@ -396,13 +396,13 @@ export function acquireRunSetLock(dir: string): () => void {
     }
 
     console.error(`stale lock in ${dir} (pid ${String(pid)} is not running); taking it over`);
-    rmSync(file, { force: true });
+    rmSync(file);
     claim();
   }
 
   return () => {
     if (lockedPid(file) === process.pid) {
-      rmSync(file, { force: true });
+      rmSync(file);
     }
   };
 }

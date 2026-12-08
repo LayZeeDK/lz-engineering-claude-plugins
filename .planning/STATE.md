@@ -447,6 +447,10 @@ Prior entry: 2026-07-29 -- **THE FIX LOOP IS STOPPED, AWAITING AN OWNER DECISION
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
+- 2026-12-08, Lars, verbatim: "1: OK" -- retire CLS-05 Round A (the routing placement A/B never ran) and ship
+  variant A, the tracked tree; no paid run. This releases the D-24 hold that tied PR #3 to that run (milestone audit
+  OW-02).
+
 - Roadmap (0.0.2): 6 phases (6-11) mirroring 0.0.1's shape and the content-dependency chain -- scaffold -> Fowler catalog -> Kerievsky catalog -> coach behavior + principle-backing -> distribution -> evals.
 - Roadmap (0.0.2): phase numbering continues from the previous milestone (0.0.1 ended at Phase 5), so this milestone starts at Phase 6.
 - Roadmap (0.0.2): Fowler (Phase 7) precedes Kerievsky (Phase 8) because Kerievsky refactorings compose named Fowler primitives and fold into the Fowler-established smell taxonomy.

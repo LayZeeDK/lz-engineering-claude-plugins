@@ -251,7 +251,7 @@ Which phases cover which requirements. Populated during roadmap creation.
 | CLS-02 | Phase 22 | Complete (22-VERIFICATION, reconciled by the 2026-12-08 milestone audit) |
 | CLS-03 | Phase 22 | Complete (22-VERIFICATION, reconciled by the 2026-12-08 milestone audit) |
 | CLS-04 | Phase 22 | Complete (22-VERIFICATION, reconciled by the 2026-12-08 milestone audit) |
-| CLS-05 | Phase 22 | Complete as build-then-halt (22-VERIFICATION); the placement A/B (Round A) never ran, so the shipped routing stays variant A (inline); Round B's trigger check is superseded by the 23.1.1 and 23.2 trigger checks on later text |
+| CLS-05 | Phase 22 | Complete as build-then-halt (22-VERIFICATION); the placement A/B (Round A) never ran and was retired by Lars on 2026-12-08 ("1: OK"), so the shipped routing is variant A (inline); Round B's trigger check is superseded by the 23.1.1 and 23.2 trigger checks on later text |
 | EVH-01 | Phase 22.1 | Complete |
 | EVH-02 | Phase 22.1 | Complete |
 | EVH-03 | Phase 22.1 | Complete |

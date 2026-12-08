@@ -28,7 +28,7 @@ owed_before_close:
     status: "open; planned as Phase 23.2.1 (inserted 2026-12-08, 84764aa3)"
   - id: "OW-02"
     item: "CLS-05 Round A, the placement A/B over the nine routing cases. ROADMAP Phase 22 closing note (D-24): closing Phase 22 does not by itself unblock PR #3 -- the owner-approved A/B run does. It never ran."
-    status: "needs Lars's ruling: run it (paid) or retire it and ship variant A, the tracked tree"
+    status: "closed 2026-12-08: Lars, verbatim, \"1: OK\" to Claude's recommendation to retire Round A and ship variant A (the tracked tree); no paid run"
   - id: "OW-03"
     item: "/lars-review round (AGENTS.md), final CI, PR #3 update"
     status: "open; milestone-close steps after OW-01"
@@ -180,7 +180,7 @@ validation passes, so nothing to fix.
 - **OW-01** mutation 100: the next step, in CI.
 - **OW-02** CLS-05 Round A: never ran. The variant trees are current (the staleness check in the red workspace
   `npm run check` passes). Stage 1 is nine cases x three arms x k=1 = 27 runs per model (RUN-GATE.md); cost not
-  measured on this harness. Lars rules: run it, or retire it and ship variant A.
+  measured on this harness. Closed 2026-12-08: Lars, verbatim, "1: OK" to retiring it and shipping variant A.
 - **OW-03** /lars-review round, final CI, PR #3 update.
 
 ## Audit method

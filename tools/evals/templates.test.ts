@@ -402,12 +402,14 @@ test('cleanEnv keeps PATH, SystemRoot and the given HOME, and drops every other 
 });
 
 test('withLocalBin puts the template node_modules/.bin first on PATH under the name the environment already uses', () => {
-  const separator = process.platform === 'win32' ? ';' : ':';
   const bin = join('W:/kata', 'node_modules', '.bin');
 
-  assert.deepEqual(withLocalBin('W:/kata', { Path: 'A', OTHER: 'x' }), { Path: `${bin}${separator}A`, OTHER: 'x' });
-  assert.deepEqual(withLocalBin('W:/kata', { PATH: 'A' }), { PATH: `${bin}${separator}A` });
-  assert.deepEqual(withLocalBin('W:/kata', {}), { PATH: bin });
+  assert.deepEqual(withLocalBin('W:/kata', { Path: 'A', OTHER: 'x' }, 'win32'), { Path: `${bin};A`, OTHER: 'x' });
+  assert.deepEqual(withLocalBin('W:/kata', { PATH: 'A' }, 'win32'), { PATH: `${bin};A` });
+  assert.deepEqual(withLocalBin('W:/kata', { PATH: 'A' }, 'linux'), { PATH: `${bin}:A` });
+  assert.deepEqual(withLocalBin('W:/kata', { PATH: 'A' }, 'darwin'), { PATH: `${bin}:A` });
+  assert.deepEqual(withLocalBin('W:/kata', {}, 'linux'), { PATH: bin });
+  assert.deepEqual(withLocalBin('W:/kata', { PATH: '' }, 'linux'), { PATH: bin });
 });
 
 test('npmCliPath finds npm-cli.js in node_modules beside node.exe on Windows', () => {

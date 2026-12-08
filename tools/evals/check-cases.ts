@@ -431,9 +431,12 @@ export function lintCases(repo: string): LintReport {
   return { problems, suites: suites.length, cases: cases.length, graders: used.size, fixtures };
 }
 
-// Stryker disable all: command-line entry; check-cases.test.ts calls lintCases in-process
 // Below Node.js 22.18.0 import.meta.main is undefined, which would skip the lint and exit 0.
+// Stryker disable next-line ConditionalExpression: the guard is true only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
+// Stryker disable next-line BlockStatement: the block runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
 if (typeof import.meta.main !== 'boolean') {
+  // Stryker disable next-line StringLiteral: the message is thrown only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
+  // Stryker disable next-line CallExpression: the throw runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
   throw new Error('check-cases.ts needs Node.js >= 22.18.0 (import.meta.main)');
 }
 
@@ -452,4 +455,3 @@ if (import.meta.main) {
     );
   }
 }
-// Stryker restore all

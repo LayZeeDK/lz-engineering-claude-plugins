@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
@@ -263,4 +264,44 @@ test('an unreadable suite.json or grader is a problem, not a crash', () => {
 
   expectProblem(repo, /unknown keys skil/);
   expectProblem(repo, /judge\.md: grader type llm/);
+});
+
+const checker = new URL('check-cases.ts', import.meta.url);
+
+// The lint run as a script, with the test's environment naming the fixture repository.
+function script(repo: string): { status: number | null; stdout: string } {
+  const { status, stdout } = spawnSync(process.execPath, [fileURLToPath(checker)], {
+    encoding: 'utf8',
+    env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: repo },
+  });
+
+  return { status, stdout };
+}
+
+test('run as a script on a clean tree, the lint prints the OK line with its counts and exits 0', () => {
+  assert.deepEqual(script(cleanRepo()), {
+    status: 0,
+    stdout: 'check-cases: OK - 3 suites, 3 cases, 2 grader definitions, 2 fixtures\n',
+  });
+});
+
+test('run as a script on a tree with problems, the lint prints one line per problem and exits 1', () => {
+  const repo = cleanRepo();
+  put(`${repo}/evals/notes.md`, `ok\nsmart ${String.fromCharCode(0x2019)} quote\nbad C:/Users/x\n`);
+
+  assert.deepEqual(script(repo), {
+    status: 1,
+    stdout: 'evals/notes.md:2: non-ASCII byte\nevals/notes.md:3: absolute path outside D:/tmp/\n',
+  });
+});
+
+test('imported, not run, the lint prints nothing and leaves the exit status alone', () => {
+  const repo = cleanRepo();
+  put(`${repo}/evals/notes.md`, `smart ${String.fromCharCode(0x2019)} quote\n`);
+  const result = spawnSync(process.execPath, ['--import', checker.href, '-e', ''], {
+    encoding: 'utf8',
+    env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: repo },
+  });
+
+  assert.deepEqual([result.status, result.stdout], [0, '']);
 });

@@ -220,9 +220,9 @@ export function cleanEnv(env: NodeJS.ProcessEnv, home: string): NodeJS.ProcessEn
 
 // The child's environment with <dir>/node_modules/.bin first on its PATH, as `npx` gives a script: the kata's
 // approvals spec starts `ts-node` by name. Windows spells the variable Path, so the existing key is kept.
-export function withLocalBin(dir: string, env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+export function withLocalBin(dir: string, env: NodeJS.ProcessEnv, platform: NodeJS.Platform = process.platform): NodeJS.ProcessEnv {
   const key = Object.keys(env).find((name) => name.toUpperCase() === 'PATH') ?? 'PATH';
-  const separator = process.platform === 'win32' ? ';' : ':';
+  const separator = platform === 'win32' ? ';' : ':';
   const bin = join(dir, 'node_modules', '.bin');
 
   return { ...env, [key]: env[key] === undefined || env[key] === '' ? bin : `${bin}${separator}${env[key]}` };

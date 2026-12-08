@@ -14,7 +14,7 @@ progress:
   total_phases: 16
   completed_phases: 13
   total_plans: 105
-  completed_plans: 102
+  completed_plans: 103
   percent: 81
 ---
 
@@ -93,7 +93,7 @@ threats_open 0 (2ca0123), validation nyquist-compliant (b28befd), learnings extr
 77.43; 100 owed at milestone end (Pending Todos).
 Earlier phase: 22 (three-way-classifier-correctness-lz-refactor-lz-red) -- 8 of 8 plans executed and merged;
 `gsd-verifier` passed 8/8. HALTED at the blocking-human gate; PR #3 stays held (D-24).
-Plan: 10 of 13 merged (01-10); 11 running; 12 waits on D-13
+Plan: 11 of 13 merged (01-11); 12 waits on D-13
 **THE ROUND THAT MATTERED:** the acceptance review BLOCKED the first close. `lz-refactor/SKILL.md`'s
 intro paragraph still routed behavior changes straight to `lz-tpp`, omitting the two-hop its own
 frontmatter, narrative and branch (c) all state -- the exact dead end ROADMAP SC1 names, surviving in
@@ -177,7 +177,9 @@ it. 4: OK 5: OK"):
   core (srvx pair, apply-lz-red pair, apply-lz-tpp trio, apply-lz-refactor pair) plus the six doing suites, 21.74 USD
   a tree, 43.48 both, 47.83 with 10%, cap 51 USD; triggers, renames and the rest go to separate runs later.
   Lars, 2026-12-01, verbatim: "1: OK". Plan 08's Task 1 run set (option C, 65b928d0) is superseded by this design.
-Last activity: 2026-12-08 -- Phase 23.2.1 plan 09 merged (9417ed8c; templates, grade, check-cases; run 48123713362,
+Last activity: 2026-12-08 -- Phase 23.2.1 plan 11 merged (61512036; check-skills, port-cases, aggregate,
+  shipped-text; run 48128261529, head b86f8af4; 11 disables; D-10 fix 8be06392). Plans 12 (waits on D-13) and 13 left.
+  Earlier: plan 09 merged (9417ed8c; templates, grade, check-cases; run 48123713362,
   head b3f91d15; 9 disables; D-10 fix c5898290). Only templates.test.ts:583 live (plan 12, D-13). Open for code review:
   copyTemplate keeps nested links on Linux (its "links followed" comment holds on Windows only). Plan 11 running.
   Earlier: plans 07 (8e6ab864; slim.ts and trace.ts, run 48100166832, head 8633d7e9,

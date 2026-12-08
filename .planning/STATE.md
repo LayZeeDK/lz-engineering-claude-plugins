@@ -2,14 +2,14 @@
 gsd_state_version: "1.0"
 milestone: tddux@0.0.3
 milestone_name: tddux-red Skill (RED phase) (Phases 15-22)
-current_phase: "23.2.1"
+current_phase: 23.2.1
 current_phase_name: Mutation score 100 for every milestone mutation config, measured in CI
-status: ready_to_execute
+status: executing
 stopped_at: Phase 23.2.1 planned (13 plans, 7 waves; plan check passed with 0 blockers), ready to execute
-last_updated: "2026-12-08T12:30:00.000Z"
+last_updated: "2026-12-08T11:44:23.687Z"
 last_activity: 2026-12-08
-last_activity_desc: Phase 23.2.1 planned
-state_head: 6400df72124e4683eee7dd680f50ea75dcd1bd0f
+last_activity_desc: Phase 23.2.1 execution started
+state_head: 6c4d34d912af3afa70481548fbe5c50befcb9e54
 progress:
   total_phases: 16
   completed_phases: 13
@@ -25,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-18 -- started milestone lz-tdd@0.0.3)
 
 **Core value:** `tddux-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next code transformation by TPP priority and runs the tests; explaining the premise lives in `tddux-coach`. lz-tdd@0.0.2 added `tddux-refactor` (refactor step); tddux@0.0.3 adds `tddux-red` (red step) to complete the loop.
-**Current focus:** Milestone tddux@0.0.3 close (all phases complete)
+**Current focus:** Phase 23.2.1 -- Mutation score 100 for every milestone mutation config, measured in CI
 **Milestone:** tddux@0.0.3 (tddux-red Skill, RED phase) -- planning (started 2026-07-18)
 
 ## Current Position
@@ -50,7 +50,7 @@ measured against it and does NOT catch it. The standing lesson now extends one l
 written by a previous session is the author's reading too, so measure the PREMISE, not just the fix.
 
 
-Phase: 23.2 (TDDux identity) -- COMPLETE 2026-12-08 (verification passed 13/13 with one override, Lars's "1: OK";
+Phase: 23.2.1 (Mutation score 100 for every milestone mutation config, measured in CI) -- EXECUTING
 code review fixed, security 55/55, validation nyquist-compliant, learnings extracted). Next: the milestone close
 (audit, mutation 100% in CI, /lars-review round, final CI, PR #3 update). 13 plans in 5 waves (c6f05d40..): history
 readers, muir Stryker switch, shipped-text carry-ins, name guard + marketplace spike, when_to_use removal (wave 1); madrox table
@@ -93,7 +93,7 @@ threats_open 0 (2ca0123), validation nyquist-compliant (b28befd), learnings extr
 77.43; 100 owed at milestone end (Pending Todos).
 Earlier phase: 22 (three-way-classifier-correctness-lz-refactor-lz-red) -- 8 of 8 plans executed and merged;
 `gsd-verifier` passed 8/8. HALTED at the blocking-human gate; PR #3 stays held (D-24).
-Plan: 0 of 13 (phase 23.2.1 planned 2026-12-08; plan 12 opens with Lars's D-13 decision)
+Plan: 1 of 13
 **THE ROUND THAT MATTERED:** the acceptance review BLOCKED the first close. `lz-refactor/SKILL.md`'s
 intro paragraph still routed behavior changes straight to `lz-tpp`, omitting the two-hop its own
 frontmatter, narrative and branch (c) all state -- the exact dead end ROADMAP SC1 names, surviving in
@@ -114,7 +114,7 @@ PASS at the wave-1 RED baseline to 2 FAIL / 52 PASS after wave 2, and the two su
 22-04's targets (`beck-seam` scan floor; `laws-classify` bare catch-all). All nine corpus cases now
 have exactly one owner, c6 is not regressed, and descriptions sit at lz-red 1439 / lz-tpp 840 /
 lz-refactor 1369 against the 1536 cap.
-Status: All phases complete
+Status: Executing Phase 23.2.1
 Artifacts:
 22-CONTEXT.md + 22-DISCUSSION-LOG.md (d0a8b03), 22-RESEARCH.md (de101bf), 22-VALIDATION.md +
 context amendments (17173c2), 22-PATTERNS.md (3bf4d3b), 7 plans (2dcc1af) + targeted revision
@@ -177,7 +177,8 @@ it. 4: OK 5: OK"):
   core (srvx pair, apply-lz-red pair, apply-lz-tpp trio, apply-lz-refactor pair) plus the six doing suites, 21.74 USD
   a tree, 43.48 both, 47.83 with 10%, cap 51 USD; triggers, renames and the rest go to separate runs later.
   Lars, 2026-12-01, verbatim: "1: OK". Plan 08's Task 1 run set (option C, 65b928d0) is superseded by this design.
-Last activity: 2026-12-08 -- Phase 23.2.1 planned: 13 plans in 7 waves, decision coverage 14/14, plan check 0
+Last activity: 2026-12-08 -- Phase 23.2.1 execution started (wave 1: plans 01 and 02).
+Before that: Phase 23.2.1 planned: 13 plans in 7 waves, decision coverage 14/14, plan check 0
 blockers (one D-01 warning answered in plan 13: the shared tools/evals config takes break 100 last).
 Before that: Phase 23.2 complete (re-verify passed 13/13; isolate run 30727060; ruling 3a028e5e).
 Prior activity: 2026-12-07 -- Phase 23.1.2 complete (c5209ce3 re-verify), transitioned to Phase 23.2.

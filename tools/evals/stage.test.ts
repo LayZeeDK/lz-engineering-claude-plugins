@@ -220,13 +220,13 @@ test('git gives back trimmed output, and its error names the command, the folder
 });
 
 test('gitIn and extractTar report a git or tar that cannot start as a null status with empty output', () => {
-  const env: NodeJS.ProcessEnv = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => !['path', 'systemroot'].includes(key.toLowerCase())),
-  );
+  const env: NodeJS.ProcessEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toLowerCase() !== 'path'));
   env['PATH'] = `${root}/no-bin`;
-  env['SystemRoot'] = `${root}/no-windows`;
+  const noWindows = `${root}/no-windows`;
+  // The child moves SystemRoot only once it runs: Node.js on Windows x64 aborts at startup (status 134) without a real one.
   const script = [
     `import { extractTar, gitIn } from ${JSON.stringify(new URL('./stage.ts', import.meta.url).href)};`,
+    `process.env['SystemRoot'] = ${JSON.stringify(noWindows)};`,
     "console.log(JSON.stringify(gitIn('.', ['status'])));",
     "try { extractTar('missing.tar', 'out'); } catch (error) { console.log(String(error)); }",
   ].join('\n');
@@ -234,7 +234,7 @@ test('gitIn and extractTar report a git or tar that cannot start as a null statu
 
   assert.deepEqual(
     [result.status, result.stdout.split(/\r?\n/)],
-    [0, ['{"status":null,"stdout":"","stderr":""}', `Error: ${tarCommand(process.platform, env)} -xf missing.tar exited null: `, '']],
+    [0, ['{"status":null,"stdout":"","stderr":""}', `Error: ${tarCommand(process.platform, { SystemRoot: noWindows })} -xf missing.tar exited null: `, '']],
   );
 });
 

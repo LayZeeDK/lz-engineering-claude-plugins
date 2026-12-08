@@ -37,7 +37,63 @@ interface Exception {
   readonly allows: (hit: Hit) => boolean;
 }
 
-const exceptions: readonly Exception[] = [];
+// The keys of the top-level renames map of a marketplace manifest; none when the file does not parse.
+function renamedFrom(lines: readonly string[]): readonly string[] {
+  try {
+    const manifest: unknown = JSON.parse(lines.join('\n'));
+    const renames: unknown = typeof manifest === 'object' && manifest !== null && 'renames' in manifest ? manifest.renames : undefined;
+
+    return typeof renames === 'object' && renames !== null ? Object.keys(renames) : [];
+  } catch {
+    return [];
+  }
+}
+
+// A hit that sits as a whole JSON key, "name": , and that key is one of the renames.
+function isRenamesKey({ file, rest, lines }: Hit): boolean {
+  const key = /^([^"]+)"\s*:/.exec(rest)?.[1];
+
+  return file === '.claude-plugin/marketplace.json' && key !== undefined && renamedFrom(lines).includes(key);
+}
+
+function isPublishedTag({ rest }: Hit): boolean {
+  return /^lz-tdd(?:@|%40)0\.0\.[12](?!\w|\.\d)/.test(rest);
+}
+
+function isReleasedChangelog({ file, line, lines }: Hit): boolean {
+  const released = lines.findIndex((text) => /^## \[lz-tdd@0\.0\.[12]\]/.test(text));
+
+  return file === 'CHANGELOG.md' && released !== -1 && line > released;
+}
+
+function isReadmeMigration({ file, line, lines }: Hit): boolean {
+  const start = lines.findIndex((text) => text.trimEnd() === '## Moving an existing install');
+  const next = lines.findIndex((text, index) => index > start && text.startsWith('## '));
+
+  return file === 'README.md' && start !== -1 && line > start + 1 && (next === -1 || line <= next);
+}
+
+function isExternalRepo({ rest }: Hit): boolean {
+  return /^(?:lz-node-test|lz-oop|lz-advisor-claude-plugins)(?![\w-])/.test(rest);
+}
+
+function isHistory({ file }: Hit): boolean {
+  return file.startsWith('.planning/') || file.startsWith('evals/results/');
+}
+
+function isOwnFile({ file }: Hit): boolean {
+  return file === 'tools/evals/check-names.ts' || file === 'tools/evals/check-names.test.ts';
+}
+
+const exceptions: readonly Exception[] = [
+  { name: 'renames-key', reason: 'the marketplace renames map must name the old plugin to move existing installs', allows: isRenamesKey },
+  { name: 'published-tags', reason: 'the 0.0.1 and 0.0.2 release tags were published under the old name', allows: isPublishedTag },
+  { name: 'changelog-released', reason: 'released changelog sections describe what shipped under the old names', allows: isReleasedChangelog },
+  { name: 'readme-migration', reason: 'existing users must type the old registration to move their install', allows: isReadmeMigration },
+  { name: 'external-repos', reason: 'other repositories Lars owns keep their names (Lars 2026-12-07, Q4)', allows: isExternalRepo },
+  { name: 'history', reason: 'planning history and recorded eval results stay frozen (Lars, Q1 option A)', allows: isHistory },
+  { name: 'own-files', reason: 'the guard and its test spell the needles', allows: isOwnFile },
+];
 
 // The word lz in any case, the start of a camel-case word (lzTdd, LzTdd) and a camel hump inside one (runLzRed), each
 // with the rest of its token for the report, ending on a word character so a sentence's full stop stays out.

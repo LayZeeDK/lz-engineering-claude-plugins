@@ -92,3 +92,105 @@ test('a match inside an SRI integrity token is no hit, and a hit after it on the
 
   assert.deepEqual(report.hits, [`package-lock.json:1:${String(line.indexOf('lz-x') + 1)}: lz-x`]);
 });
+
+function hits(files: Record<string, string>): readonly string[] {
+  return lintNames(repo(files)).hits;
+}
+
+function marketplace(pluginName: string): string {
+  return `${JSON.stringify({ name: 'tddux', plugins: [{ name: pluginName, source: './plugins/tddux' }], renames: { 'lz-tdd': 'tddux' } }, null, 2)}\n`;
+}
+
+test('renames-key: the old plugin name as a key of the marketplace renames map is allowed', () => {
+  assert.deepEqual(hits({ '.claude-plugin/marketplace.json': marketplace('tddux') }), []);
+});
+
+test('renames-key: the old plugin name as a plugin entry name in the same file is a hit', () => {
+  assert.deepEqual(hits({ '.claude-plugin/marketplace.json': marketplace('lz-tdd') }), ['.claude-plugin/marketplace.json:5:16: lz-tdd']);
+});
+
+test('renames-key: the same key is a hit when the manifest does not parse, when renames is no map, or in another file', () => {
+  const key = '"lz-tdd": "tddux"';
+
+  assert.deepEqual(hits({ '.claude-plugin/marketplace.json': `{"renames": {${key}},}\n` }), ['.claude-plugin/marketplace.json:1:15: lz-tdd']);
+  assert.deepEqual(hits({ '.claude-plugin/marketplace.json': `{"renames": "x", ${key}}\n` }), ['.claude-plugin/marketplace.json:1:19: lz-tdd']);
+  assert.deepEqual(hits({ 'other/marketplace.json': marketplace('tddux') }), ['other/marketplace.json:10:6: lz-tdd']);
+});
+
+test('published-tags: the 0.0.1 and 0.0.2 tags and their %40 forms are allowed', () => {
+  assert.deepEqual(hits({ 'notes.md': '[lz-tdd@0.0.1] [lz-tdd@0.0.2]: tag/lz-tdd%400.0.1 tag/lz-tdd%400.0.2.\n' }), []);
+});
+
+test('published-tags: the 0.0.3 tag, its %40 form and a 0.0.10 tag are hits', () => {
+  assert.deepEqual(hits({ 'notes.md': 'lz-tdd@0.0.3 lz-tdd%400.0.3 lz-tdd@0.0.10 lz-tdd@0.0.2.1\n' }), [
+    'notes.md:1:1: lz-tdd@0.0.3',
+    'notes.md:1:14: lz-tdd%400.0.3',
+    'notes.md:1:29: lz-tdd@0.0.10',
+    'notes.md:1:43: lz-tdd@0.0.2.1',
+  ]);
+});
+
+const unreleased = '# Changelog\n\n## [tddux@0.0.3] - Unreleased\n\n- a tddux change\n\n';
+
+test('changelog-released: an old name below the first released heading of CHANGELOG.md is allowed', () => {
+  assert.deepEqual(hits({ 'CHANGELOG.md': `${unreleased}## [lz-tdd@0.0.2] - 2026-07-09\n\n- lz-red shipped\n` }), []);
+});
+
+test('changelog-released: an old name in the unreleased section above it is a hit', () => {
+  const text = `${unreleased}- lz-red planned\n\n## [lz-tdd@0.0.2] - 2026-07-09\n\n- lz-red shipped\n`;
+
+  assert.deepEqual(hits({ 'CHANGELOG.md': text, 'other.md': '## [lz-tdd@0.0.2]\n- lz-red\n' }), [
+    'CHANGELOG.md:7:3: lz-red',
+    'other.md:2:3: lz-red',
+  ]);
+});
+
+test('changelog-released: with no released heading, every old name in CHANGELOG.md is a hit', () => {
+  assert.deepEqual(hits({ 'CHANGELOG.md': `${unreleased}- lz-red planned\n` }), ['CHANGELOG.md:7:3: lz-red']);
+});
+
+const migration ='# tddux\n\n## Moving an existing install\n\n/plugin marketplace remove lz-engineering-claude-plugins\n\n## License\n\n';
+
+test('readme-migration: an old name in the README section under Moving an existing install is allowed', () => {
+  assert.deepEqual(hits({ 'README.md': `${migration}MIT\n` }), []);
+});
+
+test('readme-migration: an old name in the next section of the README is a hit', () => {
+  assert.deepEqual(hits({ 'README.md': `${migration}lz-tdd was the old name\n` }), ['README.md:9:1: lz-tdd']);
+});
+
+test('readme-migration: the section runs to the end of a README with no later heading, and needs its heading', () => {
+  assert.deepEqual(hits({ 'README.md': '# tddux\n\n## Moving an existing install\n\nlz-tdd\n' }), []);
+  assert.deepEqual(hits({ 'README.md': '# tddux\n\nlz-tdd\n\n## License\n' }), ['README.md:3:1: lz-tdd']);
+});
+
+test('external-repos: the three named repositories are allowed as whole words', () => {
+  assert.deepEqual(hits({ 'notes.md': 'lz-node-test, LayZeeDK/lz-oop.git and lz-advisor-claude-plugins.\n' }), []);
+});
+
+test('external-repos: another lz- word, or a named repository with more name after it, is a hit', () => {
+  assert.deepEqual(hits({ 'notes.md': 'lz-nodes and lz-oop-x or lz-oopx\n' }), [
+    'notes.md:1:1: lz-nodes',
+    'notes.md:1:14: lz-oop-x',
+    'notes.md:1:26: lz-oopx',
+  ]);
+});
+
+test('history: files under .planning/ and evals/results/ are not scanned, path or content', () => {
+  assert.deepEqual(hits({ '.planning/phases/lz-red.md': 'lz-red\n', 'evals/results/run.json': '"lz-red"\n' }), []);
+});
+
+test('history: a file under evals/ outside results/ is scanned', () => {
+  assert.deepEqual(hits({ 'evals/cases/notes.md': 'lz-red\n', 'evals/results-notes.md': 'lz-red\n' }), [
+    'evals/cases/notes.md:1:1: lz-red',
+    'evals/results-notes.md:1:1: lz-red',
+  ]);
+});
+
+test('own-files: the guard and its test are not scanned', () => {
+  assert.deepEqual(hits({ 'tools/evals/check-names.ts': 'lz-red\n', 'tools/evals/check-names.test.ts': 'lz-red\n' }), []);
+});
+
+test('own-files: a third file in tools/evals is scanned', () => {
+  assert.deepEqual(hits({ 'tools/evals/check-other.ts': 'lz-red\n' }), ['tools/evals/check-other.ts:1:1: lz-red']);
+});

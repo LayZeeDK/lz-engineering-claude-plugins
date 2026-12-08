@@ -1,10 +1,22 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
-import { caseTarget, casesTree, git, pluginDir, pluginTree, resolveCommit, stageRef } from './stage.ts';
+import {
+  buildCaseTarget,
+  caseTarget,
+  casesTree,
+  extractTar,
+  git,
+  pluginDir,
+  pluginTree,
+  resolveCommit,
+  stageRef,
+  tarCommand,
+} from './stage.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-stage-')).replaceAll('\\', '/');
 
@@ -13,6 +25,10 @@ after(() => rmSync(root, { recursive: true, force: true }));
 function put(path: string, text: string): void {
   mkdirSync(join(path, '..'), { recursive: true });
   writeFileSync(path, text);
+}
+
+function escapeRegExp(text: string): string {
+  return text.replaceAll(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 }
 
 function commitAll(repo: string, message: string): string {
@@ -172,4 +188,115 @@ test('casesTree is none when HEAD has no evals folder', () => {
   assert.equal(casesTree(repo), 'none');
   const staged = stageRef(repo, `${root}/no-evals-out`, sha);
   assert.deepEqual([existsSync(`${staged.target}/evals`), staged.cases], [false, []]);
+});
+
+test('tarCommand picks the tar under SystemRoot on Windows and tar from PATH elsewhere', () => {
+  assert.deepEqual(
+    [tarCommand('win32', {}), tarCommand('win32', { SystemRoot: 'D:\\Win' }), tarCommand('linux', { SystemRoot: 'D:\\Win' })],
+    ['C:\\Windows\\System32\\tar.exe', 'D:\\Win\\System32\\tar.exe', 'tar'],
+  );
+});
+
+test('extractTar unpacks a tar file, and names the tar command and the file when it cannot', () => {
+  const repo = demoRepo('tar');
+  const sha = commitAll(repo, 'demo');
+  const tarFile = `${root}/tar-in.tar`;
+  git(repo, ['archive', '--format=tar', '-o', tarFile, `${sha}:plugins/tddux`]);
+
+  extractTar(tarFile, `${root}/tar-out`);
+  assert.equal(readFileSync(`${root}/tar-out/.claude-plugin/plugin.json`, 'utf8'), '{"name":"tddux"}\n');
+
+  const missing = `${root}/no-such.tar`;
+  const start = `${tarCommand(process.platform, process.env)} -xf ${missing} exited `;
+  assert.throws(() => extractTar(missing, `${root}/tar-missing`), new RegExp(`^Error: ${escapeRegExp(start)}\\d+: \\S[\\s\\S]*\\S$`));
+});
+
+test('git gives back trimmed output, and its error names the command, the folder, the status and git\'s trimmed error text', () => {
+  const repo = bareRepo('git-errors');
+  const start = `git rev-parse --verify no-such in ${repo} exited 128: fatal: `;
+
+  assert.equal(git(repo, ['rev-parse', '--is-inside-work-tree']), 'true');
+  assert.throws(() => git(repo, ['rev-parse', '--verify', 'no-such']), new RegExp(`^Error: ${escapeRegExp(start)}[^\\n]*\\S$`));
+});
+
+test('gitIn and extractTar report a git or tar that cannot start as a null status with empty output', () => {
+  const env: NodeJS.ProcessEnv = Object.fromEntries(
+    Object.entries(process.env).filter(([key]) => !['path', 'systemroot'].includes(key.toLowerCase())),
+  );
+  env['PATH'] = `${root}/no-bin`;
+  env['SystemRoot'] = `${root}/no-windows`;
+  const script = [
+    `import { extractTar, gitIn } from ${JSON.stringify(new URL('./stage.ts', import.meta.url).href)};`,
+    "console.log(JSON.stringify(gitIn('.', ['status'])));",
+    "try { extractTar('missing.tar', 'out'); } catch (error) { console.log(String(error)); }",
+  ].join('\n');
+  const result = spawnSync(process.execPath, ['--input-type=module', '--eval', script], { cwd: root, env, encoding: 'utf8' });
+
+  assert.deepEqual(
+    [result.status, result.stdout.split(/\r?\n/)],
+    [0, ['{"status":null,"stdout":"","stderr":""}', `Error: ${tarCommand(process.platform, env)} -xf missing.tar exited null: `, '']],
+  );
+});
+
+test('stageRef stages only cases with a prompt.md in committed suites whose suite.json names plugin-eval', () => {
+  const repo = demoRepo('suites');
+  put(`${repo}/evals/tddux/demo/shared/data.txt`, 'Not a case.\n');
+  put(`${repo}/evals/tddux/slim/suite.json`, '{"backend":"slim"}\n');
+  put(`${repo}/evals/tddux/slim/slim-01/prompt.md`, 'Slim.\n');
+  put(`${repo}/evals/tddux/odd/suite.json`, 'null\n');
+  put(`${repo}/evals/tddux/odd/odd-01/prompt.md`, 'Odd.\n');
+  put(`${repo}/evals/tddux/notes/README.md`, 'No suite here.\n');
+  const sha = commitAll(repo, 'suites');
+
+  const staged = stageRef(repo, `${root}/suites-out`, sha);
+  assert.deepEqual([staged.cases, readdirSync(`${staged.target}/evals`)], [['demo-01'], ['demo-01']]);
+});
+
+test('stageRef clears copies a stopped run left behind and leaves only plugin/ and the case target', () => {
+  const repo = demoRepo('leftovers');
+  const sha = commitAll(repo, 'demo');
+  const stageRoot = `${root}/leftovers-out`;
+  const dir = `${stageRoot}/${sha.slice(0, 12)}`;
+  const target = caseTarget(stageRoot, sha, casesTree(repo));
+  put(`${dir}.tmp-${String(process.pid)}/plugin/stale.txt`, 'stale\n');
+  put(`${target}.tmp-${String(process.pid)}/stale.txt`, 'stale\n');
+
+  const staged = stageRef(repo, stageRoot, sha);
+  assert.deepEqual(
+    [readdirSync(stageRoot), readdirSync(dir).sort(), staged.cases, readdirSync(`${dir}/plugin`).sort()],
+    [[sha.slice(0, 12)], ['plugin', target.slice(dir.length + 1)].sort(), ['demo-01'], ['.claude-plugin', 'skills']],
+  );
+});
+
+test('stageRef keeps a case target that is already there and lists its case folders in code-unit order', () => {
+  const repo = demoRepo('kept');
+  const sha = commitAll(repo, 'demo');
+  const listed = `${root}/kept-out`;
+  const listedTarget = caseTarget(listed, sha, casesTree(repo));
+  mkdirSync(`${listedTarget}/evals/demo-`, { recursive: true });
+  mkdirSync(`${listedTarget}/evals/demo-\u{10000}`, { recursive: true });
+  put(`${listedTarget}/evals/notes.md`, 'Not a case.\n');
+  const empty = `${root}/kept-empty-out`;
+  const emptyTarget = caseTarget(empty, sha, casesTree(repo));
+  mkdirSync(emptyTarget, { recursive: true });
+
+  assert.deepEqual(stageRef(repo, listed, sha).cases, ['demo-\u{10000}', 'demo-']);
+  assert.deepEqual([stageRef(repo, empty, sha).cases, readdirSync(emptyTarget)], [[], []]);
+});
+
+test('buildCaseTarget keeps a target another process put in place first, and rethrows a failed rename when none is there', () => {
+  const repo = demoRepo('build');
+  const sha = commitAll(repo, 'demo');
+  const stageRoot = `${root}/build-out`;
+  const dir = `${stageRoot}/${sha.slice(0, 12)}`;
+  const staged = stageRef(repo, stageRoot, sha);
+  const before = readdirSync(dir).sort();
+
+  buildCaseTarget(repo, dir, staged.target);
+  assert.deepEqual([readdirSync(dir).sort(), readdirSync(`${staged.target}/evals`)], [before, ['demo-01']]);
+
+  const dangling = `${dir}/dangling`;
+  symlinkSync(`${root}/nowhere`, dangling, 'junction');
+  assert.throws(() => buildCaseTarget(repo, dir, dangling), { syscall: 'rename' });
+  assert.deepEqual(readdirSync(dir).sort(), [...before, 'dangling'].sort());
 });

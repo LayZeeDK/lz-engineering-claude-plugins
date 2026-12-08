@@ -90,18 +90,19 @@ test('treeStamp changes when one byte of a file in the tree changes', () => {
 });
 
 // The stamp file records these values, so their format is fixed: sorted `relative/path NUL sha256` lines, then the
-// builder and routing table hashes. The files are written in name order, so a digest that kept the directory
-// listing's order would differ wherever the file system lists in another order.
+// builder and routing table hashes. A folder `a` and a file `a.md`: the walk lists `a/x.md` first, the sorted lines
+// put `a.md` first.
 test('treeStamp and sourceStamp hash the sorted path and file-hash lines of the tree and the two inputs', () => {
   const inputs = stampInputs();
-  const names = Array.from({ length: 20 }, (_, index) => `f${String(index).padStart(2, '0')}.md`);
 
-  for (const name of names) {
-    put(join(inputs.sourceDir, name), `${name}\n`);
-  }
+  put(join(inputs.sourceDir, 'a', 'x.md'), 'ex\n');
+  put(join(inputs.sourceDir, 'a.md'), 'ay\n');
 
-  const lines = names.map((name) => `${name}\0${sha256(`${name}\n`)}`);
-  const digest = [...lines, `skills/a/SKILL.md\0${sha256('one\ntwo\n')}`].sort().join('\n');
+  const digest = [
+    `a.md\0${sha256('ay\n')}`,
+    `a/x.md\0${sha256('ex\n')}`,
+    `skills/a/SKILL.md\0${sha256('one\ntwo\n')}`,
+  ].join('\n');
 
   assert.deepEqual(
     [treeStamp(inputs.sourceDir), inputs.stamp()],

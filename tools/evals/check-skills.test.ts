@@ -795,6 +795,17 @@ test('the command line with skill names checks only those skills', () => {
   });
 });
 
+test('the command line with one skill name checks only that skill', () => {
+  assert.deepEqual(script(cleanRepo(), ['tddux-coach']), { status: 0, stdout: 'check-skills: OK - 1 skills, 0 example lines, 0 grader definitions\n', stderr: '' });
+});
+
+test('the command line with one problem prints it and exits 1', () => {
+  const repo = cleanRepo();
+  rmSync(skillPath(repo, 'tddux-coach'));
+
+  assert.deepEqual(script(repo), { status: 1, stdout: 'plugins/tddux/skills/tddux-coach/SKILL.md: missing\n', stderr: '' });
+});
+
 test('the command line prints each problem on its own line and exits 1', () => {
   const repo = cleanRepo();
   rmSync(skillPath(repo, 'tddux-tpp'));

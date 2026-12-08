@@ -6,6 +6,11 @@ on:
       - 'tools/evals/**'
       - 'evals/**'
       - 'plugins/tddux/**'
+      - '.claude-plugin/**'
+      - 'README.md'
+      - 'CHANGELOG.md'
+      - '.claude/skills/tddux-red-workspace/**'
+      - '.claude/skills/tddux-refactor-workspace/**'
       - '.planning/REQUIREMENTS.md'
       - '.planning/milestones/*-REQUIREMENTS.md'
       - '.github/workflows/evals-check.yml'
@@ -14,6 +19,11 @@ on:
       - 'tools/evals/**'
       - 'evals/**'
       - 'plugins/tddux/**'
+      - '.claude-plugin/**'
+      - 'README.md'
+      - 'CHANGELOG.md'
+      - '.claude/skills/tddux-red-workspace/**'
+      - '.claude/skills/tddux-refactor-workspace/**'
       - '.planning/REQUIREMENTS.md'
       - '.planning/milestones/*-REQUIREMENTS.md'
       - '.github/workflows/evals-check.yml'
@@ -52,3 +62,27 @@ jobs:
           cache-dependency-path: tools/evals/package-lock.json
       - run: npm ci --prefix tools/evals
       - run: npm --prefix tools/evals run check
+
+  workspaces:
+    name: Workspace check (${{ matrix.workspace }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        workspace: [tddux-red-workspace, tddux-refactor-workspace]
+    env:
+      WORKSPACE: ${{ matrix.workspace }}
+    steps:
+      # The checks read the repository's tracked files (check-no-new-js.ts runs git ls-files).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: .claude/skills/${{ matrix.workspace }}/package-lock.json
+      - run: npm ci --prefix ".claude/skills/$WORKSPACE"
+      - run: npm --prefix ".claude/skills/$WORKSPACE" run check

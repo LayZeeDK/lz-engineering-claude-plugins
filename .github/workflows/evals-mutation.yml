@@ -6,6 +6,19 @@ on:
       - 'tools/evals/**'
       - '.github/workflows/evals-mutation.yml'
   workflow_dispatch:
+    inputs:
+      force:
+        description: Run every mutant and ignore the stored results (the milestone gate)
+        type: boolean
+        default: true
+      concurrency:
+        description: Stryker concurrency per row (half checkers, half test runners)
+        type: choice
+        options:
+          - '4'
+          - '6'
+          - '8'
+        default: '4'
 
 permissions:
   contents: read
@@ -14,77 +27,93 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  # The lz-node-test commit whose node:test runner and mutators tools/evals/stryker.config.ts loads; Stryker 10.1.1
-  # and its TypeScript checker come from that checkout's lockfile.
-  LZ_NODE_TEST_REF: a78a56c819b78edd21ba935523074512d99c4307
-
 jobs:
   mutation:
-    name: Mutation testing (shard ${{ matrix.shard }})
+    name: Mutation testing (${{ matrix.config }} ${{ matrix.shard }})
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        # Each shard mutates the files its `mutate` names; the last shard takes the rest, so a new file lands in it.
+        # Each src row mutates the files its `mutate` names; row i takes the rest, so a new file lands in it.
+        # `seen` lists the pathspecs Stryker sees in that row (the files it mutates); every other input of the row goes
+        # into its cache key. Never list a file the row does not mutate.
         include:
-          - shard: a
-            mutate: run-set.ts
-          - shard: b
-            mutate: aggregate.ts
-          - shard: c
-            mutate: slim.ts
-          - shard: d
-            mutate: check-cases.ts
-          - shard: e
-            mutate: templates.ts
-          - shard: f
-            mutate: eval.ts,guards.ts
-          - shard: g
-            mutate: grade.ts,cases.ts
-          - shard: h
-            mutate: plugin-eval.ts,port-cases.ts
-          - shard: i
-            mutate: "*.ts,!*.test.ts,!stubs.ts,!stryker.config.ts,!run-set.ts,!aggregate.ts,!slim.ts,!check-cases.ts,\
-              !templates.ts,!eval.ts,!guards.ts,!grade.ts,!cases.ts,!plugin-eval.ts,!port-cases.ts"
+          - { config: src, shard: a, mutate: run-set.ts, seen: ':(exclude)tools/evals/run-set.ts' }
+          - { config: src, shard: b, mutate: stage.ts, seen: ':(exclude)tools/evals/stage.ts' }
+          - { config: src, shard: c, mutate: 'eval.ts,guards.ts', seen: ':(exclude)tools/evals/eval.ts :(exclude)tools/evals/guards.ts' }
+          - { config: src, shard: d, mutate: plugin-eval.ts, seen: ':(exclude)tools/evals/plugin-eval.ts' }
+          - { config: src, shard: e, mutate: cases.ts, seen: ':(exclude)tools/evals/cases.ts' }
+          - { config: src, shard: f, mutate: templates.ts, seen: ':(exclude)tools/evals/templates.ts' }
+          - { config: src, shard: g, mutate: 'trace.ts,slim.ts', seen: ':(exclude)tools/evals/trace.ts :(exclude)tools/evals/slim.ts' }
+          - { config: src, shard: h, mutate: 'grade.ts,check-cases.ts', seen: ':(exclude)tools/evals/grade.ts :(exclude)tools/evals/check-cases.ts' }
+          - config: src
+            shard: i
+            mutate: "*.ts,!*.test.ts,!stubs.ts,!stryker*.ts,!run-set.ts,!stage.ts,!eval.ts,!guards.ts,!plugin-eval.ts,\
+              !cases.ts,!templates.ts,!trace.ts,!slim.ts,!grade.ts,!check-cases.ts"
+            seen: ":(exclude)tools/evals/aggregate.ts :(exclude)tools/evals/check-citations.ts \
+              :(exclude)tools/evals/check-provenance.ts :(exclude)tools/evals/check-skills.ts \
+              :(exclude)tools/evals/port-cases.ts :(exclude)tools/evals/shipped-text.ts"
+          - { config: test-code, shard: t, mutate: '*.test.ts', seen: '' }
+    env:
+      RUN: ${{ matrix.config }}-${{ matrix.shard }}
     steps:
-      # The real-tree tests read the repository's history.
+      # The real-tree tests read the repository's history (port-cases.ts runs git show <sha>:<path>).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        id: node
         with:
           node-version: '24'
           cache: npm
           cache-dependency-path: tools/evals/package-lock.json
       - run: npm ci --prefix tools/evals
-      # Outside the workspace, so the real-tree tests never see it.
-      # Its packages export dist/index.js unless the @layzee/source condition is set, and Stryker's config load sets none.
-      - name: Install and build the pinned lz-node-test checkout
+      # The key hashes every input Stryker cannot see: the lockfile, configs, tsconfig, stubs, the harness files this
+      # row does not mutate, and the plugin and eval text the real-tree tests read. Test files are excluded: Stryker
+      # sees them.
+      - name: Key the incremental file
+        id: key
         env:
-          NX_DAEMON: 'false'
-          NX_NO_CLOUD: 'true'
+          SEEN: ${{ matrix.seen }}
+          NODE_VERSION: ${{ steps.node.outputs.node-version }}
         run: |
-          git clone --filter=blob:none https://github.com/LayZeeDK/lz-node-test.git "$RUNNER_TEMP/lz-node-test"
-          git -C "$RUNNER_TEMP/lz-node-test" checkout --detach "$LZ_NODE_TEST_REF"
-          npm ci --prefix "$RUNNER_TEMP/lz-node-test" --ignore-scripts
-          cd "$RUNNER_TEMP/lz-node-test"
-          npx --no nx run-many -t build
+          inputs=$(git ls-files -s -- tools/evals plugins evals .planning/REQUIREMENTS.md '.planning/milestones/*-REQUIREMENTS.md' \
+            ':(exclude)tools/evals/*.test.ts' $SEEN | sha256sum | cut -c1-16)
+          echo "prefix=stryker-inc-$RUN-node-$NODE_VERSION-$inputs-" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tools/evals/reports/stryker-incremental/${{ env.RUN }}.json
+          key: ${{ steps.key.outputs.prefix }}${{ github.sha }}
+          restore-keys: ${{ steps.key.outputs.prefix }}
       - name: Run Stryker
         working-directory: tools/evals
         env:
+          CONFIG: ${{ matrix.config == 'src' && 'stryker.config.ts' || 'stryker.test-code.config.ts' }}
           MUTATE: ${{ matrix.mutate }}
+          CONCURRENCY: ${{ inputs.concurrency || '4' }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '--force' || '' }}
         run: >-
-          LZ_NODE_TEST_RUNNER="$RUNNER_TEMP/lz-node-test/packages/stryker-node-test-runner/src/index.ts"
-          node "$RUNNER_TEMP/lz-node-test/node_modules/@stryker-mutator/core/bin/stryker.js" run stryker.config.ts
-          --mutate "$MUTATE" --reporters clear-text,progress,html,json --dryRunTimeoutMinutes 20
-      # Also after a failure or a timeout: the report shows each surviving mutant.
+          npx --no stryker run "$CONFIG" --mutate "$MUTATE" --concurrency "$CONCURRENCY"
+          --reporters clear-text,progress-append-only,html,json --dryRunTimeoutMinutes 20
+          --incremental --incrementalFile "reports/stryker-incremental/$RUN.json" $FORCE
+      # A run whose mutate patterns match no file scores NaN and passes any break.
+      - name: Fail a run without mutants
+        working-directory: tools/evals
+        env:
+          REPORT: reports/mutation/${{ matrix.config }}.json
+        run: jq -e '[.files[].mutants[]] | length > 0' "$REPORT"
+      # Also after a failure or a timeout: Stryker saves the results it has when it is interrupted.
+      - if: always() && steps.key.outcome == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tools/evals/reports/stryker-incremental/${{ env.RUN }}.json
+          key: ${{ steps.key.outputs.prefix }}${{ github.sha }}
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: mutation-report-${{ matrix.shard }}
+          name: mutation-report-${{ env.RUN }}
           path: |
-            tools/evals/reports/mutation/mutation.html
-            tools/evals/reports/mutation/mutation.json
+            tools/evals/reports/mutation/${{ matrix.config }}.html
+            tools/evals/reports/mutation/${{ matrix.config }}.json

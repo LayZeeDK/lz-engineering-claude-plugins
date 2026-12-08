@@ -14,7 +14,7 @@ progress:
   total_phases: 16
   completed_phases: 13
   total_plans: 105
-  completed_plans: 99
+  completed_plans: 101
   percent: 81
 ---
 
@@ -93,7 +93,7 @@ threats_open 0 (2ca0123), validation nyquist-compliant (b28befd), learnings extr
 77.43; 100 owed at milestone end (Pending Todos).
 Earlier phase: 22 (three-way-classifier-correctness-lz-refactor-lz-red) -- 8 of 8 plans executed and merged;
 `gsd-verifier` passed 8/8. HALTED at the blocking-human gate; PR #3 stays held (D-24).
-Plan: 7 of 13 merged (01-06, 08); 07 and 10 running
+Plan: 9 of 13 merged (01-08, 10); 09 and 11 running
 **THE ROUND THAT MATTERED:** the acceptance review BLOCKED the first close. `lz-refactor/SKILL.md`'s
 intro paragraph still routed behavior changes straight to `lz-tpp`, omitting the two-hop its own
 frontmatter, narrative and branch (c) all state -- the exact dead end ROADMAP SC1 names, surviving in
@@ -177,7 +177,10 @@ it. 4: OK 5: OK"):
   core (srvx pair, apply-lz-red pair, apply-lz-tpp trio, apply-lz-refactor pair) plus the six doing suites, 21.74 USD
   a tree, 43.48 both, 47.83 with 10%, cap 51 USD; triggers, renames and the rest go to separate runs later.
   Lars, 2026-12-01, verbatim: "1: OK". Plan 08's Task 1 run set (option C, 65b928d0) is superseded by this design.
-Last activity: 2026-12-08 -- Phase 23.2.1 plan 08 merged (6aa8ad6f): stage.ts and cases.ts at 0 live in proof run
+Last activity: 2026-12-08 -- Phase 23.2.1 plans 07 (8e6ab864; slim.ts and trace.ts, run 48100166832, head 8633d7e9,
+  4 disables) and 10 (f48fa379; three checkers, run 48101818073, head b3ef2149, 16 disables incl. 12 version guards,
+  D-10 fix a8fabdc3) merged at 0 live. Plans 09 and 11 running.
+  Earlier: plan 08 merged (6aa8ad6f): stage.ts and cases.ts at 0 live in proof run
 48083551410 (head 1a1f9672); 3 one-mutator disables in stage.ts. Plans 07 and 10 running.
 Before that: Phase 23.2.1 plans 05 (e92b22ef: verify-scaffold.mjs at 0 live, refactor src break
 100) and 06 (ef72250c: run-set and plugin-eval spawn code mutated; run-set.ts keeps 10 Windows-only live mutants for

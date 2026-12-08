@@ -339,7 +339,8 @@ test('listCases checks case folders in code-unit order, and names the prompt.md 
 
   assert.deepEqual(
     [
-      suite('order', { 'x': 'One.\n', 'x\u{10000}': 'Two.\n' }),
+      // U+E000 sorts before U+10000 by UTF-8 bytes (a Linux listing) and after it by UTF-16 code units (.sort()).
+      suite('order', { 'x\u{E000}': 'One.\n', 'x\u{10000}': 'Two.\n' }),
       suite('upper', { 'upper-A': 'One.\n' }),
       suite('open', { 'open-01': '---\ntags: [a]\n' }),
       suite('tag', { 'tag-01': '---\ntags: a\n---\nOne.\n' }),

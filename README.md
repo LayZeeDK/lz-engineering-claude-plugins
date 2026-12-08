@@ -68,8 +68,8 @@ Updating the old marketplace in place instead leaves you with no plugin installe
 the steps above.
 
 If a project enabled the old plugin in its committed `.claude/settings.json`, change its
-`enabledPlugins` entry to `tddux@tddux` and its `extraKnownMarketplaces` entry to the
-`tddux/tddux` source, so teammates get the new plugin too.
+`enabledPlugins` entry to `tddux@tddux`, and rename its `extraKnownMarketplaces` key to
+`tddux` with the source `tddux/tddux`, so teammates get the new plugin too.
 
 The skill commands change with the names:
 

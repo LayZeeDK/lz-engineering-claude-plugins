@@ -3,19 +3,18 @@ gsd_state_version: "1.0"
 milestone: tddux@0.0.3
 milestone_name: tddux-red Skill (RED phase) (Phases 15-22)
 current_phase: "23.2"
-current_phase_name: TDDux identity
-status: executing
-stopped_at: Phase 23.2 planned (13 plans), ready to execute
-last_updated: "2026-12-07T23:46:52.102Z"
-last_activity: 2026-12-07
-last_activity_desc: Phase 23.1.2 complete, transitioned to Phase 23.2
-state_head: 737354469a51e62a3fc3f2d647a7436d53afaae4
+status: completed
+stopped_at: Phase 23.2 complete -- all phases complete, milestone close next
+last_updated: "2026-12-08T10:27:13.039Z"
+last_activity: 2026-12-08
+last_activity_desc: Phase 23.2 complete
+state_head: 3a028e5e37bdb6daa0b50a016b0f1408ad04ffb2
 progress:
   total_phases: 15
   completed_phases: 13
   total_plans: 92
-  completed_plans: 79
-  percent: 86
+  completed_plans: 92
+  percent: 87
 ---
 
 # Project State
@@ -25,7 +24,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-18 -- started milestone lz-tdd@0.0.3)
 
 **Core value:** `tddux-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next code transformation by TPP priority and runs the tests; explaining the premise lives in `tddux-coach`. lz-tdd@0.0.2 added `tddux-refactor` (refactor step); tddux@0.0.3 adds `tddux-red` (red step) to complete the loop.
-**Current focus:** Phase 23.2 -- TDDux identity
+**Current focus:** Milestone tddux@0.0.3 close (all phases complete)
 **Milestone:** tddux@0.0.3 (tddux-red Skill, RED phase) -- planning (started 2026-07-18)
 
 ## Current Position
@@ -50,8 +49,10 @@ measured against it and does NOT catch it. The standing lesson now extends one l
 written by a previous session is the author's reading too, so measure the PREMISE, not just the fix.
 
 
-Phase: 23.2 (TDDux identity) -- READY TO EXECUTE. 13 plans in 5 waves (c6f05d40..): history readers, muir
-Stryker switch, shipped-text carry-ins, name guard + marketplace spike, when_to_use removal (wave 1); madrox table
+Phase: 23.2 (TDDux identity) -- COMPLETE 2026-12-08 (verification passed 13/13 with one override, Lars's "1: OK";
+code review fixed, security 55/55, validation nyquist-compliant, learnings extracted). Next: the milestone close
+(audit, mutation 100% in CI, /lars-review round, final CI, PR #3 update). 13 plans in 5 waves (c6f05d40..): history
+readers, muir Stryker switch, shipped-text carry-ins, name guard + marketplace spike, when_to_use removal (wave 1); madrox table
 tests, workspace mutation (wave 2); mechanical rename (wave 3); identity text + guard in CI, live planning docs,
 trigger-check prep (wave 4); paid trigger check, core set, cap 35 USD under Lars's "1-3: OK" (wave 5). Deferred to
 0.0.4: 23.1.1 WR-01, WR-03, WR-04, IN-02, deferred-items D2-D5 and D7; 23.1.2 IN-06, IN-07; 23.2 red trigger drop on
@@ -112,7 +113,7 @@ PASS at the wave-1 RED baseline to 2 FAIL / 52 PASS after wave 2, and the two su
 22-04's targets (`beck-seam` scan floor; `laws-classify` bare catch-all). All nine corpus cases now
 have exactly one owner, c6 is not regressed, and descriptions sit at lz-red 1439 / lz-tpp 840 /
 lz-refactor 1369 against the 1536 cap.
-Status: Ready to execute
+Status: All phases complete
 Artifacts:
 22-CONTEXT.md + 22-DISCUSSION-LOG.md (d0a8b03), 22-RESEARCH.md (de101bf), 22-VALIDATION.md +
 context amendments (17173c2), 22-PATTERNS.md (3bf4d3b), 7 plans (2dcc1af) + targeted revision
@@ -175,7 +176,8 @@ it. 4: OK 5: OK"):
   core (srvx pair, apply-lz-red pair, apply-lz-tpp trio, apply-lz-refactor pair) plus the six doing suites, 21.74 USD
   a tree, 43.48 both, 47.83 with 10%, cap 51 USD; triggers, renames and the rest go to separate runs later.
   Lars, 2026-12-01, verbatim: "1: OK". Plan 08's Task 1 run set (option C, 65b928d0) is superseded by this design.
-Last activity: 2026-12-07 -- Phase 23.1.2 complete (c5209ce3 re-verify), transitioned to Phase 23.2.
+Last activity: 2026-12-08 -- Phase 23.2 complete (re-verify passed 13/13; isolate run 30727060; ruling 3a028e5e).
+Prior activity: 2026-12-07 -- Phase 23.1.2 complete (c5209ce3 re-verify), transitioned to Phase 23.2.
 Prior activity: 2026-12-07 -- Phase 23.1.2 executed: plans 01-02 (skill text, reviewed, 1276444a), plan 03 (run set),
 plan 04 (78 runs, 18.13 USD, budget stop and raise, re-grade 86b0b78f: GOAL MET).
 Earlier activity: 2026-12-06 -- Phase 23.1.2 planned (research ea16cfee, patterns 14170111, 4 plans ddbc66dd; checker
@@ -351,7 +353,7 @@ Prior entry: 2026-07-29 -- **THE FIX LOOP IS STOPPED, AWAITING AN OWNER DECISION
 
 **Velocity:**
 
-- Total plans completed: 87 (lz-tdd@0.0.1)
+- Total plans completed: 100 (lz-tdd@0.0.1)
 - Average duration: - min
 - Total execution time: 0.0 hours
 
@@ -379,6 +381,7 @@ Prior entry: 2026-07-29 -- **THE FIX LOOP IS STOPPED, AWAITING AN OWNER DECISION
 | 23 | 12 | - | - |
 | 23.1.1 | 11 | - | - |
 | 23.1.2 | 4 | - | - |
+| 23.2 | 13 | - | - |
 
 **Recent Trend:**
 
@@ -528,6 +531,9 @@ Recent decisions affecting current work:
      keep their names).
   4. `gh api repos/tddux/tddux/actions/permissions` shows Actions enabled for the moved repository.
   5. `git remote set-url origin https://github.com/tddux/tddux.git`, then `git fetch origin` succeeds.
+  6. Live migration check (23.2-VERIFICATION.md, post-merge follow-up): in a logged-in session with an old install,
+     run README "Moving an existing install", type `/tddux:` and invoke one skill; expect one enabled `tddux@tddux`
+     install listing the four `/tddux:tddux-*` commands and no copy under the old marketplace name.
   Fallback for a step the gh CLI and the REST or GraphQL API cannot do: Lars, 2026-12-07, verbatim: "Executors may
   use my GitHub-authenticated Chrome browser via /playwright-cli for actions not available via gh CLI or GitHub
   REST/GraphQL API". The local folder name and the milestone branch `gsd/lz-tdd-0.0.3-lz-red` keep their names.
@@ -952,7 +958,7 @@ Items acknowledged and carried forward from previous milestone close:
 
 Last session: 2026-11-29 (resumed on Lars's word, AFK; log in
 .planning/phases/23-agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact/23-AFK-LOG.md)
-Stopped at: Phase 23.1.2 complete, ready to plan Phase 23.2
+Stopped at: Phase 23.2 complete -- all phases complete, milestone close next
 Resume file: none (HANDOFF.json and .continue-here.md retired at resume)
 Earlier session: 2026-11-25 (AFK run, `/gsd-plan-phase 22.1`; log in .planning/afk/afk-run-2026-11-25.md)
 Earlier: Phase 22.1 context gathered (31d105d); D-11 settled by Lars ("D-11, which suites get ported: OK", option B).

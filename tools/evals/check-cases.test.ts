@@ -559,8 +559,10 @@ test('run as a script on a clean tree, the lint prints the OK line with its coun
 
 test('run as a script on a tree with problems, the lint prints one line per problem and exits 1', () => {
   const repo = cleanRepo();
-  put(`${repo}/evals/notes.md`, `ok\nsmart ${String.fromCharCode(0x2019)} quote\nbad C:/Users/x\n`);
+  put(`${repo}/evals/notes.md`, `ok\nsmart ${String.fromCharCode(0x2019)} quote\n`);
+  assert.deepEqual(script(repo), { status: 1, stdout: 'evals/notes.md:2: non-ASCII byte\n' });
 
+  put(`${repo}/evals/notes.md`, `ok\nsmart ${String.fromCharCode(0x2019)} quote\nbad C:/Users/x\n`);
   assert.deepEqual(script(repo), {
     status: 1,
     stdout: 'evals/notes.md:2: non-ASCII byte\nevals/notes.md:3: absolute path outside D:/tmp/\n',

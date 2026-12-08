@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
+import { muirTestEach } from '@muirjs/madrox-node-test';
+
 import type { Suite } from './cases.ts';
 import { projectFolder, readGraders } from './grade.ts';
 import { readJson, requireRecord } from './guards.ts';
@@ -293,19 +295,25 @@ test('settleSlim grades with the graders it is handed, not the ones in the case 
   ]);
 });
 
-test('withHeavyLock refuses a lock without --heavy-lock or --lock-owner and never calls the lock when none is needed', async () => {
-  const noLock = 'W:/no/such/heavy-lock.ts';
+const noLock = 'W:/no/such/heavy-lock.ts';
 
-  for (const mode of ['heavy', 'timing'] as const) {
-    for (const path of [undefined, '']) {
-      await assert.rejects(withHeavyLock(mode, 'task', 5, async () => 'ran', { path, owner: 'owner' }), /pass --heavy-lock <path to heavy-lock\.ts>/);
-    }
+// A lock mode and a missing value: undefined when the option is absent, '' when it is empty.
+const missingLockValues: ReadonlyArray<['heavy' | 'timing', string | undefined]> = [
+  ['heavy', undefined],
+  ['heavy', ''],
+  ['timing', undefined],
+  ['timing', ''],
+];
 
-    for (const owner of [undefined, '']) {
-      await assert.rejects(withHeavyLock(mode, 'task', 5, async () => 'ran', { path: noLock, owner }), /pass --lock-owner <name>/);
-    }
-  }
+muirTestEach(missingLockValues)('withHeavyLock refuses a %s lock with --heavy-lock %j', async (mode, path) => {
+  await assert.rejects(withHeavyLock(mode, 'task', 5, async () => 'ran', { path, owner: 'owner' }), /pass --heavy-lock <path to heavy-lock\.ts>/);
+});
 
+muirTestEach(missingLockValues)('withHeavyLock refuses a %s lock with --lock-owner %j', async (mode, owner) => {
+  await assert.rejects(withHeavyLock(mode, 'task', 5, async () => 'ran', { path: noLock, owner }), /pass --lock-owner <name>/);
+});
+
+test('withHeavyLock never calls the lock when none is needed', async () => {
   assert.equal(await withHeavyLock('none', 'task', 5, async () => 'ran', { path: noLock, owner: 'owner' }), 'ran');
   assert.equal(await withHeavyLock('none', 'task', 5, async () => 'ran', { path: undefined, owner: undefined }), 'ran');
 });

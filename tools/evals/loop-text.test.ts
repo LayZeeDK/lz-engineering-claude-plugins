@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { muirTestEach } from '@muirjs/madrox-node-test';
+
 import { readGraders, gradeRun } from './grade.ts';
 import { countMatches, skillText } from './shipped-text.ts';
 
@@ -20,11 +22,9 @@ const loopSentences: ReadonlyArray<[string, RegExp]> = [
   ['lz-tdd-coach', /explain\s+first,\s+then\s+name\s+that\s+step\s+and\s+the\s+skill\s+that\s+does\s+it\s+as\s+the\s+next\s+step/g],
 ];
 
-for (const [name, pattern] of loopSentences) {
-  test(`${name} keeps the loop sentence ${String(pattern.source)} exactly once`, () => {
-    assert.equal(countMatches(skillText(name), pattern), 1);
-  });
-}
+muirTestEach(loopSentences)('%s keeps the loop sentence %s exactly once', (name, pattern) => {
+  assert.equal(countMatches(skillText(name), pattern), 1);
+});
 
 const graders = readGraders(new URL('evals/lz-tdd-apply/apply-loop/apply-loop-conjured', root).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const verdicts = (lastMessage: string): Record<string, boolean> =>

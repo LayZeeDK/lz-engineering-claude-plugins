@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+
+import { muirTestEach } from '@muirjs/madrox-node-test';
 
 import { readGraders, gradeRun } from './grade.ts';
 import { countMatches, skillText } from './shipped-text.ts';
@@ -24,11 +25,9 @@ const readSentences: ReadonlyArray<[string, RegExp]> = [
   ['lz-refactor', /only\s+after\s+you\s+looked\s+for\s+its\s+leaf/g],
 ];
 
-for (const [name, pattern] of readSentences) {
-  test(`${name} keeps the read sentence ${String(pattern.source)} exactly once`, () => {
-    assert.equal(countMatches(skillText(name), pattern), 1);
-  });
-}
+muirTestEach(readSentences)('%s keeps the read sentence %s exactly once', (name, pattern) => {
+  assert.equal(countMatches(skillText(name), pattern), 1);
+});
 
 // A revert guard: the retired example text that handed measured eval cases their answers. It does not catch a new
 // example that does the same.
@@ -40,11 +39,9 @@ const absentText: ReadonlyArray<[string, RegExp]> = [
   ['lz-tpp', /trims?\s+the/g],
 ];
 
-for (const [name, pattern] of absentText) {
-  test(`${name} carries no ${String(pattern.source)}`, () => {
-    assert.equal(countMatches(skillText(name), pattern), 0);
-  });
-}
+muirTestEach(absentText)('%s carries no %s', (name, pattern) => {
+  assert.equal(countMatches(skillText(name), pattern), 0);
+});
 
 // The leaf lz-tpp's step 4 tells the model to open, as the skill text names it.
 const tppLeaf = (): string => {
@@ -72,19 +69,17 @@ const leafCases: ReadonlyArray<[string, string, () => string]> = [
 
 const call = (name: string, input: unknown): ToolCall => ({ id: 'call-1', name, input, isError: false, denied: false, exitCode: null });
 
-for (const [caseDir, name, leaf] of leafCases) {
-  test(`${caseDir} leaf-read passes a Read of the ${name} leaf and fails a wrong file, a Grep or no calls`, () => {
-    const grader = readGraders(fileURLToPath(new URL(caseDir, root))).filter((def) => def.name === 'leaf-read');
-    const slashPath = `/stage/lz-tdd/skills/${name}/${leaf()}`;
-    const path = `C:${slashPath.replaceAll('/', '\\')}`;
-    const passed = (calls: readonly ToolCall[]): boolean | undefined => gradeRun(grader, { calls, lastMessage: '' })[0]?.passed;
+muirTestEach(leafCases)('%s leaf-read passes a Read of the %s leaf and fails a wrong file, a Grep or no calls', (caseDir, name, leaf) => {
+  const grader = readGraders(fileURLToPath(new URL(caseDir, root))).filter((def) => def.name === 'leaf-read');
+  const slashPath = `/stage/lz-tdd/skills/${name}/${leaf()}`;
+  const path = `C:${slashPath.replaceAll('/', '\\')}`;
+  const passed = (calls: readonly ToolCall[]): boolean | undefined => gradeRun(grader, { calls, lastMessage: '' })[0]?.passed;
 
-    assert.equal(grader.length, 1);
-    assert.equal(passed([call('Read', { file_path: path })]), true);
-    assert.equal(passed([call('Read', { file_path: slashPath })]), true);
-    assert.equal(passed([call('Read', { file_path: `C:\\stage\\lz-tdd\\skills\\${name}\\SKILL.md` })]), false);
-    assert.equal(passed([call('Read', { file_path: `C:\\stage\\lz-tdd\\skills\\${name}\\references\\not-the-leaf.md` })]), false);
-    assert.equal(passed([call('Grep', { pattern: 'x', path })]), false);
-    assert.equal(passed([]), false);
-  });
-}
+  assert.equal(grader.length, 1);
+  assert.equal(passed([call('Read', { file_path: path })]), true);
+  assert.equal(passed([call('Read', { file_path: slashPath })]), true);
+  assert.equal(passed([call('Read', { file_path: `C:\\stage\\lz-tdd\\skills\\${name}\\SKILL.md` })]), false);
+  assert.equal(passed([call('Read', { file_path: `C:\\stage\\lz-tdd\\skills\\${name}\\references\\not-the-leaf.md` })]), false);
+  assert.equal(passed([call('Grep', { pattern: 'x', path })]), false);
+  assert.equal(passed([]), false);
+});

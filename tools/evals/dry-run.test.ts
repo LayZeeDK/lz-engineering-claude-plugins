@@ -8,6 +8,8 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 
+import { muirTestEach } from '@muirjs/madrox-node-test';
+
 import { evalsRoots } from './cases.ts';
 import { projectFolder } from './grade.ts';
 import { readJson, requireRecord } from './guards.ts';
@@ -221,31 +223,29 @@ test('a slim run killed before it wrote --out resumes its own session by the tra
   assert.match(plugin.output, /has a result/);
 });
 
-test('a usage-limit stop on either backend writes no result, stops the queue and fails the run set', () => {
-  for (const suite of ['pe', 'sl']) {
-    const s = scenario(`c-${suite}`);
-    writeRunSet(s,{ [sonnet]: 1 }, [{ suite, cases: [`${suite}-01`] }]);
-    assert.equal(evalCli(['run', s.setDir], s.env).status, 0);
-    writeRunSet(s,{ [sonnet]: 3 }, [{ suite, cases: [`${suite}-01`] }]);
+muirTestEach(['pe', 'sl'])('a usage-limit stop on the %s suite\'s backend writes no result, stops the queue and fails the run set', (suite) => {
+  const s = scenario(`c-${suite}`);
+  writeRunSet(s,{ [sonnet]: 1 }, [{ suite, cases: [`${suite}-01`] }]);
+  assert.equal(evalCli(['run', s.setDir], s.env).status, 0);
+  writeRunSet(s,{ [sonnet]: 3 }, [{ suite, cases: [`${suite}-01`] }]);
 
-    const limited = evalCli(['run', s.setDir, '--concurrency', '1'], { ...s.env, LZ_EVAL_STUB_ERROR: 'limit' });
-    const runs = plan(s);
-    assert.equal(limited.status, 1, limited.output);
-    assert.match(limited.output, /once the limit resets, restart the limit-stopped runs with: .* rerun /);
-    assert.deepEqual(
-      runs.map((run) => [runState(run.runDir), existsSync(`${run.runDir}/raw/refused.txt`)]),
-      [
-        ['done', false],
-        ['died', true],
-        ['new', false],
-      ],
-    );
+  const limited = evalCli(['run', s.setDir, '--concurrency', '1'], { ...s.env, LZ_EVAL_STUB_ERROR: 'limit' });
+  const runs = plan(s);
+  assert.equal(limited.status, 1, limited.output);
+  assert.match(limited.output, /once the limit resets, restart the limit-stopped runs with: .* rerun /);
+  assert.deepEqual(
+    runs.map((run) => [runState(run.runDir), existsSync(`${run.runDir}/raw/refused.txt`)]),
+    [
+      ['done', false],
+      ['died', true],
+      ['new', false],
+    ],
+  );
 
-    const next = evalCli(['run', s.setDir], s.env);
-    assert.equal(next.status, 1, next.output);
-    assert.deepEqual(
-      runs.map((run) => runState(run.runDir)),
-      ['done', 'died', 'done'],
-    );
-  }
+  const next = evalCli(['run', s.setDir], s.env);
+  assert.equal(next.status, 1, next.output);
+  assert.deepEqual(
+    runs.map((run) => runState(run.runDir)),
+    ['done', 'died', 'done'],
+  );
 });

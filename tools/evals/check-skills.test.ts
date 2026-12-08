@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
+import { muirTestEach } from '@muirjs/madrox-node-test';
+
 import { doingSection, exampleLines, explainBullet, lintSkills, skillDescription } from './check-skills.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'lz-evals-check-skills-')).replaceAll('\\', '/');
@@ -247,13 +249,14 @@ test('a doing section that restates the hand-off rule gives one problem, by the 
   assert.deepEqual(byPhrase, [problem]);
 });
 
-test('a doing section that restates the hand-off rule in other capitals gives the same problem', () => {
-  const problem = `${redPath}: ## Doing the step restates the hand-off rule; point to the Explain-mode bullet`;
+muirTestEach(['An ask about what one Is or\n  Means goes to lz-tdd-coach.', 'Explaining As A Definition Rather Than As Which One Fits The Code goes there.'])(
+  'a doing section that restates the hand-off rule in other capitals as %j gives the same problem',
+  (restated) => {
+    const problem = `${redPath}: ## Doing the step restates the hand-off rule; point to the Explain-mode bullet`;
 
-  for (const restated of ['An ask about what one Is or\n  Means goes to lz-tdd-coach.', 'Explaining As A Definition Rather Than As Which One Fits The Code goes there.']) {
     assert.deepEqual(problemsWith([doingText(red).replace(pointerText, `${pointerText} ${restated}`), procedureText]), [problem]);
-  }
-});
+  },
+);
 
 test('a doing section that does not point to the Explain-mode bullet gives one problem', () => {
   const problems = problemsWith([doingText(red).replace(pointerText, 'An ask to explain goes elsewhere.'), procedureText]);
@@ -287,12 +290,12 @@ test('a coach description without the hand-off phrase gives one problem', () => 
   assert.deepEqual(problems, ['plugins/lz-tdd/skills/lz-tdd-coach/SKILL.md: description lacks the hand-off phrase']);
 });
 
-test('the lz-red and lz-tpp descriptions need not carry the hand-off phrase', () => {
+test('the lz-red and lz-tpp descriptions need not carry the hand-off phrase', async (t) => {
   const repo = cleanRepo();
 
-  for (const name of ['lz-red', 'lz-tpp']) {
+  await muirTestEach(['lz-red', 'lz-tpp'])('the %s description is the clean repo one', { parent: t }, (name) => {
     assert.equal(skillDescription(readFileSync(skillPath(repo, name), 'utf8')), 'Does one step of TDD.');
-  }
+  });
 
   assert.deepEqual(lintSkills(repo, ['lz-red', 'lz-tpp']).problems, []);
 });
@@ -463,15 +466,13 @@ test('a description of exactly 1536 characters gives no problem', () => {
 
 const refusal = 'when_to_use is not supported; put trigger text in the description';
 
-test('a when_to_use key, with text or without, gives one problem that refuses it', () => {
-  for (const value of [' Use it now.', ' >-\n  Use it now.', '', ' ""']) {
-    const problems = problemsAfter((repo) => {
-      const text = skillText('lz-red', [doingText(red), procedureText]);
-      put(skillPath(repo, 'lz-red'), text.replace('  Does one step of TDD.', `  Does one step of TDD.\nwhen_to_use:${value}`));
-    }, ['lz-red']);
+muirTestEach([' Use it now.', ' >-\n  Use it now.', '', ' ""'])('a when_to_use key with the value %j gives one problem that refuses it', (value) => {
+  const problems = problemsAfter((repo) => {
+    const text = skillText('lz-red', [doingText(red), procedureText]);
+    put(skillPath(repo, 'lz-red'), text.replace('  Does one step of TDD.', `  Does one step of TDD.\nwhen_to_use:${value}`));
+  }, ['lz-red']);
 
-    assert.deepEqual(problems, [`plugins/lz-tdd/skills/lz-red/SKILL.md: ${refusal}`]);
-  }
+  assert.deepEqual(problems, [`plugins/lz-tdd/skills/lz-red/SKILL.md: ${refusal}`]);
 });
 
 test('a missing lz-tdd-coach gives exactly one problem', () => {

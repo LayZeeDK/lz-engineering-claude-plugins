@@ -14,7 +14,7 @@ each step and guides a person through the cycle without editing anything.
 
 ## What this is
 
-This repository is a Claude Code plugin marketplace:
+This repository is a Claude Code plugin marketplace that holds one plugin, `tddux`:
 
 - **Marketplace:** `tddux` (this repo)
 - **Plugin:** `tddux` -- a plugin for test-driven-development skills
@@ -26,10 +26,8 @@ This repository is a Claude Code plugin marketplace:
 The books, talks and articles the skills drew on are credited in
 [`plugins/tddux/ATTRIBUTION.md`](plugins/tddux/ATTRIBUTION.md).
 
-The layout is extensible: a new skill under `tddux` is auto-discovered from its
-`skills/` directory with no manifest changes, and a new plugin is added by
-registering an entry in `.claude-plugin/marketplace.json` -- neither requires
-restructuring existing files.
+A new skill under `tddux` is auto-discovered from its `skills/` directory with no
+manifest changes.
 
 ## Installation
 

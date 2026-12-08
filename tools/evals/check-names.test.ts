@@ -202,6 +202,10 @@ test('readme-migration: the heading may end in spaces; the section runs to the l
   assert.deepEqual(hits({ 'README.md': text }), []);
 });
 
+test('readme-migration: an old name on the next heading line is a hit', () => {
+  assert.deepEqual(hits({ 'README.md': '# tddux\n\n## Moving an existing install\n\nlz-a\n## License lz-tdd\n' }), ['README.md:6:12: lz-tdd']);
+});
+
 test('readme-migration: an old name on the line above the section heading, or in another file, is a hit', () => {
   assert.deepEqual(hits({ 'README.md': '# tddux\nlz-tdd\n## Moving an existing install\n' }), ['README.md:2:1: lz-tdd']);
   assert.deepEqual(hits({ 'docs.md': `${migration}MIT\n` }), ['docs.md:5:28: lz-engineering-claude-plugins']);
@@ -268,12 +272,12 @@ test('a tracked file deleted from the working tree is not scanned', () => {
   assert.deepEqual(lintNames(dir), { ok: true, hits: [], files: 1 });
 });
 
-test('a file list longer than a few hundred bytes is read whole', () => {
+test('a file list longer than a pipe holds is read whole', () => {
   const long = 'x'.repeat(120);
+  const files = Object.fromEntries(Array.from({ length: 600 }, (_, index) => [`${String(index).padStart(3, '0')}${long}.md`, 'clean\n']));
+  const report = lintNames(repo({ ...files, [`z${long}.md`]: 'lz-red\n' }));
 
-  assert.deepEqual(lintNames(repo({ [`a${long}.md`]: 'clean\n', [`b${long}.md`]: 'clean\n', [`c${long}.md`]: 'lz-red\n' })).hits, [
-    `c${long}.md:1:1: lz-red`,
-  ]);
+  assert.deepEqual([report.files, report.hits], [601, [`z${long}.md:1:1: lz-red`]]);
 });
 
 test('a folder that is no git repository fails the scan with the git error', () => {

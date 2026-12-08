@@ -644,7 +644,7 @@ test('only a trailing "et al." is dropped from the authors', () => {
 });
 
 test('a book title is read after the authors, so italics in an author name add no title', () => {
-  assert.deepEqual(creditNeedles(attribution({ books: '- Jo _Ash_, _Two Words_ (2001).' }), []).titles, ['Two Words', 'Quiet Talk', 'Plain Piece']);
+  assert.deepEqual(creditNeedles(attribution({ books: '- _Jo Ash_, _Two Words_ (2001).' }), []).titles, ['Two Words', 'Quiet Talk', 'Plain Piece']);
 });
 
 test('a book with no author, a talk with no colon and a line that is no list item are each a problem', () => {
@@ -652,13 +652,13 @@ test('a book with no author, a talk with no colon and a line that is no list ite
     creditNeedles(
       attribution({
         books: '- , _Two Words_ (2001).',
-        talks: '- Pat Quill, Quiet Talk (2010).',
+        talks: '- J. Quill, Quiet Talk (2010).',
         articles: '- Sam Wren: Plain Piece (2003).\nKim Vale:  Second (2011).',
       }),
     ).problems,
     [
       'plugins/tddux/ATTRIBUTION.md:5: unreadable credit "- , _Two Words_ (2001)."',
-      'plugins/tddux/ATTRIBUTION.md:9: unreadable credit "- Pat Quill, Quiet Talk (2010)."',
+      'plugins/tddux/ATTRIBUTION.md:9: unreadable credit "- J. Quill, Quiet Talk (2010)."',
       'plugins/tddux/ATTRIBUTION.md:14: unreadable credit "Kim Vale:  Second (2011)."',
     ],
   );
@@ -675,8 +675,8 @@ test('an indented line joins only a list item above it, and a line of spaces is 
   );
 });
 
-test('works apart by more than one space and a line ending in spaces still give their titles', () => {
-  assert.deepEqual(creditNeedles(attribution({ talks: '- Jo Ash: First Talk (2010);  Second Piece (2012).  ' }), []).titles, [
+test('works apart by more than one space and a line ending in spaces still give their titles, a closing dot dropped', () => {
+  assert.deepEqual(creditNeedles(attribution({ talks: '- Jo Ash: First Talk (2010);  Second Piece.  ' }), []).titles, [
     'Two Words: A Subtitle',
     'Two Words',
     'First Talk',

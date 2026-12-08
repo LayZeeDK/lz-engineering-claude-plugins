@@ -72,9 +72,11 @@ function fencedLines(text: string): Fences {
     if (fence === '') {
       fence = /^ {0,3}(`{3,}(?=[^`]*$)|~{3,})/.exec(line)?.[1] ?? '';
       openedLine = index + 1;
+    } else {
       // Stryker disable next-line MethodExpression: both runs repeat one character, so the closing run starts with the fence exactly when it ends with it
-    } else if (/^\s*(`{3,}|~{3,})\s*$/.exec(line)?.[1]?.startsWith(fence) === true) {
-      fence = '';
+      if (/^\s*(`{3,}|~{3,})\s*$/.exec(line)?.[1]?.startsWith(fence) === true) {
+        fence = '';
+      }
     }
 
     if (fence !== '') {

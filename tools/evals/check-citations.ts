@@ -70,7 +70,7 @@ function workCredit(item: string): Credit | undefined {
     .split('; ')
     .map((work) => work.trim())
     .filter((work) => !/^[a-z]/.test(work))
-    .map((work) => work.replace(/, [a-z].*/, '').replace(/(.+?)(?: \(\d{4}\))?\.?$/, '$1'));
+    .map((work) => work.replace(/, [a-z].*/, '').replace(/(?: \(\d{4}\))?\.?$/, ''));
 
   return { authors: names(item.slice(0, end)), titles };
 }

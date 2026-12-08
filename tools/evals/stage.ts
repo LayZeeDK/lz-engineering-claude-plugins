@@ -4,7 +4,7 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { win32 } from 'node:path';
 import { isRecord } from './guards.ts';
 import { stageDir } from './run-set.ts';
 
@@ -73,8 +73,12 @@ export function casesTree(repo: string): string {
 }
 
 // Git Bash's GNU tar reads `C:` in a path as a remote host, so Windows uses its own tar.
+export function tarCommand(platform: NodeJS.Platform, env: NodeJS.ProcessEnv): string {
+  return platform === 'win32' ? win32.join(env['SystemRoot'] ?? 'C:/Windows', 'System32/tar.exe') : 'tar';
+}
+
 export function extractTar(tarFile: string, dest: string): void {
-  const tar = process.platform === 'win32' ? join(process.env['SystemRoot'] ?? 'C:/Windows', 'System32/tar.exe') : 'tar';
+  const tar = tarCommand(process.platform, process.env);
   mkdirSync(dest, { recursive: true });
   const result = spawnSync(tar, ['-xf', tarFile, '-C', dest], { encoding: 'utf8', windowsHide: true });
 

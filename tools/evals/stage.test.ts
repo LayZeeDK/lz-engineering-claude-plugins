@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
-import { caseTarget, casesTree, git, pluginDir, pluginTree, resolveCommit, stageRef } from './stage.ts';
+import { caseTarget, casesTree, extractTar, git, pluginDir, pluginTree, resolveCommit, stageRef, tarCommand } from './stage.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-stage-')).replaceAll('\\', '/');
 
@@ -13,6 +13,10 @@ after(() => rmSync(root, { recursive: true, force: true }));
 function put(path: string, text: string): void {
   mkdirSync(join(path, '..'), { recursive: true });
   writeFileSync(path, text);
+}
+
+function escapeRegExp(text: string): string {
+  return text.replaceAll(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 }
 
 function commitAll(repo: string, message: string): string {
@@ -172,4 +176,25 @@ test('casesTree is none when HEAD has no evals folder', () => {
   assert.equal(casesTree(repo), 'none');
   const staged = stageRef(repo, `${root}/no-evals-out`, sha);
   assert.deepEqual([existsSync(`${staged.target}/evals`), staged.cases], [false, []]);
+});
+
+test('tarCommand picks the tar under SystemRoot on Windows and tar from PATH elsewhere', () => {
+  assert.deepEqual(
+    [tarCommand('win32', {}), tarCommand('win32', { SystemRoot: 'D:\\Win' }), tarCommand('linux', { SystemRoot: 'D:\\Win' })],
+    ['C:\\Windows\\System32\\tar.exe', 'D:\\Win\\System32\\tar.exe', 'tar'],
+  );
+});
+
+test('extractTar unpacks a tar file, and names the tar command and the file when it cannot', () => {
+  const repo = demoRepo('tar');
+  const sha = commitAll(repo, 'demo');
+  const tarFile = `${root}/tar-in.tar`;
+  git(repo, ['archive', '--format=tar', '-o', tarFile, `${sha}:plugins/tddux`]);
+
+  extractTar(tarFile, `${root}/tar-out`);
+  assert.equal(readFileSync(`${root}/tar-out/.claude-plugin/plugin.json`, 'utf8'), '{"name":"tddux"}\n');
+
+  const missing = `${root}/no-such.tar`;
+  const start = `${tarCommand(process.platform, process.env)} -xf ${missing} exited `;
+  assert.throws(() => extractTar(missing, `${root}/tar-missing`), new RegExp(`^Error: ${escapeRegExp(start)}\\d+: \\S[\\s\\S]*\\S$`));
 });

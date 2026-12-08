@@ -4,8 +4,9 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
-import { lintNames } from './check-names.ts';
+import { exceptions, lintNames } from './check-names.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'evals-check-names-')).replaceAll('\\', '/');
 
@@ -120,7 +121,20 @@ test('renames-key: the same key is a hit when the manifest does not parse, when 
 
   assert.deepEqual(hits({ '.claude-plugin/marketplace.json': `{"renames": {${key}},}\n` }), ['.claude-plugin/marketplace.json:1:15: lz-tdd']);
   assert.deepEqual(hits({ '.claude-plugin/marketplace.json': `{"renames": "x", ${key}}\n` }), ['.claude-plugin/marketplace.json:1:19: lz-tdd']);
+  assert.deepEqual(hits({ '.claude-plugin/marketplace.json': `{"renames": null, ${key}}\n` }), ['.claude-plugin/marketplace.json:1:20: lz-tdd']);
   assert.deepEqual(hits({ 'other/marketplace.json': marketplace('tddux') }), ['other/marketplace.json:10:6: lz-tdd']);
+});
+
+test('renames-key: the manifest is read with its line breaks, so numbers on two lines do not join into one', () => {
+  assert.deepEqual(hits({ '.claude-plugin/marketplace.json': '{"renames": {"lz-tdd": "tddux"}, "n": [1\n2]}\n' }), [
+    '.claude-plugin/marketplace.json:1:15: lz-tdd',
+  ]);
+});
+
+test('renames-key: a key with space before its colon is allowed; a value before an allowed key on its line is a hit', () => {
+  assert.deepEqual(hits({ '.claude-plugin/marketplace.json': '{"renames": {"lz-a" : "lz-b", "lz-c": "tddux"}}\n' }), [
+    '.claude-plugin/marketplace.json:1:24: lz-b',
+  ]);
 });
 
 test('published-tags: the 0.0.1 and 0.0.2 tags and their %40 forms are allowed', () => {
@@ -136,7 +150,19 @@ test('published-tags: the 0.0.3 tag, its %40 form and a 0.0.10 tag are hits', ()
   ]);
 });
 
+test('published-tags: a tag later on the line does not allow an old name before it', () => {
+  assert.deepEqual(hits({ 'notes.md': 'lz-red then lz-tdd@0.0.1\n' }), ['notes.md:1:1: lz-red']);
+});
+
 const unreleased = '# Changelog\n\n## [tddux@0.0.3] - Unreleased\n\n- a tddux change\n\n';
+
+test('changelog-released: an old name on the line right above the released heading is a hit', () => {
+  assert.deepEqual(hits({ 'CHANGELOG.md': `${unreleased}- lz-red planned\n## [lz-tdd@0.0.2] - 2026-07-09\n` }), ['CHANGELOG.md:7:3: lz-red']);
+});
+
+test('changelog-released: the released heading counts only at the start of a line', () => {
+  assert.deepEqual(hits({ 'CHANGELOG.md': `${unreleased}See ## [lz-tdd@0.0.2] below.\n- lz-red planned\n` }), ['CHANGELOG.md:8:3: lz-red']);
+});
 
 test('changelog-released: an old name below the first released heading of CHANGELOG.md is allowed', () => {
   assert.deepEqual(hits({ 'CHANGELOG.md': `${unreleased}## [lz-tdd@0.0.2] - 2026-07-09\n\n- lz-red shipped\n` }), []);
@@ -168,6 +194,25 @@ test('readme-migration: an old name in the next section of the README is a hit',
 test('readme-migration: the section runs to the end of a README with no later heading, and needs its heading', () => {
   assert.deepEqual(hits({ 'README.md': '# tddux\n\n## Moving an existing install\n\nlz-tdd\n' }), []);
   assert.deepEqual(hits({ 'README.md': '# tddux\n\nlz-tdd\n\n## License\n' }), ['README.md:3:1: lz-tdd']);
+});
+
+test('readme-migration: the heading may end in spaces; the section runs to the line above the next heading', () => {
+  const text = '# tddux\n\n## Moving an existing install  \n\nlz-a\nlz-b\n## License\n';
+
+  assert.deepEqual(hits({ 'README.md': text }), []);
+});
+
+test('readme-migration: an old name on the next heading line is a hit', () => {
+  assert.deepEqual(hits({ 'README.md': '# tddux\n\n## Moving an existing install\n\nlz-a\n## License lz-tdd\n' }), ['README.md:6:12: lz-tdd']);
+});
+
+test('readme-migration: an old name on the line above the section heading, or in another file, is a hit', () => {
+  assert.deepEqual(hits({ 'README.md': '# tddux\nlz-tdd\n## Moving an existing install\n' }), ['README.md:2:1: lz-tdd']);
+  assert.deepEqual(hits({ 'docs.md': `${migration}MIT\n` }), ['docs.md:5:28: lz-engineering-claude-plugins']);
+});
+
+test('external-repos: a named repository later on the line does not allow an old name before it', () => {
+  assert.deepEqual(hits({ 'notes.md': 'lz-red and lz-oop\n' }), ['notes.md:1:1: lz-red']);
 });
 
 test('external-repos: the three named repositories are allowed as whole words', () => {
@@ -208,4 +253,73 @@ test('own-files: the guard and its test are not scanned', () => {
 
 test('own-files: a third file in tools/evals is scanned', () => {
   assert.deepEqual(hits({ 'tools/evals/check-other.ts': 'lz-red\n' }), ['tools/evals/check-other.ts:1:1: lz-red']);
+});
+
+test('each exception names its rule once, in kebab case, and says why in words', () => {
+  const names = exceptions.map(({ name }) => name);
+
+  assert.equal(new Set(names).size, exceptions.length);
+  assert.deepEqual(
+    exceptions.filter(({ name, reason }) => !/^[a-z]+(?:-[a-z]+)*$/.test(name) || !/^[a-z].* [a-z]+/.test(reason)),
+    [],
+  );
+});
+
+test('a tracked file deleted from the working tree is not scanned', () => {
+  const dir = repo({ 'notes.md': 'clean\n', 'gone.md': 'lz-red\n' });
+  rmSync(`${dir}/gone.md`);
+
+  assert.deepEqual(lintNames(dir), { ok: true, hits: [], files: 1 });
+});
+
+test('a file list longer than a pipe holds is read whole', () => {
+  const long = 'x'.repeat(120);
+  const files = Object.fromEntries(Array.from({ length: 600 }, (_, index) => [`${String(index).padStart(3, '0')}${long}.md`, 'clean\n']));
+  const report = lintNames(repo({ ...files, [`z${long}.md`]: 'lz-red\n' }));
+
+  assert.deepEqual([report.files, report.hits], [601, [`z${long}.md:1:1: lz-red`]]);
+});
+
+test('a folder that is no git repository fails the scan with the git error', () => {
+  const dir = `${root}/not-a-repo`;
+  mkdirSync(dir, { recursive: true });
+
+  assert.throws(
+    () => lintNames(dir),
+    (error: unknown) => error instanceof Error && error.message.startsWith(`git ls-files failed in ${dir}: fatal: not a git repository`),
+  );
+});
+
+const checker = new URL('check-names.ts', import.meta.url);
+
+// The check run as a script, with the test's environment naming the repository.
+function script(dir: string): { status: number | null; stdout: string; stderr: string } {
+  const { status, stdout, stderr } = spawnSync(process.execPath, [fileURLToPath(checker)], {
+    cwd: dir,
+    encoding: 'utf8',
+    env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: dir },
+  });
+
+  return { status, stdout, stderr };
+}
+
+test('run as a script on a clean repository, the check prints the OK line and exits 0', () => {
+  assert.deepEqual(script(repo({ 'a.md': 'clean\n', 'b.md': 'clean\n' })), { status: 0, stdout: 'check-names: OK (2 files)\n', stderr: '' });
+});
+
+test('run as a script, the check prints each old name and the count, and exits 1', () => {
+  assert.deepEqual(script(repo({ 'a.md': 'lz-red and lz-tpp\n', 'b.md': 'clean\n', 'c.md': 'clean\n' })), {
+    status: 1,
+    stdout: 'a.md:1:1: lz-red\na.md:1:12: lz-tpp\n[ERROR] check-names: 2 old name(s) in 3 files scanned\n',
+    stderr: '',
+  });
+});
+
+test('imported, not run, the check prints nothing and leaves the exit status alone', () => {
+  const result = spawnSync(process.execPath, ['--import', checker.href, '-e', ''], {
+    encoding: 'utf8',
+    env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: repo({ 'a.md': 'lz-red\n' }) },
+  });
+
+  assert.deepEqual([result.status, result.stdout], [0, '']);
 });

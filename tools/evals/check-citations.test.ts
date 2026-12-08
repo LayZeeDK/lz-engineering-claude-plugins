@@ -7,7 +7,7 @@ import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { evalRepo } from './cases.ts';
-import { creditNeedles, lintCitations } from './check-citations.ts';
+import { argumentTrees, conceptNames, creditNeedles, lintCitations, ordinaryWords } from './check-citations.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-check-citations-')).replaceAll('\\', '/');
 
@@ -61,14 +61,93 @@ test('a plugin with no citation reports nothing', () => {
   assert.deepEqual(lintCitations(repo({ 'notes.md': 'Write the failing test first.' })), { problems: [], citations: [], files: 2 });
 });
 
+const checker = new URL('check-citations.ts', import.meta.url);
+
+interface Run {
+  readonly status: number | null;
+  readonly stdout: string;
+  readonly stderr: string;
+}
+
+// The check run as a script in the repository, with the test's environment naming that repository.
+function script(dir: string, args: readonly string[] = []): Run {
+  const { status, stdout, stderr } = spawnSync(process.execPath, [fileURLToPath(checker), ...args], {
+    cwd: dir,
+    encoding: 'utf8',
+    env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: dir },
+  });
+
+  return { status, stdout, stderr };
+}
+
 test('run as a script, the check prints each hit and exits 1', () => {
-  const result = spawnSync(process.execPath, [fileURLToPath(new URL('check-citations.ts', import.meta.url))], {
+  assert.deepEqual(script(repo({ 'notes.md': 'See Ch. 9 for more' })), {
+    status: 1,
+    stdout: 'plugins/tddux/notes.md:1:5: Ch. 9\n[ERROR] 1 citation(s); name the practice instead and credit the work in ATTRIBUTION.md\n',
+    stderr: '',
+  });
+});
+
+test('run as a script on a plugin with no citation, the check prints the OK line and exits 0', () => {
+  assert.deepEqual(script(repo({ 'notes.md': 'Write the failing test first.' })), {
+    status: 0,
+    stdout: '[OK] no citations in 2 files\n',
+    stderr: '',
+  });
+});
+
+test('run as a script, a problem is printed with its summary and exits 1', () => {
+  assert.deepEqual(script(repo({ 'notes.md': 'See Ch. 9 for more' }), ['plugins/tddux/refernces']), {
+    status: 1,
+    stdout: 'plugins/tddux/refernces: no such file or folder\n[ERROR] 1 problem(s) above; no citation was checked\n',
+    stderr: '',
+  });
+});
+
+test('run as a script with a path, the check scans only that path, resolved from the working folder', () => {
+  assert.deepEqual(script(repo({ 'notes.md': 'See Ch. 9 for more', 'clean.md': 'Write the failing test first.' }), ['plugins/tddux/clean.md']), {
+    status: 0,
+    stdout: '[OK] no citations in 1 files\n',
+    stderr: '',
+  });
+});
+
+test('run as a script with paths outside the repository, the check prints the usage line naming them and exits 2', () => {
+  const dir = repo({ 'notes.md': 'See Ch. 9 for more' });
+
+  assert.deepEqual(script(dir, ['../a', 'plugins/tddux/notes.md', '../b']), {
+    status: 2,
+    stdout: '',
+    stderr: `usage: node tools/evals/check-citations.ts [path...]\n  paths inside ${dir}; outside: ../a, ../b\n`,
+  });
+  assert.deepEqual(script(dir, ['../a']), {
+    status: 2,
+    stdout: '',
+    stderr: `usage: node tools/evals/check-citations.ts [path...]\n  paths inside ${dir}; outside: ../a\n`,
+  });
+});
+
+test('imported, not run, the check prints nothing and leaves the exit status alone', () => {
+  const result = spawnSync(process.execPath, ['--import', checker.href, '-e', ''], {
     encoding: 'utf8',
     env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: repo({ 'notes.md': 'See Ch. 9 for more' }) },
   });
 
-  assert.equal(result.status, 1);
-  assert.match(result.stdout, /^plugins\/tddux\/notes\.md:1:5: Ch\. 9\n\[ERROR\] 1 citation\(s\)/);
+  assert.deepEqual([result.status, result.stdout], [0, '']);
+});
+
+test('the command-line paths become repository-relative trees, and the repository itself and paths above it are outside', () => {
+  assert.deepEqual(argumentTrees('/repo', ['/repo/plugins/tddux', '/repo', '/other/x'], 'linux'), {
+    trees: ['plugins/tddux', '', '../other/x'],
+    outside: ['', '../other/x'],
+  });
+});
+
+test('on Windows a path on another drive is outside, and backslashes become slashes', () => {
+  assert.deepEqual(argumentTrees('C:/repo', ['C:\\repo\\plugins\\tddux\\a.md', 'D:\\x'], 'win32'), {
+    trees: ['plugins/tddux/a.md', 'D:/x'],
+    outside: ['D:/x'],
+  });
 });
 
 test('a chapter range and a spelled-out chapter are each reported with line and column', () => {
@@ -533,11 +612,143 @@ test('a surname that is an ordinary word is still reported as a full name, as wr
   ]);
 });
 
+test('every surname is reported in a file name whose later parts start with a digit, as an ordinary-word one is', () => {
+  assert.deepEqual(byLine(citations({ 'ATTRIBUTION.md': ordinaryWordCredits, 'notes.md': 'Open wake.1.md and quill.2.json.' })), ['1 wake', '1 quill']);
+});
+
 test('a surname that is not an ordinary word is still reported in a hyphenated compound, a code span and inside a URL word', () => {
   assert.deepEqual(
     byLine(citations({ 'notes.md': 'An ash-up, a `quill()` call and https://example.org/joashwind/.' })),
     ['1 ash', '1 quill', '1 ash'],
   );
+});
+
+test('each allowlisted concept and ordinary word says why in words', () => {
+  assert.deepEqual(
+    [...conceptNames, ...ordinaryWords].filter(({ reason }) => !/^[a-z].* [a-z]+/.test(reason)),
+    [],
+  );
+});
+
+test('a chapter number of two digits is reported whole', () => {
+  assert.deepEqual(byLine(citations({ 'notes.md': 'See Ch. 12 and chapter 10.' })), ['1 Ch. 12', '1 chapter 10']);
+});
+
+test('only a trailing "et al." is dropped from the authors', () => {
+  assert.deepEqual(creditNeedles(attribution({ books: '- Gamma et al. and Helm, _Two Words_ (1994).' }), []).authors, [
+    'Gamma et al.',
+    'Helm',
+    'Pat Quill',
+    'Sam Wren',
+  ]);
+});
+
+test('a book title is read after the authors, so italics in an author name add no title', () => {
+  assert.deepEqual(creditNeedles(attribution({ books: '- _Jo Ash_, _Two Words_ (2001).' }), []).titles, ['Two Words', 'Quiet Talk', 'Plain Piece']);
+});
+
+test('a book with no author, a talk with no colon and a line that is no list item are each a problem', () => {
+  assert.deepEqual(
+    creditNeedles(
+      attribution({
+        books: '- , _Two Words_ (2001).',
+        talks: '- J. Quill, Quiet Talk (2010).',
+        articles: '- Sam Wren: Plain Piece (2003).\nKim Vale:  Second (2011).',
+      }),
+    ).problems,
+    [
+      'plugins/tddux/ATTRIBUTION.md:5: unreadable credit "- , _Two Words_ (2001)."',
+      'plugins/tddux/ATTRIBUTION.md:9: unreadable credit "- J. Quill, Quiet Talk (2010)."',
+      'plugins/tddux/ATTRIBUTION.md:14: unreadable credit "Kim Vale:  Second (2011)."',
+    ],
+  );
+});
+
+test('an indented line joins only a list item above it, and a line of spaces is blank', () => {
+  assert.deepEqual(
+    creditNeedles(attribution({ books: '- Jo Ash, _Two Words_ (2001).\n   \n- Lee Rowe, _Other Title_ (2002).\nNotes on the list.\n  continued here' }))
+      .problems,
+    [
+      'plugins/tddux/ATTRIBUTION.md:8: unreadable credit "Notes on the list."',
+      'plugins/tddux/ATTRIBUTION.md:9: unreadable credit "  continued here"',
+    ],
+  );
+});
+
+test('works apart by more than one space and a line ending in spaces still give their titles, a closing dot dropped', () => {
+  assert.deepEqual(creditNeedles(attribution({ talks: '- Jo Ash: First Talk (2010);  Second Piece.  ' }), []).titles, [
+    'Two Words: A Subtitle',
+    'Two Words',
+    'First Talk',
+    'Second Piece',
+    'Plain Piece',
+  ]);
+});
+
+test('an ATTRIBUTION.md with carriage returns alone as line endings yields the same needles', () => {
+  assert.deepEqual(creditNeedles(attribution().replaceAll('\n', '\r'), []), creditNeedles(attribution(), []));
+});
+
+test('a heading counts only at the start of a line', () => {
+  assert.deepEqual(creditNeedles(attribution({ books: '- Jo Ash, _Two Words_ (2001), see ## Other' }), []), {
+    titles: ['Two Words', 'Quiet Talk', 'Plain Piece'],
+    authors: ['Jo Ash', 'Pat Quill', 'Sam Wren'],
+    problems: [],
+  });
+});
+
+test('a "The" inside the words before " of " still makes them a title form', () => {
+  assert.deepEqual(creditNeedles(attribution({ books: '- Jo Ash, _Go The Way of Code_ (2001).' }), []).titles, [
+    'Go The Way of Code',
+    'Go The Way',
+    'Quiet Talk',
+    'Plain Piece',
+  ]);
+});
+
+test('only a leading "The" is dropped before a title is compared with a concept', () => {
+  assert.deepEqual(creditNeedles(attribution({ books: '- Jo Ash, _Big The Way_ (2001).' }), [{ name: 'Big Way', reason: 'a test concept' }]).titles, [
+    'Big The Way',
+    'Quiet Talk',
+    'Plain Piece',
+  ]);
+});
+
+test('the author of a commit, function, class, method or module, singular or after "a", is ordinary prose', () => {
+  const text = 'the author of a commit, the author of the function, the author of the class, the author of the method, the author of the module.';
+
+  assert.deepEqual(citations({ 'notes.md': text }), []);
+});
+
+test('a surname is the last word of a name of three words', () => {
+  assert.deepEqual(byLine(citations({ 'ATTRIBUTION.md': attribution({ articles: '- Lee Ann Rowe: Plain Piece (2003).' }), 'notes.md': 'Ann and Rowe.' })), [
+    '1 Rowe',
+  ]);
+});
+
+test('a ? inside a title is part of it; only a closing one is optional', () => {
+  assert.deepEqual(byLine(citations({ 'ATTRIBUTION.md': attribution({ talks: '- Pat Quill: Why? Not Now (2010).' }), 'notes.md': 'Why? Not Now here.' })), [
+    '1 Why? Not Now',
+  ]);
+});
+
+test('a title with no closing mark matches no longer word', () => {
+  assert.deepEqual(citations({ 'notes.md': 'Two Wordss here.' }), []);
+});
+
+test('a title of exactly three words matches in any case', () => {
+  assert.deepEqual(
+    byLine(citations({ 'ATTRIBUTION.md': attribution({ talks: '- Pat Quill: Long Quiet Talk (2010).' }), 'notes.md': 'a long quiet talk here.' })),
+    ['1 long quiet talk'],
+  );
+});
+
+test('a single problem in ATTRIBUTION.md stops the scan', () => {
+  assert.deepEqual(lintCitations(repo({ 'ATTRIBUTION.md': attribution({ books: '' }), 'notes.md': 'Pat Quill spoke.' })), {
+    problems: ['plugins/tddux/ATTRIBUTION.md: no credit under "## Books"'],
+    citations: [],
+    files: 0,
+  });
 });
 
 test('a title holding a regex metacharacter matches only its literal text', () => {

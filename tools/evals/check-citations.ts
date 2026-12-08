@@ -7,7 +7,7 @@
 //                                                    repository; prints one file:line:column line per citation and
 //                                                    exits 1, or the OK line and exits 0
 import { readFileSync } from 'node:fs';
-import { isAbsolute, relative, resolve } from 'node:path';
+import { posix, win32 } from 'node:path';
 import { evalRepo } from './cases.ts';
 import { located, matches, pluginRoot, scannedFiles } from './shipped-text.ts';
 
@@ -26,7 +26,7 @@ const attributionPath = `${pluginRoot}/ATTRIBUTION.md`;
 
 // A credited title or name that is also the usual name of a concept the plugin keeps, as a reader would search for
 // it, is not a needle. Each entry is a visible decision with its reason.
-const conceptNames: readonly Concept[] = [
+export const conceptNames: readonly Concept[] = [
   { name: 'Transformation Priority Premise', reason: 'the name of the ordering tddux-tpp applies; the skill is named for it' },
   { name: 'Test Desiderata', reason: 'the usual name of the list of properties a good test has' },
   { name: 'Test-Driven Development', reason: 'the name of the practice the whole plugin serves' },
@@ -39,8 +39,6 @@ interface Credit {
   readonly titles: readonly string[];
 }
 
-const unreadable: Credit = { authors: [], titles: [] };
-
 function names(list: string): string[] {
   return list
     .replace(/ et al\.$/, '')
@@ -48,37 +46,36 @@ function names(list: string): string[] {
     .filter((name) => name !== '');
 }
 
-// A book: "Ash and Rowe, _Title: A Subtitle_, 2nd edition (2001)."
+// A book: "Ash and Rowe, _Title: A Subtitle_, 2nd edition (2001)." Without ", _" there is no title: the search for one
+// starts at the last character.
 function bookCredit(item: string): Credit {
   const end = item.indexOf(', _');
 
-  if (end < 0) {
-    return unreadable;
-  }
-
-  return { authors: names(item.slice(0, end)), titles: [...item.slice(end).matchAll(/_([^_]+)_/g)].map(([, title = '']) => title) };
+  return { authors: names(item.slice(0, end)), titles: [...item.slice(end).matchAll(/_([^_]+)_/g)].map(([, title]) => String(title)) };
 }
+
+const authorSeparator = ': ';
 
 // A talk or article: "Ash: First Title (2010); Second Title; a description of untitled work." A work that starts with a
 // lower-case word describes rather than names, and so does ", a video series" after a title.
-function workCredit(item: string): Credit {
-  const end = item.indexOf(': ');
+function workCredit(item: string): Credit | undefined {
+  const end = item.indexOf(authorSeparator);
 
-  if (end < 0) {
-    return unreadable;
+  if (end === -1) {
+    return undefined;
   }
 
   const titles = item
-    .slice(end + 2)
+    .slice(end + authorSeparator.length)
     .split('; ')
     .map((work) => work.trim())
     .filter((work) => !/^[a-z]/.test(work))
-    .map((work) => work.replace(/, [a-z].*$/, '').replace(/^(.+?)(?: \(\d{4}\))?\.?$/, '$1'));
+    .map((work) => work.replace(/, [a-z].*/, '').replace(/(?: \(\d{4}\))?\.?$/, ''));
 
   return { authors: names(item.slice(0, end)), titles };
 }
 
-const creditSections: ReadonlyMap<string, (item: string) => Credit> = new Map([
+const creditSections: ReadonlyMap<string, (item: string) => Credit | undefined> = new Map([
   ['Books', bookCredit],
   ['Talks, interviews and podcasts', workCredit],
   ['Articles', workCredit],
@@ -115,19 +112,20 @@ function entries(text: string): Entry[] {
 function readCredits(text: string): { credits: Credit[]; problems: string[] } {
   const credits: Credit[] = [];
   const problems: string[] = [];
-  const counts = new Map<string, number>();
-  let section = '';
-  let read: ((item: string) => Credit) | undefined;
+  // The credit sections found, and those with an entry under them.
+  const found = new Set<string>();
+  const filled = new Set<string>();
+  let section: { readonly name: string; readonly read: (item: string) => Credit | undefined } | undefined;
 
   for (const { line, text: entry } of entries(text)) {
-    const heading = /^## (.*)$/.exec(entry)?.[1];
+    const heading = /^## (.*)/.exec(entry)?.[1];
 
     if (heading !== undefined) {
-      section = heading;
-      read = creditSections.get(heading);
+      const read = creditSections.get(heading);
+      section = read === undefined ? undefined : { name: heading, read };
 
       if (read !== undefined) {
-        counts.set(heading, 0);
+        found.add(heading);
       } else if (!otherSections.has(heading)) {
         problems.push(`${attributionPath}:${String(line)}: unknown heading "${heading}"`);
       }
@@ -135,14 +133,14 @@ function readCredits(text: string): { credits: Credit[]; problems: string[] } {
       continue;
     }
 
-    if (read === undefined) {
+    if (section === undefined) {
       continue;
     }
 
-    counts.set(section, (counts.get(section) ?? 0) + 1);
-    const credit = entry.startsWith('- ') ? read(entry.slice(2)) : unreadable;
+    filled.add(section.name);
+    const credit = entry.startsWith('- ') ? section.read(entry.slice(2)) : undefined;
 
-    if (credit.authors.length === 0 || credit.titles.length === 0) {
+    if (credit === undefined || credit.authors.length === 0 || credit.titles.length === 0) {
       problems.push(`${attributionPath}:${String(line)}: unreadable credit ${JSON.stringify(entry)}`);
     } else {
       credits.push(credit);
@@ -150,11 +148,9 @@ function readCredits(text: string): { credits: Credit[]; problems: string[] } {
   }
 
   for (const name of creditSections.keys()) {
-    const count = counts.get(name);
-
-    if (count === undefined) {
+    if (!found.has(name)) {
       problems.push(`${attributionPath}: no "## ${name}" heading`);
-    } else if (count === 0) {
+    } else if (!filled.has(name)) {
       problems.push(`${attributionPath}: no credit under "## ${name}"`);
     }
   }
@@ -171,7 +167,7 @@ const subtitleSeparator = /: |, /;
 function titleForms(title: string): string[] {
   const short = title.split(subtitleSeparator)[0] ?? title;
   const beforeOf = short.split(' of ')[0] ?? short;
-  const forms = [...new Set([title, short, ...(/\s/.test(beforeOf.replace(/^The /, '')) ? [beforeOf] : [])])];
+  const forms = [...new Set([title, short, ...(/^The \S+$/.test(beforeOf) ? [] : [beforeOf])])];
 
   return forms.flatMap((form) => (form.startsWith('The ') ? [form, form.slice(4)] : [form])).filter((form) => /\s/.test(form));
 }
@@ -216,7 +212,7 @@ export interface OrdinaryWord {
 // A credited surname that is also an ordinary word counts as a token only inside a path, so "wake-up", `wake()` and
 // "northwind" stay; the full name, the surname as written and in all caps in prose, and a path holding it still count.
 // Each entry is a visible decision with its reason.
-const ordinaryWords: readonly OrdinaryWord[] = [
+export const ordinaryWords: readonly OrdinaryWord[] = [
   { token: 'wake', reason: 'an ordinary word, as in "wake-up" and a `wake()` call' },
   { token: 'north', reason: 'an ordinary word, as in a "north-south" split' },
   { token: 'helm', reason: 'an ordinary word, and the name of a deployment tool a code span may hold' },
@@ -269,13 +265,9 @@ function tokenPatterns(needles: readonly string[]): RegExp[] {
   ];
 }
 
-// An ordinary-word surname is a token only as a whole path segment: after a link target's "](" or a slash, or before a
-// slash or a file name ending in .md or .json, as in "refs/wake-notes.md" and "north.md".
+// A token as a whole path segment: after a link target's "](" or a slash, or before a slash or a file name ending in .md
+// or .json, as in "refs/wake-notes.md", "north.md" and "ash.1.md". It is the only token rule for an ordinary-word surname.
 function pathTokenPatterns(needles: readonly string[]): RegExp[] {
-  if (needles.length === 0) {
-    return [];
-  }
-
   const any = `(?:${needles.map(phrase).join('|')})`;
 
   return [new RegExp(`(?:(?<=\\]\\(|/)${any}(?![a-z0-9])|(?<![a-z0-9])${any}(?=(?:[-_.][a-z0-9]+)*(?:\\.(?:md|json)\\b|/)))`, 'gi')];
@@ -295,7 +287,7 @@ function needlePatterns(titles: readonly string[], authors: readonly string[]): 
     ...titles.map(titlePattern),
     ...prose,
     ...tokenPatterns(tokens.filter((token) => !ordinary.has(token.toLowerCase()))),
-    ...pathTokenPatterns(tokens.filter((token) => ordinary.has(token.toLowerCase()))),
+    ...pathTokenPatterns(tokens),
   ];
 }
 
@@ -321,16 +313,32 @@ export function lintCitations(repo: string, trees: readonly string[] = [pluginRo
   return { problems: [], citations, files: files.length };
 }
 
-// Stryker disable all: command-line entry; check-citations.test.ts calls lintCitations in-process
+export interface ArgumentTrees {
+  readonly trees: readonly string[];
+  readonly outside: readonly string[];
+}
+
+// The command-line paths as repository-relative trees, and those that name the repository itself or lie outside it. The
+// platform is a parameter so a test on Linux also checks a Windows path on another drive, which relative() keeps absolute.
+export function argumentTrees(repo: string, paths: readonly string[], platform: NodeJS.Platform): ArgumentTrees {
+  const path = platform === 'win32' ? win32 : posix;
+  const trees = paths.map((arg) => path.relative(repo, path.resolve(arg)).split(path.sep).join('/'));
+
+  return { trees, outside: trees.filter((tree) => tree === '' || tree.startsWith('..') || path.isAbsolute(tree)) };
+}
+
 // Below Node.js 22.18.0 import.meta.main is undefined, which would skip the check and exit 0.
+// Stryker disable next-line ConditionalExpression: the guard is true only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
+// Stryker disable next-line BlockStatement: the block runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
 if (typeof import.meta.main !== 'boolean') {
+  // Stryker disable next-line StringLiteral: the message is thrown only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
+  // Stryker disable next-line CallExpression: the throw runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
   throw new Error('check-citations.ts needs Node.js >= 22.18.0 (import.meta.main)');
 }
 
 if (import.meta.main) {
   const repo = evalRepo(process.env);
-  const trees = process.argv.slice(2).map((path) => relative(repo, resolve(path)).replaceAll('\\', '/'));
-  const outside = trees.filter((tree) => tree === '' || tree.startsWith('..') || isAbsolute(tree));
+  const { trees, outside } = argumentTrees(repo, process.argv.slice(2), process.platform);
 
   if (outside.length > 0) {
     console.error(`usage: node tools/evals/check-citations.ts [path...]\n  paths inside ${repo}; outside: ${outside.join(', ')}`);
@@ -353,4 +361,3 @@ if (import.meta.main) {
     }
   }
 }
-// Stryker restore all

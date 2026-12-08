@@ -114,6 +114,22 @@ scaffolded one (23.1.1-07-SUMMARY.md, recheck worst case).
 Plan 12 writes each line again with the measured spend, ratio and listed rechecks before the part starts, and stops
 on a FAIL. Part 1 passes with any ratio up to 1.157 (35 / (1.10 x 27.51)).
 
+### Plan 12, part by part
+
+Each budget line is written before its part starts; the result line follows when the part ends. Times are UTC.
+
+- Part 1 budget (2026-12-08 08:25Z): spent 0.00, ratio 1.000, this part 14.41, listed rechecks 0.00 (none), later
+  parts 13.10; 0.00 + 1.10 x 1.000 x 27.51 = 30.26 <= 35: PASS. Load sample: busy cores 0.5 of 12, 7.9 GB free;
+  c = min((7.9 - 4) / 1.0 GB a unit (measured in trigger-lift-23.1.1 plan 07 part 1: 13.1 to 10.2 GB free at c=3) = 3,
+  12 - 0.5 - 1 = 10, harness 3) = 3; booked 17 minutes.
+- Part 1 result: slot 08:23:53Z to 08:34:20Z, 10.5 of 17 booked minutes, released by the CLI; exit 0; 120 of 120
+  result.json files; no trace with `is_error` true. Load 1.5 minutes in: 5.6 GB free (above the 4 GB floor), about
+  1.0 GB a unit. Measured spend 13.17 USD (base-refactor 5.18, base-red 4.02, base-tpp 3.97) against 14.41 priced:
+  ratio 0.914. Rate at c=3: 120 runs in 10.5 minutes, 5.2 s a run. `aggregate` exit 0, `crosscheck` exit 0
+  (360 agree, 0 disagree, 0 unchecked). recheck.json lists base-red/claude-opus-5-5/trigger-tddux-red-01 at 5 runs
+  (2 more Opus runs, which the next `run` starts). Rule script on part 1: 18 records, 18 deciding, 1 regression
+  (base-red Sonnet skill-fired, below), 3 outside above.
+
 ## Notes
 
 None before the run; plan 12 adds what the run finds.

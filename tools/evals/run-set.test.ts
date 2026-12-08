@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -219,6 +219,47 @@ test('spawnLogged stops the timed-out child together with the processes it start
   await new Promise((wait) => setTimeout(wait, 4500));
 
   assert.equal(existsSync(marker), false);
+});
+
+// Prints whether the child leads its own process group (Linux reads it from /proc), then its stderr line.
+const groupProbe = [
+  "const fs = require('node:fs');",
+  "const stat = '/proc/self/stat';",
+  "console.log(fs.existsSync(stat) ? String(fs.readFileSync(stat, 'utf8').split(') ')[1].split(' ')[2] === String(process.pid)) : 'no /proc');",
+  "console.error('to stderr');",
+].join(' ');
+
+test('spawnLogged logs the child output to files in a new raw folder and gives its own group only to a child with a timeout', async () => {
+  const rawDir = `${root}/spawn-logs/deep/raw`;
+  const command = { file: process.execPath, prefix: ['-e', groupProbe] };
+  const plain = await spawnLogged(command, [], rawDir, 'plain');
+  const timed = await spawnLogged(command, [], rawDir, 'timed', 20_000);
+  const own = process.platform === 'win32' ? ['no /proc\n', 'no /proc\n'] : ['false\n', 'true\n'];
+
+  assert.deepEqual(
+    [plain, timed, readFileSync(`${rawDir}/plain.stdout.txt`, 'utf8'), readFileSync(`${rawDir}/timed.stdout.txt`, 'utf8'), readFileSync(`${rawDir}/plain.stderr.txt`, 'utf8')],
+    [{ status: 0, timedOut: false }, { status: 0, timedOut: false }, own[0], own[1], 'to stderr\n'],
+  );
+});
+
+test('spawnLogged settles once with no status when the program cannot start, and writes the spawn error to a file', async () => {
+  const rawDir = `${root}/spawn-error/raw`;
+  const missing = `${root}/spawn-error/no-such-program`;
+  const spawned = await spawnLogged({ file: missing, prefix: [] }, [], rawDir, 'missing', 20_000);
+  await new Promise((wait) => setImmediate(wait));
+
+  assert.deepEqual([spawned, readFileSync(`${rawDir}/missing.spawn-error.txt`, 'utf8')], [{ status: null, timedOut: false }, `spawn ${missing} ENOENT\n`]);
+});
+
+test('spawnLogged closes the log files it opened', async () => {
+  const fds = '/proc/self/fd';
+  const open = (): number => (existsSync(fds) ? readdirSync(fds).length : 0);
+  const command = { file: process.execPath, prefix: ['-e', ''] };
+  await spawnLogged(command, [], `${root}/spawn-fds/raw`, 'warm');
+  const before = open();
+  await spawnLogged(command, [], `${root}/spawn-fds/raw`, 'counted');
+
+  assert.equal(open(), before);
 });
 
 test('a plugin-eval run still going at twice its suite timeout is stopped and counted as failed, never done', () => {

@@ -436,6 +436,48 @@ test('startPluginEvalRun stops a stand-in still running at twice the suite timeo
   }
 });
 
+// A wait on a real clock while setTimeout is mocked (setInterval stays real); it keeps no process alive.
+function realWait(ms: number): Promise<void> {
+  return new Promise((resume) => {
+    const interval = setInterval(() => {
+      clearInterval(interval);
+      resume();
+    }, ms);
+    interval.unref();
+  });
+}
+
+test('startPluginEvalRun stops the stand-in at twice the suite timeout to the millisecond, not one earlier', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const root = mkdtempSync(join(tmpdir(), 'tddux-evals-start-')).replaceAll('\\', '/');
+  const hang = `${root}/hang.ts`;
+  writeFileSync(hang, 'setInterval(() => undefined, 60_000);\n');
+  const base = plannedRun('none');
+  const run = { ...base, runDir: `${root}/run-1`, suite: { ...base.suite, timeoutMinutes: 0.5 } };
+  const ctx = { stageRoot: `${root}/stage`, claude: { file: process.execPath, prefix: [hang] }, trees: () => trees };
+  const settled: string[] = [];
+  const started = startPluginEvalRun(run, ctx).then((outcome) => {
+    settled.push(outcome);
+  });
+
+  try {
+    t.mock.timers.tick(59_999);
+    await realWait(1000);
+    const early = [...settled];
+    t.mock.timers.tick(1);
+    await Promise.race([started, realWait(10_000)]);
+
+    assert.deepEqual(
+      [early, settled, readFileSync(`${root}/run-1/raw/refused.txt`, 'utf8').replace(/^exit \S+: /, '')],
+      [[], ['failed'], 'timed out after 1 min\n'],
+    );
+  } finally {
+    t.mock.timers.tick(60_000);
+    await started;
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('a done run carries the verdicts, the models from the traces and the cost of both arms', () => {
   const normalized = normalizePluginEval(
     cliJson({ ablated: true }),

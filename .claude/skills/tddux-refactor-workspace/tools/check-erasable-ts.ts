@@ -23,25 +23,38 @@ interface Block {
 const tsInfo = new Set(['ts', 'typescript', 'tsx', 'mts', 'cts']);
 const modifier = /^(?:@[\w.$]+(?:\([^)]*\))?\s+)*(?:public|private|protected|readonly|override)\s+[\w$]/;
 
-function tsBlocks(lines: string[]): Block[] {
+function fenceOf(line: string): { marker: string; rest: string } | undefined {
+  const match = /^\s*(`{3,}|~{3,})(.*)$/.exec(line);
+
+  if (match === null) {
+    return undefined;
+  }
+
+  // Stryker disable next-line StringLiteral: both groups take part in every match, so neither default ever applies
+  const [, marker = '', rest = ''] = match;
+
+  return { marker, rest };
+}
+
+export function tsBlocks(lines: string[]): Block[] {
   const blocks: Block[] = [];
   let open: { marker: string; isTs: boolean; firstLine: number; body: string[] } | undefined;
 
   for (const [index, line] of lines.entries()) {
-    const fenceMatch = /^\s*(`{3,}|~{3,})(.*)$/.exec(line);
+    const fence = fenceOf(line);
 
     if (open === undefined) {
-      if (fenceMatch !== null) {
-        const [, marker = '', rest = ''] = fenceMatch;
-        const info = (/^\s*([\w+-]*)/.exec(rest)?.[1] ?? '').toLowerCase();
-        open = { marker, isTs: tsInfo.has(info), firstLine: index + 2, body: [] };
+      if (fence !== undefined) {
+        // Stryker disable next-line StringLiteral: the pattern matches the empty string and its group always takes part, so the default never applies
+        const info = (/\s*([\w+-]*)/.exec(fence.rest)?.[1] ?? '').toLowerCase();
+        open = { marker: fence.marker, isTs: tsInfo.has(info), firstLine: index + 2, body: [] };
       }
 
       continue;
     }
 
-    const [, marker = '', rest = ''] = fenceMatch ?? [];
-    const closes = fenceMatch !== null && marker[0] === open.marker[0] && marker.length >= open.marker.length && rest.trim() === '';
+    // A fence marker is a run of one character, so a run of the same character at least as long contains it.
+    const closes = fence !== undefined && fence.marker.includes(open.marker) && fence.rest.trim() === '';
 
     if (closes) {
       if (open.isTs) {
@@ -63,13 +76,13 @@ function tsBlocks(lines: string[]): Block[] {
 
 // Blanks comments and string contents with spaces, keeping every newline and offset.
 // shortcut: regex literals and template ${} expressions are read as plain code, fine for prose examples.
-function blankCommentsAndStrings(code: string): string {
+export function blankCommentsAndStrings(code: string): string {
   let out = '';
   let index = 0;
 
   while (index < code.length) {
-    const char = code[index] ?? '';
-    const next = code[index + 1] ?? '';
+    const char = code[index];
+    const next = code[index + 1];
 
     if (char === '/' && next === '/') {
       while (index < code.length && code[index] !== '\n') {
@@ -86,7 +99,7 @@ function blankCommentsAndStrings(code: string): string {
       index++;
 
       while (index < code.length && code[index] !== char) {
-        const current = code[index] ?? '';
+        const current = code[index];
 
         if (current === '\\') {
           out += '  ';
@@ -114,12 +127,12 @@ function blankCommentsAndStrings(code: string): string {
 // Start offsets of the depth-0 parameters of the list that opens just before `start`.
 // shortcut: every < opens a generic, so a comparison in a default value (`ok = a < b`) hides the
 // parameters after it; upgrade if an example ever needs one.
-function parameterStarts(code: string, start: number): number[] {
+export function parameterStarts(code: string, start: number): number[] {
   const starts = [start];
   let depth = 0;
 
-  for (let index = start; index < code.length; index++) {
-    const char = code[index] ?? '';
+  for (const [offset, char] of code.slice(start).split('').entries()) {
+    const index = start + offset;
 
     if (char === '(' || char === '[' || char === '{' || char === '<') {
       depth++;
@@ -146,14 +159,15 @@ export function findParameterProperties(markdown: string): Hit[] {
 
     for (const match of code.matchAll(/\bconstructor\s*\(/g)) {
       for (const paramStart of parameterStarts(code, match.index + match[0].length)) {
-        const leading = /^\s*/.exec(code.slice(paramStart))?.[0].length ?? 0;
-        const tokenStart = paramStart + leading;
+        const parameter = code.slice(paramStart).trimStart();
 
-        if (!modifier.test(code.slice(tokenStart, tokenStart + 200))) {
+        if (!modifier.test(parameter)) {
           continue;
         }
 
+        const tokenStart = code.length - parameter.length;
         const line = block.firstLine + (code.slice(0, tokenStart).match(/\n/g)?.length ?? 0);
+        // Stryker disable next-line StringLiteral: line counts lines inside the document, so lines[line - 1] always exists
         hits.push({ line, text: lines[line - 1] ?? '' });
       }
     }
@@ -163,7 +177,11 @@ export function findParameterProperties(markdown: string): Hit[] {
 }
 
 // Below Node.js 22.18.0 import.meta.main is undefined, which would skip the check and exit 0.
+// Stryker disable next-line ConditionalExpression: the guard throws only below Node.js 22.18.0, which cannot load this file's tests
+// Stryker disable next-line BlockStatement: the guard throws only below Node.js 22.18.0, which cannot load this file's tests
 if (typeof import.meta.main !== 'boolean') {
+  // Stryker disable next-line CallExpression: the guard throws only below Node.js 22.18.0, which cannot load this file's tests
+  // Stryker disable next-line StringLiteral: the guard throws only below Node.js 22.18.0, which cannot load this file's tests
   throw new Error('check-erasable-ts needs Node.js >= 22.18.0 (import.meta.main)');
 }
 

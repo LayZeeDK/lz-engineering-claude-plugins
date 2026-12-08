@@ -31,6 +31,6 @@ export const base = {
   tempDirName: '../../../.stryker-tmp/tddux-refactor-workspace',
   ignorePatterns: ['/reports'],
   reporters: ['clear-text', 'progress', 'html', 'json'],
-  thresholds: { high: 100, low: 100, break: null },
+  thresholds: { high: 100, low: 100, break: 100 },
   concurrency: Math.max(2, Math.min(availableParallelism() - 1, Math.floor((process.availableMemory() / 2 ** 30 - reservedGb) / gbPerUnit))),
 } satisfies PartialStrykerOptions;

@@ -36,7 +36,7 @@ export function readResultFacts(file: string): ResultFacts {
   const arms = isRecord(value) ? value['arms'] : null;
   const withVerdicts = isRecord(arms) ? verdictList(arms['with']) : null;
   const without = isRecord(arms) ? arms['without'] : undefined;
-  const withoutVerdicts = without === null ? null : verdictList(without);
+  const withoutVerdicts = verdictList(without);
 
   if (
     !isRecord(value) ||
@@ -55,7 +55,7 @@ export function readResultFacts(file: string): ResultFacts {
 
   return {
     binary: value['binary'],
-    casesTree: typeof value['casesTree'] === 'string' ? value['casesTree'] : null,
+    casesTree: value['casesTree'],
     modelsUsed: value['modelsUsed'],
     costUsd: value['costUsd'],
     judgeCostUsd: value['judgeCostUsd'],
@@ -163,7 +163,8 @@ export function wilson(passed: number, total: number, z = 1.959964): readonly [n
     return [0, centre + half];
   }
 
-  return [Math.max(0, centre - half), Math.min(1, centre + half)];
+  // With 0 < passed < total both ends lie strictly inside [0, 1].
+  return [centre - half, centre + half];
 }
 
 interface CaseRate {
@@ -244,9 +245,10 @@ function compare(rows: readonly RunRow[], record: RecordedCell): Comparison {
       ? { passed: rates.reduce((total, rate) => total + rate.passed, 0), total: rates.reduce((total, rate) => total + rate.runs, 0) }
       : { passed: rates.filter(counted).length, total: rates.length };
   const interval = wilson(record.passed, record.total);
-  const share = reproduced.total === 0 ? null : reproduced.passed / reproduced.total;
+  // Nothing reproduced gives NaN, which lies inside no interval.
+  const share = reproduced.passed / reproduced.total;
 
-  return { record, interval, reproduced, inside: share !== null && share >= interval[0] && share <= interval[1] };
+  return { record, interval, reproduced, inside: share >= interval[0] && share <= interval[1] };
 }
 
 // A result made by a dry-run stub must never be recorded as a real one.
@@ -337,17 +339,15 @@ function skillGraders(): (dir: string, casesTree: string | null) => ReadonlySet<
 
   return (dir, casesTree) => {
     const key = `${dir}\n${String(casesTree)}`;
-    const known = byCase.get(key);
-
-    if (known !== undefined) {
-      return known;
-    }
-
-    const names = new Set(
-      readRecordedGraders(dir, casesTree)
-        .filter((def) => def.type === 'tool_used' && (def.tool ?? '').split('|').includes('Skill'))
-        .map((def) => def.name),
-    );
+    // A regex grader has no tool, which String() reads as "null".
+    const names =
+      byCase.get(key) ??
+      new Set(
+        readRecordedGraders(dir, casesTree)
+          .filter((def) => String(def.tool).split('|').includes('Skill'))
+          .map((def) => def.name),
+      );
+    // Stryker disable next-line CallExpression: the cache only spares a second read of the same case's graders, which gives the same set
     byCase.set(key, names);
 
     return names;
@@ -429,6 +429,7 @@ function sideRows(
           delta: withCount.passed / withCount.total - withoutCount.passed / withoutCount.total,
           withInterval,
           withoutInterval,
+          // Stryker disable next-line EqualityOperator: a Wilson lower bound and an upper bound of whole-number counts never meet exactly, so < reads as <=
           overlap: withInterval[0] <= withoutInterval[1] && withoutInterval[0] <= withInterval[1],
         },
       ];

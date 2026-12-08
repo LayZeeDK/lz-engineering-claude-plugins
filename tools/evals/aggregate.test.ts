@@ -6,7 +6,7 @@ import { after, test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
-import { aggregate, mergeRecheck, recheckCases, renderResults, wilson } from './aggregate.ts';
+import { aggregate, mergeRecheck, readResultFacts, recheckCases, renderResults, wilson, type GraderCount, type Summary } from './aggregate.ts';
 import type { Suite } from './cases.ts';
 import { writeResult, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
 import { git } from './stage.ts';
@@ -246,6 +246,7 @@ interface SideRun {
   // Grader file texts for this run's case, by name, in place of graderText's.
   readonly graders?: Readonly<Record<string, string>>;
   readonly casesTree?: string;
+  readonly used?: readonly string[];
 }
 
 const graderText: Record<string, string> = {
@@ -304,7 +305,7 @@ function sideRunSet(name: string, specs: readonly SideRun[]): { setDir: string; 
       k,
       requestedModel: spec.model,
       initModel: spec.model,
-      modelsUsed: [spec.model],
+      modelsUsed: spec.used ?? [spec.model],
       claudeCodeVersion: null,
       binary: 'W:/bin/claude.exe',
       startedAt: '2026-11-25T00:00:00.000Z',
@@ -541,4 +542,359 @@ test('aggregate refuses stub results without allowStub and a cell whose results 
     { model: sonnet, caseName: 'trigger-x-01', verdicts: [], casesTree: 'b'.repeat(40) },
   ]);
   assert.throws(() => aggregate(mixed.setDir, mixed.plan, { allowStub: false, record: [] }), /case trees/);
+});
+
+test('a stub binary named with backslashes is refused too', () => {
+  const stubbed = runSet('stubbed-windows', [{ model: sonnet, caseName: 'trigger-x-01', verdicts: [], binary: 'W:\\tools\\evals\\stubs.ts' }]);
+
+  assert.throws(() => aggregate(stubbed.setDir, stubbed.plan, { allowStub: false, record: [] }), /dry-run stub/);
+});
+
+const validResult = {
+  schemaVersion: 1,
+  binary: 'W:/bin/claude.exe',
+  casesTree: 'none+none',
+  modelsUsed: [sonnet],
+  costUsd: 0.1,
+  judgeCostUsd: 0.02,
+  seconds: 10,
+  arms: {
+    with: [
+      { name: 'a', passed: true, scored: false },
+      { name: 'b', passed: false },
+    ],
+    without: [{ name: 'a', passed: false, scored: true }],
+  },
+};
+
+let factsFiles = 0;
+
+function factsFile(value: unknown): string {
+  factsFiles += 1;
+  const file = `${root}/facts/result-${String(factsFiles)}.json`;
+  mkdirSync(`${root}/facts`, { recursive: true });
+  writeFileSync(file, JSON.stringify(value));
+
+  return file;
+}
+
+test('readResultFacts reads every fact, a verdict without scored as scored', () => {
+  assert.deepEqual(readResultFacts(factsFile(validResult)), {
+    binary: 'W:/bin/claude.exe',
+    casesTree: 'none+none',
+    modelsUsed: [sonnet],
+    costUsd: 0.1,
+    judgeCostUsd: 0.02,
+    seconds: 10,
+    with: [
+      { name: 'a', passed: true, scored: false },
+      { name: 'b', passed: false, scored: true },
+    ],
+    without: [{ name: 'a', passed: false, scored: true }],
+  });
+});
+
+muirTestEach([
+  ['null', null],
+  ['schema version 2', { ...validResult, schemaVersion: 2 }],
+  ['a numeric cases tree', { ...validResult, casesTree: 5 }],
+  ['a without side that is no list', { ...validResult, arms: { ...validResult.arms, without: 'x' } }],
+  ['a null verdict', { ...validResult, arms: { ...validResult.arms, with: [null] } }],
+  ['a verdict whose name is no string', { ...validResult, arms: { ...validResult.arms, with: [{ name: 1, passed: true }] } }],
+  ['a verdict whose passed is no boolean', { ...validResult, arms: { ...validResult.arms, with: [{ name: 'a', passed: 'yes' }] } }],
+])('readResultFacts refuses %s', (_label, value) => {
+  const file = factsFile(value);
+
+  assert.throws(() => readResultFacts(file), { message: `${file} is not a result in the harness schema` });
+});
+
+test('recheckCases holds Sonnet at half as passing, Opus at half as not failing, every verdict to a run, and lists only Opus', () => {
+  const { setDir, plan } = runSet('recheck-edges', [
+    ...runs(sonnet, 'trigger-x-05', [true, false]),
+    ...runs(opus, 'trigger-x-05', [false, false]),
+    ...runs(sonnet, 'trigger-x-06', [true]),
+    ...runs(opus, 'trigger-x-06', [true, false]),
+    ...runs(sonnet, 'trigger-x-07', [true]),
+    ...runs('claude-haiku-5-5', 'trigger-x-07', [false]),
+    ...runs(sonnet, 'trigger-x-08', [true]),
+    ...Array.from({ length: 2 }, (): RunSpec => ({
+      model: opus,
+      caseName: 'trigger-x-08',
+      verdicts: [
+        ['skill-fired', true],
+        ['wrote-test', false],
+      ],
+    })),
+  ]);
+
+  assert.deepEqual(recheckCases(aggregate(setDir, plan, { allowStub: false, record: [] })), {
+    [`head/${opus}/trigger-x-05`]: 5,
+    [`head/${opus}/trigger-x-08`]: 5,
+  });
+});
+
+function recordOf(unit: RecordedCell['unit'], passed: number, total: number, fields: Partial<RecordedCell> = {}): RecordedCell {
+  return { label: unit, cell: 'head', model: sonnet, suite: 'trigger-x', grader: 'skill-fired', unit, passed, total, ...fields };
+}
+
+test('a recorded cell counts only the runs that carry its grader, by that grader verdict', () => {
+  const { setDir, plan } = runSet('record-grader', [
+    {
+      model: sonnet,
+      caseName: 'trigger-x-01',
+      verdicts: [
+        ['wrote-test', false],
+        ['skill-fired', true],
+      ],
+    },
+    { model: sonnet, caseName: 'trigger-x-01', verdicts: [['wrote-test', true]] },
+  ]);
+  const [comparison] = aggregate(setDir, plan, { allowStub: false, record: [recordOf('run', 1, 1)] }).comparisons;
+
+  assert.deepEqual(comparison?.reproduced, { passed: 1, total: 1 });
+});
+
+test('a case counts as fired from half its runs and as quiet above half; a share above the interval or nothing reproduced reads outside', () => {
+  const { setDir, plan } = runSet('record-units', [
+    ...runs(sonnet, 'trigger-x-01', [true, false, false]),
+    ...runs(sonnet, 'trigger-x-02', [true, false]),
+    ...runs(sonnet, 'trigger-x-03', [true]),
+  ]);
+  const summary = aggregate(setDir, plan, {
+    allowStub: false,
+    record: [recordOf('case-fired', 2, 3), recordOf('case-quiet', 1, 3), recordOf('run', 0, 10), recordOf('run', 0, 10, { model: opus })],
+  });
+
+  assert.deepEqual(
+    summary.comparisons.map(({ reproduced, inside }) => [reproduced.passed, reproduced.total, inside]),
+    [
+      [2, 3, true],
+      [1, 3, true],
+      [3, 6, false],
+      [0, 0, false],
+    ],
+  );
+});
+
+test('a recorded cell compares only the runs of its arm, model and suite', () => {
+  const trigger = suiteOf('trigger-c', 'plugin-eval', 'none');
+  const other = suiteOf('trigger-d', 'plugin-eval', 'none');
+  const run = (arm: string, model: string, suite: Suite, passed: boolean): SideRun => ({
+    arm,
+    ref: sha,
+    model,
+    suite,
+    caseName: `${suite.name}-01`,
+    with: [['skill-fired', passed]],
+  });
+  const { setDir, plan } = sideRunSet('record-filter', [
+    run('head', sonnet, trigger, true),
+    run('head', sonnet, trigger, true),
+    run('base', sonnet, trigger, false),
+    run('head', opus, trigger, false),
+    run('head', sonnet, other, false),
+  ]);
+  const [comparison] = aggregate(setDir, plan, { allowStub: false, record: [recordOf('run', 2, 2, { suite: 'trigger-c' })] }).comparisons;
+
+  assert.deepEqual(comparison?.reproduced, { passed: 2, total: 2 });
+});
+
+test('each arm lists its ref, its models with their runs and sorted models used, its cost and time, and its grader counts by side', () => {
+  const doing = { ...suiteOf('doing-c', 'plugin-eval', 'with-without'), dir: `${root}/evals/tddux/doing-c` };
+  const base = { arm: 'head', ref: sha, suite: doing, caseName: 'doing-c-01', casesTree: 'none+none' };
+  const { setDir, plan } = sideRunSet('cells', [
+    {
+      ...base,
+      model: sonnet,
+      used: [sonnet, 'claude-haiku-5-5'],
+      with: [
+        ['wrote-test', true],
+        ['ran-tests', false],
+      ],
+      without: [['wrote-test', false]],
+    },
+    { ...base, model: opus, with: [['wrote-test', false]], without: [['wrote-test', true]] },
+    { ...base, arm: 'base', ref: '2'.repeat(40), model: sonnet, with: [['wrote-test', true]], casesTree: `none+${'a'.repeat(40)}` },
+  ]);
+  const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
+  const count = (arm: string, side: 'with' | 'without', model: string, grader: string, passed: number): GraderCount => ({
+    arm,
+    suite: 'doing-c',
+    side,
+    model,
+    grader,
+    passed,
+    total: 1,
+  });
+
+  assert.deepEqual(summary.cells, [
+    {
+      arm: 'head',
+      ref: sha,
+      models: [
+        { model: sonnet, runs: 1, used: ['claude-haiku-5-5', sonnet] },
+        { model: opus, runs: 1, used: [opus] },
+      ],
+      costUsd: 0.2,
+      seconds: 20,
+    },
+    { arm: 'base', ref: '2'.repeat(40), models: [{ model: sonnet, runs: 1, used: [sonnet] }], costUsd: 0.1, seconds: 10 },
+  ]);
+  assert.deepEqual(summary.counts, [
+    count('head', 'with', sonnet, 'wrote-test', 1),
+    count('head', 'with', sonnet, 'ran-tests', 0),
+    count('head', 'without', sonnet, 'wrote-test', 0),
+    count('head', 'with', opus, 'wrote-test', 0),
+    count('head', 'without', opus, 'wrote-test', 1),
+    count('base', 'with', sonnet, 'wrote-test', 1),
+  ]);
+});
+
+test('one grader apart and one overlapping make an arm discriminate; intervals overlap when either side lies inside the other or they cross', () => {
+  const apply = suiteOf('apply-o', 'slim', 'none');
+  const arm = (name: string, ref: string | null, ranTests: number, wroteTest: boolean): SideRun[] =>
+    times(5, (index) => ({
+      arm: name,
+      ref,
+      model: opus,
+      suite: apply,
+      caseName: 'apply-o-01',
+      with: [
+        ['ran-tests', index < ranTests],
+        ['wrote-test', wroteTest],
+      ],
+    }));
+  const { setDir, plan } = sideRunSet('overlap', [...arm('head', sha, 1, false), ...arm('no-plugin', null, 3, true)]);
+  const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.deepEqual(summary.withWithout.verdicts, [{ suite: 'apply-o', arm: 'head', verdict: 'discriminates' }]);
+  assert.deepEqual(
+    summary.withWithout.rows.map((row) => [row.grader, row.overlap]),
+    [
+      ['ran-tests', true],
+      ['wrote-test', false],
+    ],
+  );
+});
+
+test('a Skill grader read for one case is not taken for another case of the same grader name', () => {
+  const bash = { checked: '---\ntype: tool_used\ntool: Bash\n---\n' };
+  const skill = { checked: '---\ntype: tool_used\ntool: Skill\n---\n' };
+  const arms = (suite: Suite, graders: Readonly<Record<string, string>>): SideRun[] => [
+    ...times(5, () => ({ arm: 'head', ref: sha, model: opus, suite, caseName: `${suite.name}-01`, with: [['checked', true]], graders })),
+    ...times(5, () => ({ arm: 'no-plugin', ref: null, model: opus, suite, caseName: `${suite.name}-01`, with: [['checked', false]], graders })),
+  ];
+  const { setDir, plan } = sideRunSet('skill-cache', [...arms(suiteOf('apply-b', 'slim', 'none'), bash), ...arms(suiteOf('apply-a', 'slim', 'none'), skill)]);
+  const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.deepEqual(
+    summary.withWithout.rows.map((row) => [row.suite, row.grader]),
+    [['apply-b', 'checked']],
+  );
+});
+
+test('RESULTS.md of a complete run set without records or a without side holds only the title and the arm', () => {
+  const { setDir, plan } = runSet('render-min', runs(sonnet, 'trigger-x-01', [true]));
+  const summary = aggregate(setDir, plan, { allowStub: false, record: [] });
+
+  assert.equal(
+    renderResults({ ...summary, withWithout: { verdicts: [], rows: [] } }),
+    [
+      '# Run set render-min',
+      '',
+      '## Arm head',
+      '',
+      `- Ref: ${'0'.repeat(40)}`,
+      '- claude-sonnet-5-5: 1 runs; models that ran (CLI output): claude-sonnet-5-5',
+      '- Cost (agent plus judge): $0.12',
+      '- Wall clock (summed): 10 s',
+      '',
+      '| Suite | Side | Model | Grader | Passed |',
+      '|---|---|---|---|---|',
+      '| trigger-x | with | claude-sonnet-5-5 | skill-fired | 1/1 |',
+      '',
+    ].join('\n'),
+  );
+});
+
+test('RESULTS.md renders each section in full: partial line, one recorded cell, each arm with its own counts, verdicts and with-without rows', () => {
+  const { setDir, plan } = runSet('render-full', runs(sonnet, 'trigger-x-01', [true, false]));
+  const summary: Summary = {
+    ...aggregate(setDir, plan, { allowStub: false, record: [] }),
+    planned: 3,
+    comparisons: [{ record: recordOf('run', 3, 3, { label: 'recorded' }), interval: [0.4, 1], reproduced: { passed: 2, total: 2 }, inside: true }],
+    cells: [
+      { arm: 'head', ref: sha, models: [{ model: sonnet, runs: 2, used: ['claude-haiku-5-5', sonnet] }], costUsd: 0.5, seconds: 10.5 },
+      { arm: 'no-plugin', ref: null, models: [{ model: opus, runs: 1, used: [] }], costUsd: 0, seconds: 4.4 },
+    ],
+    counts: [
+      { arm: 'head', suite: 'trigger-x', side: 'with', model: sonnet, grader: 'skill-fired', passed: 1, total: 2 },
+      { arm: 'no-plugin', suite: 'trigger-x', side: 'without', model: opus, grader: 'skill-fired', passed: 0, total: 1 },
+    ],
+    withWithout: {
+      verdicts: [{ suite: 'trigger-x', arm: 'head', verdict: 'discriminates' }],
+      rows: [
+        {
+          suite: 'trigger-x',
+          arm: 'head',
+          model: sonnet,
+          grader: 'skill-fired',
+          with: { passed: 1, total: 2 },
+          without: { passed: 0, total: 1 },
+          delta: 0.5,
+          withInterval: [0.25, 0.75],
+          withoutInterval: [0, 0.5],
+          overlap: true,
+        },
+      ],
+    },
+  };
+
+  assert.equal(
+    renderResults(summary),
+    [
+      '# Run set render-full',
+      '',
+      'partial: 2 of 3 planned runs have results',
+      '',
+      '## Recorded cells',
+      '',
+      '| Record | Recorded k/n [95% Wilson] | Reproduced k/m | Verdict |',
+      '|---|---|---|---|',
+      '| recorded | 3/3 [0.400, 1.000] | 2/2 | inside |',
+      '',
+      '## Arm head',
+      '',
+      `- Ref: ${sha}`,
+      '- claude-sonnet-5-5: 2 runs; models that ran (CLI output): claude-haiku-5-5, claude-sonnet-5-5',
+      '- Cost (agent plus judge): $0.50',
+      '- Wall clock (summed): 11 s',
+      '',
+      '| Suite | Side | Model | Grader | Passed |',
+      '|---|---|---|---|---|',
+      '| trigger-x | with | claude-sonnet-5-5 | skill-fired | 1/2 |',
+      '',
+      '## Arm no-plugin',
+      '',
+      '- Ref: none (no plugin)',
+      '- claude-opus-5-5: 1 runs; models that ran (CLI output): none',
+      '- Cost (agent plus judge): $0.00',
+      '- Wall clock (summed): 4 s',
+      '',
+      '| Suite | Side | Model | Grader | Passed |',
+      '|---|---|---|---|---|',
+      '| trigger-x | without | claude-opus-5-5 | skill-fired | 0/1 |',
+      '',
+      '## With and without',
+      '',
+      '| Suite | Arm | Verdict |',
+      '|---|---|---|',
+      '| trigger-x | head | discriminates |',
+      '',
+      '| Suite | Arm | Model | Grader | With | Without | Delta | With 95% | Without 95% | Overlap |',
+      '|---|---|---|---|---|---|---|---|---|---|',
+      '| trigger-x | head | claude-sonnet-5-5 | skill-fired | 1/2 | 0/1 | 0.50 | [0.250, 0.750] | [0.000, 0.500] | yes |',
+      '',
+    ].join('\n'),
+  );
 });

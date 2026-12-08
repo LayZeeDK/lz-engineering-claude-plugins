@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -566,15 +566,276 @@ test('a skill filter checks only the named skills and the graders of their kinds
   assert.deepEqual({ problems, skills, lines, graders }, { problems: [], skills: 1, lines: 2, graders: 2 });
 });
 
-test('the command line with an unknown skill name prints the usage line and exits 2', () => {
-  const run = spawnSync(process.execPath, [join(import.meta.dirname, 'check-skills.ts'), 'nope'], {
+muirTestEach([1, 2])('a doing section that does not name the next skill of doing skill %i gives one problem', (index) => {
+  const skill = doingSkills[index] ?? assert.fail(`no doing skill ${String(index)}`);
+  const repo = cleanRepo();
+  put(skillPath(repo, skill.name), skillText(skill.name, [doingText(skill).replace(`Then ${skill.next}`, 'Then the next skill'), procedureText]));
+
+  assert.deepEqual(lintSkills(repo, [skill.name]).problems, [`plugins/tddux/skills/${skill.name}/SKILL.md: ## Doing the step does not name the next skill ${skill.next}`]);
+});
+
+test('a report line of another step in a doing section is not graded as its own', () => {
+  assert.deepEqual(problemsOf(tpp, [...tpp.lines, red.lines[0] ?? '']), []);
+});
+
+test('a SKILL.md with CRLF line endings reads as one with LF endings', () => {
+  const problems = problemsAfter((repo) => {
+    put(skillPath(repo, 'tddux-red'), skillText('tddux-red', [doingText(red), procedureText]).replaceAll('\n', '\r\n'));
+  }, ['tddux-red']);
+
+  assert.deepEqual(problems, []);
+});
+
+test('a doing heading with trailing spaces starts the section, and the last section runs to the end of the text', () => {
+  assert.equal(doingSection(['# t', '## Doing the step  ', 'body', 'last'].join('\n')), ['body', 'last'].join('\n'));
+});
+
+muirTestEach([
+  ['# x\n- Explain mode: y', null],
+  [['## Two modes', '- Explain mode: one', 'two  '].join('\n'), '- Explain mode: one two'],
+  [['## Two modes', '- Explain mode: one', '   ', 'three'].join('\n'), '- Explain mode: one'],
+])('the Explain-mode bullet of %j is %j', (text, expected) => {
+  assert.equal(explainBullet(text), expected);
+});
+
+muirTestEach([
+  ['---\n---\ndescription: x\n---\n', null],
+  ['intro\ndescription: y\n---\n', null],
+  ['---\ndescription: y\n', null],
+  ['---\nname: x\n---\ndescription: body\n', null],
+  ['---\ndescription: first\nname: x\n---\n', 'first'],
+  ['---\ndescription: ""\n---\n', null],
+  ["---\ndescription: ''\n---\n", null],
+  ['---\ndescription: x >\n---\n', 'x >'],
+  ['---\ndescription: > one\n---\n', '> one'],
+  ['---\ndescription: >\n  one\n  two\n---\n', 'one two'],
+  ['---\ndescription: |\n  a\n---\n', 'a'],
+  ['---\ndescription: >-\n  one\n   \n  two\n---\n', 'one two'],
+  ['---\ndescription: >-\nname: x\n---\n', null],
+])('the description of %j is %j', (text, expected) => {
+  assert.equal(skillDescription(text), expected);
+});
+
+test('when_to_use inside a description line is no when_to_use key', () => {
+  const problems = problemsAfter((repo) => {
+    put(skillPath(repo, 'tddux-red'), skillText('tddux-red', [doingText(red), procedureText]).replace('  Does one step of TDD.', '  Does one step; when_to_use: is no key here.'));
+  }, ['tddux-red']);
+
+  assert.deepEqual(problems, []);
+});
+
+muirTestEach([
+  ['x ```text\nRED: a -- fails: b\n```', []],
+  ['```text\n~~~\nRED: a -- fails: b\n```', ['RED: a -- fails: b']],
+  ['```text\n```\nRED: out -- fails: b', []],
+  ['```text\nsay RED: x\n```', []],
+])('the example lines of %j are %j', (section, expected) => {
+  assert.deepEqual(exampleLines(section), expected);
+});
+
+test('line graders are read suite by suite and case by case in name order', () => {
+  const repo = cleanRepo();
+  const extra = [2, 3, 4, 5, 6].map((index) => `doing-y${String(index)}`);
+
+  for (const [index, suite] of extra.entries()) {
+    put(`${repo}/evals/tddux/${suite}/suite.json`, '{"backend":"plugin-eval"}\n');
+    grader(`${repo}/evals/tddux/${suite}/${suite}-01/graders/red-line.md`, `RED: never ${String(index)}`);
+  }
+
+  const failing = (line: string): string[] => extra.map((suite) => `${redPath}: "${line}" fails red-line.md from ${suite}/${suite}-01`);
+
+  assert.deepEqual(lintSkills(repo, ['tddux-red']).problems, [...failing(red.lines[0] ?? ''), ...failing(red.lines[1] ?? '')]);
+});
+
+test('a missing evals root, a folder without a suite.json and a non-Markdown stance phrase are not problems', () => {
+  const repo = cleanRepo();
+  rmSync(`${repo}/evals/tddux-apply`, { recursive: true });
+  put(`${repo}/evals/tddux/notes/readme.md`, '# Notes\n');
+  put(`${repo}/plugins/tddux/skills/tddux-red/references/notes.txt`, 'coach mode\n');
+
+  assert.deepEqual(lintSkills(repo, ['tddux-red']).problems, ['no red-line grader for backend slim']);
+});
+
+test('a grader repeated in a later case is counted once and named by its first case', () => {
+  const repo = cleanRepo();
+  grader(`${repo}/evals/tddux/doing-x/doing-x-02/graders/red-line.md`, redPattern);
+  const line = 'RED: adds two numbers';
+  put(skillPath(repo, 'tddux-red'), skillText('tddux-red', [doingText(red, [line, red.lines[1] ?? '']), procedureText]));
+  const { problems, graders } = lintSkills(repo, ['tddux-red']);
+
+  assert.deepEqual({ problems, graders }, {
+    problems: [`${redPath}: "${line}" fails red-line.md from doing-x/doing-x-01`, `${redPath}: "${line}" fails red-line.md from apply-x/apply-x-01`],
+    graders: 2,
+  });
+});
+
+test('a coach-only check does not scan the plugin-wide references for stance phrases', () => {
+  const problems = problemsAfter((repo) => {
+    put(`${repo}/plugins/tddux/references/loop.md`, '# Loop\n\nIn Reference mode, answer.\n');
+  }, ['tddux-coach']);
+
+  assert.deepEqual(problems, []);
+});
+
+test('a doing skill that is missing or has no doing section grades no example line', () => {
+  const missing = cleanRepo();
+  rmSync(skillPath(missing, 'tddux-tpp'));
+  const sectionless = cleanRepo();
+  put(skillPath(sectionless, 'tddux-red'), skillText('tddux-red', [procedureText]));
+
+  assert.deepEqual([lintSkills(missing, ['tddux-tpp']).exampleLines, lintSkills(sectionless, ['tddux-red']).exampleLines], [0, 0]);
+});
+
+test('a coach line outside tddux-coach is quoted trimmed', () => {
+  const problems = problemsAfter((repo) => {
+    put(skillPath(repo, 'tddux-red'), skillText('tddux-red', [doingText(red), procedureText, '  Coaching stays with tddux-coach.', '']));
+  }, ['tddux-red']);
+
+  assert.deepEqual(problems, [`${redPath}:28: coach outside tddux-coach: Coaching stays with tddux-coach.`]);
+});
+
+test('a decision procedure heading on the first line, before the doing section, is out of order', () => {
+  const repo = cleanRepo();
+  put(skillPath(repo, 'tddux-red'), [procedureText, doingText(red)].join('\n'));
+
+  assert.deepEqual(lintSkills(repo, ['tddux-red']).problems, [
+    `${redPath}: no description`,
+    `${redPath}: ## Doing the step must come before ## Decision procedure`,
+  ]);
+});
+
+muirTestEach([
+  'Write to larsbrinknielsen@gmail.com.',
+  '- [Top](#top)',
+  '- [Site](https://example.org)',
+])('a coach line %j gives no problem', (line) => {
+  assert.deepEqual(coachProblems(coachText([...coachLinks, line])), []);
+});
+
+test('a coach link into a doing skill references tree that names no file does not count as linking that tree', () => {
+  const problems = coachProblems(coachText(['- [Gone](../tddux-red/references/gone.md)', ...coachLinks.slice(1)]));
+
+  assert.deepEqual(problems, [
+    `${coachPath}:12: link ../tddux-red/references/gone.md does not resolve to a file in plugins/tddux/`,
+    `${coachPath}: links no file in plugins/tddux/skills/tddux-red/references/`,
+  ]);
+});
+
+test('a link in a coach file that is not Markdown is not resolved', () => {
+  const problems = problemsAfter((repo) => {
+    put(`${repo}/plugins/tddux/skills/tddux-coach/notes.txt`, '[Gone](gone.md)\n');
+  }, ['tddux-coach']);
+
+  assert.deepEqual(problems, []);
+});
+
+muirTestEach(['../gone:x.md', '../../../../outside.md'])('a coach link %s that names no file in the plugin gives one problem', (link) => {
+  const problems = problemsAfter((repo) => {
+    put(`${repo}/outside.md`, '# Outside\n');
+    put(skillPath(repo, 'tddux-coach'), coachText([...coachLinks, `- [Away](${link})`]));
+  }, ['tddux-coach']);
+
+  assert.deepEqual(problems, [`${coachPath}:15: link ${link} does not resolve to a file in plugins/tddux/`]);
+});
+
+test('a grader folder that is a file gives the read error as the file system words it', () => {
+  const repo = cleanRepo();
+  const graders = `${repo}/evals/tddux/doing-x/doing-x-01/graders`;
+  rmSync(graders, { recursive: true });
+  put(graders, 'x');
+  const error = ((): unknown => {
+    try {
+      readdirSync(graders);
+    } catch (thrown) {
+      return thrown;
+    }
+
+    return null;
+  })();
+
+  assert.ok(error instanceof Error);
+  assert.deepEqual(lintSkills(repo, ['tddux-red']).problems, [error.message, 'no red-line grader for backend plugin-eval']);
+});
+
+test('a suite.json that does not parse is named with the parse error in its own words, backslash included', () => {
+  const repo = cleanRepo();
+  const text = String.fromCharCode(92);
+  put(`${repo}/evals/tddux/broken/suite.json`, text);
+  const error = ((): unknown => {
+    try {
+      JSON.parse(text);
+    } catch (thrown) {
+      return thrown;
+    }
+
+    return null;
+  })();
+
+  assert.ok(error instanceof Error);
+  assert.deepEqual(lintSkills(repo, ['tddux-red']).problems, [`evals/tddux/broken/suite.json is not valid JSON: ${error.message}`]);
+});
+
+// The check run as a script on the named repository, with the test's environment.
+function script(repo: string, args: readonly string[] = []): { status: number | null; stdout: string; stderr: string } {
+  const { status, stdout, stderr } = spawnSync(process.execPath, [join(import.meta.dirname, 'check-skills.ts'), ...args], {
+    cwd: repo,
     encoding: 'utf8',
-    env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: cleanRepo() },
-    windowsHide: true,
+    env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: repo },
   });
 
-  assert.equal(run.status, 2);
-  assert.match(run.stderr, /^usage: node tools\/evals\/check-skills\.ts \[skill\.\.\.\]/m);
+  return { status, stdout, stderr };
+}
+
+const usage = 'usage: node tools/evals/check-skills.ts [skill...]\n  skills: tddux-red, tddux-tpp, tddux-refactor, tddux-coach; none checks all\n';
+
+muirTestEach(['nope', 'tddux-red nope'])('the command line with the skill names %j prints the usage line and exits 2', (args) => {
+  assert.deepEqual(script(cleanRepo(), args.split(' ')), { status: 2, stdout: '', stderr: usage });
+});
+
+test('the command line on a clean repository prints the OK line with the counts and exits 0', () => {
+  assert.deepEqual(script(cleanRepo()), { status: 0, stdout: 'check-skills: OK - 4 skills, 6 example lines, 6 grader definitions\n', stderr: '' });
+});
+
+test('the command line with skill names checks only those skills', () => {
+  assert.deepEqual(script(cleanRepo(), ['tddux-tpp', 'tddux-coach']), {
+    status: 0,
+    stdout: 'check-skills: OK - 2 skills, 2 example lines, 2 grader definitions\n',
+    stderr: '',
+  });
+});
+
+test('the command line with one skill name checks only that skill', () => {
+  assert.deepEqual(script(cleanRepo(), ['tddux-coach']), { status: 0, stdout: 'check-skills: OK - 1 skills, 0 example lines, 0 grader definitions\n', stderr: '' });
+});
+
+test('the command line with one problem prints it and exits 1', () => {
+  const repo = cleanRepo();
+  rmSync(skillPath(repo, 'tddux-coach'));
+
+  assert.deepEqual(script(repo), { status: 1, stdout: 'plugins/tddux/skills/tddux-coach/SKILL.md: missing\n', stderr: '' });
+});
+
+test('the command line prints each problem on its own line and exits 1', () => {
+  const repo = cleanRepo();
+  rmSync(skillPath(repo, 'tddux-tpp'));
+  rmSync(skillPath(repo, 'tddux-coach'));
+
+  assert.deepEqual(script(repo), {
+    status: 1,
+    stdout: 'plugins/tddux/skills/tddux-tpp/SKILL.md: missing\nplugins/tddux/skills/tddux-coach/SKILL.md: missing\n',
+    stderr: '',
+  });
+});
+
+test('imported, not run, the check prints nothing and leaves the exit status alone', () => {
+  const repo = cleanRepo();
+  rmSync(skillPath(repo, 'tddux-coach'));
+  const result = spawnSync(process.execPath, ['--import', new URL('check-skills.ts', import.meta.url).href, '-e', ''], {
+    encoding: 'utf8',
+    env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: repo },
+  });
+
+  assert.deepEqual([result.status, result.stdout], [0, '']);
 });
 
 test('a coach-only check reads no grader, so an unreadable one changes nothing', () => {

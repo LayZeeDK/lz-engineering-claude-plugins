@@ -57,10 +57,10 @@ export function triggerSpec(repo: string, skill: string): TriggerSpec {
   }
 
   if (skill === 'tddux-tpp') {
+    // git ls-files lists the paths sorted.
     const chunks = git(repo, ['ls-files', '--', `${ws}/d07-chunks`])
       .split('\n')
-      .filter((file) => file.endsWith('.json'))
-      .sort();
+      .filter((file) => file.endsWith('.json'));
 
     return {
       files: [`${ws}/trigger-eval.json`, ...chunks],
@@ -118,7 +118,7 @@ function pad(index: number): string {
 }
 
 export function triggerCases(repo: string, skill: string, spec: TriggerSpec = triggerSpec(repo, skill)): PortedCase[] {
-  const order: string[] = [];
+  // By query, in the order the queries first appear.
   const facts = new Map<string, { fire: boolean; canary: boolean; kinds: Set<string> }>();
 
   for (const file of spec.files) {
@@ -126,7 +126,6 @@ export function triggerCases(repo: string, skill: string, spec: TriggerSpec = tr
       const known = facts.get(entry.query);
 
       if (known === undefined) {
-        order.push(entry.query);
         facts.set(entry.query, { fire: entry.fire, canary: entry.canary, kinds: new Set([kindTag(file)]) });
       } else if (known.fire !== entry.fire) {
         throw new Error(`query ${JSON.stringify(entry.query)} has two labels in the ${skill} sets`);
@@ -145,19 +144,18 @@ export function triggerCases(repo: string, skill: string, spec: TriggerSpec = tr
   const baseline = new Set<string>();
 
   for (const fire of [true, false]) {
-    const picks = order.filter((query) => facts.get(query)?.fire === fire && facts.get(query)?.canary === false).slice(0, 5);
+    const picks = [...facts].filter(([, fact]) => fact.fire === fire && !fact.canary).slice(0, 5);
 
     if (picks.length < 5) {
       throw new Error(`the ${skill} sets have fewer than 5 ${fire ? 'fire' : 'quiet'} queries that are not canaries`);
     }
 
-    picks.forEach((query) => baseline.add(query));
+    picks.forEach(([query]) => baseline.add(query));
   }
 
   const siblings = skills.filter((other) => other !== skill);
 
-  return order.map((query, index) => {
-    const fact = facts.get(query) ?? { fire: false, canary: false, kinds: new Set<string>() };
+  return [...facts].map(([query, fact], index) => {
     const tags = [
       'trigger',
       skill,
@@ -210,7 +208,8 @@ export function routingCases(repo: string): PortedCase[] {
     return {
       name: `routing-${id}`,
       tags,
-      body: readFileSync(`${base}/e2e-rgr-routing/prompts/${file[0] ?? ''}`, 'utf8').replaceAll('\r\n', '\n'),
+      // The check above leaves exactly one file.
+      body: readFileSync(`${base}/e2e-rgr-routing/prompts/${String(file[0])}`, 'utf8').replaceAll('\r\n', '\n'),
       graders,
     };
   });
@@ -250,7 +249,7 @@ export function writeSuite(dir: string, suite: Record<string, unknown>, cases: r
 
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.isDirectory() && entry.name.startsWith(`${name}-`) && !wanted.has(entry.name)) {
-      rmSync(`${dir}/${entry.name}`, { recursive: true, force: true });
+      rmSync(`${dir}/${entry.name}`, { recursive: true });
     }
   }
 
@@ -266,9 +265,12 @@ export function writeSuite(dir: string, suite: Record<string, unknown>, cases: r
   }
 }
 
-// Stryker disable all: command-line entry; port-cases.test.ts calls the generators in-process
 // Below Node.js 22.18.0 import.meta.main is undefined, which would skip the generator and exit 0.
+// Stryker disable next-line ConditionalExpression: the guard is true only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
+// Stryker disable next-line BlockStatement: the block runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
 if (typeof import.meta.main !== 'boolean') {
+  // Stryker disable next-line StringLiteral: the message is thrown only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
+  // Stryker disable next-line CallExpression: the throw runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
   throw new Error('port-cases.ts needs Node.js >= 22.18.0 (import.meta.main)');
 }
 
@@ -290,4 +292,3 @@ if (import.meta.main) {
   writeSuite(`${root}/routing`, { backend: 'plugin-eval', ablation: 'none', skill: null }, routing, routingSettings);
   console.log(`routing: ${String(routing.length)} cases`);
 }
-// Stryker restore all

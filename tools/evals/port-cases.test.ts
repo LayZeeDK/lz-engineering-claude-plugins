@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
@@ -184,9 +185,19 @@ test('writeSuite writes prompts and graders the harness reads, drops stale cases
     { name: 'trigger-x-02', tags: ['trigger', 'quiet'], body: 'b query\n', graders: [{ name: 'quiet', skill: 'tddux-red', quiet: true }] },
   ];
   put(`${dir}/trigger-x-03/prompt.md`, 'stale\n');
+  put(`${dir}/notes/readme.md`, 'kept\n');
+  put(`${dir}/trigger-x-notes.md`, 'kept\n');
   writeSuite(dir, { backend: 'plugin-eval', ablation: 'none', skill: 'tddux-red' }, cases, triggerSettings);
 
-  assert.equal(existsSync(`${dir}/trigger-x-03`), false);
+  assert.deepEqual([existsSync(`${dir}/trigger-x-03`), existsSync(`${dir}/notes/readme.md`), existsSync(`${dir}/trigger-x-notes.md`)], [false, true, true]);
+  assert.equal(readFileSync(`${dir}/suite.json`, 'utf8'), '{\n  "backend": "plugin-eval",\n  "ablation": "none",\n  "skill": "tddux-red"\n}\n');
+  assert.deepEqual(
+    [readFileSync(`${dir}/trigger-x-01/graders/skill-fired.md`, 'utf8'), readFileSync(`${dir}/trigger-x-02/graders/quiet.md`, 'utf8')],
+    [
+      `---\ntype: tool_used\ntool: Skill\ninput_match: '"skill"\\s*:\\s*"(?:[\\w-]+:)?tddux-red"'\n---\n\nThe tddux-red skill fired.\n`,
+      `---\ntype: tool_used\ntool: Skill\ninput_match: '"skill"\\s*:\\s*"(?:[\\w-]+:)?tddux-red"'\nmin: 0\nmax: 0\narm: both\n---\n\nThe tddux-red skill stayed quiet.\n`,
+    ],
+  );
   assert.equal(
     readFileSync(`${dir}/trigger-x-01/prompt.md`, 'utf8'),
     '---\ntags: [trigger, fire]\nmax_turns: 10\nallowed_tools: [Read, Glob, Grep, Skill]\ndisallowed_tools: [Agent]\n---\n\na query\n',
@@ -246,4 +257,214 @@ test('routingCases gives the nine corpus prompts verbatim with owner and quiet g
     ['quiet-tddux-tpp', true],
     ['quiet-tddux-refactor', true],
   ]);
+});
+
+test('the tddux-tpp sets are its trigger-eval.json and the tracked JSON files of its d07-chunks folder', () => {
+  count += 1;
+  const repo = `${root}/tpp-${String(count)}`;
+  const tppWs = '.claude/skills/tddux-tpp-workspace/evals';
+  mkdirSync(repo, { recursive: true });
+  git(repo, ['init', '-q']);
+
+  for (const name of ['b.json', 'a.json', 'notes.md']) {
+    put(`${repo}/${tppWs}/d07-chunks/${name}`, '[]');
+  }
+
+  git(repo, ['add', '-A']);
+  put(`${repo}/${tppWs}/d07-chunks/c.json`, '[]');
+
+  assert.deepEqual(triggerSpec(repo, 'tddux-tpp').files, [`${tppWs}/trigger-eval.json`, `${tppWs}/d07-chunks/a.json`, `${tppWs}/d07-chunks/b.json`]);
+});
+
+test('a skill without trigger sets throws naming it', () => {
+  assert.throws(() => triggerSpec(root, 'tddux-coach'), { message: 'no trigger sets for skill tddux-coach' });
+});
+
+muirTestEach([
+  ['{}', 'is not a list'],
+  ['[{"query":"a","should_trigger":true},{"query":"b"}]', 'entry 1 has no query or should_trigger'],
+  ['[5]', 'entry 0 has no query or should_trigger'],
+])('a set file holding %s throws "<file> %s"', (text, words) => {
+  count += 1;
+  const file = `sets-${String(count)}.json`;
+  put(`${root}/${file}`, text);
+
+  assert.throws(() => triggerCases(root, 'tddux-red', { files: [file], record: { sha: '0abc123', blob: 'f'.repeat(40) } }), {
+    message: `${file} ${words}`,
+  });
+});
+
+test('a recorded blob that holds no list throws naming the blob', () => {
+  const { repo, sha } = sourceRepo(entries(5, 5, 'h'), [], []);
+  const blob = spawnSync('git', ['-C', repo, 'hash-object', '-w', '--stdin'], { input: '{}', encoding: 'utf8', windowsHide: true }).stdout.trim();
+
+  assert.throws(() => triggerCases(repo, 'tddux-red', { ...spec(repo, sha), record: { sha, blob } }), { message: `blob ${blob} is not a list` });
+});
+
+test('fewer than five non-canary fire queries throws naming the fire label', () => {
+  const { repo, sha } = sourceRepo(entries(4, 5, 'h'), [], []);
+
+  assert.throws(() => triggerCases(repo, 'tddux-red', spec(repo, sha)), {
+    message: 'the tddux-red sets have fewer than 5 fire queries that are not canaries',
+  });
+});
+
+test('every query in a file whose name starts with canary is a canary, also one an earlier file holds plainly', () => {
+  const { repo, sha } = sourceRepo(entries(6, 5, 'h'), [], []);
+  const canaries = `${ws}/d07-chunks/canary.json`;
+  put(
+    `${repo}/${canaries}`,
+    JSON.stringify([
+      { query: 'h fire 0', should_trigger: true },
+      { query: 'c fire', should_trigger: true },
+    ]),
+  );
+  const recorded = spec(repo, sha);
+  const cases = triggerCases(repo, 'tddux-red', { ...recorded, files: [...recorded.files, canaries] });
+  const tags = new Map(cases.map((c) => [c.body, c.tags]));
+
+  assert.deepEqual(
+    [tags.get('h fire 0\n'), tags.get('c fire\n')],
+    [
+      ['trigger', 'tddux-red', 'fire', 'heldout', 'chunk', 'canary', `rec-${sha}`],
+      ['trigger', 'tddux-red', 'fire', 'chunk', 'canary'],
+    ],
+  );
+});
+
+const routingTools = '.claude/skills/tddux-red-workspace/tools';
+const routingPrompts = '.claude/skills/tddux-red-workspace/e2e-rgr-routing/prompts';
+
+// A repository holding a routing corpus and its prompt files.
+function routingRepo(corpus: unknown, prompts: Readonly<Record<string, string>>): string {
+  count += 1;
+  const repo = `${root}/routing-${String(count)}`;
+  put(`${repo}/${routingTools}/rgr-cases.json`, JSON.stringify(corpus));
+  mkdirSync(`${repo}/${routingPrompts}`, { recursive: true });
+
+  for (const [name, text] of Object.entries(prompts)) {
+    put(`${repo}/${routingPrompts}/${name}`, text);
+  }
+
+  return repo;
+}
+
+test('routingCases tags the owner in lower case and the second hop, and reads the one Markdown prompt of each case with LF endings', () => {
+  const repo = routingRepo(
+    {
+      cases: [
+        { id: 'c1', expectedOwner: 'NONE' },
+        { id: 'c2', expectedOwner: 'tddux-red', expectedSecondHop: 'tddux-tpp' },
+      ],
+    },
+    { 'c1-one.md': 'a\r\nb\r\n', 'c1-one.txt': 'decoy\n', 'c10-other.md': 'decoy\n', 'c2-two.md': 'x\n' },
+  );
+  const quiet = (skill: string): { name: string; skill: string; quiet: boolean } => ({ name: `quiet-${skill}`, skill, quiet: true });
+
+  assert.deepEqual(routingCases(repo), [
+    { name: 'routing-c1', tags: ['routing', 'owner-none'], body: 'a\nb\n', graders: [quiet('tddux-red'), quiet('tddux-tpp'), quiet('tddux-refactor')] },
+    {
+      name: 'routing-c2',
+      tags: ['routing', 'owner-tddux-red', 'second-hop-tddux-tpp'],
+      body: 'x\n',
+      graders: [{ name: 'owner-fired', skill: 'tddux-red', quiet: false }, quiet('tddux-refactor')],
+    },
+  ]);
+});
+
+muirTestEach([
+  [null, 'rgr-cases.json has no cases list'],
+  [{}, 'rgr-cases.json has no cases list'],
+  [{ cases: [{ expectedOwner: 'NONE' }] }, 'a routing case has no id or expectedOwner'],
+  [{ cases: [{ id: 'c1' }] }, 'a routing case has no id or expectedOwner'],
+  [{ cases: [5] }, 'a routing case has no id or expectedOwner'],
+  [{ cases: [{ id: 'c3', expectedOwner: 'NONE' }] }, 'routing case c3: expected one prompt file, found 0'],
+  [{ cases: [{ id: 'c4', expectedOwner: 'NONE' }] }, 'routing case c4: expected one prompt file, found 2'],
+])('a routing corpus %j throws %j', (corpus, message) => {
+  const repo = routingRepo(corpus, { 'c4-a.md': 'a\n', 'c4-b.md': 'b\n' });
+
+  assert.throws(() => routingCases(repo), { message });
+});
+
+// A git repository holding a copy of only the records the generator reads, with the three recorded blobs written in.
+function recordsCopy(): string {
+  count += 1;
+  const fixture = `${root}/records-${String(count)}`;
+  const real = evalRepo(process.env);
+  const red = '.claude/skills/tddux-red-workspace';
+  const records = [...skills.flatMap((skill) => triggerSpec(real, skill).files), `${red}/tools/rgr-cases.json`, `${red}/e2e-rgr-routing/prompts`];
+  mkdirSync(fixture, { recursive: true });
+  git(fixture, ['init', '-q']);
+
+  for (const record of records) {
+    cpSync(`${real}/${record}`, `${fixture}/${record}`, { recursive: true });
+  }
+
+  git(fixture, ['add', '-A']);
+
+  for (const skill of skills) {
+    const { blob } = triggerSpec(real, skill).record;
+    const text = spawnSync('git', ['-C', real, 'cat-file', 'blob', blob], { windowsHide: true }).stdout;
+    const written = spawnSync('git', ['-C', fixture, 'hash-object', '-w', '--stdin'], { input: text, encoding: 'utf8', windowsHide: true });
+
+    assert.equal(written.stdout.trim(), blob);
+  }
+
+  return fixture;
+}
+
+// Every file under the folder, by path relative to it, with its text.
+function files(dir: string): Record<string, string> {
+  const paths = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((path) => statSync(`${dir}/${path}`).isFile());
+
+  return Object.fromEntries(paths.sort().map((path) => [path.replaceAll('\\', '/'), readFileSync(`${dir}/${path}`, 'utf8')]));
+}
+
+// The generator run as a script in the repository, with the test's environment naming it.
+function generator(repo: string, imported = false): { status: number | null; stdout: string; stderr: string } {
+  const url = new URL('port-cases.ts', import.meta.url);
+  const args = imported ? ['--import', url.href, '-e', ''] : [fileURLToPath(url)];
+  const { status, stdout, stderr } = spawnSync(process.execPath, args, {
+    cwd: repo,
+    encoding: 'utf8',
+    env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: repo },
+  });
+
+  return { status, stdout, stderr };
+}
+
+test('the command line writes the four suites under the repository its environment names and prints their case counts', () => {
+  const fixture = recordsCopy();
+  const run = generator(fixture);
+  const expected = `${root}/expected-${String(count)}`;
+  const counts: string[] = [];
+
+  for (const skill of skills) {
+    const cases = triggerCases(fixture, skill);
+    writeSuite(`${expected}/trigger-${skill}`, { backend: 'plugin-eval', ablation: 'none', skill }, cases, triggerSettings);
+    counts.push(`trigger-${skill}: ${String(cases.length)} cases\n`);
+  }
+
+  const routing = routingCases(fixture);
+  writeSuite(`${expected}/routing`, { backend: 'plugin-eval', ablation: 'none', skill: null }, routing, routingSettings);
+  counts.push(`routing: ${String(routing.length)} cases\n`);
+
+  assert.deepEqual(run, { status: 0, stdout: counts.join(''), stderr: '' });
+  assert.deepEqual(files(`${fixture}/evals/tddux`), files(expected));
+});
+
+test('the command line on a repository without .claude/skills exits 1 naming the repository, and writes nothing', () => {
+  const empty = `${root}/empty`;
+  mkdirSync(empty, { recursive: true });
+  const run = generator(empty);
+
+  assert.equal(run.status, 1);
+  assert.ok(run.stderr.includes(`${evalRepo({ _TDDUX_INTERNAL_EVAL_REPO: empty })} has no .claude/skills records to port`), run.stderr);
+  assert.deepEqual([run.stdout, existsSync(`${empty}/evals`)], ['', false]);
+});
+
+test('imported, not run, the generator prints nothing and writes nothing', () => {
+  const fixture = recordsCopy();
+
+  assert.deepEqual([generator(fixture, true), existsSync(`${fixture}/evals`)], [{ status: 0, stdout: '', stderr: '' }, false]);
 });

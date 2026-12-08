@@ -25,7 +25,7 @@ gaps:
 owed_before_close:
   - id: "OW-01"
     item: "Mutation score 100 on every config the milestone adds, measured in the Evals mutation and Workspace mutation CI workflows (STATE.md pending todo 2026-11-28, Lars verbatim)"
-    status: "open; the next milestone-close step"
+    status: "open; planned as Phase 23.2.1 (inserted 2026-12-08, 84764aa3)"
   - id: "OW-02"
     item: "CLS-05 Round A, the placement A/B over the nine routing cases. ROADMAP Phase 22 closing note (D-24): closing Phase 22 does not by itself unblock PR #3 -- the owner-approved A/B run does. It never ran."
     status: "needs Lars's ruling: run it (paid) or retire it and ship variant A, the tracked tree"
@@ -64,6 +64,7 @@ tech_debt:
           one; evals-check.yml runs only tools/evals. A regression there fails no CI job (integration checker W1,
           measured from the workflow files).
         cost_to_close: "One step per workspace in evals-check.yml, or a small workflow."
+        status: "fixed 2026-12-08 in 6400df72 (a workspaces job in evals-check.yml); CI run 48042002302 green, both workspace jobs included"
       - id: "TD-06"
         severity: "warning"
         affects: ["NAME-01"]
@@ -72,6 +73,7 @@ tech_debt:
           identity.test.ts reads; a marketplace-only or README-only change skips the identity test. The names-check
           workflow has no filter, so old names are still caught (integration checker W2, inferred from the filters).
         cost_to_close: "Four path lines."
+        status: "fixed 2026-12-08 in 6400df72 (filters add .claude-plugin/**, README.md, CHANGELOG.md and both workspaces)"
       - id: "TD-07"
         severity: "info"
         affects: []

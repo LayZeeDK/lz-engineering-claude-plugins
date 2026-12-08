@@ -11,6 +11,13 @@
     "check": "tsc -p tsconfig.tools.json && node --test tools/check-erasable-ts.test.ts tools/check-no-new-js.test.ts tools/verify-scaffold.test.ts &&node tools/check-erasable-ts.ts && node tools/check-no-new-js.ts && node tools/check-catalog.mjs && node tools/check-kerievsky.mjs && node tools/check-gof.mjs && node tools/check-extra-patterns.mjs && node tools/check-smells.mjs && node tools/check-crossrefs.mjs && node tools/check-principles.mjs && node tools/check-hygiene.mjs && node tools/check-functional.mjs && node tools/check-backing.mjs && node tools/verify-scaffold.mjs"
   },
   "devDependencies": {
+    "@muirjs/proteus-js": "0.0.2",
+    "@muirjs/proteus-node": "0.0.2",
+    "@muirjs/proteus-node-test": "0.0.2",
+    "@muirjs/siryn-node-test": "0.0.2",
+    "@stryker-mutator/api": "10.1.1",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/typescript-checker": "10.1.1",
     "@types/node": "22.20.5",
     "typescript": "6.0.3"
   }

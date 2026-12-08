@@ -238,8 +238,8 @@ function buildVariant(variant) {
   // -------------------------------------------------------------------------------------------
   // Destination safety. Asserted BEFORE anything is deleted. Hardcoded, deliberately with NO env
   // override: the first thing this does to the path is a recursive delete, and an env-overridable
-  // destructive target is a foot-gun. The runner's TREATMENT_DIR / FORCING_DIR carry the override
-  // instead, because there the value is only ever READ.
+  // destructive target is a foot-gun. The runner's TREATMENT_DIR / FORCING_DIR are fixed to the same
+  // paths.
   // -------------------------------------------------------------------------------------------
   const dest = path.resolve(path.join(REPO_ROOT, 'out', variant.outName));
   const lastTwo = dest.split(path.sep).slice(-2);

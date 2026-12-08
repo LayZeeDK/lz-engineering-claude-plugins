@@ -291,8 +291,8 @@ export function frontmatterHash(file) {
 
 // The destructive destination for one variant. HARDCODED, deliberately with NO environment override:
 // the first thing the build does to this path is a recursive delete, and an environment-overridable
-// destructive target is a foot-gun. run-e2e.mjs's VARIANT_B_DIR / VARIANT_C_DIR carry the override
-// instead, because there the value is only ever READ as a --plugin-dir argument.
+// destructive target is a foot-gun. run-e2e.mjs's VARIANT_B_DIR / VARIANT_C_DIR are fixed to the
+// same paths.
 //
 // Exported so selfcheck-routing.mjs walks the same paths this writes rather than recomposing them.
 export function variantDest(outName) {

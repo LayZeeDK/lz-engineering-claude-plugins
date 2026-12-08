@@ -53,13 +53,8 @@ const CODE_REVIEW_COMMAND = '/mattpocock-skills:code-review';
 // KEEP THE TWO IN SYNC -- if they drift, the arm loads a stale or absent tree and the run silently
 // degrades into a second invoke_skill baseline.
 //
-// The env override is safe HERE and only here, because this const is only ever READ as a
-// --plugin-dir value. PLUGIN_DIR must NOT gain one: selfcheck-red.mjs crux 1/2 hard-assert that
-// with_skill and invoke_skill resolve to plugins/lz-tdd for every suite, prompt and mode, and its
-// dry runs spawn with inherited environment, so an exported override would redden the selfcheck
-// from the operator's own shell. The build script's destination is hardcoded for the opposite
-// reason: it starts with a recursive delete.
-const TREATMENT_DIR = process.env.LZ_TREATMENT_DIR || path.join(REPO_ROOT, 'out', 'lz-tdd-treatment');
+// The build script's destination is hardcoded because the script starts with a recursive delete.
+const TREATMENT_DIR = path.join(REPO_ROOT, 'out', 'lz-tdd-treatment');
 
 // The D-12 FORCING plugin tree on the invoke_forcing arm: the same generated copy of plugins/lz-tdd,
 // but carrying an always-active enumerate-then-decide step in lz-red's SKILL.md and NO reference
@@ -70,7 +65,7 @@ const TREATMENT_DIR = process.env.LZ_TREATMENT_DIR || path.join(REPO_ROOT, 'out'
 // while the single probe that ever moved it was an active forcing step. Keeping them as separate
 // arms is what makes a null on either one interpretable. The build script refuses to put taxonomy
 // content in the forcing tree, so the arms cannot silently collapse into each other.
-const FORCING_DIR = process.env.LZ_FORCING_DIR || path.join(REPO_ROOT, 'out', 'lz-tdd-forcing');
+const FORCING_DIR = path.join(REPO_ROOT, 'out', 'lz-tdd-forcing');
 
 // The D-08 PLACEMENT variant trees on the `placement` arm group: generated copies of plugins/lz-tdd
 // carrying the routing content in variant B (shared table PLUS inline rationale) and variant C
@@ -81,11 +76,9 @@ const FORCING_DIR = process.env.LZ_FORCING_DIR || path.join(REPO_ROOT, 'out', 'l
 //
 // There is deliberately NO const for variant A: the TRACKED tree IS variant A (D-24), so `variant_a`
 // reuses PLUGIN_DIR, and that doubles as the composition anchor selfcheck-red.mjs cruxes 1/2 already
-// assert. The env override is safe on these two for exactly the reason it is safe on TREATMENT_DIR
-// and FORCING_DIR -- each is only ever READ as a --plugin-dir value -- and PLUGIN_DIR still must NOT
-// gain one, for the reason stated above.
-const VARIANT_B_DIR = process.env.LZ_VARIANT_B_DIR || path.join(REPO_ROOT, 'out', 'lz-tdd-variant-b');
-const VARIANT_C_DIR = process.env.LZ_VARIANT_C_DIR || path.join(REPO_ROOT, 'out', 'lz-tdd-variant-c');
+// assert.
+const VARIANT_B_DIR = path.join(REPO_ROOT, 'out', 'lz-tdd-variant-b');
+const VARIANT_C_DIR = path.join(REPO_ROOT, 'out', 'lz-tdd-variant-c');
 
 // The canonical shared routing table's FILENAME, used only to instrument RETRIEVAL. This repo has
 // MEASURED zero-of-six retrieval on a cited reference, so under variants B and C a high pass rate at

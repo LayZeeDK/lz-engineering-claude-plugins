@@ -216,7 +216,9 @@ names-restored 95% Wilson interval (chance about 4.3), 3 of them Opus leaf-read 
 no-names text or acting on the rows was Lars's call (23.1-08-SUMMARY `## Verdict`); Claude recommended keeping the
 no-names text. Lars, 2026-12-03, verbatim: "1: OK" -- the shipped no-names text stays. Parts 4-8 ran without the heavy lock (Lars, 2026-12-03, verbatim: "Do not use heavy locks
 anymore. No other sessions are running."). Checks with tsc, both workspace checks and plugin validate --strict pass
-after the merge. D-05 send to the lz-oop session owed: that session is not running.
+after the merge. D-05 send to the lz-oop session owed: that session is not running. Done 2026-12-08 per Lars ("lz-oop" (now
+"OOdour") is not runnning in a session but you may leave a .scratch/*.md file in its repo"): the result path and
+verdict are in lz-oop's `.scratch/lz-tdd-names-ab-result.md`, left uncommitted there.
 Prior activity: 2026-12-01 -- Phase 23.1 wave 5 complete: 23.1-07 merged (ba731ca6). check-citations runs over
 plugins/lz-tdd inside `npm --prefix tools/evals run check` and also rejects `## Sources`, `Source:` lines,
 `.planning/` links, planning ids and `Phase N`; check-skills' own surname list is gone; planning ids and authoring

@@ -273,6 +273,7 @@ function copyCommandLine(files: Record<string, string>): string {
 
   mkdirSync(dirname(copy), { recursive: true });
   cpSync(join(import.meta.dirname, 'check-erasable-ts.ts'), copy);
+  cpSync(join(import.meta.dirname, 'is-main.ts'), join(dirname(copy), 'is-main.ts'));
 
   return copy;
 }

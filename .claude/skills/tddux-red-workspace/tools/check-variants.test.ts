@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-import { checkVariants, sourceStamp, treeStamp, variantAdditions } from './check-variants.ts';
+import { checkVariants, isMain, sourceStamp, treeStamp, variantAdditions } from './check-variants.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'check-variants-'));
 const staleLine =
@@ -43,6 +43,11 @@ function stampInputs() {
     },
   };
 }
+
+test('isMain passes import.meta.main through and refuses a Node.js that does not set it', () => {
+  assert.deepEqual([isMain(true, 'cli.ts'), isMain(false, 'cli.ts')], [true, false]);
+  assert.throws(() => isMain(undefined, 'cli.ts'), { message: 'cli.ts needs Node.js >= 22.18.0 (import.meta.main)' });
+});
 
 test('sourceStamp returns the same value twice on an unchanged tree', () => {
   const inputs = stampInputs();

@@ -8,7 +8,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { evalRepo, evalsRoots, readCaseYaml, readFrontmatter, readSuite, type Suite } from './cases.ts';
 import { gradeRun, readGraders, type Evidence, type GraderDef } from './grade.ts';
-import { isRecord, readJson } from './guards.ts';
+import { isMain, isRecord, readJson } from './guards.ts';
 import { git } from './stage.ts';
 
 // The prompt.md frontmatter keys the `claude plugin eval` loader accepts (measured 2026-11-25; an unknown key fails at
@@ -426,16 +426,7 @@ export function lintCases(repo: string): LintReport {
   return { problems, suites: suites.length, cases: cases.length, graders: used.size, fixtures };
 }
 
-// Below Node.js 22.18.0 import.meta.main is undefined, which would skip the lint and exit 0.
-// Stryker disable next-line ConditionalExpression: the guard is true only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
-// Stryker disable next-line BlockStatement: the block runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
-if (typeof import.meta.main !== 'boolean') {
-  // Stryker disable next-line StringLiteral: the message is thrown only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
-  // Stryker disable next-line CallExpression: the throw runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
-  throw new Error('check-cases.ts needs Node.js >= 22.18.0 (import.meta.main)');
-}
-
-if (import.meta.main) {
+if (isMain(import.meta.main, import.meta.filename)) {
   const report = lintCases(evalRepo(process.env));
 
   if (report.problems.length > 0) {

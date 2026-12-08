@@ -10,14 +10,14 @@
 // no-stale-marker guard (the D-14 inverse of `deferral`); filename-presence cross-link tokens folded
 // into `topics`; and a post-loop SEAM-02 block reading the shipped tddux-tpp/SKILL.md.
 //
-// Eleven FILES entries: the SKILL.md router (dir-override entry -- decision-procedure tokens + a
-// non-ignore ts fence + a no-stale-marker guard) plus the ten tddux-red references. The four co-edited
+// FILES holds one entry per tddux-red reference plus the SKILL.md router (dir-override entry --
+// decision-procedure tokens + a non-ignore ts fence + a no-stale-marker guard). The four co-edited
 // Phase-18 slices (three-laws-and-test-selection, test-structure-and-assertions,
 // vitest-typescript-mechanics, principle-backing) had their must-REMAIN Phase-18 deferral guards
 // FLIPPED to positive content topics + an `absent: /Phase 18/i` no-stale-marker guard; every
 // Phase-16/17 topic is kept as the regression floor.
 //
-// ELEVEN FILES entries as of quick-260729-lc9. A twelfth was added by quick-260728-j9m for the
+// One more FILES entry was added by quick-260728-j9m for the
 // cross-author test-double vocabulary map and is now REMOVED, together with the sha256 byte-identity
 // gate that policed its three per-skill copies: that material is scoped to development-time reference
 // only, so it no longer ships in any skill and the shipped tree carries no copy of it.
@@ -119,8 +119,8 @@ const readOrEmpty = (file) => (fs.existsSync(file) ? fs.readFileSync(file, "utf8
 // where one of those words is a genuine domain term rather than a draft marker.
 // labelPrefix = optional string prepended to this entry's AUTO-GENERATED labels (exists / fence /
 // scaffold), so a wholly NEW surface can be attributed as new work the same way its hand-written
-// topic labels are. Defaults to "" and is unset on all eleven pre-existing entries, whose reported
-// labels are therefore byte-unchanged.
+// topic labels are. Defaults to "" and is unset on every entry (one per tddux-red reference plus the
+// SKILL.md router), whose reported labels are therefore byte-unchanged.
 const FILES = [
   {
     name: "three-laws-and-test-selection.md",
@@ -408,8 +408,8 @@ let filesPresent = 0;
 
 for (const spec of FILES) {
   const filePath = path.join(spec.dir ?? REFERENCES, spec.name);
-  // Auto-generated labels carry the entry's optional labelPrefix (unset, so empty, on all eleven
-  // pre-existing entries) -- see the labelPrefix note above.
+  // Auto-generated labels carry the entry's optional labelPrefix (unset, so empty, on every entry)
+  // -- see the labelPrefix note above.
   const auto = (suffix) => `${spec.labelPrefix ?? ""}${spec.name}${suffix}`;
 
   if (!fs.existsSync(filePath)) {
@@ -531,7 +531,7 @@ report(
   tdduxRefactorPointsBack ? "" : "tddux-refactor skill carries no return pointer to the red step"
 );
 
-// Phase-17.1 D-05 honesty gate: no principle-backing.md row may be tagged "Owned;
+// Phase-17.1 D-05 honesty gate: no provenance/principle-backing-sources.md row may be tagged "Owned;
 // oracle-verified ..." while its Source cell still cites Kent Beck, Test-Driven Development by
 // Example (Access: book, summary-only, never gateable -- 17.1-CONTEXT.md D-05). Generic over the
 // whole table so a future tier-cell flip that forgets to also fix the Source cell trips this, not

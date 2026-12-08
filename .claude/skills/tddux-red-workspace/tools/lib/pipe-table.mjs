@@ -27,12 +27,10 @@
 // construction. The general rule, which every comment in this workspace's instruments follows: state
 // the invariant, not a number a later change can falsify.
 //
-// MEASURED against these tables at authoring time (2026-07-29), when they still lived in the shipped
-// principle-backing.md (deleted in 23.1.2), which is what made the narrow shape safe then:
-//   principle-backing.md    -- 37 lines start with `|`, every one splits to exactly 5 parts
-//     (3 columns), 2 separator rows, 2 header rows, 33 data rows, 0 empty data cells.
-// The two principle-backing tables share a column count and a header first cell, so ONE call returns
-// the data rows of BOTH. That is wanted: every guard over the provenance file asks about a row, not
+// INVARIANT of the current target, which is what keeps the narrow shape safe: every line of
+// provenance/principle-backing-sources.md that starts with `|` splits into exactly 3 cells (5 parts on
+// `|`), header and separator rows included. The two principle-backing tables share a column count
+// and a header first cell, so ONE call returns the data rows of BOTH. That is wanted: every guard over the provenance file asks about a row, not
 // about which of the two tables holds it.
 //
 // `scanTables` and `findLinkTargets`, by contrast, are GENERAL over any tree a caller hands them, so

@@ -4,8 +4,8 @@
 // bullet and repeats neither the phrase nor "is or means" (in any case), and neither its SKILL.md nor its references
 // keep the advise-only stance; lz-tdd-coach exists, links the doing skills' references in place, and holds only ASCII,
 // the public contact and short quotes; every
-// skill's listing text (its description, plus one space and its when_to_use when it has one) fits the skill listing,
-// and the lz-refactor and lz-tdd-coach descriptions carry the hand-off phrase.
+// skill's description fits the skill listing, no skill has a when_to_use key (trigger text belongs in the
+// description), and the lz-refactor and lz-tdd-coach descriptions carry the hand-off phrase.
 // Names of people are check-citations.ts's job, from ATTRIBUTION.md.
 // Repository-only; nothing here ships with the plugin.
 //
@@ -31,8 +31,7 @@ const modesHeading = '## Two modes';
 const handOffPhrase = 'as a definition rather than as which one fits the code';
 const coachSkill = 'lz-tdd-coach';
 const pluginRoot = 'plugins/lz-tdd';
-// The skill listing appends when_to_use to the description and truncates the pair past this many characters. The
-// one-character separator counted between the two is an assumption (RESEARCH A2), not a measured fact.
+// The skill listing truncates a description past this many characters.
 const descriptionCap = 1536;
 // A double-quoted run this long reads as a verbatim quote, which the public repo keeps out (check-hygiene.mjs's limit).
 const quoteLimit = 120;
@@ -159,10 +158,6 @@ export function skillDescription(text: string): string | null {
   return frontmatterScalar(text, 'description');
 }
 
-export function skillWhenToUse(text: string): string | null {
-  return frontmatterScalar(text, 'when_to_use');
-}
-
 // The lz-refactor and lz-tdd-coach descriptions split an explain ask from a pick ask with the same words as the bodies.
 function checkDescriptionHandOff(path: string, text: string, problems: string[]): void {
   const description = skillDescription(text);
@@ -174,20 +169,13 @@ function checkDescriptionHandOff(path: string, text: string, problems: string[])
 
 function checkDescription(path: string, text: string, problems: string[]): void {
   const description = skillDescription(text);
-  const whenToUse = skillWhenToUse(text);
 
-  if (whenToUse === null && frontmatterLines(text).some((line) => line.startsWith('when_to_use:'))) {
-    problems.push(`${path}: when_to_use is empty`);
+  if (frontmatterLines(text).some((line) => line.startsWith('when_to_use:'))) {
+    problems.push(`${path}: when_to_use is not supported; put trigger text in the description`);
   }
 
   if (description === null) {
     problems.push(`${path}: no description`);
-  } else if (whenToUse !== null) {
-    const length = description.length + 1 + whenToUse.length;
-
-    if (length > descriptionCap) {
-      problems.push(`${path}: description plus when_to_use is ${String(length)} chars (cap ${String(descriptionCap)})`);
-    }
   } else if (description.length > descriptionCap) {
     problems.push(`${path}: description is ${String(description.length)} chars (cap ${String(descriptionCap)})`);
   }

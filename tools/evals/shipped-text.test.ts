@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
+import { muirTestEach } from '@muirjs/madrox-node-test';
+
 import { countMatches, located, matches, scannedFiles } from './shipped-text.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-shipped-text-')).replaceAll('\\', '/');
@@ -30,6 +32,13 @@ test('a hit is located by line and column, with single spaces, and a hit inside 
   const found = matches('Intro.\nSee Jo\n  Ash; Ash again.', [/Jo\s+Ash/g, /Ash/g]);
 
   assert.deepEqual(located('notes.md', found), ['notes.md:2:5: Jo Ash', 'notes.md:3:8: Ash']);
+});
+
+muirTestEach([
+  [[/Jo/g, /Jo\s+Ash/g]],
+  [[/Jo\s+Ash/g, /Jo/g]],
+])('of two hits that start together, the longer is kept whichever pattern comes first (%s)', (patterns) => {
+  assert.deepEqual(matches('Jo Ash', patterns), [{ line: 1, column: 1, text: 'Jo Ash' }]);
 });
 
 test('a pattern without the g flag is refused, not counted', () => {
@@ -69,10 +78,34 @@ test('named files and folders are scanned, each file once', () => {
   });
 });
 
-test('a plugin.json is scanned like a Markdown file, and a .ts or .txt file or Markdown inside node_modules is not', () => {
+test('a named file is scanned, and the files come back sorted whatever order the paths are named in', () => {
+  const dir = repo({ 'skills/a/SKILL.md': 'x', 'skills/b/SKILL.md': 'y' });
+
+  assert.deepEqual(scannedFiles(dir, ['plugins/tddux/skills/b/SKILL.md']), { problems: [], files: ['plugins/tddux/skills/b/SKILL.md'] });
+  assert.deepEqual(scannedFiles(dir, ['plugins/tddux/skills/b', 'plugins/tddux/skills/a']), {
+    problems: [],
+    files: ['plugins/tddux/skills/a/SKILL.md', 'plugins/tddux/skills/b/SKILL.md'],
+  });
+});
+
+test('two named folders with nothing to scan are named in one problem', () => {
+  const dir = repo({ 'a/x.ts': '', 'b/y.ts': '' });
+
+  assert.deepEqual(scannedFiles(dir, ['plugins/tddux/a', 'plugins/tddux/b']), { problems: ['no file to scan under plugins/tddux/a, plugins/tddux/b'], files: [] });
+});
+
+test('a node_modules folder named as the folder to walk is not scanned either', () => {
+  const dir = repo({ 'node_modules/dep/README.md': 'x' });
+
+  assert.deepEqual(scannedFiles(`${dir}/plugins/tddux`, ['node_modules']), { problems: ['no file to scan under node_modules'], files: [] });
+});
+
+test('a plugin.json is scanned like a Markdown file, and a .ts, .txt, .mdx or .jsonc file or Markdown inside node_modules is not', () => {
   const dir = repo({
     '.claude-plugin/plugin.json': '{}',
+    '.claude-plugin/plugin.jsonc': '{}',
     'notes.md': 'x',
+    'notes.mdx': 'x',
     'src/sample.ts': '// x',
     'notes.txt': 'x',
     'node_modules/dep/README.md': 'x',

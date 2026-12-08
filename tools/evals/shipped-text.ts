@@ -30,7 +30,7 @@ export function matches(text: string, patterns: readonly RegExp[]): Hit[] {
   const found = patterns
     .flatMap((pattern) => [...text.matchAll(pattern)])
     .sort((left, right) => left.index - right.index || right[0].length - left[0].length);
-  let end = 0;
+  let end = -Infinity;
 
   return found.flatMap((match) => {
     if (match.index < end) {
@@ -40,12 +40,14 @@ export function matches(text: string, patterns: readonly RegExp[]): Hit[] {
     end = match.index + match[0].length;
     const line = lineStarts.findLastIndex((start) => start <= match.index);
 
-    return [{ line: line + 1, column: match.index - (lineStarts[line] ?? 0) + 1, text: match[0].replace(/\s+/g, ' ') }];
+    // lineStarts holds 0, so the line is never -1.
+    return [{ line: line + 1, column: match.index - Number(lineStarts[line]) + 1, text: match[0].replace(/\s+/g, ' ') }];
   });
 }
 
-// The text a user reads, found by walking a folder: the Markdown and the plugin manifest.
-const shippedText = /(?:^|\/)(?:[^/]+\.md|plugin\.json)$/;
+// The text a user reads, found by walking a folder: the Markdown and the plugin manifest. A walked path always holds
+// the folder and a slash.
+const shippedText = /\/(?:[^/]+\.md|plugin\.json)$/;
 const insideDependencies = /(?:^|\/)node_modules\//;
 
 export interface ScannedFiles {

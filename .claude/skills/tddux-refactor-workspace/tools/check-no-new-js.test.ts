@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 
 import { findScriptViolations, listWorkspaceFiles, parseGrandfatherList } from './check-no-new-js.ts';
 
@@ -145,4 +146,66 @@ test('listWorkspaceFiles returns an empty list for a repository with nothing und
   write('README.md');
 
   assert.deepEqual(listWorkspaceFiles(repo), []);
+});
+
+const tools = '.claude/skills/tddux-refactor-workspace/tools';
+
+// The command line climbs four folders from tools/, so a copy at the same depth checks the scratch repository.
+function copyCommandLine(grandfathered: string, files: readonly string[]): string {
+  const { repo, write } = scratchRepo();
+  const copy = join(repo, tools, 'check-no-new-js.ts');
+
+  write(`${tools}/grandfathered-js.txt`, grandfathered);
+
+  for (const file of files) {
+    write(file);
+  }
+
+  cpSync(join(import.meta.dirname, 'check-no-new-js.ts'), copy);
+
+  return copy;
+}
+
+function runCommandLine(grandfathered: string, files: readonly string[]): { status: number | null; stdout: string } {
+  const { status, stdout } = spawnSync(process.execPath, [copyCommandLine(grandfathered, files)], {
+    encoding: 'utf8',
+    env: { ...process.env },
+  });
+
+  return { status, stdout };
+}
+
+test('the command line passes a repository whose scripts are all grandfathered and present', () => {
+  const kept = `${workspace}/kept.mjs`;
+
+  assert.deepEqual(runCommandLine(`${kept}\n`, [kept]), { status: 0, stdout: 'check-no-new-js: 0 new, 0 stale\n' });
+});
+
+test('the command line fails on a new .mjs under a workspace and names it', () => {
+  const added = `${workspace}/new.mjs`;
+
+  assert.deepEqual(runCommandLine('', [added]), {
+    status: 1,
+    stdout: `new script, port it to erasable .ts: ${added}\ncheck-no-new-js: 1 new, 0 stale\n`,
+  });
+});
+
+test('the command line fails on a grandfathered file that is gone and names it', () => {
+  const gone = `${workspace}/gone.mjs`;
+
+  assert.deepEqual(runCommandLine(`${gone}\n`, []), {
+    status: 1,
+    stdout: `grandfathered file is gone, remove its line: ${gone}\ncheck-no-new-js: 0 new, 1 stale\n`,
+  });
+});
+
+test('importing the command line without running it as the entry prints nothing and exits 0', () => {
+  const copy = copyCommandLine(`${workspace}/gone.mjs\n`, [`${workspace}/new.mjs`]);
+  const { status, stdout } = spawnSync(
+    process.execPath,
+    ['--input-type=module', '--eval', `await import(${JSON.stringify(pathToFileURL(copy).href)});`],
+    { encoding: 'utf8', env: { ...process.env } },
+  );
+
+  assert.deepEqual({ status, stdout }, { status: 0, stdout: '' });
 });

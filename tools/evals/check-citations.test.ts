@@ -7,7 +7,7 @@ import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { evalRepo } from './cases.ts';
-import { argumentTrees, creditNeedles, lintCitations } from './check-citations.ts';
+import { argumentTrees, conceptNames, creditNeedles, lintCitations, ordinaryWords } from './check-citations.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-check-citations-')).replaceAll('\\', '/');
 
@@ -612,6 +612,134 @@ test('a surname that is not an ordinary word is still reported in a hyphenated c
     byLine(citations({ 'notes.md': 'An ash-up, a `quill()` call and https://example.org/joashwind/.' })),
     ['1 ash', '1 quill', '1 ash'],
   );
+});
+
+test('each allowlisted concept and ordinary word says why in words', () => {
+  assert.deepEqual(
+    [...conceptNames, ...ordinaryWords].filter(({ reason }) => !/^[a-z].* [a-z]+/.test(reason)),
+    [],
+  );
+});
+
+test('a chapter number of two digits is reported whole', () => {
+  assert.deepEqual(byLine(citations({ 'notes.md': 'See Ch. 12 and chapter 10.' })), ['1 Ch. 12', '1 chapter 10']);
+});
+
+test('only a trailing "et al." is dropped from the authors', () => {
+  assert.deepEqual(creditNeedles(attribution({ books: '- Gamma et al. and Helm, _Two Words_ (1994).' }), []).authors, [
+    'Gamma et al.',
+    'Helm',
+    'Pat Quill',
+    'Sam Wren',
+  ]);
+});
+
+test('a book title is read after the authors, so italics in an author name add no title', () => {
+  assert.deepEqual(creditNeedles(attribution({ books: '- Jo _Ash_, _Two Words_ (2001).' }), []).titles, ['Two Words', 'Quiet Talk', 'Plain Piece']);
+});
+
+test('a book with no author, a talk with no colon and a line that is no list item are each a problem', () => {
+  assert.deepEqual(
+    creditNeedles(
+      attribution({
+        books: '- , _Two Words_ (2001).',
+        talks: '- Pat Quill, Quiet Talk (2010).',
+        articles: '- Sam Wren: Plain Piece (2003).\nKim Vale:  Second (2011).',
+      }),
+    ).problems,
+    [
+      'plugins/tddux/ATTRIBUTION.md:5: unreadable credit "- , _Two Words_ (2001)."',
+      'plugins/tddux/ATTRIBUTION.md:9: unreadable credit "- Pat Quill, Quiet Talk (2010)."',
+      'plugins/tddux/ATTRIBUTION.md:14: unreadable credit "Kim Vale:  Second (2011)."',
+    ],
+  );
+});
+
+test('an indented line joins only a list item above it, and a line of spaces is blank', () => {
+  assert.deepEqual(
+    creditNeedles(attribution({ books: '- Jo Ash, _Two Words_ (2001).\n   \n- Lee Rowe, _Other Title_ (2002).\nNotes on the list.\n  continued here' }))
+      .problems,
+    [
+      'plugins/tddux/ATTRIBUTION.md:8: unreadable credit "Notes on the list."',
+      'plugins/tddux/ATTRIBUTION.md:9: unreadable credit "  continued here"',
+    ],
+  );
+});
+
+test('works apart by more than one space and a line ending in spaces still give their titles', () => {
+  assert.deepEqual(creditNeedles(attribution({ talks: '- Jo Ash: First Talk (2010);  Second Piece (2012).  ' }), []).titles, [
+    'Two Words: A Subtitle',
+    'Two Words',
+    'First Talk',
+    'Second Piece',
+    'Plain Piece',
+  ]);
+});
+
+test('an ATTRIBUTION.md with carriage returns alone as line endings yields the same needles', () => {
+  assert.deepEqual(creditNeedles(attribution().replaceAll('\n', '\r'), []), creditNeedles(attribution(), []));
+});
+
+test('a heading counts only at the start of a line', () => {
+  assert.deepEqual(creditNeedles(attribution({ books: '- Jo Ash, _Two Words_ (2001), see ## Other' }), []), {
+    titles: ['Two Words', 'Quiet Talk', 'Plain Piece'],
+    authors: ['Jo Ash', 'Pat Quill', 'Sam Wren'],
+    problems: [],
+  });
+});
+
+test('a "The" inside the words before " of " still makes them a title form', () => {
+  assert.deepEqual(creditNeedles(attribution({ books: '- Jo Ash, _Go The Way of Code_ (2001).' }), []).titles, [
+    'Go The Way of Code',
+    'Go The Way',
+    'Quiet Talk',
+    'Plain Piece',
+  ]);
+});
+
+test('only a leading "The" is dropped before a title is compared with a concept', () => {
+  assert.deepEqual(creditNeedles(attribution({ books: '- Jo Ash, _Big The Way_ (2001).' }), [{ name: 'Big Way', reason: 'a test concept' }]).titles, [
+    'Big The Way',
+    'Quiet Talk',
+    'Plain Piece',
+  ]);
+});
+
+test('the author of a commit, function, class, method or module, singular or after "a", is ordinary prose', () => {
+  const text = 'the author of a commit, the author of the function, the author of the class, the author of the method, the author of the module.';
+
+  assert.deepEqual(citations({ 'notes.md': text }), []);
+});
+
+test('a surname is the last word of a name of three words', () => {
+  assert.deepEqual(byLine(citations({ 'ATTRIBUTION.md': attribution({ articles: '- Lee Ann Rowe: Plain Piece (2003).' }), 'notes.md': 'Ann and Rowe.' })), [
+    '1 Rowe',
+  ]);
+});
+
+test('a ? inside a title is part of it; only a closing one is optional', () => {
+  assert.deepEqual(byLine(citations({ 'ATTRIBUTION.md': attribution({ talks: '- Pat Quill: Why? Not Now (2010).' }), 'notes.md': 'Why? Not Now here.' })), [
+    '1 Why? Not Now',
+  ]);
+});
+
+test('a title with no closing mark matches no longer word', () => {
+  assert.deepEqual(citations({ 'notes.md': 'Two Wordss here.' }), []);
+});
+
+test('a title of exactly three words matches in any case', () => {
+  assert.deepEqual(
+    byLine(citations({ 'ATTRIBUTION.md': attribution({ talks: '- Pat Quill: Long Quiet Talk (2010).' }), 'notes.md': 'a long quiet talk here.' })),
+    ['1 long quiet talk'],
+  );
+});
+
+test('a single problem in ATTRIBUTION.md stops the scan', () => {
+  assert.deepEqual(lintCitations(repo({ 'ATTRIBUTION.md': attribution({ books: '' }), 'notes.md': 'Pat Quill spoke.' })), {
+    problems: ['plugins/tddux/ATTRIBUTION.md: no credit under "## Books"'],
+    citations: [],
+    files: 0,
+  });
 });
 
 test('a title holding a regex metacharacter matches only its literal text', () => {

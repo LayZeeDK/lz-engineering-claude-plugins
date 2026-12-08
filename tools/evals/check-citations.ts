@@ -26,7 +26,7 @@ const attributionPath = `${pluginRoot}/ATTRIBUTION.md`;
 
 // A credited title or name that is also the usual name of a concept the plugin keeps, as a reader would search for
 // it, is not a needle. Each entry is a visible decision with its reason.
-const conceptNames: readonly Concept[] = [
+export const conceptNames: readonly Concept[] = [
   { name: 'Transformation Priority Premise', reason: 'the name of the ordering tddux-tpp applies; the skill is named for it' },
   { name: 'Test Desiderata', reason: 'the usual name of the list of properties a good test has' },
   { name: 'Test-Driven Development', reason: 'the name of the practice the whole plugin serves' },
@@ -39,8 +39,6 @@ interface Credit {
   readonly titles: readonly string[];
 }
 
-const unreadable: Credit = { authors: [], titles: [] };
-
 function names(list: string): string[] {
   return list
     .replace(/ et al\.$/, '')
@@ -48,37 +46,36 @@ function names(list: string): string[] {
     .filter((name) => name !== '');
 }
 
-// A book: "Ash and Rowe, _Title: A Subtitle_, 2nd edition (2001)."
+// A book: "Ash and Rowe, _Title: A Subtitle_, 2nd edition (2001)." Without ", _" there is no title: the search for one
+// starts at the last character.
 function bookCredit(item: string): Credit {
   const end = item.indexOf(', _');
 
-  if (end < 0) {
-    return unreadable;
-  }
-
-  return { authors: names(item.slice(0, end)), titles: [...item.slice(end).matchAll(/_([^_]+)_/g)].map(([, title = '']) => title) };
+  return { authors: names(item.slice(0, end)), titles: [...item.slice(end).matchAll(/_([^_]+)_/g)].map(([, title]) => String(title)) };
 }
+
+const authorSeparator = ': ';
 
 // A talk or article: "Ash: First Title (2010); Second Title; a description of untitled work." A work that starts with a
 // lower-case word describes rather than names, and so does ", a video series" after a title.
-function workCredit(item: string): Credit {
-  const end = item.indexOf(': ');
+function workCredit(item: string): Credit | undefined {
+  const end = item.indexOf(authorSeparator);
 
-  if (end < 0) {
-    return unreadable;
+  if (end === -1) {
+    return undefined;
   }
 
   const titles = item
-    .slice(end + 2)
+    .slice(end + authorSeparator.length)
     .split('; ')
     .map((work) => work.trim())
     .filter((work) => !/^[a-z]/.test(work))
-    .map((work) => work.replace(/, [a-z].*$/, '').replace(/^(.+?)(?: \(\d{4}\))?\.?$/, '$1'));
+    .map((work) => work.replace(/, [a-z].*/, '').replace(/(.+?)(?: \(\d{4}\))?\.?$/, '$1'));
 
   return { authors: names(item.slice(0, end)), titles };
 }
 
-const creditSections: ReadonlyMap<string, (item: string) => Credit> = new Map([
+const creditSections: ReadonlyMap<string, (item: string) => Credit | undefined> = new Map([
   ['Books', bookCredit],
   ['Talks, interviews and podcasts', workCredit],
   ['Articles', workCredit],
@@ -115,19 +112,20 @@ function entries(text: string): Entry[] {
 function readCredits(text: string): { credits: Credit[]; problems: string[] } {
   const credits: Credit[] = [];
   const problems: string[] = [];
-  const counts = new Map<string, number>();
-  let section = '';
-  let read: ((item: string) => Credit) | undefined;
+  // The credit sections found, and those with an entry under them.
+  const found = new Set<string>();
+  const filled = new Set<string>();
+  let section: { readonly name: string; readonly read: (item: string) => Credit | undefined } | undefined;
 
   for (const { line, text: entry } of entries(text)) {
-    const heading = /^## (.*)$/.exec(entry)?.[1];
+    const heading = /^## (.*)/.exec(entry)?.[1];
 
     if (heading !== undefined) {
-      section = heading;
-      read = creditSections.get(heading);
+      const read = creditSections.get(heading);
+      section = read === undefined ? undefined : { name: heading, read };
 
       if (read !== undefined) {
-        counts.set(heading, 0);
+        found.add(heading);
       } else if (!otherSections.has(heading)) {
         problems.push(`${attributionPath}:${String(line)}: unknown heading "${heading}"`);
       }
@@ -135,14 +133,14 @@ function readCredits(text: string): { credits: Credit[]; problems: string[] } {
       continue;
     }
 
-    if (read === undefined) {
+    if (section === undefined) {
       continue;
     }
 
-    counts.set(section, (counts.get(section) ?? 0) + 1);
-    const credit = entry.startsWith('- ') ? read(entry.slice(2)) : unreadable;
+    filled.add(section.name);
+    const credit = entry.startsWith('- ') ? section.read(entry.slice(2)) : undefined;
 
-    if (credit.authors.length === 0 || credit.titles.length === 0) {
+    if (credit === undefined || credit.authors.length === 0 || credit.titles.length === 0) {
       problems.push(`${attributionPath}:${String(line)}: unreadable credit ${JSON.stringify(entry)}`);
     } else {
       credits.push(credit);
@@ -150,11 +148,9 @@ function readCredits(text: string): { credits: Credit[]; problems: string[] } {
   }
 
   for (const name of creditSections.keys()) {
-    const count = counts.get(name);
-
-    if (count === undefined) {
+    if (!found.has(name)) {
       problems.push(`${attributionPath}: no "## ${name}" heading`);
-    } else if (count === 0) {
+    } else if (!filled.has(name)) {
       problems.push(`${attributionPath}: no credit under "## ${name}"`);
     }
   }
@@ -171,7 +167,7 @@ const subtitleSeparator = /: |, /;
 function titleForms(title: string): string[] {
   const short = title.split(subtitleSeparator)[0] ?? title;
   const beforeOf = short.split(' of ')[0] ?? short;
-  const forms = [...new Set([title, short, ...(/\s/.test(beforeOf.replace(/^The /, '')) ? [beforeOf] : [])])];
+  const forms = [...new Set([title, short, ...(/^The \S+$/.test(beforeOf) ? [] : [beforeOf])])];
 
   return forms.flatMap((form) => (form.startsWith('The ') ? [form, form.slice(4)] : [form])).filter((form) => /\s/.test(form));
 }
@@ -216,7 +212,7 @@ export interface OrdinaryWord {
 // A credited surname that is also an ordinary word counts as a token only inside a path, so "wake-up", `wake()` and
 // "northwind" stay; the full name, the surname as written and in all caps in prose, and a path holding it still count.
 // Each entry is a visible decision with its reason.
-const ordinaryWords: readonly OrdinaryWord[] = [
+export const ordinaryWords: readonly OrdinaryWord[] = [
   { token: 'wake', reason: 'an ordinary word, as in "wake-up" and a `wake()` call' },
   { token: 'north', reason: 'an ordinary word, as in a "north-south" split' },
   { token: 'helm', reason: 'an ordinary word, and the name of a deployment tool a code span may hold' },

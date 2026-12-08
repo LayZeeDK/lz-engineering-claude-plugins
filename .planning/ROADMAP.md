@@ -72,7 +72,7 @@ validation deps live only in a dev-only eval workspace.
 - [x] **Phase 23.1.1: Sonnet trigger lift for lz-refactor and lz-tdd-coach** (INSERTED 2026-12-01) (completed 2026-12-06)
 - [x] **Phase 23.1.2: Reference-reading lift for lz-tdd skills** (INSERTED 2026-12-03) (completed 2026-12-07)
 - [x] **Phase 23.2: TDDux identity** (INSERTED 2026-11-26) (completed 2026-12-08)
-- [ ] **Phase 23.2.1: Mutation score 100 for every milestone mutation config, measured in CI** (INSERTED 2026-12-08)
+- [x] **Phase 23.2.1: Mutation score 100 for every milestone mutation config, measured in CI** (INSERTED 2026-12-08) (completed 2026-12-08)
 
 ## Phase Details
 
@@ -766,22 +766,22 @@ survived and 192 no coverage over nine shards, test-code 1 no coverage; tddux-re
 90 no coverage; tddux-red-workspace src 19 survived and 27 no coverage; both workspace test-code configs at 100.
 **Requirements**: none (milestone audit OW-01)
 **Depends on:** Phase 23.2
-**Plans:** 13 plans
+**Plans:** 13/13 plans complete
 
 Plans:
-- [ ] 23.2.1-01-PLAN.md -- break 100 on both workspace test-code configs with a CI positive control; drift guard for the three stryker.base.ts copies (wave 1)
-- [ ] 23.2.1-02-PLAN.md -- eval.ts process blocks lifted and its mutants killed, row c wall clock measured (wave 1)
-- [ ] 23.2.1-03-PLAN.md -- red workspace check-variants.ts lifted and killed; red src config at break 100 (wave 2)
-- [ ] 23.2.1-04-PLAN.md -- refactor workspace check-no-new-js.ts lifted, check-erasable-ts.ts killed (wave 2)
-- [ ] 23.2.1-05-PLAN.md -- refactor workspace verify-scaffold.mjs killed; refactor src config at break 100 (wave 3)
-- [ ] 23.2.1-06-PLAN.md -- run-set.ts and plugin-eval.ts spawn blocks lifted and killed, rows a and d (wave 3)
-- [ ] 23.2.1-07-PLAN.md -- slim.ts block lifted, bashOf platform parameter, slim.ts and trace.ts killed, row g (wave 4)
-- [ ] 23.2.1-08-PLAN.md -- tarCommand platform choice, stage.ts and cases.ts killed, rows b and e (wave 4)
-- [ ] 23.2.1-09-PLAN.md -- check-cases.ts command line lifted, withLocalBin platform parameter, templates.ts, grade.ts and check-cases.ts killed, rows f and h (wave 5)
-- [ ] 23.2.1-10-PLAN.md -- check-citations, check-names and check-provenance command lines lifted and killed, row i part one (wave 5)
-- [ ] 23.2.1-11-PLAN.md -- check-skills and port-cases command lines lifted; aggregate and shipped-text killed; row i complete (wave 6)
-- [ ] 23.2.1-12-PLAN.md -- Windows-only remainder, after Lars chooses how (D-13 checkpoint) (wave 6)
-- [ ] 23.2.1-13-PLAN.md -- break 100 in the three bases, overrides dropped, workflow trigger and cache fixes, final gate on both workflows (wave 7)
+- [x] 23.2.1-01-PLAN.md -- break 100 on both workspace test-code configs with a CI positive control; drift guard for the three stryker.base.ts copies (wave 1)
+- [x] 23.2.1-02-PLAN.md -- eval.ts process blocks lifted and its mutants killed, row c wall clock measured (wave 1)
+- [x] 23.2.1-03-PLAN.md -- red workspace check-variants.ts lifted and killed; red src config at break 100 (wave 2)
+- [x] 23.2.1-04-PLAN.md -- refactor workspace check-no-new-js.ts lifted, check-erasable-ts.ts killed (wave 2)
+- [x] 23.2.1-05-PLAN.md -- refactor workspace verify-scaffold.mjs killed; refactor src config at break 100 (wave 3)
+- [x] 23.2.1-06-PLAN.md -- run-set.ts and plugin-eval.ts spawn blocks lifted and killed, rows a and d (wave 3)
+- [x] 23.2.1-07-PLAN.md -- slim.ts block lifted, bashOf platform parameter, slim.ts and trace.ts killed, row g (wave 4)
+- [x] 23.2.1-08-PLAN.md -- tarCommand platform choice, stage.ts and cases.ts killed, rows b and e (wave 4)
+- [x] 23.2.1-09-PLAN.md -- check-cases.ts command line lifted, withLocalBin platform parameter, templates.ts, grade.ts and check-cases.ts killed, rows f and h (wave 5)
+- [x] 23.2.1-10-PLAN.md -- check-citations, check-names and check-provenance command lines lifted and killed, row i part one (wave 5)
+- [x] 23.2.1-11-PLAN.md -- check-skills and port-cases command lines lifted; aggregate and shipped-text killed; row i complete (wave 6)
+- [x] 23.2.1-12-PLAN.md -- Windows-only remainder, after Lars chooses how (D-13 checkpoint) (wave 6)
+- [x] 23.2.1-13-PLAN.md -- break 100 in the three bases, overrides dropped, workflow trigger and cache fixes, final gate on both workflows (wave 7)
 
 ### Phase 999.1: tddux@0.0.4 -- tddux-audit, tddux-review and explain-on-demand; agent-loop cost and speed (BACKLOG)
 

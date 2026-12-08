@@ -4,12 +4,12 @@ milestone: tddux@0.0.3
 milestone_name: tddux-red Skill (RED phase) (Phases 15-22)
 current_phase: 23.2.1
 current_phase_name: Mutation score 100 for every milestone mutation config, measured in CI
-status: executing
-stopped_at: Phase 23.2.1 planned (13 plans, 7 waves; plan check passed with 0 blockers), ready to execute
-last_updated: "2026-12-08T11:44:23.687Z"
+status: completed
+stopped_at: Phase 23.2.1 complete -- all phases complete, milestone close next (/lars-review round)
+last_updated: "2026-12-08T22:58:07.324Z"
 last_activity: 2026-12-08
-last_activity_desc: Phase 23.2.1 execution started
-state_head: 6c4d34d912af3afa70481548fbe5c50befcb9e54
+last_activity_desc: Phase 23.2.1 complete
+state_head: 00878012608f4385004a29d3be661a24521c7388
 progress:
   total_phases: 16
   completed_phases: 13
@@ -50,8 +50,9 @@ measured against it and does NOT catch it. The standing lesson now extends one l
 written by a previous session is the author's reading too, so measure the PREMISE, not just the fix.
 
 
-Phase: 23.2.1 (Mutation score 100 for every milestone mutation config, measured in CI) -- EXECUTING
-code review fixed, security 55/55, validation nyquist-compliant, learnings extracted). Next: the milestone close
+Phase: 23.2.1 (Mutation score 100 for every milestone mutation config, measured in CI) -- COMPLETE 2026-12-08
+(verified 9/9 twice, code review fixed CR-01 and WR-01..05, security threats_open 0, validation nyquist-compliant,
+learnings extracted). Earlier phase 23.2: code review fixed, security 55/55, validation nyquist-compliant, learnings extracted). Next: the milestone close
 (audit, mutation 100% in CI, /lars-review round, final CI, PR #3 update). 13 plans in 5 waves (c6f05d40..): history
 readers, muir Stryker switch, shipped-text carry-ins, name guard + marketplace spike, when_to_use removal (wave 1); madrox table
 tests, workspace mutation (wave 2); mechanical rename (wave 3); identity text + guard in CI, live planning docs,
@@ -93,7 +94,7 @@ threats_open 0 (2ca0123), validation nyquist-compliant (b28befd), learnings extr
 77.43; 100 owed at milestone end (Pending Todos).
 Earlier phase: 22 (three-way-classifier-correctness-lz-refactor-lz-red) -- 8 of 8 plans executed and merged;
 `gsd-verifier` passed 8/8. HALTED at the blocking-human gate; PR #3 stays held (D-24).
-Plan: 13 of 13 merged (01-13); post-execution gates next (verify, code review, secure, validate, learnings)
+Plan: 13 of 13 merged (01-13); all post-execution gates passed
 **THE ROUND THAT MATTERED:** the acceptance review BLOCKED the first close. `lz-refactor/SKILL.md`'s
 intro paragraph still routed behavior changes straight to `lz-tpp`, omitting the two-hop its own
 frontmatter, narrative and branch (c) all state -- the exact dead end ROADMAP SC1 names, surviving in
@@ -114,7 +115,7 @@ PASS at the wave-1 RED baseline to 2 FAIL / 52 PASS after wave 2, and the two su
 22-04's targets (`beck-seam` scan floor; `laws-classify` bare catch-all). All nine corpus cases now
 have exactly one owner, c6 is not regressed, and descriptions sit at lz-red 1439 / lz-tpp 840 /
 lz-refactor 1369 against the 1536 cap.
-Status: Executing Phase 23.2.1
+Status: All phases complete
 Artifacts:
 22-CONTEXT.md + 22-DISCUSSION-LOG.md (d0a8b03), 22-RESEARCH.md (de101bf), 22-VALIDATION.md +
 context amendments (17173c2), 22-PATTERNS.md (3bf4d3b), 7 plans (2dcc1af) + targeted revision
@@ -177,7 +178,11 @@ it. 4: OK 5: OK"):
   core (srvx pair, apply-lz-red pair, apply-lz-tpp trio, apply-lz-refactor pair) plus the six doing suites, 21.74 USD
   a tree, 43.48 both, 47.83 with 10%, cap 51 USD; triggers, renames and the rest go to separate runs later.
   Lars, 2026-12-01, verbatim: "1: OK". Plan 08's Task 1 run set (option C, 65b928d0) is superseded by this design.
-Last activity: 2026-12-08 -- Phase 23.2.1 plan 13 merged (646e5415; break 100 in the three stryker.base.ts files,
+Last activity: 2026-12-08 -- Phase 23.2.1 complete: verification passed 9/9 (re-run after the review fixes, 00878012),
+  code review (1 critical, 5 warnings) fixed in 08ae0b58 with runs 48173260612 and 48173268369 at 0 live,
+  SECURITY threats_open 0 (2086eb62), VALIDATION nyquist-compliant (7cae3236), LEARNINGS 24 items (67a3b46f).
+  Next: milestone close (/lars-review round, final CI, PR #3 update; merge waits for Lars).
+  Earlier: plan 13 merged (646e5415; break 100 in the three stryker.base.ts files,
   four per-config overrides dropped, workflow push paths cover every key input; final runs on 9d7aa1bb: Evals mutation
   48162364423 10/10 jobs at break 100, Workspace mutation 48162370231 4/4; all 14 reports 0 live). All 13 plans merged.
   Earlier: plan 12 merged (27e38fab; D-13 option-c per Lars "1. D-13: OK": killTree
@@ -380,7 +385,7 @@ Prior entry: 2026-07-29 -- **THE FIX LOOP IS STOPPED, AWAITING AN OWNER DECISION
 
 **Velocity:**
 
-- Total plans completed: 100 (lz-tdd@0.0.1)
+- Total plans completed: 113 (lz-tdd@0.0.1)
 - Average duration: - min
 - Total execution time: 0.0 hours
 
@@ -409,6 +414,7 @@ Prior entry: 2026-07-29 -- **THE FIX LOOP IS STOPPED, AWAITING AN OWNER DECISION
 | 23.1.1 | 11 | - | - |
 | 23.1.2 | 4 | - | - |
 | 23.2 | 13 | - | - |
+| 23.2.1 | 13 | - | - |
 
 **Recent Trend:**
 
@@ -992,7 +998,7 @@ Items acknowledged and carried forward from previous milestone close:
 
 Last session: 2026-11-29 (resumed on Lars's word, AFK; log in
 .planning/phases/23-agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact/23-AFK-LOG.md)
-Stopped at: Phase 23.2 complete -- all phases complete, milestone close next
+Stopped at: Phase 23.2.1 complete -- all phases complete, milestone close next
 Resume file: none (HANDOFF.json and .continue-here.md retired at resume)
 Earlier session: 2026-11-25 (AFK run, `/gsd-plan-phase 22.1`; log in .planning/afk/afk-run-2026-11-25.md)
 Earlier: Phase 22.1 context gathered (31d105d); D-11 settled by Lars ("D-11, which suites get ported: OK", option B).

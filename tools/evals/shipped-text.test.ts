@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
-import { located, matches, scannedFiles } from './shipped-text.ts';
+import { countMatches, located, matches, scannedFiles } from './shipped-text.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'lz-evals-shipped-text-')).replaceAll('\\', '/');
 
@@ -30,6 +30,14 @@ test('a hit is located by line and column, with single spaces, and a hit inside 
   const found = matches('Intro.\nSee Jo\n  Ash; Ash again.', [/Jo\s+Ash/g, /Ash/g]);
 
   assert.deepEqual(located('notes.md', found), ['notes.md:2:5: Jo Ash', 'notes.md:3:8: Ash']);
+});
+
+test('a hit counts once, also for a pattern with a capture group', () => {
+  assert.equal(countMatches('a ab b ab', /a(b)/g), 2);
+});
+
+test('a pattern without the g flag is refused, not counted', () => {
+  assert.throws(() => countMatches('ab', /a(b)/), TypeError);
 });
 
 test('a named folder with no Markdown in it is a problem, not a clean scan', () => {

@@ -13,7 +13,7 @@ export function skillText(name: string): string {
 }
 
 export function countMatches(text: string, pattern: RegExp): number {
-  return text.match(pattern)?.length ?? 0;
+  return [...text.matchAll(pattern)].length;
 }
 
 export interface Hit {

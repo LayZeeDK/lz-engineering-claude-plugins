@@ -31,32 +31,32 @@ There is **no jest / vitest / mocha** for authored code and no `package.json`.
 **Run Commands:**
 ```bash
 # Structural checker battery (run each; all must print GREEN / exit 0)
-node .claude/skills/lz-refactor-workspace/tools/verify-scaffold.mjs
-node .claude/skills/lz-refactor-workspace/tools/check-catalog.mjs      # Fowler 62-leaf contract
-node .claude/skills/lz-refactor-workspace/tools/check-kerievsky.mjs
-node .claude/skills/lz-refactor-workspace/tools/check-gof.mjs
-node .claude/skills/lz-refactor-workspace/tools/check-functional.mjs
-node .claude/skills/lz-refactor-workspace/tools/check-extra-patterns.mjs
-node .claude/skills/lz-refactor-workspace/tools/check-smells.mjs
-node .claude/skills/lz-refactor-workspace/tools/check-principles.mjs
-node .claude/skills/lz-refactor-workspace/tools/check-crossrefs.mjs
-node .claude/skills/lz-refactor-workspace/tools/check-backing.mjs
-node .claude/skills/lz-refactor-workspace/tools/check-hygiene.mjs      # ASCII + email + no-verbatim
+node .claude/skills/tddux-refactor-workspace/tools/verify-scaffold.mjs
+node .claude/skills/tddux-refactor-workspace/tools/check-catalog.mjs      # Fowler 62-leaf contract
+node .claude/skills/tddux-refactor-workspace/tools/check-kerievsky.mjs
+node .claude/skills/tddux-refactor-workspace/tools/check-gof.mjs
+node .claude/skills/tddux-refactor-workspace/tools/check-functional.mjs
+node .claude/skills/tddux-refactor-workspace/tools/check-extra-patterns.mjs
+node .claude/skills/tddux-refactor-workspace/tools/check-smells.mjs
+node .claude/skills/tddux-refactor-workspace/tools/check-principles.mjs
+node .claude/skills/tddux-refactor-workspace/tools/check-crossrefs.mjs
+node .claude/skills/tddux-refactor-workspace/tools/check-backing.mjs
+node .claude/skills/tddux-refactor-workspace/tools/check-hygiene.mjs      # ASCII + email + no-verbatim
 
 # Eval-set lint + grader self-checks (fast, free, deterministic)
-node .claude/skills/lz-refactor-workspace/check-evals.mjs
-node .claude/skills/lz-refactor-workspace/grade-run.mjs --selfcheck
+node .claude/skills/tddux-refactor-workspace/check-evals.mjs
+node .claude/skills/tddux-refactor-workspace/grade-run.mjs --selfcheck
 
 # Behavior / trigger / e2e evals (SPENDS claude -p budget -- see "Approval gate")
-node .claude/skills/lz-refactor-workspace/run-spec-chunks.mjs ...
-node .claude/skills/lz-refactor-workspace/e2e-nx/run-e2e.mjs ...
+node .claude/skills/tddux-refactor-workspace/run-spec-chunks.mjs ...
+node .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.mjs ...
 ```
 
 ## Test File Organization
 
 **Location:**
-- Per-skill workspace: `.claude/skills/lz-refactor-workspace/` and
-  `.claude/skills/lz-tpp-workspace/`. Tooling and eval records are NOT inside the
+- Per-skill workspace: `.claude/skills/tddux-refactor-workspace/` and
+  `.claude/skills/tddux-tpp-workspace/`. Tooling and eval records are NOT inside the
   shipped `plugins/` tree -- they sit alongside it in the ignored-by-default
   workspace root.
 - Structural checkers: `.../tools/check-*.mjs` + `verify-scaffold.mjs`.
@@ -187,7 +187,7 @@ here has two meanings:
 
 **View coverage:**
 ```bash
-node .claude/skills/lz-refactor-workspace/eval-status.mjs   # eval run status
+node .claude/skills/tddux-refactor-workspace/eval-status.mjs   # eval run status
 ```
 
 ## Test Types

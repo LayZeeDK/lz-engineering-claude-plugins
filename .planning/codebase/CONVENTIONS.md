@@ -6,7 +6,7 @@ This repository has **two authored surfaces**, each with its own conventions:
 
 1. **Shippable Markdown** -- the plugin/skill content that ships to users: skill
    manifests, `SKILL.md` bodies, and the reference catalogs under
-   `plugins/lz-tdd/skills/*/references/`. This is the product.
+   `plugins/tddux/skills/*/references/`. This is the product.
 2. **Local Node.js harness** -- the validation + eval tooling under
    `.claude/skills/*-workspace/`. This never ships; it verifies the Markdown and
    measures skill quality. Written as ESM `.mjs`, node builtins only.
@@ -17,7 +17,7 @@ This repository has **two authored surfaces**, each with its own conventions:
 - Markdown catalog leaves: kebab-case slug of the leaf's `# H1` title, e.g.
   `Extract Function` -> `extract-function.md`. This is enforced as a
   deterministic cross-link target (`slugFor` in
-  `.claude/skills/lz-refactor-workspace/tools/check-catalog.mjs`).
+  `.claude/skills/tddux-refactor-workspace/tools/check-catalog.mjs`).
 - Harness scripts: kebab-case `.mjs`, e.g. `check-catalog.mjs`, `grade-run.mjs`,
   `verify-scaffold.mjs`, `merge-judge.mjs`.
 - Catalog directories: kebab-case grouped by source authority:
@@ -96,7 +96,7 @@ explicit relative paths with the `.mjs` extension.
 **Path resolution idiom** (every script that touches the repo tree):
 ```js
 const here = path.dirname(fileURLToPath(import.meta.url));
-// tools -> lz-refactor-workspace -> skills -> .claude -> repo root
+// tools -> tddux-refactor-workspace -> skills -> .claude -> repo root
 const repoRoot = path.resolve(here, "..", "..", "..", "..");
 ```
 Always comment the `..` walk so the depth is auditable. Never hardcode absolute
@@ -202,9 +202,9 @@ Use this for any script whose data tables or helpers another script reuses.
 **Skill frontmatter** (`SKILL.md`): YAML with `name` (equal to the skill
 directory name) and a folded `description: >-` block. The `description` is the
 primary auto-trigger mechanism -- it enumerates trigger phrases and, critically,
-the negative seam (what to route elsewhere: "use lz-tpp instead"). Do NOT add a
+the negative seam (what to route elsewhere: "use tddux-tpp instead"). Do NOT add a
 `version` field to skill frontmatter (not in the Claude Code skill spec; version
-lives in `plugin.json`). See `plugins/lz-tdd/skills/lz-refactor/SKILL.md:1-18`.
+lives in `plugin.json`). See `plugins/tddux/skills/tddux-refactor/SKILL.md:1-18`.
 
 **Progressive disclosure:** `SKILL.md` stays lean (a decision procedure plus
 links); it never restates reference content. Detail lives in
@@ -234,7 +234,7 @@ each leaf is one `.md` file with:
 
 **No verbatim copyrighted prose** (DST-04): paraphrase book content in original
 wording. `check-hygiene.mjs` axis (c) fails on any double-quoted run >= 120 chars
-over the lz-refactor tree + root prose. Copyrighted source excerpts live only in
+over the tddux-refactor tree + root prose. Copyrighted source excerpts live only in
 the gitignored `.oracle/` tree, read solely by a review subagent.
 
 ## Public-Repo Identity Hygiene (mandatory)

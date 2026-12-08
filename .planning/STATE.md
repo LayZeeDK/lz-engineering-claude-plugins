@@ -24,7 +24,7 @@ progress:
 
 See: .planning/PROJECT.md (updated 2026-07-18 -- started milestone lz-tdd@0.0.3)
 
-**Core value:** `lz-tpp` helps Claude choose the next code transformation by TPP priority during red-green-refactor TDD, and explains the premise on demand. lz-tdd@0.0.2 added `lz-refactor` (refactor step); lz-tdd@0.0.3 adds `lz-red` (red step) to complete the loop.
+**Core value:** `tddux-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next code transformation by TPP priority and runs the tests; explaining the premise lives in `tddux-coach`. lz-tdd@0.0.2 added `tddux-refactor` (refactor step); tddux@0.0.3 adds `tddux-red` (red step) to complete the loop.
 **Current focus:** Phase 23.1.2 -- Reference-reading lift for lz-tdd skills
 **Milestone:** tddux@0.0.3 (tddux-red Skill, RED phase) -- planning (started 2026-07-18)
 
@@ -498,15 +498,107 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
-- 2026-11-24: link the seven unreachable lz-refactor leaves, add a Fowler Sources section, fix the stale GoF line in
-  PROJECT.md (`.planning/todos/pending/2026-11-24-lz-refactor-reachability-fowler-sources-gof-line.md`; field-triage
-  C8, C9, E1; planned for lz-tdd@0.0.3).
-- 2026-11-28: before milestone lz-tdd@0.0.3 completes, bring tools/evals (and any other code the milestone
+- 2026-11-24, closed by plan 23-07 (the todo now sits in `.planning/todos/completed/`
+  as `2026-11-24-lz-refactor-reachability-fowler-sources-gof-line.md`): link the seven unreachable lz-refactor
+  leaves, add a Fowler Sources section, fix the stale GoF line in PROJECT.md (field-triage C8, C9, E1).
+- 2026-11-28: before milestone tddux@0.0.3 completes, bring tools/evals (and any other code the milestone
   mutates) to a 100% mutation score, measured by the `Evals mutation` CI workflow, never by local heavy runs.
   Lars, verbatim: "1: The end result of milestone must have a 100% mutation test score. Heavy mutation test runs
   should be delegated to CI." First score 77.40 (CI run 46141636201 on 0533f88: 629 Survived, 177 NoCoverage).
   stryker.config.ts sets `thresholds.break: null`, so a green CI run does not prove the score: read it from the
   reports, and set `break: 100` once it reaches 100 (22.1-VALIDATION.md).
+  Scope widened 2026-12-08 (Phase 23.2): the rule reaches every mutation config the milestone adds, all on the
+  published `@muirjs/*` packages: `tools/evals/stryker.config.ts`, the test-code config
+  `tools/evals/stryker.test-code.config.ts` (plan 23.2-03), and the production and test-code configs of the five
+  node:test-covered workspace scripts, `stryker.config.ts` and `stryker.test-code.config.ts` in
+  `.claude/skills/tddux-red-workspace/` and `.claude/skills/tddux-refactor-workspace/` (plan 23.2-13; first scores
+  in 23.2-13-SUMMARY.md). Claude's defaults, open for Lars and not his rulings (23.2-AFK-LOG.md,
+  2026-12-07T23:29Z): the about 60 grandfathered `.mjs` checkers with their own self-tests stay OUT of mutation
+  scope until a later milestone ports their tests to node:test; the 599 disable comments whose reason is that a
+  test runs the code "as a process" are lifted file by file in the milestone's mutation-100 step (the 381 whose
+  code starts a real external process stay); the experimental `MuirProteusJsAssignmentStatement` mutator stays
+  off; `break: 100` is set in each config once its score reaches 100.
+- 2026-12-08: repository transfer hand-off, run right after the milestone PR merges to `main` (the merge waits for
+  Lars's yes). Lars, 2026-12-07, verbatim: "I pre-approve the repo transfer". Order and checks:
+  1. `gh api -X POST repos/LayZeeDK/lz-engineering-claude-plugins/transfer -f new_owner=tddux -f new_name=tddux`
+  2. `gh api repos/tddux/tddux --jq .full_name` prints `tddux/tddux`.
+  3. `gh api repos/tddux/tddux/tags --jq ".[].name"` lists `lz-tdd@0.0.1` and `lz-tdd@0.0.2` (the published tags
+     keep their names).
+  4. `gh api repos/tddux/tddux/actions/permissions` shows Actions enabled for the moved repository.
+  5. `git remote set-url origin https://github.com/tddux/tddux.git`, then `git fetch origin` succeeds.
+  Fallback for a step the gh CLI and the REST or GraphQL API cannot do: Lars, 2026-12-07, verbatim: "Executors may
+  use my GitHub-authenticated Chrome browser via /playwright-cli for actions not available via gh CLI or GitHub
+  REST/GraphQL API". The local folder name and the milestone branch `gsd/lz-tdd-0.0.3-lz-red` keep their names.
+- 2026-12-08: user-scope rename after the transfer, waiting for Lars's yes per change (none of it is in this
+  repository, and nothing below has been changed). Lars, 2026-12-08, verbatim: "Once the repo is transferred and the
+  rename is done, our user-scope install of the lz-tdd plugin as well as user-scope instructions are references must
+  also be *renamed*". Read-only survey 2026-12-08 (`rg -l -i` for the old plugin, skill, marketplace and
+  `LZ_EVAL_` names plus `lz-node-test`, over `~/.claude` without transcripts, `plugins/cache` and `node_modules`,
+  then the git-ignored plugin registry by name); `path:lines (names)`:
+  - Plugin install and marketplace: `~/.claude/settings.json:912` (`enabledPlugins` key for the old plugin at the
+    old marketplace); `~/.claude/settings.json:1041,1044,1045` (`extraKnownMarketplaces` entry: old marketplace
+    name, old repository, ref on the milestone branch); `~/.claude/plugins/installed_plugins.json:436,439` (install
+    record and its cache path); `~/.claude/plugins/known_marketplaces.json:186,189,190,192` (marketplace record,
+    repository, ref, install folder); the folders `~/.claude/plugins/cache/lz-engineering-claude-plugins/` and
+    `~/.claude/plugins/marketplaces/lz-engineering-claude-plugins/`. The `renames` entry and a re-add of
+    `tddux/tddux` cover these (plan 23.2-09 writes the migration steps into the README); the registry files follow the CLI, not hand edits.
+  - This repository's main checkout, git-ignored: `.claude/settings.local.json:23` (the key that disables the old
+    plugin here; it needs the new plugin key).
+  - Skills and hook contexts naming the old plugin or skills: `~/.claude/skills/lars-mode/SKILL.md:22,145,147,148`;
+    `~/.claude/skills/lars-mode/references/test-first.md:1,11,21,22,24,27,39,41,42,44,57,58,59,65,66,71,93,195,202,208,219,220,221`;
+    `~/.claude/skills/lars-mode-hooks/context/session-start.md:4,16,18,26`;
+    `~/.claude/skills/lars-mode-hooks/context/subagent-start.md:4,14,23`;
+    `~/.claude/skills/lars-mode-hooks/context/pre-compact.md:3,4`; `~/.claude/skills/lars-type-safety/references/seams.md:132`;
+    `~/.claude/skills/lars-shared-machine/SKILL.md:120` (old repository name in a dated example; its other hits,
+    15,164,253,284,299,300,301, name the external runner repository). The survey found no old `LZ_` lock variable in
+    `lars-shared-machine` or `~/.claude/references/shared-machine/`; the old `LZ_EVAL_*` names (including the lock
+    pair) appear only in another project's memory, listed below.
+  - Skills naming only the old runner repository `lz-node-test` (stale since the switch to `@muirjs/*`, not part of
+    the identity): `~/.claude/skills/lars-mutation-testing/SKILL.md:153,185,191,194,199,204`;
+    `~/.claude/skills/lars-mutation-testing/references/setup.md:107,120,121`;
+    `~/.claude/skills/lars-eslint-audit/SKILL.md:149,162`; `~/.claude/skills/lars-eslint-audit/references/known-conflicts.md:22,24`;
+    `~/.claude/skills/lars-principle-prove-the-type/SKILL.md:49,50`; `~/.claude/skills/lars-type-safety/references/enforcement.md:186,217`;
+    `~/.claude/skills/lars-type-safety/references/narrowing.md:262,330,332`; `~/.claude/skills/lars-type-safety/references/test-doubles.md:247`.
+  - This project's auto-memory (`~/.claude/projects/D--projects-github-LayZeeDK-lz-engineering-claude-plugins/memory/`):
+    `MEMORY.md:5,7,8,9,11,24,25,27,29,30`; `stryker-node-test-runner-pinned.md:3,12,13,16,20,22,24` (the pinned
+    old runner, stale since the `@muirjs/*` switch); `mutation-100-at-milestone-end-ci.md:15` (old runner only);
+    `lz-tdd-marketplace-plugin-disabled-here.md:2,3,11,12,13,15,21,22`; `user-scope-lz-tdd-rules-ab.md:2,3,11,13,15,16`;
+    `lz-red-evl02-substance-vs-vocabulary.md:2,3,11,13,17,22,45,52`; `lz-red-evl03-authenticity-axis-null-closed.md:2,3,21,22,39`;
+    `lz-refactor-output-warrant-axis-exhausted.md:2,3,10,12,20,22,24,26,30,34,36,38`;
+    `lz-refactor-precheck-catalog-red-preexisting.md:2,10` (cited by name in `.planning/codebase/CONCERNS.md`);
+    `lz-skill-eval-design-apply-based-multidim.md:3,11,12,13,23,26,30,40,42,51,61,63`;
+    `lz-tdd-markdown-tags-as-code-spans.md:2,3,17`; `lz-tdd-toc-threshold-300.md:2,3,15,23`;
+    `archived-06-security-workdomain-needle-unremediated.md:11,13,15`; `eval-model-pin-current-default.md:13,14,25`;
+    `eval-run-approval-gate.md:21`; `eval02-subagent-orchestration-mechanic.md:40,43,52,63`;
+    `gitbash-msys-slash-pattern-pathconv.md:10,12`; `gof-catalog-leaf-structure.md:3,10`; `gsd-decision-coverage-gate.md:21`;
+    `gsd-executor-cannot-spawn-subagents.md:16`; `gsd-ingest-narrative-hand-author-context.md:19`;
+    `gsd-learnings-copy-newest-phase-file.md:17,25`; `gsd-migrator-wide-coexist-concurrent-false-positive.md:31`;
+    `gsd-phase-complete-writes-emdash-not-dryrun.md:13,37`; `gsd-ui-gate-false-positive-skill-authoring.md:10`;
+    `one-level-deep-claim-origin.md:21`; `orphaned-bg-eval-check-scope-before-parallel.md:12`;
+    `pattern-leaf-intent-near-verbatim-dst04.md:3,10`; `repo-evals-use-slim-claude-p.md:17,26,27,28`;
+    `skill-creator-eval-windows-native-fix.md:36,44,60,61`; `skill-description-char-cap.md:15`. The memory
+    folder's own name follows the local folder name, which stays.
+  - Other projects' auto-memory under `~/.claude/projects/` (their sessions own them; usage ledgers and notes that
+    name the old plugin or skills): `D--projects-github-LayZeeDK-lz-gardener/memory/` `MEMORY.md:2,28,30`,
+    `eval-round-settings.md:14,15,17,18,19` (old `LZ_EVAL_*` names), `lz-tdd-ledger.md:2,3,11,12,13,14,16,18,22,25`,
+    `no-changes-to-other-repos.md:11,15`; `D--projects-github-LayZeeDK-lz-node-test/memory/` `MEMORY.md:11,15`,
+    `lz-tdd-ledger.md:2,3,11,12,15`, `plan-skills-then-lars-review.md:3,12,16,19,20,24`;
+    `D--projects-sandbox-stryker-playwright-runner/memory/` `MEMORY.md:10,18`, `lz-tdd-ledger.md:2,3,11,13,15`,
+    `plan-skills-then-lars-review.md:3,11,13,15`, `reread-test-first-before-briefing.md:17,19,21,23`;
+    `D--projects-github-LayZeeDK-Premium-lz-oop/memory/gate-every-run-on-timing-slots.md:15,17`;
+    `D--projects-github-nrwl-nx/memory/` `MEMORY.md:2,5` and 12 notes that each name the old refactor skill at
+    lines 3 and/or 10 (`eslint-generator-specs-preexisting-failures.md`, `eslint-lint-project-spec-preexisting-failures.md`,
+    `eslint-package-preexisting-test-failures.md`, `eslint-plugin-dependency-checks-pnpm-catalog-failures.md`,
+    `eslint-plugin-pnpm-catalog-test-failure.md`, `js-buildable-npmconfig-modulefmt-preexisting-failures.md`,
+    `js-typescript-util-spec-preexisting-failures.md`, `module-federation-preexisting-failures.md`,
+    `module-federation-preexisting-tsc-error.md`, `vite-configuration-spec-preexisting-failures.md`,
+    `vite-migrate-to-vitest-4-preexisting-failures.md`, `vite-plugin-setuppaths-spec-preexisting-failures.md`).
+    Fifteen more notes in the lz-gardener, lz-node-test, lz-oop, thermos-claude-plugin and
+    stryker-playwright-runner memories name only the old runner repository; the full file:line list is in
+    23.2-10-SUMMARY.md.
+  - Dated research records (history; rename only on Lars's word): `~/.claude/research/skill-doctor-2026-11-14.txt:329,330,331`;
+    `~/.claude/research/skills-and-agents/notes/mined-history/slice-F.md:5,9,13,37,49,61,97,125,133,137,143,145`;
+    `~/.claude/research/skills-and-agents/notes/mined-history/slice-J.md:3`.
 
 Package-link gate follow-ups from quick 261107-jfm, triaged 2026-11-07. Lars, verbatim: "1-2: Approve recommendations."
 (fix the three silent-pass items in one quick task, decline the inline-code one, and record all four here). The
@@ -914,7 +1006,7 @@ Superseded Open next (2026-07-16): /gsd-audit-milestone lz-tdd@0.0.2 (user-scope
 
 ## Operator Next Steps
 
-- Milestone lz-tdd@0.0.3 close order after phase 23.2 (Lars, 2026-12-07, verbatim "1: OK" to swapping mutation
+- Milestone tddux@0.0.3 close order after phase 23.2 (Lars, 2026-12-07, verbatim "1: OK" to swapping mutation
   testing ahead of the review round): (1) `/gsd-audit-milestone` and any gap phases; (2) mutation testing to 100 in
   the Evals mutation CI workflow; (3) the `/lars-review` round over the final code (`/thermos`,
   `/open-code-review:delegate-review`, `/security-review`, `/security-audit:security-audit`); (4) a last CI run so the

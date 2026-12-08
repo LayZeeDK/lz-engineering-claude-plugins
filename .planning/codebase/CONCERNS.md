@@ -3,10 +3,10 @@
 **Analysis Date:** 2026-07-17
 
 > Context: this repo is a Claude Code plugin marketplace. The shipped product is
-> almost entirely Markdown -- two skills (`lz-tpp`, `lz-refactor`) and five
-> reference catalogs under `plugins/lz-tdd/skills/` (183 files, ~12.7K lines). The
+> almost entirely Markdown -- two skills (`tddux-tpp`, `tddux-refactor`) and five
+> reference catalogs under `plugins/tddux/skills/` (183 files, ~12.7K lines). The
 > only executable code is a NON-shipped eval/checker harness under the gitignored
-> workspace `.claude/skills/lz-refactor-workspace/` (32 `.mjs` files). "Concerns"
+> workspace `.claude/skills/tddux-refactor-workspace/` (32 `.mjs` files). "Concerns"
 > here therefore skew toward content correctness, distribution hygiene, and skill
 > effectiveness rather than classic runtime bugs.
 
@@ -14,18 +14,18 @@
 
 **No CI -- the entire quality battery is manual-only:**
 - Issue: The structural gate (`npm run check` = 10 checkers, plus `typecheck` via `extract-samples.mjs`, plus `claude plugin validate .`) exists only as `scripts` in a private, gitignored package. Nothing runs automatically on push or PR.
-- Files: `.claude/skills/lz-refactor-workspace/package.json` (the `check` script chains all 10 `tools/check-*.mjs`); no `.github/workflows/` directory exists.
+- Files: `.claude/skills/tddux-refactor-workspace/package.json` (the `check` script chains all 10 `tools/check-*.mjs`); no `.github/workflows/` directory exists.
 - Impact: A bad edit to any shipped skill leaf (broken cross-link, name-identity drift, leaked scaffold phrase, ASCII/email hygiene violation, verbatim book prose) can reach the public marketplace un-gated. The battery is GREEN today, but only because a human remembered to run it. The verbatim-book-prose gate (DST-04, `check-hygiene.mjs` axis c) is the highest-stakes check with no automation.
 - Fix approach: Add a GitHub Actions workflow that (a) copies or symlinks the shipped `plugins/` tree next to the workspace checkers, (b) runs `npm run check` + `npm run typecheck`, and (c) runs `claude plugin validate .`. The checkers already exit non-zero on failure, so wiring is mechanical. The blocker is that the checkers live in a gitignored workspace and read `../../../plugins/...` relative paths -- CI needs the workspace checked out too, which means un-gitignoring `tools/` or vendoring the battery into a committed `scripts/` dir.
 
 **Eval-harness structural duplication (deliberately deferred):**
 - Issue: The `/simplify` pass (quick task `260717-sbz`) explicitly SKIPPED the cross-file extractions as YAGNI on throwaway tooling. The 10 catalog checkers duplicate `report()` / `isDir()` / `walkMd()` / `collectLeaves()` ~11 ways; `nameRe` / Pass@k / anchor helpers are copy-pasted between `grade-run.mjs`, `run-e2e.mjs`, and `tabulate-mechanical.mjs`; `run-recall-chunks.mjs` / `run-spec-chunks.mjs` are near-twins; `check-gof.mjs` / `check-extra-patterns.mjs` share structure.
-- Files: `.claude/skills/lz-refactor-workspace/tools/check-*.mjs` (10 files), `.../grade-run.mjs`, `.../e2e-nx/run-e2e.mjs`, `.../e2e-angular/tabulate-mechanical.mjs`, `.../run-recall-chunks.mjs`, `.../run-spec-chunks.mjs`.
+- Files: `.claude/skills/tddux-refactor-workspace/tools/check-*.mjs` (10 files), `.../grade-run.mjs`, `.../e2e-nx/run-e2e.mjs`, `.../e2e-angular/tabulate-mechanical.mjs`, `.../run-recall-chunks.mjs`, `.../run-spec-chunks.mjs`.
 - Impact: Low today. This is milestone-throwaway tooling with deliberate drift-guard `--selfcheck` blocks per checker. The debt only bites if the harness is reused for a third catalog/skill.
 - Fix approach: Extract a shared `tools/lib/checker-common.mjs` (report/isDir/walkMd/collectLeaves) and lift `nameRe`/`passk`/`anchors` into `tools/lib/`. Do this ONLY when a new catalog is added -- not before.
 
 **Version declared only in `plugin.json` (intentional, not debt) -- but no enforcement:**
-- Files: `plugins/lz-tdd/.claude-plugin/plugin.json` (`"version": "0.0.2"`); `.claude-plugin/marketplace.json` deliberately omits `version`.
+- Files: `plugins/tddux/.claude-plugin/plugin.json` (`"version": "0.0.2"`); `.claude-plugin/marketplace.json` deliberately omits `version`.
 - Impact: Correct pattern (avoids the version-masking trap). The risk is only that nothing prevents a future contributor from re-adding `version` to the marketplace entry, which would silently mask `plugin.json`.
 - Fix approach: A one-line assertion in the (future) CI hygiene check: fail if `marketplace.json` plugin entries contain a `version` key.
 
@@ -33,7 +33,7 @@
 
 **`readmeRowsBySlug` regex divergence (latent, currently inert):**
 - Symptoms: The `/simplify` pass flagged that `readmeRowsBySlug`'s row regex diverges across catalog checkers and does not match `./`-prefixed or `#anchor` link forms.
-- Files: catalog checker(s) under `.claude/skills/lz-refactor-workspace/tools/` (per quick task `260717-sbz` SUMMARY).
+- Files: catalog checker(s) under `.claude/skills/tddux-refactor-workspace/tools/` (per quick task `260717-sbz` SUMMARY).
 - Trigger: A README that starts using `[Name](./slug.md)` or `[Name](slug.md#anchor)` link forms would silently drop that row from validation -- a false-GREEN.
 - Workaround: Currently harmless because no shipped README uses those link forms. The real fix is the deferred `tools/lib` extraction above. Track it; do not rely on the coincidence forever.
 
@@ -55,20 +55,20 @@
 
 **Metered eval runs dominate cost and cannot gate every change:**
 - Problem: The only validation of actual COACHING behavior (not structure) is `claude -p` eval runs that cost real money and require explicit user approval before running (see the `eval-run-approval-gate` memory).
-- Files: eval suites under `.claude/skills/lz-refactor-workspace/e2e-angular/`, `.../e2e-nx/`, `.../e2e-reference/`; RETROSPECTIVE.md notes "substantial metered `claude -p` eval spend in Phases 11-14".
+- Files: eval suites under `.claude/skills/tddux-refactor-workspace/e2e-angular/`, `.../e2e-nx/`, `.../e2e-reference/`; RETROSPECTIVE.md notes "substantial metered `claude -p` eval spend in Phases 11-14".
 - Cause: Behavioral correctness of an LLM coaching skill is inherently expensive to measure; there is no cheap deterministic proxy for "did the coach recommend the right refactoring".
 - Improvement path: Not really a perf bug -- accept it. Keep the deterministic structural battery as the per-commit gate and reserve metered evals for release checkpoints only.
 
 ## Fragile Areas
 
 **Mirror-sync between `smells.md` and the smell leaves:**
-- Files: `plugins/lz-tdd/skills/lz-refactor/references/smells.md` (the coach trigger table / recognize-by cues) and the 28 leaves under `plugins/lz-tdd/skills/lz-refactor/references/smells/`.
+- Files: `plugins/tddux/skills/tddux-refactor/references/smells.md` (the coach trigger table / recognize-by cues) and the 28 leaves under `plugins/tddux/skills/tddux-refactor/references/smells/`.
 - Why fragile: The recognize-by cues and routing tokens are mirrored between the index and the leaves and are BYTE-fragile. A prose "humanize" pass already broke mirrored selectors once (memory `lz-refactor-precheck-catalog-red-preexisting`, resolved in commit `bf5af55`). The coach scans `smells.md:64` FIRST (step 2 of the decision procedure), so a broken cue there silently degrades routing even if the leaf is correct.
 - Safe modification: Never bulk-reword catalog Markdown without re-running `check-smells.mjs` + `check-catalog.mjs` + `check-crossrefs.mjs` afterward. Protect Use-when / Source / recognize-by tokens during any prose edit.
 - Test coverage: The checkers catch drift, but only when run manually (see the No-CI concern).
 
 **The skill descriptions are the ONLY triggering mechanism:**
-- Files: `plugins/lz-tdd/skills/lz-refactor/SKILL.md` frontmatter `description` (1245 chars) and `plugins/lz-tdd/skills/lz-tpp/SKILL.md` (750 chars).
+- Files: `plugins/tddux/skills/tddux-refactor/SKILL.md` frontmatter `description` (1245 chars) and `plugins/tddux/skills/tddux-tpp/SKILL.md` (750 chars).
 - Why fragile: Auto-triggering is entirely description-driven; there is no runtime guardrail. History shows how sensitive this is -- coach-mode auto-trigger went 1/18 -> 18/18 purely from a description retune (quick task `20260710-lz-refactor-trigger-opt`). Both descriptions sit under the 1536-char listing-truncation cap (fine), but any edit that trims the intent-first phrasing can silently tank recall.
 - Safe modification: Treat every `description` edit as trigger-critical. Re-run the trigger eval (`check-evals.mjs` lint + the isolated trigger eval) before shipping. Per the `agent-skill-instruction-changes-need-review` memory, every SKILL.md edit also requires unbiased subagent review.
 - Test coverage: `check-evals.mjs` lints the trigger dataset at build time; measured recall/specificity requires a metered run.
@@ -89,7 +89,7 @@
 
 **Pinned `typescript@6.0.3` (dev-only, non-shipped):**
 - Risk: Minimal. Used only by the workspace compile harness (`extract-samples.mjs`) to `tsc --strict`-check catalog code fences.
-- Files: `.claude/skills/lz-refactor-workspace/package.json`.
+- Files: `.claude/skills/tddux-refactor-workspace/package.json`.
 - Migration plan: Bump when TS 6.x moves; the shipped plugin ships no TS and no `node_modules`.
 
 ## Missing Critical Features
@@ -102,14 +102,14 @@
 ## Test Coverage Gaps
 
 **No cheap regression gate on coaching behavior:**
-- What's not tested: The actual coach decision procedure (smell -> named-refactoring routing, APPLY/DECLINE net-cost verdict, the lz-tpp seam classification, question-vs-command drive behavior) has no offline test. Only structure (names, cross-links, hygiene, code-fence compilation) is checked without spend.
-- Files: coaching logic lives in `plugins/lz-tdd/skills/lz-refactor/SKILL.md` (steps 1-6) and `plugins/lz-tdd/skills/lz-tpp/SKILL.md` (steps 1-7); no non-metered test exercises it.
+- What's not tested: The actual coach decision procedure (smell -> named-refactoring routing, APPLY/DECLINE net-cost verdict, the tddux-tpp seam classification, question-vs-command drive behavior) has no offline test. Only structure (names, cross-links, hygiene, code-fence compilation) is checked without spend.
+- Files: coaching logic lives in `plugins/tddux/skills/tddux-refactor/SKILL.md` (steps 1-6) and `plugins/tddux/skills/tddux-tpp/SKILL.md` (steps 1-7); no non-metered test exercises it.
 - Risk: A SKILL.md logic edit could regress routing or the drive/coach gating and only surface in an expensive metered eval or a user report.
 - Priority: Medium. Mitigated by the mandatory unbiased-subagent review on every SKILL.md edit (`agent-skill-instruction-changes-need-review` memory), which is the current substitute for an automated behavioral gate.
 
 **Catalog code samples compile-checked only manually:**
 - What's not tested (automatically): The TS/JS code fences in catalog leaves are `tsc --strict`-verified by `extract-samples.mjs`, but that runs only when a human invokes `npm run typecheck` in the gitignored workspace.
-- Files: `.claude/skills/lz-refactor-workspace/extract-samples.mjs`; samples live across `plugins/lz-tdd/skills/lz-refactor/references/**/*.md`.
+- Files: `.claude/skills/tddux-refactor-workspace/extract-samples.mjs`; samples live across `plugins/tddux/skills/tddux-refactor/references/**/*.md`.
 - Risk: A broken code sample ships if the human skips the typecheck. Same root cause as the No-CI concern.
 - Priority: Medium -- fold into the CI wiring.
 

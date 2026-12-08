@@ -20,21 +20,21 @@ namespaces the skills, and progressively loads their Markdown as context.
                             |
                             v
 +---------------------------------------------------------------+
-|                  Plugin: lz-tdd                               |
-|  `plugins/lz-tdd/.claude-plugin/plugin.json`                  |
+|                  Plugin: tddux                               |
+|  `plugins/tddux/.claude-plugin/plugin.json`                  |
 +------------------------------+--------------------------------+
          |                                        |
          v                                        v
 +--------------------------+          +---------------------------+
-|  Skill: lz-tpp           |          |  Skill: lz-refactor       |
+|  Skill: tddux-tpp           |          |  Skill: tddux-refactor       |
 |  (green / transform step)|          |  (refactor step)          |
-|  `skills/lz-tpp/SKILL.md`|          | `skills/lz-refactor/      |
+|  `skills/tddux-tpp/SKILL.md`|          | `skills/tddux-refactor/      |
 |                          |          |   SKILL.md`               |
 +------------+-------------+          +-------------+-------------+
              |                                      |
              v                                      v
 +--------------------------+          +---------------------------+
-|  lz-tpp references/      |          |  lz-refactor references/  |
+|  tddux-tpp references/      |          |  tddux-refactor references/  |
 |  transformations.md,     |          |  THIN indexes -> leaves:  |
 |  fibonacci-worked-       |          |  smells, fowler-catalog,  |
 |  example, ts-and-tco     |          |  kerievsky, gof, extra-   |
@@ -55,14 +55,14 @@ namespaces the skills, and progressively loads their Markdown as context.
 | Component | Responsibility | File |
 |-----------|----------------|------|
 | Marketplace catalog | Names the marketplace, lists plugins and their `source` paths | `.claude-plugin/marketplace.json` |
-| Plugin manifest | Declares `lz-tdd` identity/metadata; anchors auto-discovery of `skills/` | `plugins/lz-tdd/.claude-plugin/plugin.json` |
-| lz-tpp skill (router) | Green-step coach: recommend next code transformation by TPP priority; explain TPP on demand | `plugins/lz-tdd/skills/lz-tpp/SKILL.md` |
-| lz-refactor skill (router) | Refactor-step coach: recognize smell, route to named Fowler/Kerievsky refactoring, gate patterns by net-cost; explain on demand | `plugins/lz-tdd/skills/lz-refactor/SKILL.md` |
-| Catalog indexes (thin) | Navigation-only tables mapping a name/`Use when:` selector to a leaf; no inlined mechanics | `.../lz-refactor/references/*/README.md`, `.../references/smells.md` |
-| Reference leaves | The actual per-refactoring / per-smell / per-pattern / per-idiom content | `.../lz-refactor/references/<catalog>/<item>.md` |
+| Plugin manifest | Declares `tddux` identity/metadata; anchors auto-discovery of `skills/` | `plugins/tddux/.claude-plugin/plugin.json` |
+| tddux-tpp skill (router) | Green-step coach: recommend next code transformation by TPP priority; explain TPP on demand | `plugins/tddux/skills/tddux-tpp/SKILL.md` |
+| tddux-refactor skill (router) | Refactor-step coach: recognize smell, route to named Fowler/Kerievsky refactoring, gate patterns by net-cost; explain on demand | `plugins/tddux/skills/tddux-refactor/SKILL.md` |
+| Catalog indexes (thin) | Navigation-only tables mapping a name/`Use when:` selector to a leaf; no inlined mechanics | `.../tddux-refactor/references/*/README.md`, `.../references/smells.md` |
+| Reference leaves | The actual per-refactoring / per-smell / per-pattern / per-idiom content | `.../tddux-refactor/references/<catalog>/<item>.md` |
 | oracle agent | Clean-room open-ended lookup FROM copyrighted books, answers in own words | `.claude/agents/oracle.md` |
 | oracle-reviewer agent | Clean-room fidelity gate on a drafted leaf against the source | `.claude/agents/oracle-reviewer.md` |
-| Eval workspaces | Skill-triggering and applied-output evals + `.mjs` check scripts (dev tooling, not shipped) | `.claude/skills/lz-refactor-workspace/`, `.claude/skills/lz-tpp-workspace/` |
+| Eval workspaces | Skill-triggering and applied-output evals + `.mjs` check scripts (dev tooling, not shipped) | `.claude/skills/tddux-refactor-workspace/`, `.claude/skills/tddux-tpp-workspace/` |
 
 ## Pattern Overview
 
@@ -85,15 +85,15 @@ namespaces the skills, and progressively loads their Markdown as context.
 **Router layer (skills):**
 - Purpose: classify the request and route to the right reference, or run the
   coach decision procedure
-- Location: `plugins/lz-tdd/skills/<skill>/SKILL.md`
+- Location: `plugins/tddux/skills/<skill>/SKILL.md`
 - Contains: mode split, decision procedure, seam rules, index links
 - Depends on: the reference layer (via relative links)
 - Used by: the Claude Code plugin host (auto-trigger via `description`, or explicit
-  `/lz-tdd:<skill>` invocation)
+  `/tddux:<skill>` invocation)
 
 **Index layer (catalog READMEs):**
 - Purpose: map a name or `Use when:` selector to the correct leaf
-- Location: `plugins/lz-tdd/skills/lz-refactor/references/<catalog>/README.md` and
+- Location: `plugins/tddux/skills/tddux-refactor/references/<catalog>/README.md` and
   `references/smells.md`
 - Contains: thin tables only (name, aliases/tags, one-line selector, leaf link)
 - Depends on: the leaf layer (mirrors each leaf's `Use when:` selector verbatim)
@@ -101,20 +101,20 @@ namespaces the skills, and progressively loads their Markdown as context.
 
 **Leaf layer (reference documents):**
 - Purpose: hold the full content for one refactoring, smell, pattern, or idiom
-- Location: `plugins/lz-tdd/skills/lz-refactor/references/<catalog>/<item>.md`,
-  `references/smells/<smell>.md`, and lz-tpp `references/*.md`
+- Location: `plugins/tddux/skills/tddux-refactor/references/<catalog>/<item>.md`,
+  `references/smells/<smell>.md`, and tddux-tpp `references/*.md`
 - Contains: motivation, mechanics, examples, watch-fors (template varies by source)
 - Depends on: nothing downstream; cross-links sideways to sibling leaves
 - Used by: the index layer and, for cross-links, other leaves
 
 ## Data Flow
 
-### Primary Request Path (lz-refactor coach mode)
+### Primary Request Path (tddux-refactor coach mode)
 
-1. Request arrives; host auto-triggers or user runs `/lz-tdd:lz-refactor`
-   (`plugins/lz-tdd/skills/lz-refactor/SKILL.md:1` frontmatter `description`).
-2. Classify against the lz-tpp seam: a red test to pass means green step, hand off
-   to lz-tpp and stop (`SKILL.md:45`).
+1. Request arrives; host auto-triggers or user runs `/tddux:tddux-refactor`
+   (`plugins/tddux/skills/tddux-refactor/SKILL.md:1` frontmatter `description`).
+2. Classify against the tddux-tpp seam: a red test to pass means green step, hand off
+   to tddux-tpp and stop (`SKILL.md:45`).
 3. Recognize the smell by scanning recognize-by cues, then open the matching smell
    leaf (`references/smells.md` -> `references/smells/<smell>.md`) (`SKILL.md:49`).
 4. Route by smell kind to a candidate named refactoring in the Fowler or Kerievsky
@@ -132,10 +132,10 @@ namespaces the skills, and progressively loads their Markdown as context.
 2. Router routes to the correct `references/` doc (`SKILL.md:110`).
 3. Answer from the leaf; the router never restates leaf content.
 
-### lz-tpp coach path
+### tddux-tpp coach path
 
 1. Confirm the green phase (exactly one failing test, prior tests green,
-   compiles) (`skills/lz-tpp/SKILL.md:44`).
+   compiles) (`skills/tddux-tpp/SKILL.md:44`).
 2. Enumerate candidate minimal changes, map each to the canonical 14-item list in
    `references/transformations.md` (`SKILL.md:48`).
 3. Recommend the highest-priority transformation and name it; apply the TS/JS TCO
@@ -152,8 +152,8 @@ namespaces the skills, and progressively loads their Markdown as context.
 
 **Skill router:**
 - Purpose: single entry file that classifies intent and dispatches to references
-- Examples: `plugins/lz-tdd/skills/lz-tpp/SKILL.md`,
-  `plugins/lz-tdd/skills/lz-refactor/SKILL.md`
+- Examples: `plugins/tddux/skills/tddux-tpp/SKILL.md`,
+  `plugins/tddux/skills/tddux-refactor/SKILL.md`
 - Pattern: YAML frontmatter (`name` + triggering `description`) + Markdown body
   with a two-mode split and a numbered decision procedure
 
@@ -179,15 +179,15 @@ namespaces the skills, and progressively loads their Markdown as context.
 - Responsibilities: load the router and run its decision procedure
 
 **Explicit slash command:**
-- Location: derived from the skill directory name -> `/lz-tdd:lz-tpp`,
-  `/lz-tdd:lz-refactor`
+- Location: derived from the skill directory name -> `/tddux:tddux-tpp`,
+  `/tddux:tddux-refactor`
 - Triggers: user types the namespaced command
 - Responsibilities: force Reference mode (or coach if a target is present)
 
 **Marketplace install:**
 - Location: `.claude-plugin/marketplace.json`
-- Triggers: `/plugin marketplace add LayZeeDK/lz-engineering-claude-plugins`
-- Responsibilities: register the marketplace and expose `lz-tdd` for install
+- Triggers: `/plugin marketplace add tddux/tddux`
+- Responsibilities: register the marketplace and expose `tddux` for install
 
 ## Architectural Constraints
 
@@ -195,7 +195,7 @@ namespaces the skills, and progressively loads their Markdown as context.
   process, or thread model. The eval harness under `.claude/skills/*-workspace/`
   is Node.js ESM (`.mjs`) dev tooling, not shipped with the plugin.
 - **SKILL.md size ceiling:** each router stays under ~500 lines
-  (lz-refactor is 181, lz-tpp is 82) so it loads cheaply; depth goes into leaves.
+  (tddux-refactor is 181, tddux-tpp is 82) so it loads cheaply; depth goes into leaves.
 - **Thin-index invariant:** catalog READMEs carry navigation only. Inlining leaf
   mechanics into an index breaks progressive disclosure and the selector-mirror
   contract.
@@ -218,7 +218,7 @@ opening the leaf.
 **Why it's wrong:** the index is navigation-only; it carries no mechanics and no
 smell-to-refactoring map, so a guess skips the confirmation the leaf provides.
 **Do this instead:** scan cues in `references/smells.md`, open the matching smell
-leaf, then follow it to the named refactoring leaf (`lz-refactor/SKILL.md:49`).
+leaf, then follow it to the named refactoring leaf (`tddux-refactor/SKILL.md:49`).
 
 ### Applying a pattern without a net-cost verdict
 
@@ -229,7 +229,7 @@ more structure than they remove (e.g. 4 type codes -> Replace Conditional with
 Polymorphism adds 4 classes, removes 0 duplication sites).
 **Do this instead:** emit one `APPLY: removes ... > adds ...` or
 `DECLINE: adds ... >= removes ...` line and keep the simplest form on DECLINE
-(`lz-refactor/SKILL.md:63`).
+(`tddux-refactor/SKILL.md:63`).
 
 ### Editing working code on a QUESTION
 
@@ -238,7 +238,7 @@ would you do here?".
 **Why it's wrong:** unrequested changes to working code are unwelcome; coach mode
 must show, not drive.
 **Do this instead:** present the named refactoring and smallest next step; only act
-on an explicit COMMAND (`lz-refactor/SKILL.md:114`).
+on an explicit COMMAND (`tddux-refactor/SKILL.md:114`).
 
 ### Inlining a copyrighted definition into a leaf
 
@@ -255,13 +255,13 @@ gates and revert-on-red rules rather than throwing.
 **Patterns:**
 - Blast-radius guard: if a change alters an exported/public-API symbol whose
   consumers are not covered by local tests, pause and ask before applying
-  (`lz-refactor/SKILL.md:82`).
+  (`tddux-refactor/SKILL.md:82`).
 - No-tests gate: route to `references/refactoring-without-tests.md` to add
   characterization tests before refactoring untested code (`SKILL.md:79`).
 - Revert-on-red: in a sweep, if a step turns tests red, revert and take a smaller
   step; halt if green cannot be restored (`SKILL.md:136`).
-- Impasse backtrack (lz-tpp): when only a low-priority transformation fits, pose a
-  simpler test or look for a structure-only refactoring first (`lz-tpp/SKILL.md:57`).
+- Impasse backtrack (tddux-tpp): when only a low-priority transformation fits, pose a
+  simpler test or look for a structure-only refactoring first (`tddux-tpp/SKILL.md:57`).
 
 ## Cross-Cutting Concerns
 
@@ -269,7 +269,7 @@ gates and revert-on-red rules rather than throwing.
 `.claude/skills/*-workspace/tools/` emit their own run output.
 
 **Validation:** `claude plugin validate .` (marketplace/plugin/skill frontmatter);
-the `check-*.mjs` scripts under `.claude/skills/lz-refactor-workspace/tools/`
+the `check-*.mjs` scripts under `.claude/skills/tddux-refactor-workspace/tools/`
 validate catalog structure, selector mirroring, and hygiene during authoring.
 
 **Authentication:** Not applicable.

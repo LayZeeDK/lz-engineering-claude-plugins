@@ -1,11 +1,11 @@
 ---
 created: 2026-11-29
-title: Settle the lz-refactor items the 23-05 reviewer gate left open
+title: Settle the tddux-refactor items the 23-05 reviewer gate left open
 area: planning
 files:
-  - plugins/lz-tdd/skills/lz-refactor/SKILL.md
-  - plugins/lz-tdd/skills/lz-refactor/references/refactoring-without-tests.md
-  - .claude/skills/lz-red-workspace/tools/check-rgr-routing.mjs
+  - plugins/tddux/skills/tddux-refactor/SKILL.md
+  - plugins/tddux/skills/tddux-refactor/references/refactoring-without-tests.md
+  - .claude/skills/tddux-red-workspace/tools/check-rgr-routing.mjs
   - .planning/phases/23-agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact/23-05-SUMMARY.md
 ---
 
@@ -15,8 +15,8 @@ The 23-05 reviewer gate (2026-11-29) left these open. No phase owns them yet; th
 must place or close each one. Ids are from the two review reports summarized in 23-05-SUMMARY,
 "Reviewer gate (G1)".
 
-- U5-5, "characterization tests have no report line": lz-refactor's step 5 adds characterization
-  tests but its only report line is REFACTOR; lz-red reports a pinning test as `PIN:`, and lz-red's
+- U5-5, "characterization tests have no report line": tddux-refactor's step 5 adds characterization
+  tests but its only report line is REFACTOR; tddux-red reports a pinning test as `PIN:`, and tddux-red's
   branch (a) also claims tests for code that already works.
 - U5-6, "seam order": SKILL.md says pin behavior first, then refactor; the no-tests reference breaks
   dependencies first when no seam exists.

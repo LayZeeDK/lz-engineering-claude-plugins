@@ -50,12 +50,12 @@ Full phase detail archived at `.planning/milestones/lz-tdd@0.0.2-ROADMAP.md`
 
 </details>
 
-### [IN PROGRESS] lz-tdd@0.0.3 lz-red Skill (RED phase) (Phases 15-22)
+### [IN PROGRESS] tddux@0.0.3 tddux-red Skill (RED phase) (Phases 15-22)
 
-**Milestone Goal:** Add a third dual-mode agent skill, `/lz-tdd:lz-red`, that coaches the
+**Milestone Goal:** Add a third dual-mode agent skill, `/tddux:tddux-red`, that coaches the
 RED step of red-green-refactor -- choosing and writing the next failing unit test well,
 adaptively matching the codebase's testing stance -- completing the RGR loop and handing
-off to `lz-tpp` at the green step. Markdown-only; mirrors lz-tpp's lean grain; example
+off to `tddux-tpp` at the green step. Markdown-only; mirrors tddux-tpp's lean grain; example
 validation deps live only in a dev-only eval workspace.
 
 - [x] **Phase 15: lz-red Skill Scaffold & Description Boundary** - Invocable dual-mode skill skeleton with the three-way-guarded triggering description (completed 2026-07-18)
@@ -683,7 +683,7 @@ Plans:
 ### Phase 23.2: TDDux identity (INSERTED)
 
 **Goal:** The plugin, its marketplace and its skills carry the TDDux identity, tagline "If it quacks like a bug...",
-and no `lz-tdd` remains in the repository, so the GitHub repo can move to a public `tddux/tddux` repo. Lars
+and no name of the old identity remains in the repository, so the GitHub repo can move to a public `tddux/tddux` repo. Lars
 2026-11-26, verbatim: "When it's a good time between/during/after other planned changes, adopt the new "TDDux"
 identity with tagline "If it quacks like a bug...". When all planned work has completed, the GitHub repo will be
 transferred to a public `tddux/tddux` repo. No `lz-tdd` must remain. Skill names, for example: `/tddux-red` (fully
@@ -743,14 +743,17 @@ Plans:
 ## Backlog
 
 Captured 2026-11-24 from `.planning/research/lz-tdd-field-triage-2026-11-24.md`; each item is a future milestone, not
-sequenced. Standing ruling for any of them (Lars 2026-11-24): mutation testing of `node:test`-covered code uses a pinned
-version of lz-node-test's StrykerJS `node:test` runner, never Stryker's command runner.
+sequenced. Standing ruling for any of them (Lars 2026-12-08, replacing his 2026-11-24 rule that named a pinned version
+of lz-node-test's StrykerJS `node:test` runner): mutation testing of `node:test`-covered code uses the published
+`@muirjs/*` packages (the `@muirjs/siryn-node-test` runner and the mutators and table-test packages that fit the code),
+never Stryker's command runner. Lars, verbatim: "muirjs/muir has released npm packages that we should switch to" and
+"All `@muirjs/*` packages relevant to our application (script) and test code should be applied".
 
-### Phase 999.1: lz-tdd@0.0.4 -- lz-tdd-audit, lz-tdd-review and explain-on-demand; agent-loop cost and speed (BACKLOG)
+### Phase 999.1: tddux@0.0.4 -- tddux-audit, tddux-review and explain-on-demand; agent-loop cost and speed (BACKLOG)
 
-**Goal:** Add `/lz-tdd:lz-tdd-audit` and `/lz-tdd:lz-tdd-review` skills on the lz-oop pattern (read-only, route-only
+**Goal:** Add `/tddux:tddux-audit` and `/tddux:tddux-review` skills on the lz-oop pattern (read-only, route-only
 SKILL.md plus auditor/reviewer agents used when the session wrote the code), carry explain-on-demand either inside them
-or in a separate `lz-tdd-coach` skill (Claude recommends the separate skill; decide at discuss), and cut agent-loop cost
+or in a separate `tddux-coach` skill (Claude recommends the separate skill; decide at discuss), and cut agent-loop cost
 and wall-clock time (triage theme A beyond A1/A2).
 **Prior art to check (Lars 2026-11-25: "For the audit and review skills, consider whether any of the points in
 https://github.com/LayZeeDK/thermos-claude-plugin/pull/1#pullrequestreview-5554687472 apply"; Claude's reading of
@@ -778,7 +781,7 @@ Plans:
 **Goal:** Let one red, green or refactor step cover several similar changes across files (for example several failing
 tests in one red step), alongside single-change steps. Prior art: Charted Coding (`marmicode/skills` `charted-*`
 skills and `marmicode/charted-coding-workshop`). Motivation, Lars 2026-11-24: sessions take far more wall-clock time
-since lz-tdd was adopted; bulk mode is the first proposal to sample, so the milestone measures wall-clock time against
+since tddux was adopted; bulk mode is the first proposal to sample, so the milestone measures wall-clock time against
 single-step mode before shipping.
 **Requirements:** TBD
 **Plans:** 0 plans
@@ -786,21 +789,21 @@ single-step mode before shipping.
 Plans:
 - [ ] TBD (promote with /gsd:review-backlog when ready)
 
-### Phase 999.3: lz-red depth (BACKLOG)
+### Phase 999.3: tddux-red depth (BACKLOG)
 
-**Goal:** Name the kinds of red and test shapes lz-red does not cover yet (triage theme B): test-after and mutant-kill
+**Goal:** Name the kinds of red and test shapes tddux-red does not cover yet (triage theme B): test-after and mutant-kill
 guard tests, `node:test` mechanics, table-driven tests, reds that hang or crash, environment-derived expected values,
 wrong-reason reds from fixtures, old tests a new requirement contradicts, slow or gated reds, boundary examples, and the
-hand-off to lz-refactor when a seam is needed first.
+hand-off to tddux-refactor when a seam is needed first.
 **Requirements:** TBD
 **Plans:** 0 plans
 
 Plans:
 - [ ] TBD (promote with /gsd:review-backlog when ready)
 
-### Phase 999.4: lz-refactor for test code (BACKLOG)
+### Phase 999.4: tddux-refactor for test code (BACKLOG)
 
-**Goal:** Extend lz-refactor beyond production code (triage theme C): test-code smells and test refactorings, the
+**Goal:** Extend tddux-refactor beyond production code (triage theme C): test-code smells and test refactorings, the
 missing leaves (Replace Magic Literal, type assertions, Replace Loop with Recursion), a step-4 cost count that weighs
 mutation cost and churn, a loop audit that respects house rules, survey and preparatory-refactoring routes, and not
 trusting a green suite whose conditions are unpinned.
@@ -810,7 +813,7 @@ trusting a green suite whose conditions are unpinned.
 Plans:
 - [ ] TBD (promote with /gsd:review-backlog when ready)
 
-### Phase 999.5: lz-green skill (BACKLOG)
+### Phase 999.5: tddux-green skill (BACKLOG)
 
 **Goal:** A dedicated green-phase skill covering the greens TPP has no step for (triage theme D): error paths, editing
 an existing condition, introducing a collaborator or seam, mechanism and timing changes, data and config greens, a first
@@ -825,4 +828,4 @@ Plans:
 - [ ] TBD (promote with /gsd:review-backlog when ready)
 
 ---
-*Roadmap created: 2026-07-02 | lz-tdd@0.0.1 shipped: 2026-07-04 | lz-tdd@0.0.2 shipped: 2026-07-17 | lz-tdd@0.0.3 roadmap added: 2026-07-18 (Phases 15-20); Phase 21 (applied eval) inserted 2026-07-22. Per-milestone phase detail lives in `.planning/milestones/`.*
+*Roadmap created: 2026-07-02 | lz-tdd@0.0.1 shipped: 2026-07-04 | lz-tdd@0.0.2 shipped: 2026-07-17 | lz-tdd@0.0.3 roadmap added: 2026-07-18 (Phases 15-20); Phase 21 (applied eval) inserted 2026-07-22. Per-milestone phase detail lives in `.planning/milestones/`. | Milestone label renamed to tddux@0.0.3: 2026-12-08 (Phase 23.2).*

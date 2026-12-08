@@ -237,7 +237,7 @@ findings for Lars in 23-08-SUMMARY "Blocked on Lars (Task 3)". Next: phase verif
 Prior activity: 2026-11-30 -- Phase 23 wave 5 complete (23-06 variant checks, 23-07 docs); reviewer gates
 passed after fixes 132dd72 and 271deb2; `/gsd-code-review 23` done before the 23-08 paid run.
 Prior activity: 2026-11-29 -- Phase 23 wave 4 complete (23-05 lz-refactor doing step); reviewer gate passed
-after fixes 59a3759 and 9a8e35d; open items in todo 2026-11-29-lz-refactor-gate-23-05-open-items.md. Wave 5
+after fixes 59a3759 and 9a8e35d; open items in todo 2026-11-29-tddux-refactor-gate-23-05-open-items.md. Wave 5
 (23-06 variants) executing.
 Prior activity: 2026-11-29 -- Resumed on Lars's word (AFK). 23-05 finished and merged (00fcc51).
 Prior activity: 2026-11-28 -- PAUSED by Lars ("Pause for the rest of the week when possible"). Wave 4

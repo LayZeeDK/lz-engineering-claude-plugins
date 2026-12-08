@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
@@ -9,8 +10,15 @@ import { pathToFileURL } from 'node:url';
 import { checkVariants, sourceStamp, treeStamp, variantAdditions } from './check-variants.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'check-variants-'));
+const staleLine =
+  'variant trees are stale: the source tree, build-variants.mjs or rgr-routing.md changed since the build; ' +
+  'rebuild: node tools/check-variants.ts build';
 
 after(() => rmSync(root, { recursive: true, force: true }));
+
+function sha256(text: string): string {
+  return createHash('sha256').update(text).digest('hex');
+}
 
 function put(file: string, text: string): string {
   mkdirSync(dirname(file), { recursive: true });
@@ -81,12 +89,36 @@ test('treeStamp changes when one byte of a file in the tree changes', () => {
   assert.notEqual(treeStamp(dir), before);
 });
 
+// The stamp file records these values, so their format is fixed: sorted `relative/path NUL sha256` lines, then the
+// builder and routing table hashes. The files are written in name order, so a digest that kept the directory
+// listing's order would differ wherever the file system lists in another order.
+test('treeStamp and sourceStamp hash the sorted path and file-hash lines of the tree and the two inputs', () => {
+  const inputs = stampInputs();
+  const names = Array.from({ length: 20 }, (_, index) => `f${String(index).padStart(2, '0')}.md`);
+
+  for (const name of names) {
+    put(join(inputs.sourceDir, name), `${name}\n`);
+  }
+
+  const lines = names.map((name) => `${name}\0${sha256(`${name}\n`)}`);
+  const digest = [...lines, `skills/a/SKILL.md\0${sha256('one\ntwo\n')}`].sort().join('\n');
+
+  assert.deepEqual(
+    [treeStamp(inputs.sourceDir), inputs.stamp()],
+    [sha256(digest), sha256([digest, `builder\0${sha256('build\n')}`, `artifact\0${sha256('table\n')}`].join('\n'))],
+  );
+});
+
 test('variantAdditions lists the lines the variant has and the source lacks', () => {
   assert.deepEqual(variantAdditions('keep\ndrop\n', 'keep\nnew one\nnew two\n'), ['new one', 'new two']);
 });
 
 test('variantAdditions counts a repeated line once per copy beyond the copies the source has', () => {
   assert.deepEqual(variantAdditions('same\nother\n', 'same\nother\nsame\nsame\n'), ['same', 'same']);
+});
+
+test('variantAdditions matches a line the source has twice against two variant copies before counting a third', () => {
+  assert.deepEqual(variantAdditions('same\nsame\n', 'same\nsame\nsame\n'), ['same']);
 });
 
 // The builder reads with either line ending and writes LF, so a CRLF checkout must not mark every line as added.
@@ -164,8 +196,35 @@ test('checkVariants reports one problem naming the build command when the stamp 
 test('checkVariants reports one problem saying the trees are stale when the stamp differs', () => {
   const { problems } = variantTrees().check('changed since the build');
 
-  assert.equal(problems.length, 1);
-  assert.match(problems[0] ?? '', /stale/);
+  assert.deepEqual(problems, [staleLine]);
+});
+
+// JSON that parses but is no object records no stamp and no trees.
+for (const text of ['null', '7']) {
+  test(`checkVariants reads a stamp file holding ${text} as stale, with every tree changed`, () => {
+    const trees = variantTrees();
+
+    put(trees.stampFile, text);
+
+    assert.deepEqual(
+      trees.check().problems,
+      [
+        staleLine,
+        ...trees.variants.map(
+          (variant) => `${variant.id}: the tree at ${variant.root} changed since the build; rebuild: node tools/check-variants.ts build`,
+        ),
+      ],
+    );
+  });
+}
+
+test('checkVariants throws a stamp read error that is not a JSON syntax error instead of reporting bad JSON', () => {
+  const trees = variantTrees();
+
+  rmSync(trees.stampFile);
+  mkdirSync(trees.stampFile);
+
+  assert.throws(() => trees.check(), { code: 'EISDIR' });
 });
 
 test('checkVariants reports a layout with no variants or no skills instead of passing over nothing', () => {
@@ -225,6 +284,19 @@ test('checkVariants catches a test-state phrase that a line wrap splits across t
   assert.match(problems[0] ?? '', /tests are green/);
 });
 
+test('checkVariants catches a test-state phrase that a line wrap splits across two unindented added lines', () => {
+  const trees = variantTrees();
+  const [first] = trees.variants;
+
+  put(join(first?.root ?? '', trees.skillRels[0] ?? ''), 'shared\nnew a\nrank once the tests are\ngreen and compiled\n');
+  trees.stampTrees();
+
+  const { problems } = trees.check();
+
+  assert.equal(problems.length, 1);
+  assert.match(problems[0] ?? '', /tests are green/);
+});
+
 test('checkVariants reports a copied routing table that carries a test-state phrase', () => {
   const trees = variantTrees();
   const [first] = trees.variants;
@@ -265,9 +337,6 @@ test('checkVariants reports a variant tree that is missing the routing table', (
 });
 
 const realBuilder = pathToFileURL(join(import.meta.dirname, '..', 'variants', 'build-variants.mjs')).href;
-const staleLine =
-  'variant trees are stale: the source tree, build-variants.mjs or rgr-routing.md changed since the build; ' +
-  'rebuild: node tools/check-variants.ts build';
 
 // What the stand-in builder writes into each variant tree when it runs: one added line per SKILL.md.
 const writeTrees = [
@@ -320,6 +389,7 @@ function copyTree(options: { exports?: Record<string, string>; build?: string } 
 
   return {
     dir,
+    workspace,
     script,
     stampFile: join(workspace, 'variants', 'out', 'source-stamp.json'),
     run(...args: string[]) {
@@ -330,20 +400,93 @@ function copyTree(options: { exports?: Record<string, string>; build?: string } 
   };
 }
 
-test('the command line builds the trees, writes the stamp, and the check then prints the OK line', () => {
+// The second build replaces the stamp the first one wrote, in the folder that one created.
+test('the command line builds the trees twice, writes the stamp, and the check then prints the OK line', () => {
   const copy = copyTree();
-  const build = copy.run('build');
+  const builds = [copy.run('build'), copy.run('build')];
+  const stamp: unknown = JSON.parse(readFileSync(copy.stampFile, 'utf8'));
   const check = copy.run();
+  const built = `build-variants: trees written\ncheck-variants: stamp written to ${copy.stampFile}\n`;
 
   assert.deepEqual(
-    [build.status, build.stdout, check.status, check.stdout],
-    [
-      0,
-      `build-variants: trees written\ncheck-variants: stamp written to ${copy.stampFile}\n`,
-      0,
-      'check-variants: OK - 2 variants, 2 added lines checked\n',
-    ],
+    [...builds.map(({ status, stdout }) => [status, stdout]), Object.keys(stamp ?? {}), check.status, check.stdout],
+    [[0, built], [0, built], ['stamp', 'trees', 'builtAt'], 0, 'check-variants: OK - 2 variants, 2 added lines checked\n'],
   );
+});
+
+// A failed build removes the old stamp, so no stamp vouches for half-built trees.
+for (const [name, build, status] of [
+  ['exits 3', 'process.exitCode = 3;', 3],
+  ['exits 0 without writing the trees', '', 1],
+] as const) {
+  test(`the command line build removes the stamp and exits ${String(status)} when the builder ${name}`, () => {
+    const copy = copyTree({ build });
+
+    put(copy.stampFile, '{}');
+
+    const result = copy.run('build');
+
+    assert.deepEqual(
+      [result.status, result.stdout, existsSync(copy.stampFile)],
+      [status, 'check-variants: build-variants.mjs failed, so no stamp was written\n', false],
+    );
+  });
+}
+
+test('the command line prints the usage line and exits 2 for an unknown argument', () => {
+  const { status, stdout } = copyTree().run('rebuild');
+
+  assert.deepEqual([status, stdout], [2, 'usage: node tools/check-variants.ts [build]\n']);
+});
+
+// An import is not a run: a tree that was never built would fail the check.
+test('importing check-variants.ts runs no check', () => {
+  const copy = copyTree();
+  const { status, stdout } = spawnSync(
+    process.execPath,
+    ['--input-type=module', '--eval', `await import(${JSON.stringify(pathToFileURL(copy.script).href)});`],
+    { encoding: 'utf8', env: { ...process.env } },
+  );
+
+  assert.deepEqual([status, stdout], [0, '']);
+});
+
+function errorLine(stderr: string): string | undefined {
+  return stderr.split(/\r?\n/).find((line) => line.startsWith('Error: '));
+}
+
+function shapeError(name: string): string {
+  return `Error: build-variants.mjs or routing-parse.mjs no longer exports ${name} in the expected shape`;
+}
+
+for (const [name, source, error] of [
+  ['hashTree', '1', shapeError('hashTree')],
+  ['hashTree', '() => ({})', 'Error: hashTree did not return a Map'],
+  ['hashTree', "() => new Map([[1, 'hash']])", 'Error: hashTree returned a non-string entry'],
+  ['hashTree', "() => new Map([['file', 2]])", 'Error: hashTree returned a non-string entry'],
+  ['VARIANTS', "'v1'", shapeError('VARIANTS')],
+  ['VARIANTS', "[{ id: 'v1', outName: 'one' }, { id: 2, outName: 'two' }]", shapeError('VARIANTS')],
+  ['VARIANTS', "[{ id: 'v1', outName: 1 }]", shapeError('VARIANTS')],
+  ['SKILL_RELS', "{ a: 'skills/a/SKILL.md', b: 1 }", shapeError('SKILL_RELS')],
+  ['ARTIFACT_REL', '1', shapeError('ARTIFACT_REL')],
+  ['variantDest', '() => 1', 'Error: variantDest did not return a path'],
+] as const) {
+  test(`the command line stops with "${error}" when the builder exports ${name} as ${source}`, () => {
+    const { status, stderr } = copyTree({ exports: { [name]: source } }).run();
+
+    assert.deepEqual([status, errorLine(stderr)], [1, error]);
+  });
+}
+
+test('the command line stops when keysOnTestState returns something other than a list of phrases', () => {
+  const copy = copyTree();
+
+  copy.run('build');
+  put(join(copy.workspace, 'tools', 'lib', 'routing-parse.mjs'), 'export function keysOnTestState() {\n  return [1];\n}\n');
+
+  const { status, stderr } = copy.run();
+
+  assert.deepEqual([status, errorLine(stderr)], [1, 'Error: keysOnTestState did not return a list of phrases']);
 });
 
 test('the command line prints the stale line and exits 1 when the source changes after the build', () => {

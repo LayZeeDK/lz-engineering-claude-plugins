@@ -29,8 +29,9 @@ and its sibling skill tddux-refactor.
 ## Two modes
 
 - Doing mode: the request asks for a move on code -- most often what test comes next, which failing
-  test to write next, how to shape or name it, whether this is a good test, or an ask to add a new
-  behavior, which the red step opens first before the green step takes it. Run the decision
+  test to write next, how to shape or name it, whether this is a good test, which tests to add to
+  code that already works, or an ask to add a new behavior, which the red step opens first before the
+  green step takes it. Run the decision
   procedure below; step 1 classifies the ask. When step 1 settles the ask as the red step, pick,
   write and run the next failing (red) test. When it routes the ask to the green step or the refactor
   step instead, hand the request to that sibling skill: load it and follow it. When it finds no skill in the loop owns the

@@ -519,8 +519,8 @@ const EVASIONS = [
     // cases tddux-red owns, which the new mode-gate admission assertion reads.
     // Anchored WITHIN one physical line: this file hard-wraps near 100 columns, and "most often"
     // straddles the wrap, so the obvious phrase-spanning anchor silently would not match.
-    find: "  test to write next, how to shape or name it, whether this is a good test, or an ask to add a new",
-    repl: "  refactoring the code now invites, or which minimal change makes a red test pass, or an ask to add a new",
+    find: "  test to write next, how to shape or name it, whether this is a good test, which tests to add to",
+    repl: "  refactoring the code now invites, or which minimal change makes a red test pass, which tests to add to",
     expect: "red-modes",
   },
   {

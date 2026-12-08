@@ -569,8 +569,10 @@ Recent decisions affecting current work:
   Fallback for a step the gh CLI and the REST or GraphQL API cannot do: Lars, 2026-12-07, verbatim: "Executors may
   use my GitHub-authenticated Chrome browser via /playwright-cli for actions not available via gh CLI or GitHub
   REST/GraphQL API". The local folder name and the milestone branch `gsd/lz-tdd-0.0.3-lz-red` keep their names.
-- 2026-12-08: user-scope rename after the transfer, waiting for Lars's yes per change (none of it is in this
-  repository, and nothing below has been changed). Lars, 2026-12-08, verbatim: "Once the repo is transferred and the
+- 2026-12-08: user-scope rename after the transfer (none of it is in this repository, and nothing below has been
+  changed yet). Lars, 2026-12-08, verbatim "1-2: OK" to Claude's two questions: (1) make each rename change, reviewed
+  and committed in ~/.claude, right after the transfer without asking change by change; (2) keep the transfer after
+  the PR #3 merge. Lars, 2026-12-08, verbatim: "Once the repo is transferred and the
   rename is done, our user-scope install of the lz-tdd plugin as well as user-scope instructions are references must
   also be *renamed*". Read-only survey 2026-12-08 (`rg -l -i` for the old plugin, skill, marketplace and
   `LZ_EVAL_` names plus `lz-node-test`, over `~/.claude` without transcripts, `plugins/cache` and `node_modules`,

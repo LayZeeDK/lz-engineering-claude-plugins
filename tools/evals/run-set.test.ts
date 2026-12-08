@@ -176,9 +176,9 @@ test('rerun refuses a default booking above 1440 minutes before it sets a run as
   const lockLog = `${root}/lock-cap/lock.log`;
   const lock = `${root}/lock-cap/fake-lock.ts`;
   put(lock, `import { appendFileSync } from 'node:fs';\nappendFileSync(${JSON.stringify(lockLog)}, process.argv.slice(2).join(' ') + '\\n');\n`);
-  const paid = { ...env, LZ_EVAL_CLAUDE: `${root}/lock-cap/claude.ts`, LZ_EVAL_HEAVY_LOCK: lock, LZ_EVAL_LOCK_OWNER: 'owner' };
+  const paid = { ...env, LZ_EVAL_CLAUDE: `${root}/lock-cap/claude.ts` };
 
-  const refused = evalCli(['rerun', setDir, runDir, '--concurrency', '1'], paid);
+  const refused = evalCli(['rerun', setDir, runDir, '--concurrency', '1', '--heavy-lock', lock, '--lock-owner', 'owner'], paid);
   assert.equal(refused.status, 1, refused.output);
   assert.match(refused.output, /1502 minutes.*above 1440.*--lock-minutes/);
   assert.deepEqual([existsSync(`${setDir}/set-aside-1`), existsSync(`${runDir}/raw`), existsSync(lockLog)], [false, true, false]);
@@ -190,9 +190,9 @@ test('rerun sets its runs aside only once the lock is held, so a refused acquire
   mkdirSync(`${runDir}/raw`, { recursive: true });
   const lock = `${root}/lock-refused/fake-lock.ts`;
   put(lock, "process.exitCode = process.argv[2] === 'acquire' ? 1 : 0;\n");
-  const paid = { ...env, LZ_EVAL_CLAUDE: `${root}/lock-refused/claude.ts`, LZ_EVAL_HEAVY_LOCK: lock, LZ_EVAL_LOCK_OWNER: 'owner' };
+  const paid = { ...env, LZ_EVAL_CLAUDE: `${root}/lock-refused/claude.ts` };
 
-  const refused = evalCli(['rerun', setDir, runDir], paid);
+  const refused = evalCli(['rerun', setDir, runDir, '--heavy-lock', lock, '--lock-owner', 'owner'], paid);
   assert.equal(refused.status, 1, refused.output);
   assert.match(refused.output, /heavy-lock acquire exited 1/);
   assert.deepEqual([existsSync(`${setDir}/set-aside-1`), existsSync(`${runDir}/raw`)], [false, true]);

@@ -199,18 +199,23 @@ test('a paid run books the heavy lock for a plugin-eval suite, not timing-sensit
   put(lock, `import { appendFileSync } from 'node:fs';\nappendFileSync(${JSON.stringify(log)}, JSON.stringify(process.argv.slice(2)) + '\\n');\n`);
   const env = { LZ_EVAL_REPO: repo, LZ_EVAL_STAGE_ROOT: `${root}/paid-stage`, LZ_EVAL_CLAUDE: claude, LZ_EVAL_STUB_DIR: stubDir };
 
-  const refused = evalCli(['run', setDir], { ...env, LZ_EVAL_HEAVY_LOCK: '', LZ_EVAL_LOCK_OWNER: '' });
+  const refused = evalCli(['run', setDir], env);
   assert.equal(refused.status, 1, refused.output);
-  assert.match(refused.output, /set LZ_EVAL_HEAVY_LOCK/);
+  assert.match(refused.output, /pass --heavy-lock <path to heavy-lock\.ts>/);
   assert.equal(existsSync(`${stubDir}/argv.jsonl`), false);
 
-  const locked = { ...env, LZ_EVAL_HEAVY_LOCK: lock, LZ_EVAL_LOCK_OWNER: 'eval-test' };
-  const badMinutes = evalCli(['run', setDir, '--lock-minutes', '1441'], locked);
+  const noOwner = evalCli(['run', setDir, '--heavy-lock', lock], env);
+  assert.equal(noOwner.status, 1, noOwner.output);
+  assert.match(noOwner.output, /pass --lock-owner <name>/);
+  assert.deepEqual([existsSync(`${stubDir}/argv.jsonl`), existsSync(log)], [false, false]);
+
+  const locked = ['--heavy-lock', lock, '--lock-owner', 'eval-test'];
+  const badMinutes = evalCli(['run', setDir, ...locked, '--lock-minutes', '1441'], env);
   assert.equal(badMinutes.status, 1, badMinutes.output);
   assert.match(badMinutes.output, /--lock-minutes must be a whole number from 1 to 1440/);
   assert.equal(existsSync(log), false);
 
-  const ran = evalCli(['run', setDir, '--lock-minutes', '7', '--lock-note', 'part 1 of 3'], locked);
+  const ran = evalCli(['run', setDir, ...locked, '--lock-minutes', '7', '--lock-note', 'part 1 of 3'], env);
   assert.equal(ran.status, 0, ran.output);
   assert.equal(argvLines(stubDir), 1);
   const calls = readFileSync(log, 'utf8').split('\n').filter((line) => line !== '').map((line): unknown => JSON.parse(line));
@@ -222,6 +227,8 @@ test('a paid run books the heavy lock for a plugin-eval suite, not timing-sensit
   );
   const acquired = calls[1];
   assert.match(Array.isArray(acquired) ? String(acquired[acquired.indexOf('--task') + 1]) : '', /^lz-tdd eval .*\(part 1 of 3\)$/);
+  assert.equal(Array.isArray(acquired) ? acquired[acquired.indexOf('--owner') + 1] : null, 'eval-test');
+  assert.deepEqual(calls[2], ['release', '--owner', 'eval-test']);
 });
 
 test('a paid run of a run set that sets timing books a timing-sensitive slot', () => {
@@ -246,11 +253,9 @@ test('a paid run of a run set that sets timing books a timing-sensitive slot', (
     LZ_EVAL_STAGE_ROOT: `${root}/paid-timing-stage`,
     LZ_EVAL_CLAUDE: claude,
     LZ_EVAL_STUB_DIR: `${root}/paid-timing-stub`,
-    LZ_EVAL_HEAVY_LOCK: lock,
-    LZ_EVAL_LOCK_OWNER: 'eval-test',
   };
 
-  const ran = evalCli(['run', setDir, '--lock-minutes', '7'], env);
+  const ran = evalCli(['run', setDir, '--heavy-lock', lock, '--lock-owner', 'eval-test', '--lock-minutes', '7'], env);
   assert.equal(ran.status, 0, ran.output);
   const calls = readFileSync(log, 'utf8').split('\n').filter((line) => line !== '').map((line): unknown => JSON.parse(line));
   assert.deepEqual(
@@ -290,5 +295,8 @@ test('a command line the harness cannot read prints a usage line that names ever
     'stage <ref>',
     'template <name>',
   ]);
-  assert.equal(shared.trim(), 'run, rerun and resume also take [--lock-minutes <1-1440>] [--lock-note <text>]');
+  assert.equal(
+    shared.trim(),
+    'run, rerun and resume also take [--heavy-lock <path>] [--lock-owner <name>] [--lock-minutes <1-1440>] [--lock-note <text>]',
+  );
 });

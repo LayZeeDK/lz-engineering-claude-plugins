@@ -293,20 +293,31 @@ test('settleSlim grades with the graders it is handed, not the ones in the case 
   ]);
 });
 
-test('withHeavyLock refuses a lock without LZ_EVAL_HEAVY_LOCK and never calls the lock when none is needed', async () => {
-  await assert.rejects(withHeavyLock('heavy', 'task', 5, async () => 'ran', {}), /set LZ_EVAL_HEAVY_LOCK/);
-  await assert.rejects(withHeavyLock('timing', 'task', 5, async () => 'ran', {}), /set LZ_EVAL_HEAVY_LOCK/);
-  assert.equal(await withHeavyLock('none', 'task', 5, async () => 'ran', { LZ_EVAL_HEAVY_LOCK: 'W:/no/such/heavy-lock.ts' }), 'ran');
+test('withHeavyLock refuses a lock without --heavy-lock or --lock-owner and never calls the lock when none is needed', async () => {
+  const noLock = 'W:/no/such/heavy-lock.ts';
+
+  for (const mode of ['heavy', 'timing'] as const) {
+    for (const path of [undefined, '']) {
+      await assert.rejects(withHeavyLock(mode, 'task', 5, async () => 'ran', { path, owner: 'owner' }), /pass --heavy-lock <path to heavy-lock\.ts>/);
+    }
+
+    for (const owner of [undefined, '']) {
+      await assert.rejects(withHeavyLock(mode, 'task', 5, async () => 'ran', { path: noLock, owner }), /pass --lock-owner <name>/);
+    }
+  }
+
+  assert.equal(await withHeavyLock('none', 'task', 5, async () => 'ran', { path: noLock, owner: 'owner' }), 'ran');
+  assert.equal(await withHeavyLock('none', 'task', 5, async () => 'ran', { path: undefined, owner: undefined }), 'ran');
 });
 
 test('withHeavyLock waits, acquires with --timing only for a timing-sensitive slot, and releases', async () => {
   const log = `${root}/fake-lock.jsonl`;
   const lock = `${root}/fake-lock.ts`;
   put(lock, `import { appendFileSync } from 'node:fs';\nappendFileSync(${JSON.stringify(log)}, JSON.stringify(process.argv.slice(2)) + '\\n');\n`);
-  const env = { LZ_EVAL_HEAVY_LOCK: lock, LZ_EVAL_LOCK_OWNER: 'owner' };
+  const flags = { path: lock, owner: 'owner' };
 
-  assert.equal(await withHeavyLock('timing', 'task', 5, async () => 'ran', env), 'ran');
-  assert.equal(await withHeavyLock('heavy', 'task', 5, async () => 'ran', env), 'ran');
+  assert.equal(await withHeavyLock('timing', 'task', 5, async () => 'ran', flags), 'ran');
+  assert.equal(await withHeavyLock('heavy', 'task', 5, async () => 'ran', flags), 'ran');
   const slot = ['--owner', 'owner', '--task', 'task', '--minutes', '5'];
   const pid = ['--pid', String(process.pid)];
   assert.deepEqual(

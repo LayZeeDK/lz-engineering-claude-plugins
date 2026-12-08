@@ -3,8 +3,9 @@
 //   node tools/evals/eval.ts run <run set dir> [--concurrency 3]            start every run that has no folder yet
 //   node tools/evals/eval.ts rerun <run set dir> <run dir>... [--concurrency 3]
 //   node tools/evals/eval.ts resume <run set dir> <run dir>...              continue stopped slim sessions
-//   run, rerun and resume take [--lock-minutes <1-1440>]: the lock slot to book, the part's measured estimate, and
-//   [--lock-note <text>]: appended to the slot's task, such as "part 2 of 6"
+//   run, rerun and resume take [--heavy-lock <path>]: the heavy-lock.ts script, and [--lock-owner <name>]: the slot's
+//   owner, both required whenever the lock is held; [--lock-minutes <1-1440>]: the lock slot to book, the part's
+//   measured estimate; and [--lock-note <text>]: appended to the slot's task, such as "part 2 of 6"
 //   node tools/evals/eval.ts aggregate <run set dir> [--allow-stub]          write RESULTS.md and recheck.json
 //   node tools/evals/eval.ts stage <ref>                                     package <ref> and the committed cases
 //   node tools/evals/eval.ts crosscheck <run set dir>                        grade plugin-eval traces with the model
@@ -32,9 +33,9 @@
 // Environment: LZ_EVAL_REPO (the repository whose evals/ the harness reads; default this repository),
 // LZ_EVAL_CLAUDE (the claude binary; a .ts file runs under this Node.js), LZ_EVAL_RUN_SLIM (default
 // ~/.claude/references/slim-claude-p/run-slim.ts), LZ_EVAL_STAGE_ROOT (default <repo>/dist/eval), LZ_EVAL_SLIM_ROOT
-// (default D:/tmp/slim-claude-p), LZ_EVAL_PROJECTS_DIR (default ~/.claude/projects), and whenever the lock is held
-// LZ_EVAL_HEAVY_LOCK (heavy-lock.ts) with LZ_EVAL_LOCK_OWNER; LZ_EVAL_CLONES (default D:/projects/github, the clone
-// root the templates name <org>/<repo> below) and LZ_EVAL_BASH (the bash for scaffold scripts; default Git Bash).
+// (default D:/tmp/slim-claude-p), LZ_EVAL_PROJECTS_DIR (default ~/.claude/projects), LZ_EVAL_CLONES (default
+// D:/projects/github, the clone root the templates name <org>/<repo> below) and LZ_EVAL_BASH (the bash for scaffold
+// scripts; default Git Bash).
 import { existsSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, join, relative, resolve } from 'node:path';
@@ -60,13 +61,14 @@ import {
   type Trees,
 } from './run-set.ts';
 import {
+  heavyLockOf,
   readCaseInputs,
-  required,
   resumeSlimRun,
   runSlimCommand,
   sessionId,
   startSlimRun,
   withHeavyLock,
+  type LockFlags,
   type LockMode,
   type SlimContext,
 } from './slim.ts';
@@ -74,7 +76,7 @@ import { casesTree, git, resolveCommit, stageRef } from './stage.ts';
 import { buildTemplate } from './templates.ts';
 
 const usage =
-  'usage: eval.ts run <run set dir> [--concurrency 3] | rerun <run set dir> <run dir>... [--concurrency 3] | resume <run set dir> <run dir>... | aggregate <run set dir> [--allow-stub] | crosscheck <run set dir> | stage <ref> | template <name>; run, rerun and resume also take [--lock-minutes <1-1440>] [--lock-note <text>]';
+  'usage: eval.ts run <run set dir> [--concurrency 3] | rerun <run set dir> <run dir>... [--concurrency 3] | resume <run set dir> <run dir>... | aggregate <run set dir> [--allow-stub] | crosscheck <run set dir> | stage <ref> | template <name>; run, rerun and resume also take [--heavy-lock <path>] [--lock-owner <name>] [--lock-minutes <1-1440>] [--lock-note <text>]';
 
 function shortName(runSet: RunSet, run: PlannedRun): string {
   return relative(runSet.dir, run.runDir).replaceAll('\\', '/');
@@ -183,6 +185,7 @@ async function startRuns(
   concurrency: number,
   minutes: number,
   note: string,
+  lock: LockFlags,
   ctx: Context,
   prepare: () => void,
 ): Promise<RunOutcomeEntry[]> {
@@ -203,7 +206,7 @@ async function startRuns(
 
       return [...first, ...(await runAll(slimRuns, 1, (run) => startSlimRun(run, ctx)))];
     },
-    process.env,
+    lock,
   );
 }
 
@@ -218,6 +221,8 @@ if (import.meta.main) {
     allowPositionals: true,
     options: {
       concurrency: { type: 'string', default: '3' },
+      'heavy-lock': { type: 'string' },
+      'lock-owner': { type: 'string' },
       'lock-minutes': { type: 'string' },
       'lock-note': { type: 'string' },
       'allow-stub': { type: 'boolean', default: false },
@@ -289,6 +294,7 @@ if (import.meta.main) {
 
     const lockMinutes = (runs: readonly PlannedRun[]): number => booked ?? defaultLockMinutes(runs, concurrency);
     const note = values['lock-note'] === undefined ? '' : ` (${values['lock-note']})`;
+    const lockFlags: LockFlags = { path: values['heavy-lock'], owner: values['lock-owner'] };
 
     const runSet = readRunSet(runSetDir);
     // Taken before anything reads the run folders; the exit event also fires after an uncaught error.
@@ -305,8 +311,7 @@ if (import.meta.main) {
     }
 
     if (lockMode(runSet, todo, process.env) !== 'none') {
-      required('LZ_EVAL_HEAVY_LOCK', process.env);
-      required('LZ_EVAL_LOCK_OWNER', process.env);
+      heavyLockOf(lockFlags);
 
       const minutes = lockMinutes(todo);
 
@@ -356,7 +361,7 @@ if (import.meta.main) {
         `lz-tdd eval ${runSet.name}: resume ${String(todo.length)} slim claude -p runs${note}`,
         lockMinutes(todo),
         () => runAll(todo, 1, (run) => resumeSlimRun(run, ctx, sessions.get(run.runDir) ?? '')),
-        process.env,
+        lockFlags,
       );
     } else if (todo.length === 0 && died.length === 0) {
       console.log(`every run of ${runSet.name} has a result; raise runs in run-set.json for more`);
@@ -366,7 +371,7 @@ if (import.meta.main) {
           setAside(runSet.dir, todo.map((run) => run.runDir));
         }
       };
-      outcomes = await startRuns(runSet, todo, concurrency, lockMinutes(todo), note, ctx, setRerunsAside);
+      outcomes = await startRuns(runSet, todo, concurrency, lockMinutes(todo), note, lockFlags, ctx, setRerunsAside);
     }
 
     reportDied(runSet, died);

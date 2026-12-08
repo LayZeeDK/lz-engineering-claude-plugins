@@ -336,14 +336,24 @@ export function slimInput(run: PlannedRun, ctx: SlimContext): SlimInput {
 
 // Stryker disable all: the heavy lock, the spawned sessions and the command line below start real processes, which
 // no unit test does
-export function required(name: string, env: NodeJS.ProcessEnv): string {
-  const value = env[name];
+// The --heavy-lock and --lock-owner flags of run, rerun and resume.
+export interface LockFlags {
+  readonly path: string | undefined;
+  readonly owner: string | undefined;
+}
 
-  if (value === undefined || value === '') {
-    throw new Error(`set ${name}`);
+export function heavyLockOf(flags: LockFlags): { readonly path: string; readonly owner: string } {
+  const { path, owner } = flags;
+
+  if (path === undefined || path === '') {
+    throw new Error('pass --heavy-lock <path to heavy-lock.ts>');
   }
 
-  return value;
+  if (owner === undefined || owner === '') {
+    throw new Error('pass --lock-owner <name>');
+  }
+
+  return { path, owner };
 }
 
 function heavyLock(lock: string, args: readonly string[]): number {
@@ -359,14 +369,13 @@ export async function withHeavyLock<T>(
   task: string,
   minutes: number,
   work: () => Promise<T>,
-  env: NodeJS.ProcessEnv,
+  flags: LockFlags,
 ): Promise<T> {
   if (mode === 'none') {
     return work();
   }
 
-  const lock = required('LZ_EVAL_HEAVY_LOCK', env);
-  const owner = required('LZ_EVAL_LOCK_OWNER', env);
+  const { path: lock, owner } = heavyLockOf(flags);
   const slot = ['--owner', owner, '--task', task, '--minutes', String(minutes)];
   const acquire = ['acquire', ...slot, ...(mode === 'timing' ? ['--timing'] : []), '--pid', String(process.pid)];
   heavyLock(lock, ['wait', ...slot]);

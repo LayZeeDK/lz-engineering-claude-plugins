@@ -492,10 +492,11 @@ export function buildTemplate(
     rmSync(dir, { recursive: true, force: true });
     renameSync(tmp, dir);
   } catch (error) {
-    // A crashed build can keep the folder undeletable for a while (EPERM on Windows); its error still comes first.
+    // A crashed build can keep the folder undeletable for a while (EPERM on Windows); its error still comes first. The
+    // folder was made before the try, so it exists here.
     try {
       // Stryker disable next-line MuirProteusJsNumericLiteral: one retry or 1 ms more or less only paces the cleanup of a folder another process holds; no test can make a folder free up at a set retry
-      rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+      rmSync(tmp, { recursive: true, maxRetries: 5, retryDelay: 200 });
     } catch (cleanup) {
       const why = error instanceof Error ? error.message : String(error);
       const left = cleanup instanceof Error ? cleanup.message : String(cleanup);

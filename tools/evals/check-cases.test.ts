@@ -460,6 +460,16 @@ test('an invoke twin of another skill, a twin per natural case, and a twin with 
   assert.deepEqual(problems(two), ['evals/tddux/doing-x-invoke/doing-x-invoke-02: twin case has no natural case in doing-x']);
 });
 
+test('a twin grader with the natural grader name but another definition is a problem', () => {
+  const repo = cleanRepo();
+  graderFile(`${repo}/evals/tddux/doing-x-invoke/doing-x-invoke-01/graders/wrote.md`, ['type: tool_used', 'tool: Write', "input_match: 'b\\.test\\.ts'"]);
+
+  assert.deepEqual(
+    problems(repo).filter((problem) => problem.includes('graders must be')),
+    ['evals/tddux/doing-x-invoke/doing-x-invoke-01: graders must be the doing-x-01 graders minus its tddux-red Skill graders'],
+  );
+});
+
 test('a slim suite may grade a call of either of two tools, and a plugin-eval suite may grade its trace', () => {
   const repo = cleanRepo();
   const either = ['type: tool_used', "tool: 'Edit|Write'", "input_match: 'a\\.test\\.ts'"];
@@ -511,6 +521,7 @@ test('each fixture is read with every grader field, and each way one can be wron
   fixture(`${dir}/c-negative.json`, { type: 'tool_used', tool: 'Write', min: -1 }, none, none);
   put(`${dir}/d-not-object.json`, JSON.stringify({ grader: [], pass: none, fail: none }));
   fixture(`${dir}/e-unknown.json`, { type: 'regex', pattern: 'x', weight: 1, x: 2 }, none, none);
+  fixture(`${dir}/e-unknown-one.json`, { type: 'regex', pattern: 'x', weight: 1 }, none, none);
   fixture(`${dir}/f-pattern-number.json`, { type: 'regex', pattern: 3 }, none, none);
   fixture(`${dir}/g-null-pattern.json`, { type: 'regex' }, said('x'), said('y'));
   fixture(`${dir}/h-trace-default.json`, { type: 'regex', pattern: '^$', target: 'trace' }, none, { ...none, trace: 'x' });
@@ -524,6 +535,7 @@ test('each fixture is read with every grader field, and each way one can be wron
     problems: [
       at('c-negative', 'grader fields have the wrong type'),
       at('d-not-object', 'grader is not a JSON object'),
+      at('e-unknown-one', 'unknown grader fields weight'),
       at('e-unknown', 'unknown grader fields weight, x'),
       at('f-pattern-number', 'grader fields have the wrong type'),
       at('g-null-pattern', 'the fail evidence passes the grader'),
@@ -534,7 +546,7 @@ test('each fixture is read with every grader field, and each way one can be wron
     suites: 3,
     cases: 3,
     graders: 2,
-    fixtures: 13,
+    fixtures: 14,
   });
 });
 

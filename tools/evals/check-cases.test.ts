@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
+import { muirTestEach } from '@muirjs/madrox-node-test';
+
 import { graderKey, lintCases } from './check-cases.ts';
 import type { GraderDef } from './grade.ts';
 
@@ -114,14 +116,18 @@ test('graderKey ignores the grader name and orders the fields', () => {
   );
 });
 
-test('a prompt.md frontmatter key the loader refuses, or model or runs, is a problem naming the file and key', () => {
-  for (const key of ['context: x', 'model: claude-opus-5-5', 'runs: 3']) {
-    const repo = cleanRepo();
-    promptFile(`${repo}/evals/lz-tdd/doing-x/doing-x-01/prompt.md`, 'write a test.\n', ['tags: [doing]', key]);
-    const name = key.split(':')[0] ?? '';
+// A key the loader refuses, or model or runs: each is a problem naming the file and the key.
+const refusedKeys: ReadonlyArray<[string, string]> = [
+  ['context: x', 'context'],
+  ['model: claude-opus-5-5', 'model'],
+  ['runs: 3', 'runs'],
+];
 
-    expectProblem(repo, new RegExp(`doing-x-01/prompt\\.md: frontmatter key ${name}\\b`));
-  }
+muirTestEach(refusedKeys)('a prompt.md frontmatter line %s is a problem naming the file and the key %s', (line, key) => {
+  const repo = cleanRepo();
+  promptFile(`${repo}/evals/lz-tdd/doing-x/doing-x-01/prompt.md`, 'write a test.\n', ['tags: [doing]', line]);
+
+  expectProblem(repo, new RegExp(`doing-x-01/prompt\\.md: frontmatter key ${key}\\b`));
 });
 
 test('a case not named after its suite, and one name in two suites, are problems', () => {
@@ -135,7 +141,7 @@ test('a case not named after its suite, and one name in two suites, are problems
   expectProblem(twice, /doing-x-01 is in two suites/);
 });
 
-test('a non-ASCII byte, a foreign email-shaped token or an absolute path outside D:/tmp/ is a problem naming file and line', () => {
+test('a non-ASCII byte or a foreign email-shaped token is a problem naming file and line', () => {
   const ascii = cleanRepo();
   put(`${ascii}/evals/notes.md`, `ok\nsmart ${String.fromCharCode(0x2019)} quote\n`);
   expectProblem(ascii, /evals\/notes\.md:2: non-ASCII byte/);
@@ -147,8 +153,11 @@ test('a non-ASCII byte, a foreign email-shaped token or an absolute path outside
     problems(email).filter((problem) => problem.includes('notes.md')),
     ['evals/notes.md:2: an email-shaped token other than the public contact'],
   );
+});
 
-  for (const path of ['C:/Users/x/file.ts', 'D:\\\\projects\\\\x', '/home/x/y', 'D:/tmpx/y']) {
+muirTestEach(['C:/Users/x/file.ts', 'D:\\\\projects\\\\x', '/home/x/y', 'D:/tmpx/y'])(
+  'the absolute path %s outside D:/tmp/ is a problem naming file and line',
+  (path) => {
     const abs = cleanRepo();
     put(`${abs}/evals/notes.md`, `fine D:/tmp/a and D:\\\\tmp\\\\b\nbad ${path}\n`);
     assert.deepEqual(
@@ -156,8 +165,8 @@ test('a non-ASCII byte, a foreign email-shaped token or an absolute path outside
       ['evals/notes.md:2: absolute path outside D:/tmp/'],
       path,
     );
-  }
-});
+  },
+);
 
 test('an ignored file under evals/ is not read', () => {
   const repo = cleanRepo();

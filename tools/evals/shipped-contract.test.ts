@@ -3,6 +3,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
+import { muirTestEach } from '@muirjs/madrox-node-test';
+
 import { evalRepo } from './cases.ts';
 
 const repo = evalRepo(process.env);
@@ -16,14 +18,12 @@ function count(text: string, needle: string): number {
   return text.split(needle).length - 1;
 }
 
-test('each doing skill forbids installing a dependency to get a test run', () => {
-  for (const skill of ['lz-red', 'lz-tpp', 'lz-refactor']) {
-    const text = folded(join('plugins', 'lz-tdd', 'skills', skill, 'SKILL.md'));
-    assert.ok(text.includes('Never install a dependency'), `${skill} lost the no-install rule`);
-  }
+muirTestEach(['lz-red', 'lz-tpp', 'lz-refactor'])('the doing skill %s forbids installing a dependency to get a test run', (skill) => {
+  const text = folded(join('plugins', 'lz-tdd', 'skills', skill, 'SKILL.md'));
+  assert.ok(text.includes('Never install a dependency'), `${skill} lost the no-install rule`);
 });
 
-test('the seven folded leaves are each linked from the smell route', () => {
+test('the seven folded leaves are each linked from the smell route', async (t) => {
   const smellDir = join(skills, 'lz-refactor', 'references', 'smells');
   const route = [
     readFileSync(join(skills, 'lz-refactor', 'references', 'smells.md'), 'utf8'),
@@ -39,12 +39,12 @@ test('the seven folded leaves are each linked from the smell route', () => {
     'transducers.md',
   ];
 
-  for (const leaf of leaves) {
+  await muirTestEach(leaves)('%s is linked from the smell route', { parent: t }, (leaf) => {
     assert.ok(route.includes(leaf), `${leaf} is not linked from the smell route`);
-  }
+  });
 });
 
-test('docs and manifests name lz-tdd-coach and never mention coaching without it', () => {
+test('docs and manifests name lz-tdd-coach', () => {
   assert.ok(count(folded('README.md'), 'lz-tdd-coach') >= 4);
   assert.ok(count(folded('plugins/lz-tdd/README.md'), 'lz-tdd-coach') >= 1);
 
@@ -56,12 +56,15 @@ test('docs and manifests name lz-tdd-coach and never mention coaching without it
   for (const description of [pluginDescription, entry.description]) {
     assert.ok(description.includes('lz-tdd-coach'));
   }
+});
 
-  for (const path of ['README.md', 'plugins/lz-tdd/README.md', 'plugins/lz-tdd/.claude-plugin/plugin.json', '.claude-plugin/marketplace.json']) {
+muirTestEach(['README.md', 'plugins/lz-tdd/README.md', 'plugins/lz-tdd/.claude-plugin/plugin.json', '.claude-plugin/marketplace.json'])(
+  '%s never mentions coaching without naming lz-tdd-coach',
+  (path) => {
     const stray = folded(path).toLowerCase().replaceAll('lz-tdd-coach', '');
     assert.ok(!stray.includes('coach'), `${path} mentions coaching without naming lz-tdd-coach`);
-  }
-});
+  },
+);
 
 test('the version lives in plugin.json only', () => {
   assert.ok(folded('plugins/lz-tdd/.claude-plugin/plugin.json').includes('"version": "0.0.3"'));

@@ -132,7 +132,7 @@ test('readGraders reads the .md files of a case in sorted order and skips any ot
 test('readRecordedGraders reads the .md graders of the recorded tree in sorted order and refuses a path below a case', () => {
   const repo = `${root}/recorded-sorted`;
 
-  for (const name of ['b', 'a']) {
+  for (const name of [late, astral]) {
     put(`${repo}/evals/tddux/s/c/graders/${name}.md`, '---\ntype: tool_used\ntool: Skill\n---\n');
   }
 
@@ -141,7 +141,8 @@ test('readRecordedGraders reads the .md graders of the recorded tree in sorted o
   git(repo, ['add', '.']);
   const casesTree = `${git(repo, ['write-tree', '--prefix=evals/tddux/'])}+none`;
 
-  assert.deepEqual(readRecordedGraders(`${repo}/evals/tddux/s/c`, casesTree).map(({ name }) => name), ['a', 'b']);
+  // A non-ASCII name is read too, as readGraders reads it from the working tree.
+  assert.deepEqual(readRecordedGraders(`${repo}/evals/tddux/s/c`, casesTree).map(({ name }) => name), [astral, late]);
   assert.throws(() => readRecordedGraders(`${repo}/evals/tddux/s/c/graders`, casesTree), {
     message: `${repo}/evals/tddux/s/c/graders: cannot read its graders from the cases tree ${casesTree}`,
   });

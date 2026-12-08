@@ -154,8 +154,9 @@ export function readRecordedGraders(caseDir: string, casesTree: string | null): 
   const repo = String(found[1]);
   const relative = String(found[4]);
 
-  return git(repo, ['ls-tree', '--name-only', tree, '--', `${relative}/graders/`])
-    .split('\n')
+  // -z: without it git quotes a non-ASCII path, which then fails the .md test.
+  return git(repo, ['ls-tree', '-z', '--name-only', tree, '--', `${relative}/graders/`])
+    .split('\0')
     .filter((path) => path.endsWith('.md'))
     .sort()
     .map((path) => parseGrader(`${caseDir}/graders/${basename(path)}`, git(repo, ['cat-file', 'blob', `${tree}:${path}`])));

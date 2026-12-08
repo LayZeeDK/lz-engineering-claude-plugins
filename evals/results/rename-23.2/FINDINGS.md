@@ -129,7 +129,64 @@ Each budget line is written before its part starts; the result line follows when
   (360 agree, 0 disagree, 0 unchecked). recheck.json lists base-red/claude-opus-5-5/trigger-tddux-red-01 at 5 runs
   (2 more Opus runs, which the next `run` starts). Rule script on part 1: 18 records, 18 deciding, 1 regression
   (base-red Sonnet skill-fired, below), 3 outside above.
+- Part 2 budget (08:36Z): spent 13.17, ratio 0.914, this part 8.64, listed rechecks 0.29 (2 Opus runs of
+  trigger-tddux-red-01 at 0.145), later parts 4.46; 13.17 + 1.10 x 0.914 x 13.39 = 26.63 <= 35: PASS. Load sample:
+  busy cores 0.0 of 12, 17.5 GB free; c = min(13, 11, harness 3) = 3. Runs: 72 routing plus the 2 rechecks = 74;
+  routing has no measured rate, so booked at the plan's 20 s a run per worker: 74 x 20 / 3 / 60 = 8.2, x 1.25 = 10.3,
+  booked 11 minutes.
+- Part 2 result: slot 08:36:30Z to 08:40:11Z, 3.7 of 11 booked minutes, released by the CLI; exit 0; 74 of 74
+  result.json files (72 routing, 2 base-red Opus rechecks; 194 in all). 22 routing runs end `error_max_turns` at the
+  routing suite's 3-turn cap, graded as the recorded runs were (baseline-22.1 RESULTS.md counts the same ending);
+  none ended `is_error` because auto mode could not check an action, so none is rerun. Measured spend 6.29 USD
+  (routing 5.97, the 2 rechecks 0.32) against 8.93 priced; total 19.46 against 23.34 priced: ratio 0.834. Rate:
+  74 runs in 3.7 minutes, 3.0 s a run at c=3. `aggregate` exit 0, `crosscheck` exit 0 (574 agree, 0 disagree,
+  0 unchecked); recheck.json lists no new case. Rule script: 26 records, 26 deciding, 1 regression (the same
+  base-red Sonnet skill-fired row), 3 outside above; every routing record inside.
+- Part 3 budget (08:43Z): spent 19.46, ratio 0.834, this part 4.46, listed rechecks 0.00 (none), later parts 0.00;
+  19.46 + 1.10 x 0.834 x 4.46 = 23.55 <= 35: PASS. Load sample: busy cores 0.1 of 12, 17.7 GB free; c = 3. The run
+  set on disk is the committed file again (all six cells), since part 3 is the last. Booked 9 minutes, as planned.
+- Part 3 result: slot 08:41:36Z to 08:45:14Z, 3.6 of 9 booked minutes, released by the CLI; exit 0; 40 of 40
+  result.json files (234 in all: 232 planned plus the 2 rechecks); all 40 sessions end `success`. Measured spend
+  4.74 USD (ws-refactor 2.21, advice 2.53) against 4.46 priced. `aggregate` exit 0, `crosscheck` exit 0 (782 agree,
+  0 disagree, 0 unchecked); recheck.json lists no new case, so no recheck part is needed.
+
+## Verdict
+
+Total spend: **24.20 USD of the 35 USD cap** (parts 13.17 + 6.29 + 4.74; priced 27.80 with the 2 rechecks). 234 runs:
+the 232 of the run set and 2 Opus rechecks of base-red trigger-tddux-red-01 that rule 6 called for. Every part held
+a plain heavy-lock slot under owner gsd-23.2-12 and booked at most 17 minutes.
+
+The rule script's output over all six cells:
+
+```
+REGRESSION: base-red: after-23 after trigger-tddux-red claude-sonnet-5-5 skill-fired (evals/results/after-23/RESULTS.md line 58) (cross-day) (description changed 23.1); recorded 23/25 [0.750, 0.978]; reproduced 14/25 (below)
+outside above (reported, not a regression): base-tpp: after-23 after trigger-tddux-tpp claude-sonnet-5-5 skill-fired (evals/results/after-23/RESULTS.md line 50) (cross-day) (description changed 23.1); recorded 23/25 [0.750, 0.978]; reproduced 25/25 (above)
+outside above (reported, not a regression): base-tpp: after-23 after trigger-tddux-tpp claude-sonnet-5-5 sibling-quiet-tddux-red (evals/results/after-23/RESULTS.md line 48) (cross-day) (description changed 23.1); recorded 24/25 [0.805, 0.993]; reproduced 25/25 (above)
+outside above (reported, not a regression): base-tpp: after-23 after trigger-tddux-tpp claude-opus-5-5 skill-fired (evals/results/after-23/RESULTS.md line 54) (cross-day) (description changed 23.1); recorded 14/15 [0.702, 0.988]; reproduced 15/15 (above)
+outside above (reported, not a regression): advice: trigger-lift-23.1.1 chosen-advice advice-only claude-sonnet-5-5 skill-fired (evals/results/trigger-lift-23.1.1/RESULTS.md line 356) (cross-day) (body text changed 23.1.1-10, listing unchanged); recorded 12/15 [0.548, 0.930]; reproduced 15/15 (above)
+46 records read, 38 deciding
+1 regression(s)
+```
+
+**One regression for Lars:** cell base-red, model claude-sonnet-5-5, suite trigger-tddux-red, grader skill-fired;
+runs 14/25 against the record 23/25 (after-23, RESULTS.md line 58), 95% Wilson interval [0.750, 0.978]. Per case
+(runs where tddux-red fired): 01 3/5, 02 0/5, 03 5/5, 04 1/5, 05 5/5. Every run that missed fired `tddux-coach`
+instead, except 01 run 4, which fired no skill. On Opus the same cell is inside (12/17 against 11/17, [0.413, 0.827]),
+though Opus case 02 also fired tddux-coach in 3 of 3 runs and case 01 in 2 of 5. The sibling-quiet graders of the
+cell stay at 25/25 and 17/17: tddux-refactor and tddux-tpp did not fire.
+
+Context for the ruling, not a ruling: the record comes from ref fdf02b49, where the tddux-coach description differs
+from today's (RESEARCH "Which records are comparable"); the red description is the same after the name map. So the
+record cannot tell the rename apart from the 23.1 coach description change. Case 02 asks "what's the idiomatic way
+to write a new test in a project that already has lots of tests in a certain style?", a question that 0.0.3 hands to
+the coach for explaining. Lars decides what the regression means for the release; no skill text was changed.
 
 ## Notes
 
-None before the run; plan 12 adds what the run finds.
+- 22 routing runs end `error_max_turns` at the routing suite's 3-turn cap; the recorded routing runs end the same way
+  and are graded the same (baseline-22.1 RESULTS.md, `max_turns`). No session ended `is_error` because auto mode could
+  not check an action, so no run was rerun.
+- The run folders and recheck.json are git-ignored (`.gitignore`, "Eval harness run sets"); they stay on disk in the
+  checkout that ran them. run-set.json, RESULTS.md and FINDINGS.md are tracked.
+- run-set.json held only the cells of parts 1 to k while part k ran and is back to the committed file
+  (`git diff --stat 4e8efba8 -- evals/results/rename-23.2/run-set.json` prints nothing).

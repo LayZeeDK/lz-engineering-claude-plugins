@@ -45,6 +45,55 @@ function argvLines(stubDir: string): number {
   return readFileSync(`${stubDir}/argv.jsonl`, 'utf8').split('\n').filter((line) => line !== '').length;
 }
 
+function outputLines(output: string): string[] {
+  return output.split(/\r?\n/);
+}
+
+// Node.js prints an uncaught error's source line above its message, and that line holds the original text of a
+// mutated message too; so a test matches the message on its own `Error: ` line.
+function errorLine(output: string): string {
+  return outputLines(output).find((line) => line.startsWith('Error: ')) ?? '';
+}
+
+interface StubScenario {
+  readonly repo: string;
+  readonly sha: string;
+  readonly setDir: string;
+  readonly stubDir: string;
+  readonly env: NodeJS.ProcessEnv;
+}
+
+// demoRepo plus a slim suite `sl` without a template, committed; every path the stubs write is below `base`.
+function stubScenario(base: string, slimSuite = '{"backend":"slim"}'): StubScenario {
+  const repo = `${base}/repo`;
+  demoRepo(repo);
+  put(`${repo}/evals/tddux-apply/sl/suite.json`, `${slimSuite}\n`);
+  put(`${repo}/evals/tddux-apply/sl/sl-01/prompt.md`, 'Apply it.\n');
+  git(repo, ['add', '-A']);
+  git(repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'slim suite']);
+  const stub = join(import.meta.dirname, 'stubs.ts');
+
+  return {
+    repo,
+    sha: git(repo, ['rev-parse', 'HEAD']),
+    setDir: `${base}/set`,
+    stubDir: `${base}/stub`,
+    env: {
+      _TDDUX_INTERNAL_EVAL_REPO: repo,
+      _TDDUX_INTERNAL_EVAL_CLAUDE: stub,
+      _TDDUX_INTERNAL_EVAL_RUN_SLIM: stub,
+      _TDDUX_INTERNAL_EVAL_STAGE_ROOT: `${base}/stage`,
+      _TDDUX_INTERNAL_EVAL_SLIM_ROOT: `${base}/slim`,
+      _TDDUX_INTERNAL_EVAL_PROJECTS_DIR: `${base}/projects`,
+      _TDDUX_INTERNAL_EVAL_STUB_DIR: `${base}/stub`,
+    },
+  };
+}
+
+function writeRunSet(setDir: string, ref: string | null, models: Record<string, number>, suites: readonly unknown[]): void {
+  put(`${setDir}/run-set.json`, JSON.stringify({ cells: [{ arm: 'head', ref, models, suites }] }));
+}
+
 test('one plugin-eval run goes from run-set.json to result.json and RESULTS.md, and a second run starts nothing', () => {
   const repo = `${root}/repo`;
   const stageRoot = `${root}/stage`;
@@ -113,7 +162,9 @@ test('run refuses an uncommitted case before it stages or spawns anything', () =
 
   const refused = evalCli(['run', setDir], env);
   assert.equal(refused.status, 1, refused.output);
-  assert.match(refused.output, /commit the cases first/);
+  const lines = outputLines(refused.output);
+  const message = lines.indexOf('Error: commit the cases first; uncommitted under evals/:');
+  assert.deepEqual(lines.slice(message, message + 2), ['Error: commit the cases first; uncommitted under evals/:', '?? evals/tddux/demo/demo-02/']);
   assert.deepEqual([existsSync(`${stubDir}/argv.jsonl`), existsSync(stageRoot), existsSync(`${setDir}/head`)], [false, false, false]);
 });
 
@@ -298,5 +349,156 @@ test('a command line the harness cannot read prints a usage line that names ever
   assert.equal(
     shared.trim(),
     'run, rerun and resume also take [--heavy-lock <path>] [--lock-owner <name>] [--lock-minutes <1-1440>] [--lock-note <text>]',
+  );
+});
+
+// git status, which the uncommitted-case refusal reads, leaves ignored files out; the stage holds only committed cases.
+test('run refuses plugin-eval runs of a case the stage lacks, naming each missing case once, before any spawn', () => {
+  const repo = `${root}/missing`;
+  const stubDir = `${root}/missing-stub`;
+  const setDir = `${root}/sets/missing`;
+  demoRepo(repo);
+  put(`${repo}/evals/tddux/demo/.gitignore`, 'demo-02/\ndemo-03/\n');
+  git(repo, ['add', '-A']);
+  git(repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'ignore']);
+
+  for (const name of ['demo-02', 'demo-03']) {
+    put(`${repo}/evals/tddux/demo/${name}/prompt.md`, 'Say hello.\n');
+  }
+
+  writeRunSet(setDir, git(repo, ['rev-parse', 'HEAD']), { 'claude-sonnet-5-5': 2 }, [{ suite: 'demo' }]);
+  const env = {
+    _TDDUX_INTERNAL_EVAL_REPO: repo,
+    _TDDUX_INTERNAL_EVAL_STAGE_ROOT: `${root}/missing-stage`,
+    _TDDUX_INTERNAL_EVAL_CLAUDE: join(import.meta.dirname, 'stubs.ts'),
+    _TDDUX_INTERNAL_EVAL_STUB_DIR: stubDir,
+  };
+
+  const refused = evalCli(['run', setDir], env);
+  assert.deepEqual(
+    [refused.status, errorLine(refused.output), existsSync(`${stubDir}/argv.jsonl`)],
+    [1, 'Error: not in the staged cases (commit them): demo-02, demo-03', false],
+  );
+});
+
+test('a cell without a ref runs its slim suite with no plugin and stages nothing', () => {
+  const s = stubScenario(`${root}/no-ref`);
+  writeRunSet(s.setDir, null, { 'claude-sonnet-5-5': 1 }, [{ suite: 'sl' }]);
+
+  const ran = evalCli(['run', s.setDir], s.env);
+  const result = requireRecord(readJson(`${s.setDir}/head/claude-sonnet-5-5/sl-01/run-1/result.json`), 'result.json');
+  assert.deepEqual([ran.status, result['pluginTree'], existsSync(`${root}/no-ref/stage`)], [0, null, false]);
+});
+
+test('a run that fails is named with where its reason is, without the usage-limit advice', () => {
+  const s = stubScenario(`${root}/failed`);
+  writeRunSet(s.setDir, s.sha, { 'claude-sonnet-5-5': 1 }, [{ suite: 'demo' }]);
+
+  const failed = evalCli(['run', s.setDir], { ...s.env, _TDDUX_INTERNAL_EVAL_STUB_ERROR: 'other' });
+  assert.deepEqual(
+    [failed.status, outputLines(failed.output).filter((line) => /no result|usage limit/.test(line))],
+    [1, ['failed, no result: head/claude-sonnet-5-5/demo-01/run-1 (see its raw/refused.txt)']],
+  );
+});
+
+test('a slim run the usage limit stops after the plugin-eval runs finished gets the restart advice', () => {
+  const s = stubScenario(`${root}/slim-limit`);
+  const limited = `${root}/slim-limit/limited/stubs.ts`;
+  put(
+    limited,
+    `import { spawnSync } from 'node:child_process';\nconst ran = spawnSync(process.execPath, [${JSON.stringify(join(import.meta.dirname, 'stubs.ts'))}, ...process.argv.slice(2)], { stdio: 'inherit', env: { ...process.env, _TDDUX_INTERNAL_EVAL_STUB_ERROR: 'limit' } });\nprocess.exit(ran.status ?? 1);\n`,
+  );
+  writeRunSet(s.setDir, s.sha, { 'claude-sonnet-5-5': 1 }, [{ suite: 'demo' }, { suite: 'sl' }]);
+
+  const ran = evalCli(['run', s.setDir], { ...s.env, _TDDUX_INTERNAL_EVAL_RUN_SLIM: limited });
+  assert.deepEqual(
+    [ran.status, outputLines(ran.output).filter((line) => /no result|usage limit/.test(line))],
+    [
+      1,
+      [
+        'limit, no result: head/claude-sonnet-5-5/sl-01/run-1 (see its raw/refused.txt)',
+        'the usage limit stopped the run set; once the limit resets, restart the limit-stopped runs with: node tools/evals/eval.ts rerun <run set dir> <run dir>... (run leaves a run that started and has no result alone)',
+      ],
+    ],
+  );
+});
+
+test('a usage-limit stop in the plugin-eval runs starts no slim run', () => {
+  const s = stubScenario(`${root}/plugin-limit`);
+  writeRunSet(s.setDir, s.sha, { 'claude-sonnet-5-5': 1 }, [{ suite: 'demo' }, { suite: 'sl' }]);
+
+  const ran = evalCli(['run', s.setDir], { ...s.env, _TDDUX_INTERNAL_EVAL_STUB_ERROR: 'limit' });
+  assert.deepEqual(
+    [
+      ran.status,
+      existsSync(`${s.setDir}/head/claude-sonnet-5-5/demo-01/run-1/raw/refused.txt`),
+      existsSync(`${s.setDir}/head/claude-sonnet-5-5/sl-01`),
+    ],
+    [1, true, false],
+  );
+});
+
+test('aggregate adds a case that passes on Sonnet and fails on Opus to recheck.json, keeping what it listed before', () => {
+  const s = stubScenario(`${root}/recheck`);
+  writeRunSet(s.setDir, s.sha, { 'claude-sonnet-5-5': 1, 'claude-opus-5-5': 1 }, [{ suite: 'demo' }]);
+  assert.equal(evalCli(['run', s.setDir], s.env).status, 0);
+  const opusResult = `${s.setDir}/head/claude-opus-5-5/demo-01/run-1/result.json`;
+  const result = requireRecord(readJson(opusResult), 'result.json');
+  const arms = requireRecord(result['arms'], 'arms');
+  writeFileSync(opusResult, JSON.stringify({ ...result, arms: { ...arms, with: [{ name: 'stub', passed: false, scored: true }] } }));
+  put(`${s.setDir}/recheck.json`, '{"head/claude-opus-5-5/demo-00": 2}\n');
+
+  const aggregated = evalCli(['aggregate', s.setDir, '--allow-stub'], s.env);
+  assert.deepEqual(
+    [aggregated.status, readFileSync(`${s.setDir}/recheck.json`, 'utf8')],
+    [0, '{\n  "head/claude-opus-5-5/demo-00": 2,\n  "head/claude-opus-5-5/demo-01": 5\n}\n'],
+  );
+});
+
+test('a stub run of a heavy slim suite needs the heavy lock and refuses before any spawn without it', () => {
+  const s = stubScenario(`${root}/heavy`, '{"backend":"slim","heavy":true}');
+  writeRunSet(s.setDir, s.sha, { 'claude-sonnet-5-5': 1 }, [{ suite: 'sl' }]);
+
+  const refused = evalCli(['run', s.setDir], s.env);
+  assert.deepEqual(
+    [refused.status, errorLine(refused.output), existsSync(`${s.stubDir}/argv.jsonl`)],
+    [1, 'Error: pass --heavy-lock <path to heavy-lock.ts>', false],
+  );
+});
+
+test('rerun takes a run folder written with backslashes, and refuses run folders the plan does not have, naming each', () => {
+  const s = stubScenario(`${root}/rerun`);
+  writeRunSet(s.setDir, s.sha, { 'claude-sonnet-5-5': 1 }, [{ suite: 'demo' }]);
+  const run = `${s.setDir}/head/claude-sonnet-5-5/demo-01`;
+
+  const unknown = evalCli(['rerun', s.setDir, 'head/claude-sonnet-5-5/demo-01/run-2', 'head/claude-sonnet-5-5/demo-01/run-3'], s.env);
+  assert.deepEqual(
+    [unknown.status, errorLine(unknown.output)],
+    [1, `Error: not planned runs of set: ${run}/run-2, ${run}/run-3`],
+  );
+
+  const rerun = evalCli(['rerun', s.setDir, 'head\\claude-sonnet-5-5\\demo-01\\run-1'], s.env);
+  assert.deepEqual([rerun.status, existsSync(`${run}/run-1/result.json`)], [0, true]);
+});
+
+test('run names each died run with the rerun that starts it over, and a slim one also with the resume that continues it', () => {
+  const s = stubScenario(`${root}/died`);
+  writeRunSet(s.setDir, s.sha, { 'claude-sonnet-5-5': 1 }, [{ suite: 'demo' }, { suite: 'sl' }]);
+  const plugin = 'head/claude-sonnet-5-5/demo-01/run-1';
+  const slim = 'head/claude-sonnet-5-5/sl-01/run-1';
+  mkdirSync(`${s.setDir}/${plugin}/raw`, { recursive: true });
+  mkdirSync(`${s.setDir}/${slim}/raw`, { recursive: true });
+
+  const ran = evalCli(['run', s.setDir], s.env);
+  assert.deepEqual(
+    [ran.status, outputLines(ran.output).filter((line) => line.startsWith('died')), existsSync(`${s.stubDir}/argv.jsonl`)],
+    [
+      1,
+      [
+        `died, no result: ${plugin}; start it over with: node tools/evals/eval.ts rerun ${s.setDir} ${plugin}`,
+        `died, no result: ${slim}; start it over with: node tools/evals/eval.ts rerun ${s.setDir} ${slim}, or continue its session with: node tools/evals/eval.ts resume ${s.setDir} ${slim}`,
+      ],
+      false,
+    ],
   );
 });

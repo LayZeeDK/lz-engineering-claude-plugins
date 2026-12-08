@@ -4,16 +4,16 @@ milestone: tddux@0.0.3
 milestone_name: tddux-red Skill (RED phase) (Phases 15-22)
 current_phase: "23.2.1"
 current_phase_name: Mutation score 100 for every milestone mutation config, measured in CI
-status: planning
-stopped_at: Phase 23.2.1 inserted (milestone audit OW-01), ready to plan
-last_updated: "2026-12-08T10:40:47.475Z"
+status: ready_to_execute
+stopped_at: Phase 23.2.1 planned (13 plans, 7 waves; plan check passed with 0 blockers), ready to execute
+last_updated: "2026-12-08T12:30:00.000Z"
 last_activity: 2026-12-08
-last_activity_desc: Phase 23.2 complete
+last_activity_desc: Phase 23.2.1 planned
 state_head: 6400df72124e4683eee7dd680f50ea75dcd1bd0f
 progress:
   total_phases: 16
   completed_phases: 13
-  total_plans: 92
+  total_plans: 105
   completed_plans: 92
   percent: 81
 ---
@@ -93,7 +93,7 @@ threats_open 0 (2ca0123), validation nyquist-compliant (b28befd), learnings extr
 77.43; 100 owed at milestone end (Pending Todos).
 Earlier phase: 22 (three-way-classifier-correctness-lz-refactor-lz-red) -- 8 of 8 plans executed and merged;
 `gsd-verifier` passed 8/8. HALTED at the blocking-human gate; PR #3 stays held (D-24).
-Plan: Not started
+Plan: 0 of 13 (phase 23.2.1 planned 2026-12-08; plan 12 opens with Lars's D-13 decision)
 **THE ROUND THAT MATTERED:** the acceptance review BLOCKED the first close. `lz-refactor/SKILL.md`'s
 intro paragraph still routed behavior changes straight to `lz-tpp`, omitting the two-hop its own
 frontmatter, narrative and branch (c) all state -- the exact dead end ROADMAP SC1 names, surviving in
@@ -177,7 +177,9 @@ it. 4: OK 5: OK"):
   core (srvx pair, apply-lz-red pair, apply-lz-tpp trio, apply-lz-refactor pair) plus the six doing suites, 21.74 USD
   a tree, 43.48 both, 47.83 with 10%, cap 51 USD; triggers, renames and the rest go to separate runs later.
   Lars, 2026-12-01, verbatim: "1: OK". Plan 08's Task 1 run set (option C, 65b928d0) is superseded by this design.
-Last activity: 2026-12-08 -- Phase 23.2 complete (re-verify passed 13/13; isolate run 30727060; ruling 3a028e5e).
+Last activity: 2026-12-08 -- Phase 23.2.1 planned: 13 plans in 7 waves, decision coverage 14/14, plan check 0
+blockers (one D-01 warning answered in plan 13: the shared tools/evals config takes break 100 last).
+Before that: Phase 23.2 complete (re-verify passed 13/13; isolate run 30727060; ruling 3a028e5e).
 Prior activity: 2026-12-07 -- Phase 23.1.2 complete (c5209ce3 re-verify), transitioned to Phase 23.2.
 Prior activity: 2026-12-07 -- Phase 23.1.2 executed: plans 01-02 (skill text, reviewed, 1276444a), plan 03 (run set),
 plan 04 (78 runs, 18.13 USD, budget stop and raise, re-grade 86b0b78f: GOAL MET).

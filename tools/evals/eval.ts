@@ -211,11 +211,30 @@ async function startRuns(
   );
 }
 
+export interface HarnessRoots {
+  readonly stageRoot: string;
+  readonly slimRoot: string;
+  readonly clonesRoot: string;
+  readonly projectsDir: string;
+}
+
+// The folders the harness stages into, builds and runs slim sessions below, clones templates from and finds slim
+// transcripts in; each environment variable overrides its default.
+export function harnessRoots(env: NodeJS.ProcessEnv, repo: string): HarnessRoots {
+  return {
+    stageRoot: env['_TDDUX_INTERNAL_EVAL_STAGE_ROOT'] ?? `${repo}/dist/eval`,
+    slimRoot: env['_TDDUX_INTERNAL_EVAL_SLIM_ROOT'] ?? 'D:/tmp/slim-claude-p',
+    clonesRoot: env['_TDDUX_INTERNAL_EVAL_CLONES'] ?? 'D:/projects/github',
+    projectsDir: env['_TDDUX_INTERNAL_EVAL_PROJECTS_DIR'] ?? join(homedir(), '.claude/projects'),
+  };
+}
+
 // Below Node.js 22.18.0 import.meta.main is undefined, which would skip the command and exit 0.
 // Stryker disable next-line ConditionalExpression: the guard is true only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
 // Stryker disable next-line BlockStatement: the block runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
 if (typeof import.meta.main !== 'boolean') {
   // Stryker disable next-line StringLiteral: the message is thrown only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
+  // Stryker disable next-line CallExpression: the throw runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
   throw new Error('eval.ts needs Node.js >= 22.18.0 (import.meta.main)');
 }
 
@@ -238,15 +257,13 @@ if (import.meta.main) {
     runSetDir === undefined ||
     (takesRuns && runDirs.length === 0) ||
     (!takesRuns && runDirs.length > 0) ||
-    !['run', 'rerun', 'resume', 'aggregate', 'stage', 'crosscheck', 'template'].includes(command ?? '')
+    !['run', 'rerun', 'resume', 'aggregate', 'stage', 'crosscheck', 'template'].includes(String(command))
   ) {
     throw new Error(usage);
   }
 
   const repo = evalRepo(process.env);
-  const stageRoot = process.env['_TDDUX_INTERNAL_EVAL_STAGE_ROOT'] ?? `${repo}/dist/eval`;
-  const slimRoot = process.env['_TDDUX_INTERNAL_EVAL_SLIM_ROOT'] ?? 'D:/tmp/slim-claude-p';
-  const clonesRoot = process.env['_TDDUX_INTERNAL_EVAL_CLONES'] ?? 'D:/projects/github';
+  const { stageRoot, slimRoot, clonesRoot, projectsDir } = harnessRoots(process.env, repo);
 
   if (command === 'run' || command === 'rerun' || command === 'resume' || command === 'template') {
     refuseUncommittedCases(repo);
@@ -289,10 +306,11 @@ if (import.meta.main) {
     }
 
     // The slot a part books is its measured estimate; without one, the runs' timeouts as defaultLockMinutes adds them.
-    const booked = values['lock-minutes'] === undefined ? null : Number(values['lock-minutes']);
+    const minutesFlag = values['lock-minutes'];
+    const booked = minutesFlag === undefined ? null : Number(minutesFlag);
 
     if (booked !== null && (!Number.isInteger(booked) || booked < 1 || booked > 1440)) {
-      throw new Error(`--lock-minutes must be a whole number from 1 to 1440, not ${values['lock-minutes'] ?? ''}`);
+      throw new Error(`--lock-minutes must be a whole number from 1 to 1440, not ${String(minutesFlag)}`);
     }
 
     const lockMinutes = (runs: readonly PlannedRun[]): number => booked ?? defaultLockMinutes(runs, concurrency);
@@ -303,7 +321,6 @@ if (import.meta.main) {
     // Taken before anything reads the run folders; the exit event also fires after an uncaught error.
     process.on('exit', acquireRunSetLock(runSet.dir));
     const plan = planRuns(runSet, evalsRoots(repo));
-    const projectsDir = process.env['_TDDUX_INTERNAL_EVAL_PROJECTS_DIR'] ?? join(homedir(), '.claude/projects');
     const died = command === 'run' ? diedRuns(plan) : [];
     const todo = command === 'run' ? newRuns(plan) : namedRuns(runSet, plan, runDirs);
     const done = todo.filter((run) => runState(run.runDir) === 'done');
@@ -352,7 +369,8 @@ if (import.meta.main) {
     let outcomes: RunOutcomeEntry[] = [];
 
     if (command === 'resume') {
-      const sessions = new Map(todo.map((run) => [run.runDir, runState(run.runDir) === 'new' ? null : sessionId(run.runDir, projectsDir)]));
+      // A run that never started has no raw/ folder, so sessionId finds no session for it.
+      const sessions = new Map(todo.map((run) => [run.runDir, sessionId(run.runDir, projectsDir)]));
       const missing = todo.filter((run) => sessions.get(run.runDir) === null);
 
       if (missing.length > 0) {
@@ -363,7 +381,8 @@ if (import.meta.main) {
         lockMode(runSet, todo, process.env),
         `tddux eval ${runSet.name}: resume ${String(todo.length)} slim claude -p runs${note}`,
         lockMinutes(todo),
-        () => runAll(todo, 1, (run) => resumeSlimRun(run, ctx, sessions.get(run.runDir) ?? '')),
+        // Every run here has a session: a run without one was refused above.
+        () => runAll(todo, 1, (run) => resumeSlimRun(run, ctx, String(sessions.get(run.runDir)))),
         lockFlags,
       );
     } else if (todo.length === 0 && died.length === 0) {

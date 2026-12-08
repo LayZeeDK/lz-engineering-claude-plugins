@@ -15,6 +15,8 @@ export interface GitResult {
 }
 
 export function gitIn(repo: string, args: readonly string[]): GitResult {
+  // Stryker disable next-line MuirProteusJsNumericLiteral: a factor one higher or lower moves the 256 MiB output limit by less than 1 MiB, and no git output the harness reads comes near it
+  // Stryker disable next-line BooleanLiteral: windowsHide only hides a console window on Windows; git's status and output are the same
   const result = spawnSync('git', ['-C', repo, ...args], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, windowsHide: true });
 
   return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '' };
@@ -33,20 +35,19 @@ export function git(repo: string, args: readonly string[]): string {
 
 export function resolveCommit(repo: string, ref: string): string {
   const result = gitIn(repo, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
-  const sha = result.stdout.trim();
 
-  if (result.status !== 0 || !/^[0-9a-f]{40}$/.test(sha)) {
+  if (result.status !== 0) {
     throw new Error(`${ref} names no commit in ${repo}`);
   }
 
-  return sha;
+  return result.stdout.trim();
 }
 
 // The one folder under <sha>:plugins, whatever its name, so a commit on either side of a plugin-folder rename stages
 // from the same code. A commit without exactly one such folder is refused rather than guessed at.
 export function pluginDir(repo: string, sha: string): string {
-  const result = gitIn(repo, ['ls-tree', '--name-only', '-d', `${sha}:plugins`]);
-  const names = result.status === 0 ? result.stdout.split('\n').filter((name) => name !== '') : [];
+  // A failed ls-tree prints nothing on stdout, so a commit without plugins/ counts 0 folders.
+  const names = gitIn(repo, ['ls-tree', '--name-only', '-d', `${sha}:plugins`]).stdout.split('\n').filter((name) => name !== '');
   const [name, ...others] = names;
 
   if (name === undefined || others.length > 0) {
@@ -80,6 +81,7 @@ export function tarCommand(platform: NodeJS.Platform, env: NodeJS.ProcessEnv): s
 export function extractTar(tarFile: string, dest: string): void {
   const tar = tarCommand(process.platform, process.env);
   mkdirSync(dest, { recursive: true });
+  // Stryker disable next-line BooleanLiteral: windowsHide only hides a console window on Windows; tar's status and output are the same
   const result = spawnSync(tar, ['-xf', tarFile, '-C', dest], { encoding: 'utf8', windowsHide: true });
 
   if (result.status !== 0) {
@@ -95,7 +97,8 @@ export function archiveInto(repo: string, treeish: string, dest: string, scratch
   try {
     extractTar(tarFile, dest);
   } finally {
-    rmSync(tarFile, { force: true });
+    // git archive wrote the file before the try, so it is always there.
+    rmSync(tarFile);
   }
 }
 
@@ -111,7 +114,7 @@ function committedPluginEvalSuites(repo: string): string[] {
 
   return git(repo, ['ls-tree', '--name-only', 'HEAD:evals/tddux'])
     .split('\n')
-    .filter((name) => name !== '' && exists(repo, `HEAD:evals/tddux/${name}/suite.json`))
+    .filter((name) => exists(repo, `HEAD:evals/tddux/${name}/suite.json`))
     .filter((name) => {
       const suite: unknown = JSON.parse(git(repo, ['show', `HEAD:evals/tddux/${name}/suite.json`]));
 
@@ -138,12 +141,12 @@ function caseNames(target: string): string[] {
 
 // Copies plugin/ and every committed plugin-eval case into <target>.tmp-<pid>, then renames it into place; a target
 // another process renamed into place first is kept and this copy dropped.
-function buildCaseTarget(repo: string, dir: string, target: string): void {
+export function buildCaseTarget(repo: string, dir: string, target: string): void {
   const tmp = `${target}.tmp-${String(process.pid)}`;
   rmSync(tmp, { recursive: true, force: true });
   cpSync(`${dir}/plugin`, tmp, { recursive: true });
   const scratch = mkdtempSync(`${dir}/suites-`);
-  const cases: string[] = [];
+  const cases = new Set<string>();
 
   try {
     for (const suite of committedPluginEvalSuites(repo)) {
@@ -154,27 +157,27 @@ function buildCaseTarget(repo: string, dir: string, target: string): void {
         .map((entry) => entry.name);
 
       for (const name of names) {
-        if (cases.includes(name)) {
+        if (cases.has(name)) {
           throw new Error(`two committed cases are named ${name}; case names must be unique across plugin-eval suites`);
         }
 
-        cases.push(name);
+        cases.add(name);
         mkdirSync(`${tmp}/evals`, { recursive: true });
         renameSync(`${unpacked}/${name}`, `${tmp}/evals/${name}`);
       }
     }
   } catch (error) {
-    rmSync(tmp, { recursive: true, force: true });
+    rmSync(tmp, { recursive: true });
 
     throw error;
   } finally {
-    rmSync(scratch, { recursive: true, force: true });
+    rmSync(scratch, { recursive: true });
   }
 
   try {
     renameSync(tmp, target);
   } catch (error) {
-    rmSync(tmp, { recursive: true, force: true });
+    rmSync(tmp, { recursive: true });
 
     if (!existsSync(target)) {
       throw error;
@@ -207,7 +210,7 @@ export function stageRef(repo: string, stageRoot: string, sha: string): StagedRe
       mkdirSync(dir, { recursive: true });
       renameSync(`${tmp}/plugin`, `${dir}/plugin`);
     } finally {
-      rmSync(tmp, { recursive: true, force: true });
+      rmSync(tmp, { recursive: true });
     }
   }
 

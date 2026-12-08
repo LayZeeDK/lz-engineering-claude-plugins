@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
@@ -12,16 +12,20 @@ import { readJson, requireRecord } from './guards.ts';
 import type { PlannedRun } from './run-set.ts';
 import {
   bashOf,
+  normalizeSlim,
   readCaseInputs,
   resumeArgs,
   runScaffold,
+  runSlimCommand,
   scaffoldScript,
   sessionId,
   settleSlim,
   slimArgs,
   slimCwd,
+  slimPluginDir,
   withHeavyLock,
 } from './slim.ts';
+import type { SlimOutput } from './trace.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-slim-')).replaceAll('\\', '/');
 
@@ -403,4 +407,166 @@ test('runScaffold runs bash in the run folder with PATH, a temp HOME and TMPDIR 
   put(script, 'echo broken >&2\nexit 3\n');
   assert.throws(() => runScaffold(readFileSync(script), cwd, rawDir, env), /exited 3/);
   assert.equal(readFileSync(`${rawDir}/scaffold.stderr.txt`, 'utf8'), 'broken\n');
+});
+
+test('runSlimCommand runs the maintainer run-slim.ts under this Node.js unless _TDDUX_INTERNAL_EVAL_RUN_SLIM names another', () => {
+  assert.deepEqual(runSlimCommand({}), { file: process.execPath, prefix: [join(homedir(), '.claude/references/slim-claude-p/run-slim.ts')] });
+  assert.deepEqual(runSlimCommand({ _TDDUX_INTERNAL_EVAL_RUN_SLIM: 'W:/bin/run-slim' }), { file: 'W:/bin/run-slim', prefix: [] });
+});
+
+test('slimPluginDir is the staged plugin folder of the run ref, or null for the no-plugin arm', () => {
+  const run = plannedRun('W:/set/head/m/c/run-2');
+
+  assert.deepEqual([slimPluginDir('W:/stage', run), slimPluginDir('W:/stage', { ...run, ref: null })], ['W:/stage/000000000000/plugin', null]);
+});
+
+test('slimArgs drops a {plugin} rule at the start of the allow list, and keeps a colon after the first path segment', () => {
+  const allowOf = (args: readonly string[]): string | undefined => args[args.indexOf('--allow') + 1];
+
+  assert.deepEqual(
+    [
+      allowOf(slimArgs({ ...input, allow: 'Read({plugin}/**) Edit' })),
+      allowOf(slimArgs({ ...input, pluginDir: '/srv/x:y/plugin', allow: 'Read({plugin}/**)' })),
+    ],
+    ['Edit', 'Read(//srv/x:y/plugin/**)'],
+  );
+});
+
+test('resumeArgs counts resumes of more than one digit, and only from the --out file names', () => {
+  const twelve = `${root}/resume-twelve/raw`;
+  put(`${twelve}/result.json`, '{}');
+  put(`${twelve}/result-resume-12.json`, '{}');
+  const named = `${root}/result-resume-9.json/raw`;
+  put(`${named}/result.json`, '{}');
+  const outOf = (args: readonly string[]): string | undefined => args[args.indexOf('--out') + 1];
+
+  assert.deepEqual(
+    [outOf(resumeArgs({ ...input, rawDir: twelve }, sessionA)), outOf(resumeArgs({ ...input, rawDir: named }, sessionA))],
+    [`${twelve}/result-resume-13.json`, `${named}/result-resume-1.json`],
+  );
+});
+
+test('sessionId reads the last of three --out files', () => {
+  const runDir = `${root}/s-three`;
+  put(`${runDir}/raw/result.json`, outFile(sessionA, 'partial'));
+  put(`${runDir}/raw/result-resume-1.json`, outFile(sessionB, 'more'));
+  put(`${runDir}/raw/result-resume-2.json`, outFile(sessionA, 'done'));
+
+  assert.equal(sessionId(runDir, `${root}/projects-three`), sessionA);
+});
+
+test('sessionId counts only transcript files, by their exact name, written at or after the start', () => {
+  const projects = `${root}/projects-names`;
+  const startedAt = new Date(Math.floor(Date.now() / 1000) * 1000 - 60_000);
+  const started = (runDir: string, cwd: string): void =>
+    put(`${runDir}/raw/started.json`, JSON.stringify({ startedAt: startedAt.toISOString(), cwd }));
+
+  const distractors = `${root}/s-names`;
+  started(distractors, 'S:/names');
+  const folder = `${projects}/${projectFolder('S:/names')}`;
+  put(`${folder}/${sessionA}.jsonl`, '{}\n');
+  put(`${folder}/x${sessionB}.jsonl`, '{}\n');
+  put(`${folder}/${sessionB}.jsonl.bak`, '{}\n');
+  put(`${folder}/notes.txt`, '\n');
+
+  const atStart = `${root}/s-at-start`;
+  started(atStart, 'S:/at-start');
+  const transcript = `${projects}/${projectFolder('S:/at-start')}/${sessionB}.jsonl`;
+  put(transcript, '{}\n');
+  utimesSync(transcript, startedAt, startedAt);
+
+  assert.deepEqual([sessionId(distractors, projects), sessionId(atStart, projects)], [sessionA, sessionB]);
+});
+
+function slimOut(result: Record<string, unknown>, ms = 2000, status: number | null = 0): SlimOutput {
+  return { cwd: 'S:/cwd', status, ms, result, session: sessionA };
+}
+
+function finishedResult(modelUsage: unknown, costUsd = 0.3): Record<string, unknown> {
+  return { type: 'result', is_error: false, total_cost_usd: costUsd, num_turns: 4, result: 'Done.', modelUsage };
+}
+
+test('normalizeSlim builds the whole result record of a finished run, naming the requested model even when listed second', () => {
+  const runDir = `${root}/normalize-full`;
+  put(`${runDir}/raw/started.json`, JSON.stringify({ startedAt: '2026-11-25T00:00:00.000Z', cwd: 'S:/x' }));
+  const usage = {
+    'claude-haiku-4-5-20251001': { inputTokens: 1 },
+    [sonnet]: { inputTokens: 10, outputTokens: 20, cacheReadInputTokens: 30, cacheCreationInputTokens: 40 },
+  };
+  const out = slimOut(finishedResult(usage), 1500);
+
+  assert.deepEqual(normalizeSlim(plannedRun(runDir), [out], out, meta), {
+    outcome: 'done',
+    result: {
+      schemaVersion: 1,
+      backend: 'slim',
+      runSet: 'set',
+      arm: 'head',
+      ref: '0'.repeat(40),
+      pluginTree: meta.pluginTree,
+      casesTree: meta.casesTree,
+      suite: 'apply',
+      case: 'apply-01',
+      k: 2,
+      requestedModel: sonnet,
+      initModel: sonnet,
+      modelsUsed: ['claude-haiku-4-5-20251001', sonnet],
+      claudeCodeVersion: null,
+      binary: meta.binary,
+      startedAt: '2026-11-25T00:00:00.000Z',
+      seconds: 2,
+      turns: 4,
+      costUsd: 0.3,
+      judgeCostUsd: 0,
+      tokens: { input: 11, output: 20, cacheRead: 30, cacheCreation: 40 },
+      maxTurns: false,
+      graded: false,
+      arms: { with: [], without: null },
+    },
+  });
+});
+
+// Milliseconds, the cost and each token count of one --out file, then the seconds, cost and token count expected.
+const edgeNumbers: ReadonlyArray<[number, number, number, number, number, number]> = [
+  [1499, -5, -5, 1, 0, 0],
+  [1500, 0, 0, 2, 0, 0],
+];
+
+muirTestEach(edgeNumbers)('normalizeSlim rounds %i ms to seconds and floors a cost of %d and token counts of %i at 0', (ms, cost, count, seconds, costUsd, tokens) => {
+  const usage = { [sonnet]: { inputTokens: count, outputTokens: count, cacheReadInputTokens: count, cacheCreationInputTokens: count } };
+  const out = slimOut(finishedResult(usage, cost), ms);
+  const normalized = normalizeSlim(plannedRun(`${root}/normalize-edge-unstarted`), [out], out, meta);
+
+  assert.deepEqual(
+    normalized.outcome === 'done'
+      ? [normalized.result.seconds, normalized.result.costUsd, normalized.result.judgeCostUsd, normalized.result.tokens, normalized.result.startedAt]
+      : normalized,
+    [seconds, costUsd, 0, { input: tokens, output: tokens, cacheRead: tokens, cacheCreation: tokens }, ''],
+  );
+});
+
+// An --out file's result, its status, and the reason the run fails.
+const failedOuts: ReadonlyArray<[Record<string, unknown> | null, number | null, string]> = [
+  [null, 0, 'run-slim wrote no --out file'],
+  [finishedResult({ [sonnet]: {} }), 1, 'the session ended with status 1 or an error result'],
+  [{ ...finishedResult({ [sonnet]: {} }), is_error: true }, 0, 'the session ended with status 0 or an error result'],
+  [{ type: 'result', result: 'Done.', modelUsage: { [sonnet]: {} } }, 0, 'the session ended with status 0 or an error result'],
+  [{ type: 'result', is_error: false, result: 'Done.' }, 0, `the CLI output names no model; ${sonnet} was requested`],
+];
+
+muirTestEach(failedOuts)('normalizeSlim fails a run whose --out result is %j with status %j: %s', (result, status, reason) => {
+  const latest = result === null ? null : slimOut(result, 2000, status);
+
+  assert.deepEqual(normalizeSlim(plannedRun(`${root}/normalize-failed`), latest === null ? [] : [latest], latest, meta), { outcome: 'failed', reason });
+});
+
+const refusedScripts: readonly string[] = ['a b.sh', 'a.sh~', '~a.sh', 'sub/./a.sh'];
+
+muirTestEach(refusedScripts.map((script) => [script] as const))('scaffoldScript refuses scaffold_script %s', (script) => {
+  const caseDir = `${root}/refused-script-${String(refusedScripts.indexOf(script))}`;
+  put(`${caseDir}/case.yaml`, `context:\n  scaffold_script: ${script}\n`);
+
+  assert.throws(() => scaffoldScript(caseDir), {
+    message: `${caseDir}/case.yaml: scaffold_script must name a file inside the case folder, not ${JSON.stringify(script)}`,
+  });
 });

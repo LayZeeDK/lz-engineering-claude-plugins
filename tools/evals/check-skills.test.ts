@@ -745,7 +745,25 @@ test('a grader folder that is a file gives the read error as the file system wor
   })();
 
   assert.ok(error instanceof Error);
-  assert.deepEqual(lintSkills(repo, ['tddux-red']).problems, [error.message.replaceAll('\\', '/'), 'no red-line grader for backend plugin-eval']);
+  assert.deepEqual(lintSkills(repo, ['tddux-red']).problems, [error.message, 'no red-line grader for backend plugin-eval']);
+});
+
+test('a suite.json that does not parse is named with the parse error in its own words, backslash included', () => {
+  const repo = cleanRepo();
+  const text = String.fromCharCode(92);
+  put(`${repo}/evals/tddux/broken/suite.json`, text);
+  const error = ((): unknown => {
+    try {
+      JSON.parse(text);
+    } catch (thrown) {
+      return thrown;
+    }
+
+    return null;
+  })();
+
+  assert.ok(error instanceof Error);
+  assert.deepEqual(lintSkills(repo, ['tddux-red']).problems, [`evals/tddux/broken/suite.json is not valid JSON: ${error.message}`]);
 });
 
 // The check run as a script on the named repository, with the test's environment.

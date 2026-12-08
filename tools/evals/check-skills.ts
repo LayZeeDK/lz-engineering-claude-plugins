@@ -219,11 +219,10 @@ function message(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-// A path relative to the repository, with forward slashes, for problem lines.
-function shown(repo: string, path: string): string {
-  const normal = path.replaceAll('\\', '/');
-
-  return normal.startsWith(`${repo}/`) ? normal.slice(repo.length + 1) : normal;
+// A message that starts with a path in the repository, with that path relative to it, for problem lines. The rest of
+// the message stays as written: a backslash in it may be text, not a separator.
+function shown(repo: string, text: string): string {
+  return text.startsWith(`${repo}/`) ? text.slice(repo.length + 1) : text;
 }
 
 // The folder's entry names, sorted. A file among them leads nowhere: no file holds a suite.json or a graders folder.

@@ -70,16 +70,20 @@ jobs:
           cache: npm
           cache-dependency-path: tools/evals/package-lock.json
       - run: npm ci --prefix tools/evals
-      # The key hashes every input Stryker cannot see: the lockfile, configs, tsconfig, stubs, the harness files this
-      # row does not mutate, and the plugin and eval text the real-tree tests read. Test files are excluded: Stryker
-      # sees them.
+      # The key hashes the lockfile, configs, tsconfig, stubs, the harness files this row does not mutate, and the
+      # repository files the real-tree tests read (plugin, eval, workspace corpus, README, manifest and planning text).
+      # Test files are left out: Stryker sees the code inside each test, but not test-file code outside every test
+      # (module-level fixtures and tables), so a push run can keep a stale status there; the dispatch gate runs
+      # --force and trusts no cache.
       - name: Key the incremental file
         id: key
         env:
           SEEN: ${{ matrix.seen }}
           NODE_VERSION: ${{ steps.node.outputs.node-version }}
         run: |
-          inputs=$(git ls-files -s -- tools/evals plugins evals .planning/REQUIREMENTS.md '.planning/milestones/*-REQUIREMENTS.md' \
+          inputs=$(git ls-files -s -- tools/evals plugins evals README.md .claude-plugin .planning/PROJECT.md \
+            .planning/REQUIREMENTS.md '.planning/milestones/*-REQUIREMENTS.md' '.claude/skills/*-workspace/evals/*' \
+            .claude/skills/tddux-red-workspace/tools/rgr-cases.json .claude/skills/tddux-red-workspace/e2e-rgr-routing/prompts \
             ':(exclude)tools/evals/*.test.ts' $SEEN | sha256sum | cut -c1-16)
           echo "prefix=stryker-inc-$RUN-node-$NODE_VERSION-$inputs-" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

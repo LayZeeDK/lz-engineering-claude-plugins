@@ -1,7 +1,7 @@
 // A run set: `<run set>/run-set.json` names cells (an arm, its packaged ref, models with runs per model, suites), and
 // each run gets `<run set>/<arm>/<model>/<case>/run-<k>/`. A run is done when the harness has written its
 // result.json. Repository-only; nothing here ships with the plugin.
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn, spawnSync, type SpawnSyncOptions } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, openSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, relative, resolve } from 'node:path';
 import { findSuite, listCases, type CaseInfo, type Suite } from './cases.ts';
@@ -536,16 +536,28 @@ export async function runAll(
   return outcomes;
 }
 
-function killTree(pid: number | undefined): void {
+// spawnSync's overloads return Buffer or string output by encoding; killTree reads neither, so any one overload fits.
+type RunSync = (command: string, args: readonly string[], options: SpawnSyncOptions) => unknown;
+
+export function killTree(
+  pid: number | undefined,
+  platform: NodeJS.Platform = process.platform,
+  run: RunSync = spawnSync,
+  kill: typeof process.kill = process.kill,
+): void {
   if (pid === undefined) {
     return;
   }
 
-  if (process.platform === 'win32') {
-    spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { windowsHide: true });
+  if (platform === 'win32') {
+    run('taskkill', ['/PID', String(pid), '/T', '/F'], { windowsHide: true });
   } else {
-    process.kill(-pid, 'SIGKILL');
+    kill(-pid, 'SIGKILL');
   }
+}
+
+export function detachedFor(timeoutMs: number | undefined, platform: NodeJS.Platform): boolean {
+  return timeoutMs !== undefined && platform !== 'win32';
 }
 
 export interface Spawned {
@@ -566,7 +578,7 @@ export function spawnLogged(command: Command, args: readonly string[], rawDir: s
       stdio: ['ignore', stdout, stderr],
       // Stryker disable next-line BooleanLiteral: windowsHide only keeps a console window from showing on Windows; no output, status or file changes
       windowsHide: true,
-      detached: timeoutMs !== undefined && process.platform !== 'win32',
+      detached: detachedFor(timeoutMs, process.platform),
     });
     let finished = false;
     let timedOut = false;

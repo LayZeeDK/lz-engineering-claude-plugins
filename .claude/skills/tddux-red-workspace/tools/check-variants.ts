@@ -250,9 +250,12 @@ function builtLayout(stampFile: string, currentStamp: string): VariantLayout {
   };
 }
 
-// Stryker disable all: command-line entry; check-variants.test.ts drives the exported functions on temp trees
 // Below Node.js 22.18.0 import.meta.main is undefined, which would skip the check and exit 0.
+// Stryker disable next-line ConditionalExpression: the guard throws only below Node.js 22.18.0, which cannot load this file's tests
+// Stryker disable next-line BlockStatement: the guard throws only below Node.js 22.18.0, which cannot load this file's tests
 if (typeof import.meta.main !== 'boolean') {
+  // Stryker disable next-line CallExpression: the guard throws only below Node.js 22.18.0, which cannot load this file's tests
+  // Stryker disable next-line StringLiteral: the guard throws only below Node.js 22.18.0, which cannot load this file's tests
   throw new Error('check-variants.ts needs Node.js >= 22.18.0 (import.meta.main)');
 }
 
@@ -299,4 +302,3 @@ if (import.meta.main) {
     process.exitCode = 2;
   }
 }
-// Stryker restore all

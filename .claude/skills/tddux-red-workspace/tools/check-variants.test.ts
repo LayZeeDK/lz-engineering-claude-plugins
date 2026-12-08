@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 
 import { checkVariants, sourceStamp, treeStamp, variantAdditions } from './check-variants.ts';
 
@@ -260,4 +262,97 @@ test('checkVariants reports a variant tree that is missing the routing table', (
 
   assert.equal(problems.length, 1);
   assert.match(problems[0] ?? '', /v1.*references\/table\.md.*missing/);
+});
+
+const realBuilder = pathToFileURL(join(import.meta.dirname, '..', 'variants', 'build-variants.mjs')).href;
+const staleLine =
+  'variant trees are stale: the source tree, build-variants.mjs or rgr-routing.md changed since the build; ' +
+  'rebuild: node tools/check-variants.ts build';
+
+// What the stand-in builder writes into each variant tree when it runs: one added line per SKILL.md.
+const writeTrees = [
+  'for (const variant of VARIANTS) {',
+  `  for (const [file, text] of Object.entries(${JSON.stringify({ 'skills/a/SKILL.md': 'shared\nnew a\n', 'references/table.md': '# table\n' })})) {`,
+  '    const target = join(variantDest(variant.outName), file);',
+  '    mkdirSync(dirname(target), { recursive: true });',
+  '    writeFileSync(target, text);',
+  '  }',
+  '}',
+  "console.log('build-variants: trees written');",
+].join('\n');
+
+// A build-variants.mjs that exports what check-variants.ts reads, pointed at the copy's own folder. `exports` replaces
+// an export's source text; `build` is what it does when run as the entry.
+function standInBuilder(dir: string, exports: Record<string, string>, build: string): string {
+  const values = {
+    hashTree: 'realHashTree',
+    SOURCE_DIR: JSON.stringify(join(dir, 'source')),
+    VARIANTS: "[{ id: 'v1', outName: 'one' }, { id: 'v2', outName: 'two' }]",
+    SKILL_RELS: "{ a: 'skills/a/SKILL.md' }",
+    ARTIFACT_REL: "'references/table.md'",
+    variantDest: `(outName) => join(${JSON.stringify(join(dir, 'out'))}, outName)`,
+    ...exports,
+  };
+
+  return [
+    "import { mkdirSync, writeFileSync } from 'node:fs';",
+    "import { dirname, join } from 'node:path';",
+    `import { hashTree as realHashTree } from ${JSON.stringify(realBuilder)};`,
+    ...Object.entries(values).map(([name, value]) => `export const ${name} = ${value};`),
+    'if (import.meta.main) {',
+    build,
+    '}',
+  ].join('\n');
+}
+
+// check-variants.ts reads its builder and routing table one folder above itself, so a copy at the workspace's depth
+// runs against a tree the test owns. The copy runs with the test's environment, so the runner records its coverage.
+function copyTree(options: { exports?: Record<string, string>; build?: string } = {}) {
+  const dir = mkdtempSync(join(root, 'copy-'));
+  const workspace = join(dir, '.claude', 'skills', 'tddux-red-workspace');
+  const script = join(workspace, 'tools', 'check-variants.ts');
+
+  cpSync(join(import.meta.dirname, 'lib'), join(workspace, 'tools', 'lib'), { recursive: true });
+  cpSync(join(import.meta.dirname, 'check-variants.ts'), script);
+  put(join(workspace, 'variants', 'build-variants.mjs'), standInBuilder(dir, options.exports ?? {}, options.build ?? writeTrees));
+  put(join(workspace, 'variants', 'rgr-routing.md'), '# table\n');
+  put(join(dir, 'source', 'skills', 'a', 'SKILL.md'), 'shared\nold a\n');
+
+  return {
+    dir,
+    script,
+    stampFile: join(workspace, 'variants', 'out', 'source-stamp.json'),
+    run(...args: string[]) {
+      const { status, stdout, stderr } = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', env: { ...process.env } });
+
+      return { status, stdout, stderr };
+    },
+  };
+}
+
+test('the command line builds the trees, writes the stamp, and the check then prints the OK line', () => {
+  const copy = copyTree();
+  const build = copy.run('build');
+  const check = copy.run();
+
+  assert.deepEqual(
+    [build.status, build.stdout, check.status, check.stdout],
+    [
+      0,
+      `build-variants: trees written\ncheck-variants: stamp written to ${copy.stampFile}\n`,
+      0,
+      'check-variants: OK - 2 variants, 2 added lines checked\n',
+    ],
+  );
+});
+
+test('the command line prints the stale line and exits 1 when the source changes after the build', () => {
+  const copy = copyTree();
+
+  copy.run('build');
+  put(join(copy.dir, 'source', 'skills', 'a', 'SKILL.md'), 'shared\nold A\n');
+
+  const { status, stdout } = copy.run();
+
+  assert.deepEqual([status, stdout], [1, `${staleLine}\n`]);
 });

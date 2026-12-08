@@ -65,7 +65,8 @@ the old marketplace and add the new one:
 Removing the old marketplace also uninstalls `lz-tdd@lz-engineering-claude-plugins` and
 deletes the plugin's saved options and data. `lz-tdd` keeps none, so nothing is lost.
 Updating the old marketplace in place instead leaves you with no plugin installed, so use
-the steps above.
+the steps above. The marketplace's `renames` entry (`lz-tdd` to `tddux`) only carries the
+enabled state over for someone who updated before reading this; the remove step clears it.
 
 If a project enabled the old plugin in its committed `.claude/settings.json`, change its
 `enabledPlugins` entry to `tddux@tddux`, and rename its `extraKnownMarketplaces` key to

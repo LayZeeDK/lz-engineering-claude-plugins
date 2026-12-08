@@ -441,6 +441,12 @@ test('run refuses plugin-eval runs of a case the stage lacks, naming each missin
     [refused.status, errorLine(refused.output), existsSync(`${stubDir}/argv.jsonl`)],
     [1, 'Error: not in the staged cases (commit them): demo-02, demo-03', false],
   );
+
+  // One run of one missing case is refused too.
+  const oneDir = `${root}/sets/missing-one`;
+  writeRunSet(oneDir, git(repo, ['rev-parse', 'HEAD']), { 'claude-sonnet-5-5': 1 }, [{ suite: 'demo', cases: ['demo-02'] }]);
+  const one = evalCli(['run', oneDir], env);
+  assert.deepEqual([one.status, errorLine(one.output)], [1, 'Error: not in the staged cases (commit them): demo-02']);
 });
 
 test('a cell without a ref runs its slim suite with no plugin and stages nothing', () => {
@@ -516,6 +522,11 @@ test('aggregate adds a case that passes on Sonnet and fails on Opus to recheck.j
   const result = requireRecord(readJson(opusResult), 'result.json');
   const arms = requireRecord(result['arms'], 'arms');
   writeFileSync(opusResult, JSON.stringify({ ...result, arms: { ...arms, with: [{ name: 'stub', passed: false, scored: true }] } }));
+  const first = evalCli(['aggregate', s.setDir, '--allow-stub'], s.env);
+  assert.deepEqual(
+    [first.status, readFileSync(`${s.setDir}/recheck.json`, 'utf8')],
+    [0, '{\n  "head/claude-opus-5-5/demo-01": 5\n}\n'],
+  );
   put(`${s.setDir}/recheck.json`, '{"head/claude-opus-5-5/demo-00": 2}\n');
 
   const aggregated = evalCli(['aggregate', s.setDir, '--allow-stub'], s.env);

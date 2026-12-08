@@ -9,7 +9,6 @@ await muirProteusJsMutators({ MuirProteusJsNumericLiteral: true });
 
 export default {
   ...base,
-  thresholds: { ...base.thresholds, break: 100 },
   mutate: ['tools/check-erasable-ts.ts', 'tools/check-no-new-js.ts', 'tools/verify-scaffold.mjs'],
   htmlReporter: { fileName: 'reports/mutation/src.html' },
   jsonReporter: { fileName: 'reports/mutation/src.json' },

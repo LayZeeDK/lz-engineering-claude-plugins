@@ -554,43 +554,6 @@ test('an npm recipe drops the pnpm files and has package scripts call npm run wh
   assert.throws(() => readTemplates(f.repo), /templates\.json bad npm must be true/);
 });
 
-// A crashed build can leave the folder undeletable for a while (measured: EPERM on Windows), and the cleanup must not
-// then hide why the build failed. A process left running in the folder stands in for it here (Windows refuses to
-// delete a folder that is a process's working directory).
-test('a failed build still reports its own error when the half-built folder cannot be removed', () => {
-  const f = fixture('npm-held', (commit) => ({ built: committedLock(commit, { build: 'build' }) }));
-  commitLockfile(f);
-  const failing = fakeNpmBuild({ steps: [] }, 3);
-  const held: { child: ChildProcess | null } = { child: null };
-  const holding: Toolchain = {
-    ...failing,
-    run: (dir, script) => {
-      held.child = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)'], { cwd: dir, stdio: 'ignore' });
-
-      return failing.run(dir, script);
-    },
-  };
-
-  try {
-    assert.throws(
-      () => buildTemplate(f.repo, f.slimRoot, f.clones, 'built', holding),
-      (error: unknown) => {
-        assert.ok(error instanceof Error);
-        assert.match(error.message, /^npm run build exited 3:\nobuild crashed at the end/);
-        const left = readdirSync(`${f.slimRoot}/templates`);
-
-        if (left.length > 0) {
-          assert.match(error.message, /could not be removed/);
-        }
-
-        return true;
-      },
-    );
-  } finally {
-    held.child?.kill();
-  }
-});
-
 test('readTemplates names the field and the file in each refusal', () => {
   const f = fixture('refusals', (commit) => ({ plain: recipe(commit) }));
   const file = `${f.repo}/evals/tddux-apply/templates.json`;

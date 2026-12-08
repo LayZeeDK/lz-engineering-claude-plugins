@@ -11,8 +11,10 @@ import { readJson, requireRecord } from './guards.ts';
 import {
   acquireRunSetLock,
   defaultLockMinutes,
+  detachedFor,
   diedRuns,
   forwardSlashes,
+  killTree,
   newRuns,
   planRuns,
   readRunSet,
@@ -232,6 +234,48 @@ test('spawnLogged stops the timed-out child together with the processes it start
   await new Promise((wait) => setTimeout(wait, 4500));
 
   assert.equal(existsSync(marker), false);
+});
+
+function recordedKillTree(pid: number | undefined, platform: NodeJS.Platform): { runs: unknown[]; kills: unknown[] } {
+  const runs: unknown[] = [];
+  const kills: unknown[] = [];
+  killTree(
+    pid,
+    platform,
+    (command, args, options) => runs.push([command, args, options]),
+    (target, signal) => {
+      kills.push([target, signal]);
+
+      return true;
+    },
+  );
+
+  return { runs, kills };
+}
+
+test('killTree stops the process tree with taskkill on Windows', () => {
+  assert.deepEqual(recordedKillTree(4242, 'win32'), { runs: [['taskkill', ['/PID', '4242', '/T', '/F'], { windowsHide: true }]], kills: [] });
+});
+
+test('killTree stops the process group with SIGKILL off Windows', () => {
+  assert.deepEqual(recordedKillTree(4242, 'linux'), { runs: [], kills: [[-4242, 'SIGKILL']] });
+});
+
+test('killTree does nothing for a child that never started', () => {
+  assert.deepEqual([recordedKillTree(undefined, 'win32'), recordedKillTree(undefined, 'linux')], [{ runs: [], kills: [] }, { runs: [], kills: [] }]);
+});
+
+test('detachedFor gives a child its own process group only with a timeout and off Windows', async (t) => {
+  const table: [number | undefined, NodeJS.Platform, boolean][] = [
+    [500, 'linux', true],
+    [undefined, 'linux', false],
+    [500, 'win32', false],
+    [undefined, 'win32', false],
+  ];
+
+  await muirTestEach(table)('timeout %j on %s is %j', { parent: t }, (timeoutMs, platform, detached) => {
+    assert.equal(detachedFor(timeoutMs, platform), detached);
+  });
 });
 
 // Prints whether the child leads its own process group (Linux reads it from /proc), then its stderr line.

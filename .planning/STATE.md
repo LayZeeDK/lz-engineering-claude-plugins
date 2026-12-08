@@ -1,7 +1,7 @@
 ---
 gsd_state_version: "1.0"
-milestone: lz-tdd@0.0.3
-milestone_name: lz-red Skill (RED phase) (Phases 15-22)
+milestone: tddux@0.0.3
+milestone_name: tddux-red Skill (RED phase) (Phases 15-22)
 current_phase: "23.2"
 current_phase_name: TDDux identity
 status: executing
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-07-18 -- started milestone lz-tdd@0.0.3)
 
 **Core value:** `lz-tpp` helps Claude choose the next code transformation by TPP priority during red-green-refactor TDD, and explains the premise on demand. lz-tdd@0.0.2 added `lz-refactor` (refactor step); lz-tdd@0.0.3 adds `lz-red` (red step) to complete the loop.
 **Current focus:** Phase 23.1.2 -- Reference-reading lift for lz-tdd skills
-**Milestone:** lz-tdd@0.0.3 (lz-red Skill, RED phase) -- planning (started 2026-07-18)
+**Milestone:** tddux@0.0.3 (tddux-red Skill, RED phase) -- planning (started 2026-07-18)
 
 ## Current Position
 

@@ -978,7 +978,7 @@ function report() {
     );
   }
 
-  // Skill-fire reliability per (mode, arm, prompt). "fired" = an tddux skill was invoked (the
+  // Skill-fire reliability per (mode, arm, prompt). "fired" = a tddux skill was invoked (the
   // deterministic, gradeable signal). Answer-quality grading stays qualitative (read answer.md).
   const groups = new Map();
 
@@ -1029,7 +1029,7 @@ function report() {
 // The end-of-run summary used to count `used_refactor || used_tpp` -- two hardcoded scalars derived
 // from the LEGACY substring probe (a tracked name appearing anywhere in a tool_use blob). On any
 // suite whose trackSkills are not the tddux-refactor pair those scalars name the wrong skills
-// entirely: the RED suite printed "with_skill: 0/1 runs invoked an tddux skill (tddux-refactor or
+// entirely: the RED suite printed "with_skill: 0/1 runs invoked a tddux skill (tddux-refactor or
 // tddux-tpp)" immediately under the correct per-run `model-fired: tddux-red` line, two contradicting
 // statements about the same run in one output.
 //

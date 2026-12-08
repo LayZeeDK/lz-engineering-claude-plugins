@@ -278,7 +278,7 @@ function withoutHandOff(name: string): (repo: string) => void {
   };
 }
 
-test('an tddux-refactor description without the hand-off phrase gives one problem', () => {
+test('a tddux-refactor description without the hand-off phrase gives one problem', () => {
   const problems = problemsAfter(withoutHandOff('tddux-refactor'), ['tddux-refactor']);
 
   assert.deepEqual(problems, ['plugins/tddux/skills/tddux-refactor/SKILL.md: description lacks the hand-off phrase']);

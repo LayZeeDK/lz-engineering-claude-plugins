@@ -20,6 +20,7 @@ Thumbs.db
 
 # Session/handoff scratch (GSD resume notes) -- never distributed.
 .continue-here.md
+.scratch/
 
 # Agent worktrees created by subagent isolation (isolation: "worktree") and by GSD
 # execute/quick dispatch. Each is a full second checkout of this repo (~78 MB observed),

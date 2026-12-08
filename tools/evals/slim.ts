@@ -354,8 +354,6 @@ export function heavyLockOf(flags: LockFlags): { readonly path: string; readonly
   return { path, owner };
 }
 
-// Stryker disable all: the heavy lock, the spawned sessions and the command line below start real processes, which
-// no unit test does
 function heavyLock(lock: string, args: readonly string[]): number {
   return spawnSync(process.execPath, [lock, ...args], { stdio: 'inherit' }).status ?? 1;
 }
@@ -403,8 +401,8 @@ function metaOf(run: PlannedRun, ctx: SlimContext): SlimMeta {
 }
 
 // The bash that runs scaffold scripts: Git Bash on Windows unless _TDDUX_INTERNAL_EVAL_BASH names another.
-export function bashOf(env: NodeJS.ProcessEnv): string {
-  return env['_TDDUX_INTERNAL_EVAL_BASH'] ?? (process.platform === 'win32' ? 'C:/Program Files/Git/bin/bash.exe' : 'bash');
+export function bashOf(env: NodeJS.ProcessEnv, platform: NodeJS.Platform = process.platform): string {
+  return env['_TDDUX_INTERNAL_EVAL_BASH'] ?? (platform === 'win32' ? 'C:/Program Files/Git/bin/bash.exe' : 'bash');
 }
 
 // The `plugin eval` scaffold contract, kept for slim runs: bash runs the script in the run's folder for at most 120 s
@@ -482,4 +480,3 @@ export async function resumeSlimRun(run: PlannedRun, ctx: SlimContext, session: 
 
   return settleSlim(run, out, status, metaOf(run, ctx), ctx.projectsDir, caseInputs(run, ctx).graders);
 }
-// Stryker restore all

@@ -11,6 +11,7 @@ import { projectFolder, readGraders } from './grade.ts';
 import { readJson, requireRecord } from './guards.ts';
 import type { PlannedRun } from './run-set.ts';
 import {
+  bashOf,
   readCaseInputs,
   resumeArgs,
   runScaffold,
@@ -361,6 +362,17 @@ test('readCaseInputs keeps the scaffold script bytes as read, so a later edit of
 
   assert.equal(String(inputs.scaffold), 'echo first\n');
   assert.equal(readCaseInputs(`${root}/inputs-none`).scaffold, null);
+});
+
+const bashCases: ReadonlyArray<[NodeJS.ProcessEnv, NodeJS.Platform, string]> = [
+  [{}, 'win32', 'C:/Program Files/Git/bin/bash.exe'],
+  [{}, 'linux', 'bash'],
+  [{ _TDDUX_INTERNAL_EVAL_BASH: 'W:/bin/bash' }, 'win32', 'W:/bin/bash'],
+  [{ _TDDUX_INTERNAL_EVAL_BASH: 'W:/bin/bash' }, 'linux', 'W:/bin/bash'],
+];
+
+muirTestEach(bashCases)('bashOf(%j, %s) is %s', (env, platform, bash) => {
+  assert.equal(bashOf(env, platform), bash);
 });
 
 test('runScaffold runs the script bytes it is handed from raw/scaffold.sh', () => {

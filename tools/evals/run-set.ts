@@ -325,7 +325,7 @@ export function planRuns(runSet: RunSet, roots: readonly string[]): PlannedRun[]
 
       return Object.entries(entry.models).flatMap(([model, runs]) =>
         cases.flatMap((caseInfo) =>
-          Array.from({ length: Math.max(runs, recheck.get(`${entry.arm}/${model}/${caseInfo.name}`) ?? 0) }, (_, index) => ({
+          Array.from({ length: Math.max(runs, recheck.get(`${entry.arm}/${model}/${caseInfo.name}`) ?? runs) }, (_, index) => ({
             runDir: `${runSet.dir}/${entry.arm}/${model}/${caseInfo.name}/run-${String(index + 1)}`,
             runSetName: runSet.name,
             arm: entry.arm,
@@ -396,13 +396,13 @@ export function acquireRunSetLock(dir: string): () => void {
     }
 
     console.error(`stale lock in ${dir} (pid ${String(pid)} is not running); taking it over`);
-    rmSync(file, { force: true });
+    rmSync(file);
     claim();
   }
 
   return () => {
     if (lockedPid(file) === process.pid) {
-      rmSync(file, { force: true });
+      rmSync(file);
     }
   };
 }
@@ -536,7 +536,6 @@ export async function runAll(
   return outcomes;
 }
 
-// Stryker disable all: spawns a real process, which the unit tests leave to the dry run
 function killTree(pid: number | undefined): void {
   if (pid === undefined) {
     return;
@@ -565,6 +564,7 @@ export function spawnLogged(command: Command, args: readonly string[], rawDir: s
     // With a timeout, its own process group off Windows, so the timeout can stop the processes it started too.
     const child = spawn(command.file, [...command.prefix, ...args], {
       stdio: ['ignore', stdout, stderr],
+      // Stryker disable next-line BooleanLiteral: windowsHide only keeps a console window from showing on Windows; no output, status or file changes
       windowsHide: true,
       detached: timeoutMs !== undefined && process.platform !== 'win32',
     });
@@ -592,7 +592,7 @@ export function spawnLogged(command: Command, args: readonly string[], rawDir: s
       writeFileSync(`${rawDir}/${log}.spawn-error.txt`, `${error.message}\n`);
       finish(null);
     });
+    // Stryker disable next-line MuirProteusNodeEventName: the child's stdio are files, not pipes, so close follows exit at once with the same status, and a spawn error settles through the error listener
     child.on('close', (status) => finish(status));
   });
 }
-// Stryker restore all

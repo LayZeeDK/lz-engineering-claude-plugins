@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -12,6 +12,7 @@ import {
   acquireRunSetLock,
   defaultLockMinutes,
   diedRuns,
+  forwardSlashes,
   newRuns,
   planRuns,
   readRunSet,
@@ -207,6 +208,19 @@ test('spawnLogged stops a child that outlives its timeout and reports that it ti
   assert.deepEqual([spawned.timedOut, Date.now() - started < 15_000], [true, true]);
 });
 
+test('spawnLogged stops a timed-out child that ignores a polite stop request', async () => {
+  const started = Date.now();
+  const spawned = await spawnLogged(
+    { file: process.execPath, prefix: ['-e', "process.on('SIGTERM', () => undefined); setTimeout(() => {}, 20000)"] },
+    [],
+    `${root}/spawn-sigterm`,
+    'stubborn',
+    500,
+  );
+
+  assert.deepEqual([spawned.timedOut, Date.now() - started < 15_000], [true, true]);
+});
+
 test('spawnLogged stops the timed-out child together with the processes it started', async () => {
   const marker = `${root}/spawn-tree/grandchild-ran`;
   const grandchild = `setTimeout(() => require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'x'), 3000)`;
@@ -218,6 +232,47 @@ test('spawnLogged stops the timed-out child together with the processes it start
   await new Promise((wait) => setTimeout(wait, 4500));
 
   assert.equal(existsSync(marker), false);
+});
+
+// Prints whether the child leads its own process group (Linux reads it from /proc), then its stderr line.
+const groupProbe = [
+  "const fs = require('node:fs');",
+  "const stat = '/proc/self/stat';",
+  "console.log(fs.existsSync(stat) ? String(fs.readFileSync(stat, 'utf8').split(') ')[1].split(' ')[2] === String(process.pid)) : 'no /proc');",
+  "console.error('to stderr');",
+].join(' ');
+
+test('spawnLogged logs the child output to files in a new raw folder and gives its own group only to a child with a timeout', async () => {
+  const rawDir = `${root}/spawn-logs/deep/raw`;
+  const command = { file: process.execPath, prefix: ['-e', groupProbe] };
+  const plain = await spawnLogged(command, [], rawDir, 'plain');
+  const timed = await spawnLogged(command, [], rawDir, 'timed', 20_000);
+  const own = process.platform === 'win32' ? ['no /proc\n', 'no /proc\n'] : ['false\n', 'true\n'];
+
+  assert.deepEqual(
+    [plain, timed, readFileSync(`${rawDir}/plain.stdout.txt`, 'utf8'), readFileSync(`${rawDir}/timed.stdout.txt`, 'utf8'), readFileSync(`${rawDir}/plain.stderr.txt`, 'utf8')],
+    [{ status: 0, timedOut: false }, { status: 0, timedOut: false }, own[0], own[1], 'to stderr\n'],
+  );
+});
+
+test('spawnLogged settles once with no status when the program cannot start, and writes the spawn error to a file', async () => {
+  const rawDir = `${root}/spawn-error/raw`;
+  const missing = `${root}/spawn-error/no-such-program`;
+  const spawned = await spawnLogged({ file: missing, prefix: [] }, [], rawDir, 'missing', 20_000);
+  await new Promise((wait) => setImmediate(wait));
+
+  assert.deepEqual([spawned, readFileSync(`${rawDir}/missing.spawn-error.txt`, 'utf8')], [{ status: null, timedOut: false }, `spawn ${missing} ENOENT\n`]);
+});
+
+test('spawnLogged closes the log files it opened', async () => {
+  const fds = '/proc/self/fd';
+  const open = (): number => (existsSync(fds) ? readdirSync(fds).length : 0);
+  const command = { file: process.execPath, prefix: ['-e', ''] };
+  await spawnLogged(command, [], `${root}/spawn-fds/raw`, 'warm');
+  const before = open();
+  await spawnLogged(command, [], `${root}/spawn-fds/raw`, 'counted');
+
+  assert.equal(open(), before);
 });
 
 test('a plugin-eval run still going at twice its suite timeout is stopped and counted as failed, never done', () => {
@@ -280,6 +335,49 @@ test('acquireRunSetLock reports a lock whose process is dead and takes it over',
   assert.equal(lockPid(dir), process.pid);
 
   release();
+});
+
+test('acquireRunSetLock prints that it takes over a stale lock, naming the folder and the dead pid', (t) => {
+  const dir = `${root}/lock-stale-message`;
+  const dead = deadPid();
+  put(`${dir}/.lock`, JSON.stringify({ pid: dead }));
+  const errors = t.mock.method(console, 'error', () => undefined);
+
+  acquireRunSetLock(dir)();
+
+  assert.deepEqual(
+    errors.mock.calls.map((call) => call.arguments),
+    [[`stale lock in ${dir} (pid ${String(dead)} is not running); taking it over`]],
+  );
+});
+
+test('acquireRunSetLock counts a lock held by another user\'s live process as held', () => {
+  const dir = `${root}/lock-foreign`;
+  // A system process: kill(pid, 0) on it fails with EPERM for a normal user.
+  const foreign = process.platform === 'win32' ? 4 : 1;
+  put(`${dir}/.lock`, JSON.stringify({ pid: foreign }));
+
+  assert.throws(() => acquireRunSetLock(dir), {
+    message: `${dir} is locked by the running process pid ${String(foreign)}; wait for it or stop it first`,
+  });
+});
+
+test('acquireRunSetLock passes on an error other than an existing lock and takes nothing over', (t) => {
+  const errors = t.mock.method(console, 'error', () => undefined);
+
+  assert.throws(() => acquireRunSetLock(`${root}/no-such-folder`), { code: 'ENOENT' });
+  assert.equal(errors.mock.callCount(), 0);
+});
+
+test('a lock release leaves a lock another process has taken since', () => {
+  const dir = `${root}/lock-taken`;
+  mkdirSync(dir, { recursive: true });
+  const release = acquireRunSetLock(dir);
+  put(`${dir}/.lock`, JSON.stringify({ pid: deadPid() }));
+
+  release();
+
+  assert.equal(existsSync(`${dir}/.lock`), true);
 });
 
 test('run, resume and rerun refuse while a live process holds the run set lock, and release it afterwards', () => {
@@ -372,6 +470,100 @@ test('readRunSet reads recorded cells for the reproduction table', () => {
   );
 
   assert.deepEqual(readRunSet(dir).record, [record]);
+});
+
+const cellOk = { arm: 'head', ref: zeros, models: { [sonnet]: 1 }, suites: [{ suite: 'demo' }] };
+const recordOk = { label: 'lbl', cell: 'head', model: sonnet, suite: 'demo', grader: 'g', unit: 'run', passed: 1, total: 2 };
+let refusalCount = 0;
+
+// The message readRunSet throws for this run-set.json, with the file name it starts with taken off once.
+function refusal(value: unknown): string {
+  refusalCount += 1;
+  const dir = `${root}/refusal-${String(refusalCount)}`;
+  const file = `${dir}/run-set.json`;
+  put(file, JSON.stringify(value));
+
+  try {
+    readRunSet(dir);
+
+    return 'read';
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+
+    return message.startsWith(`${file}: `) ? message.slice(file.length + 2) : message.replace(`${file} `, '');
+  }
+}
+
+const names = '/^[a-z0-9][a-z0-9-]*$/';
+
+test('readRunSet names the file and what is wrong with each part of run-set.json it refuses', async (t) => {
+  const table: [unknown, string][] = [
+    [[], 'is not a JSON object'],
+    [{ cells: [cellOk], record: {} }, 'record must be a list'],
+    [{ cells: [cellOk], timing: 'yes' }, 'timing must be true or false'],
+    [{ cells: [cellOk], other: 1, more: 2 }, 'unknown keys other, more'],
+    [{ cells: [cellOk], other: 1 }, 'unknown keys other'],
+    [{ cells: [] }, 'cells must be a non-empty list'],
+    [{ cells: ['x'] }, 'each cell must be a JSON object'],
+    [{ cells: [{ ...cellOk, extra: 1, more: 2 }] }, 'unknown cell keys extra, more'],
+    [{ cells: [{ ...cellOk, arm: 1 }] }, 'a cell needs an arm name'],
+    [{ cells: [{ ...cellOk, arm: '../x' }] }, `arm name "../x" must match ${names}`],
+    [{ cells: [{ ...cellOk, ref: `x${zeros}` }] }, 'arm head ref must be a full 40-hex commit or null'],
+    [{ cells: [{ ...cellOk, ref: `${zeros}x` }] }, 'arm head ref must be a full 40-hex commit or null'],
+    [{ cells: [{ ...cellOk, ref: 5 }] }, 'arm head ref must be a full 40-hex commit or null'],
+    [{ cells: [{ ...cellOk, models: {} }] }, 'arm head needs models with runs per model'],
+    [{ cells: [{ ...cellOk, models: { [sonnet]: 0 } }] }, `arm head model ${sonnet} runs must be a positive whole number`],
+    [{ cells: [{ ...cellOk, models: { Sonnet: 1 } }] }, `model name "Sonnet" must match ${names}`],
+    [{ cells: [{ ...cellOk, suites: [] }] }, 'arm head needs at least one suite'],
+    [{ cells: [{ ...cellOk, suites: ['demo'] }] }, 'each suites entry needs a suite name'],
+    [{ cells: [{ ...cellOk, suites: [{ suite: 'demo', extra: 1, more: 2 }] }] }, 'unknown suites keys extra, more'],
+    [{ cells: [{ ...cellOk, suites: [{ suite: 'demo', extra: 1 }] }] }, 'unknown suites keys extra'],
+    [{ cells: [{ ...cellOk, extra: 1 }] }, 'unknown cell keys extra'],
+    [{ cells: [{ ...cellOk, suites: [{ suite: 'demo', tags: [1] }] }] }, 'suite demo tags and cases must be lists of names'],
+    [{ cells: [{ ...cellOk, suites: [{ suite: 'demo', cases: 'demo-01' }] }] }, 'suite demo tags and cases must be lists of names'],
+    [{ cells: [{ ...cellOk, suites: [{ suite: '../s' }] }] }, `suite name "../s" must match ${names}`],
+    [{ cells: [{ ...cellOk, suites: [{ suite: 'demo', cases: ['../c'] }] }] }, `case name "../c" must match ${names}`],
+    [{ cells: [cellOk], record: ['x'] }, 'each record entry must be a JSON object'],
+    [{ cells: [cellOk], record: [{ ...recordOk, extra: 1 }] }, 'record entry "lbl" is malformed'],
+    [{ cells: [cellOk], record: [{ ...recordOk, tags: [1] }] }, 'record entry "lbl" is malformed'],
+    [{ cells: [cellOk], record: [{ ...recordOk, unit: 'case' }] }, 'record entry "lbl" is malformed'],
+    [{ cells: [cellOk], record: [{ ...recordOk, passed: -1 }] }, 'record entry "lbl" is malformed'],
+    [{ cells: [cellOk], record: [{ ...recordOk, passed: '1' }] }, 'record entry "lbl" is malformed'],
+    [{ cells: [cellOk], record: [{ ...recordOk, passed: 3 }] }, 'record entry "lbl" is malformed'],
+    [{ cells: [cellOk], record: [{ ...recordOk, cell: '../x' }] }, `arm name "../x" must match ${names}`],
+    [{ cells: [cellOk], record: [{ ...recordOk, model: 'Opus' }] }, `model name "Opus" must match ${names}`],
+    [{ cells: [cellOk], record: [{ ...recordOk, suite: '../s' }] }, `suite name "../s" must match ${names}`],
+  ];
+
+  await muirTestEach(table)('refuses %j', { parent: t }, (value, message) => {
+    assert.equal(refusal(value), message);
+  });
+});
+
+test('readRunSet reads records of every unit, with no tags and a count of 0, and cells of different arms', () => {
+  const record = [
+    { ...recordOk, unit: 'case-fired', passed: 0, total: 0 },
+    { ...recordOk, unit: 'case-quiet' },
+    { ...recordOk, unit: 'run', tags: [] },
+  ];
+  const dir = `${root}/record-units`;
+  put(`${dir}/run-set.json`, JSON.stringify({ cells: [cellOk, { ...cellOk, arm: 'old', ref: null }], record, timing: true }));
+  const runSet = readRunSet(dir);
+
+  assert.deepEqual(
+    [runSet.cells.map(({ arm }) => arm), runSet.record, runSet.timing],
+    [['head', 'old'], record, true],
+  );
+});
+
+test('readRunSet refuses a run set folder name with a character after the allowed ones', () => {
+  put(`${root}/set_x/run-set.json`, JSON.stringify({ cells: [cellOk] }));
+
+  assert.throws(() => readRunSet(`${root}/set_x`), { message: 'run set name "set_x" must match /^[a-z0-9][a-z0-9.-]*$/' });
+});
+
+test('forwardSlashes resolves a path and turns its backslashes into slashes', () => {
+  assert.equal(forwardSlashes('a\\b').endsWith('/a/b'), true);
 });
 
 test('writeResult renames a finished temp file into result.json', () => {
@@ -477,7 +669,9 @@ test('runAll stops taking new runs after a usage-limit outcome', async () => {
   );
 });
 
-test('runAll counts a start that throws as failed and goes on', async () => {
+test('runAll counts a start that throws as failed and goes on', async (t) => {
+  const errors = t.mock.method(console, 'error', () => undefined);
+  const logs = t.mock.method(console, 'log', () => undefined);
   const outcomes = await runAll(
     ['a', 'b'].map((runDir) => ({ ...plannedStub, runDir })),
     2,
@@ -491,6 +685,10 @@ test('runAll counts a start that throws as failed and goes on', async () => {
   );
 
   assert.deepEqual(outcomes.map(({ outcome }) => outcome).sort(), ['done', 'failed']);
+  assert.deepEqual(
+    [errors.mock.calls.map((call) => call.arguments), logs.mock.calls.map((call) => call.arguments).sort()],
+    [[['a: spawn went wrong']], [['a failed'], ['b done']]],
+  );
 });
 
 test('planRuns plans up to the recheck count for a case listed in recheck.json', () => {
@@ -518,6 +716,25 @@ test('planRuns refuses a recheck count above the 5 runs aggregate writes and nam
         error.message.includes(`head/${opus}/demo-02`) &&
         !error.message.includes(`head/${opus}/demo-01`),
     );
+  });
+});
+
+test('planRuns names every unknown case, every bad recheck entry and every recheck count above 5', () => {
+  const { repo, setDir, ref } = scenario('plan-messages', { [opus]: 1 });
+  const cell = { arm: 'head', ref, models: { [opus]: 1 }, suites: [{ suite: 'demo' }] };
+  put(`${setDir}/run-set.json`, JSON.stringify({ cells: [{ ...cell, suites: [{ suite: 'demo', cases: ['demo-03', 'demo-04'] }] }] }));
+
+  assert.throws(() => plan(repo, setDir), { message: 'set: suite demo has no case demo-03, demo-04' });
+
+  put(`${setDir}/run-set.json`, JSON.stringify({ cells: [cell] }));
+  put(`${setDir}/recheck.json`, JSON.stringify({ [`head/${opus}/demo-01`]: 1, [`head/${opus}/demo-02`]: 'x' }));
+
+  assert.throws(() => plan(repo, setDir), { message: `${setDir}/recheck.json must map <arm>/<model>/<case> to a run count` });
+
+  put(`${setDir}/recheck.json`, JSON.stringify({ [`head/${opus}/demo-01`]: 6, [`head/${opus}/demo-02`]: 7 }));
+
+  assert.throws(() => plan(repo, setDir), {
+    message: `${setDir}/recheck.json: head/${opus}/demo-01 asks for 6 runs, head/${opus}/demo-02 asks for 7 runs; aggregate lists a case at 5 runs, the most a recheck count may be`,
   });
 });
 

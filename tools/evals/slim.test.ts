@@ -642,14 +642,15 @@ function fakeLock(dir: string, firstAcquire: string): { readonly lock: string; r
 const lockSlot = ['--owner', 'owner', '--task', 'task', '--minutes', '5'];
 const lockAcquire = ['acquire', ...lockSlot, '--pid', String(process.pid)];
 
-// A wait on a real clock while setTimeout is mocked; it keeps no process alive.
-function realWait(ms: number): Promise<void> {
+// A wait on a real clock while setTimeout is mocked. Its timer holds the event loop open, as Node.js 22 cancels a test
+// whose awaited promise has nothing left on the event loop; aborting signal clears the timer and leaves the wait pending.
+function realWait(ms: number, signal?: AbortSignal): Promise<void> {
   return new Promise((resume) => {
     const interval = setInterval(() => {
       clearInterval(interval);
       resume();
     }, ms);
-    interval.unref();
+    signal?.addEventListener('abort', () => clearInterval(interval));
   });
 }
 
@@ -669,19 +670,21 @@ muirTestEach(retried)('withHeavyLock retries an acquire that exited %i after exa
 
     return 'ran';
   }, { path: lock, owner: 'owner' });
+  const guard = new AbortController();
 
   try {
     mock.timers.tick(29_999);
     await realWait(200);
     const early = [log(), [...ran]];
     mock.timers.tick(1);
-    const settled = await Promise.race([result, realWait(10_000).then(() => 'still waiting')]);
+    const settled = await Promise.race([result, realWait(10_000, guard.signal).then(() => 'still waiting')]);
 
     assert.deepEqual(
       [early, settled, log()],
       [[beforeRetry, []], 'ran', [...beforeRetry, lockAcquire, ['release', '--owner', 'owner']]],
     );
   } finally {
+    guard.abort();
     mock.timers.tick(60_000);
     mock.timers.reset();
     await result.catch(() => undefined);

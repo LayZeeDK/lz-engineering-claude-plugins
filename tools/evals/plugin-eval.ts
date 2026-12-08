@@ -267,7 +267,6 @@ export function pluginEvalTarget(stageRoot: string, run: PlannedRun, cases: stri
   return caseTarget(stageRoot, run.ref, cases);
 }
 
-// Stryker disable all: spawns the CLI, which the unit tests leave to the dry run
 export async function startPluginEvalRun(run: PlannedRun, ctx: PluginEvalContext): Promise<RunOutcome> {
   const rawDir = `${run.runDir}/raw`;
   const trees = ctx.trees(run);
@@ -301,4 +300,3 @@ export async function startPluginEvalRun(run: PlannedRun, ctx: PluginEvalContext
 
   return settleRun(run.runDir, normalized, status);
 }
-// Stryker restore all

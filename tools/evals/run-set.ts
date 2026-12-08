@@ -536,7 +536,6 @@ export async function runAll(
   return outcomes;
 }
 
-// Stryker disable all: spawns a real process, which the unit tests leave to the dry run
 function killTree(pid: number | undefined): void {
   if (pid === undefined) {
     return;
@@ -595,4 +594,3 @@ export function spawnLogged(command: Command, args: readonly string[], rawDir: s
     child.on('close', (status) => finish(status));
   });
 }
-// Stryker restore all

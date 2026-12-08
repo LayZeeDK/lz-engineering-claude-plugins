@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import type { Ablation, Suite } from './cases.ts';
-import { claudeCommand, copyTraces, normalizePluginEval, pluginEvalArgs, pluginEvalTarget, type Traces } from './plugin-eval.ts';
+import { readJson, requireRecord } from './guards.ts';
+import { claudeCommand, copyTraces, normalizePluginEval, pluginEvalArgs, pluginEvalTarget, startPluginEvalRun, type Traces } from './plugin-eval.ts';
 import type { PlannedRun } from './run-set.ts';
 import { caseTarget } from './stage.ts';
 
@@ -236,6 +237,55 @@ test('a model mismatch fails with a reason naming both models', () => {
     normalized.outcome === 'done' ? null : normalized.reason,
     'model mismatch: claude-opus-5-5 ran where claude-sonnet-5-5 was requested',
   );
+});
+
+const stubs = join(import.meta.dirname, 'stubs.ts');
+const trees = { pluginTree: 'p'.repeat(40), casesTree: 'c'.repeat(40) };
+
+test('startPluginEvalRun runs the claude stand-in, records its argv and settles a done run into result.json', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'tddux-evals-start-')).replaceAll('\\', '/');
+
+  try {
+    const run = { ...plannedRun('with-without'), runDir: `${root}/set/head/${sonnet}/demo-01/run-1` };
+    const rawDir = `${run.runDir}/raw`;
+    const ctx = { stageRoot: `${root}/stage`, claude: { file: process.execPath, prefix: [stubs] }, trees: () => trees };
+
+    assert.equal(await startPluginEvalRun(run, ctx), 'done');
+
+    const started = requireRecord(readJson(`${rawDir}/started.json`), 'started.json');
+    assert.deepEqual(started['argv'], [
+      stubs,
+      ...pluginEvalArgs({
+        target: caseTarget(`${root}/stage`, run.ref ?? '', trees.casesTree),
+        caseName: 'demo-01',
+        model: sonnet,
+        ablation: 'with-without',
+        allowTools: [],
+        scaffold: false,
+        rawDir,
+      }),
+    ]);
+
+    const result = requireRecord(readJson(`${run.runDir}/result.json`), 'result.json');
+    assert.deepEqual(
+      [result['backend'], result['binary'], result['startedAt'], result['pluginTree'], result['casesTree'], result['initModel'], result['arms']],
+      [
+        'plugin-eval',
+        stubs,
+        started['startedAt'],
+        trees.pluginTree,
+        trees.casesTree,
+        sonnet,
+        { with: [{ name: 'stub', passed: true, scored: true }], without: [{ name: 'stub', passed: true, scored: true }] },
+      ],
+    );
+    assert.deepEqual(
+      ['trace-with.jsonl', 'trace-without.jsonl', 'plugin-eval.stdout.txt', 'plugin-eval.stderr.txt', 'refused.txt'].map((name) => existsSync(`${rawDir}/${name}`)),
+      [true, true, true, true, false],
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('a done run carries the verdicts, the models from the traces and the cost of both arms', () => {

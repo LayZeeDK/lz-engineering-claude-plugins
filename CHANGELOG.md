@@ -13,7 +13,9 @@ do their step: each one edits the code, runs the tests, and ends with one report
 `tddux-red`, `tddux-tpp` and `tddux-refactor` hand off to each other -- red, green, refactor, then
 the next test -- until the request is done. Explaining the ideas and guiding a person
 through the cycle move to the new `tddux-coach` skill (`/tddux:tddux-coach`). The
-plugin manifest moves to version 0.0.3.
+plugin manifest moves to version 0.0.3. The plugin, its skills and the marketplace are renamed
+to TDDux, which changes every install and command; see "Moving an existing install" in the
+README.
 
 ### Added
 

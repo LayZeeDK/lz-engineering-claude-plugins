@@ -67,6 +67,10 @@ deletes the plugin's saved options and data. `lz-tdd` keeps none, so nothing is 
 Updating the old marketplace in place instead leaves you with no plugin installed, so use
 the steps above.
 
+If a project enabled the old plugin in its committed `.claude/settings.json`, change its
+`enabledPlugins` entry to `tddux@tddux` and its `extraKnownMarketplaces` entry to the
+`tddux/tddux` source, so teammates get the new plugin too.
+
 The skill commands change with the names:
 
 | Old command | New command |
@@ -91,8 +95,8 @@ the right reason.
   single test, it hands the red test to `tddux-tpp` and keeps the cycle going until every test
   the goal needs passes.
 - **What it will not do:** edit production code itself beyond that stand-in (in the cycle,
-  `tddux-tpp` makes the production change), or install a dependency to get a test run. A request that limits it to advice ("just suggest") gets
-  the recommendation with no edits.
+  `tddux-tpp` makes the production change), or install a dependency to get a test run. A
+  request that limits it to advice ("just suggest") gets the recommendation with no edits.
 - **Explaining:** to have test selection, triangulation, test structure, naming, the
   testing stance, or a red-step anti-pattern explained, use `tddux-coach`.
 

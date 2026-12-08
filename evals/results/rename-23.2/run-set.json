@@ -1,0 +1,18 @@
+{
+  "cells": [
+    {
+      "arm": "base-refactor",
+      "ref": "acc5b6ba52becda4d7c5fdb5623d6ee93fb150b3",
+      "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
+      "suites": [{ "suite": "trigger-tddux-refactor", "cases": ["trigger-tddux-refactor-01", "trigger-tddux-refactor-02", "trigger-tddux-refactor-03", "trigger-tddux-refactor-04", "trigger-tddux-refactor-05"] }]
+    }
+  ],
+  "record": [
+    { "label": "base-refactor: trigger-lift-23.1.1 a-base trigger-tddux-refactor claude-sonnet-5-5 skill-fired (evals/results/trigger-lift-23.1.1/RESULTS.md line 115) (cross-day)", "cell": "base-refactor", "model": "claude-sonnet-5-5", "suite": "trigger-tddux-refactor", "tags": ["baseline"], "grader": "skill-fired", "unit": "run", "passed": 25, "total": 25 },
+    { "label": "base-refactor: trigger-lift-23.1.1 a-base trigger-tddux-refactor claude-sonnet-5-5 sibling-quiet-tddux-red (evals/results/trigger-lift-23.1.1/RESULTS.md line 113) (cross-day)", "cell": "base-refactor", "model": "claude-sonnet-5-5", "suite": "trigger-tddux-refactor", "tags": ["baseline"], "grader": "sibling-quiet-tddux-red", "unit": "run", "passed": 25, "total": 25 },
+    { "label": "base-refactor: trigger-lift-23.1.1 a-base trigger-tddux-refactor claude-sonnet-5-5 sibling-quiet-tddux-tpp (evals/results/trigger-lift-23.1.1/RESULTS.md line 114) (cross-day)", "cell": "base-refactor", "model": "claude-sonnet-5-5", "suite": "trigger-tddux-refactor", "tags": ["baseline"], "grader": "sibling-quiet-tddux-tpp", "unit": "run", "passed": 25, "total": 25 },
+    { "label": "base-refactor: trigger-lift-23.1.1 a-base trigger-tddux-refactor claude-opus-5-5 skill-fired (evals/results/trigger-lift-23.1.1/RESULTS.md line 118) (cross-day)", "cell": "base-refactor", "model": "claude-opus-5-5", "suite": "trigger-tddux-refactor", "tags": ["baseline"], "grader": "skill-fired", "unit": "run", "passed": 15, "total": 15 },
+    { "label": "base-refactor: trigger-lift-23.1.1 a-base trigger-tddux-refactor claude-opus-5-5 sibling-quiet-tddux-red (evals/results/trigger-lift-23.1.1/RESULTS.md line 116) (cross-day)", "cell": "base-refactor", "model": "claude-opus-5-5", "suite": "trigger-tddux-refactor", "tags": ["baseline"], "grader": "sibling-quiet-tddux-red", "unit": "run", "passed": 15, "total": 15 },
+    { "label": "base-refactor: trigger-lift-23.1.1 a-base trigger-tddux-refactor claude-opus-5-5 sibling-quiet-tddux-tpp (evals/results/trigger-lift-23.1.1/RESULTS.md line 117) (cross-day)", "cell": "base-refactor", "model": "claude-opus-5-5", "suite": "trigger-tddux-refactor", "tags": ["baseline"], "grader": "sibling-quiet-tddux-tpp", "unit": "run", "passed": 15, "total": 15 }
+  ]
+}

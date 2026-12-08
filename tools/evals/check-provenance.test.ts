@@ -45,11 +45,17 @@ function notes(text: string): string[] {
   return byLine(lintProvenance(repo(text)).notes);
 }
 
-function script(dir: string): { status: number | null; stdout: string } {
-  return spawnSync(process.execPath, [fileURLToPath(new URL('check-provenance.ts', import.meta.url))], {
+const checker = new URL('check-provenance.ts', import.meta.url);
+
+// The check run as a script in the repository, with the test's environment naming that repository.
+function script(dir: string): { status: number | null; stdout: string; stderr: string } {
+  const { status, stdout, stderr } = spawnSync(process.execPath, [fileURLToPath(checker)], {
+    cwd: dir,
     encoding: 'utf8',
     env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: dir },
   });
+
+  return { status, stdout, stderr };
 }
 
 test('a Sources heading, a Source: line, a .planning/ link, a planning id and a phase number are each a planning note', () => {
@@ -234,15 +240,67 @@ test('a plugin with no shipped text to scan is a problem', () => {
 });
 
 test('run as a script, a planning note fails the check with its own line, even when ATTRIBUTION.md cannot be read', () => {
-  const result = script(repo('Original words (DST-04).', { 'plugins/tddux/ATTRIBUTION.md': '# Attribution\n' }));
-
-  assert.equal(result.status, 1);
-  assert.match(result.stdout, /^plugins\/tddux\/notes\.md:1:17: DST-04\n\[ERROR\] 1 planning note\(s\)/);
+  assert.deepEqual(script(repo('Original words (DST-04).', { 'plugins/tddux/ATTRIBUTION.md': '# Attribution\n' })), {
+    status: 1,
+    stdout:
+      'plugins/tddux/notes.md:1:17: DST-04\n[ERROR] 1 planning note(s); shipped text carries no Sources section, Source: line, .planning/ link, planning id or phase number\n',
+    stderr: '',
+  });
 });
 
 test('run as a script, a clean plugin passes with the OK line', () => {
-  const result = script(repo('Write the failing test first.'));
+  assert.deepEqual(script(repo('Write the failing test first.', { 'plugins/tddux/more.md': 'More.' })), {
+    status: 0,
+    stdout: '[OK] no planning notes in 2 files\n',
+    stderr: '',
+  });
+});
 
-  assert.equal(result.status, 0);
-  assert.equal(result.stdout, '[OK] no planning notes in 1 files\n');
+test('run as a script, a problem is printed with its summary and exits 1', () => {
+  assert.deepEqual(script(repo('Intro.\n~~~\nLAW-01 hidden.')), {
+    status: 1,
+    stdout: 'plugins/tddux/notes.md:2: code fence not closed; the rest of the file was not scanned\n[ERROR] 1 problem(s) above; no planning note was checked\n',
+    stderr: '',
+  });
+});
+
+test('imported, not run, the check prints nothing and leaves the exit status alone', () => {
+  const result = spawnSync(process.execPath, ['--import', checker.href, '-e', ''], {
+    encoding: 'utf8',
+    env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: repo('LAW-01 goes.') },
+  });
+
+  assert.deepEqual([result.status, result.stdout], [0, '']);
+});
+
+test('only the archived files named *-REQUIREMENTS.md define planning ids, and a missing milestones folder is no problem', () => {
+  assert.deepEqual(notes('ROAD-01 stays; LAW-01 goes.'), ['1 LAW-01']);
+
+  const dir = repo('ROAD-01 stays; LAW-01 goes.', { '.planning/milestones/v0-ROADMAP.md': '- **ROAD-01**: one\n' });
+
+  assert.deepEqual(byLine(lintProvenance(dir).notes), ['1 LAW-01']);
+  rmSync(`${dir}/.planning/milestones`, { recursive: true });
+  assert.deepEqual(byLine(lintProvenance(dir).notes), ['1 LAW-01']);
+});
+
+test('the opening fence line is inside the block, and a single tilde opens no fence', () => {
+  assert.deepEqual(notes(['```LAW-01', 'code', '```', 'LAW-02 goes.', '~ LAW-03 goes.'].join('\n')), ['4 LAW-02', '5 LAW-03']);
+});
+
+test('only a line of nothing but the fence run, spaces around it allowed, closes a fence', () => {
+  const text = ['```', 'see ```', 'LAW-01 hidden.', '``` LAW-02', 'LAW-03 hidden.', '```  ', 'LAW-04 goes.'].join('\n');
+
+  assert.deepEqual(notes(text), ['7 LAW-04']);
+});
+
+test('a heading marker counts only at the start of a line, and a heading may hold several spaces before Phase', () => {
+  assert.deepEqual(notes('Text ## Phase 3 goes.\n##  Phase 1: two spaces\nText ## Sources'), ['1 Phase 3']);
+});
+
+test('a Source: label counts after a number of two digits, after a marker with two spaces, and with spaces before tags', () => {
+  assert.deepEqual(notes('10. Source: a talk\n-  Source: a talk\nSource  tags: x'), ['1 Source:', '2 Source:', '3 Source tags:']);
+});
+
+test('notes on one line are listed left to right whatever rule found them', () => {
+  assert.deepEqual(notes('LAW-01 then .planning/x'), ['1 LAW-01', '1 .planning/']);
 });

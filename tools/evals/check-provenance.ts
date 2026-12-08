@@ -21,7 +21,7 @@ const milestonesPath = '.planning/milestones';
 const workflowPrefixes: readonly string[] = ['D', 'WR', 'CR', 'IN', 'IM'];
 
 function idPrefixes(text: string): string[] {
-  return [...text.matchAll(/\*\*([A-Z]+)-\d{2}\b/g)].map(([, prefix = '']) => prefix);
+  return [...text.matchAll(/\*\*([A-Z]+)-\d{2}\b/g)].map(([, prefix]) => String(prefix));
 }
 
 interface Prefixes {
@@ -40,12 +40,11 @@ function planningIdPrefixes(repo: string): Prefixes {
   // The planning workflow removes the current file between milestones, so only one that exists must define ids.
   const hasCurrent = existsSync(`${repo}/${requirementsPath}`);
   const current = hasCurrent ? idPrefixes(readFileSync(`${repo}/${requirementsPath}`, 'utf8')) : [];
+  const prefixes = [...new Set([...current, ...archivedPrefixes])];
 
   if (hasCurrent && current.length === 0) {
-    return { problems: [`${requirementsPath}: no requirement id such as **LAW-01** in it`], prefixes: [] };
+    return { problems: [`${requirementsPath}: no requirement id such as **LAW-01** in it`], prefixes };
   }
-
-  const prefixes = [...new Set([...current, ...archivedPrefixes])];
 
   if (prefixes.length === 0) {
     return { problems: [`no requirement id such as **LAW-01** in ${requirementsPath} or ${milestonesPath}/*-REQUIREMENTS.md`], prefixes };
@@ -54,36 +53,36 @@ function planningIdPrefixes(repo: string): Prefixes {
   return { problems: [], prefixes };
 }
 
-interface Unfenced {
-  readonly text: string;
+interface Fences {
+  readonly fenced: ReadonlySet<number>;
   readonly unclosedLine: number | undefined;
 }
 
-// The text with every fenced code block, its fence lines included, blanked to spaces, so line and column numbers stay,
-// and the line of a fence still open at the end of the file. A block opens with three or more backticks or tildes,
-// indented up to three spaces; a backtick run followed by another backtick on its line is an inline code span. It closes
-// with a run of the same character at least as long, at any indent, since a fence inside a list item is indented with
-// the item and the item is not tracked.
-function outsideFences(text: string): Unfenced {
+// The numbers of the lines inside fenced code blocks, the opening fence line included, and the line of a fence still
+// open at the end of the file. A block opens with three or more backticks or tildes, indented up to three spaces; a
+// backtick run followed by another backtick on its line is an inline code span. It closes with a run of the same
+// character at least as long, at any indent, since a fence inside a list item is indented with the item and the item is
+// not tracked. A closing fence line holds nothing but the run, so it needs no place in the set.
+function fencedLines(text: string): Fences {
+  const fenced = new Set<number>();
   let fence = '';
-  let openedAt = 0;
+  let openedLine: number | undefined;
 
-  const blanked = text.replace(/^.*$/gm, (line, offset: number) => {
+  for (const [index, line] of text.split('\n').entries()) {
     if (fence === '') {
       fence = /^ {0,3}(`{3,}(?=[^`]*$)|~{3,})/.exec(line)?.[1] ?? '';
-      openedAt = offset;
-
-      return fence === '' ? line : ' '.repeat(line.length);
-    }
-
-    if (/^\s*(`{3,}|~{3,})\s*$/.exec(line)?.[1]?.startsWith(fence) === true) {
+      openedLine = index + 1;
+      // Stryker disable next-line MethodExpression: both runs repeat one character, so the closing run starts with the fence exactly when it ends with it
+    } else if (/^\s*(`{3,}|~{3,})\s*$/.exec(line)?.[1]?.startsWith(fence) === true) {
       fence = '';
     }
 
-    return ' '.repeat(line.length);
-  });
+    if (fence !== '') {
+      fenced.add(index + 1);
+    }
+  }
 
-  return { text: blanked, unclosedLine: fence === '' ? undefined : text.slice(0, openedAt).split('\n').length };
+  return { fenced, unclosedLine: fence === '' ? undefined : openedLine };
 }
 
 interface NotePatterns {
@@ -114,12 +113,12 @@ interface FileNotes {
 }
 
 function notesIn(text: string, { anywhere, outsideCode }: NotePatterns): FileNotes {
-  const unfenced = outsideFences(text);
-  const hits = [...matches(text, anywhere), ...matches(unfenced.text, outsideCode)].sort(
+  const { fenced, unclosedLine } = fencedLines(text);
+  const hits = [...matches(text, anywhere), ...matches(text, outsideCode).filter(({ line }) => !fenced.has(line))].sort(
     (left, right) => left.line - right.line || left.column - right.column,
   );
 
-  return { hits, unclosedLine: unfenced.unclosedLine };
+  return { hits, unclosedLine };
 }
 
 // Scans plugins/tddux for planning notes. Every problem report counts no file, since no planning note was checked.
@@ -149,9 +148,12 @@ export function lintProvenance(repo: string): ProvenanceReport {
   return { problems: [], notes: found.flatMap(({ file, hits }) => located(file, hits)), files: scanned.files.length };
 }
 
-// Stryker disable all: command-line entry; check-provenance.test.ts calls lintProvenance in-process
 // Below Node.js 22.18.0 import.meta.main is undefined, which would skip the check and exit 0.
+// Stryker disable next-line ConditionalExpression: the guard is true only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
+// Stryker disable next-line BlockStatement: the block runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
 if (typeof import.meta.main !== 'boolean') {
+  // Stryker disable next-line StringLiteral: the message is thrown only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
+  // Stryker disable next-line CallExpression: the throw runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
   throw new Error('check-provenance.ts needs Node.js >= 22.18.0 (import.meta.main)');
 }
 
@@ -174,4 +176,3 @@ if (import.meta.main) {
     console.log(`[OK] no planning notes in ${String(report.files)} files`);
   }
 }
-// Stryker restore all

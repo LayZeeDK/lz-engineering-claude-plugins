@@ -60,10 +60,10 @@ export function pluginTree(repo: string, sha: string): string {
   return git(repo, ['rev-parse', `${sha}:${pluginDir(repo, sha)}`]);
 }
 
-// The committed trees of the two case roots, `<evals/lz-tdd>+<evals/lz-tdd-apply>` (`none` for a root HEAD lacks), or
+// The committed trees of the two case roots, `<evals/tddux>+<evals/tddux-apply>` (`none` for a root HEAD lacks), or
 // `none` when HEAD has neither. Run sets under evals/results stay out, so committing one never changes a run's cases.
 export function casesTree(repo: string): string {
-  const trees = ['evals/lz-tdd', 'evals/lz-tdd-apply'].map((root) => {
+  const trees = ['evals/tddux', 'evals/tddux-apply'].map((root) => {
     const result = gitIn(repo, ['rev-parse', '--verify', '--quiet', `HEAD:${root}`]);
 
     return result.status === 0 ? result.stdout.trim() : 'none';
@@ -99,17 +99,17 @@ function exists(repo: string, treeish: string): boolean {
   return gitIn(repo, ['rev-parse', '--verify', '--quiet', treeish]).status === 0;
 }
 
-// The committed plugin-eval suites under evals/lz-tdd at HEAD, read from git rather than the working tree.
+// The committed plugin-eval suites under evals/tddux at HEAD, read from git rather than the working tree.
 function committedPluginEvalSuites(repo: string): string[] {
-  if (!exists(repo, 'HEAD:evals/lz-tdd')) {
+  if (!exists(repo, 'HEAD:evals/tddux')) {
     return [];
   }
 
-  return git(repo, ['ls-tree', '--name-only', 'HEAD:evals/lz-tdd'])
+  return git(repo, ['ls-tree', '--name-only', 'HEAD:evals/tddux'])
     .split('\n')
-    .filter((name) => name !== '' && exists(repo, `HEAD:evals/lz-tdd/${name}/suite.json`))
+    .filter((name) => name !== '' && exists(repo, `HEAD:evals/tddux/${name}/suite.json`))
     .filter((name) => {
-      const suite: unknown = JSON.parse(git(repo, ['show', `HEAD:evals/lz-tdd/${name}/suite.json`]));
+      const suite: unknown = JSON.parse(git(repo, ['show', `HEAD:evals/tddux/${name}/suite.json`]));
 
       return isRecord(suite) && suite['backend'] === 'plugin-eval';
     });
@@ -118,7 +118,7 @@ function committedPluginEvalSuites(repo: string): string[] {
 // Each committed cases tree gets its own case target beside plugin/, so a process running plugin-eval cases from one
 // tree never sees them replaced by another process staging a later tree.
 export function caseTarget(stageRoot: string, ref: string, cases: string): string {
-  return `${stageDir(stageRoot, ref)}/lz-tdd-${createHash('sha256').update(cases).digest('hex').slice(0, 12)}`;
+  return `${stageDir(stageRoot, ref)}/tddux-${createHash('sha256').update(cases).digest('hex').slice(0, 12)}`;
 }
 
 function caseNames(target: string): string[] {
@@ -144,7 +144,7 @@ function buildCaseTarget(repo: string, dir: string, target: string): void {
   try {
     for (const suite of committedPluginEvalSuites(repo)) {
       const unpacked = `${scratch}/${suite}`;
-      archiveInto(repo, `HEAD:evals/lz-tdd/${suite}`, unpacked, unpacked);
+      archiveInto(repo, `HEAD:evals/tddux/${suite}`, unpacked, unpacked);
       const names = readdirSync(unpacked, { withFileTypes: true })
         .filter((entry) => entry.isDirectory() && existsSync(`${unpacked}/${entry.name}/prompt.md`))
         .map((entry) => entry.name);

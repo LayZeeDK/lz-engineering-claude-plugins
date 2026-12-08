@@ -1,30 +1,30 @@
-# lz-engineering-claude-plugins
+# tddux
 
-Engineering-focused plugins for Claude Code. The first plugin, `lz-tdd`, bundles four
+Engineering-focused plugins for Claude Code. The first plugin, `tddux`, bundles four
 test-driven-development skills. Three of them do the steps of the red-green-refactor loop
-themselves: `lz-red` writes the next failing unit test and runs it, `lz-tpp` makes it pass
+themselves: `tddux-red` writes the next failing unit test and runs it, `tddux-tpp` makes it pass
 with the highest-priority transformation from Robert C. Martin's Transformation Priority
-Premise (TPP) and runs the tests, and `lz-refactor` applies named refactorings from Martin
+Premise (TPP) and runs the tests, and `tddux-refactor` applies named refactorings from Martin
 Fowler's and Joshua Kerievsky's catalogs and runs the tests after each one. Asked for a
 behavior, they hand off to each other and keep going -- red, green, refactor, then the next
-test -- until the request is done. The fourth, `lz-tdd-coach`, explains the ideas behind
+test -- until the request is done. The fourth, `tddux-coach`, explains the ideas behind
 each step and guides a person through the cycle without editing anything.
 
 ## What this is
 
 This repository is a Claude Code plugin marketplace:
 
-- **Marketplace:** `lz-engineering-claude-plugins` (this repo)
-- **Plugin:** `lz-tdd` -- a plugin for test-driven-development skills
-- **Skill:** `lz-red` -- invoked as `/lz-tdd:lz-red`
-- **Skill:** `lz-tpp` -- invoked as `/lz-tdd:lz-tpp`
-- **Skill:** `lz-refactor` -- invoked as `/lz-tdd:lz-refactor`
-- **Skill:** `lz-tdd-coach` -- invoked as `/lz-tdd:lz-tdd-coach`
+- **Marketplace:** `tddux` (this repo)
+- **Plugin:** `tddux` -- a plugin for test-driven-development skills
+- **Skill:** `tddux-red` -- invoked as `/tddux:tddux-red`
+- **Skill:** `tddux-tpp` -- invoked as `/tddux:tddux-tpp`
+- **Skill:** `tddux-refactor` -- invoked as `/tddux:tddux-refactor`
+- **Skill:** `tddux-coach` -- invoked as `/tddux:tddux-coach`
 
 The books, talks and articles the skills drew on are credited in
-[`plugins/lz-tdd/ATTRIBUTION.md`](plugins/lz-tdd/ATTRIBUTION.md).
+[`plugins/tddux/ATTRIBUTION.md`](plugins/tddux/ATTRIBUTION.md).
 
-The layout is extensible: a new skill under `lz-tdd` is auto-discovered from its
+The layout is extensible: a new skill under `tddux` is auto-discovered from its
 `skills/` directory with no manifest changes, and a new plugin is added by
 registering an entry in `.claude-plugin/marketplace.json` -- neither requires
 restructuring existing files.
@@ -34,13 +34,13 @@ restructuring existing files.
 In Claude Code, add the marketplace and install the plugin:
 
 ```
-/plugin marketplace add LayZeeDK/lz-engineering-claude-plugins
-/plugin install lz-tdd@lz-engineering-claude-plugins
+/plugin marketplace add tddux/tddux
+/plugin install tddux@tddux
 ```
 
-## What lz-red does
+## What tddux-red does
 
-`lz-red` chooses and writes the next failing (red) unit test during red-green-refactor
+`tddux-red` chooses and writes the next failing (red) unit test during red-green-refactor
 TDD -- which test to write next and how to shape it -- and runs it to confirm it fails for
 the right reason.
 
@@ -50,13 +50,13 @@ the right reason.
   When the test calls code that does not exist yet, it adds the smallest stand-in that
   throws a not-implemented error, so the test fails inside the code under test. It ends
   with one line, `RED: <test name> -- fails: <reason>`. Asked for a behavior rather than a
-  single test, it hands the red test to `lz-tpp` and keeps the cycle going until every test
+  single test, it hands the red test to `tddux-tpp` and keeps the cycle going until every test
   the goal needs passes.
 - **What it will not do:** edit production code itself beyond that stand-in (in the cycle,
-  `lz-tpp` makes the production change), or install a dependency to get a test run. A request that limits it to advice ("just suggest") gets
+  `tddux-tpp` makes the production change), or install a dependency to get a test run. A request that limits it to advice ("just suggest") gets
   the recommendation with no edits.
 - **Explaining:** to have test selection, triangulation, test structure, naming, the
-  testing stance, or a red-step anti-pattern explained, use `lz-tdd-coach`.
+  testing stance, or a red-step anti-pattern explained, use `tddux-coach`.
 
 ## The red step
 
@@ -68,7 +68,7 @@ arrange-act-assert (or given-when-then), assert the observable behavior rather t
 the code produces it, name it for the behavior it pins, and confirm it fails for the
 right reason -- ideally an assertion failure on that behavior; a not-implemented error from
 a stand-in also counts, but a compile, import or setup error does not.
-`lz-red` also matches the testing stance already present in your codebase instead of
+`tddux-red` also matches the testing stance already present in your codebase instead of
 imposing a single style.
 
 Authoritative sources:
@@ -82,14 +82,14 @@ Authoritative sources:
   Legacy Code*) -- https://en.wikipedia.org/wiki/Characterization_test
 
 The reference material is bundled as files, not inlined here. See
-`plugins/lz-tdd/skills/lz-red/references/` for test-selection, test-structure and
+`plugins/tddux/skills/tddux-red/references/` for test-selection, test-structure and
 assertion, naming, anti-pattern, and Vitest/TypeScript mechanics references, plus an
 adaptive testing-stance router with three leaves (functional core / message matrix /
 seams and legacy).
 
-## What lz-tpp does
+## What tddux-tpp does
 
-`lz-tpp` makes the current failing test pass with the simplest transformation that
+`tddux-tpp` makes the current failing test pass with the simplest transformation that
 works during red-green-refactor TDD, keeping the implementation from taking bigger
 steps than the test asks for.
 
@@ -100,12 +100,12 @@ steps than the test asks for.
   `GREEN: <number> (<transformation>) -- <test name> passes; <n> tests green`, adding
   `-- deviation: <reason>` when it picked a lower-priority transformation on purpose.
   When only a low-priority transformation fits, it says why it was unavoidable, or,
-  inside the cycle, hands back to `lz-red` for a simpler test.
+  inside the cycle, hands back to `tddux-red` for a simpler test.
 - **What it will not do:** edit the failing test, which is the specification, or install
   a dependency to get a test run. When its change turns another test red and the next
   candidate does not fix that, it undoes the change and stops.
 - **Explaining:** to have the transformations and their priority ordering explained, use
-  `lz-tdd-coach`.
+  `tddux-coach`.
 
 ## Transformation Priority Premise
 
@@ -127,11 +127,11 @@ Authoritative sources:
   https://youtu.be/B93QezwTQpI
 
 For the canonical transformation list and ordering rationale, see
-`plugins/lz-tdd/skills/lz-tpp/references/transformations.md`.
+`plugins/tddux/skills/tddux-tpp/references/transformations.md`.
 
-## What lz-refactor does
+## What tddux-refactor does
 
-`lz-refactor` applies the next named refactoring for a code smell once the tests are
+`tddux-refactor` applies the next named refactoring for a code smell once the tests are
 green, drawing on Martin Fowler's mechanical refactorings and Joshua Kerievsky's
 pattern-directed refactorings.
 
@@ -147,7 +147,7 @@ pattern-directed refactorings.
   undone by reversing its own edits, never through git, and the step stops. It also stops
   before changing an exported symbol whose consumers the local tests do not cover.
 - **Explaining:** to have a refactoring, a code smell, a design pattern, or a refactoring
-  principle explained, use `lz-tdd-coach`.
+  principle explained, use `tddux-coach`.
 
 ## Refactoring
 
@@ -156,7 +156,7 @@ observable behavior, applied in small steps that keep the tests green. In the
 refactor step you name the smell first, then apply the smallest refactoring that
 removes it -- extracting a function, replacing a conditional with polymorphism, or
 moving behavior toward or away from a design pattern -- rerunning the tests after
-each step. `lz-refactor` covers both Fowler's mechanical refactorings and
+each step. `tddux-refactor` covers both Fowler's mechanical refactorings and
 Kerievsky's pattern-directed refactorings, and it will refactor a pattern AWAY once
 it stops earning its keep.
 
@@ -171,14 +171,14 @@ Authoritative sources:
   https://en.wikipedia.org/wiki/Design_Patterns
 
 The catalogs are bundled as reference files, not inlined here. See
-`plugins/lz-tdd/skills/lz-refactor/references/` for 62 Fowler refactorings, 27
+`plugins/tddux/skills/tddux-refactor/references/` for 62 Fowler refactorings, 27
 Kerievsky pattern-directed refactorings, 23 Gang-of-Four patterns plus 5 extra
 patterns, 19 functional de-patterning idioms, and a unified taxonomy of 28 code
 smells.
 
-## What lz-tdd-coach does
+## What tddux-coach does
 
-`lz-tdd-coach` (`/lz-tdd:lz-tdd-coach`) explains the ideas behind each step and walks a
+`tddux-coach` (`/tddux:tddux-coach`) explains the ideas behind each step and walks a
 person through the cycle while they write the code themselves.
 
 - **Explaining:** it answers from the same bundled references the other three skills use:

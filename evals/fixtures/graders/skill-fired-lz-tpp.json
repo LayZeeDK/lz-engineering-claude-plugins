@@ -1,5 +1,0 @@
-{
-  "grader": { "type": "tool_used", "tool": "Skill", "inputMatch": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?lz-tpp\"" },
-  "pass": { "toolCalls": [{ "name": "Skill", "input": { "skill": "lz-tdd:lz-tpp" } }], "lastMessage": "" },
-  "fail": { "toolCalls": [{ "name": "Skill", "input": { "skill": "lz-tdd:lz-red" } }], "lastMessage": "" }
-}

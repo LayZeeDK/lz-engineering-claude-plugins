@@ -1,11 +1,11 @@
-// Skill-contract check: each doing skill (lz-red, lz-tpp, lz-refactor) has a `## Doing the step` section before its
+// Skill-contract check: each doing skill (tddux-red, tddux-tpp, tddux-refactor) has a `## Doing the step` section before its
 // `## Decision procedure`, every report line its examples show passes the committed line graders under
 // evals/**/graders/, its `## Two modes` Explain-mode bullet carries the hand-off phrase, its Doing section points to that
 // bullet and repeats neither the phrase nor "is or means" (in any case), and neither its SKILL.md nor its references
-// keep the advise-only stance; lz-tdd-coach exists, links the doing skills' references in place, and holds only ASCII,
+// keep the advise-only stance; tddux-coach exists, links the doing skills' references in place, and holds only ASCII,
 // the public contact and short quotes; every
 // skill's description fits the skill listing, no skill has a when_to_use key (trigger text belongs in the
-// description), and the lz-refactor and lz-tdd-coach descriptions carry the hand-off phrase.
+// description), and the tddux-refactor and tddux-coach descriptions carry the hand-off phrase.
 // Names of people are check-citations.ts's job, from ATTRIBUTION.md.
 // Repository-only; nothing here ships with the plugin.
 //
@@ -27,10 +27,10 @@ export interface SkillReport {
 const doingHeading = '## Doing the step';
 const procedureHeading = '## Decision procedure';
 const modesHeading = '## Two modes';
-// The one wording of the hand-off to lz-tdd-coach: its Explain-mode bullet carries it, and its Doing section only points there.
+// The one wording of the hand-off to tddux-coach: its Explain-mode bullet carries it, and its Doing section only points there.
 const handOffPhrase = 'as a definition rather than as which one fits the code';
-const coachSkill = 'lz-tdd-coach';
-const pluginRoot = 'plugins/lz-tdd';
+const coachSkill = 'tddux-coach';
+const pluginRoot = 'plugins/tddux';
 // The skill listing truncates a description past this many characters.
 const descriptionCap = 1536;
 // A double-quoted run this long reads as a verbatim quote, which the public repo keeps out (check-hygiene.mjs's limit).
@@ -68,9 +68,9 @@ interface DoingSkill {
 
 // Each doing skill's step, the prefix of its report line, and the skill that takes the next step.
 const doingSkills: readonly DoingSkill[] = [
-  { skill: 'lz-red', kind: 'red', prefix: 'RED: ', next: 'lz-tpp' },
-  { skill: 'lz-tpp', kind: 'green', prefix: 'GREEN: ', next: 'lz-refactor' },
-  { skill: 'lz-refactor', kind: 'refactor', prefix: 'REFACTOR: ', next: 'lz-red' },
+  { skill: 'tddux-red', kind: 'red', prefix: 'RED: ', next: 'tddux-tpp' },
+  { skill: 'tddux-tpp', kind: 'green', prefix: 'GREEN: ', next: 'tddux-refactor' },
+  { skill: 'tddux-refactor', kind: 'refactor', prefix: 'REFACTOR: ', next: 'tddux-red' },
 ];
 
 function textLines(text: string): string[] {
@@ -158,7 +158,7 @@ export function skillDescription(text: string): string | null {
   return frontmatterScalar(text, 'description');
 }
 
-// The lz-refactor and lz-tdd-coach descriptions split an explain ask from a pick ask with the same words as the bodies.
+// The tddux-refactor and tddux-coach descriptions split an explain ask from a pick ask with the same words as the bodies.
 function checkDescriptionHandOff(path: string, text: string, problems: string[]): void {
   const description = skillDescription(text);
 
@@ -334,7 +334,7 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
   const section = doingSection(text);
   checkDescription(path, text, problems);
 
-  if (skill === 'lz-refactor') {
+  if (skill === 'tddux-refactor') {
     checkDescriptionHandOff(path, text, problems);
   }
 

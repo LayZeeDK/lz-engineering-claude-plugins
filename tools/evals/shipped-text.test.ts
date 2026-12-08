@@ -6,19 +6,19 @@ import { after, test } from 'node:test';
 
 import { countMatches, located, matches, scannedFiles } from './shipped-text.ts';
 
-const root = mkdtempSync(join(tmpdir(), 'lz-evals-shipped-text-')).replaceAll('\\', '/');
+const root = mkdtempSync(join(tmpdir(), 'tddux-evals-shipped-text-')).replaceAll('\\', '/');
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
 let repos = 0;
 
-// A fresh repository under the temp root holding each file at its path under plugins/lz-tdd.
+// A fresh repository under the temp root holding each file at its path under plugins/tddux.
 function repo(contents: Record<string, string>): string {
   repos++;
   const dir = `${root}/r${String(repos)}`;
 
   for (const [path, text] of Object.entries(contents)) {
-    const file = `${dir}/plugins/lz-tdd/${path}`;
+    const file = `${dir}/plugins/tddux/${path}`;
     mkdirSync(join(file, '..'), { recursive: true });
     writeFileSync(file, text);
   }
@@ -37,15 +37,15 @@ test('a pattern without the g flag is refused, not counted', () => {
 });
 
 test('a named folder with no Markdown in it is a problem, not a clean scan', () => {
-  assert.deepEqual(scannedFiles(repo({ 'src/sample.ts': '// x' }), ['plugins/lz-tdd/src']), {
-    problems: ['no file to scan under plugins/lz-tdd/src'],
+  assert.deepEqual(scannedFiles(repo({ 'src/sample.ts': '// x' }), ['plugins/tddux/src']), {
+    problems: ['no file to scan under plugins/tddux/src'],
     files: [],
   });
 });
 
 test('a named path that does not exist is a problem, not a crash', () => {
-  assert.deepEqual(scannedFiles(repo({ 'notes.md': 'x' }), ['plugins/lz-tdd/refernces']), {
-    problems: ['plugins/lz-tdd/refernces: no such file or folder'],
+  assert.deepEqual(scannedFiles(repo({ 'notes.md': 'x' }), ['plugins/tddux/refernces']), {
+    problems: ['plugins/tddux/refernces: no such file or folder'],
     files: [],
   });
 });
@@ -55,17 +55,17 @@ test('a folder reached through a link is not walked', () => {
   const outside = `${root}/outside${String(repos)}`;
   mkdirSync(outside, { recursive: true });
   writeFileSync(`${outside}/elsewhere.md`, 'y');
-  symlinkSync(outside, `${dir}/plugins/lz-tdd/linked`, 'junction');
+  symlinkSync(outside, `${dir}/plugins/tddux/linked`, 'junction');
 
-  assert.deepEqual(scannedFiles(dir, ['plugins/lz-tdd']), { problems: [], files: ['plugins/lz-tdd/notes.md'] });
+  assert.deepEqual(scannedFiles(dir, ['plugins/tddux']), { problems: [], files: ['plugins/tddux/notes.md'] });
 });
 
 test('named files and folders are scanned, each file once', () => {
   const dir = repo({ 'skills/a/SKILL.md': 'x', 'skills/b/SKILL.md': 'y' });
 
-  assert.deepEqual(scannedFiles(dir, ['plugins/lz-tdd/skills/a', 'plugins/lz-tdd/skills/a/SKILL.md']), {
+  assert.deepEqual(scannedFiles(dir, ['plugins/tddux/skills/a', 'plugins/tddux/skills/a/SKILL.md']), {
     problems: [],
-    files: ['plugins/lz-tdd/skills/a/SKILL.md'],
+    files: ['plugins/tddux/skills/a/SKILL.md'],
   });
 });
 
@@ -78,8 +78,8 @@ test('a plugin.json is scanned like a Markdown file, and a .ts or .txt file or M
     'node_modules/dep/README.md': 'x',
   });
 
-  assert.deepEqual(scannedFiles(dir, ['plugins/lz-tdd']), {
+  assert.deepEqual(scannedFiles(dir, ['plugins/tddux']), {
     problems: [],
-    files: ['plugins/lz-tdd/.claude-plugin/plugin.json', 'plugins/lz-tdd/notes.md'],
+    files: ['plugins/tddux/.claude-plugin/plugin.json', 'plugins/tddux/notes.md'],
   });
 });

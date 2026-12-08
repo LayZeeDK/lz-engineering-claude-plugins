@@ -11,7 +11,7 @@ import type { Suite } from './cases.ts';
 import { writeResult, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
 import { git } from './stage.ts';
 
-const root = mkdtempSync(join(tmpdir(), 'lz-evals-aggregate-')).replaceAll('\\', '/');
+const root = mkdtempSync(join(tmpdir(), 'tddux-evals-aggregate-')).replaceAll('\\', '/');
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
@@ -45,7 +45,7 @@ function runSet(name: string, specs: readonly RunSpec[]): { setDir: string; plan
       model: spec.model,
       suite: {
         name: 'trigger-x',
-        dir: 'W:/repo/evals/lz-tdd/trigger-x',
+        dir: 'W:/repo/evals/tddux/trigger-x',
         backend: 'plugin-eval',
         ablation: 'none',
         allowTools: [],
@@ -57,7 +57,7 @@ function runSet(name: string, specs: readonly RunSpec[]): { setDir: string; plan
         target: null,
         skill: null,
       },
-      caseInfo: { name: spec.caseName, dir: `W:/repo/evals/lz-tdd/trigger-x/${spec.caseName}`, tags: spec.tags ?? [], body: '' },
+      caseInfo: { name: spec.caseName, dir: `W:/repo/evals/tddux/trigger-x/${spec.caseName}`, tags: spec.tags ?? [], body: '' },
       k,
     };
 
@@ -485,13 +485,13 @@ test('a grader that names Skill among several tools leaves the with-without tabl
 
 test('the Skill graders come from the cases tree the results record, not from the working tree', () => {
   const repo = `${root}/tree-repo`;
-  const graders = `${repo}/evals/lz-tdd-apply/apply-s/apply-s-01/graders`;
+  const graders = `${repo}/evals/tddux-apply/apply-s/apply-s-01/graders`;
   mkdirSync(graders, { recursive: true });
   writeFileSync(`${graders}/checked.md`, '---\ntype: tool_used\ntool: Skill\n---\n');
   git(repo, ['init', '-q']);
   git(repo, ['add', '.']);
-  const casesTree = `none+${git(repo, ['write-tree', '--prefix=evals/lz-tdd-apply/'])}`;
-  const apply = { ...suiteOf('apply-s', 'slim', 'none'), dir: `${repo}/evals/lz-tdd-apply/apply-s` };
+  const casesTree = `none+${git(repo, ['write-tree', '--prefix=evals/tddux-apply/'])}`;
+  const apply = { ...suiteOf('apply-s', 'slim', 'none'), dir: `${repo}/evals/tddux-apply/apply-s` };
   const arm = (name: string, ref: string | null, passed: boolean): SideRun[] =>
     times(5, () => ({
       arm: name,

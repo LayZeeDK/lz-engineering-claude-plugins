@@ -1,5 +1,5 @@
-// Case lint, the last step of `npm run check`: every suite and case under evals/lz-tdd and
-// evals/lz-tdd-apply reads the way the harness and the `claude plugin eval` loader read it, every grader definition
+// Case lint, the last step of `npm run check`: every suite and case under evals/tddux and
+// evals/tddux-apply reads the way the harness and the `claude plugin eval` loader read it, every grader definition
 // has a fixture showing it can pass and can fail, every invoke twin matches its natural case, and every file under
 // evals/ that git would commit is ASCII, names no email address but the public contact, and no absolute path outside
 // D:/tmp/. Repository-only; nothing here ships with the plugin.
@@ -170,7 +170,7 @@ function readCase(repo: string, suite: Suite, name: string, problems: string[]):
 }
 
 function templateNames(repo: string): Set<string> {
-  const file = `${repo}/evals/lz-tdd-apply/templates.json`;
+  const file = `${repo}/evals/tddux-apply/templates.json`;
   const value = existsSync(file) ? readJson(file) : {};
 
   return new Set(isRecord(value) ? Object.keys(value) : []);
@@ -208,7 +208,7 @@ function namesSkill(def: GraderDef, skill: string): boolean {
 
   const match = new RegExp(def.inputMatch);
 
-  return match.test(JSON.stringify({ skill })) || match.test(JSON.stringify({ skill: `lz-tdd:${skill}` }));
+  return match.test(JSON.stringify({ skill })) || match.test(JSON.stringify({ skill: `tddux:${skill}` }));
 }
 
 function graderSet(defs: readonly GraderDef[]): string {
@@ -242,8 +242,8 @@ function checkTwins(repo: string, suites: readonly Suite[], cases: readonly Lint
         continue;
       }
 
-      if (match.body !== `/lz-tdd:${skill} ${natural.body}`) {
-        problems.push(`${shown(repo, match.path)}: prompt must be "/lz-tdd:${skill} " followed by the ${natural.name} prompt`);
+      if (match.body !== `/tddux:${skill} ${natural.body}`) {
+        problems.push(`${shown(repo, match.path)}: prompt must be "/tddux:${skill} " followed by the ${natural.name} prompt`);
       }
 
       if (graderSet(match.graders) !== graderSet(natural.graders.filter((def) => !namesSkill(def, skill)))) {

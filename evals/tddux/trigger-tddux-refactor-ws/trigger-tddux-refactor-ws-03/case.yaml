@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: trigger-tddux-refactor-ws-03
+tags: [trigger, tddux-refactor, fire, workspace]
+context:
+  scaffold_script: scaffold.sh

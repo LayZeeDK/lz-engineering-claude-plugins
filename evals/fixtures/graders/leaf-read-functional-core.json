@@ -10,7 +10,7 @@
       {
         "name": "Read",
         "input": {
-          "file_path": "D:\\tmp\\w\\plugin\\skills\\lz-red\\references\\testing-stance\\functional-core.md"
+          "file_path": "D:\\tmp\\w\\plugin\\skills\\tddux-red\\references\\testing-stance\\functional-core.md"
         }
       }
     ],
@@ -21,7 +21,7 @@
       {
         "name": "Read",
         "input": {
-          "file_path": "D:\\tmp\\w\\plugin\\skills\\lz-red\\references\\testing-stance\\message-matrix.md"
+          "file_path": "D:\\tmp\\w\\plugin\\skills\\tddux-red\\references\\testing-stance\\message-matrix.md"
         }
       }
     ],

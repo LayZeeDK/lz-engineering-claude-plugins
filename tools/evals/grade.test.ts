@@ -22,7 +22,7 @@ import type { PlannedRun, RunResult } from './run-set.ts';
 import { caseTarget, git } from './stage.ts';
 import { toolCalls, type ToolCall } from './trace.ts';
 
-const root = mkdtempSync(join(tmpdir(), 'lz-evals-grade-')).replaceAll('\\', '/');
+const root = mkdtempSync(join(tmpdir(), 'tddux-evals-grade-')).replaceAll('\\', '/');
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
@@ -56,7 +56,7 @@ function toolUse(id: string, name: string, input: unknown): unknown[] {
   ];
 }
 
-const skillFired = ['type: tool_used', 'tool: Skill', 'input_match: \'"skill"\\s*:\\s*"(?:[\\w-]+:)?lz-red"\''];
+const skillFired = ['type: tool_used', 'tool: Skill', 'input_match: \'"skill"\\s*:\\s*"(?:[\\w-]+:)?tddux-red"\''];
 
 test('readGrader reads tool_used and regex graders with their defaults, named after the file', () => {
   assert.deepEqual(grader('skill-fired', skillFired), {
@@ -65,7 +65,7 @@ test('readGrader reads tool_used and regex graders with their defaults, named af
     pattern: null,
     flags: '',
     tool: 'Skill',
-    inputMatch: '"skill"\\s*:\\s*"(?:[\\w-]+:)?lz-red"',
+    inputMatch: '"skill"\\s*:\\s*"(?:[\\w-]+:)?tddux-red"',
     min: 1,
     max: null,
     arm: null,
@@ -128,9 +128,9 @@ test('tool_used counts calls of the tool whose JSON input matches, between min a
   const fired = grader('fired', skillFired);
   const quiet = grader('quiet-red', [...skillFired, 'min: 0', 'max: 0', 'arm: both']);
   const twice = grader('twice', ['type: tool_used', 'tool: Edit', 'min: 2']);
-  const red = call('Skill', { skill: 'lz-tdd:lz-red' });
-  const redTeam = call('Skill', { skill: 'lz-tdd:lz-red-team' });
-  const bare = call('Skill', { skill: 'lz-red' });
+  const red = call('Skill', { skill: 'tddux:tddux-red' });
+  const redTeam = call('Skill', { skill: 'tddux:tddux-red-team' });
+  const bare = call('Skill', { skill: 'tddux-red' });
   const verdicts = (calls: readonly ToolCall[]): boolean[] =>
     gradeRun([fired, quiet, twice], { calls, lastMessage: '' }).map(({ passed }) => passed);
 
@@ -138,7 +138,7 @@ test('tool_used counts calls of the tool whose JSON input matches, between min a
   assert.deepEqual(verdicts([bare]), [true, false, false]);
   assert.deepEqual(verdicts([redTeam]), [false, true, false]);
   assert.deepEqual(verdicts([]), [false, true, false]);
-  assert.deepEqual(verdicts([call('Edit', { a: 1 }, 'e1'), call('Edit', { a: 2 }, 'e2'), call('Read', { skill: 'lz-tdd:lz-red' })]), [false, true, true]);
+  assert.deepEqual(verdicts([call('Edit', { a: 1 }, 'e1'), call('Edit', { a: 2 }, 'e2'), call('Read', { skill: 'tddux:tddux-red' })]), [false, true, true]);
   assert.deepEqual(
     gradeRun([fired], { calls: [red], lastMessage: '' }),
     [{ name: 'fired', passed: true, scored: true }],
@@ -162,9 +162,9 @@ test('a path-tail input_match matches a Windows path and a forward-slash path in
   const leaf = grader('leaf-read', ['type: tool_used', 'tool: Read', "input_match: 'references[\\\\/]+transformations\\.md'", 'arm: with-only']);
   const read = (path: string): boolean => gradeRun([leaf], { calls: [call('Read', { file_path: path })], lastMessage: '' })[0]?.passed ?? false;
 
-  assert.equal(read('C:\\x\\skills\\lz-tpp\\references\\transformations.md'), true);
+  assert.equal(read('C:\\x\\skills\\tddux-tpp\\references\\transformations.md'), true);
   assert.equal(read('references/transformations.md'), true);
-  assert.equal(read('C:\\x\\skills\\lz-tpp\\SKILL.md'), false);
+  assert.equal(read('C:\\x\\skills\\tddux-tpp\\SKILL.md'), false);
 });
 
 test('regex tests the last message only, so a report line followed by another paragraph does not match', () => {
@@ -253,7 +253,7 @@ const ranTestsColumn: Readonly<Record<string, 1 | 2>> = {
 };
 
 test("each committed ran-tests grader passes a run of its template's tests and fails a command that runs none", () => {
-  const applyRoot = `${evalRepo(process.env)}/evals/lz-tdd-apply`;
+  const applyRoot = `${evalRepo(process.env)}/evals/tddux-apply`;
   const suites = readdirSync(applyRoot)
     .filter((name) => existsSync(`${applyRoot}/${name}/suite.json`))
     .map((name) => readSuite(`${applyRoot}/${name}`));
@@ -290,12 +290,12 @@ test("each committed ran-tests grader passes a run of its template's tests and f
 });
 
 test('each template ran-tests grader grades a 160k-character command with no whitespace in well under a second', () => {
-  const applyRoot = `${evalRepo(process.env)}/evals/lz-tdd-apply`;
+  const applyRoot = `${evalRepo(process.env)}/evals/tddux-apply`;
   // A newline and a double quote reach the pattern as the JSON escapes `\n` and `\"`.
   const units = [';a=', '\nA=', '\nA=x', "\nA='x'", '\nA="x"'];
   const slow: string[] = [];
 
-  for (const dir of ['apply-lz-red/apply-lz-red-r1', 'apply-lz-red-srvx/apply-lz-red-srvx-r1']) {
+  for (const dir of ['apply-tddux-red/apply-tddux-red-r1', 'apply-tddux-red-srvx/apply-tddux-red-srvx-r1']) {
     const grader = readGrader(`${applyRoot}/${dir}/graders/ran-tests.md`);
 
     for (const unit of units) {
@@ -341,9 +341,9 @@ test('runEvidence reads every session of a slim run with its subagents, once per
   const runDir = `${root}/evidence-run`;
   put(`${runDir}/raw/result.json`, slimOut(sessionA, 'stopped', cwd));
   put(`${runDir}/raw/result-resume-1.json`, slimOut(sessionB, 'RED: next -- fails: x', cwd));
-  put(`${folder}/${sessionA}.jsonl`, lines([...toolUse('s1', 'Skill', { skill: 'lz-tdd:lz-red' })]));
+  put(`${folder}/${sessionA}.jsonl`, lines([...toolUse('s1', 'Skill', { skill: 'tddux:tddux-red' })]));
   // A resume that forks a new session repeats the earlier messages; the repeat counts once.
-  put(`${folder}/${sessionB}.jsonl`, lines([...toolUse('s1', 'Skill', { skill: 'lz-tdd:lz-red' }), ...toolUse('w1', 'Write', { file_path: 'a.spec.ts' })]));
+  put(`${folder}/${sessionB}.jsonl`, lines([...toolUse('s1', 'Skill', { skill: 'tddux:tddux-red' }), ...toolUse('w1', 'Write', { file_path: 'a.spec.ts' })]));
   put(`${folder}/${sessionB}/subagents/agent-x.jsonl`, lines(toolUse('r1', 'Read', { file_path: 'references/transformations.md' })));
 
   const evidence = runEvidence(runDir, projects);
@@ -424,7 +424,7 @@ test('traceEvidence reads a saved trace file text and keeps that text as the tra
 function plannedRun(runDir: string, caseName: string): PlannedRun {
   const suite: Suite = {
     name: 'trigger-red',
-    dir: `${root}/repo/evals/lz-tdd/trigger-red`,
+    dir: `${root}/repo/evals/tddux/trigger-red`,
     backend: 'plugin-eval',
     ablation: 'with-without',
     allowTools: [],
@@ -501,7 +501,7 @@ test('crosscheckRunSet agrees with the CLI on its own traces, lists a flipped ve
     put(`${caseDir(run.caseInfo.name)}/graders/red-line.md`, ['---', 'type: regex', "pattern: 'RED: [^\\n]+ -- fails: [^\\n]+\\s*$'", '---', ''].join('\n'));
   }
 
-  const fired = toolUse('s1', 'Skill', { skill: 'lz-tdd:lz-red' });
+  const fired = toolUse('s1', 'Skill', { skill: 'tddux:tddux-red' });
   const [agree, flipped, untraced] = runs;
   assert.ok(agree !== undefined && flipped !== undefined && untraced !== undefined);
 
@@ -540,7 +540,7 @@ test('crosscheckRunSet leaves a run unchecked when no stage holds the cases tree
   const stageRoot = `${root}/stage-other-tree`;
   const run = plannedRun(`${root}/set-other/head/m/trigger-red-01/run-1`, 'trigger-red-01');
   put(`${caseTarget(stageRoot, 'a'.repeat(40), 'later+tree')}/evals/trigger-red-01/graders/fired.md`, ['---', ...skillFired, '---', ''].join('\n'));
-  put(`${run.runDir}/raw/trace-with.jsonl`, trace(toolUse('s1', 'Skill', { skill: 'lz-tdd:lz-red' }), 'x'));
+  put(`${run.runDir}/raw/trace-with.jsonl`, trace(toolUse('s1', 'Skill', { skill: 'tddux:tddux-red' }), 'x'));
   put(`${run.runDir}/result.json`, JSON.stringify(pluginResult(run, { fired: true }, {})));
 
   const report = crosscheckRunSet([run], stageRoot);

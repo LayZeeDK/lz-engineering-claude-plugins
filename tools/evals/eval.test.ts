@@ -9,7 +9,7 @@ import { after, test } from 'node:test';
 import { requireRecord, readJson } from './guards.ts';
 import { caseTarget, casesTree, git, pluginTree } from './stage.ts';
 
-const root = mkdtempSync(join(tmpdir(), 'lz-evals-cli-')).replaceAll('\\', '/');
+const root = mkdtempSync(join(tmpdir(), 'tddux-evals-cli-')).replaceAll('\\', '/');
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
@@ -22,12 +22,12 @@ function put(path: string, text: string): void {
 function demoRepo(repo: string): string {
   mkdirSync(repo, { recursive: true });
   git(repo, ['init', '-q']);
-  put(`${repo}/plugins/lz-tdd/.claude-plugin/plugin.json`, '{"name":"lz-tdd"}\n');
-  put(`${repo}/evals/lz-tdd/demo/suite.json`, '{"backend":"plugin-eval"}\n');
-  put(`${repo}/evals/lz-tdd/demo/demo-01/prompt.md`, '---\ntags: [demo]\n---\n\nSay hello.\n');
-  put(`${repo}/evals/lz-tdd/demo/demo-01/graders/stub.md`, '---\ntype: regex\npattern: hello\n---\n');
+  put(`${repo}/plugins/tddux/.claude-plugin/plugin.json`, '{"name":"tddux"}\n');
+  put(`${repo}/evals/tddux/demo/suite.json`, '{"backend":"plugin-eval"}\n');
+  put(`${repo}/evals/tddux/demo/demo-01/prompt.md`, '---\ntags: [demo]\n---\n\nSay hello.\n');
+  put(`${repo}/evals/tddux/demo/demo-01/graders/stub.md`, '---\ntype: regex\npattern: hello\n---\n');
   git(repo, ['add', '-A']);
-  git(repo, ['-c', 'user.name=lz-tdd-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'demo']);
+  git(repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'demo']);
 
   return git(repo, ['rev-parse', 'HEAD']);
 }
@@ -56,10 +56,10 @@ test('one plugin-eval run goes from run-set.json to result.json and RESULTS.md, 
     JSON.stringify({ cells: [{ arm: 'head', ref: sha, models: { 'claude-sonnet-5-5': 1 }, suites: [{ suite: 'demo' }] }] }),
   );
   const env = {
-    LZ_EVAL_REPO: repo,
-    LZ_EVAL_STAGE_ROOT: stageRoot,
-    LZ_EVAL_CLAUDE: join(import.meta.dirname, 'stubs.ts'),
-    LZ_EVAL_STUB_DIR: stubDir,
+    _TDDUX_INTERNAL_EVAL_REPO: repo,
+    _TDDUX_INTERNAL_EVAL_STAGE_ROOT: stageRoot,
+    _TDDUX_INTERNAL_EVAL_CLAUDE: join(import.meta.dirname, 'stubs.ts'),
+    _TDDUX_INTERNAL_EVAL_STUB_DIR: stubDir,
   };
 
   const first = evalCli(['run', setDir], env);
@@ -104,12 +104,12 @@ test('run refuses an uncommitted case before it stages or spawns anything', () =
   const stubDir = `${root}/dirty-stub`;
   const setDir = `${root}/sets/dirty`;
   const sha = demoRepo(repo);
-  put(`${repo}/evals/lz-tdd/demo/demo-02/prompt.md`, 'Not committed.\n');
+  put(`${repo}/evals/tddux/demo/demo-02/prompt.md`, 'Not committed.\n');
   put(
     `${setDir}/run-set.json`,
     JSON.stringify({ cells: [{ arm: 'head', ref: sha, models: { 'claude-sonnet-5-5': 1 }, suites: [{ suite: 'demo' }] }] }),
   );
-  const env = { LZ_EVAL_REPO: repo, LZ_EVAL_STAGE_ROOT: stageRoot, LZ_EVAL_CLAUDE: join(import.meta.dirname, 'stubs.ts'), LZ_EVAL_STUB_DIR: stubDir };
+  const env = { _TDDUX_INTERNAL_EVAL_REPO: repo, _TDDUX_INTERNAL_EVAL_STAGE_ROOT: stageRoot, _TDDUX_INTERNAL_EVAL_CLAUDE: join(import.meta.dirname, 'stubs.ts'), _TDDUX_INTERNAL_EVAL_STUB_DIR: stubDir };
 
   const refused = evalCli(['run', setDir], env);
   assert.equal(refused.status, 1, refused.output);
@@ -125,13 +125,13 @@ test('a slim run starts in a copy of its suite template, after its case scaffold
   put(`${clone}/ts/package.json`, '{"name":"kata","version":"1.0.0","private":true}\n');
   put(`${clone}/ts/.gitignore`, 'node_modules\npackage-lock.json\n');
   git(clone, ['add', '-A']);
-  git(clone, ['-c', 'user.name=lz-tdd-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'kata']);
+  git(clone, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'kata']);
   const lock = '{"name":"kata","version":"1.0.0","lockfileVersion":3,"requires":true,"packages":{"":{"name":"kata","version":"1.0.0"}}}\n';
   put(`${clone}/ts/package-lock.json`, lock);
   const repo = `${base}/repo`;
   const sha = demoRepo(repo);
   put(
-    `${repo}/evals/lz-tdd-apply/templates.json`,
+    `${repo}/evals/tddux-apply/templates.json`,
     JSON.stringify({
       kata: {
         clone: 'demo/kata',
@@ -144,25 +144,25 @@ test('a slim run starts in a copy of its suite template, after its case scaffold
       },
     }),
   );
-  put(`${repo}/evals/lz-tdd-apply/apply/suite.json`, '{"backend":"slim","target":"kata"}\n');
-  put(`${repo}/evals/lz-tdd-apply/apply/apply-01/prompt.md`, 'Make it pass.\n');
-  put(`${repo}/evals/lz-tdd-apply/apply/apply-01/case.yaml`, 'name: apply-01\ncontext:\n  scaffold_script: scaffold.sh\n');
-  put(`${repo}/evals/lz-tdd-apply/apply/apply-01/scaffold.sh`, 'echo scaffolded > scaffolded.txt\n');
+  put(`${repo}/evals/tddux-apply/apply/suite.json`, '{"backend":"slim","target":"kata"}\n');
+  put(`${repo}/evals/tddux-apply/apply/apply-01/prompt.md`, 'Make it pass.\n');
+  put(`${repo}/evals/tddux-apply/apply/apply-01/case.yaml`, 'name: apply-01\ncontext:\n  scaffold_script: scaffold.sh\n');
+  put(`${repo}/evals/tddux-apply/apply/apply-01/scaffold.sh`, 'echo scaffolded > scaffolded.txt\n');
   git(repo, ['add', '-A']);
-  git(repo, ['-c', 'user.name=lz-tdd-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'slim case']);
+  git(repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'slim case']);
   const setDir = `${base}/set`;
   put(
     `${setDir}/run-set.json`,
     JSON.stringify({ cells: [{ arm: 'head', ref: sha, models: { 'claude-sonnet-5-5': 1 }, suites: [{ suite: 'apply' }] }] }),
   );
   const env = {
-    LZ_EVAL_REPO: repo,
-    LZ_EVAL_STAGE_ROOT: `${base}/stage`,
-    LZ_EVAL_SLIM_ROOT: `${base}/slim`,
-    LZ_EVAL_CLONES: `${base}/clones`,
-    LZ_EVAL_RUN_SLIM: join(import.meta.dirname, 'stubs.ts'),
-    LZ_EVAL_PROJECTS_DIR: `${base}/projects`,
-    LZ_EVAL_STUB_DIR: `${base}/stub`,
+    _TDDUX_INTERNAL_EVAL_REPO: repo,
+    _TDDUX_INTERNAL_EVAL_STAGE_ROOT: `${base}/stage`,
+    _TDDUX_INTERNAL_EVAL_SLIM_ROOT: `${base}/slim`,
+    _TDDUX_INTERNAL_EVAL_CLONES: `${base}/clones`,
+    _TDDUX_INTERNAL_EVAL_RUN_SLIM: join(import.meta.dirname, 'stubs.ts'),
+    _TDDUX_INTERNAL_EVAL_PROJECTS_DIR: `${base}/projects`,
+    _TDDUX_INTERNAL_EVAL_STUB_DIR: `${base}/stub`,
   };
 
   const ran = evalCli(['run', setDir], env);
@@ -197,7 +197,7 @@ test('a paid run books the heavy lock for a plugin-eval suite, not timing-sensit
   const log = `${root}/paid-lock.jsonl`;
   const lock = `${root}/paid-lock.ts`;
   put(lock, `import { appendFileSync } from 'node:fs';\nappendFileSync(${JSON.stringify(log)}, JSON.stringify(process.argv.slice(2)) + '\\n');\n`);
-  const env = { LZ_EVAL_REPO: repo, LZ_EVAL_STAGE_ROOT: `${root}/paid-stage`, LZ_EVAL_CLAUDE: claude, LZ_EVAL_STUB_DIR: stubDir };
+  const env = { _TDDUX_INTERNAL_EVAL_REPO: repo, _TDDUX_INTERNAL_EVAL_STAGE_ROOT: `${root}/paid-stage`, _TDDUX_INTERNAL_EVAL_CLAUDE: claude, _TDDUX_INTERNAL_EVAL_STUB_DIR: stubDir };
 
   const refused = evalCli(['run', setDir], env);
   assert.equal(refused.status, 1, refused.output);
@@ -226,7 +226,7 @@ test('a paid run books the heavy lock for a plugin-eval suite, not timing-sensit
     [['wait', false, '7'], ['acquire', false, '7'], ['release', false, null]],
   );
   const acquired = calls[1];
-  assert.match(Array.isArray(acquired) ? String(acquired[acquired.indexOf('--task') + 1]) : '', /^lz-tdd eval .*\(part 1 of 3\)$/);
+  assert.match(Array.isArray(acquired) ? String(acquired[acquired.indexOf('--task') + 1]) : '', /^tddux eval .*\(part 1 of 3\)$/);
   assert.equal(Array.isArray(acquired) ? acquired[acquired.indexOf('--owner') + 1] : null, 'eval-test');
   assert.deepEqual(calls[2], ['release', '--owner', 'eval-test']);
 });
@@ -249,10 +249,10 @@ test('a paid run of a run set that sets timing books a timing-sensitive slot', (
   const lock = `${root}/paid-timing-lock.ts`;
   put(lock, `import { appendFileSync } from 'node:fs';\nappendFileSync(${JSON.stringify(log)}, JSON.stringify(process.argv.slice(2)) + '\\n');\n`);
   const env = {
-    LZ_EVAL_REPO: repo,
-    LZ_EVAL_STAGE_ROOT: `${root}/paid-timing-stage`,
-    LZ_EVAL_CLAUDE: claude,
-    LZ_EVAL_STUB_DIR: `${root}/paid-timing-stub`,
+    _TDDUX_INTERNAL_EVAL_REPO: repo,
+    _TDDUX_INTERNAL_EVAL_STAGE_ROOT: `${root}/paid-timing-stage`,
+    _TDDUX_INTERNAL_EVAL_CLAUDE: claude,
+    _TDDUX_INTERNAL_EVAL_STUB_DIR: `${root}/paid-timing-stub`,
   };
 
   const ran = evalCli(['run', setDir, '--heavy-lock', lock, '--lock-owner', 'eval-test', '--lock-minutes', '7'], env);
@@ -268,7 +268,7 @@ test('stage prints the case target of a ref for the committed cases, and a ref t
   const repo = `${root}/stage-cli`;
   const stageRoot = `${root}/stage-cli-out`;
   const sha = demoRepo(repo);
-  const env = { LZ_EVAL_REPO: repo, LZ_EVAL_STAGE_ROOT: stageRoot };
+  const env = { _TDDUX_INTERNAL_EVAL_REPO: repo, _TDDUX_INTERNAL_EVAL_STAGE_ROOT: stageRoot };
 
   const staged = evalCli(['stage', 'HEAD'], env);
   assert.equal(staged.status, 0, staged.output);

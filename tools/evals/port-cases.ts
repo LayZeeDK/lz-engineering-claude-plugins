@@ -1,6 +1,6 @@
 // How the trigger and routing cases moved to `claude plugin eval`: this generator reads the trigger sets under
 // .claude/skills/<skill>-workspace/evals/ and the e2e-rgr-routing corpus, and writes one suite per skill
-// (evals/lz-tdd/trigger-<skill>/) and the routing suite (evals/lz-tdd/routing/). The old JSON sets stay as records
+// (evals/tddux/trigger-<skill>/) and the routing suite (evals/tddux/routing/). The old JSON sets stay as records
 // and are only read here. Later phases added cases and graders and relabelled cases in the committed suites by hand,
 // so rerunning the generator deletes that work; diff its output against the committed suites before keeping any.
 // Repository-only; nothing here ships with the plugin.
@@ -12,7 +12,7 @@ import { evalRepo } from './cases.ts';
 import { isRecord, readJson } from './guards.ts';
 import { git } from './stage.ts';
 
-export const skills = ['lz-red', 'lz-tpp', 'lz-refactor'] as const;
+export const skills = ['tddux-red', 'tddux-tpp', 'tddux-refactor'] as const;
 
 export interface GraderSpec {
   readonly name: string;
@@ -45,18 +45,18 @@ function workspace(skill: string): string {
   return `.claude/skills/${skill}-workspace/evals`;
 }
 
-// lz-red numbers heldout-d09.json first, so its baseline picks are held-out queries.
+// tddux-red numbers heldout-d09.json first, so its baseline picks are held-out queries.
 export function triggerSpec(repo: string, skill: string): TriggerSpec {
   const ws = workspace(skill);
 
-  if (skill === 'lz-red') {
+  if (skill === 'tddux-red') {
     return {
       files: [`${ws}/heldout-d09.json`, `${ws}/trigger-eval.json`, `${ws}/d07-chunks/negatives.json`],
       record: { sha: '8cd13a8', blob: '035f7a73da313f02a8577875113345b3b711c4be' },
     };
   }
 
-  if (skill === 'lz-tpp') {
+  if (skill === 'tddux-tpp') {
     const chunks = git(repo, ['ls-files', '--', `${ws}/d07-chunks`])
       .split('\n')
       .filter((file) => file.endsWith('.json'))
@@ -69,7 +69,7 @@ export function triggerSpec(repo: string, skill: string): TriggerSpec {
     };
   }
 
-  if (skill === 'lz-refactor') {
+  if (skill === 'tddux-refactor') {
     return {
       files: [`${ws}/trigger-eval.json`, `${ws}/d07-chunks/negatives.json`],
       record: { sha: 'f23c7f8', blob: 'a0896b2e659ad14508caa181615481b2d4c8c21c' },
@@ -178,7 +178,7 @@ export function triggerCases(repo: string, skill: string, spec: TriggerSpec = tr
 // The e2e-rgr-routing corpus: each case's prompt file verbatim; the expected owner fires, and every skill that is
 // neither the owner nor its second hop stays quiet.
 export function routingCases(repo: string): PortedCase[] {
-  const base = `${repo}/.claude/skills/lz-red-workspace`;
+  const base = `${repo}/.claude/skills/tddux-red-workspace`;
   const corpus = readJson(`${base}/tools/rgr-cases.json`);
   const list = isRecord(corpus) ? corpus['cases'] : null;
 
@@ -274,7 +274,7 @@ if (typeof import.meta.main !== 'boolean') {
 
 if (import.meta.main) {
   const repo = evalRepo(process.env);
-  const root = `${repo}/evals/lz-tdd`;
+  const root = `${repo}/evals/tddux`;
 
   if (!existsSync(`${repo}/.claude/skills`)) {
     throw new Error(`${repo} has no .claude/skills records to port`);

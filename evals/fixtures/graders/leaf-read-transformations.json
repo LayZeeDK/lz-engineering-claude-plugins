@@ -10,7 +10,7 @@
       {
         "name": "Read",
         "input": {
-          "file_path": "D:\\tmp\\w\\plugin\\skills\\lz-tpp\\references\\transformations.md"
+          "file_path": "D:\\tmp\\w\\plugin\\skills\\tddux-tpp\\references\\transformations.md"
         }
       }
     ],
@@ -21,7 +21,7 @@
       {
         "name": "Read",
         "input": {
-          "file_path": "D:\\tmp\\w\\plugin\\skills\\lz-tpp\\references\\fibonacci-worked-example.md"
+          "file_path": "D:\\tmp\\w\\plugin\\skills\\tddux-tpp\\references\\fibonacci-worked-example.md"
         }
       }
     ],

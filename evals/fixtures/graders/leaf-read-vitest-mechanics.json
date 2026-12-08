@@ -10,7 +10,7 @@
       {
         "name": "Read",
         "input": {
-          "file_path": "D:\\tmp\\w\\plugin\\skills\\lz-red\\references\\vitest-typescript-mechanics.md"
+          "file_path": "D:\\tmp\\w\\plugin\\skills\\tddux-red\\references\\vitest-typescript-mechanics.md"
         }
       }
     ],
@@ -21,7 +21,7 @@
       {
         "name": "Read",
         "input": {
-          "file_path": "D:\\tmp\\w\\plugin\\skills\\lz-red\\references\\naming.md"
+          "file_path": "D:\\tmp\\w\\plugin\\skills\\tddux-red\\references\\naming.md"
         }
       }
     ],

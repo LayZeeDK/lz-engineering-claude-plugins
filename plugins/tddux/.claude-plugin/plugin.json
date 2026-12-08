@@ -1,0 +1,28 @@
+{
+  "name": "tddux",
+  "version": "0.0.3",
+  "description": "Test-driven development skills for Claude Code that do the red, green and refactor steps themselves, editing the code and running the tests: the tddux-red skill writes and runs the next failing unit test, the tddux-tpp skill makes it pass with the highest-priority transformation from the Transformation Priority Premise, and the tddux-refactor skill applies named refactorings for code smells and design patterns. The tddux-coach skill explains the ideas and guides a person through the cycle without editing.",
+  "author": {
+    "name": "Lars Gyrup Brink Nielsen",
+    "email": "larsbrinknielsen@gmail.com"
+  },
+  "homepage": "https://github.com/tddux/tddux",
+  "repository": "https://github.com/tddux/tddux",
+  "license": "MIT",
+  "keywords": [
+    "tdd",
+    "test-driven-development",
+    "transformation-priority-premise",
+    "tpp",
+    "red-green-refactor",
+    "typescript",
+    "refactoring",
+    "code-smells",
+    "design-patterns",
+    "unit-testing",
+    "vitest",
+    "failing-test",
+    "assertions",
+    "three-laws-of-tdd"
+  ]
+}

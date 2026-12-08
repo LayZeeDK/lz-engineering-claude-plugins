@@ -15,7 +15,7 @@ const limitText = "exit 1: You've hit your 5-hour limit resets 6:30am (Europe/Co
 function plannedRun(ablation: Ablation): PlannedRun {
   const suite: Suite = {
     name: 'demo',
-    dir: 'W:/repo/evals/lz-tdd/demo',
+    dir: 'W:/repo/evals/tddux/demo',
     backend: 'plugin-eval',
     ablation,
     allowTools: [],
@@ -35,7 +35,7 @@ function plannedRun(ablation: Ablation): PlannedRun {
     ref: '0'.repeat(40),
     model: sonnet,
     suite,
-    caseInfo: { name: 'demo-01', dir: 'W:/repo/evals/lz-tdd/demo/demo-01', tags: [], body: 'Say hello.\n' },
+    caseInfo: { name: 'demo-01', dir: 'W:/repo/evals/tddux/demo/demo-01', tags: [], body: 'Say hello.\n' },
     k: 1,
   };
 }
@@ -98,7 +98,7 @@ function outcome(json: unknown, traces: Traces = bothTraces, ablation: Ablation 
 test('pluginEvalArgs puts the target first, one run per invocation, and --allow-tools last', () => {
   assert.deepEqual(
     pluginEvalArgs({
-      target: 'W:/stage/000000000000/lz-tdd',
+      target: 'W:/stage/000000000000/tddux',
       caseName: 'demo-01',
       model: sonnet,
       ablation: 'with-without',
@@ -109,7 +109,7 @@ test('pluginEvalArgs puts the target first, one run per invocation, and --allow-
     [
       'plugin',
       'eval',
-      'W:/stage/000000000000/lz-tdd',
+      'W:/stage/000000000000/tddux',
       '--case',
       'demo-01',
       '--runs',
@@ -138,7 +138,7 @@ test('pluginEvalArgs puts the target first, one run per invocation, and --allow-
 });
 
 test('copyTraces copies each arm trace into raw/ and then removes the kept claude-eval sandbox, and no other folder', () => {
-  const root = mkdtempSync(join(tmpdir(), 'lz-evals-traces-')).replaceAll('\\', '/');
+  const root = mkdtempSync(join(tmpdir(), 'tddux-evals-traces-')).replaceAll('\\', '/');
 
   try {
     const sandbox = `${root}/claude-eval-AbC123`;
@@ -162,7 +162,7 @@ test('copyTraces copies each arm trace into raw/ and then removes the kept claud
 });
 
 test('copyTraces keeps a claude-eval folder that is not directly inside the temp folder', () => {
-  const root = mkdtempSync(join(tmpdir(), 'lz-evals-traces-')).replaceAll('\\', '/');
+  const root = mkdtempSync(join(tmpdir(), 'tddux-evals-traces-')).replaceAll('\\', '/');
 
   try {
     const outside = `${root}/project/claude-eval-AbC123`;
@@ -180,8 +180,8 @@ test('copyTraces keeps a claude-eval folder that is not directly inside the temp
 });
 
 test('claudeCommand runs a .ts stand-in under this Node.js and anything else directly', () => {
-  assert.deepEqual(claudeCommand({ LZ_EVAL_CLAUDE: 'W:/tools/stubs.ts' }), { file: process.execPath, prefix: ['W:/tools/stubs.ts'] });
-  assert.deepEqual(claudeCommand({ LZ_EVAL_CLAUDE: 'W:/bin/claude.exe' }), { file: 'W:/bin/claude.exe', prefix: [] });
+  assert.deepEqual(claudeCommand({ _TDDUX_INTERNAL_EVAL_CLAUDE: 'W:/tools/stubs.ts' }), { file: process.execPath, prefix: ['W:/tools/stubs.ts'] });
+  assert.deepEqual(claudeCommand({ _TDDUX_INTERNAL_EVAL_CLAUDE: 'W:/bin/claude.exe' }), { file: 'W:/bin/claude.exe', prefix: [] });
   assert.match(claudeCommand({}).file, /claude-code[/\\]bin[/\\]claude\.exe$/);
 });
 

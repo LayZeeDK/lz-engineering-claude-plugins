@@ -27,7 +27,7 @@ import {
 } from './run-set.ts';
 import { git } from './stage.ts';
 
-const root = mkdtempSync(join(tmpdir(), 'lz-evals-run-set-')).replaceAll('\\', '/');
+const root = mkdtempSync(join(tmpdir(), 'tddux-evals-run-set-')).replaceAll('\\', '/');
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
@@ -46,12 +46,12 @@ function scenario(name: string, models: Record<string, number>): { repo: string;
   const repo = `${base}/repo`;
   mkdirSync(repo, { recursive: true });
   git(repo, ['init', '-q']);
-  put(`${repo}/plugins/lz-tdd/.claude-plugin/plugin.json`, '{"name":"lz-tdd"}\n');
-  put(`${repo}/evals/lz-tdd/demo/suite.json`, '{"backend":"plugin-eval"}');
-  put(`${repo}/evals/lz-tdd/demo/demo-01/prompt.md`, '---\ntags: [a]\n---\nOne.\n');
-  put(`${repo}/evals/lz-tdd/demo/demo-02/prompt.md`, '---\ntags: [a, b]\n---\nTwo.\n');
+  put(`${repo}/plugins/tddux/.claude-plugin/plugin.json`, '{"name":"tddux"}\n');
+  put(`${repo}/evals/tddux/demo/suite.json`, '{"backend":"plugin-eval"}');
+  put(`${repo}/evals/tddux/demo/demo-01/prompt.md`, '---\ntags: [a]\n---\nOne.\n');
+  put(`${repo}/evals/tddux/demo/demo-02/prompt.md`, '---\ntags: [a, b]\n---\nTwo.\n');
   git(repo, ['add', '-A']);
-  git(repo, ['-c', 'user.name=lz-tdd-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'demo']);
+  git(repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'demo']);
   const ref = git(repo, ['rev-parse', 'HEAD']);
   const setDir = `${base}/set`;
   writeRunSet(setDir, ref, models);
@@ -61,10 +61,10 @@ function scenario(name: string, models: Record<string, number>): { repo: string;
     ref,
     setDir,
     env: {
-      LZ_EVAL_REPO: repo,
-      LZ_EVAL_STAGE_ROOT: `${base}/stage`,
-      LZ_EVAL_CLAUDE: join(import.meta.dirname, 'stubs.ts'),
-      LZ_EVAL_STUB_DIR: `${base}/stub`,
+      _TDDUX_INTERNAL_EVAL_REPO: repo,
+      _TDDUX_INTERNAL_EVAL_STAGE_ROOT: `${base}/stage`,
+      _TDDUX_INTERNAL_EVAL_CLAUDE: join(import.meta.dirname, 'stubs.ts'),
+      _TDDUX_INTERNAL_EVAL_STUB_DIR: `${base}/stub`,
     },
   };
 }
@@ -74,7 +74,7 @@ function writeRunSet(setDir: string, ref: string, models: Record<string, number>
 }
 
 function plan(repo: string, setDir: string): PlannedRun[] {
-  return planRuns(readRunSet(setDir), [`${repo}/evals/lz-tdd`, `${repo}/evals/lz-tdd-apply`]);
+  return planRuns(readRunSet(setDir), [`${repo}/evals/tddux`, `${repo}/evals/tddux-apply`]);
 }
 
 function evalCli(args: readonly string[], env: NodeJS.ProcessEnv): { status: number | null; output: string } {
@@ -87,7 +87,7 @@ function evalCli(args: readonly string[], env: NodeJS.ProcessEnv): { status: num
 }
 
 function stubCalls(env: NodeJS.ProcessEnv): number {
-  const file = `${env['LZ_EVAL_STUB_DIR'] ?? ''}/argv.jsonl`;
+  const file = `${env['_TDDUX_INTERNAL_EVAL_STUB_DIR'] ?? ''}/argv.jsonl`;
 
   return existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter((line) => line !== '').length : 0;
 }
@@ -171,14 +171,14 @@ test('defaultLockMinutes books plugin-eval runs by their concurrency and slim ru
 
 test('rerun refuses a default booking above 1440 minutes before it sets a run aside or calls the lock', () => {
   const { repo, setDir, env } = scenario('lock-cap', { [opus]: 1 });
-  put(`${repo}/evals/lz-tdd/demo/suite.json`, '{"backend":"plugin-eval","timeoutMinutes":1500}');
-  git(repo, ['-c', 'user.name=lz-tdd-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-am', 'long timeout']);
+  put(`${repo}/evals/tddux/demo/suite.json`, '{"backend":"plugin-eval","timeoutMinutes":1500}');
+  git(repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-am', 'long timeout']);
   const runDir = `${setDir}/head/${opus}/demo-01/run-1`;
   mkdirSync(`${runDir}/raw`, { recursive: true });
   const lockLog = `${root}/lock-cap/lock.log`;
   const lock = `${root}/lock-cap/fake-lock.ts`;
   put(lock, `import { appendFileSync } from 'node:fs';\nappendFileSync(${JSON.stringify(lockLog)}, process.argv.slice(2).join(' ') + '\\n');\n`);
-  const paid = { ...env, LZ_EVAL_CLAUDE: `${root}/lock-cap/claude.ts` };
+  const paid = { ...env, _TDDUX_INTERNAL_EVAL_CLAUDE: `${root}/lock-cap/claude.ts` };
 
   const refused = evalCli(['rerun', setDir, runDir, '--concurrency', '1', '--heavy-lock', lock, '--lock-owner', 'owner'], paid);
   assert.equal(refused.status, 1, refused.output);
@@ -192,7 +192,7 @@ test('rerun sets its runs aside only once the lock is held, so a refused acquire
   mkdirSync(`${runDir}/raw`, { recursive: true });
   const lock = `${root}/lock-refused/fake-lock.ts`;
   put(lock, "process.exitCode = process.argv[2] === 'acquire' ? 1 : 0;\n");
-  const paid = { ...env, LZ_EVAL_CLAUDE: `${root}/lock-refused/claude.ts` };
+  const paid = { ...env, _TDDUX_INTERNAL_EVAL_CLAUDE: `${root}/lock-refused/claude.ts` };
 
   const refused = evalCli(['rerun', setDir, runDir, '--heavy-lock', lock, '--lock-owner', 'owner'], paid);
   assert.equal(refused.status, 1, refused.output);
@@ -222,14 +222,14 @@ test('spawnLogged stops the timed-out child together with the processes it start
 
 test('a plugin-eval run still going at twice its suite timeout is stopped and counted as failed, never done', () => {
   const { repo, setDir, env } = scenario('pe-timeout', { [opus]: 1 });
-  put(`${repo}/evals/lz-tdd/demo/suite.json`, '{"backend":"plugin-eval","timeoutMinutes":0.02}');
-  git(repo, ['-c', 'user.name=lz-tdd-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-am', 'short timeout']);
+  put(`${repo}/evals/tddux/demo/suite.json`, '{"backend":"plugin-eval","timeoutMinutes":0.02}');
+  git(repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-am', 'short timeout']);
   put(`${setDir}/run-set.json`, JSON.stringify({ cells: [{ arm: 'head', ref: git(repo, ['rev-parse', 'HEAD']), models: { [opus]: 1 }, suites: [{ suite: 'demo', cases: ['demo-01'] }] }] }));
   const runDir = `${setDir}/head/${opus}/demo-01/run-1`;
 
   const result = spawnSync(process.execPath, [join(import.meta.dirname, 'eval.ts'), 'run', setDir], {
     encoding: 'utf8',
-    env: { ...process.env, ...env, LZ_EVAL_STUB_HANG_AFTER: '0' },
+    env: { ...process.env, ...env, _TDDUX_INTERNAL_EVAL_STUB_HANG_AFTER: '0' },
     timeout: 60_000,
   });
   assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
@@ -356,10 +356,10 @@ test('readRunSet takes a dotted run set folder name such as pilot-22.1, and refu
 test('readRunSet reads recorded cells for the reproduction table', () => {
   const dir = `${root}/recorded`;
   const record = {
-    label: 'lz-tpp recall 2026-07',
+    label: 'tddux-tpp recall 2026-07',
     cell: 'old',
     model: 'claude-opus-4-8',
-    suite: 'trigger-lz-tpp',
+    suite: 'trigger-tddux-tpp',
     tags: ['forward'],
     grader: 'skill-fired',
     unit: 'case-fired',
@@ -438,7 +438,7 @@ const plannedStub: PlannedRun = {
   model: sonnet,
   suite: {
     name: 'demo',
-    dir: 'W:/repo/evals/lz-tdd/demo',
+    dir: 'W:/repo/evals/tddux/demo',
     backend: 'plugin-eval',
     ablation: 'none',
     allowTools: [],
@@ -450,7 +450,7 @@ const plannedStub: PlannedRun = {
     target: null,
     skill: null,
   },
-  caseInfo: { name: 'demo-01', dir: 'W:/repo/evals/lz-tdd/demo/demo-01', tags: [], body: '' },
+  caseInfo: { name: 'demo-01', dir: 'W:/repo/evals/tddux/demo/demo-01', tags: [], body: '' },
   k: 1,
 };
 

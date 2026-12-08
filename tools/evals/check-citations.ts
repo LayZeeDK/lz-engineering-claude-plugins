@@ -1,9 +1,9 @@
 // Citation check: the shipped plugin text names practices and cites no source. It reports chapter citations, the
-// titles and author names that plugins/lz-tdd/ATTRIBUTION.md lists, author surnames and group labels in any case inside
+// titles and author names that plugins/tddux/ATTRIBUTION.md lists, author surnames and group labels in any case inside
 // paths, code spans, quoted strings and URLs, and stand-ins such as "the book"; ATTRIBUTION.md is the one place credit
 // lives. Repository-only; nothing here ships with the plugin.
 //
-//   node tools/evals/check-citations.ts [path...]   scans plugins/lz-tdd, or the named files and folders inside the
+//   node tools/evals/check-citations.ts [path...]   scans plugins/tddux, or the named files and folders inside the
 //                                                    repository; prints one file:line:column line per citation and
 //                                                    exits 1, or the OK line and exits 0
 import { readFileSync } from 'node:fs';
@@ -27,7 +27,7 @@ const attributionPath = `${pluginRoot}/ATTRIBUTION.md`;
 // A credited title or name that is also the usual name of a concept the plugin keeps, as a reader would search for
 // it, is not a needle. Each entry is a visible decision with its reason.
 const conceptNames: readonly Concept[] = [
-  { name: 'Transformation Priority Premise', reason: 'the name of the ordering lz-tpp applies; the skill is named for it' },
+  { name: 'Transformation Priority Premise', reason: 'the name of the ordering tddux-tpp applies; the skill is named for it' },
   { name: 'Test Desiderata', reason: 'the usual name of the list of properties a good test has' },
   { name: 'Test-Driven Development', reason: 'the name of the practice the whole plugin serves' },
 ];
@@ -299,7 +299,7 @@ function needlePatterns(titles: readonly string[], authors: readonly string[]): 
   ];
 }
 
-// Scans plugins/lz-tdd, or the named repository-relative files and folders, against the credits in ATTRIBUTION.md.
+// Scans plugins/tddux, or the named repository-relative files and folders, against the credits in ATTRIBUTION.md.
 export function lintCitations(repo: string, trees: readonly string[] = [pluginRoot], concepts: readonly Concept[] = conceptNames): CitationReport {
   const { problems, files } = scannedFiles(repo, trees);
 

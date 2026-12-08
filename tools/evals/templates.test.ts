@@ -10,7 +10,7 @@ import { evalRepo } from './cases.ts';
 import { git } from './stage.ts';
 import { buildTemplate, cleanEnv, copyTemplate, npmCliPath, readTemplates, templateDir, withLocalBin, type Recipe, type Toolchain } from './templates.ts';
 
-const root = mkdtempSync(join(tmpdir(), 'lz-evals-templates-')).replaceAll('\\', '/');
+const root = mkdtempSync(join(tmpdir(), 'tddux-evals-templates-')).replaceAll('\\', '/');
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
@@ -25,7 +25,7 @@ function put(path: string, text: string): void {
 
 function commitAll(repo: string): string {
   git(repo, ['add', '-A']);
-  git(repo, ['-c', 'user.name=lz-tdd-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'x']);
+  git(repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'x']);
 
   return git(repo, ['rev-parse', 'HEAD']);
 }
@@ -39,7 +39,7 @@ interface Fixture {
 }
 
 // A kata clone at <clones>/demo/kata with its lockfile ignored in the clone (as the real kata does), and a repository
-// whose evals/lz-tdd-apply/templates.json names it.
+// whose evals/tddux-apply/templates.json names it.
 function fixture(
   name: string,
   recipes: (commit: string, blob: string) => Record<string, unknown>,
@@ -65,7 +65,7 @@ function fixture(
   const repo = `${base}/repo`;
   mkdirSync(repo, { recursive: true });
   git(repo, ['init', '-q']);
-  put(`${repo}/evals/lz-tdd-apply/templates.json`, JSON.stringify(recipes(commit, blob), null, 2));
+  put(`${repo}/evals/tddux-apply/templates.json`, JSON.stringify(recipes(commit, blob), null, 2));
   commitAll(repo);
 
   return { repo, clones: `${base}/clones`, slimRoot: `${base}/slim`, commit, blob };
@@ -136,13 +136,13 @@ function fakeNpmBuild(calls: BuildCalls, buildStatus = 0): Toolchain {
 const rootLockText = '{"name":"kata","lockfileVersion":3,"packages":{"":{"name":"kata"}}}\n';
 const rootLockSha = createHash('sha256').update(rootLockText).digest('hex');
 
-// A recipe at the clone root whose package-lock.json is committed to the repository below evals/lz-tdd-apply.
+// A recipe at the clone root whose package-lock.json is committed to the repository below evals/tddux-apply.
 function committedLock(commit: string, extra: Record<string, unknown> = {}): Record<string, unknown> {
   return recipe(commit, { subdir: null, lockfile: { path: 'package-lock.json', sha256: rootLockSha, from: 'lockfiles/kata/package-lock.json' }, ...extra });
 }
 
 function commitLockfile(f: Fixture, text = rootLockText): void {
-  put(`${f.repo}/evals/lz-tdd-apply/lockfiles/kata/package-lock.json`, text);
+  put(`${f.repo}/evals/tddux-apply/lockfiles/kata/package-lock.json`, text);
   commitAll(f.repo);
 }
 
@@ -153,7 +153,7 @@ test('readTemplates reads the recipes and refuses unknown keys, absolute or pare
   assert.deepEqual(plain?.lockfile, { path: 'ts/package-lock.json', sha256: lockSha });
 
   const refuse = (entry: Record<string, unknown>, pattern: RegExp): void => {
-    put(`${f.repo}/evals/lz-tdd-apply/templates.json`, JSON.stringify({ bad: entry }));
+    put(`${f.repo}/evals/tddux-apply/templates.json`, JSON.stringify({ bad: entry }));
     assert.throws(() => readTemplates(f.repo), pattern);
   };
 
@@ -210,7 +210,7 @@ test('an armed template copies its overlay in before the update run writes the s
   const f = fixture('armed-overlay', (commit, blob) => ({
     armed: recipe(commit, { arm: { spec: 'test/approvals.spec.ts', snapshot: 'test/__snapshots__/approvals.spec.ts.snap', blob }, overlay: 'overlays/master' }),
   }));
-  put(`${f.repo}/evals/lz-tdd-apply/overlays/master/test/master.txt`, 'golden master\n');
+  put(`${f.repo}/evals/tddux-apply/overlays/master/test/master.txt`, 'golden master\n');
   commitAll(f.repo);
   const calls: Calls = { installs: 0, vitest: [] };
   const seen: (string | null)[] = [];
@@ -235,9 +235,9 @@ test('a recipe overlay may be a list of folders, copied in order before the arm,
   const f = fixture('overlay-list', (commit, blob) => ({
     listed: recipe(commit, { arm: { spec: 'test/approvals.spec.ts', snapshot: 'test/__snapshots__/approvals.spec.ts.snap', blob }, overlay: ['overlays/a', 'overlays/b'] }),
   }));
-  put(`${f.repo}/evals/lz-tdd-apply/overlays/a/test/shared.txt`, 'from a\n');
-  put(`${f.repo}/evals/lz-tdd-apply/overlays/a/test/only-a.txt`, 'only a\n');
-  put(`${f.repo}/evals/lz-tdd-apply/overlays/b/test/shared.txt`, 'from b\n');
+  put(`${f.repo}/evals/tddux-apply/overlays/a/test/shared.txt`, 'from a\n');
+  put(`${f.repo}/evals/tddux-apply/overlays/a/test/only-a.txt`, 'only a\n');
+  put(`${f.repo}/evals/tddux-apply/overlays/b/test/shared.txt`, 'from b\n');
   commitAll(f.repo);
   const calls: Calls = { installs: 0, vitest: [] };
   const seen: string[][] = [];
@@ -261,13 +261,13 @@ test('a recipe overlay may be a list of folders, copied in order before the arm,
 
 test('a template is rebuilt under the same folder name when a committed overlay changes, and reused while it does not', () => {
   const f = fixture('overlay-changed', (commit) => ({ overlaid: recipe(commit, { overlay: 'overlays/o' }) }));
-  put(`${f.repo}/evals/lz-tdd-apply/overlays/o/test/o.txt`, 'one\n');
+  put(`${f.repo}/evals/tddux-apply/overlays/o/test/o.txt`, 'one\n');
   commitAll(f.repo);
   const calls: Calls = { installs: 0, vitest: [] };
   const dir = buildTemplate(f.repo, f.slimRoot, f.clones, 'overlaid', fakeToolchain(calls));
   assert.equal(git(dir, ['show', 'HEAD:test/o.txt']), 'one');
 
-  put(`${f.repo}/evals/lz-tdd-apply/overlays/o/test/o.txt`, 'two\n');
+  put(`${f.repo}/evals/tddux-apply/overlays/o/test/o.txt`, 'two\n');
   commitAll(f.repo);
   assert.equal(buildTemplate(f.repo, f.slimRoot, f.clones, 'overlaid', fakeToolchain(calls)), dir);
   assert.equal(git(dir, ['show', 'HEAD:test/o.txt']), 'two');
@@ -282,14 +282,14 @@ test('buildTemplate refuses a missing commit, a changed lockfile and a missing o
     overlaid: recipe(commit, { overlay: 'overlays/red' }),
     listed: recipe(commit, { overlay: ['overlays/here', 'overlays/gone'] }),
   }));
-  put(`${f.repo}/evals/lz-tdd-apply/overlays/here/test/here.txt`, 'here\n');
+  put(`${f.repo}/evals/tddux-apply/overlays/here/test/here.txt`, 'here\n');
   commitAll(f.repo);
   const calls: Calls = { installs: 0, vitest: [] };
 
   assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'gone', fakeToolchain(calls)), new RegExp(`fetch e{40} into ${f.clones}/demo/kata`));
   assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'changed', fakeToolchain(calls)), /has sha256 [0-9a-f]{64}, not the pinned a{64}/);
   assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'overlaid', fakeToolchain(calls)), /overlay missing/);
-  assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'listed', fakeToolchain(calls)), /overlay missing: commit evals\/lz-tdd-apply\/overlays\/gone$/);
+  assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'listed', fakeToolchain(calls)), /overlay missing: commit evals\/tddux-apply\/overlays\/gone$/);
   assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'nope', fakeToolchain(calls)), /has no template nope/);
   assert.equal(calls.installs, 0);
   assert.equal(existsSync(`${f.slimRoot}/templates`) ? readdirSync(`${f.slimRoot}/templates`).length : 0, 0);
@@ -297,7 +297,7 @@ test('buildTemplate refuses a missing commit, a changed lockfile and a missing o
 
 test('a red template copies the committed overlay in and requires its spec to fail on an assertion', () => {
   const f = fixture('red', (commit) => ({ red: recipe(commit, { overlay: 'overlays/red', red: { spec: 'test/red.spec.ts' } }) }));
-  put(`${f.repo}/evals/lz-tdd-apply/overlays/red/test/red.spec.ts`, 'test("red", () => expect(1).toBe(2));\n');
+  put(`${f.repo}/evals/tddux-apply/overlays/red/test/red.spec.ts`, 'test("red", () => expect(1).toBe(2));\n');
   commitAll(f.repo);
   const report = (failed: number, files: unknown[]): Toolchain => ({
     install: () => undefined,
@@ -329,7 +329,7 @@ test('a green recipe runs the whole vitest suite after proving red and refuses a
     'red-green': recipe(commit,{ overlay: 'overlays/red', red: { spec: 'test/red.spec.ts' }, green: true }),
     green: recipe(commit, { green: true }),
   }));
-  put(`${f.repo}/evals/lz-tdd-apply/overlays/red/test/red.spec.ts`, 'test("red", () => expect(1).toBe(2));\n');
+  put(`${f.repo}/evals/tddux-apply/overlays/red/test/red.spec.ts`, 'test("red", () => expect(1).toBe(2));\n');
   commitAll(f.repo);
   const suiteRuns: string[][] = [];
   // The red spec run reports one assertion failure; a whole-suite run reports the given failed files.
@@ -366,7 +366,7 @@ test('a green recipe runs the whole vitest suite after proving red and refuses a
   assert.deepEqual([git(redGreen, ['status', '--porcelain']), git(green, ['status', '--porcelain'])], ['', '']);
   assert.deepEqual(readdirSync(`${f.slimRoot}/templates`).filter((name) => name.endsWith('.json')), []);
 
-  put(`${f.repo}/evals/lz-tdd-apply/templates.json`, JSON.stringify({ bad: recipe(f.commit, { green: 'yes' }) }));
+  put(`${f.repo}/evals/tddux-apply/templates.json`, JSON.stringify({ bad: recipe(f.commit, { green: 'yes' }) }));
   assert.throws(() => readTemplates(f.repo), /templates\.json bad green must be true or absent/);
 });
 
@@ -459,7 +459,7 @@ test('the committed templates.json pins six GildedRose recipes with clone-relati
     Array.from({ length: 3 }, () => ['clone', 'commit', 'subdir', 'lockfile', 'arm', 'overlay', 'red']),
   );
   assert.match(templateDir('S:', 'gilded-rose-ts-armed', kata('gilded-rose-ts-armed') ?? assert.fail()), /gilded-rose-ts-armed-3e0085bfd0da-f724b921$/);
-  const srvxLock = readFileSync(`${repo}/evals/lz-tdd-apply/lockfiles/srvx/package-lock.json`);
+  const srvxLock = readFileSync(`${repo}/evals/tddux-apply/lockfiles/srvx/package-lock.json`);
   assert.deepEqual(kata('srvx'), {
     clone: 'h3js/srvx',
     commit: '55d90b39840a5bb7236e23c4e326ee4fc3842d57',
@@ -476,7 +476,7 @@ test('the committed templates.json pins six GildedRose recipes with clone-relati
 test('readTemplates refuses the old installer key, a build that is not a script name and a lockfile source outside the evals folder', () => {
   const f = fixture('npm-read', (commit) => ({ plain: recipe(commit) }));
   const refuse = (entry: Record<string, unknown>, pattern: RegExp): void => {
-    put(`${f.repo}/evals/lz-tdd-apply/templates.json`, JSON.stringify({ bad: entry }));
+    put(`${f.repo}/evals/tddux-apply/templates.json`, JSON.stringify({ bad: entry }));
     assert.throws(() => readTemplates(f.repo), pattern);
   };
 
@@ -491,7 +491,7 @@ test('a recipe with a committed lockfile copies it from the repository HEAD, run
   const f = fixture('npm-build', (commit) => ({ root: committedLock(commit, { build: 'build' }) }));
   commitLockfile(f);
   // The working tree differs from HEAD; the template takes the committed bytes.
-  put(`${f.repo}/evals/lz-tdd-apply/lockfiles/kata/package-lock.json`, 'uncommitted\n');
+  put(`${f.repo}/evals/tddux-apply/lockfiles/kata/package-lock.json`, 'uncommitted\n');
   const calls: BuildCalls = { steps: [] };
   const dir = buildTemplate(f.repo, f.slimRoot, f.clones, 'root', fakeNpmBuild(calls));
 
@@ -517,7 +517,7 @@ test('a recipe with a committed lockfile refuses a missing or changed lockfile b
   }));
   const calls: BuildCalls = { steps: [] };
 
-  assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'root', fakeNpmBuild(calls)), /lockfile missing: commit evals\/lz-tdd-apply\/lockfiles\/kata\/package-lock\.json/);
+  assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'root', fakeNpmBuild(calls)), /lockfile missing: commit evals\/tddux-apply\/lockfiles\/kata\/package-lock\.json/);
   commitLockfile(f, 'changed\n');
   assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'root', fakeNpmBuild(calls)), new RegExp(`lockfiles/kata/package-lock\\.json has sha256 [0-9a-f]{64}, not the pinned ${rootLockSha}`));
   assert.deepEqual(calls.steps, []);
@@ -546,7 +546,7 @@ test('an npm recipe drops the pnpm files and has package scripts call npm run wh
   assert.equal(git(npm, ['status', '--porcelain']), '');
   assert.deepEqual([existsSync(`${kept}/pnpm-lock.yaml`), JSON.parse(readFileSync(`${kept}/package.json`, 'utf8')).scripts], [true, scripts]);
 
-  put(`${f.repo}/evals/lz-tdd-apply/templates.json`, JSON.stringify({ bad: committedLock(f.commit, { npm: 'yes' }) }));
+  put(`${f.repo}/evals/tddux-apply/templates.json`, JSON.stringify({ bad: committedLock(f.commit, { npm: 'yes' }) }));
   assert.throws(() => readTemplates(f.repo), /templates\.json bad npm must be true/);
 });
 

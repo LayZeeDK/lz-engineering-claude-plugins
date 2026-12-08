@@ -3,8 +3,8 @@ name: Workspace mutation
 on:
   push:
     paths:
-      - '.claude/skills/lz-red-workspace/**'
-      - '.claude/skills/lz-refactor-workspace/**'
+      - '.claude/skills/tddux-red-workspace/**'
+      - '.claude/skills/tddux-refactor-workspace/**'
       - '.github/workflows/workspace-mutation.yml'
   workflow_dispatch:
 
@@ -24,7 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         # Every run is a full run: the workspaces hold about 1100 mutants in total, so no incremental cache.
-        workspace: [lz-red-workspace, lz-refactor-workspace]
+        workspace: [tddux-red-workspace, tddux-refactor-workspace]
         config: [src, test-code]
     env:
       WORKSPACE: ${{ matrix.workspace }}
@@ -39,8 +39,8 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: |
-            .claude/skills/lz-red-workspace/package-lock.json
-            .claude/skills/lz-refactor-workspace/package-lock.json
+            .claude/skills/tddux-red-workspace/package-lock.json
+            .claude/skills/tddux-refactor-workspace/package-lock.json
       - run: npm ci --prefix ".claude/skills/$WORKSPACE"
       - name: Run Stryker
         working-directory: .claude/skills/${{ matrix.workspace }}

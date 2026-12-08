@@ -1,14 +1,14 @@
 // Dry-run stand-ins for `claude plugin eval` and run-slim.ts: they write canned results in the shapes the real tools
-// write and call no model. Selected only through LZ_EVAL_CLAUDE and LZ_EVAL_RUN_SLIM; aggregation refuses what they
+// write and call no model. Selected only through _TDDUX_INTERNAL_EVAL_CLAUDE and _TDDUX_INTERNAL_EVAL_RUN_SLIM; aggregation refuses what they
 // make unless --allow-stub is passed. Repository-only; nothing here ships with the plugin.
 //
 //   node tools/evals/stubs.ts plugin eval <target> --case <name> --model <id> --ablation <a> --output-dir <dir> --json <file> ...
 //   node tools/evals/stubs.ts --cwd <dir> --prompt-file <file> --out <file> --model <id> [--resume <session>] ...
 //
-// Environment: LZ_EVAL_STUB_DIR (invocation counter, argv log, hung marker), LZ_EVAL_PROJECTS_DIR (where the run-slim
-// stand-in writes its transcript), LZ_EVAL_STUB_HANG_AFTER=<n> (invocation n+1 and later write their start files,
-// then wait forever), LZ_EVAL_STUB_ERROR (limit | other | max-turns), LZ_EVAL_STUB_MODEL (the model the output
-// names instead of --model), LZ_EVAL_STUB_EXIT (plugin eval: exit with this code before writing --json).
+// Environment: _TDDUX_INTERNAL_EVAL_STUB_DIR (invocation counter, argv log, hung marker), _TDDUX_INTERNAL_EVAL_PROJECTS_DIR (where the run-slim
+// stand-in writes its transcript), _TDDUX_INTERNAL_EVAL_STUB_HANG_AFTER=<n> (invocation n+1 and later write their start files,
+// then wait forever), _TDDUX_INTERNAL_EVAL_STUB_ERROR (limit | other | max-turns), _TDDUX_INTERNAL_EVAL_STUB_MODEL (the model the output
+// names instead of --model), _TDDUX_INTERNAL_EVAL_STUB_EXIT (plugin eval: exit with this code before writing --json).
 import { randomUUID } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -20,7 +20,7 @@ const limitText = "You've hit your 5-hour limit resets 6:30am (Europe/Copenhagen
 export type StubExit = number | 'hang';
 
 function stubDirOf(env: NodeJS.ProcessEnv): string | null {
-  const stubDir = env['LZ_EVAL_STUB_DIR'];
+  const stubDir = env['_TDDUX_INTERNAL_EVAL_STUB_DIR'];
 
   if (stubDir === undefined || stubDir === '') {
     return null;
@@ -39,7 +39,7 @@ function logArgv(args: readonly string[], env: NodeJS.ProcessEnv): void {
   }
 }
 
-// Counts this invocation; true when it is past LZ_EVAL_STUB_HANG_AFTER, after writing the hung marker.
+// Counts this invocation; true when it is past _TDDUX_INTERNAL_EVAL_STUB_HANG_AFTER, after writing the hung marker.
 function shouldHang(env: NodeJS.ProcessEnv): boolean {
   const stubDir = stubDirOf(env);
 
@@ -50,7 +50,7 @@ function shouldHang(env: NodeJS.ProcessEnv): boolean {
   const countFile = `${stubDir}/count`;
   const count = (existsSync(countFile) ? Number(readFileSync(countFile, 'utf8')) : 0) + 1;
   writeFileSync(countFile, String(count));
-  const after = env['LZ_EVAL_STUB_HANG_AFTER'];
+  const after = env['_TDDUX_INTERNAL_EVAL_STUB_HANG_AFTER'];
 
   if (after === undefined || after === '' || count <= Number(after)) {
     return false;
@@ -129,7 +129,7 @@ export function stubPluginEval(args: readonly string[], env: NodeJS.ProcessEnv):
   });
   const { case: caseName, ablation, json } = values;
   const outputDir = values['output-dir'];
-  const model = env['LZ_EVAL_STUB_MODEL'] ?? values.model;
+  const model = env['_TDDUX_INTERNAL_EVAL_STUB_MODEL'] ?? values.model;
 
   if (typeof caseName !== 'string' || typeof model !== 'string' || typeof outputDir !== 'string' || typeof json !== 'string') {
     console.error('stub plugin eval needs --case, --model, --output-dir and --json');
@@ -138,7 +138,7 @@ export function stubPluginEval(args: readonly string[], env: NodeJS.ProcessEnv):
   }
 
   const ablated = ablation === 'with-without';
-  const error = pluginErrors[env['LZ_EVAL_STUB_ERROR'] ?? ''] ?? null;
+  const error = pluginErrors[env['_TDDUX_INTERNAL_EVAL_STUB_ERROR'] ?? ''] ?? null;
   mkdirSync(outputDir, { recursive: true });
   const withTrace = `${outputDir}/trace-stub-with.jsonl`;
   const withoutTrace = `${outputDir}/trace-stub-without.jsonl`;
@@ -148,7 +148,7 @@ export function stubPluginEval(args: readonly string[], env: NodeJS.ProcessEnv):
     writeFileSync(withoutTrace, trace(model));
   }
 
-  const exit = env['LZ_EVAL_STUB_EXIT'];
+  const exit = env['_TDDUX_INTERNAL_EVAL_STUB_EXIT'];
 
   if (exit !== undefined && exit !== '') {
     return Number(exit);
@@ -191,8 +191,8 @@ export function stubRunSlim(args: readonly string[], env: NodeJS.ProcessEnv): St
   });
   const { cwd, out, resume } = values;
   const promptFile = values['prompt-file'];
-  const model = env['LZ_EVAL_STUB_MODEL'] ?? values.model;
-  const projects = env['LZ_EVAL_PROJECTS_DIR'];
+  const model = env['_TDDUX_INTERNAL_EVAL_STUB_MODEL'] ?? values.model;
+  const projects = env['_TDDUX_INTERNAL_EVAL_PROJECTS_DIR'];
 
   if (typeof cwd !== 'string' || typeof promptFile !== 'string' || typeof out !== 'string' || typeof model !== 'string') {
     console.error('stub run-slim needs --cwd, --prompt-file, --out and --model');
@@ -219,7 +219,7 @@ export function stubRunSlim(args: readonly string[], env: NodeJS.ProcessEnv): St
     session_id: session,
     total_cost_usd: 0,
     num_turns: 1,
-    result: env['LZ_EVAL_STUB_ERROR'] === 'limit' ? limitText : 'stub reply',
+    result: env['_TDDUX_INTERNAL_EVAL_STUB_ERROR'] === 'limit' ? limitText : 'stub reply',
     modelUsage: modelUsage(model),
   };
   const prompt = readFileSync(promptFile, 'utf8');

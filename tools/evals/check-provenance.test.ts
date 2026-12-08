@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { lintProvenance } from './check-provenance.ts';
 
-const root = mkdtempSync(join(tmpdir(), 'lz-evals-check-provenance-')).replaceAll('\\', '/');
+const root = mkdtempSync(join(tmpdir(), 'tddux-evals-check-provenance-')).replaceAll('\\', '/');
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
@@ -17,7 +17,7 @@ const archivedRequirements = '# Requirements\n\n- [x] **SKEL-04**: three\n- [x] 
 
 let repos = 0;
 
-// A fresh repository under the temp root: each file at its path under the repository, plugins/lz-tdd/notes.md holding
+// A fresh repository under the temp root: each file at its path under the repository, plugins/tddux/notes.md holding
 // the given text, and a current and an archived requirements file unless the files name their own.
 function repo(text: string, files: Record<string, string> = {}): string {
   repos++;
@@ -25,7 +25,7 @@ function repo(text: string, files: Record<string, string> = {}): string {
   const defaults = {
     '.planning/REQUIREMENTS.md': requirements,
     '.planning/milestones/v0-REQUIREMENTS.md': archivedRequirements,
-    'plugins/lz-tdd/notes.md': text,
+    'plugins/tddux/notes.md': text,
   };
 
   for (const [path, contents] of Object.entries({ ...defaults, ...files })) {
@@ -38,7 +38,7 @@ function repo(text: string, files: Record<string, string> = {}): string {
 }
 
 function byLine(found: readonly string[]): string[] {
-  return found.map((line) => line.replace(/^plugins\/lz-tdd\/notes\.md:(\d+):\d+: /, '$1 '));
+  return found.map((line) => line.replace(/^plugins\/tddux\/notes\.md:(\d+):\d+: /, '$1 '));
 }
 
 function notes(text: string): string[] {
@@ -48,7 +48,7 @@ function notes(text: string): string[] {
 function script(dir: string): { status: number | null; stdout: string } {
   return spawnSync(process.execPath, [fileURLToPath(new URL('check-provenance.ts', import.meta.url))], {
     encoding: 'utf8',
-    env: { ...process.env, LZ_EVAL_REPO: dir },
+    env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: dir },
   });
 }
 
@@ -116,9 +116,9 @@ test('a Source: or Sources: label is a planning note in bold, after a list marke
 });
 
 test('every shipped file gets the rules, ATTRIBUTION.md included', () => {
-  const dir = repo('Clean.', { 'plugins/lz-tdd/ATTRIBUTION.md': '# Attribution\n\nCredit rule LAW-02.\n' });
+  const dir = repo('Clean.', { 'plugins/tddux/ATTRIBUTION.md': '# Attribution\n\nCredit rule LAW-02.\n' });
 
-  assert.deepEqual(lintProvenance(dir), { problems: [], notes: ['plugins/lz-tdd/ATTRIBUTION.md:3:13: LAW-02'], files: 2 });
+  assert.deepEqual(lintProvenance(dir), { problems: [], notes: ['plugins/tddux/ATTRIBUTION.md:3:13: LAW-02'], files: 2 });
 });
 
 test('text that only looks like a planning id or note is not one', () => {
@@ -186,7 +186,7 @@ test('a fence closer indented further than its opener, as in a list item, still 
 
 test('a fence still open at the end of a file is a problem, so a misread fence cannot hide the rest of the file', () => {
   assert.deepEqual(lintProvenance(repo('Intro.\n~~~\nLAW-01 hidden.')), {
-    problems: ['plugins/lz-tdd/notes.md:2: code fence not closed; the rest of the file was not scanned'],
+    problems: ['plugins/tddux/notes.md:2: code fence not closed; the rest of the file was not scanned'],
     notes: [],
     files: 0,
   });
@@ -219,25 +219,25 @@ test('without a current requirements file, the archived requirement ids are stil
   const dir = repo('SKEL-04 goes; LAW-01 stays.');
   rmSync(`${dir}/.planning/REQUIREMENTS.md`);
 
-  assert.deepEqual(lintProvenance(dir), { problems: [], notes: ['plugins/lz-tdd/notes.md:1:1: SKEL-04'], files: 1 });
+  assert.deepEqual(lintProvenance(dir), { problems: [], notes: ['plugins/tddux/notes.md:1:1: SKEL-04'], files: 1 });
 });
 
 test('a plugin with no shipped text to scan is a problem', () => {
-  const dir = repo('Clean.', { 'plugins/lz-tdd/src/sample.ts': '// LAW-01' });
-  rmSync(`${dir}/plugins/lz-tdd/notes.md`);
+  const dir = repo('Clean.', { 'plugins/tddux/src/sample.ts': '// LAW-01' });
+  rmSync(`${dir}/plugins/tddux/notes.md`);
 
   assert.deepEqual(lintProvenance(dir), {
-    problems: ['no file to scan under plugins/lz-tdd'],
+    problems: ['no file to scan under plugins/tddux'],
     notes: [],
     files: 0,
   });
 });
 
 test('run as a script, a planning note fails the check with its own line, even when ATTRIBUTION.md cannot be read', () => {
-  const result = script(repo('Original words (DST-04).', { 'plugins/lz-tdd/ATTRIBUTION.md': '# Attribution\n' }));
+  const result = script(repo('Original words (DST-04).', { 'plugins/tddux/ATTRIBUTION.md': '# Attribution\n' }));
 
   assert.equal(result.status, 1);
-  assert.match(result.stdout, /^plugins\/lz-tdd\/notes\.md:1:17: DST-04\n\[ERROR\] 1 planning note\(s\)/);
+  assert.match(result.stdout, /^plugins\/tddux\/notes\.md:1:17: DST-04\n\[ERROR\] 1 planning note\(s\)/);
 });
 
 test('run as a script, a clean plugin passes with the OK line', () => {

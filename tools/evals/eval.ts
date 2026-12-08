@@ -1,4 +1,4 @@
-// The lz-tdd eval harness command line. Repository-only; nothing here ships with the plugin.
+// The tddux eval harness command line. Repository-only; nothing here ships with the plugin.
 //
 //   node tools/evals/eval.ts run <run set dir> [--concurrency 3]            start every run that has no folder yet
 //   node tools/evals/eval.ts rerun <run set dir> <run dir>... [--concurrency 3]
@@ -11,15 +11,15 @@
 //   node tools/evals/eval.ts crosscheck <run set dir>                        grade plugin-eval traces with the model
 //   node tools/evals/eval.ts template <name>                                 build one slim template by hand
 //
-// A slim suite's `target` names a template in evals/lz-tdd-apply/templates.json: a kata at a pinned commit with its
-// sha256-checked lockfile (the clone's, or one committed below evals/lz-tdd-apply) installed with
+// A slim suite's `target` names a template in evals/tddux-apply/templates.json: a kata at a pinned commit with its
+// sha256-checked lockfile (the clone's, or one committed below evals/tddux-apply) installed with
 // `npm ci --ignore-scripts`, then its `build` script if it names one, optionally armed and given a known-red overlay, built
-// once below <slim root>/templates/ from the clone at <LZ_EVAL_CLONES>/<org>/<repo>. `run` builds every template its
+// once below <slim root>/templates/ from the clone at <_TDDUX_INTERNAL_EVAL_CLONES>/<org>/<repo>. `run` builds every template its
 // runs need before the first spawn, and each run starts in a fresh copy.
 // `crosscheck` re-grades every finished plugin-eval run from its copied traces with the harness's grader model and
 // exits 1 on any verdict that differs from the CLI's, or on a run it could not grade.
-// `run`, `rerun` and `resume` refuse while evals/lz-tdd or evals/lz-tdd-apply has uncommitted changes, then stage
-// every ref their runs need (dist/eval/<sha12>/plugin from `git archive`, and lz-tdd-<cases key>/ = plugin/ plus the committed
+// `run`, `rerun` and `resume` refuse while evals/tddux or evals/tddux-apply has uncommitted changes, then stage
+// every ref their runs need (dist/eval/<sha12>/plugin from `git archive`, and tddux-<cases key>/ = plugin/ plus the committed
 // plugin-eval cases), so a run never tests the working tree.
 // <run set dir>/run-set.json names the cells: {"cells": [{"arm", "ref", "models": {"<model>": <runs>}, "suites":
 // [{"suite", "tags"?, "cases"?}]}], "record"?: [...], "timing"?: true}. A run is done when its result.json exists, and `run` never
@@ -30,11 +30,11 @@
 // --concurrency workers, then slim runs one at a time. A paid run (any backend but stubs.ts) holds the machine's
 // heavy-run lock for all its suites, as a timing-sensitive slot only when the run set sets "timing": true (wall clock
 // is then a measured result); a stub run holds it only for a slim suite marked heavy.
-// Environment: LZ_EVAL_REPO (the repository whose evals/ the harness reads; default this repository),
-// LZ_EVAL_CLAUDE (the claude binary; a .ts file runs under this Node.js), LZ_EVAL_RUN_SLIM (default
-// ~/.claude/references/slim-claude-p/run-slim.ts), LZ_EVAL_STAGE_ROOT (default <repo>/dist/eval), LZ_EVAL_SLIM_ROOT
-// (default D:/tmp/slim-claude-p), LZ_EVAL_PROJECTS_DIR (default ~/.claude/projects), LZ_EVAL_CLONES (default
-// D:/projects/github, the clone root the templates name <org>/<repo> below) and LZ_EVAL_BASH (the bash for scaffold
+// Environment: _TDDUX_INTERNAL_EVAL_REPO (the repository whose evals/ the harness reads; default this repository),
+// _TDDUX_INTERNAL_EVAL_CLAUDE (the claude binary; a .ts file runs under this Node.js), _TDDUX_INTERNAL_EVAL_RUN_SLIM (default
+// ~/.claude/references/slim-claude-p/run-slim.ts), _TDDUX_INTERNAL_EVAL_STAGE_ROOT (default <repo>/dist/eval), _TDDUX_INTERNAL_EVAL_SLIM_ROOT
+// (default D:/tmp/slim-claude-p), _TDDUX_INTERNAL_EVAL_PROJECTS_DIR (default ~/.claude/projects), _TDDUX_INTERNAL_EVAL_CLONES (default
+// D:/projects/github, the clone root the templates name <org>/<repo> below) and _TDDUX_INTERNAL_EVAL_BASH (the bash for scaffold
 // scripts; default Git Bash).
 import { existsSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -194,7 +194,7 @@ async function startRuns(
 
   return withHeavyLock(
     lockMode(runSet, runs, process.env),
-    `lz-tdd eval ${runSet.name}: ${String(pluginRuns.length)} plugin eval runs, ${String(concurrency)} at a time, then ${String(slimRuns.length)} slim claude -p runs, one at a time${note}`,
+    `tddux eval ${runSet.name}: ${String(pluginRuns.length)} plugin eval runs, ${String(concurrency)} at a time, then ${String(slimRuns.length)} slim claude -p runs, one at a time${note}`,
     minutes,
     async () => {
       prepare();
@@ -241,9 +241,9 @@ if (import.meta.main) {
   }
 
   const repo = evalRepo(process.env);
-  const stageRoot = process.env['LZ_EVAL_STAGE_ROOT'] ?? `${repo}/dist/eval`;
-  const slimRoot = process.env['LZ_EVAL_SLIM_ROOT'] ?? 'D:/tmp/slim-claude-p';
-  const clonesRoot = process.env['LZ_EVAL_CLONES'] ?? 'D:/projects/github';
+  const stageRoot = process.env['_TDDUX_INTERNAL_EVAL_STAGE_ROOT'] ?? `${repo}/dist/eval`;
+  const slimRoot = process.env['_TDDUX_INTERNAL_EVAL_SLIM_ROOT'] ?? 'D:/tmp/slim-claude-p';
+  const clonesRoot = process.env['_TDDUX_INTERNAL_EVAL_CLONES'] ?? 'D:/projects/github';
 
   if (command === 'run' || command === 'rerun' || command === 'resume' || command === 'template') {
     refuseUncommittedCases(repo);
@@ -300,7 +300,7 @@ if (import.meta.main) {
     // Taken before anything reads the run folders; the exit event also fires after an uncaught error.
     process.on('exit', acquireRunSetLock(runSet.dir));
     const plan = planRuns(runSet, evalsRoots(repo));
-    const projectsDir = process.env['LZ_EVAL_PROJECTS_DIR'] ?? join(homedir(), '.claude/projects');
+    const projectsDir = process.env['_TDDUX_INTERNAL_EVAL_PROJECTS_DIR'] ?? join(homedir(), '.claude/projects');
     const died = command === 'run' ? diedRuns(plan) : [];
     const todo = command === 'run' ? newRuns(plan) : namedRuns(runSet, plan, runDirs);
     const done = todo.filter((run) => runState(run.runDir) === 'done');
@@ -358,7 +358,7 @@ if (import.meta.main) {
 
       outcomes = await withHeavyLock(
         lockMode(runSet, todo, process.env),
-        `lz-tdd eval ${runSet.name}: resume ${String(todo.length)} slim claude -p runs${note}`,
+        `tddux eval ${runSet.name}: resume ${String(todo.length)} slim claude -p runs${note}`,
         lockMinutes(todo),
         () => runAll(todo, 1, (run) => resumeSlimRun(run, ctx, sessions.get(run.runDir) ?? '')),
         lockFlags,

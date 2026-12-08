@@ -15,7 +15,7 @@ export interface Recipe {
   readonly commit: string;
   // null: the repository root, so the whole commit is the template.
   readonly subdir: string | null;
-  // `from`: the lockfile is committed below evals/lz-tdd-apply in this repository and copied to `path` in the checkout
+  // `from`: the lockfile is committed below evals/tddux-apply in this repository and copied to `path` in the checkout
   // (for a kata whose own lockfile npm cannot install). Absent: the clone holds it at `path`.
   readonly lockfile: { readonly path: string; readonly sha256: string; readonly from?: string };
   readonly arm: { readonly spec: string; readonly snapshot: string; readonly blob: string } | null;
@@ -105,7 +105,7 @@ function recipe(value: unknown, what: string): Recipe {
   const clone = relativePath(fields['clone'], `${what} clone`);
 
   if (clone.split('/').length !== 2) {
-    throw new Error(`${what} clone must be <org>/<repo> below LZ_EVAL_CLONES`);
+    throw new Error(`${what} clone must be <org>/<repo> below _TDDUX_INTERNAL_EVAL_CLONES`);
   }
 
   const armFields = arm === null ? null : only(arm, ['spec', 'snapshot', 'blob'], `${what} arm`);
@@ -163,7 +163,7 @@ function npmProject(dir: string): void {
 }
 
 export function templatesFile(repo: string): string {
-  return `${repo}/evals/lz-tdd-apply/templates.json`;
+  return `${repo}/evals/tddux-apply/templates.json`;
 }
 
 export function readTemplates(repo: string): Map<string, Recipe> {
@@ -254,7 +254,7 @@ export const kataToolchain: Toolchain = {
     }
   },
   vitest: (dir, args) => {
-    const home = mkdtempSync(join(tmpdir(), 'lz-eval-home-'));
+    const home = mkdtempSync(join(tmpdir(), 'tddux-eval-home-'));
     const result = spawnSync(process.execPath, ['node_modules/vitest/vitest.mjs', ...args], {
       cwd: dir,
       env: withLocalBin(dir, cleanEnv(process.env, home)),
@@ -268,7 +268,7 @@ export const kataToolchain: Toolchain = {
   },
   // The package's own script is third-party code, so it gets the clean environment the test runs get.
   run: (dir, script) => {
-    const home = mkdtempSync(join(tmpdir(), 'lz-eval-home-'));
+    const home = mkdtempSync(join(tmpdir(), 'tddux-eval-home-'));
     const result = spawnSync(process.execPath, [npmCli, 'run', script], {
       cwd: dir,
       env: withLocalBin(dir, cleanEnv(process.env, home)),
@@ -394,7 +394,7 @@ export function buildTemplate(
     throw new Error(`${templatesFile(repo)} has no template ${name}`);
   }
 
-  const overlays = (template.overlay === null ? [] : [template.overlay].flat()).map((folder) => `evals/lz-tdd-apply/${folder}`);
+  const overlays = (template.overlay === null ? [] : [template.overlay].flat()).map((folder) => `evals/tddux-apply/${folder}`);
   const overlayTrees = overlays.map((overlay) => {
     const tree = gitIn(repo, ['rev-parse', '--verify', '--quiet', `HEAD:${overlay}`]);
 
@@ -423,7 +423,7 @@ export function buildTemplate(
   }
 
   // Read from HEAD, as the overlay is, so the bytes are the committed ones whatever the working tree holds.
-  const committedLock = template.lockfile.from === undefined ? null : `evals/lz-tdd-apply/${template.lockfile.from}`;
+  const committedLock = template.lockfile.from === undefined ? null : `evals/tddux-apply/${template.lockfile.from}`;
   const committedText = committedLock === null ? null : gitIn(repo, ['cat-file', 'blob', `HEAD:${committedLock}`]);
 
   if (committedText !== null && committedText.status !== 0) {
@@ -486,7 +486,7 @@ export function buildTemplate(
       git(tmp, ['update-index', '--chmod=+x', '--', ...executables]);
     }
 
-    git(tmp, ['-c', 'user.name=lz-tdd-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', `template ${name}`]);
+    git(tmp, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', `template ${name}`]);
     const tree = git(tmp, ['rev-parse', 'HEAD^{tree}']);
     writeFileSync(markerOf(tmp), `${JSON.stringify({ name, recipe: template, overlayTrees, tree }, null, 2)}\n`);
     rmSync(dir, { recursive: true, force: true });

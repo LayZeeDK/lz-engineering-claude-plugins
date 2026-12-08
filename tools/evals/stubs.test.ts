@@ -9,14 +9,14 @@ import { jsonLines, readJson, requireRecord } from './guards.ts';
 import { stubPluginEval, stubRunSlim } from './stubs.ts';
 import { limitStopped, slimOutput, traceModels } from './trace.ts';
 
-const root = mkdtempSync(join(tmpdir(), 'lz-evals-stubs-')).replaceAll('\\', '/');
+const root = mkdtempSync(join(tmpdir(), 'tddux-evals-stubs-')).replaceAll('\\', '/');
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
 const sonnet = 'claude-sonnet-5-5';
 
 function pluginArgs(dir: string, ablation = 'none'): string[] {
-  return ['plugin', 'eval', 'W:/stage/lz-tdd', '--case', 'demo-01', '--runs', '1', '--model', sonnet, '--ablation', ablation, '--output-dir', `${dir}/raw`, '--json', `${dir}/raw/plugin-eval.json`];
+  return ['plugin', 'eval', 'W:/stage/tddux', '--case', 'demo-01', '--runs', '1', '--model', sonnet, '--ablation', ablation, '--output-dir', `${dir}/raw`, '--json', `${dir}/raw/plugin-eval.json`];
 }
 
 function firstRun(dir: string, side: 'with' | 'without' = 'with'): Record<string, unknown> {
@@ -30,7 +30,7 @@ function firstRun(dir: string, side: 'with' | 'without' = 'with'): Record<string
 
 test('the plugin eval stand-in writes the result JSON and a trace per arm, and logs its argv', () => {
   const dir = `${root}/pe-happy`;
-  const env = { LZ_EVAL_STUB_DIR: `${root}/stub-happy` };
+  const env = { _TDDUX_INTERNAL_EVAL_STUB_DIR: `${root}/stub-happy` };
 
   assert.equal(stubPluginEval(pluginArgs(dir, 'with-without'), env), 0);
   const tracePath = firstRun(dir)['tracePath'];
@@ -47,11 +47,11 @@ test('the plugin eval stand-in honours the error, model and exit switches', () =
 
     return { code: stubPluginEval(pluginArgs(dir), env), dir };
   };
-  const limit = run('limit', { LZ_EVAL_STUB_ERROR: 'limit' });
-  const other = run('other', { LZ_EVAL_STUB_ERROR: 'other' });
-  const maxTurns = run('max', { LZ_EVAL_STUB_ERROR: 'max-turns' });
-  const model = run('model', { LZ_EVAL_STUB_MODEL: 'claude-opus-5-5' });
-  const exit = run('exit', { LZ_EVAL_STUB_EXIT: '130' });
+  const limit = run('limit', { _TDDUX_INTERNAL_EVAL_STUB_ERROR: 'limit' });
+  const other = run('other', { _TDDUX_INTERNAL_EVAL_STUB_ERROR: 'other' });
+  const maxTurns = run('max', { _TDDUX_INTERNAL_EVAL_STUB_ERROR: 'max-turns' });
+  const model = run('model', { _TDDUX_INTERNAL_EVAL_STUB_MODEL: 'claude-opus-5-5' });
+  const exit = run('exit', { _TDDUX_INTERNAL_EVAL_STUB_EXIT: '130' });
 
   assert.deepEqual(
     [limit.code, other.code, maxTurns.code, model.code, exit.code],
@@ -76,7 +76,7 @@ test('the run-slim stand-in writes a transcript at start and an --out file in ru
   const cwd = `${root}/cwd-1`;
   mkdirSync(cwd, { recursive: true });
   writeFileSync(`${root}/prompt.txt`, 'Make it pass.\n');
-  const env = { LZ_EVAL_PROJECTS_DIR: projects };
+  const env = { _TDDUX_INTERNAL_EVAL_PROJECTS_DIR: projects };
   const args = ['--cwd', cwd, '--prompt-file', `${root}/prompt.txt`, '--out', `${root}/slim/result.json`, '--model', sonnet];
 
   assert.equal(stubRunSlim(args, env), 0);
@@ -95,14 +95,14 @@ test('the run-slim stand-in writes a transcript at start and an --out file in ru
   assert.equal(slimOutput(readJson(`${root}/slim/result-resume-1.json`)).session, out.session);
   assert.equal(readdirSync(`${projects}/${projectFolder(cwd)}`).length, 1);
 
-  assert.equal(stubRunSlim([...args.slice(0, 5), `${root}/slim/limit.json`, '--model', sonnet], { ...env, LZ_EVAL_STUB_ERROR: 'limit' }), 0);
+  assert.equal(stubRunSlim([...args.slice(0, 5), `${root}/slim/limit.json`, '--model', sonnet], { ...env, _TDDUX_INTERNAL_EVAL_STUB_ERROR: 'limit' }), 0);
   assert.equal(limitStopped(String(slimOutput(readJson(`${root}/slim/limit.json`)).result['result'])), true);
 });
 
-test('both stand-ins hang on the invocation after LZ_EVAL_STUB_HANG_AFTER, leaving start files only', () => {
+test('both stand-ins hang on the invocation after _TDDUX_INTERNAL_EVAL_STUB_HANG_AFTER, leaving start files only', () => {
   const stubDir = `${root}/stub-hang`;
   const projects = `${root}/projects-hang`;
-  const env = { LZ_EVAL_STUB_DIR: stubDir, LZ_EVAL_STUB_HANG_AFTER: '1', LZ_EVAL_PROJECTS_DIR: projects };
+  const env = { _TDDUX_INTERNAL_EVAL_STUB_DIR: stubDir, _TDDUX_INTERNAL_EVAL_STUB_HANG_AFTER: '1', _TDDUX_INTERNAL_EVAL_PROJECTS_DIR: projects };
   const cwd = `${root}/cwd-hang`;
   mkdirSync(cwd, { recursive: true });
   writeFileSync(`${root}/prompt-hang.txt`, 'x');

@@ -23,7 +23,7 @@ import { limitStopped, modelRefusal, numberAt, traceModels, traceResult } from '
 
 export function claudeCommand(env: NodeJS.ProcessEnv): Command {
   return scriptOrBinary(
-    env['LZ_EVAL_CLAUDE'] ?? join(homedir(), '.local/bin/node_modules/@anthropic-ai/claude-code/bin/claude.exe'),
+    env['_TDDUX_INTERNAL_EVAL_CLAUDE'] ?? join(homedir(), '.local/bin/node_modules/@anthropic-ai/claude-code/bin/claude.exe'),
   );
 }
 

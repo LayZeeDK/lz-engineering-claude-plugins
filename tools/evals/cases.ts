@@ -1,4 +1,4 @@
-// Eval suites and cases: `evals/lz-tdd/<suite>/` (claude plugin eval) and `evals/lz-tdd-apply/<suite>/` (slim
+// Eval suites and cases: `evals/tddux/<suite>/` (claude plugin eval) and `evals/tddux-apply/<suite>/` (slim
 // claude -p), each with a suite.json and one folder per case holding prompt.md. Repository-only; nothing here ships
 // with the plugin.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -170,9 +170,9 @@ export interface Suite {
   readonly allow: string | null;
   readonly timeoutMinutes: number;
   readonly invokeTwin: string | null;
-  // A slim suite's template name in evals/lz-tdd-apply/templates.json; its runs start in a copy of that template.
+  // A slim suite's template name in evals/tddux-apply/templates.json; its runs start in a copy of that template.
   readonly target: string | null;
-  // The lz-tdd skill the suite measures (its invoke twin prompts `/lz-tdd:<skill>`), or null for a suite of no one skill.
+  // The tddux skill the suite measures (its invoke twin prompts `/tddux:<skill>`), or null for a suite of no one skill.
   readonly skill: string | null;
 }
 
@@ -258,9 +258,9 @@ export function readSuite(dir: string): Suite {
   };
 }
 
-// LZ_EVAL_REPO lets a test point the harness at a temp repository; unset, it is this repository's root.
+// _TDDUX_INTERNAL_EVAL_REPO lets a test point the harness at a temp repository; unset, it is this repository's root.
 export function evalRepo(env: NodeJS.ProcessEnv): string {
-  return resolve(env['LZ_EVAL_REPO'] ?? resolve(import.meta.dirname, '..', '..')).replaceAll('\\', '/');
+  return resolve(env['_TDDUX_INTERNAL_EVAL_REPO'] ?? resolve(import.meta.dirname, '..', '..')).replaceAll('\\', '/');
 }
 
 // Every file under a repository folder, as sorted repository-relative paths; none when it is absent. A link is never
@@ -284,7 +284,7 @@ export function treeFiles(repo: string, tree: string): string[] {
 }
 
 export function evalsRoots(repo: string): string[] {
-  return [`${repo}/evals/lz-tdd`, `${repo}/evals/lz-tdd-apply`];
+  return [`${repo}/evals/tddux`, `${repo}/evals/tddux-apply`];
 }
 
 export function findSuite(roots: readonly string[], name: string): Suite {

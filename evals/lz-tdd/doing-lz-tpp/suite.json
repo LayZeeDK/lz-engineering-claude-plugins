@@ -1,8 +1,0 @@
-{
-  "backend": "plugin-eval",
-  "ablation": "with-without",
-  "allowTools": ["Write", "Edit"],
-  "scaffold": true,
-  "skill": "lz-tpp",
-  "invokeTwin": "doing-lz-tpp-invoke"
-}

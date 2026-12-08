@@ -16,7 +16,7 @@ import { readJson, requireRecord } from './guards.ts';
 import { planRuns, readRunSet, resultPath, runState, type PlannedRun } from './run-set.ts';
 import { git } from './stage.ts';
 
-const root = mkdtempSync(join(tmpdir(), 'lz-evals-dry-run-')).replaceAll('\\', '/');
+const root = mkdtempSync(join(tmpdir(), 'tddux-evals-dry-run-')).replaceAll('\\', '/');
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
@@ -46,19 +46,19 @@ function scenario(name: string): Scenario {
   const repo = `${base}/repo`;
   mkdirSync(repo, { recursive: true });
   git(repo, ['init', '-q']);
-  put(`${repo}/plugins/lz-tdd/.claude-plugin/plugin.json`, '{"name":"lz-tdd"}\n');
-  put(`${repo}/evals/lz-tdd/pe/suite.json`, '{"backend":"plugin-eval"}');
-  put(`${repo}/evals/lz-tdd-apply/sl/suite.json`, '{"backend":"slim","timeoutMinutes":5}');
+  put(`${repo}/plugins/tddux/.claude-plugin/plugin.json`, '{"name":"tddux"}\n');
+  put(`${repo}/evals/tddux/pe/suite.json`, '{"backend":"plugin-eval"}');
+  put(`${repo}/evals/tddux-apply/sl/suite.json`, '{"backend":"slim","timeoutMinutes":5}');
 
   for (const index of ['01', '02', '03']) {
-    put(`${repo}/evals/lz-tdd/pe/pe-${index}/prompt.md`, `Answer ${index}.\n`);
-    put(`${repo}/evals/lz-tdd-apply/sl/sl-${index}/prompt.md`, `Apply ${index}.\n`);
+    put(`${repo}/evals/tddux/pe/pe-${index}/prompt.md`, `Answer ${index}.\n`);
+    put(`${repo}/evals/tddux-apply/sl/sl-${index}/prompt.md`, `Apply ${index}.\n`);
   }
 
   git(repo, ['add', '-A']);
-  git(repo, ['-c', 'user.name=lz-tdd-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'cases']);
+  git(repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'cases']);
   // The harness's own variables come only from here, so a heavy lock or a real binary set in the shell never leaks in.
-  const inherited = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('LZ_EVAL_')));
+  const inherited = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('_TDDUX_INTERNAL_EVAL_')));
 
   return {
     repo,
@@ -68,13 +68,13 @@ function scenario(name: string): Scenario {
     projects: `${base}/projects`,
     env: {
       ...inherited,
-      LZ_EVAL_REPO: repo,
-      LZ_EVAL_CLAUDE: stubScript,
-      LZ_EVAL_RUN_SLIM: stubScript,
-      LZ_EVAL_STAGE_ROOT: `${base}/stage`,
-      LZ_EVAL_SLIM_ROOT: `${base}/slim`,
-      LZ_EVAL_PROJECTS_DIR: `${base}/projects`,
-      LZ_EVAL_STUB_DIR: `${base}/stub`,
+      _TDDUX_INTERNAL_EVAL_REPO: repo,
+      _TDDUX_INTERNAL_EVAL_CLAUDE: stubScript,
+      _TDDUX_INTERNAL_EVAL_RUN_SLIM: stubScript,
+      _TDDUX_INTERNAL_EVAL_STAGE_ROOT: `${base}/stage`,
+      _TDDUX_INTERNAL_EVAL_SLIM_ROOT: `${base}/slim`,
+      _TDDUX_INTERNAL_EVAL_PROJECTS_DIR: `${base}/projects`,
+      _TDDUX_INTERNAL_EVAL_STUB_DIR: `${base}/stub`,
     },
   };
 }
@@ -134,7 +134,7 @@ async function runAndKill(s: Scenario, args: readonly string[]): Promise<void> {
 
 function withoutHang(env: NodeJS.ProcessEnv, extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   return Object.fromEntries(
-    Object.entries({ ...env, ...extra }).filter(([key]) => key !== 'LZ_EVAL_STUB_HANG_AFTER'),
+    Object.entries({ ...env, ...extra }).filter(([key]) => key !== '_TDDUX_INTERNAL_EVAL_STUB_HANG_AFTER'),
   );
 }
 
@@ -155,7 +155,7 @@ test('killed partway, the next run starts only unfinished runs; a died run waits
   const all = plan(s);
   assert.equal(all.length, 24);
 
-  s.env['LZ_EVAL_STUB_HANG_AFTER'] = '5';
+  s.env['_TDDUX_INTERNAL_EVAL_STUB_HANG_AFTER'] = '5';
   await runAndKill(s, ['run', s.setDir, '--concurrency', '1']);
   assert.deepEqual(states(all), { done: 5, died: 1, new: 18 });
   const died = all.find((run) => runState(run.runDir) === 'died');
@@ -197,7 +197,7 @@ test('killed partway, the next run starts only unfinished runs; a died run waits
 test('a slim run killed before it wrote --out resumes its own session by the transcript id', async () => {
   const s = scenario('b');
   writeRunSet(s,{ [sonnet]: 3 }, [{ suite: 'sl', cases: ['sl-01'] }]);
-  s.env['LZ_EVAL_STUB_HANG_AFTER'] = '1';
+  s.env['_TDDUX_INTERNAL_EVAL_STUB_HANG_AFTER'] = '1';
   await runAndKill(s, ['run', s.setDir]);
   const runs = plan(s);
   assert.deepEqual(states(runs), { done: 1, died: 1, new: 1 });
@@ -229,7 +229,7 @@ muirTestEach(['pe', 'sl'])('a usage-limit stop on the %s suite\'s backend writes
   assert.equal(evalCli(['run', s.setDir], s.env).status, 0);
   writeRunSet(s,{ [sonnet]: 3 }, [{ suite, cases: [`${suite}-01`] }]);
 
-  const limited = evalCli(['run', s.setDir, '--concurrency', '1'], { ...s.env, LZ_EVAL_STUB_ERROR: 'limit' });
+  const limited = evalCli(['run', s.setDir, '--concurrency', '1'], { ...s.env, _TDDUX_INTERNAL_EVAL_STUB_ERROR: 'limit' });
   const runs = plan(s);
   assert.equal(limited.status, 1, limited.output);
   assert.match(limited.output, /once the limit resets, restart the limit-stopped runs with: .* rerun /);

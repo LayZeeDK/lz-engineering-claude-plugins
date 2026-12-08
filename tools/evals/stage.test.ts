@@ -6,7 +6,7 @@ import { after, test } from 'node:test';
 
 import { caseTarget, casesTree, git, pluginDir, pluginTree, resolveCommit, stageRef } from './stage.ts';
 
-const root = mkdtempSync(join(tmpdir(), 'lz-evals-stage-')).replaceAll('\\', '/');
+const root = mkdtempSync(join(tmpdir(), 'tddux-evals-stage-')).replaceAll('\\', '/');
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
@@ -17,7 +17,7 @@ function put(path: string, text: string): void {
 
 function commitAll(repo: string, message: string): string {
   git(repo, ['add', '-A']);
-  git(repo, ['-c', 'user.name=lz-tdd-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', message]);
+  git(repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', message]);
 
   return git(repo, ['rev-parse', 'HEAD']);
 }
@@ -26,13 +26,13 @@ function demoRepo(name: string): string {
   const repo = `${root}/${name}`;
   mkdirSync(repo, { recursive: true });
   git(repo, ['init', '-q']);
-  put(`${repo}/plugins/lz-tdd/.claude-plugin/plugin.json`, '{"name":"lz-tdd"}\n');
-  put(`${repo}/plugins/lz-tdd/skills/demo/SKILL.md`, '---\nname: demo\ndescription: demo\n---\n');
-  put(`${repo}/evals/lz-tdd/demo/suite.json`, '{"backend":"plugin-eval"}\n');
-  put(`${repo}/evals/lz-tdd/demo/demo-01/prompt.md`, 'Say hello.\n');
-  put(`${repo}/evals/lz-tdd/demo/demo-01/graders/hello.md`, '---\ntype: regex\npattern: hello\n---\n');
-  put(`${repo}/evals/lz-tdd-apply/apply/suite.json`, '{"backend":"slim"}\n');
-  put(`${repo}/evals/lz-tdd-apply/apply/apply-01/prompt.md`, 'Make it pass.\n');
+  put(`${repo}/plugins/tddux/.claude-plugin/plugin.json`, '{"name":"tddux"}\n');
+  put(`${repo}/plugins/tddux/skills/demo/SKILL.md`, '---\nname: demo\ndescription: demo\n---\n');
+  put(`${repo}/evals/tddux/demo/suite.json`, '{"backend":"plugin-eval"}\n');
+  put(`${repo}/evals/tddux/demo/demo-01/prompt.md`, 'Say hello.\n');
+  put(`${repo}/evals/tddux/demo/demo-01/graders/hello.md`, '---\ntype: regex\npattern: hello\n---\n');
+  put(`${repo}/evals/tddux-apply/apply/suite.json`, '{"backend":"slim"}\n');
+  put(`${repo}/evals/tddux-apply/apply/apply-01/prompt.md`, 'Make it pass.\n');
 
   return repo;
 }
@@ -41,15 +41,15 @@ test('stageRef packages the commit and the committed plugin-eval cases, and reus
   const repo = demoRepo('stage');
   const sha = commitAll(repo, 'demo');
   // The working tree is not what gets staged.
-  put(`${repo}/plugins/lz-tdd/skills/demo/SKILL.md`, 'edited, not committed\n');
+  put(`${repo}/plugins/tddux/skills/demo/SKILL.md`, 'edited, not committed\n');
   const stageRoot = `${root}/stage-out`;
 
   const staged = stageRef(repo, stageRoot, sha);
   const dir = `${stageRoot}/${sha.slice(0, 12)}`;
   assert.equal(staged.target, caseTarget(stageRoot, sha, casesTree(repo)));
-  assert.match(staged.target, new RegExp(`^${dir}/lz-tdd-[0-9a-f]{12}$`));
+  assert.match(staged.target, new RegExp(`^${dir}/tddux-[0-9a-f]{12}$`));
   assert.equal(readFileSync(`${dir}/plugin/skills/demo/SKILL.md`, 'utf8'), '---\nname: demo\ndescription: demo\n---\n');
-  assert.equal(readFileSync(`${staged.target}/.claude-plugin/plugin.json`, 'utf8'), '{"name":"lz-tdd"}\n');
+  assert.equal(readFileSync(`${staged.target}/.claude-plugin/plugin.json`, 'utf8'), '{"name":"tddux"}\n');
   assert.deepEqual(readdirSync(`${staged.target}/evals`), ['demo-01']);
   assert.ok(existsSync(`${staged.target}/evals/demo-01/graders/hello.md`));
   assert.equal(existsSync(`${dir}/plugin/evals`), false);
@@ -69,7 +69,7 @@ test('stageRef stages each committed cases tree in its own case target and never
   const first = stageRef(repo, stageRoot, sha);
   const firstMtime = statSync(first.target).mtimeMs;
 
-  put(`${repo}/evals/lz-tdd/demo/demo-02/prompt.md`, 'Say bye.\n');
+  put(`${repo}/evals/tddux/demo/demo-02/prompt.md`, 'Say bye.\n');
   commitAll(repo, 'second case');
   const second = stageRef(repo, stageRoot, sha);
 
@@ -82,7 +82,7 @@ test('stageRef stages each committed cases tree in its own case target and never
 test('an uncommitted case is not staged', () => {
   const repo = demoRepo('uncommitted');
   const sha = commitAll(repo, 'demo');
-  put(`${repo}/evals/lz-tdd/demo/demo-09/prompt.md`, 'Not committed.\n');
+  put(`${repo}/evals/tddux/demo/demo-09/prompt.md`, 'Not committed.\n');
 
   const staged = stageRef(repo, `${root}/uncommitted-out`, sha);
   assert.deepEqual(readdirSync(`${staged.target}/evals`), ['demo-01']);
@@ -90,8 +90,8 @@ test('an uncommitted case is not staged', () => {
 
 test('two plugin-eval cases with one name in different suites are refused', () => {
   const repo = demoRepo('twins');
-  put(`${repo}/evals/lz-tdd/other/suite.json`, '{"backend":"plugin-eval"}\n');
-  put(`${repo}/evals/lz-tdd/other/demo-01/prompt.md`, 'Twin.\n');
+  put(`${repo}/evals/tddux/other/suite.json`, '{"backend":"plugin-eval"}\n');
+  put(`${repo}/evals/tddux/other/demo-01/prompt.md`, 'Twin.\n');
   const sha = commitAll(repo, 'twins');
 
   assert.throws(() => stageRef(repo, `${root}/twins-out`, sha), /two committed cases are named demo-01/);
@@ -166,7 +166,7 @@ test('casesTree is none when HEAD has no evals folder', () => {
   const repo = `${root}/no-evals`;
   mkdirSync(repo, { recursive: true });
   git(repo, ['init', '-q']);
-  put(`${repo}/plugins/lz-tdd/.claude-plugin/plugin.json`, '{"name":"lz-tdd"}\n');
+  put(`${repo}/plugins/tddux/.claude-plugin/plugin.json`, '{"name":"tddux"}\n');
   const sha = commitAll(repo, 'plugin only');
 
   assert.equal(casesTree(repo), 'none');

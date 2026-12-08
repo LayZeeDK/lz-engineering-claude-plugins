@@ -1,5 +1,0 @@
-schema_version: "1.1"
-name: doing-lz-refactor-invoke-07
-tags: [doing, lz-refactor, refactor-step]
-context:
-  scaffold_script: scaffold.sh

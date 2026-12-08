@@ -10,7 +10,7 @@ import { muirTestEach } from '@muirjs/madrox-node-test';
 import { graderKey, lintCases } from './check-cases.ts';
 import type { GraderDef } from './grade.ts';
 
-const root = mkdtempSync(join(tmpdir(), 'lz-evals-check-cases-')).replaceAll('\\', '/');
+const root = mkdtempSync(join(tmpdir(), 'tddux-evals-check-cases-')).replaceAll('\\', '/');
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
@@ -19,7 +19,7 @@ function put(path: string, text: string): void {
   writeFileSync(path, text);
 }
 
-const skillFired = ['type: tool_used', 'tool: Skill', `input_match: '"skill"\\s*:\\s*"(?:[\\w-]+:)?lz-red"'`];
+const skillFired = ['type: tool_used', 'tool: Skill', `input_match: '"skill"\\s*:\\s*"(?:[\\w-]+:)?tddux-red"'`];
 const wrote = ['type: tool_used', 'tool: Write', "input_match: 'a\\.test\\.ts'"];
 
 function graderFile(path: string, lines: readonly string[]): void {
@@ -44,15 +44,15 @@ let count = 0;
 function cleanRepo(): string {
   count += 1;
   const repo = `${root}/repo-${String(count)}`;
-  const lz = `${repo}/evals/lz-tdd`;
-  put(`${lz}/doing-x/suite.json`, '{"backend":"plugin-eval","skill":"lz-red","invokeTwin":"doing-x-invoke"}\n');
-  promptFile(`${lz}/doing-x/doing-x-01/prompt.md`, 'write a test.\n');
-  graderFile(`${lz}/doing-x/doing-x-01/graders/skill-fired.md`, skillFired);
-  graderFile(`${lz}/doing-x/doing-x-01/graders/wrote.md`, wrote);
-  put(`${lz}/doing-x-invoke/suite.json`, '{"backend":"plugin-eval","skill":"lz-red"}\n');
-  promptFile(`${lz}/doing-x-invoke/doing-x-invoke-01/prompt.md`, '/lz-tdd:lz-red write a test.\n');
-  graderFile(`${lz}/doing-x-invoke/doing-x-invoke-01/graders/wrote.md`, wrote);
-  const apply = `${repo}/evals/lz-tdd-apply`;
+  const tddux = `${repo}/evals/tddux`;
+  put(`${tddux}/doing-x/suite.json`, '{"backend":"plugin-eval","skill":"tddux-red","invokeTwin":"doing-x-invoke"}\n');
+  promptFile(`${tddux}/doing-x/doing-x-01/prompt.md`, 'write a test.\n');
+  graderFile(`${tddux}/doing-x/doing-x-01/graders/skill-fired.md`, skillFired);
+  graderFile(`${tddux}/doing-x/doing-x-01/graders/wrote.md`, wrote);
+  put(`${tddux}/doing-x-invoke/suite.json`, '{"backend":"plugin-eval","skill":"tddux-red"}\n');
+  promptFile(`${tddux}/doing-x-invoke/doing-x-invoke-01/prompt.md`, '/tddux:tddux-red write a test.\n');
+  graderFile(`${tddux}/doing-x-invoke/doing-x-invoke-01/graders/wrote.md`, wrote);
+  const apply = `${repo}/evals/tddux-apply`;
   put(`${apply}/templates.json`, '{"kata": {}}\n');
   put(`${apply}/apply-x/suite.json`, '{"backend":"slim","target":"kata"}\n');
   promptFile(`${apply}/apply-x/apply-x-01/prompt.md`, 'Work in D:/tmp/kata please.\n');
@@ -61,10 +61,10 @@ function cleanRepo(): string {
   graderFile(`${apply}/apply-x/apply-x-01/graders/wrote.md`, wrote);
   const fixtures = `${repo}/evals/fixtures/graders`;
   fixture(
-    `${fixtures}/skill-fired-lz-red.json`,
-    { type: 'tool_used', tool: 'Skill', inputMatch: '"skill"\\s*:\\s*"(?:[\\w-]+:)?lz-red"' },
-    skillCall('lz-tdd:lz-red'),
-    skillCall('lz-tdd:lz-tpp'),
+    `${fixtures}/skill-fired-tddux-red.json`,
+    { type: 'tool_used', tool: 'Skill', inputMatch: '"skill"\\s*:\\s*"(?:[\\w-]+:)?tddux-red"' },
+    skillCall('tddux:tddux-red'),
+    skillCall('tddux:tddux-tpp'),
   );
   fixture(
     `${fixtures}/wrote-a-test.json`,
@@ -125,19 +125,19 @@ const refusedKeys: ReadonlyArray<[string, string]> = [
 
 muirTestEach(refusedKeys)('a prompt.md frontmatter line %s is a problem naming the file and the key %s', (line, key) => {
   const repo = cleanRepo();
-  promptFile(`${repo}/evals/lz-tdd/doing-x/doing-x-01/prompt.md`, 'write a test.\n', ['tags: [doing]', line]);
+  promptFile(`${repo}/evals/tddux/doing-x/doing-x-01/prompt.md`, 'write a test.\n', ['tags: [doing]', line]);
 
   expectProblem(repo, new RegExp(`doing-x-01/prompt\\.md: frontmatter key ${key}\\b`));
 });
 
 test('a case not named after its suite, and one name in two suites, are problems', () => {
   const repo = cleanRepo();
-  promptFile(`${repo}/evals/lz-tdd/doing-x/other-01/prompt.md`, 'x\n');
+  promptFile(`${repo}/evals/tddux/doing-x/other-01/prompt.md`, 'x\n');
   expectProblem(repo, /other-01.*must start with doing-x-/);
 
   const twice = cleanRepo();
-  put(`${twice}/evals/lz-tdd/doing/suite.json`, '{"backend":"plugin-eval"}\n');
-  promptFile(`${twice}/evals/lz-tdd/doing/doing-x-01/prompt.md`, 'x\n');
+  put(`${twice}/evals/tddux/doing/suite.json`, '{"backend":"plugin-eval"}\n');
+  promptFile(`${twice}/evals/tddux/doing/doing-x-01/prompt.md`, 'x\n');
   expectProblem(twice, /doing-x-01 is in two suites/);
 });
 
@@ -217,49 +217,49 @@ test('a fixture for a target: trace regex grader is graded on the trace text of 
 
 test('a natural case without its twin, a twin prompt that is not the invoke plus the body, or wrong twin graders, are problems', () => {
   const noTwin = cleanRepo();
-  rmSync(`${noTwin}/evals/lz-tdd/doing-x-invoke/doing-x-invoke-01`, { recursive: true });
+  rmSync(`${noTwin}/evals/tddux/doing-x-invoke/doing-x-invoke-01`, { recursive: true });
   expectProblem(noTwin, /doing-x-01 has no twin doing-x-invoke-01/);
 
   const badPrompt = cleanRepo();
-  promptFile(`${badPrompt}/evals/lz-tdd/doing-x-invoke/doing-x-invoke-01/prompt.md`, '/lz-tdd:lz-red write two tests.\n');
-  expectProblem(badPrompt, /doing-x-invoke-01: prompt must be "\/lz-tdd:lz-red " followed by the doing-x-01 prompt/);
+  promptFile(`${badPrompt}/evals/tddux/doing-x-invoke/doing-x-invoke-01/prompt.md`, '/tddux:tddux-red write two tests.\n');
+  expectProblem(badPrompt, /doing-x-invoke-01: prompt must be "\/tddux:tddux-red " followed by the doing-x-01 prompt/);
 
   const keptSkill = cleanRepo();
-  graderFile(`${keptSkill}/evals/lz-tdd/doing-x-invoke/doing-x-invoke-01/graders/skill-fired.md`, skillFired);
-  expectProblem(keptSkill, /doing-x-invoke-01: graders must be the doing-x-01 graders minus its lz-red Skill graders/);
+  graderFile(`${keptSkill}/evals/tddux/doing-x-invoke/doing-x-invoke-01/graders/skill-fired.md`, skillFired);
+  expectProblem(keptSkill, /doing-x-invoke-01: graders must be the doing-x-01 graders minus its tddux-red Skill graders/);
 
   const dropped = cleanRepo();
-  rmSync(`${dropped}/evals/lz-tdd/doing-x-invoke/doing-x-invoke-01/graders/wrote.md`);
+  rmSync(`${dropped}/evals/tddux/doing-x-invoke/doing-x-invoke-01/graders/wrote.md`);
   expectProblem(dropped, /doing-x-invoke-01: graders must be/);
 });
 
 test('a missing scaffold script and a slim suite whose target is not a template are problems', () => {
   const noScript = cleanRepo();
-  rmSync(`${noScript}/evals/lz-tdd-apply/apply-x/apply-x-01/scaffold.sh`);
+  rmSync(`${noScript}/evals/tddux-apply/apply-x/apply-x-01/scaffold.sh`);
   expectProblem(noScript, /apply-x-01: scaffold_script scaffold\.sh is missing/);
 
   const noTarget = cleanRepo();
-  put(`${noTarget}/evals/lz-tdd-apply/apply-x/suite.json`, '{"backend":"slim","target":"other"}\n');
+  put(`${noTarget}/evals/tddux-apply/apply-x/suite.json`, '{"backend":"slim","target":"other"}\n');
   expectProblem(noTarget, /apply-x: target other is not in templates\.json/);
 });
 
 test('a grader naming two tools is a problem in a plugin-eval suite, where the CLI takes one tool name', () => {
   const repo = cleanRepo();
   const either = ['type: tool_used', "tool: 'Edit|Write'", "input_match: 'a\\.test\\.ts'"];
-  graderFile(`${repo}/evals/lz-tdd/doing-x/doing-x-01/graders/wrote.md`, either);
+  graderFile(`${repo}/evals/tddux/doing-x/doing-x-01/graders/wrote.md`, either);
   expectProblem(repo, /doing-x-01: grader wrote names tools Edit\|Write, which only a slim suite can grade/);
 });
 
 test('a target: trace grader is a problem in a slim suite, which has no plugin-eval trace', () => {
   const repo = cleanRepo();
-  graderFile(`${repo}/evals/lz-tdd-apply/apply-x/apply-x-01/graders/wrote.md`, ['type: regex', "pattern: 'a\\.test\\.ts'", 'target: trace']);
+  graderFile(`${repo}/evals/tddux-apply/apply-x/apply-x-01/graders/wrote.md`, ['type: regex', "pattern: 'a\\.test\\.ts'", 'target: trace']);
   expectProblem(repo, /apply-x-01: grader wrote targets the trace, which only a plugin-eval suite can grade/);
 });
 
 test('an unreadable suite.json or grader is a problem, not a crash', () => {
   const repo = cleanRepo();
-  put(`${repo}/evals/lz-tdd/doing-x/suite.json`, '{"backend":"plugin-eval","skil":"lz-red"}\n');
-  graderFile(`${repo}/evals/lz-tdd-apply/apply-x/apply-x-01/graders/judge.md`, ['type: llm']);
+  put(`${repo}/evals/tddux/doing-x/suite.json`, '{"backend":"plugin-eval","skil":"tddux-red"}\n');
+  graderFile(`${repo}/evals/tddux-apply/apply-x/apply-x-01/graders/judge.md`, ['type: llm']);
 
   expectProblem(repo, /unknown keys skil/);
   expectProblem(repo, /judge\.md: grader type llm/);

@@ -1,5 +1,5 @@
 // The slim `claude -p` backend, through run-slim.ts, for cases that must run tests. Each run gets its own working
-// folder below LZ_EVAL_SLIM_ROOT, and a stopped run continues its own session with `--resume`. Repository-only;
+// folder below _TDDUX_INTERNAL_EVAL_SLIM_ROOT, and a stopped run continues its own session with `--resume`. Repository-only;
 // nothing here ships with the plugin.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -34,7 +34,7 @@ import {
 } from './trace.ts';
 
 export function runSlimCommand(env: NodeJS.ProcessEnv): Command {
-  return scriptOrBinary(env['LZ_EVAL_RUN_SLIM'] ?? join(homedir(), '.claude/references/slim-claude-p/run-slim.ts'));
+  return scriptOrBinary(env['_TDDUX_INTERNAL_EVAL_RUN_SLIM'] ?? join(homedir(), '.claude/references/slim-claude-p/run-slim.ts'));
 }
 
 export interface SlimInput {
@@ -402,16 +402,16 @@ function metaOf(run: PlannedRun, ctx: SlimContext): SlimMeta {
   return { binary: ctx.runSlim.prefix[0] ?? ctx.runSlim.file, ...ctx.trees(run) };
 }
 
-// The bash that runs scaffold scripts: Git Bash on Windows unless LZ_EVAL_BASH names another.
+// The bash that runs scaffold scripts: Git Bash on Windows unless _TDDUX_INTERNAL_EVAL_BASH names another.
 export function bashOf(env: NodeJS.ProcessEnv): string {
-  return env['LZ_EVAL_BASH'] ?? (process.platform === 'win32' ? 'C:/Program Files/Git/bin/bash.exe' : 'bash');
+  return env['_TDDUX_INTERNAL_EVAL_BASH'] ?? (process.platform === 'win32' ? 'C:/Program Files/Git/bin/bash.exe' : 'bash');
 }
 
 // The `plugin eval` scaffold contract, kept for slim runs: bash runs the script in the run's folder for at most 120 s
 // with PATH, a temp HOME and TMPDIR only. The script runs from the bytes it is handed, kept as raw/scaffold.sh, and its
 // output goes to raw/scaffold.*.txt.
 export function runScaffold(bytes: Buffer, cwd: string, rawDir: string, env: NodeJS.ProcessEnv): void {
-  const home = mkdtempSync(join(tmpdir(), 'lz-eval-home-'));
+  const home = mkdtempSync(join(tmpdir(), 'tddux-eval-home-'));
   const script = `${rawDir}/scaffold.sh`;
   mkdirSync(rawDir, { recursive: true });
   writeFileSync(script, bytes);

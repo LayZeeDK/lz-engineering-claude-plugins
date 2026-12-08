@@ -1,0 +1,6 @@
+{
+  "backend": "plugin-eval",
+  "ablation": "none",
+  "scaffold": true,
+  "skill": "tddux-refactor"
+}

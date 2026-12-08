@@ -1,6 +1,0 @@
-{
-  "backend": "plugin-eval",
-  "ablation": "none",
-  "scaffold": true,
-  "skill": "lz-refactor"
-}

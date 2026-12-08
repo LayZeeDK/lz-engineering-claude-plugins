@@ -1,7 +1,7 @@
 ---
 name: oracle-reviewer
 description: >-
-  Use this agent when a driver needs to GATE a drafted lz-refactor Markdown document's fidelity
+  Use this agent when a driver needs to GATE a drafted tddux-refactor Markdown document's fidelity
   against the owner's full-text book in the git-ignored .oracle/ folder -- a refactoring leaf, a
   smell leaf, or the principles reference. It navigates the source via .oracle/<book>/index.md,
   builds an item-by-item alignment, and returns ONLY a structured per-draft verdict
@@ -54,7 +54,7 @@ set/chapter completeness, and scaffolding are deterministic and harness-owned).
 
 ## Input contract
 
-- DRAFT_PATHS: drafted Markdown file(s) under `plugins/lz-tdd/skills/lz-refactor/references/` -- the
+- DRAFT_PATHS: drafted Markdown file(s) under `plugins/tddux/skills/tddux-refactor/references/` -- the
   project's own repo paths (not copyrighted). Echo a draft path only in `entry_path`.
 - SOURCE: an `.oracle/<book>/index.md` navigation entry -- navigate from there to the in-scope
   section. Chapters are long and a single Read truncates at a fixed TOKEN cap (not a line cap), so

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { evalRepo } from './cases.ts';
 import { creditNeedles, lintCitations } from './check-citations.ts';
 
-const root = mkdtempSync(join(tmpdir(), 'lz-evals-check-citations-')).replaceAll('\\', '/');
+const root = mkdtempSync(join(tmpdir(), 'tddux-evals-check-citations-')).replaceAll('\\', '/');
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
@@ -30,14 +30,14 @@ function attribution({
 
 let repos = 0;
 
-// A fresh repository under the temp root holding each file at its path under plugins/lz-tdd; ATTRIBUTION.md is the
+// A fresh repository under the temp root holding each file at its path under plugins/tddux; ATTRIBUTION.md is the
 // default attribution() unless the contents name their own.
 function repo(contents: Record<string, string>): string {
   repos++;
   const dir = `${root}/r${String(repos)}`;
 
   for (const [path, text] of Object.entries({ 'ATTRIBUTION.md': attribution(), ...contents })) {
-    const file = `${dir}/plugins/lz-tdd/${path}`;
+    const file = `${dir}/plugins/tddux/${path}`;
     mkdirSync(join(file, '..'), { recursive: true });
     writeFileSync(file, text);
   }
@@ -52,7 +52,7 @@ function citations(contents: Record<string, string>): readonly string[] {
 test('a chapter citation is reported with its repository path, line and column', () => {
   assert.deepEqual(lintCitations(repo({ 'notes.md': 'See Ch. 9 for more' })), {
     problems: [],
-    citations: ['plugins/lz-tdd/notes.md:1:5: Ch. 9'],
+    citations: ['plugins/tddux/notes.md:1:5: Ch. 9'],
     files: 2,
   });
 });
@@ -64,17 +64,17 @@ test('a plugin with no citation reports nothing', () => {
 test('run as a script, the check prints each hit and exits 1', () => {
   const result = spawnSync(process.execPath, [fileURLToPath(new URL('check-citations.ts', import.meta.url))], {
     encoding: 'utf8',
-    env: { ...process.env, LZ_EVAL_REPO: repo({ 'notes.md': 'See Ch. 9 for more' }) },
+    env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: repo({ 'notes.md': 'See Ch. 9 for more' }) },
   });
 
   assert.equal(result.status, 1);
-  assert.match(result.stdout, /^plugins\/lz-tdd\/notes\.md:1:5: Ch\. 9\n\[ERROR\] 1 citation\(s\)/);
+  assert.match(result.stdout, /^plugins\/tddux\/notes\.md:1:5: Ch\. 9\n\[ERROR\] 1 citation\(s\)/);
 });
 
 test('a chapter range and a spelled-out chapter are each reported with line and column', () => {
   assert.deepEqual(citations({ 'notes.md': 'Intro.\nSee Ch.6-11, then chapter 8; Chapters 2 stays.' }), [
-    'plugins/lz-tdd/notes.md:2:5: Ch.6-11',
-    'plugins/lz-tdd/notes.md:2:19: chapter 8',
+    'plugins/tddux/notes.md:2:5: Ch.6-11',
+    'plugins/tddux/notes.md:2:19: chapter 8',
   ]);
 });
 
@@ -84,7 +84,7 @@ test('an italic book title from ATTRIBUTION.md is reported, but not its subtitle
       'ATTRIBUTION.md': attribution({ books: '- Jo Ash, _Two Words: A Subtitle_ (2001).\n- Lee Rowe, _Single_ (2003).' }),
       'notes.md': 'Read Two Words today.\nA Subtitle is not it, and Single is a plain word.',
     }),
-    ['plugins/lz-tdd/notes.md:1:6: Two Words'],
+    ['plugins/tddux/notes.md:1:6: Two Words'],
   );
 });
 
@@ -97,8 +97,8 @@ test('dated talk and article titles are each a title, also when the list item wr
 
 test('an author full name and surname are reported in prose as written, whole words only', () => {
   assert.deepEqual(citations({ 'notes.md': 'Jo Ash wrote it. Ash again; ash stays, Ashley too.' }), [
-    'plugins/lz-tdd/notes.md:1:1: Jo Ash',
-    'plugins/lz-tdd/notes.md:1:18: Ash',
+    'plugins/tddux/notes.md:1:1: Jo Ash',
+    'plugins/tddux/notes.md:1:18: Ash',
   ]);
 });
 
@@ -108,7 +108,7 @@ test('each of four authors on one book line is a needle', () => {
       'ATTRIBUTION.md': attribution({ books: '- Ash, Rowe, Vale and Moss, _Some Book: A Subtitle_ (1999).' }),
       'notes.md': 'Moss, Vale, Rowe and Ash agree.',
     }),
-    ['plugins/lz-tdd/notes.md:1:1: Moss', 'plugins/lz-tdd/notes.md:1:7: Vale', 'plugins/lz-tdd/notes.md:1:13: Rowe', 'plugins/lz-tdd/notes.md:1:22: Ash'],
+    ['plugins/tddux/notes.md:1:1: Moss', 'plugins/tddux/notes.md:1:7: Vale', 'plugins/tddux/notes.md:1:13: Rowe', 'plugins/tddux/notes.md:1:22: Ash'],
   );
 });
 
@@ -122,13 +122,13 @@ test('the authors before the colon of a talk or article line are needles', () =>
 
 test('a surname in any case inside a link target or a plugin-root path is reported', () => {
   assert.deepEqual(citations({ 'notes.md': 'See [notes](refs/ash-notes.md) and ${CLAUDE_PLUGIN_ROOT}/refs/ash-notes.md here.' }), [
-    'plugins/lz-tdd/notes.md:1:18: ash',
-    'plugins/lz-tdd/notes.md:1:63: ash',
+    'plugins/tddux/notes.md:1:18: ash',
+    'plugins/tddux/notes.md:1:63: ash',
   ]);
 });
 
 function byLine(found: readonly string[]): string[] {
-  return found.map((line) => line.replace(/^plugins\/lz-tdd\/notes\.md:(\d+):\d+: /, '$1 '));
+  return found.map((line) => line.replace(/^plugins\/tddux\/notes\.md:(\d+):\d+: /, '$1 '));
 }
 
 test('stand-ins for a source are reported in any case, group labels only as written', () => {
@@ -237,7 +237,7 @@ test('an "et al." author yields the named author as a needle', () => {
 
 test('a nested list item under a credit is a problem, not part of the credit above it', () => {
   assert.deepEqual(creditNeedles(attribution({ articles: '- Sam Wren: Plain Piece (2003).\n  - Hidden Piece (2007).' })).problems, [
-    'plugins/lz-tdd/ATTRIBUTION.md:14: unreadable credit "  - Hidden Piece (2007)."',
+    'plugins/tddux/ATTRIBUTION.md:14: unreadable credit "  - Hidden Piece (2007)."',
   ]);
 });
 
@@ -246,13 +246,13 @@ test('ATTRIBUTION.md itself gets only the chapter rule among the citation rules'
     citations({
       'ATTRIBUTION.md': attribution({ talks: '- Jo Ash: First Talk (2010); his Second Piece, see Ch. 3 (2012).' }),
     }),
-    ['plugins/lz-tdd/ATTRIBUTION.md:9:52: Ch. 3'],
+    ['plugins/tddux/ATTRIBUTION.md:9:52: Ch. 3'],
   );
 });
 
 test('a missing ATTRIBUTION.md fails the run and names the file', () => {
   const dir = repo({ 'notes.md': 'Write the failing test first.' });
-  rmSync(`${dir}/plugins/lz-tdd/ATTRIBUTION.md`);
+  rmSync(`${dir}/plugins/tddux/ATTRIBUTION.md`);
 
   assert.throws(() => lintCitations(dir), /ATTRIBUTION\.md/);
 });
@@ -260,16 +260,16 @@ test('a missing ATTRIBUTION.md fails the run and names the file', () => {
 test('an ATTRIBUTION.md with CRLF line endings yields the same titles and names', () => {
   assert.deepEqual(
     citations({ 'ATTRIBUTION.md': attribution().replaceAll('\n', '\r\n'), 'notes.md': 'Read Two Words today.\r\nPat Quill spoke.\r\n' }),
-    ['plugins/lz-tdd/notes.md:1:6: Two Words', 'plugins/lz-tdd/notes.md:2:1: Pat Quill'],
+    ['plugins/tddux/notes.md:1:6: Two Words', 'plugins/tddux/notes.md:2:1: Pat Quill'],
   );
 });
 
 test('an ATTRIBUTION.md with no credit section fails the run instead of passing every file', () => {
   assert.deepEqual(lintCitations(repo({ 'ATTRIBUTION.md': '# Attribution\n', 'notes.md': 'Jo Ash wrote it.' })), {
     problems: [
-      'plugins/lz-tdd/ATTRIBUTION.md: no "## Books" heading',
-      'plugins/lz-tdd/ATTRIBUTION.md: no "## Talks, interviews and podcasts" heading',
-      'plugins/lz-tdd/ATTRIBUTION.md: no "## Articles" heading',
+      'plugins/tddux/ATTRIBUTION.md: no "## Books" heading',
+      'plugins/tddux/ATTRIBUTION.md: no "## Talks, interviews and podcasts" heading',
+      'plugins/tddux/ATTRIBUTION.md: no "## Articles" heading',
     ],
     citations: [],
     files: 0,
@@ -278,8 +278,8 @@ test('an ATTRIBUTION.md with no credit section fails the run instead of passing 
 
 test('an unknown heading is a problem, so a renamed credit section cannot drop out of the scan', () => {
   assert.deepEqual(creditNeedles(attribution().replace('## Books\n', '## Books \n')).problems, [
-    'plugins/lz-tdd/ATTRIBUTION.md:3: unknown heading "Books "',
-    'plugins/lz-tdd/ATTRIBUTION.md: no "## Books" heading',
+    'plugins/tddux/ATTRIBUTION.md:3: unknown heading "Books "',
+    'plugins/tddux/ATTRIBUTION.md: no "## Books" heading',
   ]);
 });
 
@@ -292,23 +292,23 @@ test('a credit line that yields no author or no title is a problem with its line
       }),
     ).problems,
     [
-      'plugins/lz-tdd/ATTRIBUTION.md:5: unreadable credit "- Jo Ash, *Two Words* (2001)."',
-      'plugins/lz-tdd/ATTRIBUTION.md:6: unreadable credit "Notes on the list."',
-      'plugins/lz-tdd/ATTRIBUTION.md:15: unreadable credit "- Kim Vale: an essay on naming (2004)."',
+      'plugins/tddux/ATTRIBUTION.md:5: unreadable credit "- Jo Ash, *Two Words* (2001)."',
+      'plugins/tddux/ATTRIBUTION.md:6: unreadable credit "Notes on the list."',
+      'plugins/tddux/ATTRIBUTION.md:15: unreadable credit "- Kim Vale: an essay on naming (2004)."',
     ],
   );
 });
 
 test('a credit section with no credit in it is a problem', () => {
-  assert.deepEqual(creditNeedles(attribution({ books: '' })).problems, ['plugins/lz-tdd/ATTRIBUTION.md: no credit under "## Books"']);
+  assert.deepEqual(creditNeedles(attribution({ books: '' })).problems, ['plugins/tddux/ATTRIBUTION.md: no credit under "## Books"']);
 });
 
 test('the full "Title: Subtitle" form is reported in any case, colon or not, while the short title is allowlisted', () => {
   const dir = repo({ 'notes.md': 'Two Words stays.\nTwo Words: A Subtitle goes.\nRead two words a subtitle too.' });
 
   assert.deepEqual(lintCitations(dir, undefined, [{ name: 'Two Words', reason: 'the usual name of the idea itself' }]).citations, [
-    'plugins/lz-tdd/notes.md:2:1: Two Words: A Subtitle',
-    'plugins/lz-tdd/notes.md:3:6: two words a subtitle',
+    'plugins/tddux/notes.md:2:1: Two Words: A Subtitle',
+    'plugins/tddux/notes.md:3:6: two words a subtitle',
   ]);
 });
 
@@ -339,13 +339,13 @@ test('a title without a year is a needle, a "The" title also without "The", and 
 
 test('a "The" title is reported with and without its leading "The"', () => {
   assert.deepEqual(citations({ 'ATTRIBUTION.md': attribution({ talks: '- Pat Quill: The Quiet Talk (2010).' }), 'notes.md': 'Quiet Talk and The Quiet Talk.' }), [
-    'plugins/lz-tdd/notes.md:1:1: Quiet Talk',
-    'plugins/lz-tdd/notes.md:1:16: The Quiet Talk',
+    'plugins/tddux/notes.md:1:1: Quiet Talk',
+    'plugins/tddux/notes.md:1:16: The Quiet Talk',
   ]);
 });
 
 test('the committed ATTRIBUTION.md parses without a problem into these needles, less the production allowlist', () => {
-  assert.deepEqual(creditNeedles(readFileSync(`${evalRepo(process.env)}/plugins/lz-tdd/ATTRIBUTION.md`, 'utf8')), {
+  assert.deepEqual(creditNeedles(readFileSync(`${evalRepo(process.env)}/plugins/tddux/ATTRIBUTION.md`, 'utf8')), {
     titles: [
       'Test-Driven Development: By Example',
       'Tidy First?',
@@ -411,8 +411,8 @@ test('the committed ATTRIBUTION.md parses without a problem into these needles, 
 });
 
 test('a named path that does not exist is a problem, not a crash', () => {
-  assert.deepEqual(lintCitations(repo({}), ['plugins/lz-tdd/refernces']), {
-    problems: ['plugins/lz-tdd/refernces: no such file or folder'],
+  assert.deepEqual(lintCitations(repo({}), ['plugins/tddux/refernces']), {
+    problems: ['plugins/tddux/refernces: no such file or folder'],
     citations: [],
     files: 0,
   });
@@ -432,7 +432,7 @@ test('a title or author equal to an allowlisted concept, a leading "The" dropped
       { name: 'Two Words', reason: 'the usual name of the idea itself' },
       { name: 'Kim Vale', reason: 'a person name that names a concept' },
     ]).citations,
-    ['plugins/lz-tdd/notes.md:1:35: Other Title'],
+    ['plugins/tddux/notes.md:1:35: Other Title'],
   );
 });
 
@@ -546,6 +546,6 @@ test('a title holding a regex metacharacter matches only its literal text', () =
       'ATTRIBUTION.md': attribution({ books: '- Jo (Ash), _Tidy Up?_ (2001).' }),
       'notes.md': 'See Tidy Up? here; Tidy U is not it.',
     }),
-    ['plugins/lz-tdd/notes.md:1:5: Tidy Up?'],
+    ['plugins/tddux/notes.md:1:5: Tidy Up?'],
   );
 });

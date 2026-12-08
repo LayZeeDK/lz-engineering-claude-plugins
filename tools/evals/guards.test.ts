@@ -6,7 +6,7 @@ import { after, test } from 'node:test';
 
 import { assertName, isRecord, isStringArray, jsonLines, readJson, requireRecord } from './guards.ts';
 
-const root = mkdtempSync(join(tmpdir(), 'lz-evals-guards-'));
+const root = mkdtempSync(join(tmpdir(), 'tddux-evals-guards-'));
 
 after(() => rmSync(root, { recursive: true, force: true }));
 

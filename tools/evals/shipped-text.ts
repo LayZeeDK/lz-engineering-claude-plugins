@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { treeFiles } from './cases.ts';
 
-export const pluginRoot = 'plugins/lz-tdd';
+export const pluginRoot = 'plugins/tddux';
 
 const repoRoot = new URL('../../', import.meta.url);
 

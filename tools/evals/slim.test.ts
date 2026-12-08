@@ -22,7 +22,7 @@ import {
   withHeavyLock,
 } from './slim.ts';
 
-const root = mkdtempSync(join(tmpdir(), 'lz-evals-slim-')).replaceAll('\\', '/');
+const root = mkdtempSync(join(tmpdir(), 'tddux-evals-slim-')).replaceAll('\\', '/');
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
@@ -38,7 +38,7 @@ function put(path: string, text: string): void {
 function plannedRun(runDir: string, heavy = false): PlannedRun {
   const suite: Suite = {
     name: 'apply',
-    dir: 'W:/repo/evals/lz-tdd-apply/apply',
+    dir: 'W:/repo/evals/tddux-apply/apply',
     backend: 'slim',
     ablation: 'none',
     allowTools: [],
@@ -58,7 +58,7 @@ function plannedRun(runDir: string, heavy = false): PlannedRun {
     ref: '0'.repeat(40),
     model: sonnet,
     suite,
-    caseInfo: { name: 'apply-01', dir: 'W:/repo/evals/lz-tdd-apply/apply/apply-01', tags: [], body: 'Make it pass.\n' },
+    caseInfo: { name: 'apply-01', dir: 'W:/repo/evals/tddux-apply/apply/apply-01', tags: [], body: 'Make it pass.\n' },
     k: 2,
   };
 }
@@ -243,13 +243,13 @@ test('a resumed run sums turns and seconds over its --out files and keeps the hi
 
 test('a finished slim run is graded from its transcript with the case graders; one without a transcript fails', () => {
   const caseDir = `${root}/graded-case`;
-  put(`${caseDir}/graders/fired.md`, '---\ntype: tool_used\ntool: Skill\ninput_match: \'"skill"\\s*:\\s*"(?:[\\w-]+:)?lz-tpp"\'\n---\n');
+  put(`${caseDir}/graders/fired.md`, '---\ntype: tool_used\ntool: Skill\ninput_match: \'"skill"\\s*:\\s*"(?:[\\w-]+:)?tddux-tpp"\'\n---\n');
   put(`${caseDir}/graders/ran-tests.md`, "---\ntype: tool_used\ntool: Bash\ninput_match: 'vitest'\n---\n");
   put(`${caseDir}/graders/green.md`, "---\ntype: regex\npattern: 'GREEN: [^\\n]+\\s*$'\n---\n");
   const run = (runDir: string): PlannedRun => ({ ...plannedRun(runDir), caseInfo: { ...plannedRun(runDir).caseInfo, dir: caseDir } });
   const cwd = 'S:/graded';
   const entries = [
-    { type: 'assistant', message: { content: [{ type: 'tool_use', id: 's1', name: 'Skill', input: { skill: 'lz-tdd:lz-tpp' } }] } },
+    { type: 'assistant', message: { content: [{ type: 'tool_use', id: 's1', name: 'Skill', input: { skill: 'tddux:tddux-tpp' } }] } },
     { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 's1', content: 'ok' }] } },
     { type: 'assistant', message: { content: [{ type: 'tool_use', id: 'b1', name: 'Bash', input: { command: 'npx vitest run' } }] } },
   ];
@@ -380,8 +380,8 @@ test('runScaffold runs bash in the run folder with PATH, a temp HOME and TMPDIR 
   const rawDir = `${root}/scaffold-raw`;
   mkdirSync(cwd, { recursive: true });
   const script = `${root}/scaffold.sh`;
-  put(script, 'printf "%s|%s|%s" "$(pwd -W 2>/dev/null || pwd)" "${LZ_SECRET-unset}" "${HOME:+home}" > env.txt\necho scaffolded\n');
-  const env = { ...process.env, LZ_SECRET: 'leaked' };
+  put(script, 'printf "%s|%s|%s" "$(pwd -W 2>/dev/null || pwd)" "${TDDUX_TEST_SECRET-unset}" "${HOME:+home}" > env.txt\necho scaffolded\n');
+  const env = { ...process.env, TDDUX_TEST_SECRET: 'leaked' };
 
   runScaffold(readFileSync(script), cwd, rawDir, env);
   const [where, secret, home] = readFileSync(`${cwd}/env.txt`, 'utf8').split('|');

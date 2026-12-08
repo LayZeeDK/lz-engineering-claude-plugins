@@ -2,7 +2,7 @@
 // line, a link into `.planning/`, a planning id such as LAW-02, D-10, WR-01 or T-23-01, and a phase number.
 // Repository-only; nothing here ships with the plugin.
 //
-//   node tools/evals/check-provenance.ts   scans plugins/lz-tdd; prints one file:line:column line per planning note
+//   node tools/evals/check-provenance.ts   scans plugins/tddux; prints one file:line:column line per planning note
 //                                          and exits 1, or the OK line and exits 0
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { evalRepo } from './cases.ts';
@@ -122,7 +122,7 @@ function notesIn(text: string, { anywhere, outsideCode }: NotePatterns): FileNot
   return { hits, unclosedLine: unfenced.unclosedLine };
 }
 
-// Scans plugins/lz-tdd for planning notes. Every problem report counts no file, since no planning note was checked.
+// Scans plugins/tddux for planning notes. Every problem report counts no file, since no planning note was checked.
 export function lintProvenance(repo: string): ProvenanceReport {
   const scanned = scannedFiles(repo, [pluginRoot]);
 

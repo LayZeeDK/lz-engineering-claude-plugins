@@ -6,7 +6,7 @@ import { after, test } from 'node:test';
 
 import { evalRepo, evalsRoots, findSuite, listCases, readCaseYaml, readFrontmatter, readSuite } from './cases.ts';
 
-const root = mkdtempSync(join(tmpdir(), 'lz-evals-cases-')).replaceAll('\\', '/');
+const root = mkdtempSync(join(tmpdir(), 'tddux-evals-cases-')).replaceAll('\\', '/');
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
@@ -21,7 +21,7 @@ test('readFrontmatter reads scalars, quoted strings, numbers, booleans and flow 
     'tags: [forward, "held out", \'x\']',
     'max_turns: 3',
     'scored: false',
-    "input_match: '\"skill\"\\s*:\\s*''lz-tpp'''",
+    "input_match: '\"skill\"\\s*:\\s*''tddux-tpp'''",
     'name: plain-value',
     'quoted: "a\\"b"',
     'empty: []',
@@ -36,7 +36,7 @@ test('readFrontmatter reads scalars, quoted strings, numbers, booleans and flow 
       tags: ['forward', 'held out', 'x'],
       max_turns: 3,
       scored: false,
-      input_match: `"skill"\\s*:\\s*'lz-tpp'`,
+      input_match: `"skill"\\s*:\\s*'tddux-tpp'`,
       name: 'plain-value',
       quoted: 'a"b',
       empty: [],
@@ -99,9 +99,9 @@ test('readSuite fills defaults and refuses unknown keys and bad values', () => {
   assert.throws(() => readSuite(`${root}/suites/bad-target`), /template name/);
 });
 
-test('evalsRoots names both suite roots, and evalRepo honours LZ_EVAL_REPO', () => {
-  assert.deepEqual(evalsRoots('W:/repo'), ['W:/repo/evals/lz-tdd', 'W:/repo/evals/lz-tdd-apply']);
-  assert.match(evalRepo({ LZ_EVAL_REPO: root }), /lz-evals-cases-/);
+test('evalsRoots names both suite roots, and evalRepo honours _TDDUX_INTERNAL_EVAL_REPO', () => {
+  assert.deepEqual(evalsRoots('W:/repo'), ['W:/repo/evals/tddux', 'W:/repo/evals/tddux-apply']);
+  assert.match(evalRepo({ _TDDUX_INTERNAL_EVAL_REPO: root }), /tddux-evals-cases-/);
   assert.equal(evalRepo({}), resolve(import.meta.dirname, '..', '..').replaceAll('\\', '/'));
 });
 

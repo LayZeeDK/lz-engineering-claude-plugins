@@ -10,7 +10,7 @@
       {
         "name": "Read",
         "input": {
-          "file_path": "D:\\tmp\\w\\plugin\\skills\\lz-refactor\\references\\refactorings-catalog\\move-function.md"
+          "file_path": "D:\\tmp\\w\\plugin\\skills\\tddux-refactor\\references\\refactorings-catalog\\move-function.md"
         }
       }
     ],
@@ -21,7 +21,7 @@
       {
         "name": "Read",
         "input": {
-          "file_path": "D:\\tmp\\w\\plugin\\skills\\lz-refactor\\references\\refactorings-catalog\\inline-function.md"
+          "file_path": "D:\\tmp\\w\\plugin\\skills\\tddux-refactor\\references\\refactorings-catalog\\inline-function.md"
         }
       }
     ],

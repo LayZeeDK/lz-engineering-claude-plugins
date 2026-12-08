@@ -1,8 +1,0 @@
----
-tags: [trigger, lz-red, quiet, forward, chunk]
-max_turns: 10
-allowed_tools: [Read, Glob, Grep, Skill]
-disallowed_tools: [Agent]
----
-
-write a debounce helper in typescript

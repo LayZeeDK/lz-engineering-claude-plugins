@@ -5,7 +5,7 @@ on:
     paths:
       - 'tools/evals/**'
       - 'evals/**'
-      - 'plugins/lz-tdd/**'
+      - 'plugins/tddux/**'
       - '.planning/REQUIREMENTS.md'
       - '.planning/milestones/*-REQUIREMENTS.md'
       - '.github/workflows/evals-check.yml'
@@ -13,7 +13,7 @@ on:
     paths:
       - 'tools/evals/**'
       - 'evals/**'
-      - 'plugins/lz-tdd/**'
+      - 'plugins/tddux/**'
       - '.planning/REQUIREMENTS.md'
       - '.planning/milestones/*-REQUIREMENTS.md'
       - '.github/workflows/evals-check.yml'

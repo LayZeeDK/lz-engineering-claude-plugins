@@ -7,7 +7,7 @@
   },
   "description": "Repository-only eval harness for the tddux plugin (claude plugin eval and slim claude -p run sets); not shipped with the plugin.",
   "scripts": {
-    "check": "tsc -p tsconfig.json && node --test \"*.test.ts\" && node check-cases.ts && node check-skills.ts && node check-citations.ts && node check-provenance.ts && node check-names.ts"
+    "check": "tsc -p tsconfig.json && node --test eval.test.ts guards.test.ts cases.test.ts run-set.test.ts trace.test.ts plugin-eval.test.ts aggregate.test.ts slim.test.ts stubs.test.ts dry-run.test.ts stage.test.ts grade.test.ts templates.test.ts check-cases.test.ts check-skills.test.ts port-cases.test.ts shipped-contract.test.ts shipped-text.test.ts check-citations.test.ts check-provenance.test.ts loop-text.test.ts leaf-read-text.test.ts check-names.test.ts identity.test.ts stryker-base.test.ts && node check-cases.ts && node check-skills.ts && node check-citations.ts && node check-provenance.ts && node check-names.ts"
   },
   "devDependencies": {
     "@muirjs/madrox-node-test": "0.0.2",

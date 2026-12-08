@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -698,6 +699,20 @@ muirTestEach(refusedAcquires)('withHeavyLock rejects when the first acquire runs
     { message: `heavy-lock acquire exited ${String(code)}` },
   );
   assert.deepEqual([log(), ran], [[['wait', ...lockSlot], lockAcquire], []]);
+});
+
+test('withHeavyLock lets the lock print to the output of the process that takes it', () => {
+  const dir = `${root}/lock-stdio`;
+  const { lock } = fakeLock(dir, "console.log('lock says hello');");
+  const child = `${dir}/take-lock.ts`;
+  put(
+    child,
+    `import { withHeavyLock } from ${JSON.stringify(new URL('./slim.ts', import.meta.url).href)};\n` +
+      `await withHeavyLock('heavy', 'task', 5, async () => 'ran', { path: ${JSON.stringify(lock)}, owner: 'owner' });\n`,
+  );
+  const { status, stdout } = spawnSync(process.execPath, [child], { encoding: 'utf8' });
+
+  assert.deepEqual([status, stdout.replaceAll('\r\n', '\n')], [0, 'lock says hello\n']);
 });
 
 test('withHeavyLock releases the lock only after the work has settled', async () => {

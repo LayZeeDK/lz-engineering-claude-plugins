@@ -296,3 +296,131 @@ for (const [count, verdict, summary, exitStatus] of [
     assert.equal(status, exitStatus);
   });
 }
+
+test('four distinct pointers fall below the floor of five', () => {
+  const tail = body.filter((line) => line !== '- [a](references/a.md)');
+  const { status, lines } = runOnSkill({ ...skill, 'SKILL.md': skillText(frontmatter, tail) });
+
+  assert.deepEqual(
+    lines,
+    report(
+      {
+        lines: '  [PASS] SC2 SKILL.md line count < 500 -- 15 lines (target ~90-150)',
+        pointers: '  [FAIL] SC2 at least 5 distinct references/ pointers -- 4 found',
+        resolved: '  [PASS] SC2 every references/ pointer resolves on disk -- 4 resolved',
+      },
+      failed(1),
+    ),
+  );
+  assert.equal(status, 1);
+});
+
+test('pointers to missing files fail the resolve check and are listed', () => {
+  const tail = [...body.slice(0, -1), '- [x](references/x.md)', '- [y](references/y.md)', ''];
+  const { status, lines } = runOnSkill({ ...skill, 'SKILL.md': skillText(frontmatter, tail) });
+
+  assert.deepEqual(
+    lines,
+    report(
+      {
+        lines: '  [PASS] SC2 SKILL.md line count < 500 -- 18 lines (target ~90-150)',
+        pointers: '  [PASS] SC2 at least 5 distinct references/ pointers -- 7 found',
+        resolved: '  [FAIL] SC2 every references/ pointer resolves on disk -- missing: references/x.md, references/y.md',
+      },
+      failed(1),
+    ),
+  );
+  assert.equal(status, 1);
+});
+
+const catalogs = '  [FAIL] SC4 catalog subdirs exist (references/refactorings-catalog + references/pattern-refactorings-catalog)';
+
+test('a skill without the refactorings catalog folder fails the catalog check', () => {
+  const { 'references/refactorings-catalog/d.md': _, ...files } = skill;
+  const { status, lines } = runOnSkill(files);
+
+  assert.deepEqual(
+    lines,
+    report(
+      {
+        resolved: '  [FAIL] SC2 every references/ pointer resolves on disk -- missing: references/refactorings-catalog/d.md',
+        catalogs: `${catalogs} -- fowler=false kerievsky=true`,
+        ascii: '  [PASS] ASCII-only (SKILL.md + references/*.md) -- 5 files clean',
+      },
+      failed(2),
+    ),
+  );
+  assert.equal(status, 1);
+});
+
+test('a skill without the pattern refactorings catalog folder fails the catalog check', () => {
+  const { 'references/pattern-refactorings-catalog/e.md': _, ...files } = skill;
+  const { status, lines } = runOnSkill(files);
+
+  assert.deepEqual(
+    lines,
+    report(
+      {
+        resolved:
+          '  [FAIL] SC2 every references/ pointer resolves on disk -- missing: references/pattern-refactorings-catalog/e.md',
+        catalogs: `${catalogs} -- fowler=true kerievsky=false`,
+        ascii: '  [PASS] ASCII-only (SKILL.md + references/*.md) -- 5 files clean',
+      },
+      failed(2),
+    ),
+  );
+  assert.equal(status, 1);
+});
+
+test('a skill without a references folder checks SKILL.md alone', () => {
+  const { status, lines } = runOnSkill({ 'SKILL.md': skill['SKILL.md'] });
+  const missing = 'references/a.md, references/b.md, references/c.md, references/refactorings-catalog/d.md, references/pattern-refactorings-catalog/e.md';
+
+  assert.deepEqual(
+    lines,
+    report(
+      {
+        resolved: `  [FAIL] SC2 every references/ pointer resolves on disk -- missing: ${missing}`,
+        catalogs: `${catalogs} -- fowler=false kerievsky=false`,
+        ascii: '  [PASS] ASCII-only (SKILL.md + references/*.md) -- 1 files clean',
+      },
+      failed(2),
+    ),
+  );
+  assert.equal(status, 1);
+});
+
+for (const [missing, description, length, found] of [
+  ['should be used', 'This skill refactors. Do not use it to pass a test; use tddux-tpp.', 66, 'should-be-used=false do-not-use=true tddux-tpp=true'],
+  ['do not use', 'This skill should be used to refactor. Never use it to pass a test; use tddux-tpp.', 82, 'should-be-used=true do-not-use=false tddux-tpp=true'],
+  ['tddux-tpp', 'This skill should be used to refactor. Do not use it to pass a test; use the green step.', 88, 'should-be-used=true do-not-use=true tddux-tpp=false'],
+] as const) {
+  test(`a description without "${missing}" fails the phrase check`, () => {
+    const head = ['name: tddux-refactor', `description: ${description}`, 'license: MIT'];
+    const { status, lines } = runOnSkill({ ...skill, 'SKILL.md': skillText(head) });
+
+    assert.deepEqual(
+      lines,
+      report(
+        {
+          length: `  [PASS] SC3 description length <= 1536 -- ${length} chars`,
+          phrases: `  [FAIL] SC3 description has should-be-used + Do-not-use + tddux-tpp seam -- ${found}`,
+        },
+        failed(1),
+      ),
+    );
+    assert.equal(status, 1);
+  });
+}
+
+test('non-ASCII bytes in SKILL.md and a nested reference are reported at their first byte', () => {
+  const heading = `# Fixture ${String.fromCharCode(0xe9)}`;
+  const text = skillText(frontmatter, body.map((line) => (line === '# Fixture' ? heading : line)));
+  // 0x7f is still ASCII; 0x80 is the first byte above it.
+  const bytes = Uint8Array.from([0x61, 0x7f, 0x62, 0x80, 0x0a]);
+  const { status, lines } = runOnSkill({ ...skill, 'SKILL.md': text, 'references/pattern-refactorings-catalog/e.md': bytes });
+  const at = `${join(...skillParts, 'SKILL.md')}@byte150, ${join(...skillParts, 'references', 'pattern-refactorings-catalog', 'e.md')}@byte3`;
+
+  assert.deepEqual(lines, report({ ascii: `  [FAIL] ASCII-only (SKILL.md + references/*.md) -- ${at}` }, failed(1)));
+  assert.equal(status, 1);
+});

@@ -65,6 +65,7 @@ const foldValue = (block, i, inline) => {
 const parseFrontmatter = (text) => {
   const [first, ...rest] = text.split(/\r?\n/);
   const end = rest.findIndex((line) => line.trim() === "---");
+  // Stryker disable next-line ArrayDeclaration: the filler line holds no colon, so it parses to no key, as the empty block does
   const block = first.trim() === "---" && end !== -1 ? rest.slice(0, end) : [];
   const keys = [];
   let name = null;
@@ -199,6 +200,7 @@ report(
 );
 
 // Check 8: description carries should-be-used + Do-not-use near-miss + tddux-tpp seam.
+// Stryker disable next-line StringLiteral: the filler text holds none of the three phrases, so all three stay false, as with ""
 const descLc = descPresent ? fm.description.toLowerCase() : "";
 const hasShouldBeUsed = descLc.includes("should be used");
 const hasDoNotUse = descLc.includes("do not use");

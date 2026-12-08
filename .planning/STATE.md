@@ -14,7 +14,7 @@ progress:
   total_phases: 16
   completed_phases: 13
   total_plans: 105
-  completed_plans: 104
+  completed_plans: 105
   percent: 81
 ---
 
@@ -93,7 +93,7 @@ threats_open 0 (2ca0123), validation nyquist-compliant (b28befd), learnings extr
 77.43; 100 owed at milestone end (Pending Todos).
 Earlier phase: 22 (three-way-classifier-correctness-lz-refactor-lz-red) -- 8 of 8 plans executed and merged;
 `gsd-verifier` passed 8/8. HALTED at the blocking-human gate; PR #3 stays held (D-24).
-Plan: 12 of 13 merged (01-12); 13 next
+Plan: 13 of 13 merged (01-13); post-execution gates next (verify, code review, secure, validate, learnings)
 **THE ROUND THAT MATTERED:** the acceptance review BLOCKED the first close. `lz-refactor/SKILL.md`'s
 intro paragraph still routed behavior changes straight to `lz-tpp`, omitting the two-hop its own
 frontmatter, narrative and branch (c) all state -- the exact dead end ROADMAP SC1 names, surviving in
@@ -177,7 +177,10 @@ it. 4: OK 5: OK"):
   core (srvx pair, apply-lz-red pair, apply-lz-tpp trio, apply-lz-refactor pair) plus the six doing suites, 21.74 USD
   a tree, 43.48 both, 47.83 with 10%, cap 51 USD; triggers, renames and the rest go to separate runs later.
   Lars, 2026-12-01, verbatim: "1: OK". Plan 08's Task 1 run set (option C, 65b928d0) is superseded by this design.
-Last activity: 2026-12-08 -- Phase 23.2.1 plan 12 merged (27e38fab; D-13 option-c per Lars "1. D-13: OK": killTree
+Last activity: 2026-12-08 -- Phase 23.2.1 plan 13 merged (646e5415; break 100 in the three stryker.base.ts files,
+  four per-config overrides dropped, workflow push paths cover every key input; final runs on 9d7aa1bb: Evals mutation
+  48162364423 10/10 jobs at break 100, Workspace mutation 48162370231 4/4; all 14 reports 0 live). All 13 plans merged.
+  Earlier: plan 12 merged (27e38fab; D-13 option-c per Lars "1. D-13: OK": killTree
   and detachedFor take the platform, redundant held-folder test deleted; run 48150244372, head 3c250ecd: every file of
   rows a-i and t at 0 live; no disable added; check 796 pass under the shared lock). Plan 13 next.
   Earlier: plan 11 merged (61512036; check-skills, port-cases, aggregate,

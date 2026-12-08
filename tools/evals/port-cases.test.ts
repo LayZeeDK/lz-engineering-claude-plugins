@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
+import { muirTestEach } from '@muirjs/madrox-node-test';
+
 import { evalRepo } from './cases.ts';
 import { readGraders } from './grade.ts';
 import { routingCases, routingSettings, skills, triggerCases, triggerSettings, triggerSpec, writeSuite, type PortedCase } from './port-cases.ts';
@@ -205,12 +207,16 @@ test('writeSuite writes prompts and graders the harness reads, drops stale cases
   assert.equal(git(repo, ['status', '--porcelain']), '');
 });
 
-test('the real sets give the planned counts, record tags and baseline picks', () => {
-  const repo = evalRepo(process.env);
-  const expected = { 'lz-red': [36, 18, 12, 'rec-8cd13a8'], 'lz-tpp': [28, 14, 27, 'rec-5f586da'], 'lz-refactor': [30, 16, 20, 'rec-f23c7f8'] } as const;
+const realSets: ReadonlyArray<[string, number, number, number, string]> = [
+  ['lz-red', 36, 18, 12, 'rec-8cd13a8'],
+  ['lz-tpp', 28, 14, 27, 'rec-5f586da'],
+  ['lz-refactor', 30, 16, 20, 'rec-f23c7f8'],
+];
 
-  for (const [skill, [total, fire, recorded, tag]] of Object.entries(expected)) {
-    const cases = triggerCases(repo, skill);
+muirTestEach(realSets)(
+  'the real %s set gives %i cases, %i fire, %i recorded as %s, and its baseline picks',
+  (skill, total, fire, recorded, tag) => {
+    const cases = triggerCases(evalRepo(process.env), skill);
     const baseline = cases.filter((c) => c.tags.includes('baseline'));
 
     assert.equal(cases.length, total, skill);
@@ -222,8 +228,8 @@ test('the real sets give the planned counts, record tags and baseline picks', ()
     if (skill === 'lz-red') {
       assert.ok(baseline.every((c) => c.tags.includes('heldout')));
     }
-  }
-});
+  },
+);
 
 test('routingCases gives the nine corpus prompts verbatim with owner and quiet graders', () => {
   const cases = routingCases(evalRepo(process.env));

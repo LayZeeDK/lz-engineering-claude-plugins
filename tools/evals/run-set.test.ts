@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
+import { muirTestEach } from '@muirjs/madrox-node-test';
+
 import { readJson, requireRecord } from './guards.ts';
 import {
   acquireRunSetLock,
@@ -502,10 +504,10 @@ test('planRuns plans up to the recheck count for a case listed in recheck.json',
   );
 });
 
-test('planRuns refuses a recheck count above the 5 runs aggregate writes and names the file and the case', () => {
+test('planRuns refuses a recheck count above the 5 runs aggregate writes and names the file and the case', async (t) => {
   const { repo, setDir } = scenario('recheck-cap', { [sonnet]: 2, [opus]: 3 });
 
-  for (const runs of [6, 1e9]) {
+  await muirTestEach([6, 1e9])('refuses a recheck count of %d', { parent: t }, (runs) => {
     put(`${setDir}/recheck.json`, JSON.stringify({ [`head/${opus}/demo-01`]: 5, [`head/${opus}/demo-02`]: runs }));
 
     assert.throws(
@@ -516,7 +518,7 @@ test('planRuns refuses a recheck count above the 5 runs aggregate writes and nam
         error.message.includes(`head/${opus}/demo-02`) &&
         !error.message.includes(`head/${opus}/demo-01`),
     );
-  }
+  });
 });
 
 test('run starts only new runs, leaves a died run alone and names it with rerun; rerun sets runs aside; raising n keeps old results', () => {

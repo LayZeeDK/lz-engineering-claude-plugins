@@ -38,7 +38,7 @@
 // scripts; default Git Bash).
 import { existsSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { basename, join, relative, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { aggregate, mergeRecheck, recheckCases, renderResults } from './aggregate.ts';
 import { evalRepo, evalsRoots } from './cases.ts';
@@ -78,8 +78,9 @@ import { buildTemplate } from './templates.ts';
 const usage =
   'usage: eval.ts run <run set dir> [--concurrency 3] | rerun <run set dir> <run dir>... [--concurrency 3] | resume <run set dir> <run dir>... | aggregate <run set dir> [--allow-stub] | crosscheck <run set dir> | stage <ref> | template <name>; run, rerun and resume also take [--heavy-lock <path>] [--lock-owner <name>] [--lock-minutes <1-1440>] [--lock-note <text>]';
 
-function shortName(runSet: RunSet, run: PlannedRun): string {
-  return relative(runSet.dir, run.runDir).replaceAll('\\', '/');
+// planRuns puts every run folder below the run set's own folder, so its name there is what follows that prefix.
+function shortName(runSet: RunSet, runDir: string): string {
+  return runDir.slice(runSet.dir.length + 1);
 }
 
 function isSlim(run: PlannedRun): boolean {
@@ -130,7 +131,7 @@ function namedRuns(runSet: RunSet, plan: readonly PlannedRun[], runDirs: readonl
 
 function reportDied(runSet: RunSet, died: readonly PlannedRun[]): void {
   for (const run of died) {
-    const name = shortName(runSet, run);
+    const name = shortName(runSet, run.runDir);
     const resume = isSlim(run) ? `, or continue its session with: node tools/evals/eval.ts resume ${runSet.dir} ${name}` : '';
     console.error(`died, no result: ${name}; start it over with: node tools/evals/eval.ts rerun ${runSet.dir} ${name}${resume}`);
   }
@@ -140,7 +141,7 @@ function reportOutcomes(runSet: RunSet, outcomes: readonly RunOutcomeEntry[]): b
   const notDone = outcomes.filter(({ outcome }) => outcome !== 'done');
 
   for (const { run, outcome } of notDone) {
-    console.error(`${outcome}, no result: ${shortName(runSet, run)} (see its raw/refused.txt)`);
+    console.error(`${outcome}, no result: ${shortName(runSet, run.runDir)} (see its raw/refused.txt)`);
   }
 
   if (outcomes.some(({ outcome }) => outcome === 'limit')) {
@@ -200,7 +201,7 @@ async function startRuns(
       prepare();
       const first = await runAll(pluginRuns, concurrency, (run) => startPluginEvalRun(run, ctx));
 
-      if (first.some(({ outcome }) => outcome === 'limit') || slimRuns.length === 0) {
+      if (first.some(({ outcome }) => outcome === 'limit')) {
         return first;
       }
 
@@ -260,11 +261,11 @@ if (import.meta.main) {
     const report = crosscheckRunSet(planRuns(runSet, evalsRoots(repo)), stageRoot);
 
     for (const { caseName, run, side, grader, cli, model } of report.disagree) {
-      console.error(`disagree: ${caseName} ${relative(runSet.dir, run).replaceAll('\\', '/')} ${side} ${grader}: CLI ${String(cli)}, model ${String(model)}`);
+      console.error(`disagree: ${caseName} ${shortName(runSet, run)} ${side} ${grader}: CLI ${String(cli)}, model ${String(model)}`);
     }
 
     for (const { run, reason } of report.unchecked) {
-      console.error(`unchecked: ${relative(runSet.dir, run).replaceAll('\\', '/')}: ${reason}`);
+      console.error(`unchecked: ${shortName(runSet, run)}: ${reason}`);
     }
 
     console.log(`crosscheck: ${String(report.agree)} agree, ${String(report.disagree.length)} disagree, ${String(report.unchecked.length)} unchecked`);
@@ -309,7 +310,7 @@ if (import.meta.main) {
 
     // Every refusal comes before the first spawn and before the lock is taken.
     if (done.length > 0) {
-      throw new Error(`each of these runs has a result, which ${String(command)} never replaces: ${done.map((run) => shortName(runSet, run)).join(', ')}`);
+      throw new Error(`each of these runs has a result, which ${String(command)} never replaces: ${done.map((run) => shortName(runSet, run.runDir)).join(', ')}`);
     }
 
     if (lockMode(runSet, todo, process.env) !== 'none') {
@@ -328,7 +329,7 @@ if (import.meta.main) {
     const plugin = todo.filter((run) => !isSlim(run));
 
     if (command === 'resume' && plugin.length > 0) {
-      throw new Error(`plugin eval has no resume; rerun it: ${plugin.map((run) => shortName(runSet, run)).join(', ')}`);
+      throw new Error(`plugin eval has no resume; rerun it: ${plugin.map((run) => shortName(runSet, run.runDir)).join(', ')}`);
     }
 
     // A slim run is graded by the harness after it has paid for the session, so its graders must read now; they and the
@@ -355,7 +356,7 @@ if (import.meta.main) {
       const missing = todo.filter((run) => sessions.get(run.runDir) === null);
 
       if (missing.length > 0) {
-        throw new Error(`no session to resume; rerun it: ${missing.map((run) => shortName(runSet, run)).join(', ')}`);
+        throw new Error(`no session to resume; rerun it: ${missing.map((run) => shortName(runSet, run.runDir)).join(', ')}`);
       }
 
       outcomes = await withHeavyLock(

@@ -170,7 +170,7 @@ function checkDescriptionHandOff(path: string, text: string, problems: string[])
 function checkDescription(path: string, text: string, problems: string[]): void {
   const description = skillDescription(text);
 
-  if (frontmatterLines(text).some((line) => line.startsWith('when_to_use:'))) {
+  if (frontmatterLines(text).some((line) => /^["']?when_to_use["']?\s*:/.test(line))) {
     problems.push(`${path}: when_to_use is not supported; put trigger text in the description`);
   }
 

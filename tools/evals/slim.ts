@@ -334,8 +334,6 @@ export function slimInput(run: PlannedRun, ctx: SlimContext): SlimInput {
   };
 }
 
-// Stryker disable all: the heavy lock, the spawned sessions and the command line below start real processes, which
-// no unit test does
 // The --heavy-lock and --lock-owner flags of run, rerun and resume.
 export interface LockFlags {
   readonly path: string | undefined;
@@ -356,6 +354,8 @@ export function heavyLockOf(flags: LockFlags): { readonly path: string; readonly
   return { path, owner };
 }
 
+// Stryker disable all: the heavy lock, the spawned sessions and the command line below start real processes, which
+// no unit test does
 function heavyLock(lock: string, args: readonly string[]): number {
   return spawnSync(process.execPath, [lock, ...args], { stdio: 'inherit' }).status ?? 1;
 }

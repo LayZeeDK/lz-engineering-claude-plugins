@@ -1,7 +1,8 @@
 // How the trigger and routing cases moved to `claude plugin eval`: this generator reads the trigger sets under
 // .claude/skills/<skill>-workspace/evals/ and the e2e-rgr-routing corpus, and writes one suite per skill
 // (evals/lz-tdd/trigger-<skill>/) and the routing suite (evals/lz-tdd/routing/). The old JSON sets stay as records
-// and are only read here; rerunning the generator over them reproduces the committed cases.
+// and are only read here. Later phases added cases and graders and relabelled cases in the committed suites by hand,
+// so rerunning the generator deletes that work; diff its output against the committed suites before keeping any.
 // Repository-only; nothing here ships with the plugin.
 //
 //   node tools/evals/port-cases.ts      regenerates the four suites from the records

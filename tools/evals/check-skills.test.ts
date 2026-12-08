@@ -475,6 +475,15 @@ muirTestEach([' Use it now.', ' >-\n  Use it now.', '', ' ""'])('a when_to_use k
   assert.deepEqual(problems, [`plugins/lz-tdd/skills/lz-red/SKILL.md: ${refusal}`]);
 });
 
+muirTestEach(['when_to_use :', '"when_to_use":', "'when_to_use':"])('a when_to_use key spelled %j gives one problem that refuses it', (key) => {
+  const problems = problemsAfter((repo) => {
+    const text = skillText('lz-red', [doingText(red), procedureText]);
+    put(skillPath(repo, 'lz-red'), text.replace('  Does one step of TDD.', `  Does one step of TDD.\n${key} Use it now.`));
+  }, ['lz-red']);
+
+  assert.deepEqual(problems, [`plugins/lz-tdd/skills/lz-red/SKILL.md: ${refusal}`]);
+});
+
 test('a missing lz-tdd-coach gives exactly one problem', () => {
   const problems = problemsAfter((repo) => {
     rmSync(skillPath(repo, 'lz-tdd-coach'));

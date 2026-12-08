@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
+import { harnessRoots } from './eval.ts';
+import { projectFolder } from './grade.ts';
 import { requireRecord, readJson } from './guards.ts';
 import { caseTarget, casesTree, git, pluginTree } from './stage.ts';
 
@@ -132,6 +134,8 @@ test('one plugin-eval run goes from run-set.json to result.json and RESULTS.md, 
 
   const allowed = evalCli(['aggregate', setDir, '--allow-stub'], env);
   assert.equal(allowed.status, 0, allowed.output);
+  // Every case passed, so none needs more runs and no recheck.json is written.
+  assert.equal(existsSync(`${setDir}/recheck.json`), false);
   const results = readFileSync(`${setDir}/RESULTS.md`, 'utf8');
   assert.match(results, /\| demo \| with \| claude-sonnet-5-5 \| stub \| 1\/1 \|/);
   assert.doesNotMatch(results, /[/\\](?:tmp|Temp|sets)[/\\]/i);
@@ -227,6 +231,13 @@ test('a slim run starts in a copy of its suite template, after its case scaffold
   assert.equal(git(cwd, ['rev-parse', 'HEAD^{tree}']), git(clone, ['rev-parse', 'HEAD:ts']));
   const result = requireRecord(readJson(`${runDir}/result.json`), 'result.json');
   assert.deepEqual([result['backend'], result['graded'], result['pluginTree']], ['slim', true, pluginTree(repo, sha)]);
+
+  // `template` prints the folder of the template the run built, and refuses a name a folder cannot carry.
+  const built = evalCli(['template', 'kata'], env);
+  const [folder = ''] = outputLines(built.output);
+  assert.deepEqual([built.status, folder.startsWith(`${base}/slim/templates/kata-`), existsSync(`${folder}/package.json`)], [0, true, true]);
+  const badName = evalCli(['template', 'Kata'], env);
+  assert.deepEqual([badName.status, errorLine(badName.output)], [1, 'Error: template name "Kata" must match /^[a-z0-9][a-z0-9-]*$/']);
 });
 
 test('a paid run books the heavy lock for a plugin-eval suite, not timing-sensitive by default, and refuses before any spawn without it', () => {
@@ -313,6 +324,12 @@ test('a paid run of a run set that sets timing books a timing-sensitive slot', (
     calls.map((call) => (Array.isArray(call) ? [call[0], call.includes('--timing')] : null)),
     [['wait', false], ['acquire', true], ['release', false]],
   );
+  // Without --lock-note the task ends at its own text.
+  const acquired = calls[1];
+  assert.equal(
+    Array.isArray(acquired) ? acquired[acquired.indexOf('--task') + 1] : null,
+    'tddux eval paid-timing: 1 plugin eval runs, 3 at a time, then 0 slim claude -p runs, one at a time',
+  );
 });
 
 test('stage prints the case target of a ref for the committed cases, and a ref that is no commit fails', () => {
@@ -353,6 +370,51 @@ test('a command line the harness cannot read prints a usage line that names ever
 });
 
 // git status, which the uncommitted-case refusal reads, leaves ignored files out; the stage holds only committed cases.
+test('crosscheck exits 0 when the model agrees on every run, and 1 naming a run it could not check', () => {
+  const s = stubScenario(`${root}/crosscheck`);
+  // The stub trace replies "stub reply", so a `stub` regex passes for the CLI and the model alike.
+  put(`${s.repo}/evals/tddux/demo/demo-01/graders/stub.md`, '---\ntype: regex\npattern: stub\n---\n');
+  git(s.repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-am', 'stub grader']);
+  writeRunSet(s.setDir, git(s.repo, ['rev-parse', 'HEAD']), { 'claude-sonnet-5-5': 1, 'claude-opus-5-5': 1 }, [{ suite: 'demo' }]);
+  assert.equal(evalCli(['run', s.setDir], s.env).status, 0);
+
+  const agreed = evalCli(['crosscheck', s.setDir], s.env);
+  assert.deepEqual([agreed.status, outputLines(agreed.output).filter((line) => line !== '')], [0, ['crosscheck: 2 agree, 0 disagree, 0 unchecked']]);
+
+  // The refusal comes after the run set lock is taken; the lock is released on that exit too.
+  const redo = evalCli(['rerun', s.setDir, 'head/claude-sonnet-5-5/demo-01/run-1', 'head/claude-opus-5-5/demo-01/run-1'], s.env);
+  assert.deepEqual(
+    [redo.status, errorLine(redo.output), existsSync(`${s.setDir}/.lock`)],
+    [1, 'Error: each of these runs has a result, which rerun never replaces: head/claude-sonnet-5-5/demo-01/run-1, head/claude-opus-5-5/demo-01/run-1', false],
+  );
+
+  const trace = `${s.setDir}/head/claude-opus-5-5/demo-01/run-1/raw/trace-with.jsonl`;
+  rmSync(trace);
+  const unchecked = evalCli(['crosscheck', s.setDir], s.env);
+  assert.deepEqual(
+    [unchecked.status, outputLines(unchecked.output).filter((line) => line !== '')],
+    // evalCli puts stdout before stderr.
+    [1, ['crosscheck: 1 agree, 0 disagree, 1 unchecked', `unchecked: head/claude-opus-5-5/demo-01/run-1: with: no copied trace ${trace}`]],
+  );
+});
+
+test('harnessRoots takes each folder from its environment variable, else from its default', () => {
+  const set = {
+    _TDDUX_INTERNAL_EVAL_STAGE_ROOT: 'stage',
+    _TDDUX_INTERNAL_EVAL_SLIM_ROOT: 'slim',
+    _TDDUX_INTERNAL_EVAL_CLONES: 'clones',
+    _TDDUX_INTERNAL_EVAL_PROJECTS_DIR: 'projects',
+  };
+
+  assert.deepEqual(
+    [harnessRoots({}, '/repo'), harnessRoots(set, '/repo')],
+    [
+      { stageRoot: '/repo/dist/eval', slimRoot: 'D:/tmp/slim-claude-p', clonesRoot: 'D:/projects/github', projectsDir: join(homedir(), '.claude/projects') },
+      { stageRoot: 'stage', slimRoot: 'slim', clonesRoot: 'clones', projectsDir: 'projects' },
+    ],
+  );
+});
+
 test('run refuses plugin-eval runs of a case the stage lacks, naming each missing case once, before any spawn', () => {
   const repo = `${root}/missing`;
   const stubDir = `${root}/missing-stub`;
@@ -393,11 +455,19 @@ test('a cell without a ref runs its slim suite with no plugin and stages nothing
 test('a run that fails is named with where its reason is, without the usage-limit advice', () => {
   const s = stubScenario(`${root}/failed`);
   writeRunSet(s.setDir, s.sha, { 'claude-sonnet-5-5': 1 }, [{ suite: 'demo' }]);
+  // A new run's folder may already hold a file; only rerun sets folders aside.
+  const runDir = `${s.setDir}/head/claude-sonnet-5-5/demo-01/run-1`;
+  put(`${runDir}/notes.txt`, 'kept\n');
 
   const failed = evalCli(['run', s.setDir], { ...s.env, _TDDUX_INTERNAL_EVAL_STUB_ERROR: 'other' });
   assert.deepEqual(
-    [failed.status, outputLines(failed.output).filter((line) => /no result|usage limit/.test(line))],
-    [1, ['failed, no result: head/claude-sonnet-5-5/demo-01/run-1 (see its raw/refused.txt)']],
+    [
+      failed.status,
+      outputLines(failed.output).filter((line) => /no result|usage limit/.test(line)),
+      existsSync(`${runDir}/notes.txt`),
+      existsSync(`${s.setDir}/set-aside-1`),
+    ],
+    [1, ['failed, no result: head/claude-sonnet-5-5/demo-01/run-1 (see its raw/refused.txt)'], true, false],
   );
 });
 
@@ -450,8 +520,8 @@ test('aggregate adds a case that passes on Sonnet and fails on Opus to recheck.j
 
   const aggregated = evalCli(['aggregate', s.setDir, '--allow-stub'], s.env);
   assert.deepEqual(
-    [aggregated.status, readFileSync(`${s.setDir}/recheck.json`, 'utf8')],
-    [0, '{\n  "head/claude-opus-5-5/demo-00": 2,\n  "head/claude-opus-5-5/demo-01": 5\n}\n'],
+    [aggregated.status, outputLines(aggregated.output), readFileSync(`${s.setDir}/recheck.json`, 'utf8')],
+    [0, [`wrote ${s.setDir}/RESULTS.md`, ''], '{\n  "head/claude-opus-5-5/demo-00": 2,\n  "head/claude-opus-5-5/demo-01": 5\n}\n'],
   );
 });
 
@@ -461,8 +531,38 @@ test('a stub run of a heavy slim suite needs the heavy lock and refuses before a
 
   const refused = evalCli(['run', s.setDir], s.env);
   assert.deepEqual(
-    [refused.status, errorLine(refused.output), existsSync(`${s.stubDir}/argv.jsonl`)],
-    [1, 'Error: pass --heavy-lock <path to heavy-lock.ts>', false],
+    [refused.status, errorLine(refused.output), existsSync(`${s.stubDir}/argv.jsonl`), existsSync(`${root}/heavy/stage`)],
+    [1, 'Error: pass --heavy-lock <path to heavy-lock.ts>', false, false],
+  );
+});
+
+test('a default lock booking of 1440 minutes is taken, and one minute more is refused before any spawn', () => {
+  const lockFile = (base: string): string => {
+    put(`${base}/lock.ts`, `import { appendFileSync } from 'node:fs';\nappendFileSync(${JSON.stringify(`${base}/lock.jsonl`)}, JSON.stringify(process.argv.slice(2)) + '\\n');\n`);
+
+    return `${base}/lock.ts`;
+  };
+  // A slim run books its suite timeout plus 2 minutes.
+  const fits = stubScenario(`${root}/book-1440`, '{"backend":"slim","heavy":true,"timeoutMinutes":1438}');
+  const over = stubScenario(`${root}/book-1441`, '{"backend":"slim","heavy":true,"timeoutMinutes":1439}');
+
+  for (const s of [fits, over]) {
+    writeRunSet(s.setDir, s.sha, { 'claude-sonnet-5-5': 1 }, [{ suite: 'sl' }]);
+  }
+
+  const taken = evalCli(['run', fits.setDir, '--heavy-lock', lockFile(`${root}/book-1440`), '--lock-owner', 'eval-test'], fits.env);
+  const acquire = readFileSync(`${root}/book-1440/lock.jsonl`, 'utf8').split('\n').find((line) => line.startsWith('["acquire"')) ?? '';
+  assert.deepEqual([taken.status, acquire.includes('"--minutes","1440"')], [0, true]);
+
+  const refused = evalCli(['run', over.setDir, '--heavy-lock', lockFile(`${root}/book-1441`), '--lock-owner', 'eval-test'], over.env);
+  assert.deepEqual(
+    [refused.status, errorLine(refused.output), existsSync(`${root}/book-1441/lock.jsonl`), existsSync(`${over.stubDir}/argv.jsonl`)],
+    [
+      1,
+      "Error: the default lock booking is 1441 minutes, above 1440; pass --lock-minutes with the part's measured estimate, or split the runs into parts",
+      false,
+      false,
+    ],
   );
 });
 
@@ -491,7 +591,7 @@ test('run names each died run with the rerun that starts it over, and a slim one
 
   const ran = evalCli(['run', s.setDir], s.env);
   assert.deepEqual(
-    [ran.status, outputLines(ran.output).filter((line) => line.startsWith('died')), existsSync(`${s.stubDir}/argv.jsonl`)],
+    [ran.status, outputLines(ran.output).filter((line) => line.startsWith('died') || line.startsWith('every run')), existsSync(`${s.stubDir}/argv.jsonl`)],
     [
       1,
       [
@@ -501,4 +601,148 @@ test('run names each died run with the rerun that starts it over, and a slim one
       false,
     ],
   );
+});
+
+test('rerun and resume without a run folder, a run folder after run, and an unknown command print the usage line', () => {
+  const refusals = [['rerun', 'set'], ['resume', 'set'], ['run', 'set', 'head/m/c/run-1'], ['grade', 'set']].map((args) => {
+    const { status, output } = evalCli(args, {});
+
+    return [status, errorLine(output).startsWith('Error: usage: eval.ts run <run set dir> ')];
+  });
+
+  assert.deepEqual(refusals, [[1, true], [1, true], [1, true], [1, true]]);
+});
+
+test('run, rerun, resume and template refuse uncommitted cases; stage does not', () => {
+  const repo = `${root}/dirty-commands`;
+  demoRepo(repo);
+  put(`${repo}/evals/tddux/demo/demo-02/prompt.md`, 'Not committed.\n');
+  const env = { _TDDUX_INTERNAL_EVAL_REPO: repo, _TDDUX_INTERNAL_EVAL_STAGE_ROOT: `${root}/dirty-commands-stage` };
+  const refused = [['run', 'set'], ['rerun', 'set', 'run-1'], ['resume', 'set', 'run-1'], ['template', 'kata']].map((args) => {
+    const { status, output } = evalCli(args, env);
+
+    return [status, errorLine(output)];
+  });
+
+  assert.deepEqual(refused, Array.from({ length: 4 }, () => [1, 'Error: commit the cases first; uncommitted under evals/:']));
+  assert.equal(evalCli(['stage', 'HEAD'], env).status, 0);
+});
+
+test('run refuses a --concurrency or --lock-minutes that is no whole number in range, and takes 1 and 1440 minutes', () => {
+  const s = stubScenario(`${root}/flags`);
+  writeRunSet(s.setDir, s.sha, { 'claude-sonnet-5-5': 1 }, [{ suite: 'demo' }]);
+  assert.equal(evalCli(['run', s.setDir], s.env).status, 0);
+  const lines = [['--concurrency', '0'], ['--concurrency', '1.5'], ['--lock-minutes', '0'], ['--lock-minutes', '1.5'], ['--lock-minutes', '1'], ['--lock-minutes', '1440']].map(
+    (flag) => {
+      const { status, output } = evalCli(['run', s.setDir, ...flag], s.env);
+
+      return [status, errorLine(output) || outputLines(output).find((line) => line.startsWith('every run')) || ''];
+    },
+  );
+
+  assert.deepEqual(lines, [
+    [1, 'Error: --concurrency must be a whole number of at least 1, not 0'],
+    [1, 'Error: --concurrency must be a whole number of at least 1, not 1.5'],
+    [1, 'Error: --lock-minutes must be a whole number from 1 to 1440, not 0'],
+    [1, 'Error: --lock-minutes must be a whole number from 1 to 1440, not 1.5'],
+    [0, 'every run of set has a result; raise runs in run-set.json for more'],
+    [0, 'every run of set has a result; raise runs in run-set.json for more'],
+  ]);
+});
+
+test('resume refuses plugin-eval runs and slim runs without a session, naming each', () => {
+  const s = stubScenario(`${root}/resume-refused`);
+  writeRunSet(s.setDir, s.sha, { 'claude-sonnet-5-5': 2 }, [{ suite: 'demo' }, { suite: 'sl' }]);
+  const refusal = (runDirs: readonly string[]): string => errorLine(evalCli(['resume', s.setDir, ...runDirs], s.env).output);
+
+  assert.deepEqual(
+    [
+      refusal(['head/claude-sonnet-5-5/demo-01/run-1', 'head/claude-sonnet-5-5/demo-01/run-2']),
+      refusal(['head/claude-sonnet-5-5/sl-01/run-1']),
+      refusal(['head/claude-sonnet-5-5/sl-01/run-1', 'head/claude-sonnet-5-5/sl-01/run-2']),
+    ],
+    [
+      'Error: plugin eval has no resume; rerun it: head/claude-sonnet-5-5/demo-01/run-1, head/claude-sonnet-5-5/demo-01/run-2',
+      'Error: no session to resume; rerun it: head/claude-sonnet-5-5/sl-01/run-1',
+      'Error: no session to resume; rerun it: head/claude-sonnet-5-5/sl-01/run-1, head/claude-sonnet-5-5/sl-01/run-2',
+    ],
+  );
+});
+
+test('resume continues died slim sessions one at a time in one heavy-lock slot, and builds no template', () => {
+  const base = `${root}/resume-heavy`;
+  const s = stubScenario(base, '{"backend":"slim","heavy":true,"target":"kata"}');
+  // A template whose clone is missing: building it would fail, and resume must not build it.
+  put(
+    `${s.repo}/evals/tddux-apply/templates.json`,
+    JSON.stringify({
+      kata: {
+        clone: 'demo/kata',
+        commit: '0'.repeat(40),
+        subdir: null,
+        lockfile: { path: 'package-lock.json', sha256: '0'.repeat(64) },
+        arm: null,
+        overlay: null,
+        red: null,
+      },
+    }),
+  );
+  git(s.repo, ['add', '-A']);
+  git(s.repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'template']);
+  writeRunSet(s.setDir, s.sha, { 'claude-sonnet-5-5': 2 }, [{ suite: 'sl' }]);
+  const startedAt = new Date(Date.now() - 60_000).toISOString();
+  const runDirs = ['head/claude-sonnet-5-5/sl-01/run-1', 'head/claude-sonnet-5-5/sl-01/run-2'];
+
+  for (const runDir of runDirs) {
+    const cwd = `${base}/slim/runs/${runDir}`;
+    put(`${s.setDir}/${runDir}/raw/started.json`, JSON.stringify({ startedAt, cwd }));
+    put(`${base}/projects/${projectFolder(cwd)}/${randomUUID()}.jsonl`, '{"type":"user"}\n');
+  }
+
+  // A run-slim stand-in that notes when a second session starts while one is still going.
+  const busy = `${base}/busy`;
+  const overlap = `${base}/overlap`;
+  const oneAtATime = `${base}/one-at-a-time/stubs.ts`;
+  put(
+    oneAtATime,
+    [
+      "import { spawnSync } from 'node:child_process';",
+      "import { appendFileSync, rmSync, writeFileSync } from 'node:fs';",
+      `try { writeFileSync(${JSON.stringify(busy)}, '', { flag: 'wx' }); } catch { appendFileSync(${JSON.stringify(overlap)}, 'x'); }`,
+      "spawnSync(process.execPath, ['-e', 'setTimeout(() => {}, 1000)']);",
+      `const ran = spawnSync(process.execPath, [${JSON.stringify(join(import.meta.dirname, 'stubs.ts'))}, ...process.argv.slice(2)], { stdio: 'inherit' });`,
+      `rmSync(${JSON.stringify(busy)}, { force: true });`,
+      'process.exit(ran.status ?? 1);',
+      '',
+    ].join('\n'),
+  );
+  const log = `${base}/lock.jsonl`;
+  put(`${base}/lock.ts`, `import { appendFileSync } from 'node:fs';\nappendFileSync(${JSON.stringify(log)}, JSON.stringify(process.argv.slice(2)) + '\\n');\n`);
+
+  const resumed = evalCli(
+    ['resume', s.setDir, ...runDirs, '--heavy-lock', `${base}/lock.ts`, '--lock-owner', 'eval-test', '--lock-minutes', '9', '--lock-note', 'part 1 of 1'],
+    { ...s.env, _TDDUX_INTERNAL_EVAL_RUN_SLIM: oneAtATime },
+  );
+  const calls = readFileSync(log, 'utf8').split('\n').filter((line) => line !== '').map((line): unknown => JSON.parse(line));
+  const acquired = calls.find((call) => Array.isArray(call) && call[0] === 'acquire');
+  assert.deepEqual(
+    [
+      resumed.status,
+      runDirs.map((runDir) => existsSync(`${s.setDir}/${runDir}/result.json`)),
+      existsSync(overlap),
+      Array.isArray(acquired) ? acquired[acquired.indexOf('--task') + 1] : null,
+    ],
+    [0, [true, true], false, 'tddux eval set: resume 2 slim claude -p runs (part 1 of 1)'],
+  );
+});
+
+test('the harness leaves a plugin-eval case.yaml to plugin eval: a field the slim subset rejects does not stop the run', () => {
+  const s = stubScenario(`${root}/plugin-case-yaml`);
+  put(`${s.repo}/evals/tddux/demo/demo-01/case.yaml`, 'name: demo-01\ntimeout_seconds: 60\n');
+  git(s.repo, ['add', '-A']);
+  git(s.repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'case.yaml']);
+  writeRunSet(s.setDir, git(s.repo, ['rev-parse', 'HEAD']), { 'claude-sonnet-5-5': 1 }, [{ suite: 'demo' }]);
+
+  const ran = evalCli(['run', s.setDir], s.env);
+  assert.deepEqual([ran.status, existsSync(`${s.setDir}/head/claude-sonnet-5-5/demo-01/run-1/result.json`)], [0, true]);
 });

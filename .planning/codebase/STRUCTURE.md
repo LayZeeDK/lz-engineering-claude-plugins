@@ -5,19 +5,19 @@
 ## Directory Layout
 
 ```
-lz-engineering-claude-plugins/
+tddux/
 |-- .claude-plugin/
-|   '-- marketplace.json              # marketplace catalog; lists lz-tdd + source
+|   '-- marketplace.json              # marketplace catalog; lists tddux + source
 |-- plugins/
-|   '-- lz-tdd/                       # the only plugin (source: ./plugins/lz-tdd)
+|   '-- tddux/                       # the only plugin (source: ./plugins/tddux)
 |       |-- .claude-plugin/
 |       |   '-- plugin.json           # plugin manifest (name, version 0.0.2, keywords)
 |       |-- README.md                 # per-plugin docs
 |       '-- skills/
-|           |-- lz-tpp/               # skill -> /lz-tdd:lz-tpp (green step)
+|           |-- tddux-tpp/               # skill -> /tddux:tddux-tpp (green step)
 |           |   |-- SKILL.md          # router (82 lines)
 |           |   '-- references/       # transformations, worked example, TS/TCO
-|           '-- lz-refactor/          # skill -> /lz-tdd:lz-refactor (refactor step)
+|           '-- tddux-refactor/          # skill -> /tddux:tddux-refactor (refactor step)
 |               |-- SKILL.md          # router (181 lines)
 |               '-- references/
 |                   |-- smells.md             # smell taxonomy index
@@ -52,17 +52,17 @@ lz-engineering-claude-plugins/
 - Contains: `marketplace.json` only
 - Key files: `.claude-plugin/marketplace.json`
 
-**`plugins/lz-tdd/`:**
+**`plugins/tddux/`:**
 - Purpose: the shipped plugin; everything under it is distributed on install
 - Contains: plugin manifest, README, and the two skills
-- Key files: `plugins/lz-tdd/.claude-plugin/plugin.json`
+- Key files: `plugins/tddux/.claude-plugin/plugin.json`
 
-**`plugins/lz-tdd/skills/<skill>/`:**
+**`plugins/tddux/skills/<skill>/`:**
 - Purpose: one skill each; directory name drives the slash command
 - Contains: `SKILL.md` router + a `references/` tree
-- Key files: `skills/lz-tpp/SKILL.md`, `skills/lz-refactor/SKILL.md`
+- Key files: `skills/tddux-tpp/SKILL.md`, `skills/tddux-refactor/SKILL.md`
 
-**`.../lz-refactor/references/<catalog>/`:**
+**`.../tddux-refactor/references/<catalog>/`:**
 - Purpose: one catalog per knowledge source, each a thin `README.md` index plus
   per-item leaves
 - Contains: `README.md` (navigation-only) + `<item>.md` leaves
@@ -80,7 +80,7 @@ lz-engineering-claude-plugins/
   check scripts). Partly gitignored: the eval RECORD is tracked; caches and bulky
   raw run outputs are ignored.
 - Contains: `evals/`, `tools/check-*.mjs`, `e2e-*/`, `*-RESULTS.md`
-- Key files: `.claude/skills/lz-refactor-workspace/tools/check-catalog.mjs`
+- Key files: `.claude/skills/tddux-refactor-workspace/tools/check-catalog.mjs`
 
 **`.oracle/`:**
 - Purpose: gitignored clean-room excerpts of the source books
@@ -96,22 +96,22 @@ lz-engineering-claude-plugins/
 
 **Entry Points:**
 - `.claude-plugin/marketplace.json`: marketplace catalog read by `/plugin marketplace add`
-- `plugins/lz-tdd/skills/lz-tpp/SKILL.md`: green-step skill router
-- `plugins/lz-tdd/skills/lz-refactor/SKILL.md`: refactor-step skill router
+- `plugins/tddux/skills/tddux-tpp/SKILL.md`: green-step skill router
+- `plugins/tddux/skills/tddux-refactor/SKILL.md`: refactor-step skill router
 
 **Configuration:**
-- `plugins/lz-tdd/.claude-plugin/plugin.json`: plugin identity/version/keywords
+- `plugins/tddux/.claude-plugin/plugin.json`: plugin identity/version/keywords
 - `.gitignore`: excludes `.oracle/`, eval run byproducts
 
 **Core Logic (knowledge content):**
-- `plugins/lz-tdd/skills/lz-refactor/references/smells.md`: smell taxonomy index
-- `plugins/lz-tdd/skills/lz-refactor/references/<catalog>/README.md`: catalog indexes
-- `plugins/lz-tdd/skills/lz-refactor/references/<catalog>/<item>.md`: leaves
-- `plugins/lz-tdd/skills/lz-tpp/references/transformations.md`: canonical 14-item list
+- `plugins/tddux/skills/tddux-refactor/references/smells.md`: smell taxonomy index
+- `plugins/tddux/skills/tddux-refactor/references/<catalog>/README.md`: catalog indexes
+- `plugins/tddux/skills/tddux-refactor/references/<catalog>/<item>.md`: leaves
+- `plugins/tddux/skills/tddux-tpp/references/transformations.md`: canonical 14-item list
 
 **Testing (evals, dev tooling):**
-- `.claude/skills/lz-refactor-workspace/`: refactor skill evals + check scripts
-- `.claude/skills/lz-tpp-workspace/`: tpp skill evals
+- `.claude/skills/tddux-refactor-workspace/`: refactor skill evals + check scripts
+- `.claude/skills/tddux-tpp-workspace/`: tpp skill evals
 
 ## Naming Conventions
 
@@ -126,22 +126,22 @@ lz-engineering-claude-plugins/
 
 **Directories:**
 - Catalog: `<source>-catalog` (e.g. `fowler-catalog`, `gof-catalog`)
-- Skill: the bare skill name (`lz-tpp`, `lz-refactor`) since it drives the command
+- Skill: the bare skill name (`tddux-tpp`, `tddux-refactor`) since it drives the command
 - Eval workspace: `<skill-name>-workspace` under `.claude/skills/`
 
 ## Where to Add New Code
 
 **New refactoring / smell / pattern / idiom leaf:**
-- Leaf file: `plugins/lz-tdd/skills/lz-refactor/references/<catalog>/<kebab-name>.md`
+- Leaf file: `plugins/tddux/skills/tddux-refactor/references/<catalog>/<kebab-name>.md`
 - Then add ONE row to that catalog's `README.md`, mirroring the leaf's `Use when:`
   selector verbatim (thin-index invariant)
 - For a smell, also add a recognize-by row to `references/smells.md`
 - Author from oracle-agent facts; gate the draft through `oracle-reviewer` before commit
 
-**New skill in the lz-tdd plugin:**
-- Directory: `plugins/lz-tdd/skills/<skill-name>/SKILL.md` (auto-discovered; no
+**New skill in the tddux plugin:**
+- Directory: `plugins/tddux/skills/<skill-name>/SKILL.md` (auto-discovered; no
   manifest path change needed)
-- Its command becomes `/lz-tdd:<skill-name>` from the directory name
+- Its command becomes `/tddux:<skill-name>` from the directory name
 - Bundle deep content under `<skill-name>/references/`, keep `SKILL.md` < 500 lines
 
 **New plugin in the marketplace:**

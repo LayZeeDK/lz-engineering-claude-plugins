@@ -10,13 +10,13 @@
 ## APIs & External Services
 
 **Distribution platform:**
-- GitHub (`github.com/LayZeeDK/lz-engineering-claude-plugins`) - Hosts the public marketplace. Declared in `plugins/lz-tdd/.claude-plugin/plugin.json` (`homepage`, `repository`). Users add the marketplace by repo slug; no API key required.
+- GitHub (`github.com/tddux/tddux`) - Hosts the public marketplace. Declared in `plugins/tddux/.claude-plugin/plugin.json` (`homepage`, `repository`). Users add the marketplace by repo slug; no API key required.
 
 **Claude Code plugin runtime:**
-- Claude Code plugin/skill system - Consumes `.claude-plugin/marketplace.json` and `plugins/lz-tdd/.claude-plugin/plugin.json`, then loads and auto-triggers the skills. This is the delivery channel, not a called API.
+- Claude Code plugin/skill system - Consumes `.claude-plugin/marketplace.json` and `plugins/tddux/.claude-plugin/plugin.json`, then loads and auto-triggers the skills. This is the delivery channel, not a called API.
 
 **Evaluation-time (local, NON-shipped harness):**
-- Claude Code headless (`claude -p`) - The `.claude/skills/lz-refactor-workspace/` eval harness spawns `claude -p` subprocesses to run trigger and applied-output evals, then grades transcripts (`grade-run.mjs`, `grade-reference.mjs`, `merge-judge.mjs`). Runs only during skill authoring/measurement; never part of the distributed plugin.
+- Claude Code headless (`claude -p`) - The `.claude/skills/tddux-refactor-workspace/` eval harness spawns `claude -p` subprocesses to run trigger and applied-output evals, then grades transcripts (`grade-run.mjs`, `grade-reference.mjs`, `merge-judge.mjs`). Runs only during skill authoring/measurement; never part of the distributed plugin.
 
 ## Data Storage
 
@@ -24,7 +24,7 @@
 - None. No database, ORM, or client anywhere in the repo.
 
 **File Storage:**
-- Local filesystem only. All content is Markdown/JSON in the repo. Eval run byproducts are written to gitignored `results*/`, `run-*/`, and `outputs/` trees under `.claude/skills/lz-refactor-workspace/`.
+- Local filesystem only. All content is Markdown/JSON in the repo. Eval run byproducts are written to gitignored `results*/`, `run-*/`, and `outputs/` trees under `.claude/skills/tddux-refactor-workspace/`.
 
 **Caching:**
 - None (no runtime service to cache).
@@ -58,7 +58,7 @@
 - `skill-creator` plugin - Draft/iterate skills, run trigger + output evals, optimize `description` triggering.
 - `plugin-dev` plugin (v0.1.0) - Scaffolds structure; bundles the `plugin-validator` and `skill-reviewer` agents.
 - `claude plugin validate .` - First-party structural validator (marketplace schema, plugin manifests, skill frontmatter, path-traversal).
-- Repo-local checker battery - `.claude/skills/lz-refactor-workspace/tools/*.mjs` (catalog/consistency gates) + `extract-samples.mjs` (`tsc --strict` on catalog code fences).
+- Repo-local checker battery - `.claude/skills/tddux-refactor-workspace/tools/*.mjs` (catalog/consistency gates) + `extract-samples.mjs` (`tsc --strict` on catalog code fences).
 - Clean-room `.oracle/` subagents - `.claude/agents/oracle.md` and `.claude/agents/oracle-reviewer.md` read gitignored copyrighted source excerpts (`.oracle/`, copied into worktrees via `.worktreeinclude`) to gate authored catalog leaves. Read-only; excerpts never enter the shipped repo.
 
 ## Environment Configuration

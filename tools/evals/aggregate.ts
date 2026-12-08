@@ -142,7 +142,9 @@ export interface AggregateOptions {
 }
 
 // The 95% Wilson score interval of passed/total; [0, 1] when nothing ran. z is the exact 97.5% normal quantile: the
-// rounded 1.96 moves some bounds in the third decimal (3/3 gives 0.438 instead of 0.439).
+// rounded 1.96 moves some bounds in the third decimal (3/3 gives 0.438 instead of 0.439). At n/n and 0/n the end the
+// rate sits on is exact: the general formula misses it by rounding (10/10 gives 0.9999999999999999), which would put
+// an n/n reproduction outside its own n/n record.
 export function wilson(passed: number, total: number, z = 1.959964): readonly [number, number] {
   if (total === 0) {
     return [0, 1];
@@ -152,6 +154,14 @@ export function wilson(passed: number, total: number, z = 1.959964): readonly [n
   const z2 = z * z;
   const centre = (p + z2 / (2 * total)) / (1 + z2 / total);
   const half = (z * Math.sqrt((p * (1 - p)) / total + z2 / (4 * total * total))) / (1 + z2 / total);
+
+  if (passed === total) {
+    return [centre - half, 1];
+  }
+
+  if (passed === 0) {
+    return [0, centre + half];
+  }
 
   return [Math.max(0, centre - half), Math.min(1, centre + half)];
 }

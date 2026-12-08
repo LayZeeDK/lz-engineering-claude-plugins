@@ -113,6 +113,41 @@ test('wilson gives the 95% interval of a pass rate', () => {
   );
 });
 
+test('wilson reaches exactly 1 at n/n and exactly 0 at 0/n', () => {
+  // The general formula gives 0.9999999999999999 at 10/10 and 3.5e-18 at 0/69.
+  for (const n of [1, 3, 5, 6, 10, 15, 25, 40, 69]) {
+    assert.equal(wilson(n, n)[1], 1, `wilson(${String(n)}, ${String(n)}) upper`);
+    assert.equal(wilson(0, n)[0], 0, `wilson(0, ${String(n)}) lower`);
+  }
+});
+
+test('a 10/10 or 0/10 reproduction of a 10/10 or 0/10 record reads inside', () => {
+  const recorded = (passed: number): RecordedCell => ({
+    label: `recorded ${String(passed)}/10`,
+    cell: 'head',
+    model: sonnet,
+    suite: 'trigger-x',
+    tags: [passed === 10 ? 'all' : 'none'],
+    grader: 'skill-fired',
+    unit: 'run',
+    passed,
+    total: 10,
+  });
+  const { setDir, plan } = runSet('record-ends', [
+    ...runs(sonnet, 'trigger-x-01', Array.from({ length: 10 }, () => true), ['all']),
+    ...runs(sonnet, 'trigger-x-02', Array.from({ length: 10 }, () => false), ['none']),
+  ]);
+  const summary = aggregate(setDir, plan, { allowStub: false, record: [recorded(10), recorded(0)] });
+
+  assert.deepEqual(
+    summary.comparisons.map(({ interval, reproduced, inside }) => [interval[0] === 0, interval[1] === 1, reproduced.passed, reproduced.total, inside]),
+    [
+      [false, true, 10, 10, true],
+      [true, false, 0, 10, true],
+    ],
+  );
+});
+
 test('recheckCases lists a case that passes on Sonnet and fails on Opus with fewer than 5 Opus runs', () => {
   const { setDir, plan } = runSet('recheck', [
     ...runs(sonnet, 'trigger-x-01', [true, true, true, false, true]),

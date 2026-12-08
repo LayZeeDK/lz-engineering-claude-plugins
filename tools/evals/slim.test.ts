@@ -414,6 +414,35 @@ test('runScaffold runs bash in the run folder with PATH, a temp HOME and TMPDIR 
   assert.equal(readFileSync(`${rawDir}/scaffold.stderr.txt`, 'utf8'), 'broken\n');
 });
 
+test('runScaffold removes the temp HOME it made, also when the script filled or removed it', () => {
+  const cwd = `${root}/home-cwd`;
+  const rawDir = `${root}/home-raw`;
+  mkdirSync(cwd, { recursive: true });
+  const homeOf = 'printf "%s" "$(cd "$HOME" && (pwd -W 2>/dev/null || pwd))" > home.txt\n';
+
+  runScaffold(Buffer.from(`${homeOf}echo kept > "$HOME/file.txt"\n`), cwd, rawDir, process.env);
+  const filled = readFileSync(`${cwd}/home.txt`, 'utf8');
+  runScaffold(Buffer.from(`${homeOf}rm -rf "$HOME"\n`), cwd, rawDir, process.env);
+  const removed = readFileSync(`${cwd}/home.txt`, 'utf8');
+
+  assert.deepEqual([filled === removed, [filled, removed].map((home) => existsSync(home))], [false, [false, false]]);
+});
+
+test('runScaffold fails naming the spawn error when the bash it names does not exist, and keeps empty output files', () => {
+  const cwd = `${root}/no-bash-cwd`;
+  const rawDir = `${root}/no-bash-raw`;
+  const bash = `${root}/no-such-bash`;
+  mkdirSync(cwd, { recursive: true });
+
+  assert.throws(() => runScaffold(Buffer.from('echo never\n'), cwd, rawDir, { ...process.env, _TDDUX_INTERNAL_EVAL_BASH: bash }), {
+    message: `scaffold ${rawDir}/scaffold.sh exited null (spawnSync ${bash} ENOENT)`,
+  });
+  assert.deepEqual(
+    ['stdout', 'stderr'].map((stream) => readFileSync(`${rawDir}/scaffold.${stream}.txt`, 'utf8')),
+    ['', ''],
+  );
+});
+
 test('runSlimCommand runs the maintainer run-slim.ts under this Node.js unless _TDDUX_INTERNAL_EVAL_RUN_SLIM names another', () => {
   assert.deepEqual(runSlimCommand({}), { file: process.execPath, prefix: [join(homedir(), '.claude/references/slim-claude-p/run-slim.ts')] });
   assert.deepEqual(runSlimCommand({ _TDDUX_INTERNAL_EVAL_RUN_SLIM: 'W:/bin/run-slim' }), { file: 'W:/bin/run-slim', prefix: [] });

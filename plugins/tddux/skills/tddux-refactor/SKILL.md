@@ -152,7 +152,8 @@ request and no skill in this loop owns it; say so plainly and answer directly.
    inside tddux-red's loop, after its GREEN line, is branch (d), whatever the loop's original request
    asked for.
    a. Asking which test to write next -- what test comes next, what a test should assert, how to
-      name it, or whether this is a good test: that is the red step, and the red step is tddux-red.
+      name it, whether this is a good test, or which tests to add to code that already works (each
+      such test is a pin): that is the red step, and the red step is tddux-red.
    b. Asking to make a failing test pass -- which minimal change turns this red test green: that
       is the green step, and the green step is tddux-tpp.
    c. Asking to add a new behavior, or to change what working code does, before any test covers

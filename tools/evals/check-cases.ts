@@ -12,16 +12,14 @@ import { isRecord, readJson } from './guards.ts';
 import { git } from './stage.ts';
 
 // The prompt.md frontmatter keys the `claude plugin eval` loader accepts (measured 2026-11-25; an unknown key fails at
-// load time). The harness passes model and runs per run, so a case may not set them.
-const loaderKeys = [
+// load time), but for model and runs: the harness passes those per run, so a case may not set them.
+const caseKeys = new Set([
   'schema_version',
   'name',
   'description',
   'tags',
   'plugins',
-  'runs',
   'expected_outcome',
-  'model',
   'max_turns',
   'timeout_seconds',
   'allowed_tools',
@@ -30,19 +28,19 @@ const loaderKeys = [
   'growthbook_overrides',
   'append_system_prompt',
   'env',
-];
-const caseKeys = new Set(loaderKeys.filter((key) => key !== 'model' && key !== 'runs'));
+]);
 
 export const publicContact = 'larsbrinknielsen@gmail.com';
 export const emailShaped = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}/g;
 const drivePath = /(?<![A-Za-z0-9])[A-Za-z]:[\\/][^\s"'`)]*/g;
 const rootedPath = /(?<![\w.~:\\-])\/(?:home|Users|root|mnt|tmp|[A-Za-z])\//;
 
-// The stable form of a grader definition: every field but the name, keys sorted.
+// The stable form of a grader definition: every field but the name, keys sorted. An entry sorts by its "key,value"
+// text, which orders the entries by key, since no field name is the start of another.
 export function graderKey(def: GraderDef): string {
   const fields = Object.entries(def)
     .filter(([key]) => key !== 'name')
-    .sort(([a], [b]) => (a < b ? -1 : 1));
+    .sort();
 
   return JSON.stringify(Object.fromEntries(fields));
 }
@@ -67,11 +65,10 @@ function message(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-// A path relative to the repository, with forward slashes, for problem lines.
+// A path relative to the repository, for problem lines; text that does not start with the repository stays as it is.
+// Every path here is built from the repository path, which evalRepo gives with forward slashes.
 function shown(repo: string, path: string): string {
-  const normal = path.replaceAll('\\', '/');
-
-  return normal.startsWith(`${repo}/`) ? normal.slice(repo.length + 1) : normal;
+  return path.startsWith(`${repo}/`) ? path.slice(repo.length + 1) : path;
 }
 
 function subfolders(dir: string): string[] {
@@ -137,9 +134,9 @@ function readCase(repo: string, suite: Suite, name: string, problems: string[]):
       problems.push(`${where}/prompt.md: frontmatter key ${key} is not one the harness lets a case set`);
     }
 
-    const { tags = [] } = data;
+    const { tags } = data;
 
-    if (!Array.isArray(tags)) {
+    if (tags !== undefined && !Array.isArray(tags)) {
       problems.push(`${where}/prompt.md: tags must be a list`);
     }
   } catch (error) {
@@ -173,7 +170,7 @@ function templateNames(repo: string): Set<string> {
   const file = `${repo}/evals/tddux-apply/templates.json`;
   const value = existsSync(file) ? readJson(file) : {};
 
-  return new Set(isRecord(value) ? Object.keys(value) : []);
+  return new Set(Object.keys(isRecord(value) ? value : {}));
 }
 
 function readSuites(repo: string, problems: string[]): Suite[] {
@@ -200,22 +197,21 @@ function readSuites(repo: string, problems: string[]): Suite[] {
 }
 
 // Whether a tool_used Skill grader's input_match accepts a call of the skill, plain or plugin-qualified; fired and
-// quiet graders both count, since an explicit invoke decides them.
+// quiet graders both count, since an explicit invoke decides them. A Skill grader with no input_match counts every
+// skill, so it names none: (?!) matches nothing. Only a tool_used grader has a tool.
 function namesSkill(def: GraderDef, skill: string): boolean {
-  if (def.type !== 'tool_used' || def.tool !== 'Skill' || def.inputMatch === null) {
+  if (def.tool !== 'Skill') {
     return false;
   }
 
-  const match = new RegExp(def.inputMatch);
+  const match = new RegExp(def.inputMatch ?? '(?!)');
 
   return match.test(JSON.stringify({ skill })) || match.test(JSON.stringify({ skill: `tddux:${skill}` }));
 }
 
+// Both sides come from readGraders in name order, and filtering keeps that order.
 function graderSet(defs: readonly GraderDef[]): string {
-  return defs
-    .map((def) => `${def.name} ${graderKey(def)}`)
-    .sort()
-    .join('\n');
+  return JSON.stringify(defs.map((def) => [def.name, graderKey(def)]));
 }
 
 function checkTwins(repo: string, suites: readonly Suite[], cases: readonly LintCase[], problems: string[]): void {
@@ -287,7 +283,7 @@ function fixtureGrader(value: unknown): GraderDef {
     target = 'last_message',
   } = value;
   const text = (field: unknown): field is string | null => field === null || typeof field === 'string';
-  const whole = (field: unknown): field is number => typeof field === 'number' && Number.isInteger(field) && field >= 0;
+  const whole = (field: unknown): field is number => Number.isInteger(field) && Number(field) >= 0;
 
   if (
     (type !== 'regex' && type !== 'tool_used') ||
@@ -303,6 +299,7 @@ function fixtureGrader(value: unknown): GraderDef {
     throw new Error('grader fields have the wrong type');
   }
 
+  // Stryker disable next-line StringLiteral: graderKey leaves the name out, and checkFixtures reads only passed from the verdict that carries it
   return { name: 'fixture', type, pattern, flags, tool, inputMatch, min, max, arm, target };
 }
 
@@ -318,14 +315,15 @@ function fixtureEvidence(value: unknown, what: string): Evidence {
       throw new Error(`${what} evidence tool call ${String(index)} has no name`);
     }
 
-    return { id: `fixture-${String(index)}`, name: call['name'], input: call['input'] ?? null, isError: false, denied: false, exitCode: null };
+    // Stryker disable next-line BooleanLiteral: gradeRun counts a call by its name and input only, so isError and denied change no verdict
+    return { id: String(index), name: call['name'], input: call['input'] ?? null, isError: false, denied: false, exitCode: null };
   });
 
   return { calls, lastMessage: value['lastMessage'], trace };
 }
 
-// Grades each fixture's pass and fail evidence and gives back the grader keys the fixtures cover.
-function checkFixtures(repo: string, problems: string[]): Set<string> {
+// Grades each fixture's pass and fail evidence and gives back the grader keys the fixtures cover and the fixture count.
+function checkFixtures(repo: string, problems: string[]): { readonly covered: Set<string>; readonly count: number } {
   const dir = `${repo}/evals/fixtures/graders`;
   const covered = new Set<string>();
   const files = existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith('.json')).sort() : [];
@@ -363,7 +361,7 @@ function checkFixtures(repo: string, problems: string[]): Set<string> {
     }
   }
 
-  return covered;
+  return { covered, count: files.length };
 }
 
 export function lintCases(repo: string): LintReport {
@@ -392,7 +390,7 @@ export function lintCases(repo: string): LintReport {
   }
 
   checkTwins(repo, suites, cases, problems);
-  const covered = checkFixtures(repo, problems);
+  const { covered, count: fixtures } = checkFixtures(repo, problems);
   const used = new Map<string, string>();
 
   for (const lintCase of cases) {
@@ -424,16 +422,16 @@ export function lintCases(repo: string): LintReport {
   }
 
   checkFiles(repo, problems);
-  const fixtures = existsSync(`${repo}/evals/fixtures/graders`)
-    ? readdirSync(`${repo}/evals/fixtures/graders`).filter((name) => name.endsWith('.json')).length
-    : 0;
 
   return { problems, suites: suites.length, cases: cases.length, graders: used.size, fixtures };
 }
 
-// Stryker disable all: command-line entry; check-cases.test.ts calls lintCases in-process
 // Below Node.js 22.18.0 import.meta.main is undefined, which would skip the lint and exit 0.
+// Stryker disable next-line ConditionalExpression: the guard is true only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
+// Stryker disable next-line BlockStatement: the block runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
 if (typeof import.meta.main !== 'boolean') {
+  // Stryker disable next-line StringLiteral: the message is thrown only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
+  // Stryker disable next-line CallExpression: the throw runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
   throw new Error('check-cases.ts needs Node.js >= 22.18.0 (import.meta.main)');
 }
 
@@ -452,4 +450,3 @@ if (import.meta.main) {
     );
   }
 }
-// Stryker restore all

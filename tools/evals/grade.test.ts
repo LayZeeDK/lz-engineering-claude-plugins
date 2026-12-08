@@ -12,6 +12,7 @@ import {
   gradeRun,
   projectFolder,
   readGrader,
+  readGraders,
   readRecordedGraders,
   runEvidence,
   sessionTranscripts,
@@ -99,6 +100,74 @@ test('readGrader reads tool_used and regex graders with their defaults, named af
 
 test('readGrader reads a regex grader with target: trace', () => {
   assert.equal(grader('wrote', ['type: regex', "pattern: 'x'", 'target: trace']).target, 'trace');
+});
+
+test('readGrader reads the arm of a regex grader', () => {
+  assert.equal(grader('armed-regex', ['type: regex', "pattern: 'x'", 'arm: with-only']).arm, 'with-only');
+});
+
+test('readGrader names every unknown key, and a field of the wrong type, in its refusal', () => {
+  assert.throws(() => grader('two-unknown', ['type: regex', 'pattern: x', 'weight: 2', 'path: y']), /two-unknown\.md: unknown grader keys weight, path$/);
+  assert.throws(() => grader('number-pattern', ['type: regex', 'pattern: 3']), /number-pattern\.md: pattern must be a string$/);
+});
+
+// Names whose UTF-16 order (the order sort() gives) differs from their UTF-8 byte order (the order git, and libuv on
+// Linux, list them in): U+1F600 sorts before U+FF61 in UTF-16 and after it in UTF-8.
+const astral = String.fromCodePoint(0x1f600);
+const late = String.fromCodePoint(0xff61);
+
+test('readGraders reads the .md files of a case in sorted order and skips any other file', () => {
+  const caseDir = `${root}/sorted-case`;
+
+  for (const name of [late, astral]) {
+    put(`${caseDir}/graders/${name}.md`, '---\ntype: tool_used\ntool: Skill\n---\n');
+  }
+
+  put(`${caseDir}/graders/notes.txt`, 'not a grader\n');
+
+  assert.deepEqual(readGraders(caseDir).map(({ name }) => name), [astral, late]);
+  assert.deepEqual(readGraders(`${root}/no-such-case`), []);
+});
+
+test('readRecordedGraders reads the .md graders of the recorded tree in sorted order and refuses a path below a case', () => {
+  const repo = `${root}/recorded-sorted`;
+
+  for (const name of [late, astral]) {
+    put(`${repo}/evals/tddux/s/c/graders/${name}.md`, '---\ntype: tool_used\ntool: Skill\n---\n');
+  }
+
+  put(`${repo}/evals/tddux/s/c/graders/notes.txt`, 'not a grader\n');
+  git(repo, ['init', '-q']);
+  git(repo, ['add', '.']);
+  const casesTree = `${git(repo, ['write-tree', '--prefix=evals/tddux/'])}+none`;
+
+  // A non-ASCII name is read too, as readGraders reads it from the working tree.
+  assert.deepEqual(readRecordedGraders(`${repo}/evals/tddux/s/c`, casesTree).map(({ name }) => name), [astral, late]);
+  assert.throws(() => readRecordedGraders(`${repo}/evals/tddux/s/c/graders`, casesTree), {
+    message: `${repo}/evals/tddux/s/c/graders: cannot read its graders from the cases tree ${casesTree}`,
+  });
+});
+
+const regexDef: GraderDef = {
+  name: 'r',
+  type: 'regex',
+  pattern: null,
+  flags: '',
+  tool: null,
+  inputMatch: null,
+  min: 1,
+  max: null,
+  arm: null,
+  target: 'last_message',
+};
+
+test('a grader definition with no pattern or no tool, as a check-cases fixture may give, reads them as empty', () => {
+  const verdict = (def: GraderDef, evidence: Parameters<typeof gradeRun>[1]): boolean | undefined => gradeRun([def], evidence)[0]?.passed;
+
+  assert.equal(verdict(regexDef, { calls: [], lastMessage: 'anything' }), true);
+  assert.equal(verdict({ ...regexDef, pattern: '^$', target: 'trace' }, { calls: [], lastMessage: 'x' }), true);
+  assert.equal(verdict({ ...regexDef, type: 'tool_used' }, { calls: [call('', {})], lastMessage: '' }), true);
+  assert.equal(verdict({ ...regexDef, type: 'tool_used' }, { calls: [call('Stryker was here!', {})], lastMessage: '' }), false);
 });
 
 test('readGrader refuses a type or key the model does not hold, naming the file', () => {
@@ -567,3 +636,93 @@ muirTestEach(['old-plugin', 'new-plugin'])(
     assert.throws(() => readRecordedGraders(`${repo}/evals/${rootName}/s/c`, trees[0] ?? ''), /cannot read its graders from the cases tree/);
   },
 );
+
+test('sessionTranscripts lists the subagent transcripts in sorted order', () => {
+  const projects = `${root}/projects-sorted`;
+  const folder = `${projects}/${projectFolder('S:/sorted')}`;
+  put(`${folder}/${sessionA}/subagents/${late}.jsonl`, '{}\n');
+  put(`${folder}/${sessionA}/subagents/${astral}.jsonl`, '{}\n');
+
+  assert.deepEqual(sessionTranscripts(projects, 'S:/sorted', sessionA).slice(1), [
+    `${folder}/${sessionA}/subagents/${astral}.jsonl`,
+    `${folder}/${sessionA}/subagents/${late}.jsonl`,
+  ]);
+});
+
+test('runEvidence refuses a slim run whose --out files name no session', () => {
+  const runDir = `${root}/no-session-run`;
+  put(`${runDir}/raw/result.json`, JSON.stringify({ cwd: 'S:/x', args: [], prompt: 'x', status: 1, ms: 1, stdout: '', stderr: 'crashed' }));
+
+  assert.throws(() => runEvidence(runDir, `${root}/projects-none`), { message: 'no session id in any --out file' });
+});
+
+test('runEvidence reads an empty reply when the latest result has no text', () => {
+  const projects = `${root}/projects-no-text`;
+  const cwd = 'S:/slim/runs/no-text';
+  const runDir = `${root}/no-text-run`;
+  const result = { type: 'result', is_error: true, session_id: sessionA, modelUsage: {} };
+  put(`${runDir}/raw/result.json`, JSON.stringify({ cwd, args: [], prompt: 'x', status: 1, ms: 1, stdout: JSON.stringify(result), stderr: '' }));
+  put(`${projects}/${projectFolder(cwd)}/${sessionA}.jsonl`, lines(toolUse('w1', 'Write', { file_path: 'a.ts' })));
+
+  assert.deepEqual(runEvidence(runDir, projects), { calls: toolCalls(toolUse('w1', 'Write', { file_path: 'a.ts' })), lastMessage: '' });
+});
+
+test('traceEvidence reads an empty last message from a trace with no result entry', () => {
+  assert.equal(traceEvidence(lines(toolUse('w1', 'Write', { file_path: 'a.ts' }))).lastMessage, '');
+});
+
+test('crosscheckRunSet skips slim runs and unfinished runs, and names why it could not check each other arm', () => {
+  const stageRoot = `${root}/stage-reasons`;
+  const caseDir = `${caseTarget(stageRoot, 'a'.repeat(40), staged)}/evals/trigger-red-01`;
+  put(`${caseDir}/graders/fired.md`, ['---', ...skillFired, '---', ''].join('\n'));
+  put(`${caseDir}/graders/spare.md`, ['---', 'type: tool_used', 'tool: Edit', '---', ''].join('\n'));
+  const fired = trace(toolUse('s1', 'Skill', { skill: 'tddux:tddux-red' }), 'done');
+  const runOf = (name: string): PlannedRun => plannedRun(`${root}/set-reasons/head/m/${name}/run-1`, 'trigger-red-01');
+  const finished = (run: PlannedRun, result: unknown, traced = true): PlannedRun => {
+    put(`${run.runDir}/result.json`, JSON.stringify(result));
+
+    if (traced) {
+      put(`${run.runDir}/raw/trace-with.jsonl`, fired);
+    }
+
+    return run;
+  };
+  const withArm = (run: PlannedRun, arm: unknown): unknown => ({ ...pluginResult(run, {}, {}), arms: { with: arm, without: [] } });
+  const untraced = runOf('untraced');
+  const noRef = { ...runOf('no-ref'), ref: null };
+  const noTree = runOf('no-tree');
+  const slim = runOf('slim');
+  const runs = [
+    finished(untraced, pluginResult(untraced, { fired: true }, {}), false),
+    finished(noRef, pluginResult(noRef, { fired: true }, {})),
+    finished(noTree, { ...pluginResult(noTree, { fired: true }, {}), casesTree: null }),
+    finished(runOf('not-list'), withArm(runOf('not-list'), 'x')),
+    finished(runOf('not-record'), withArm(runOf('not-record'), [1])),
+    finished(runOf('no-name'), withArm(runOf('no-name'), [{ passed: true }])),
+    finished(runOf('no-passed'), withArm(runOf('no-passed'), [{ name: 'fired' }])),
+    finished(runOf('two-unmodelled'), pluginResult(runOf('two-unmodelled'), { ghost: true, phantom: false }, {})),
+    finished(runOf('one-unmodelled'), pluginResult(runOf('one-unmodelled'), { fired: true, ghost: true }, {})),
+    finished(runOf('unreported'), pluginResult(runOf('unreported'), { fired: true }, {})),
+    finished({ ...slim, suite: { ...slim.suite, backend: 'slim' } }, pluginResult(slim, { fired: false }, {})),
+    runOf('unfinished'),
+  ];
+
+  assert.deepEqual(crosscheckRunSet(runs, stageRoot), {
+    agree: 1,
+    disagree: [],
+    unchecked: [
+      { run: untraced.runDir, reason: `with: no copied trace ${untraced.runDir}/raw/trace-with.jsonl` },
+      { run: noRef.runDir, reason: 'with: the run has no ref, so it has no staged case' },
+      {
+        run: noTree.runDir,
+        reason: "with: no stage holds the cases tree  the result records; stage the run's commit with those cases",
+      },
+      { run: runOf('not-list').runDir, reason: 'with: arm verdicts are not a list' },
+      { run: runOf('not-record').runDir, reason: 'with: an arm verdict has no name or passed' },
+      { run: runOf('no-name').runDir, reason: 'with: an arm verdict has no name or passed' },
+      { run: runOf('no-passed').runDir, reason: 'with: an arm verdict has no name or passed' },
+      { run: runOf('two-unmodelled').runDir, reason: 'with: the staged case has no modelled grader ghost, phantom' },
+      { run: runOf('one-unmodelled').runDir, reason: 'with: the staged case has no modelled grader ghost' },
+    ],
+  });
+});

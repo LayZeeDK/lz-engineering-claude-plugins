@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
@@ -155,7 +156,7 @@ test('a non-ASCII byte or a foreign email-shaped token is a problem naming file 
   );
 });
 
-muirTestEach(['C:/Users/x/file.ts', 'D:\\\\projects\\\\x', '/home/x/y', 'D:/tmpx/y'])(
+muirTestEach(['C:/Users/x/file.ts', 'D:\\\\projects\\\\x', '/home/x/y', 'D:/tmpx/y', '/c/x/y', 'C:/a/d:/tmp/b'])(
   'the absolute path %s outside D:/tmp/ is a problem naming file and line',
   (path) => {
     const abs = cleanRepo();
@@ -263,4 +264,330 @@ test('an unreadable suite.json or grader is a problem, not a crash', () => {
 
   expectProblem(repo, /unknown keys skil/);
   expectProblem(repo, /judge\.md: grader type llm/);
+});
+
+test('a relative path with one-letter folders and an email domain of two letters are read as what they are', () => {
+  const repo = cleanRepo();
+  put(`${repo}/evals/notes.md`, `see src/a/b and a.b/c/d\nor someone${'@'}ab.cd\n`);
+
+  assert.deepEqual(
+    problems(repo).filter((problem) => problem.includes('notes.md')),
+    ['evals/notes.md:2: an email-shaped token other than the public contact'],
+  );
+});
+
+const loaderKeys = [
+  'schema_version',
+  'name',
+  'description',
+  'tags',
+  'plugins',
+  'expected_outcome',
+  'max_turns',
+  'timeout_seconds',
+  'allowed_tools',
+  'disallowed_tools',
+  'artifact_publish',
+  'growthbook_overrides',
+  'append_system_prompt',
+  'env',
+];
+
+muirTestEach(loaderKeys)('a prompt.md may set the loader key %s', (key) => {
+  const repo = cleanRepo();
+  promptFile(`${repo}/evals/tddux/doing-x/doing-x-01/prompt.md`, 'write a test.\n', [key === 'tags' ? 'tags: [doing]' : `${key}: x`]);
+
+  assert.deepEqual(problems(repo), []);
+});
+
+test('a prompt.md may leave out tags, and tags that are not a list are a problem', () => {
+  const repo = cleanRepo();
+  promptFile(`${repo}/evals/tddux/doing-x/doing-x-01/prompt.md`, 'write a test.\n', ['max_turns: 3']);
+  assert.deepEqual(problems(repo), []);
+
+  promptFile(`${repo}/evals/tddux/doing-x/doing-x-01/prompt.md`, 'write a test.\n', ['tags: doing']);
+  assert.deepEqual(problems(repo), ['evals/tddux/doing-x/doing-x-01/prompt.md: tags must be a list']);
+});
+
+test('a prompt.md that cannot be read is a problem, and the case body reads as empty', () => {
+  const repo = cleanRepo();
+  put(`${repo}/evals/tddux/doing-x/doing-x-01/prompt.md`, '---\nmax_turns: 3\n');
+  put(`${repo}/evals/tddux/doing-x-invoke/doing-x-invoke-01/prompt.md`, '/tddux:tddux-red ');
+
+  assert.deepEqual(problems(repo), ['evals/tddux/doing-x/doing-x-01/prompt.md: frontmatter has no closing --- line']);
+});
+
+// Names whose UTF-16 order (the order sort() gives) differs from their UTF-8 byte order (the order git, and libuv on
+// Linux, list them in): U+1F600 sorts before U+FF61 in UTF-16 and after it in UTF-8.
+const astral = String.fromCodePoint(0x1f600);
+const late = String.fromCodePoint(0xff61);
+
+test('case folders, fixtures and files are checked in sorted order, a case folder without prompt.md being a problem', () => {
+  const repo = cleanRepo();
+
+  for (const name of [late, astral]) {
+    mkdirSync(`${repo}/evals/tddux/doing-x/${name}`);
+    put(`${repo}/evals/fixtures/graders/${name}.json`, '[]\n');
+    put(`${repo}/evals/${name}.md`, `x${String.fromCharCode(0xe9)}\n`);
+  }
+
+  const caseProblems = (name: string): string[] => [
+    `evals/tddux/doing-x/${name}: case ${name} must start with doing-x- and use only a-z, 0-9 and -`,
+    `evals/tddux/doing-x/${name}: case folder has no prompt.md`,
+  ];
+
+  assert.deepEqual(lintCases(repo), {
+    problems: [
+      ...caseProblems(astral),
+      ...caseProblems(late),
+      `evals/fixtures/graders/${astral}.json: not a JSON object`,
+      `evals/fixtures/graders/${late}.json: not a JSON object`,
+      `evals/${astral}.md:1: non-ASCII byte`,
+      `evals/${late}.md:1: non-ASCII byte`,
+    ],
+    suites: 3,
+    cases: 3,
+    graders: 2,
+    fixtures: 4,
+  });
+});
+
+test('a case name with a character outside a-z, 0-9 and - at its start or end is a problem', () => {
+  const repo = cleanRepo();
+
+  for (const name of ['doing-x-A1', 'doing-x-1A']) {
+    promptFile(`${repo}/evals/tddux/doing-x/${name}/prompt.md`, 'x\n');
+  }
+
+  assert.deepEqual(
+    problems(repo).filter((problem) => problem.includes('must start')),
+    ['doing-x-1A', 'doing-x-A1'].map((name) => `evals/tddux/doing-x/${name}: case ${name} must start with doing-x- and use only a-z, 0-9 and -`),
+  );
+});
+
+test('a tree with no evals/tddux-apply folder, or a folder without suite.json among the suites, is no problem', () => {
+  const repo = cleanRepo();
+  rmSync(`${repo}/evals/tddux-apply`, { recursive: true });
+  put(`${repo}/evals/tddux/notes/readme.md`, 'not a suite\n');
+
+  assert.deepEqual(lintCases(repo), { problems: [], suites: 2, cases: 2, graders: 2, fixtures: 2 });
+});
+
+test('a scaffold script name outside the plain characters, and an unreadable case.yaml, are problems', () => {
+  const caseDir = (repo: string): string => `${repo}/evals/tddux-apply/apply-x/apply-x-01`;
+
+  for (const script of ['a b.sh', 'a.sh b']) {
+    const repo = cleanRepo();
+    put(`${caseDir(repo)}/case.yaml`, `schema_version: "1.1"\ncontext:\n  scaffold_script: ${script}\n`);
+    put(`${caseDir(repo)}/${script}`, 'echo ok\n');
+    assert.deepEqual(problems(repo), [`evals/tddux-apply/apply-x/apply-x-01: scaffold_script ${script} is missing from the case folder`]);
+  }
+
+  const repo = cleanRepo();
+  put(`${caseDir(repo)}/case.yaml`, 'bogus: 1\n');
+  assert.deepEqual(problems(repo), ['evals/tddux-apply/apply-x/apply-x-01/case.yaml: case.yaml line 1 "bogus: 1" is not a field the harness reads']);
+});
+
+test('a templates.json that is not an object names no template', () => {
+  const repo = cleanRepo();
+  put(`${repo}/evals/tddux-apply/templates.json`, 'null\n');
+
+  assert.deepEqual(problems(repo), ['evals/tddux-apply/apply-x: target kata is not in templates.json']);
+});
+
+test('a grader file that cannot be read is a problem in its own words', () => {
+  const repo = cleanRepo();
+  put(`${repo}/evals/tddux-apply/apply-x/apply-x-01/graders/broken.md`, '---\ntype: regex\n');
+
+  assert.deepEqual(problems(repo), ['frontmatter has no closing --- line']);
+});
+
+// A Skill grader a natural case gets (its input_match, or none), the pass and fail evidence of its fixture, and whether
+// the invoke twin keeps it.
+const twinGraders: ReadonlyArray<[string, string | null, unknown, unknown, boolean]> = [
+  ['the plain skill name only', '"skill":"tddux-red"', skillCall('tddux-red'), skillCall('tddux:tddux-red'), false],
+  ['the plugin-qualified name only', '"tddux:tddux-red"', skillCall('tddux:tddux-red'), skillCall('tddux-red'), false],
+  ['another skill', '"tddux-tpp"', skillCall('tddux-tpp'), skillCall('tddux-red'), true],
+  ['any skill', null, skillCall('tddux-red'), { toolCalls: [], lastMessage: '' }, true],
+];
+
+muirTestEach(twinGraders)('the invoke twin keeps or drops a Skill grader matching %s by whether it names the skill', (_label, inputMatch, pass, fail, kept) => {
+  const repo = cleanRepo();
+  const tddux = `${repo}/evals/tddux`;
+  const lines = ['type: tool_used', 'tool: Skill', ...(inputMatch === null ? [] : [`input_match: '${inputMatch}'`])];
+  graderFile(`${tddux}/doing-x/doing-x-01/graders/extra.md`, lines);
+
+  if (kept) {
+    graderFile(`${tddux}/doing-x-invoke/doing-x-invoke-01/graders/extra.md`, lines);
+  }
+
+  fixture(`${repo}/evals/fixtures/graders/extra.json`, { type: 'tool_used', tool: 'Skill', ...(inputMatch === null ? {} : { inputMatch }) }, pass, fail);
+
+  assert.deepEqual(problems(repo), []);
+});
+
+test('a non-Skill grader matching the skill text stays in the invoke twin', () => {
+  const repo = cleanRepo();
+  const lines = ['type: tool_used', 'tool: Read', "input_match: 'tddux-red'"];
+  graderFile(`${repo}/evals/tddux/doing-x/doing-x-01/graders/read.md`, lines);
+  graderFile(`${repo}/evals/tddux/doing-x-invoke/doing-x-invoke-01/graders/read.md`, lines);
+  fixture(
+    `${repo}/evals/fixtures/graders/read.json`,
+    { type: 'tool_used', tool: 'Read', inputMatch: 'tddux-red' },
+    { toolCalls: [{ name: 'Read', input: { file_path: 'tddux-red/SKILL.md' } }], lastMessage: '' },
+    { toolCalls: [], lastMessage: '' },
+  );
+
+  assert.deepEqual(problems(repo), []);
+});
+
+test('an invoke twin of another skill, a twin per natural case, and a twin with no natural case', () => {
+  const otherSkill = cleanRepo();
+  put(`${otherSkill}/evals/tddux/doing-x-invoke/suite.json`, '{"backend":"plugin-eval","skill":"tddux-tpp"}\n');
+  assert.deepEqual(problems(otherSkill), [
+    'evals/tddux/doing-x: invokeTwin doing-x-invoke must be a suite with the same skill, and skill must be set',
+  ]);
+
+  const two = cleanRepo();
+  const tddux = `${two}/evals/tddux`;
+  promptFile(`${tddux}/doing-x/doing-x-02/prompt.md`, 'write two tests.\n');
+  graderFile(`${tddux}/doing-x/doing-x-02/graders/wrote.md`, wrote);
+  promptFile(`${tddux}/doing-x-invoke/doing-x-invoke-02/prompt.md`, '/tddux:tddux-red write two tests.\n');
+  graderFile(`${tddux}/doing-x-invoke/doing-x-invoke-02/graders/wrote.md`, wrote);
+  assert.deepEqual(problems(two), []);
+
+  rmSync(`${tddux}/doing-x/doing-x-02`, { recursive: true });
+  assert.deepEqual(problems(two), ['evals/tddux/doing-x-invoke/doing-x-invoke-02: twin case has no natural case in doing-x']);
+});
+
+test('a twin grader with the natural grader name but another definition is a problem', () => {
+  const repo = cleanRepo();
+  graderFile(`${repo}/evals/tddux/doing-x-invoke/doing-x-invoke-01/graders/wrote.md`, ['type: tool_used', 'tool: Write', "input_match: 'b\\.test\\.ts'"]);
+
+  assert.deepEqual(
+    problems(repo).filter((problem) => problem.includes('graders must be')),
+    ['evals/tddux/doing-x-invoke/doing-x-invoke-01: graders must be the doing-x-01 graders minus its tddux-red Skill graders'],
+  );
+});
+
+test('a slim suite may grade a call of either of two tools, and a plugin-eval suite may grade its trace', () => {
+  const repo = cleanRepo();
+  const either = ['type: tool_used', "tool: 'Edit|Write'", "input_match: 'a\\.test\\.ts'"];
+  graderFile(`${repo}/evals/tddux-apply/apply-x/apply-x-01/graders/wrote.md`, either);
+  const traced = ['type: regex', "pattern: 'a\\.test\\.ts'", 'target: trace'];
+  graderFile(`${repo}/evals/tddux/doing-x/doing-x-01/graders/traced.md`, traced);
+  graderFile(`${repo}/evals/tddux/doing-x-invoke/doing-x-invoke-01/graders/traced.md`, traced);
+
+  assert.deepEqual(
+    problems(repo).filter((problem) => !problem.includes('has no fixture')),
+    [],
+  );
+});
+
+test('a grader definition with no fixture is reported once, at the first case that uses it', () => {
+  const repo = cleanRepo();
+  rmSync(`${repo}/evals/fixtures/graders/wrote-a-test.json`);
+  const key = graderKey({
+    name: 'wrote',
+    type: 'tool_used',
+    pattern: null,
+    flags: '',
+    tool: 'Write',
+    inputMatch: 'a\\.test\\.ts',
+    min: 1,
+    max: null,
+    arm: null,
+    target: 'last_message',
+  });
+
+  assert.deepEqual(problems(repo), [`evals/tddux/doing-x/doing-x-01/graders/wrote.md: grader wrote has no fixture in evals/fixtures/graders: ${key}`]);
+});
+
+test('a tree with no fixtures folder counts no fixtures', () => {
+  const repo = cleanRepo();
+  rmSync(`${repo}/evals/fixtures`, { recursive: true });
+  const report = lintCases(repo);
+
+  assert.deepEqual([report.fixtures, report.problems.length, report.problems.every((problem) => problem.includes('has no fixture'))], [0, 2, true]);
+});
+
+test('each fixture is read with every grader field, and each way one can be wrong is a problem naming it', () => {
+  const repo = cleanRepo();
+  const dir = `${repo}/evals/fixtures/graders`;
+  const none = { toolCalls: [], lastMessage: '' };
+  const said = (lastMessage: string): unknown => ({ toolCalls: [], lastMessage });
+  fixture(`${dir}/a-all-tool.json`, { type: 'tool_used', tool: 'Write', inputMatch: 'a\\.test\\.ts', flags: '', min: 0, max: 0, arm: 'both' }, none, writeCall('a.test.ts'));
+  fixture(`${dir}/b-all-regex.json`, { type: 'regex', pattern: 'red', flags: 'i', arm: 'with-only', target: 'last_message' }, said('RED'), said('blue'));
+  fixture(`${dir}/c-negative.json`, { type: 'tool_used', tool: 'Write', min: -1 }, none, none);
+  put(`${dir}/d-not-object.json`, JSON.stringify({ grader: [], pass: none, fail: none }));
+  fixture(`${dir}/e-unknown.json`, { type: 'regex', pattern: 'x', weight: 1, x: 2 }, none, none);
+  fixture(`${dir}/e-unknown-one.json`, { type: 'regex', pattern: 'x', weight: 1 }, none, none);
+  fixture(`${dir}/f-pattern-number.json`, { type: 'regex', pattern: 3 }, none, none);
+  fixture(`${dir}/g-null-pattern.json`, { type: 'regex' }, said('x'), said('y'));
+  fixture(`${dir}/h-trace-default.json`, { type: 'regex', pattern: '^$', target: 'trace' }, none, { ...none, trace: 'x' });
+  fixture(`${dir}/i-shape.json`, { type: 'regex', pattern: 'x' }, { toolCalls: [] }, none);
+  fixture(`${dir}/j-no-name.json`, { type: 'tool_used', tool: 'Write' }, writeCall('a.ts'), { toolCalls: [{ input: {} }], lastMessage: '' });
+  fixture(`${dir}/z-dup.json`, { type: 'tool_used', tool: 'Write', inputMatch: 'a\\.test\\.ts' }, writeCall('a.test.ts'), writeCall('b.test.ts'));
+  put(`${dir}/README.md`, 'not a fixture\n');
+  const at = (name: string, problem: string): string => `evals/fixtures/graders/${name}.json: ${problem}`;
+
+  assert.deepEqual(lintCases(repo), {
+    problems: [
+      at('c-negative', 'grader fields have the wrong type'),
+      at('d-not-object', 'grader is not a JSON object'),
+      at('e-unknown-one', 'unknown grader fields weight'),
+      at('e-unknown', 'unknown grader fields weight, x'),
+      at('f-pattern-number', 'grader fields have the wrong type'),
+      at('g-null-pattern', 'the fail evidence passes the grader'),
+      at('i-shape', 'pass evidence must be {"toolCalls": [...], "lastMessage": "...", "trace": "..." (optional)}'),
+      at('j-no-name', 'fail evidence tool call 0 has no name'),
+      at('z-dup', 'a second fixture for one grader definition'),
+    ],
+    suites: 3,
+    cases: 3,
+    graders: 2,
+    fixtures: 14,
+  });
+});
+
+const checker = new URL('check-cases.ts', import.meta.url);
+
+// The lint run as a script, with the test's environment naming the fixture repository.
+function script(repo: string): { status: number | null; stdout: string } {
+  const { status, stdout } = spawnSync(process.execPath, [fileURLToPath(checker)], {
+    encoding: 'utf8',
+    env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: repo },
+  });
+
+  return { status, stdout };
+}
+
+test('run as a script on a clean tree, the lint prints the OK line with its counts and exits 0', () => {
+  assert.deepEqual(script(cleanRepo()), {
+    status: 0,
+    stdout: 'check-cases: OK - 3 suites, 3 cases, 2 grader definitions, 2 fixtures\n',
+  });
+});
+
+test('run as a script on a tree with problems, the lint prints one line per problem and exits 1', () => {
+  const repo = cleanRepo();
+  put(`${repo}/evals/notes.md`, `ok\nsmart ${String.fromCharCode(0x2019)} quote\n`);
+  assert.deepEqual(script(repo), { status: 1, stdout: 'evals/notes.md:2: non-ASCII byte\n' });
+
+  put(`${repo}/evals/notes.md`, `ok\nsmart ${String.fromCharCode(0x2019)} quote\nbad C:/Users/x\n`);
+  assert.deepEqual(script(repo), {
+    status: 1,
+    stdout: 'evals/notes.md:2: non-ASCII byte\nevals/notes.md:3: absolute path outside D:/tmp/\n',
+  });
+});
+
+test('imported, not run, the lint prints nothing and leaves the exit status alone', () => {
+  const repo = cleanRepo();
+  put(`${repo}/evals/notes.md`, `smart ${String.fromCharCode(0x2019)} quote\n`);
+  const result = spawnSync(process.execPath, ['--import', checker.href, '-e', ''], {
+    encoding: 'utf8',
+    env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: repo },
+  });
+
+  assert.deepEqual([result.status, result.stdout], [0, '']);
 });

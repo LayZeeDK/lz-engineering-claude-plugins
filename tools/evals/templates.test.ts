@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { spawn, type ChildProcess } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -53,7 +53,9 @@ function fixture(
   put(`${clone}/ts/.gitignore`, 'node_modules\npackage-lock.json\n');
   put(`${clone}/ts/test/approvals.spec.ts`, 'test("approvals", () => {});\n');
   // An executable file, as srvx has: Windows checkouts carry no exec bit, so the template must take it from the clone.
+  // Linux reads the mode from the disk on every git add, so the file is made executable there too.
   put(`${clone}/ts/bin/kata.mjs`, '#!/usr/bin/env node\n');
+  chmodSync(`${clone}/ts/bin/kata.mjs`, 0o755);
   extraFiles(clone);
   git(clone, ['add', '-A']);
   git(clone, ['update-index', '--chmod=+x', 'ts/bin/kata.mjs']);
@@ -402,12 +404,14 @@ test('cleanEnv keeps PATH, SystemRoot and the given HOME, and drops every other 
 });
 
 test('withLocalBin puts the template node_modules/.bin first on PATH under the name the environment already uses', () => {
-  const separator = process.platform === 'win32' ? ';' : ':';
   const bin = join('W:/kata', 'node_modules', '.bin');
 
-  assert.deepEqual(withLocalBin('W:/kata', { Path: 'A', OTHER: 'x' }), { Path: `${bin}${separator}A`, OTHER: 'x' });
-  assert.deepEqual(withLocalBin('W:/kata', { PATH: 'A' }), { PATH: `${bin}${separator}A` });
-  assert.deepEqual(withLocalBin('W:/kata', {}), { PATH: bin });
+  assert.deepEqual(withLocalBin('W:/kata', { Path: 'A', OTHER: 'x' }, 'win32'), { Path: `${bin};A`, OTHER: 'x' });
+  assert.deepEqual(withLocalBin('W:/kata', { PATH: 'A' }, 'win32'), { PATH: `${bin};A` });
+  assert.deepEqual(withLocalBin('W:/kata', { PATH: 'A' }, 'linux'), { PATH: `${bin}:A` });
+  assert.deepEqual(withLocalBin('W:/kata', { PATH: 'A' }, 'darwin'), { PATH: `${bin}:A` });
+  assert.deepEqual(withLocalBin('W:/kata', {}, 'linux'), { PATH: bin });
+  assert.deepEqual(withLocalBin('W:/kata', { PATH: '' }, 'linux'), { PATH: bin });
 });
 
 test('npmCliPath finds npm-cli.js in node_modules beside node.exe on Windows', () => {
@@ -585,4 +589,258 @@ test('a failed build still reports its own error when the half-built folder cann
   } finally {
     held.child?.kill();
   }
+});
+
+test('readTemplates names the field and the file in each refusal', () => {
+  const f = fixture('refusals', (commit) => ({ plain: recipe(commit) }));
+  const file = `${f.repo}/evals/tddux-apply/templates.json`;
+  const refuse = (value: unknown, message: string): void => {
+    put(file, JSON.stringify(value));
+    assert.throws(() => readTemplates(f.repo), { message });
+  };
+  const bad = (extra: Record<string, unknown>, message: string): void => refuse({ bad: recipe(f.commit, extra) }, `${file} bad${message}`);
+  const lockfile = { path: 'ts/package-lock.json', sha256: lockSha };
+  const arm = { spec: 'a.spec.ts', snapshot: 's.snap', blob: 'b'.repeat(40) };
+
+  refuse([], `${file} is not a JSON object`);
+  refuse({ 'a b': recipe(f.commit) }, 'template name "a b" must match /^[a-z0-9][a-z0-9-]*$/');
+  bad({ extra: 1, more: 2 }, ': unknown keys extra, more');
+  bad({ lockfile: 'x' }, ' lockfile must be a JSON object');
+  bad({ lockfile: { ...lockfile, size: 1 } }, ' lockfile: unknown keys size');
+  bad({ lockfile: { ...lockfile, path: '../x' } }, ' lockfile path must be a relative path of plain names, not "../x"');
+  bad({ lockfile: { ...lockfile, sha256: 'abc' } }, ' lockfile sha256 must be 64 lowercase hex digits');
+  bad({ arm: { ...arm, extra: 1 } }, ' arm: unknown keys extra');
+  bad({ arm: { ...arm, spec: '../a' } }, ' arm spec must be a relative path of plain names, not "../a"');
+  bad({ arm: { ...arm, snapshot: '../s' } }, ' arm snapshot must be a relative path of plain names, not "../s"');
+  bad({ red: { spec: '../r' } }, ' red spec must be a relative path of plain names, not "../r"');
+  bad({ overlay: 'overlays/a b' }, ' overlay must be a relative path of plain names, not "overlays/a b"');
+  bad({ overlay: 'overlays/./a' }, ' overlay must be a relative path of plain names, not "overlays/./a"');
+  bad({ build: '-build' }, ' build must be a package script name');
+});
+
+test('withLocalBin finds the PATH variable among others in any spelling', () => {
+  const bin = join('W:/kata', 'node_modules', '.bin');
+
+  assert.deepEqual(withLocalBin('W:/kata', { OTHER: 'x', Path: 'A' }, 'win32'), { OTHER: 'x', Path: `${bin};A` });
+});
+
+// Stands in for npm ci and vitest: every vitest run answers with the next of the given results, writing its JSON report
+// when the result has one, and records its arguments.
+function scripted(results: readonly { status: number; report?: unknown; output?: string }[], args: string[][]): Toolchain {
+  let next = 0;
+
+  return {
+    install: () => undefined,
+    vitest: (dir, runArgs) => {
+      args.push([...runArgs]);
+      const result = results[next] ?? { status: 0 };
+      next += 1;
+      const out = runArgs.find((arg) => arg.startsWith('--outputFile='))?.slice('--outputFile='.length);
+
+      if (out !== undefined && result.report !== undefined) {
+        put(out, JSON.stringify(result.report));
+      }
+
+      if (runArgs.includes('-u')) {
+        put(`${dir}/test/__snapshots__/approvals.spec.ts.snap`, snapshotText);
+      }
+
+      return { status: result.status, output: result.output ?? '' };
+    },
+    run: () => {
+      throw new Error('this recipe has no build');
+    },
+  };
+}
+
+test('arming reports an update run or a plain re-run that fails, with its exit code and output', () => {
+  const f = fixture('arm-fails', (commit, blob) => ({
+    armed: recipe(commit, { arm: { spec: 'test/approvals.spec.ts', snapshot: 'test/__snapshots__/approvals.spec.ts.snap', blob } }),
+  }));
+
+  assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'armed', scripted([{ status: 1, output: 'update broke' }], [])), {
+    message: 'arming test/approvals.spec.ts failed: the update run exited 1:\nupdate broke',
+  });
+  assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'armed', scripted([{ status: 0 }, { status: 2, output: 'rerun broke' }], [])), {
+    message: 'arming test/approvals.spec.ts failed: the plain re-run exited 2:\nrerun broke',
+  });
+});
+
+test('proving red needs a non-zero exit, a failed test and no file that failed without tests', () => {
+  const f = fixture('red-cases', (commit) => ({ red: recipe(commit, { red: { spec: 'test/red.spec.ts' } }) }));
+  const failedTest = { status: 'failed', assertionResults: [{ status: 'failed' }] };
+  const notRed = (result: { status: number; report?: unknown }, counts: string): void => {
+    assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'red', scripted([result], [])), {
+      message: `test/red.spec.ts is not red on an assertion: ${counts}`,
+    });
+  };
+
+  notRed({ status: 0, report: { numFailedTests: 1, testResults: [failedTest] } }, 'exit 0, 1 failed tests, 0 files failed without tests');
+  notRed({ status: 1, report: { numFailedTests: 0, testResults: [] } }, 'exit 1, 0 failed tests, 0 files failed without tests');
+  notRed(
+    { status: 1, report: { numFailedTests: 1, testResults: [failedTest, { status: 'failed', assertionResults: [] }] } },
+    'exit 1, 1 failed tests, 1 files failed without tests',
+  );
+  notRed({ status: 1, report: { testResults: 'x' } }, 'exit 1, 0 failed tests, 0 files failed without tests');
+  notRed({ status: 1 }, 'exit 1, 0 failed tests, 0 files failed without tests');
+
+  const args: string[][] = [];
+  buildTemplate(f.repo, f.slimRoot, f.clones, 'red', scripted([{ status: 1, report: { numFailedTests: 1, testResults: [failedTest] } }], args));
+  assert.deepEqual(args, [['run', 'test/red.spec.ts', '--reporter=json', `--outputFile=${f.slimRoot}/templates/red-${String(process.pid)}.json`]]);
+  assert.deepEqual(readdirSync(`${f.slimRoot}/templates`).filter((name) => name.endsWith('.json')), []);
+});
+
+test('proving green reports a suite run that wrote no report, and lists every failed entry, named or not', () => {
+  const f = fixture('green-cases', (commit) => ({ green: recipe(commit, { green: true }) }));
+
+  assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'green', scripted([{ status: 1, output: 'no reporter' }], [])), {
+    message: 'green: the vitest suite wrote no JSON report (exit 1):\nno reporter',
+  });
+
+  const report = { testResults: [{ status: 'failed' }, 'oops', { name: 'W:\\kata\\test\\a.spec.ts', status: 'passed' }] };
+  assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'green', scripted([{ status: 1, report }], [])), {
+    message: 'green is not green: [object Object], oops failed',
+  });
+});
+
+test('a built template is rebuilt when its marker records another recipe, and reused when the marker has no overlay trees', () => {
+  const f = fixture('marker', (commit) => ({ plain: recipe(commit) }));
+  const calls: Calls = { installs: 0, vitest: [] };
+  const dir = buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain(calls));
+  const marker = `${dir}/.git/template.json`;
+  const written = JSON.parse(readFileSync(marker, 'utf8'));
+
+  writeFileSync(marker, JSON.stringify({ ...written, overlayTrees: undefined }));
+  buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain(calls));
+  assert.equal(calls.installs, 1);
+
+  writeFileSync(marker, JSON.stringify({ ...written, recipe: { ...written.recipe, red: { spec: 'x' } } }));
+  buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain(calls));
+  assert.equal(calls.installs, 2);
+});
+
+test('buildTemplate refuses a lockfile outside the subfolder, names the clone lockfile it hashed, and clears a stale build folder', () => {
+  const f = fixture('subdir', (commit) => ({
+    outside: recipe(commit, { lockfile: { path: 'other/package-lock.json', sha256: lockSha } }),
+    changed: recipe(commit, { lockfile: { path: 'ts/package-lock.json', sha256: 'a'.repeat(64) } }),
+    plain: recipe(commit),
+  }));
+  const calls: Calls = { installs: 0, vitest: [] };
+
+  assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'outside', fakeToolchain(calls)), {
+    message: 'outside: the lockfile other/package-lock.json is not below ts',
+  });
+  assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'changed', fakeToolchain(calls)), (error: unknown) => {
+    assert.ok(error instanceof Error);
+    assert.ok(error.message.startsWith(`${f.clones}/demo/kata/ts/package-lock.json has sha256 `), error.message);
+
+    return true;
+  });
+  assert.equal(calls.installs, 0);
+
+  const plain = readTemplates(f.repo).get('plain') ?? assert.fail();
+  const stale = `${templateDir(f.slimRoot, 'plain', plain)}.tmp-${String(process.pid)}`;
+  put(`${stale}/junk/left.txt`, 'from a crashed build\n');
+  const dir = buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain(calls));
+  assert.deepEqual([existsSync(stale), existsSync(`${dir}/junk`)], [false, false]);
+});
+
+test('the template takes the exec bit from the clone tree even where git does not read it from the disk', () => {
+  const f = fixture('exec-bit', (commit) => ({ plain: recipe(commit) }));
+  const saved = [process.env['GIT_CONFIG_COUNT'], process.env['GIT_CONFIG_KEY_0'], process.env['GIT_CONFIG_VALUE_0']];
+  // core.fileMode false, as on Windows: git add records every new file as 100644.
+  process.env['GIT_CONFIG_COUNT'] = '1';
+  process.env['GIT_CONFIG_KEY_0'] = 'core.fileMode';
+  process.env['GIT_CONFIG_VALUE_0'] = 'false';
+
+  try {
+    const dir = buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain({ installs: 0, vitest: [] }));
+
+    assert.deepEqual(
+      ['bin/kata.mjs', 'package.json'].map((path) => git(dir, ['ls-files', '-s', path]).split(' ')[0]),
+      ['100755', '100644'],
+    );
+  } finally {
+    ['GIT_CONFIG_COUNT', 'GIT_CONFIG_KEY_0', 'GIT_CONFIG_VALUE_0'].forEach((name, index) => {
+      const value = saved[index];
+
+      if (value === undefined) {
+        delete process.env[name];
+      } else {
+        process.env[name] = value;
+      }
+    });
+  }
+});
+
+test('a failed build reports its own error exactly when the half-built folder is removed', () => {
+  const f = fixture('npm-clean-fail', (commit) => ({ built: committedLock(commit, { build: 'build' }) }));
+  commitLockfile(f);
+
+  assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'built', fakeNpmBuild({ steps: [] }, 3)), {
+    message: 'npm run build exited 3:\nobuild crashed at the end',
+  });
+});
+
+// Read-only on Linux and macOS, where removing an entry needs write access to its folder; held as a process's working
+// directory on Windows, which refuses to delete that.
+test('a failed build adds why the half-built folder could not be removed, keeping its own error as the cause', () => {
+  const f = fixture('npm-locked', (commit) => ({ built: committedLock(commit, { build: 'build' }) }));
+  commitLockfile(f);
+  const failing = fakeNpmBuild({ steps: [] }, 3);
+  const held: { child: ChildProcess | null; dir: string } = { child: null, dir: '' };
+  const locking: Toolchain = {
+    ...failing,
+    run: (dir, script) => {
+      held.dir = dir;
+      held.child = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)'], { cwd: dir, stdio: 'ignore' });
+      chmodSync(dir, 0o555);
+
+      return failing.run(dir, script);
+    },
+  };
+
+  try {
+    assert.throws(
+      () => buildTemplate(f.repo, f.slimRoot, f.clones, 'built', locking),
+      (error: unknown) => {
+        assert.ok(error instanceof Error);
+        const head = `npm run build exited 3:\nobuild crashed at the end\n(${held.dir} could not be removed: `;
+        assert.ok(error.message.startsWith(head), error.message);
+        assert.ok(error.message.endsWith('; delete it before the next build)'), error.message);
+        assert.doesNotMatch(error.message.slice(head.length), /^Error/);
+        assert.ok(error.cause instanceof Error);
+        assert.equal(error.cause.message, 'npm run build exited 3:\nobuild crashed at the end');
+
+        return true;
+      },
+    );
+  } finally {
+    held.child?.kill();
+    chmodSync(held.dir, 0o755);
+  }
+});
+
+test('copyTemplate refuses a run folder holding one entry', () => {
+  const f = fixture('copy-one', (commit) => ({ plain: recipe(commit) }));
+  const dir = buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain({ installs: 0, vitest: [] }));
+  const one = `${f.slimRoot}/runs/one`;
+  put(`${one}/x.txt`, 'x\n');
+
+  assert.throws(() => copyTemplate(dir, one, f.slimRoot), { message: `${one} is not empty; a run starts in an empty folder` });
+});
+
+test('an npm recipe whose project has no pnpm files builds, and one whose package.json is not an object is refused', () => {
+  const plain = fixture('npm-no-pnpm', (commit) => ({ npm: committedLock(commit, { npm: true }) }), (clone) => {
+    put(`${clone}/package.json`, '{"name":"kata"}\n');
+  });
+  commitLockfile(plain);
+  const dir = buildTemplate(plain.repo, plain.slimRoot, plain.clones, 'npm', fakeNpmBuild({ steps: [] }));
+  assert.deepEqual(JSON.parse(readFileSync(`${dir}/package.json`, 'utf8')), { name: 'kata' });
+
+  const listed = fixture('npm-array', (commit) => ({ npm: committedLock(commit, { npm: true }) }), (clone) => {
+    put(`${clone}/package.json`, '[]\n');
+  });
+  commitLockfile(listed);
+  assert.throws(() => buildTemplate(listed.repo, listed.slimRoot, listed.clones, 'npm', fakeNpmBuild({ steps: [] })), /\.tmp-\d+\/package\.json is not a JSON object$/);
 });

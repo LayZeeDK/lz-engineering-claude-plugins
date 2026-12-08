@@ -239,6 +239,134 @@ test('a model mismatch fails with a reason naming both models', () => {
   );
 });
 
+// A CLI result whose one case holds these arm runs; `without` left out drops the key.
+function armsJson(withRuns: readonly unknown[], withoutRuns?: readonly unknown[], extra: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    schemaVersion: 1,
+    durationSeconds: 25,
+    partial: false,
+    ...extra,
+    cases: [{ name: 'demo-01', arms: withoutRuns === undefined ? { with: withRuns } : { with: withRuns, without: withoutRuns } }],
+  };
+}
+
+function verdict(json: unknown, traces: Traces = bothTraces, ablation: Ablation = 'none'): string {
+  const normalized = normalizePluginEval(json, traces, plannedRun(ablation), meta);
+
+  return normalized.outcome === 'done' ? 'done' : `${normalized.outcome}: ${normalized.reason}`;
+}
+
+const both: Traces = { with: traceOf(sonnet), without: traceOf(sonnet) };
+
+test('normalizePluginEval gives the reason for each run it refuses', () => {
+  const ok = armRun(null);
+  const { error: _dropped, ...noError } = ok;
+
+  assert.deepEqual(
+    [
+      verdict({ ...armsJson([ok], []), schemaVersion: 2 }),
+      verdict({ ...armsJson([ok], []), cases: [{ name: 'demo-01', arms: { with: [ok] } }, { name: 'demo-01', arms: { with: [ok] } }] }),
+      verdict(armsJson([], [])),
+      verdict(armsJson([ok], [], { partial: true })),
+      verdict(armsJson([ok], [], { partial: true, partialReason: 'the judge crashed' })),
+      verdict(armsJson([ok], [{ ...ok, aborted: true }]), both, 'with-without'),
+      verdict(armsJson([armRun('exit 12: API Error')], [])),
+      verdict(armsJson([armRun('API Error exit 1: later')], [])),
+      verdict(armsJson([armRun(limitText)], [])),
+      verdict(armsJson([ok], [{ ...ok, error_type: 'rate_limit' }]), both, 'with-without'),
+      verdict(armsJson([ok], [ok]), { with: traceOf(sonnet), without: null }, 'with-without'),
+      verdict(armsJson([ok], []), { with: null, without: null }),
+      verdict(armsJson([ok], [{ ...ok, graders: [{ name: 'x', passed: 'yes' }] }]), both, 'with-without'),
+      verdict(armsJson([{ ...ok, graders: ['x'] }], [])),
+      verdict(armsJson([{ ...ok, graders: [{ name: 1, passed: true }] }], [])),
+      verdict(armsJson([{ ...ok, graders: [{ name: 'a', passed: true }, { name: 'b' }] }], [])),
+      verdict(armsJson([noError], [])),
+      verdict(armsJson([ok])),
+    ],
+    [
+      'failed: plugin-eval.json is missing or not schemaVersion 1',
+      'failed: plugin-eval.json does not hold exactly the case demo-01',
+      'failed: plugin-eval.json does not hold one run per arm',
+      'failed: the run is partial (no reason given)',
+      'failed: the run is partial (the judge crashed)',
+      'failed: the run is partial (no reason given)',
+      'failed: the run reports an error: API Error',
+      'failed: the run reports an error: API Error exit 1: later',
+      `limit: usage limit: ${limitText.replace('exit 1: ', '')}`,
+      'limit: usage limit: rate-limit error type',
+      'failed: a trace is missing',
+      'failed: a trace is missing',
+      'failed: an arm run has no readable graders',
+      'failed: an arm run has no readable graders',
+      'failed: an arm run has no readable graders',
+      'failed: an arm run has no readable graders',
+      'done',
+      'done',
+    ],
+  );
+});
+
+test('a done run of one arm records the scored flag of each grader, the CLI version and that it was graded', () => {
+  const normalized = normalizePluginEval(
+    armsJson([{ ...armRun(null), graders: [{ name: 'a', passed: false, scored: false }, { name: 'b', passed: true }] }], []),
+    bothTraces,
+    plannedRun('none'),
+    meta,
+  );
+
+  assert.deepEqual(
+    normalized.outcome === 'done'
+      ? [normalized.result.arms, normalized.result.claudeCodeVersion, normalized.result.graded, normalized.result.maxTurns]
+      : normalized.reason,
+    [
+      {
+        with: [
+          { name: 'a', passed: false, scored: false },
+          { name: 'b', passed: true, scored: true },
+        ],
+        without: null,
+      },
+      '2.1.327',
+      true,
+      false,
+    ],
+  );
+});
+
+test('pluginEvalArgs leaves out --scaffold and passes a single allowed tool', () => {
+  assert.deepEqual(
+    pluginEvalArgs({ target: 'W:/t', caseName: 'c', model: sonnet, ablation: 'none', allowTools: ['Write'], scaffold: false, rawDir: 'W:/raw' }).slice(-4),
+    ['--json', 'W:/raw/plugin-eval.json', '--allow-tools', 'Write'],
+  );
+  assert.deepEqual(
+    pluginEvalArgs({ target: 'W:/t', caseName: 'c', model: sonnet, ablation: 'none', allowTools: [], scaffold: false, rawDir: 'W:/raw' }).slice(-2),
+    ['--json', 'W:/raw/plugin-eval.json'],
+  );
+});
+
+test('copyTraces removes only a folder named claude-eval-<letters and digits> whose trace sits in out/', () => {
+  const root = mkdtempSync(join(tmpdir(), 'tddux-evals-traces-')).replaceAll('\\', '/');
+
+  try {
+    const kept = [`${root}/claude-eval-AbC/notout`, `${root}/xclaude-eval-AbC/out`, `${root}/claude-eval-AbC-x/out`];
+    const rawDir = `${root}/raw`;
+    mkdirSync(rawDir);
+
+    for (const folder of kept) {
+      mkdirSync(folder, { recursive: true });
+      writeFileSync(`${folder}/trace.jsonl`, '{"type":"system"}\n');
+      copyTraces({ cases: [{ arms: { with: [{ tracePath: `${folder}/trace.jsonl` }] } }] }, rawDir, root);
+    }
+
+    assert.deepEqual(
+      kept.map((folder) => existsSync(`${folder}/trace.jsonl`)),
+      [true, true, true],
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 const stubs = join(import.meta.dirname, 'stubs.ts');
 const trees = { pluginTree: 'p'.repeat(40), casesTree: 'c'.repeat(40) };
 
@@ -282,6 +410,26 @@ test('startPluginEvalRun runs the claude stand-in, records its argv and settles 
     assert.deepEqual(
       ['trace-with.jsonl', 'trace-without.jsonl', 'plugin-eval.stdout.txt', 'plugin-eval.stderr.txt', 'refused.txt'].map((name) => existsSync(`${rawDir}/${name}`)),
       [true, true, true, true, false],
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('startPluginEvalRun stops a stand-in still running at twice the suite timeout and fails the run with no result', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'tddux-evals-start-')).replaceAll('\\', '/');
+
+  try {
+    const hang = `${root}/hang.ts`;
+    writeFileSync(hang, 'setInterval(() => undefined, 60_000);\n');
+    const base = plannedRun('none');
+    const run = { ...base, runDir: `${root}/run-1`, suite: { ...base.suite, timeoutMinutes: 0.005 } };
+    const ctx = { stageRoot: `${root}/stage`, claude: { file: process.execPath, prefix: [hang] }, trees: () => trees };
+
+    assert.equal(await startPluginEvalRun(run, ctx), 'failed');
+    assert.deepEqual(
+      [readFileSync(`${root}/run-1/raw/refused.txt`, 'utf8').replace(/^exit \S+: /, ''), existsSync(`${root}/run-1/result.json`)],
+      ['timed out after 0.01 min\n', false],
     );
   } finally {
     rmSync(root, { recursive: true, force: true });

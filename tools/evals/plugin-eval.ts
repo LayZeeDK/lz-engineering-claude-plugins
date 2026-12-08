@@ -76,13 +76,13 @@ function verdicts(armRun: Record<string, unknown>): GraderVerdict[] | null {
       : null,
   );
 
-  return parsed.every((verdict) => verdict !== null) ? parsed.filter((verdict) => verdict !== null) : null;
+  return parsed.every((verdict): verdict is GraderVerdict => verdict !== null) ? parsed : null;
 }
 
 function armRuns(arms: Record<string, unknown>, side: 'with' | 'without'): Record<string, unknown>[] | null {
   const runs = arms[side] ?? [];
 
-  return Array.isArray(runs) && runs.every(isRecord) ? runs.filter(isRecord) : null;
+  return Array.isArray(runs) && runs.every(isRecord) ? runs : null;
 }
 
 // Verdicts come from each arm run's graders[], never from score or passRate: under with-without the CLI leaves
@@ -103,15 +103,11 @@ export function normalizePluginEval(json: unknown, traces: Traces, run: PlannedR
   const withoutRuns = armRuns(only['arms'], 'without');
   const ablated = run.suite.ablation === 'with-without';
 
-  if (withRuns?.length !== 1 || withoutRuns?.length !== (ablated ? 1 : 0)) {
+  const armRun = withRuns?.[0];
+  const baselineRun = withoutRuns?.[0];
+
+  if (armRun === undefined || withRuns?.length !== 1 || withoutRuns?.length !== (ablated ? 1 : 0)) {
     return failed('plugin-eval.json does not hold one run per arm');
-  }
-
-  const armRun = withRuns[0];
-  const baselineRun = withoutRuns[0];
-
-  if (armRun === undefined) {
-    return failed('plugin-eval.json has no with-arm run');
   }
 
   const sideRuns = [armRun, ...(baselineRun === undefined ? [] : [baselineRun])];
@@ -131,20 +127,20 @@ export function normalizePluginEval(json: unknown, traces: Traces, run: PlannedR
     return failed(`the run is partial (${String(json['partialReason'] ?? 'no reason given')})`);
   }
 
-  const maxTurns = errors.some((error) => error.startsWith('Reached maximum number of turns'));
   const otherError = errors.find((error) => !error.startsWith('Reached maximum number of turns'));
 
   if (otherError !== undefined) {
     return failed(`the run reports an error: ${otherError}`);
   }
 
-  const traceList = ablated ? [traces.with, traces.without] : [traces.with];
+  const wanted = ablated ? [traces.with, traces.without] : [traces.with];
+  const traceList = wanted.filter((trace) => trace !== null);
 
-  if (traceList.some((trace) => trace === null)) {
+  if (traceList.length !== wanted.length) {
     return failed('a trace is missing');
   }
 
-  const models = traceList.map((trace) => traceModels(trace ?? []));
+  const models = traceList.map((trace) => traceModels(trace));
   const refusal = models.map(({ init, used }) => modelRefusal(run.model, init, used)).find((reason) => reason !== null);
 
   if (refusal !== undefined) {
@@ -158,7 +154,8 @@ export function normalizePluginEval(json: unknown, traces: Traces, run: PlannedR
     return failed('an arm run has no readable graders');
   }
 
-  const facts = traceList.map((trace) => traceResult(trace ?? []));
+  // A trace without a result line names no used model, so the refusal above has already failed it.
+  const facts = traceList.map((trace) => traceResult(trace)).filter((fact) => fact !== null);
   const sum = (values: readonly number[]): number => values.reduce((total, value) => total + value, 0);
 
   return {
@@ -185,12 +182,13 @@ export function normalizePluginEval(json: unknown, traces: Traces, run: PlannedR
       costUsd: sum(sideRuns.map((side) => numberAt(side, 'costUsd'))),
       judgeCostUsd: sum(sideRuns.map((side) => numberAt(side, 'judgeCostUsd'))),
       tokens: {
-        input: sum(facts.map((fact) => fact?.tokens.input ?? 0)),
-        output: sum(facts.map((fact) => fact?.tokens.output ?? 0)),
-        cacheRead: sum(facts.map((fact) => fact?.tokens.cacheRead ?? 0)),
-        cacheCreation: sum(facts.map((fact) => fact?.tokens.cacheCreation ?? 0)),
+        input: sum(facts.map((fact) => fact.tokens.input)),
+        output: sum(facts.map((fact) => fact.tokens.output)),
+        cacheRead: sum(facts.map((fact) => fact.tokens.cacheRead)),
+        cacheCreation: sum(facts.map((fact) => fact.tokens.cacheCreation)),
       },
-      maxTurns,
+      // Every error left is a max-turns stop: any other error failed the run above.
+      maxTurns: errors.length > 0,
       graded: true,
       arms: { with: withVerdicts, without: ablated ? withoutVerdicts : null },
     },

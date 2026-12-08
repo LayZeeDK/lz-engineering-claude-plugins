@@ -321,13 +321,15 @@ function proveRed(dir: string, template: Recipe, toolchain: Toolchain): void {
     const { status } = toolchain.vitest(dir, ['run', template.red.spec, '--reporter=json', `--outputFile=${report}`]);
     const json = existsSync(report) ? readJson(report) : null;
     const failed = isRecord(json) && typeof json['numFailedTests'] === 'number' ? json['numFailedTests'] : 0;
-    const files = isRecord(json) && Array.isArray(json['testResults']) ? json['testResults'] : [];
-    const broken = files.filter(
-      (file) => isRecord(file) && file['status'] === 'failed' && (!Array.isArray(file['assertionResults']) || file['assertionResults'].length === 0),
-    );
+    const broken =
+      isRecord(json) && Array.isArray(json['testResults'])
+        ? json['testResults'].filter(
+            (file) => isRecord(file) && file['status'] === 'failed' && (!Array.isArray(file['assertionResults']) || file['assertionResults'].length === 0),
+          ).length
+        : 0;
 
-    if (status === 0 || failed < 1 || broken.length > 0) {
-      throw new Error(`${template.red.spec} is not red on an assertion: exit ${String(status)}, ${String(failed)} failed tests, ${String(broken.length)} files failed without tests`);
+    if (status === 0 || failed < 1 || broken > 0) {
+      throw new Error(`${template.red.spec} is not red on an assertion: exit ${String(status)}, ${String(failed)} failed tests, ${String(broken)} files failed without tests`);
     }
   } finally {
     rmSync(report, { force: true });
@@ -417,9 +419,10 @@ export function buildTemplate(
   }
 
   const { subdir } = template;
+  const prefix = subdir === null ? '' : `${subdir}/`;
 
-  if (subdir !== null && !template.lockfile.path.startsWith(`${subdir}/`)) {
-    throw new Error(`${name}: the lockfile ${template.lockfile.path} is not below ${subdir}`);
+  if (!template.lockfile.path.startsWith(prefix)) {
+    throw new Error(`${name}: the lockfile ${template.lockfile.path} is not below ${String(subdir)}`);
   }
 
   // Read from HEAD, as the overlay is, so the bytes are the committed ones whatever the working tree holds.
@@ -436,7 +439,7 @@ export function buildTemplate(
 
   try {
     archiveInto(clone, subdir === null ? template.commit : `${template.commit}:${subdir}`, tmp, tmp);
-    const lockfile = `${tmp}/${subdir === null ? template.lockfile.path : template.lockfile.path.slice(subdir.length + 1)}`;
+    const lockfile = `${tmp}/${template.lockfile.path.slice(prefix.length)}`;
 
     if (committedText === null) {
       copyFileSync(`${clone}/${template.lockfile.path}`, lockfile);
@@ -481,11 +484,8 @@ export function buildTemplate(
       .split('\0')
       .filter((line) => line.startsWith('100755 '))
       .map((line) => line.slice(line.indexOf('\t') + 1));
-
-    if (executables.length > 0) {
-      git(tmp, ['update-index', '--chmod=+x', '--', ...executables]);
-    }
-
+    // With no paths after -- git changes nothing and exits 0.
+    git(tmp, ['update-index', '--chmod=+x', '--', ...executables]);
     git(tmp, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', `template ${name}`]);
     const tree = git(tmp, ['rev-parse', 'HEAD^{tree}']);
     writeFileSync(markerOf(tmp), `${JSON.stringify({ name, recipe: template, overlayTrees, tree }, null, 2)}\n`);
@@ -494,6 +494,7 @@ export function buildTemplate(
   } catch (error) {
     // A crashed build can keep the folder undeletable for a while (EPERM on Windows); its error still comes first.
     try {
+      // Stryker disable next-line MuirProteusJsNumericLiteral: one retry or 1 ms more or less only paces the cleanup of a folder another process holds; no test can make a folder free up at a set retry
       rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
     } catch (cleanup) {
       const why = error instanceof Error ? error.message : String(error);

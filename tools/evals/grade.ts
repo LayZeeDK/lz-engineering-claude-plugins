@@ -103,10 +103,11 @@ function parseGrader(file: string, source: string): GraderDef {
     throw fail(`min ${String(def.min)} is above max ${String(def.max)}, so no run can pass`);
   }
 
-  // Compiled here, before any session is paid for, so a bad pattern never fails a finished run.
+  // Compiled here, before any session is paid for, so a bad pattern never fails a finished run. An absent pattern
+  // compiles as /null/, which is as valid as no pattern.
   const compile = (key: string, source: string | null, flags: string): void => {
     try {
-      new RegExp(source ?? '', flags);
+      new RegExp(String(source), flags);
     } catch (error) {
       throw fail(`${key} is not a valid regex: ${error instanceof Error ? error.message : String(error)}`);
     }
@@ -137,7 +138,8 @@ export function readRecordedGraders(caseDir: string, casesTree: string | null): 
     return readGraders(caseDir);
   }
 
-  const found = /^(.+)\/evals\/([^/]+?)(-apply)?\/([^/]+\/[^/]+)$/.exec(caseDir);
+  // Unanchored at the start: the greedy repository group starts the leftmost match at the first character.
+  const found = /(.+)\/evals\/([^/]+?)(-apply)?\/([^/]+\/[^/]+)$/.exec(caseDir);
   const trees = casesTree.split('+');
   const tree = trees[found?.[3] === undefined ? 0 : 1];
 
@@ -149,7 +151,8 @@ export function readRecordedGraders(caseDir: string, casesTree: string | null): 
     return [];
   }
 
-  const [, repo = '', , , relative = ''] = found;
+  const repo = String(found[1]);
+  const relative = String(found[4]);
 
   return git(repo, ['ls-tree', '--name-only', tree, '--', `${relative}/graders/`])
     .split('\n')
@@ -231,7 +234,7 @@ export function runEvidence(runDir: string, projectsDir: string): Evidence {
   const calls = sessions.flatMap(([session, cwd]) => {
     const files = sessionTranscripts(projectsDir, cwd, session);
 
-    if (!existsSync(files[0] ?? '')) {
+    if (!existsSync(String(files[0]))) {
       throw new Error(`no transcript for session ${session}`);
     }
 

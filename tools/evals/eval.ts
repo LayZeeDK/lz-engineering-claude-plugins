@@ -102,7 +102,8 @@ function stageRuns(repo: string, runs: readonly PlannedRun[], stageRoot: string)
   const refs = [...new Set(runs.flatMap((run) => (run.ref === null ? [] : [run.ref])))];
   const stages = new Map(refs.map((ref) => [ref, stageRef(repo, stageRoot, resolveCommit(repo, ref))]));
   const missing = runs.filter(
-    (run) => !isSlim(run) && run.ref !== null && !(stages.get(run.ref)?.cases ?? []).includes(run.caseInfo.name),
+    // Every ref of these runs was staged just above, so stages.get finds it.
+    (run) => !isSlim(run) && run.ref !== null && stages.get(run.ref)?.cases.includes(run.caseInfo.name) !== true,
   );
 
   if (missing.length > 0) {

@@ -9,7 +9,7 @@ import { muirTestEach } from '@muirjs/madrox-node-test';
 import type { Suite } from './cases.ts';
 import { projectFolder, readGraders } from './grade.ts';
 import { readJson, requireRecord } from './guards.ts';
-import type { PlannedRun } from './run-set.ts';
+import { forwardSlashes, type PlannedRun } from './run-set.ts';
 import {
   bashOf,
   normalizeSlim,
@@ -788,6 +788,17 @@ test('startSlimRun refuses a suite template that was not built, and a case whose
   await assert.rejects(startSlimRun(plain, stubContext(base, plain, null)), {
     message: 'the inputs of apply-01 were not read before the first spawn',
   });
+});
+
+test('startSlimRun refuses to empty a run folder that resolves outside <slim root>/runs/', async () => {
+  const base = `${root}/start-outside`;
+  const run: PlannedRun = { ...plannedRun(`${base}/set/head/run-2`), runSetName: '../outside' };
+  const ctx = stubContext(base, run, { graders: [], scaffold: null });
+  const { cwd } = slimInput(run, ctx);
+  put(`${base}/slim/outside-keep.txt`, 'kept');
+
+  await assert.rejects(startSlimRun(run, ctx), { message: `${cwd} is not below ${forwardSlashes(ctx.slimRoot)}/runs/; refusing to delete it` });
+  assert.equal(existsSync(`${base}/slim/outside-keep.txt`), true);
 });
 
 test('startSlimRun runs the case scaffold in the run folder before the session, and fails the run when it fails', async () => {

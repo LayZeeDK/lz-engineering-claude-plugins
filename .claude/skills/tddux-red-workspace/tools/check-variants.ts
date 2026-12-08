@@ -25,6 +25,7 @@ async function loadModule(file: string): Promise<Record<string, unknown>> {
   const loaded: unknown = await import(pathToFileURL(file).href);
 
   if (!isRecord(loaded)) {
+    // Stryker disable next-line StringLiteral: import() always resolves to a module namespace object, so this throw never runs
     throw new Error(`${file} did not load as a module`);
   }
 
@@ -106,9 +107,13 @@ export function variantAdditions(sourceText: string, variantText: string): strin
   return variantText.split(/\r?\n/).filter((line) => {
     const copies = left.get(line) ?? 0;
 
+    if (copies === 0) {
+      return true;
+    }
+
     left.set(line, copies - 1);
 
-    return copies <= 0;
+    return false;
   });
 }
 
@@ -283,7 +288,7 @@ if (import.meta.main) {
       const status = isRecord(error) ? error['status'] : undefined;
 
       console.log('check-variants: build-variants.mjs failed, so no stamp was written');
-      process.exitCode = typeof status === 'number' && status !== 0 ? status : 1;
+      process.exitCode = typeof status === 'number' ? status : 1;
     }
   } else if (mode === undefined) {
     const report = checkVariants(builtLayout(stampFile, currentStamp));

@@ -7,6 +7,7 @@ await muirProteusNodeTestMutators();
 
 export default {
   ...base,
+  thresholds: { ...base.thresholds, break: 100 },
   mutate: testFiles,
   htmlReporter: { fileName: 'reports/mutation/test-code.html' },
   jsonReporter: { fileName: 'reports/mutation/test-code.json' },

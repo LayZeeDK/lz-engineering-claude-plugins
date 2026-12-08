@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { spawn, type ChildProcess } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -791,6 +791,19 @@ test('copyTemplate refuses a run folder holding one entry', () => {
   put(`${one}/x.txt`, 'x\n');
 
   assert.throws(() => copyTemplate(dir, one, f.slimRoot), { message: `${one} is not empty; a run starts in an empty folder` });
+});
+
+test('copyTemplate copies a nested linked folder as real files', () => {
+  const f = fixture('copy-links', (commit) => ({ plain: recipe(commit) }));
+  const dir = buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain({ installs: 0, vitest: [] }));
+  const target = `${root}/copy-links/outside`;
+  put(`${target}/shared.txt`, 'shared\n');
+  mkdirSync(`${dir}/node_modules`, { recursive: true });
+  symlinkSync(target, `${dir}/node_modules/linked`, 'dir');
+  const cwd = `${f.slimRoot}/runs/linked`;
+  copyTemplate(dir, cwd, f.slimRoot);
+
+  assert.deepEqual([lstatSync(`${cwd}/node_modules/linked`).isSymbolicLink(), readFileSync(`${cwd}/node_modules/linked/shared.txt`, 'utf8')], [false, 'shared\n']);
 });
 
 test('an npm recipe whose project has no pnpm files builds, and one whose package.json is not an object is refused', () => {

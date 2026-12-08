@@ -529,7 +529,8 @@ export function copyTemplate(dir: string, cwd: string, slimRoot: string): void {
 
   cpSync(dir, cwd, {
     recursive: true,
-    // Stryker disable next-line BooleanLiteral: a template's links are nested ones (node_modules/.bin), and on Linux, where mutants run, Node.js 24's cpSync copies a nested link as a link with dereference true as it does with false; only Windows copies a junction's files
     dereference: true,
+    // Without a filter, Node.js hands the copy to its native cpSyncCopyDir, which ignores dereference for nested links.
+    filter: () => true,
   });
 }

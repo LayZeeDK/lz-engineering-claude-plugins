@@ -208,6 +208,19 @@ test('spawnLogged stops a child that outlives its timeout and reports that it ti
   assert.deepEqual([spawned.timedOut, Date.now() - started < 15_000], [true, true]);
 });
 
+test('spawnLogged stops a timed-out child that ignores a polite stop request', async () => {
+  const started = Date.now();
+  const spawned = await spawnLogged(
+    { file: process.execPath, prefix: ['-e', "process.on('SIGTERM', () => undefined); setTimeout(() => {}, 20000)"] },
+    [],
+    `${root}/spawn-sigterm`,
+    'stubborn',
+    500,
+  );
+
+  assert.deepEqual([spawned.timedOut, Date.now() - started < 15_000], [true, true]);
+});
+
 test('spawnLogged stops the timed-out child together with the processes it started', async () => {
   const marker = `${root}/spawn-tree/grandchild-ran`;
   const grandchild = `setTimeout(() => require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'x'), 3000)`;
@@ -489,6 +502,7 @@ test('readRunSet names the file and what is wrong with each part of run-set.json
     [{ cells: [cellOk], record: {} }, 'record must be a list'],
     [{ cells: [cellOk], timing: 'yes' }, 'timing must be true or false'],
     [{ cells: [cellOk], other: 1, more: 2 }, 'unknown keys other, more'],
+    [{ cells: [cellOk], other: 1 }, 'unknown keys other'],
     [{ cells: [] }, 'cells must be a non-empty list'],
     [{ cells: ['x'] }, 'each cell must be a JSON object'],
     [{ cells: [{ ...cellOk, extra: 1, more: 2 }] }, 'unknown cell keys extra, more'],
@@ -503,6 +517,8 @@ test('readRunSet names the file and what is wrong with each part of run-set.json
     [{ cells: [{ ...cellOk, suites: [] }] }, 'arm head needs at least one suite'],
     [{ cells: [{ ...cellOk, suites: ['demo'] }] }, 'each suites entry needs a suite name'],
     [{ cells: [{ ...cellOk, suites: [{ suite: 'demo', extra: 1, more: 2 }] }] }, 'unknown suites keys extra, more'],
+    [{ cells: [{ ...cellOk, suites: [{ suite: 'demo', extra: 1 }] }] }, 'unknown suites keys extra'],
+    [{ cells: [{ ...cellOk, extra: 1 }] }, 'unknown cell keys extra'],
     [{ cells: [{ ...cellOk, suites: [{ suite: 'demo', tags: [1] }] }] }, 'suite demo tags and cases must be lists of names'],
     [{ cells: [{ ...cellOk, suites: [{ suite: 'demo', cases: 'demo-01' }] }] }, 'suite demo tags and cases must be lists of names'],
     [{ cells: [{ ...cellOk, suites: [{ suite: '../s' }] }] }, `suite name "../s" must match ${names}`],

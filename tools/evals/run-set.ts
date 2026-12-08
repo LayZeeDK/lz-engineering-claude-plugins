@@ -564,6 +564,7 @@ export function spawnLogged(command: Command, args: readonly string[], rawDir: s
     // With a timeout, its own process group off Windows, so the timeout can stop the processes it started too.
     const child = spawn(command.file, [...command.prefix, ...args], {
       stdio: ['ignore', stdout, stderr],
+      // Stryker disable next-line BooleanLiteral: windowsHide only keeps a console window from showing on Windows; no output, status or file changes
       windowsHide: true,
       detached: timeoutMs !== undefined && process.platform !== 'win32',
     });
@@ -591,6 +592,7 @@ export function spawnLogged(command: Command, args: readonly string[], rawDir: s
       writeFileSync(`${rawDir}/${log}.spawn-error.txt`, `${error.message}\n`);
       finish(null);
     });
+    // Stryker disable next-line MuirProteusNodeEventName: the child's stdio are files, not pipes, so close follows exit at once with the same status, and a spawn error settles through the error listener
     child.on('close', (status) => finish(status));
   });
 }

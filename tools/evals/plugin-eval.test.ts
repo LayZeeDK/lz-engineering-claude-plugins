@@ -267,6 +267,7 @@ test('normalizePluginEval gives the reason for each run it refuses', () => {
       verdict({ ...armsJson([ok], []), schemaVersion: 2 }),
       verdict({ ...armsJson([ok], []), cases: [{ name: 'demo-01', arms: { with: [ok] } }, { name: 'demo-01', arms: { with: [ok] } }] }),
       verdict(armsJson([], [])),
+      verdict(armsJson([ok, ok], [])),
       verdict(armsJson([ok], [], { partial: true })),
       verdict(armsJson([ok], [], { partial: true, partialReason: 'the judge crashed' })),
       verdict(armsJson([ok], [{ ...ok, aborted: true }]), both, 'with-without'),
@@ -286,6 +287,7 @@ test('normalizePluginEval gives the reason for each run it refuses', () => {
     [
       'failed: plugin-eval.json is missing or not schemaVersion 1',
       'failed: plugin-eval.json does not hold exactly the case demo-01',
+      'failed: plugin-eval.json does not hold one run per arm',
       'failed: plugin-eval.json does not hold one run per arm',
       'failed: the run is partial (no reason given)',
       'failed: the run is partial (the judge crashed)',

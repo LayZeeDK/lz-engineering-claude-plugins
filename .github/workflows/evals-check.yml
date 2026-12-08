@@ -13,7 +13,8 @@ on:
       - '.claude/skills/tddux-refactor-workspace/**'
       - '.planning/REQUIREMENTS.md'
       - '.planning/milestones/*-REQUIREMENTS.md'
-      - '.github/workflows/evals-check.yml'
+      - '.planning/PROJECT.md'
+      - '.github/workflows/**'
   pull_request:
     paths:
       - 'tools/evals/**'
@@ -26,7 +27,8 @@ on:
       - '.claude/skills/tddux-refactor-workspace/**'
       - '.planning/REQUIREMENTS.md'
       - '.planning/milestones/*-REQUIREMENTS.md'
-      - '.github/workflows/evals-check.yml'
+      - '.planning/PROJECT.md'
+      - '.github/workflows/**'
   workflow_dispatch:
 
 permissions:

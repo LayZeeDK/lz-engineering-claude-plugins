@@ -1,6 +1,5 @@
 // Options both Stryker configs of this workspace share. It installs no mutators, so each config installs only its
 // own: an install changes Stryker's instrumenter for the whole process.
-// shortcut: same values as tools/evals/stryker.base.ts; move to one owner if they change twice.
 import { readFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import type { PartialStrykerOptions } from '@stryker-mutator/api/core';

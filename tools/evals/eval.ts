@@ -210,9 +210,11 @@ async function startRuns(
   );
 }
 
-// Stryker disable all: command-line entry; eval.test.ts, run-set.test.ts and dry-run.test.ts run it as a process
 // Below Node.js 22.18.0 import.meta.main is undefined, which would skip the command and exit 0.
+// Stryker disable next-line ConditionalExpression: the guard is true only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
+// Stryker disable next-line BlockStatement: the block runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
 if (typeof import.meta.main !== 'boolean') {
+  // Stryker disable next-line StringLiteral: the message is thrown only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
   throw new Error('eval.ts needs Node.js >= 22.18.0 (import.meta.main)');
 }
 
@@ -381,4 +383,3 @@ if (import.meta.main) {
     }
   }
 }
-// Stryker restore all

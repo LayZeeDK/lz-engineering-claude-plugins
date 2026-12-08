@@ -89,8 +89,9 @@ whose consumers the local tests do not cover (step 5). A target with no tests is
 pins it with characterization tests first. A stopped step ends with one sentence naming why it
 stopped, what is needed, and any refactorings it already applied and kept green, and no report line
 of its own. Inside lz-red's loop a stop also ends the loop: report it instead of returning to lz-red, list the
-loop's report lines first, as lz-red says, and the stop sentence also names the part of the goal
-still missing and any skip the loop added that is still in place.
+loop's report lines first, as lz-red says, without the GREEN line the undo check undid, and the stop
+sentence also names the part of the goal still missing and any skip the loop added that is still in
+place.
 
 End every completed refactor step with one report line, `REFACTOR: <refactoring names> -- tests green`,
 using the catalog names, once the run after the last refactoring passes;

@@ -11,10 +11,13 @@ const loopSentences: ReadonlyArray<[string, RegExp]> = [
   ['lz-red', /before\s+the\s+next\s+step's\s+first\s+tool\s+call/g],
   ['lz-red', /no\s+Skill\s+call\s+comes\s+between/g],
   ['lz-red', /every\s+report\s+line\s+the\s+loop\s+wrote/g],
+  ['lz-red', /a\s+GREEN\s+line\s+that\s+a\s+later\s+step\s+undid\s+is\s+left\s+out\s+of\s+the\s+list,\s+and\s+the\s+stop\s+sentence\s+names\s+it/g],
   ['lz-tpp', /write\s+the\s+GREEN\s+line\s+as\s+soon\s+as|as\s+soon\s+as\s+the\s+module\s+runs\s+pass/g],
   ['lz-tpp', /load\s+the\s+lz-refactor\s+skill[^.]*Skill\s+tool/g],
   ['lz-refactor', /before\s+going\s+back\s+to\s+lz-red/g],
   ['lz-refactor', /lz-red's\s+loop\s+paragraph/g],
+  ['lz-refactor', /without\s+the\s+GREEN\s+line\s+the\s+undo\s+check\s+undid/g],
+  ['lz-tdd-coach', /explain\s+first,\s+then\s+name\s+that\s+step\s+and\s+the\s+skill\s+that\s+does\s+it\s+as\s+the\s+next\s+step/g],
 ];
 
 for (const [name, pattern] of loopSentences) {
@@ -29,7 +32,7 @@ const verdicts = (lastMessage: string): Record<string, boolean> =>
 
 // Example lines from the shipped skills; the tests below check each line against the skill that ships it.
 const red = 'RED: applyDiscount should take ten percent off a total -- fails: AssertionError, expected 90, received NaN';
-const green = 'GREEN: 5 (statement -> statements) -- wraps the tag name in angle brackets passes; 4 tests green';
+const green = 'GREEN: 5 (statement -> statements) -- stamps the save time on the record before returning it passes; 4 tests green';
 const refactor = 'REFACTOR: Extract Function (x2) -- tests green';
 
 test('lz-red ships the RED example line', () => {

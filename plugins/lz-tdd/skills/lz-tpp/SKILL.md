@@ -101,7 +101,7 @@ test of the module runs passed, so a run with any failing test gets no GREEN lin
 created, or combines two transformations, name the highest-numbered one the change needs:
 
 ```text
-GREEN: 5 (statement -> statements) -- wraps the tag name in angle brackets passes; 4 tests green
+GREEN: 5 (statement -> statements) -- stamps the save time on the record before returning it passes; 4 tests green
 GREEN: 10 (if -> while) -- sums every item in the cart passes; 4 tests green -- deviation: chosen over 9 (statement -> tail-recursion) because JavaScript has no reliable tail-call optimization
 GREEN: 3 (constant -> constant+) -- greets a guest with no name passes: not run (no shell tool)
 ```

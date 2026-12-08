@@ -125,7 +125,8 @@ between the steps. The reply ends on the last report line, followed only by a st
 sentence: a next step the answer names goes before the report lines, and no summary, recap or offer
 comes after them. Inside the loop, the reply's last message, the text after its last tool call,
 closes with every report line the loop wrote, one per line in the order the steps ran and in the
-same plain form, then only a stopped step's one sentence; when the goal is met, the last step's line
+same plain form, then only a stopped step's one sentence; a GREEN line that a later step undid is
+left out of the list, and the stop sentence names it; when the goal is met, the last step's line
 is written once, as the last line of that list. That message is often all the caller sees, as in a
 non-interactive run or for a parent agent, so the list holds whether the goal was met or a step
 stopped.

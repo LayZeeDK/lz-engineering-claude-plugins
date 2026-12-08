@@ -25,7 +25,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-18 -- started milestone lz-tdd@0.0.3)
 
 **Core value:** `tddux-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next code transformation by TPP priority and runs the tests; explaining the premise lives in `tddux-coach`. lz-tdd@0.0.2 added `tddux-refactor` (refactor step); tddux@0.0.3 adds `tddux-red` (red step) to complete the loop.
-**Current focus:** Phase 23.1.2 -- Reference-reading lift for lz-tdd skills
+**Current focus:** Phase 23.2 -- TDDux identity
 **Milestone:** tddux@0.0.3 (tddux-red Skill, RED phase) -- planning (started 2026-07-18)
 
 ## Current Position

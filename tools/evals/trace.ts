@@ -5,10 +5,8 @@ import { existsSync, readdirSync } from 'node:fs';
 import { isRecord, jsonLines } from './guards.ts';
 import type { Tokens } from './run-set.ts';
 
-function entryOf(entries: readonly unknown[], type: string, subtype?: string): Record<string, unknown> | null {
-  const found = entries.find(
-    (entry) => isRecord(entry) && entry['type'] === type && (subtype === undefined || entry['subtype'] === subtype),
-  );
+function entryOf(entries: readonly unknown[], type: string, subtype: string): Record<string, unknown> | null {
+  const found = entries.find((entry) => isRecord(entry) && entry['type'] === type && entry['subtype'] === subtype);
 
   return isRecord(found) ? found : null;
 }
@@ -115,7 +113,8 @@ export interface SlimOutput {
 export function slimOutput(raw: unknown): SlimOutput {
   const output = isRecord(raw) ? raw : {};
   const { cwd, status, ms, stdout } = output;
-  const entries = jsonLines(typeof stdout === 'string' ? stdout : '');
+  // Stryker disable next-line ArrayDeclaration: jsonLines drops a line that is not JSON, so a fallback list of strings reads as no entries, as the empty one does
+  const entries = typeof stdout === 'string' ? jsonLines(stdout) : [];
   const result = lastResult(entries);
   const sessions = entries.flatMap((entry) =>
     isRecord(entry) && typeof entry['session_id'] === 'string' ? [entry['session_id']] : [],
@@ -179,7 +178,14 @@ function refusal(content: unknown): boolean {
 
 function resultText(content: unknown): string {
   const text = Array.isArray(content)
-    ? content.map((part) => (isRecord(part) && typeof part['text'] === 'string' ? part['text'] : '')).join('\n')
+    ? content
+        .map((part) =>
+          isRecord(part) && typeof part['text'] === 'string'
+            ? part['text']
+            // Stryker disable next-line StringLiteral: both callers match patterns anchored at the start that cannot cross a newline, so only the first part's text can match, and a part without text matches neither pattern whatever it reads as
+            : '',
+        )
+        .join('\n')
     : content;
 
   return typeof text === 'string' ? text : '';
@@ -203,14 +209,15 @@ export function toolCalls(entries: readonly unknown[]): ToolCall[] {
       const found = results.get(block['id']);
       const decision = found?.entry['permissionDecision'];
       const isError = found?.block['is_error'] === true;
+      const content = found?.block['content'];
 
       return {
         id: String(block['id']),
         name: String(block['name']),
         input: block['input'],
         isError,
-        denied: (isRecord(decision) && decision['decision'] === 'reject') || (isError && refusal(found?.block['content'])),
-        exitCode: exitCode(isError, found?.block['content']),
+        denied: (isRecord(decision) && decision['decision'] === 'reject') || (isError && refusal(content)),
+        exitCode: exitCode(isError, content),
       };
     });
 }

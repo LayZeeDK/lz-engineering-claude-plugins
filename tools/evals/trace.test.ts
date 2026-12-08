@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { limitStopped, modelRefusal, slimOutput, toolCalls, traceModels, traceResult } from './trace.ts';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { limitStopped, modelRefusal, namesModel, outFiles, slimOutput, toolCalls, traceModels, traceResult } from './trace.ts';
 
 const usage = {
   'claude-sonnet-5-5': { inputTokens: 10, outputTokens: 20, cacheReadInputTokens: 30, cacheCreationInputTokens: 40 },
@@ -187,3 +191,112 @@ test('slimOutput reads the run-slim --out file, whose stdout is one result objec
   assert.deepEqual(slimOutput({ status: null, stdout: '' }), { cwd: null, status: null, ms: 0, result: {}, session: null });
   assert.deepEqual(slimOutput('not an object'), { cwd: null, status: null, ms: 0, result: {}, session: null });
 });
+
+test('slimOutput names the last session id any stdout line carries', () => {
+  const stdout = ['{"type":"result","session_id":"a"}', '{"type":"system","session_id":"b"}', '{"type":"other"}'].join('\n');
+
+  assert.deepEqual(slimOutput({ stdout }), { cwd: null, status: null, ms: 0, result: { type: 'result', session_id: 'a' }, session: 'b' });
+});
+
+test('traceModels reads the init line by its type and its subtype', () => {
+  const entries = [
+    null,
+    { type: 'result', subtype: 'init', model: 'claude-wrong-1' },
+    { type: 'system', subtype: 'status', model: 'claude-wrong-2' },
+    { type: 'system', subtype: 'init', model: 'claude-sonnet-5-5', claude_code_version: '2.1.327' },
+  ];
+
+  assert.deepEqual(traceModels(entries), { init: 'claude-sonnet-5-5', used: [], claudeCodeVersion: '2.1.327' });
+});
+
+test('traceResult reads an error result as an error', () => {
+  assert.equal(traceResult([{ type: 'result', is_error: true }])?.isError, true);
+});
+
+test('limitStopped counts a rate limit named in the result type, with or without a separator', () => {
+  assert.deepEqual(
+    [limitStopped(null, { type: 'rate_limit_event' }), limitStopped(null, { error: 'RateLimit' }), limitStopped(null, { error: 'rate-limited' })],
+    [true, true, true],
+  );
+});
+
+test('outFiles lists result.json and the resumes in number order, by their exact names only', () => {
+  const rawDir = mkdtempSync(join(tmpdir(), 'tddux-evals-trace-')).replaceAll('\\', '/');
+
+  try {
+    mkdirSync(rawDir, { recursive: true });
+    const names = ['result.json', 'result-resume-1.json', 'result-resume-2.json', 'result-resume-10.json', 'xresult-resume-2.json'];
+    const decoys = ['result-resume-2.json.bak', 'result-resume-NaN.json', 'notes.txt'];
+
+    for (const name of [...names, ...decoys]) {
+      writeFileSync(`${rawDir}/${name}`, '{}');
+    }
+
+    assert.deepEqual(outFiles(rawDir), ['result.json', 'result-resume-1.json', 'result-resume-2.json', 'result-resume-10.json'].map((name) => `${rawDir}/${name}`));
+    assert.deepEqual(outFiles(`${rawDir}/missing`), []);
+  } finally {
+    rmSync(rawDir, { recursive: true, force: true });
+  }
+});
+
+test('toolCalls skips blocks that are not objects and pairs a call only with a tool_result', () => {
+  const entries = [
+    { type: 'assistant', message: { content: [null, { type: 'tool_use', id: 't1', name: 'Read', input: {} }] } },
+    { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 't1', content: 'x', is_error: true }] } },
+    { type: 'assistant', message: { content: [{ type: 'text', tool_use_id: 't1', text: 'about t1' }] } },
+  ];
+
+  assert.deepEqual(toolCalls(entries), [{ id: 't1', name: 'Read', input: {}, isError: true, denied: false, exitCode: null }]);
+});
+
+// A tool_result's content and error flag, then the denied flag and exit code the call gets.
+const results: ReadonlyArray<[string, unknown, boolean, boolean, number | null]> = [
+  ['an allowed permission decision', 'x', false, false, null],
+  ['a non-zero exit of two digits', 'Exit code 12\nfailed', true, false, 12],
+  ['an exit code mid-text', 'Error: Exit code 2', true, false, null],
+  ['an exit code in a text part', [{ type: 'text', text: 'Exit code 3' }, { type: 'image' }], true, false, 3],
+  ['a text part that is not a string', [{ type: 'text', text: ['Exit code 7'] }], true, false, null],
+  ['a part that is not an object', [null, { type: 'text', text: 'Exit code 4' }], true, false, null],
+  ['a refusal mid-text', 'Note: Permission to use Bash has been denied.', true, false, null],
+  ['a refusal split over two parts', [{ type: 'text', text: 'Permission to use Bash x' }, { type: 'text', text: 'has been denied.' }], true, false, null],
+];
+
+for (const [name, content, isError, denied, code] of results) {
+  test(`toolCalls reads ${name}`, () => {
+    const entries = [
+      { type: 'assistant', message: { content: [{ type: 'tool_use', id: 't1', name: 'Bash', input: {} }] } },
+      {
+        type: 'user',
+        permissionDecision: { decision: 'allow' },
+        message: { content: [{ type: 'tool_result', tool_use_id: 't1', content, is_error: isError }] },
+      },
+    ];
+
+    assert.deepEqual(toolCalls(entries), [{ id: 't1', name: 'Bash', input: {}, isError, denied, exitCode: code }]);
+  });
+}
+
+test('namesModel takes a dot in the requested model literally', () => {
+  assert.deepEqual(
+    [namesModel('claude-x-4.5', 'claude-x-4.5-20250101'), namesModel('claude-x-4.5', 'claude-x-4x5-20250101')],
+    [true, false],
+  );
+});
+
+// The model the init line names, the modelUsage keys, and the refusal.
+const refusals: ReadonlyArray<[string | null, string[], string | null]> = [
+  [null, ['claude-sonnet-5-5'], 'the CLI output names no model; claude-sonnet-5-5 was requested'],
+  ['claude-sonnet-5-5', [], 'model mismatch: modelUsage (empty) does not name claude-sonnet-5-5'],
+  [
+    'claude-sonnet-5-5',
+    ['claude-haiku-a', 'claude-haiku-b'],
+    'model mismatch: modelUsage (claude-haiku-a, claude-haiku-b) does not name claude-sonnet-5-5',
+  ],
+  ['claude-sonnet-5-5', ['claude-sonnet-5-5', 'x-claude-haiku-1'], 'model mismatch: x-claude-haiku-1 also ran beside claude-sonnet-5-5'],
+];
+
+for (const [init, used, refusal] of refusals) {
+  test(`modelRefusal of init ${String(init)} and modelUsage ${JSON.stringify(used)}`, () => {
+    assert.equal(modelRefusal('claude-sonnet-5-5', init, used), refusal);
+  });
+}

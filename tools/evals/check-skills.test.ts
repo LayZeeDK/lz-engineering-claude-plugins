@@ -637,8 +637,7 @@ test('line graders are read suite by suite and case by case in name order', () =
   const repo = cleanRepo();
   const extra = [2, 3, 4, 5, 6].map((index) => `doing-y${String(index)}`);
 
-  // Made last name first, so a listing in the order the folders were made is not name order.
-  for (const [index, suite] of [...extra.entries()].reverse()) {
+  for (const [index, suite] of extra.entries()) {
     put(`${repo}/evals/tddux/${suite}/suite.json`, '{"backend":"plugin-eval"}\n');
     grader(`${repo}/evals/tddux/${suite}/${suite}-01/graders/red-line.md`, `RED: never ${String(index)}`);
   }

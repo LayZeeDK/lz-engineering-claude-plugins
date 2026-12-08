@@ -8,7 +8,7 @@ import { countMatches, skillText } from './shipped-text.ts';
 
 const root = new URL('../../', import.meta.url);
 
-// The loop paragraphs' timing sentences: each must stay in the shipped text exactly once.
+// Loop and hand-off sentences: each must stay in the shipped text exactly once.
 const loopSentences: ReadonlyArray<[string, RegExp]> = [
   ['lz-red', /before\s+the\s+next\s+step's\s+first\s+tool\s+call/g],
   ['lz-red', /no\s+Skill\s+call\s+comes\s+between/g],
@@ -18,8 +18,9 @@ const loopSentences: ReadonlyArray<[string, RegExp]> = [
   ['lz-tpp', /load\s+the\s+lz-refactor\s+skill[^.]*Skill\s+tool/g],
   ['lz-refactor', /before\s+going\s+back\s+to\s+lz-red/g],
   ['lz-refactor', /lz-red's\s+loop\s+paragraph/g],
-  ['lz-refactor', /without\s+the\s+GREEN\s+line\s+the\s+undo\s+check\s+undid/g],
-  ['lz-tdd-coach', /explain\s+first,\s+then\s+name\s+that\s+step\s+and\s+the\s+skill\s+that\s+does\s+it\s+as\s+the\s+next\s+step/g],
+  ['lz-refactor', /lz-tpp's\s+GREEN\s+line\s+no\s+longer\s+holds/g],
+  ['lz-tdd-coach', /When\s+the\s+primary\s+ask\s+is\s+an\s+explanation/g],
+  ['lz-tdd-coach', /When\s+the\s+primary\s+ask\s+is\s+a\s+step,\s+the\s+request\s+belongs\s+to\s+that\s+step's\s+skill/g],
 ];
 
 muirTestEach(loopSentences)('%s keeps the loop sentence %s exactly once', (name, pattern) => {
@@ -32,7 +33,7 @@ const verdicts = (lastMessage: string): Record<string, boolean> =>
 
 // Example lines from the shipped skills; the tests below check each line against the skill that ships it.
 const red = 'RED: applyDiscount should take ten percent off a total -- fails: AssertionError, expected 90, received NaN';
-const green = 'GREEN: 5 (statement -> statements) -- stamps the save time on the record before returning it passes; 4 tests green';
+const green = 'GREEN: 5 (statement -> statements) -- adds the shipping fee to the subtotal passes; 4 tests green';
 const refactor = 'REFACTOR: Extract Function (x2) -- tests green';
 
 test('lz-red ships the RED example line', () => {

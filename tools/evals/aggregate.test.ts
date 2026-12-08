@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
+import { muirTestEach } from '@muirjs/madrox-node-test';
+
 import { aggregate, mergeRecheck, recheckCases, renderResults, wilson } from './aggregate.ts';
 import type { Suite } from './cases.ts';
 import { writeResult, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
@@ -113,12 +115,10 @@ test('wilson gives the 95% interval of a pass rate', () => {
   );
 });
 
-test('wilson reaches exactly 1 at n/n and exactly 0 at 0/n', () => {
-  // The general formula gives 0.9999999999999999 at 10/10 and 3.5e-18 at 0/69.
-  for (const n of [1, 3, 5, 6, 10, 15, 25, 40, 69]) {
-    assert.equal(wilson(n, n)[1], 1, `wilson(${String(n)}, ${String(n)}) upper`);
-    assert.equal(wilson(0, n)[0], 0, `wilson(0, ${String(n)}) lower`);
-  }
+// The general formula gives 0.9999999999999999 at 10/10 and 3.5e-18 at 0/69.
+muirTestEach([1, 3, 5, 6, 10, 15, 25, 40, 69])('wilson reaches exactly 1 at n/n and exactly 0 at 0/n for n = %i', (n) => {
+  assert.equal(wilson(n, n)[1], 1, `wilson(${String(n)}, ${String(n)}) upper`);
+  assert.equal(wilson(0, n)[0], 0, `wilson(0, ${String(n)}) lower`);
 });
 
 test('a 10/10 or 0/10 reproduction of a 10/10 or 0/10 record reads inside', () => {

@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
+import { muirTestEach } from '@muirjs/madrox-node-test';
+
 import { evalRepo, listCases, readSuite, type Suite } from './cases.ts';
 import {
   crosscheckRunSet,
@@ -546,8 +548,9 @@ test('crosscheckRunSet leaves a run unchecked when no stage holds the cases tree
   assert.match(report.unchecked[0]?.reason ?? '', /no stage holds the cases tree cases-a\+cases-b/);
 });
 
-test('readRecordedGraders picks the cases tree by position under any root name: the plain root reads the first, -apply the second', () => {
-  for (const rootName of ['old-plugin', 'new-plugin']) {
+muirTestEach(['old-plugin', 'new-plugin'])(
+  'readRecordedGraders picks the cases tree by position under the root name %s: the plain root reads the first, -apply the second',
+  (rootName) => {
     const repo = `${root}/recorded-${rootName}`;
     put(`${repo}/evals/${rootName}/s/c/graders/plain.md`, '---\ntype: tool_used\ntool: Skill\n---\n');
     put(`${repo}/evals/${rootName}-apply/s/c/graders/applied.md`, '---\ntype: tool_used\ntool: Bash\n---\n');
@@ -562,5 +565,5 @@ test('readRecordedGraders picks the cases tree by position under any root name: 
     assert.deepEqual(readRecordedGraders(`${repo}/evals/${rootName}-apply/s/c`, `${trees[0] ?? ''}+none`), []);
     assert.throws(() => readRecordedGraders(`${repo}/cases/${rootName}/s/c`, casesTree), /cannot read its graders from the cases tree/);
     assert.throws(() => readRecordedGraders(`${repo}/evals/${rootName}/s/c`, trees[0] ?? ''), /cannot read its graders from the cases tree/);
-  }
-});
+  },
+);

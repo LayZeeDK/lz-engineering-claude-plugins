@@ -1,9 +1,20 @@
 // The shipped plugin text and where a pattern hits in it, for the checks that scan that text. Repository-only;
 // nothing here ships with the plugin.
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { treeFiles } from './cases.ts';
 
 export const pluginRoot = 'plugins/lz-tdd';
+
+const repoRoot = new URL('../../', import.meta.url);
+
+// The named skill's SKILL.md as this checkout ships it.
+export function skillText(name: string): string {
+  return readFileSync(new URL(`${pluginRoot}/skills/${name}/SKILL.md`, repoRoot), 'utf8');
+}
+
+export function countMatches(text: string, pattern: RegExp): number {
+  return text.match(pattern)?.length ?? 0;
+}
 
 export interface Hit {
   readonly line: number;

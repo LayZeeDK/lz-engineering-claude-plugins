@@ -1,14 +1,12 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { readGraders, gradeRun } from './grade.ts';
+import { countMatches, skillText } from './shipped-text.ts';
 import type { ToolCall } from './trace.ts';
 
 const root = new URL('../../', import.meta.url);
-const skill = (name: string): string => readFileSync(new URL(`plugins/lz-tdd/skills/${name}/SKILL.md`, root), 'utf8');
-const count = (text: string, pattern: RegExp): number => text.match(pattern)?.length ?? 0;
 const tppOpenStep = /Open\s+(references[/][a-z-]+\.md)\s+with\s+the\s+Read\s+tool/;
 
 // The read steps, one where each kind of request lands (the step lists, "Doing the step", the sweep, the loop audit,
@@ -28,7 +26,7 @@ const readSentences: ReadonlyArray<[string, RegExp]> = [
 
 for (const [name, pattern] of readSentences) {
   test(`${name} keeps the read sentence ${String(pattern.source)} exactly once`, () => {
-    assert.equal(count(skill(name), pattern), 1);
+    assert.equal(countMatches(skillText(name), pattern), 1);
   });
 }
 
@@ -44,13 +42,13 @@ const absentText: ReadonlyArray<[string, RegExp]> = [
 
 for (const [name, pattern] of absentText) {
   test(`${name} carries no ${String(pattern.source)}`, () => {
-    assert.equal(count(skill(name), pattern), 0);
+    assert.equal(countMatches(skillText(name), pattern), 0);
   });
 }
 
 // The leaf lz-tpp's step 4 tells the model to open, as the skill text names it.
 const tppLeaf = (): string => {
-  const found = tppOpenStep.exec(skill('lz-tpp'))?.[1];
+  const found = tppOpenStep.exec(skillText('lz-tpp'))?.[1];
 
   if (found === undefined) {
     throw new Error('lz-tpp names no leaf to open with the Read tool');

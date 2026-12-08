@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { readGraders, gradeRun } from './grade.ts';
+import { countMatches, skillText } from './shipped-text.ts';
 
 const root = new URL('../../', import.meta.url);
-const skill = (name: string): string => readFileSync(new URL(`plugins/lz-tdd/skills/${name}/SKILL.md`, root), 'utf8');
-const count = (text: string, pattern: RegExp): number => text.match(pattern)?.length ?? 0;
 
 // The loop paragraphs' timing sentences: each must stay in the shipped text exactly once.
 const loopSentences: ReadonlyArray<[string, RegExp]> = [
@@ -21,7 +19,7 @@ const loopSentences: ReadonlyArray<[string, RegExp]> = [
 
 for (const [name, pattern] of loopSentences) {
   test(`${name} keeps the loop sentence ${String(pattern.source)} exactly once`, () => {
-    assert.equal(count(skill(name), pattern), 1);
+    assert.equal(countMatches(skillText(name), pattern), 1);
   });
 }
 
@@ -29,10 +27,22 @@ const graders = readGraders(new URL('evals/lz-tdd-apply/apply-loop/apply-loop-co
 const verdicts = (lastMessage: string): Record<string, boolean> =>
   Object.fromEntries(gradeRun(graders, { calls: [], lastMessage }).map((v) => [v.name, v.passed]));
 
-// Example lines straight from the shipped skills.
+// Example lines from the shipped skills; the tests below check each line against the skill that ships it.
 const red = 'RED: applyDiscount should take ten percent off a total -- fails: AssertionError, expected 90, received NaN';
 const green = 'GREEN: 5 (statement -> statements) -- wraps the tag name in angle brackets passes; 4 tests green';
 const refactor = 'REFACTOR: Extract Function (x2) -- tests green';
+
+test('lz-red ships the RED example line', () => {
+  assert.equal(skillText('lz-red').includes(red), true);
+});
+
+test('lz-tpp ships the GREEN example line', () => {
+  assert.equal(skillText('lz-tpp').includes(green), true);
+});
+
+test('lz-refactor ships the REFACTOR example line', () => {
+  assert.equal(skillText('lz-refactor').includes(refactor), true);
+});
 
 test('a closing list of the shipped example lines in step order passes loop-lines and refactor-line', () => {
   const got = verdicts(`${red}\n${green}\n${refactor}`);

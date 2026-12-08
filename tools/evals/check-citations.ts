@@ -7,7 +7,7 @@
 //                                                    repository; prints one file:line:column line per citation and
 //                                                    exits 1, or the OK line and exits 0
 import { readFileSync } from 'node:fs';
-import { isAbsolute, relative, resolve } from 'node:path';
+import { posix, win32 } from 'node:path';
 import { evalRepo } from './cases.ts';
 import { located, matches, pluginRoot, scannedFiles } from './shipped-text.ts';
 
@@ -321,16 +321,32 @@ export function lintCitations(repo: string, trees: readonly string[] = [pluginRo
   return { problems: [], citations, files: files.length };
 }
 
-// Stryker disable all: command-line entry; check-citations.test.ts calls lintCitations in-process
+export interface ArgumentTrees {
+  readonly trees: readonly string[];
+  readonly outside: readonly string[];
+}
+
+// The command-line paths as repository-relative trees, and those that name the repository itself or lie outside it. The
+// platform is a parameter so a test on Linux also checks a Windows path on another drive, which relative() keeps absolute.
+export function argumentTrees(repo: string, paths: readonly string[], platform: NodeJS.Platform): ArgumentTrees {
+  const path = platform === 'win32' ? win32 : posix;
+  const trees = paths.map((arg) => path.relative(repo, path.resolve(arg)).split(path.sep).join('/'));
+
+  return { trees, outside: trees.filter((tree) => tree === '' || tree.startsWith('..') || path.isAbsolute(tree)) };
+}
+
 // Below Node.js 22.18.0 import.meta.main is undefined, which would skip the check and exit 0.
+// Stryker disable next-line ConditionalExpression: the guard is true only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
+// Stryker disable next-line BlockStatement: the block runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
 if (typeof import.meta.main !== 'boolean') {
+  // Stryker disable next-line StringLiteral: the message is thrown only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
+  // Stryker disable next-line CallExpression: the throw runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
   throw new Error('check-citations.ts needs Node.js >= 22.18.0 (import.meta.main)');
 }
 
 if (import.meta.main) {
   const repo = evalRepo(process.env);
-  const trees = process.argv.slice(2).map((path) => relative(repo, resolve(path)).replaceAll('\\', '/'));
-  const outside = trees.filter((tree) => tree === '' || tree.startsWith('..') || isAbsolute(tree));
+  const { trees, outside } = argumentTrees(repo, process.argv.slice(2), process.platform);
 
   if (outside.length > 0) {
     console.error(`usage: node tools/evals/check-citations.ts [path...]\n  paths inside ${repo}; outside: ${outside.join(', ')}`);
@@ -353,4 +369,3 @@ if (import.meta.main) {
     }
   }
 }
-// Stryker restore all

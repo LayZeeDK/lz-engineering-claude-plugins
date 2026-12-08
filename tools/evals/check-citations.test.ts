@@ -7,7 +7,7 @@ import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { evalRepo } from './cases.ts';
-import { creditNeedles, lintCitations } from './check-citations.ts';
+import { argumentTrees, creditNeedles, lintCitations } from './check-citations.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-check-citations-')).replaceAll('\\', '/');
 
@@ -61,14 +61,88 @@ test('a plugin with no citation reports nothing', () => {
   assert.deepEqual(lintCitations(repo({ 'notes.md': 'Write the failing test first.' })), { problems: [], citations: [], files: 2 });
 });
 
+const checker = new URL('check-citations.ts', import.meta.url);
+
+interface Run {
+  readonly status: number | null;
+  readonly stdout: string;
+  readonly stderr: string;
+}
+
+// The check run as a script in the repository, with the test's environment naming that repository.
+function script(dir: string, args: readonly string[] = []): Run {
+  const { status, stdout, stderr } = spawnSync(process.execPath, [fileURLToPath(checker), ...args], {
+    cwd: dir,
+    encoding: 'utf8',
+    env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: dir },
+  });
+
+  return { status, stdout, stderr };
+}
+
 test('run as a script, the check prints each hit and exits 1', () => {
-  const result = spawnSync(process.execPath, [fileURLToPath(new URL('check-citations.ts', import.meta.url))], {
+  assert.deepEqual(script(repo({ 'notes.md': 'See Ch. 9 for more' })), {
+    status: 1,
+    stdout: 'plugins/tddux/notes.md:1:5: Ch. 9\n[ERROR] 1 citation(s); name the practice instead and credit the work in ATTRIBUTION.md\n',
+    stderr: '',
+  });
+});
+
+test('run as a script on a plugin with no citation, the check prints the OK line and exits 0', () => {
+  assert.deepEqual(script(repo({ 'notes.md': 'Write the failing test first.' })), {
+    status: 0,
+    stdout: '[OK] no citations in 2 files\n',
+    stderr: '',
+  });
+});
+
+test('run as a script, a problem is printed with its summary and exits 1', () => {
+  assert.deepEqual(script(repo({ 'notes.md': 'See Ch. 9 for more' }), ['plugins/tddux/refernces']), {
+    status: 1,
+    stdout: 'plugins/tddux/refernces: no such file or folder\n[ERROR] 1 problem(s) above; no citation was checked\n',
+    stderr: '',
+  });
+});
+
+test('run as a script with a path, the check scans only that path, resolved from the working folder', () => {
+  assert.deepEqual(script(repo({ 'notes.md': 'See Ch. 9 for more', 'clean.md': 'Write the failing test first.' }), ['plugins/tddux/clean.md']), {
+    status: 0,
+    stdout: '[OK] no citations in 1 files\n',
+    stderr: '',
+  });
+});
+
+test('run as a script with paths outside the repository, the check prints the usage line naming them and exits 2', () => {
+  const dir = repo({ 'notes.md': 'See Ch. 9 for more' });
+
+  assert.deepEqual(script(dir, ['../a', 'plugins/tddux/notes.md', '../b']), {
+    status: 2,
+    stdout: '',
+    stderr: `usage: node tools/evals/check-citations.ts [path...]\n  paths inside ${dir}; outside: ../a, ../b\n`,
+  });
+});
+
+test('imported, not run, the check prints nothing and leaves the exit status alone', () => {
+  const result = spawnSync(process.execPath, ['--import', checker.href, '-e', ''], {
     encoding: 'utf8',
     env: { ...process.env, _TDDUX_INTERNAL_EVAL_REPO: repo({ 'notes.md': 'See Ch. 9 for more' }) },
   });
 
-  assert.equal(result.status, 1);
-  assert.match(result.stdout, /^plugins\/tddux\/notes\.md:1:5: Ch\. 9\n\[ERROR\] 1 citation\(s\)/);
+  assert.deepEqual([result.status, result.stdout], [0, '']);
+});
+
+test('the command-line paths become repository-relative trees, and the repository itself and paths above it are outside', () => {
+  assert.deepEqual(argumentTrees('/repo', ['/repo/plugins/tddux', '/repo', '/other/x'], 'linux'), {
+    trees: ['plugins/tddux', '', '../other/x'],
+    outside: ['', '../other/x'],
+  });
+});
+
+test('on Windows a path on another drive is outside, and backslashes become slashes', () => {
+  assert.deepEqual(argumentTrees('C:/repo', ['C:\\repo\\plugins\\tddux\\a.md', 'D:\\x'], 'win32'), {
+    trees: ['plugins/tddux/a.md', 'D:/x'],
+    outside: ['D:/x'],
+  });
 });
 
 test('a chapter range and a spelled-out chapter are each reported with line and column', () => {

@@ -54,7 +54,9 @@ Phase: 23.2 (TDDux identity) -- READY TO EXECUTE. 13 plans in 5 waves (c6f05d40.
 Stryker switch, shipped-text carry-ins, name guard + marketplace spike, when_to_use removal (wave 1); madrox table
 tests, workspace mutation (wave 2); mechanical rename (wave 3); identity text + guard in CI, live planning docs,
 trigger-check prep (wave 4); paid trigger check, core set, cap 35 USD under Lars's "1-3: OK" (wave 5). Deferred to
-0.0.4: 23.1.1 WR-01, WR-03, WR-04, IN-02, deferred-items D2-D5 and D7; 23.1.2 IN-06, IN-07.
+0.0.4: 23.1.1 WR-01, WR-03, WR-04, IN-02, deferred-items D2-D5 and D7; 23.1.2 IN-06, IN-07; 23.2 red trigger drop on
+Sonnet how-to cases (16/25 before the rename, 14/25 after; caused by the 23.1 coach description; Lars 2026-12-08 "1: OK":
+accept for 0.0.3, decide in 0.0.4 whether how-to prompts belong to tddux-coach and relabel or retune).
 
 Previous: 23.1.2 -- Reference-reading lift for lz-tdd skills: 4 plans. COMPLETED 2026-12-07 (verify 7/7, review
 0C/1W/7I with WR-01 fixed, security 23/23, validation nyquist-compliant, 15 learnings). Rerun: O1

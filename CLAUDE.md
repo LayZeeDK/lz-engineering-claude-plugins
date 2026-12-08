@@ -94,7 +94,7 @@ usable.
 | Field | Value for tddux-tpp | Reason |
 |-------|------------------|--------|
 | `name` | `tddux-tpp` | Display label; keep equal to the directory name. |
-| `description` | coach + reference + trigger phrases | Primary triggering mechanism. Put the key use case first; the combined `description` (+ optional `when_to_use`) is truncated at 1,536 chars in the skill listing. |
+| `description` | coach + reference + trigger phrases | Primary triggering mechanism. Put the key use case first; the `description` is truncated at 1,536 chars in the skill listing. |
 | `disable-model-invocation` | omit (default `false`) | The skill is a coach that MUST auto-trigger during TDD. Setting this true would block auto-loading. |
 | `user-invocable` | omit (default `true`) | The reference behavior needs direct `/tddux:tddux-tpp` invocation. |
 | `allowed-tools` | omit for v1 | Pure guidance/knowledge skill; it does not need to run tools without approval. Add later only if a bundled script appears. |

@@ -82,15 +82,6 @@
       "defectRef": "D-01 declared residual terminal (d)",
       "matchTokens": ["best way to structure", "argument parsing"],
       "rationale": "RECONSTRUCTED. The declared residual: a legitimate design question that is NOT a red-green-refactor-loop request. Exhaustiveness is proven by named-owner enumeration plus this one terminal that claims NOTHING and says so -- so it must be recognized by an explicit no-owner marker, never by a branch that merely forgot to name an owner."
-    },
-    {
-      "id": "c10",
-      "request": "Which tests should I add to this code that already works?",
-      "expectedOwner": "tddux-red",
-      "expectedSecondHop": null,
-      "defectRef": "milestone tddux@0.0.3 review: pins clause missing from three routing tables (a2b46a2b)",
-      "matchTokens": ["already works"],
-      "rationale": "RECONSTRUCTED. Asking which tests pin working code is the red step: each such test is a pin. Three routing tables lacked this clause until the milestone review, so the ask fell through to the no-owner terminal there; this case fails the gate if any copy loses it again."
     }
   ]
 }

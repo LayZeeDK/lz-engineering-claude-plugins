@@ -13,5 +13,6 @@
       "description": "Test-driven development skills for Claude Code that do the red-green-refactor steps: tddux-red writes and runs the next failing unit test, tddux-tpp makes it pass with the highest-priority Transformation Priority Premise transformation, and tddux-refactor applies Fowler and Kerievsky refactorings, each running the tests; tddux-coach explains the ideas and guides a person through the cycle without editing.",
       "category": "development"
     }
-  ]
+  ],
+  "renames": { "lz-tdd": "tddux" }
 }

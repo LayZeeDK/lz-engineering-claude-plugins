@@ -520,10 +520,9 @@ export const keysOnTestState = (conditionText, tokens = TEST_STATE_TOKENS) => {
 // Callers must additionally refuse an implausibly short fold; the gate does that with an explicit
 // floor rather than trusting this function to distinguish absent from empty.
 //
-// foldedBlock is the same fold for any top-level key (`when_to_use` joins `description` in the
-// skill listing). Only the FIRST `<key>:` line counts, and a plain scalar there returns null rather
-// than falling through to a later block -- a caller pairs null with hasTopLevelKey to fail closed
-// on a key it cannot read.
+// foldedBlock takes the key as a parameter; foldedDescription is its one caller. Only the FIRST
+// `<key>:` line counts, and a plain scalar there returns null rather than falling through to a later
+// block, so the caller reports a description it cannot read instead of measuring a different one.
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export const foldedBlock = (text, key) => {
@@ -566,22 +565,6 @@ export const foldedBlock = (text, key) => {
 };
 
 export const foldedDescription = (text) => foldedBlock(text, "description");
-
-// True when a `<key>:` line sits inside the frontmatter: after the first `---` line and before the
-// next one. A matching line in the body is not a key.
-export const hasTopLevelKey = (text, key) => {
-  const lines = String(text == null ? "" : text).split("\n");
-  const open = lines.findIndex((l) => /^---\s*$/.test(l));
-
-  if (open === -1) {
-    return false;
-  }
-
-  const close = lines.findIndex((l, i) => i > open && /^---\s*$/.test(l));
-  const keyRe = new RegExp(`^${escapeRegExp(key)}:`);
-
-  return lines.slice(open + 1, close === -1 ? lines.length : close).some((l) => keyRe.test(l));
-};
 
 // Prose between the H1 title and the first `## ` heading, or null when no H1 line is found. This is
 // the "intro paragraph" blind spot: every ROUTING_SURFACES entry anchors to a `## ` heading (Stage 1

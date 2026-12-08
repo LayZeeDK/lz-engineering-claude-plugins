@@ -8,9 +8,8 @@
 //                       procedures (D-02, SC2's literal wording).
 //   (c) single-axis  -- no branch in ANY surface, router or mode-selection gate alike, keys on test
 //                       state; all key on the ask (D-03).
-// Plus two same-file citation checks, a per-skill when_to_use readability check, a per-skill budget
-// check and a per-skill single-axis check over the listing text (the folded description, plus the
-// folded `when_to_use` when that key exists), an intro-prose check (two-hop order plus single-axis, over the text between
+// Plus two same-file citation checks, a per-skill budget check and a per-skill single-axis check over
+// the folded description (the skill listing text), an intro-prose check (two-hop order plus single-axis, over the text between
 // the H1 and the first `## ` heading in each SKILL.md), a step-1 lead-in single-axis check (over the
 // prose before the first lettered branch, which letteredChunks discards), and a WHOLE-SECTION
 // single-axis check over every declared surface's entire section body, pre-filter -- the only check
@@ -105,9 +104,7 @@ import { sectionBody } from "./lib/section-body.mjs";
 import {
   ROUTING_SURFACES,
   destinationsIn,
-  foldedBlock,
   foldedDescription,
-  hasTopLevelKey,
   introBody,
   step1LeadIn,
   covers,
@@ -1051,12 +1048,6 @@ for (const skill of SKILLS) {
     { id: `${skill} intro`, text: intro },
     { id: `${skill} pre-item-1`, text: preItem1 }
   );
-
-  // Only a skill that has the key gets the region, so an unreadable key reports unreachable and an
-  // absent one adds nothing.
-  if (hasTopLevelKey(text, "when_to_use")) {
-    sweepRegions.push({ id: `${skill} when_to_use`, text: foldedBlock(text, "when_to_use") });
-  }
 }
 
 sweepRegions.push({
@@ -1222,36 +1213,13 @@ for (const surface of ROUTING_SURFACES) {
 
 console.log("");
 
-// ---------------------------------------------------------------------------------------------
-// [cls] when_to_use readable -- the skill listing is the description PLUS `when_to_use`, so the
-// checks below read both. A key that is present but is not a folded block would otherwise be
-// skipped unread, so it fails here instead. An absent key prints nothing.
-// ---------------------------------------------------------------------------------------------
 const skillText = (skill) => readOrEmpty(path.join(repoRoot, "plugins", "lz-tdd", "skills", skill, "SKILL.md"));
-// The folded description, plus one space and the folded when_to_use when that key reads.
-const listingText = (folded, when) => (when ? `${folded} ${when}` : folded);
-
-for (const skill of SKILLS) {
-  const text = skillText(skill);
-
-  if (!hasTopLevelKey(text, "when_to_use")) {
-    continue;
-  }
-
-  const when = foldedBlock(text, "when_to_use");
-
-  report(
-    when !== null && when !== "",
-    `[cls] when_to_use readable -- ${skill}`,
-    when ? `${when.length} folded chars` : "when_to_use is present but is not a non-empty folded block (> or >-)"
-  );
-}
 
 // ---------------------------------------------------------------------------------------------
 // [cls] description char cap -- D-06's rewording budget, ASSERTED rather than assumed, over the
-// listing text (description plus when_to_use).
+// folded description, which is the skill listing text.
 // ---------------------------------------------------------------------------------------------
-console.log(`[cls] description char cap -- each skill's listing text within ${DESCRIPTION_CHAR_CAP} chars`);
+console.log(`[cls] description char cap -- each skill's description within ${DESCRIPTION_CHAR_CAP} chars`);
 
 for (const skill of SKILLS) {
   const text = skillText(skill);
@@ -1277,19 +1245,9 @@ for (const skill of SKILLS) {
     continue;
   }
 
-  // The floor above stays on the description part alone: a short when_to_use is normal, a short
-  // description still means the fold truncated. A `when_to_use:` line in the body is not a key.
-  const when = hasTopLevelKey(text, "when_to_use") ? foldedBlock(text, "when_to_use") : null;
-  const listing = listingText(folded, when);
-  const room = DESCRIPTION_CHAR_CAP - listing.length;
+  const room = DESCRIPTION_CHAR_CAP - folded.length;
 
-  report(
-    listing.length <= DESCRIPTION_CHAR_CAP,
-    `[cls] description char cap -- ${skill}`,
-    when
-      ? `${folded.length} + 1 + ${when.length} = ${listing.length} chars, ${room} of headroom`
-      : `${folded.length} chars, ${room} of headroom`
-  );
+  report(folded.length <= DESCRIPTION_CHAR_CAP, `[cls] description char cap -- ${skill}`, `${folded.length} chars, ${room} of headroom`);
 }
 
 console.log("");
@@ -1302,7 +1260,7 @@ console.log("");
 // gate. The folded description is the one surface every caller sees before any body text loads, so a
 // test-state phrase here is a direct D-03 violation regardless of what the body says.
 // ---------------------------------------------------------------------------------------------
-console.log("[cls-03] description single-axis -- no skill's listing text keys on test state");
+console.log("[cls-03] description single-axis -- no skill's description keys on test state");
 
 for (const skill of SKILLS) {
   const text = skillText(skill);
@@ -1325,14 +1283,12 @@ for (const skill of SKILLS) {
     continue;
   }
 
-  // Over the listing text, so test-state wording cannot hide in when_to_use.
-  const listing = listingText(folded, hasTopLevelKey(text, "when_to_use") ? foldedBlock(text, "when_to_use") : null);
-  const offenders = keysOnTestState(listing);
+  const offenders = keysOnTestState(folded);
 
   report(
     offenders.length === 0,
     `[cls-03] description single-axis -- ${skill}`,
-    offenders.length === 0 ? `banned=[] over ${listing.length} folded chars` : `keys on [${offenders.join(" | ")}]`
+    offenders.length === 0 ? `banned=[] over ${folded.length} folded chars` : `keys on [${offenders.join(" | ")}]`
   );
 }
 

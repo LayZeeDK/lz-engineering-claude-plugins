@@ -9,6 +9,7 @@ await muirProteusJsMutators({ MuirProteusJsNumericLiteral: true });
 
 export default {
   ...base,
+  thresholds: { ...base.thresholds, break: 100 },
   mutate: ['cycle-logs.ts', 'tools/check-variants.ts'],
   htmlReporter: { fileName: 'reports/mutation/src.html' },
   jsonReporter: { fileName: 'reports/mutation/src.json' },

@@ -24,8 +24,8 @@ interface Hit {
   readonly file: string;
   // 1-based; 0 for a hit in the path.
   readonly line: number;
-  readonly column: number;
-  readonly token: string;
+  // The hit as the report prints it.
+  readonly shown: string;
   // The line from the hit to its end, as the file holds it.
   readonly rest: string;
   readonly lines: readonly string[];
@@ -37,16 +37,18 @@ interface Exception {
   readonly allows: (hit: Hit) => boolean;
 }
 
-// The keys of the top-level renames map of a marketplace manifest; none when the file does not parse.
+// The keys of the top-level renames map of a marketplace manifest; none when the file does not parse or renames is no map.
 function renamedFrom(lines: readonly string[]): readonly string[] {
+  let renames: unknown;
+
   try {
     const manifest: unknown = JSON.parse(lines.join('\n'));
-    const renames: unknown = typeof manifest === 'object' && manifest !== null && 'renames' in manifest ? manifest.renames : undefined;
-
-    return typeof renames === 'object' && renames !== null ? Object.keys(renames) : [];
+    renames = typeof manifest === 'object' && manifest !== null && 'renames' in manifest ? manifest.renames : undefined;
   } catch {
-    return [];
+    // Not JSON, so no renames map.
   }
+
+  return Object.keys(typeof renames === 'object' && renames !== null ? renames : {});
 }
 
 // A hit that sits as a whole JSON key, "name": , and that key is one of the renames.
@@ -70,7 +72,8 @@ function isReadmeMigration({ file, line, lines }: Hit): boolean {
   const start = lines.findIndex((text) => text.trimEnd() === '## Moving an existing install');
   const next = lines.findIndex((text, index) => index > start && text.startsWith('## '));
 
-  return file === 'README.md' && start !== -1 && line > start + 1 && (next === -1 || line <= next);
+  // line counts from 1 and start from 0, so the heading line counts too; it holds no old name.
+  return file === 'README.md' && start !== -1 && line > start && (next === -1 || line <= next);
 }
 
 function isExternalRepo({ rest }: Hit): boolean {
@@ -85,7 +88,7 @@ function isOwnFile({ file }: Hit): boolean {
   return file === 'tools/evals/check-names.ts' || file === 'tools/evals/check-names.test.ts';
 }
 
-const exceptions: readonly Exception[] = [
+export const exceptions: readonly Exception[] = [
   { name: 'renames-key', reason: 'the marketplace renames map must name the old plugin to move existing installs', allows: isRenamesKey },
   { name: 'published-tags', reason: 'the 0.0.1 and 0.0.2 release tags were published under the old name', allows: isPublishedTag },
   { name: 'changelog-released', reason: 'released changelog sections describe what shipped under the old names', allows: isReleasedChangelog },
@@ -106,7 +109,9 @@ const integrity = /\bsha(?:1|256|384|512)-[A-Za-z0-9+/]+=*/g;
 function listed(repo: string): string[] {
   const result = spawnSync('git', ['-C', repo, 'ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
     encoding: 'utf8',
+    // Stryker disable next-line MuirProteusJsNumericLiteral: a factor one higher or lower moves the 256 MiB output limit by less than 1 MiB, and no file list git prints comes near it
     maxBuffer: 256 * 1024 * 1024,
+    // Stryker disable next-line BooleanLiteral: windowsHide only hides a console window on Windows; git's status and output are the same
     windowsHide: true,
   });
 
@@ -114,33 +119,34 @@ function listed(repo: string): string[] {
     throw new Error(`git ls-files failed in ${repo}: ${result.stderr}`);
   }
 
-  // A symlink (the tracked planning link) and a file deleted from the working tree are not scanned.
-  return result.stdout
-    .split('\0')
-    .filter((file) => file !== '' && lstatSync(`${repo}/${file}`, { throwIfNoEntry: false })?.isFile() === true);
+  // A symlink (the tracked planning link), a file deleted from the working tree and the empty name after the last NUL
+  // (the repository folder itself) are not scanned.
+  return result.stdout.split('\0').filter((file) => lstatSync(`${repo}/${file}`, { throwIfNoEntry: false })?.isFile() === true);
 }
 
 function hitsIn(file: string, text: string): Hit[] {
   const lines = text.split('\n');
   // Each name in the path is judged on its own, as on a line; lintNames reports the path once.
-  const pathHits = [...file.matchAll(needle)].map(({ 0: token, index: at }) => ({ file, line: 0, column: at + 1, token, rest: file.slice(at), lines }));
+  const pathHits = [...file.matchAll(needle)].map(({ index: at }) => ({
+    file,
+    // Stryker disable next-line MuirProteusJsNumericLiteral: only the CHANGELOG.md and README.md exceptions read a hit's line, and neither path holds an old name
+    line: 0,
+    shown: `${file}: path`,
+    rest: file.slice(at),
+    lines,
+  }));
   const lineHits = lines.flatMap((line, index) =>
     // Blanked to spaces, not removed, so a later hit on the line keeps its column.
     [...line.replace(integrity, (token) => ' '.repeat(token.length)).matchAll(needle)].map(({ 0: token, index: at }) => ({
       file,
       line: index + 1,
-      column: at + 1,
-      token,
+      shown: `${file}:${String(index + 1)}:${String(at + 1)}: ${token}`,
       rest: line.slice(at),
       lines,
     })),
   );
 
   return [...pathHits, ...lineHits];
-}
-
-function shown({ file, line, column, token }: Hit): string {
-  return line === 0 ? `${file}: path` : `${file}:${String(line)}:${String(column)}: ${token}`;
 }
 
 // Scans the repository for old names outside the exceptions.
@@ -150,16 +156,19 @@ export function lintNames(repo: string): NamesReport {
     // latin1 maps each byte to one character, so columns count bytes and no file fails to decode.
     .flatMap((file) => hitsIn(file, readFileSync(`${repo}/${file}`).toString('latin1')))
     .filter((hit) => !exceptions.some(({ allows }) => allows(hit)))
-    .map(shown);
+    .map(({ shown }) => shown);
   // A path with several old names shows as one path line.
   const hits = [...new Set(shownHits)];
 
   return { ok: hits.length === 0, hits, files: files.length };
 }
 
-// Stryker disable all: command-line entry; check-names.test.ts calls lintNames in-process
 // Below Node.js 22.18.0 import.meta.main is undefined, which would skip the check and exit 0.
+// Stryker disable next-line ConditionalExpression: the guard is true only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
+// Stryker disable next-line BlockStatement: the block runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
 if (typeof import.meta.main !== 'boolean') {
+  // Stryker disable next-line StringLiteral: the message is thrown only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
+  // Stryker disable next-line CallExpression: the throw runs only below Node.js 22.18.0, which cannot load this file's tests (engines ^22.18.0 || ^24.11.0 || ^26.13.0)
   throw new Error('check-names.ts needs Node.js >= 22.18.0 (import.meta.main)');
 }
 
@@ -177,4 +186,3 @@ if (import.meta.main) {
     process.exitCode = 1;
   }
 }
-// Stryker restore all

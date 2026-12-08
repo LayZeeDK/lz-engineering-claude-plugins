@@ -120,6 +120,11 @@ test('run as a script with paths outside the repository, the check prints the us
     stdout: '',
     stderr: `usage: node tools/evals/check-citations.ts [path...]\n  paths inside ${dir}; outside: ../a, ../b\n`,
   });
+  assert.deepEqual(script(dir, ['../a']), {
+    status: 2,
+    stdout: '',
+    stderr: `usage: node tools/evals/check-citations.ts [path...]\n  paths inside ${dir}; outside: ../a\n`,
+  });
 });
 
 test('imported, not run, the check prints nothing and leaves the exit status alone', () => {

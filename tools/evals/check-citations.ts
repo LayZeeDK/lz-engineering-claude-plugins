@@ -265,13 +265,9 @@ function tokenPatterns(needles: readonly string[]): RegExp[] {
   ];
 }
 
-// An ordinary-word surname is a token only as a whole path segment: after a link target's "](" or a slash, or before a
-// slash or a file name ending in .md or .json, as in "refs/wake-notes.md" and "north.md".
+// A token as a whole path segment: after a link target's "](" or a slash, or before a slash or a file name ending in .md
+// or .json, as in "refs/wake-notes.md", "north.md" and "ash.1.md". It is the only token rule for an ordinary-word surname.
 function pathTokenPatterns(needles: readonly string[]): RegExp[] {
-  if (needles.length === 0) {
-    return [];
-  }
-
   const any = `(?:${needles.map(phrase).join('|')})`;
 
   return [new RegExp(`(?:(?<=\\]\\(|/)${any}(?![a-z0-9])|(?<![a-z0-9])${any}(?=(?:[-_.][a-z0-9]+)*(?:\\.(?:md|json)\\b|/)))`, 'gi')];
@@ -291,7 +287,7 @@ function needlePatterns(titles: readonly string[], authors: readonly string[]): 
     ...titles.map(titlePattern),
     ...prose,
     ...tokenPatterns(tokens.filter((token) => !ordinary.has(token.toLowerCase()))),
-    ...pathTokenPatterns(tokens.filter((token) => ordinary.has(token.toLowerCase()))),
+    ...pathTokenPatterns(tokens),
   ];
 }
 

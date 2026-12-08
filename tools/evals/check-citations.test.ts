@@ -607,6 +607,10 @@ test('a surname that is an ordinary word is still reported as a full name, as wr
   ]);
 });
 
+test('every surname is reported in a file name whose later parts start with a digit, as an ordinary-word one is', () => {
+  assert.deepEqual(byLine(citations({ 'ATTRIBUTION.md': ordinaryWordCredits, 'notes.md': 'Open wake.1.md and quill.2.json.' })), ['1 wake', '1 quill']);
+});
+
 test('a surname that is not an ordinary word is still reported in a hyphenated compound, a code span and inside a URL word', () => {
   assert.deepEqual(
     byLine(citations({ 'notes.md': 'An ash-up, a `quill()` call and https://example.org/joashwind/.' })),

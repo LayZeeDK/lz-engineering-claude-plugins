@@ -63,26 +63,9 @@ const foldValue = (block, i, inline) => {
 
 // Minimal YAML frontmatter parse: capture top-level keys and fold the description value.
 const parseFrontmatter = (text) => {
-  const lines = text.split(/\r?\n/);
-
-  if (lines[0].trim() !== "---") {
-    return { keys: [], name: null, description: null };
-  }
-
-  let end = -1;
-
-  for (let i = 1; i < lines.length; i++) {
-    if (lines[i].trim() === "---") {
-      end = i;
-      break;
-    }
-  }
-
-  if (end === -1) {
-    return { keys: [], name: null, description: null };
-  }
-
-  const block = lines.slice(1, end);
+  const [first, ...rest] = text.split(/\r?\n/);
+  const end = rest.findIndex((line) => line.trim() === "---");
+  const block = first.trim() === "---" && end !== -1 ? rest.slice(0, end) : [];
   const keys = [];
   let name = null;
   let description = null;
@@ -110,17 +93,7 @@ const parseFrontmatter = (text) => {
   return { keys, name, description };
 };
 
-const scanNonAscii = (p) => {
-  const buf = fs.readFileSync(p);
-
-  for (let i = 0; i < buf.length; i++) {
-    if (buf[i] > 0x7f) {
-      return i;
-    }
-  }
-
-  return -1;
-};
+const scanNonAscii = (p) => fs.readFileSync(p).findIndex((byte) => byte > 0x7f);
 
 const walkMd = (dir) => {
   const out = [];

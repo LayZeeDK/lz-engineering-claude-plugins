@@ -62,8 +62,8 @@ README.
   To move an existing install, follow the "Moving an existing install" section of
   `README.md`.
 - **`tddux-tpp` does the green step**: it applies the highest-priority transformation that
-  makes the failing test pass, runs the new test and then the tests of the module it
-  changed, and ends with
+  makes the failing test pass, runs the new test and then the tests of every module the
+  test and the change touch, and ends with
   `GREEN: <number> (<transformation>) -- <test name> passes; <n> tests green`, adding a
   deviation clause when it picks a lower-priority transformation on purpose. It no longer
   stops at recommending the transformation.

@@ -114,7 +114,7 @@ imposing a single style.
 
 Authoritative sources:
 
-- Kent Beck, *Test-Driven Development by Example* (Addison-Wesley, 2003) --
+- Kent Beck, *Test-Driven Development by Example* (Addison-Wesley, 2002) --
   https://en.wikipedia.org/wiki/Test-driven_development
 - Robert C. Martin, The Three Laws of TDD --
   https://blog.cleancoder.com/uncle-bob/2014/12/17/TheCyclesOfTDD.html
@@ -136,8 +136,8 @@ steps than the test asks for.
 
 - **Does the green step:** with a failing test in view, it picks the highest-priority
   transformation by TPP that makes the test pass, applies it to the production code, and
-  runs the new test and then the tests of the module it changed with the project's own
-  test command. It ends with one line,
+  runs the new test and then the tests of every module the test and the change touch, with
+  the project's own test command. It ends with one line,
   `GREEN: <number> (<transformation>) -- <test name> passes; <n> tests green`, adding
   `-- deviation: <reason>` when it picked a lower-priority transformation on purpose.
   When only a low-priority transformation fits, it says why it was unavoidable, or,

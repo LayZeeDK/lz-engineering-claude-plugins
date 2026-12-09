@@ -25,19 +25,19 @@ ruling (STATE.md, 2026-12-09).
   `grade-routing`) are split by concern into files under 500 lines each, with no planning ids in their comments [G3]
 - [ ] **PORT-05**: The refactor-workspace catalog checkers read the catalog through one shared walk module instead of
   their own copies [G4]
-- [ ] **PORT-06**: Every file copied between the two workspaces, or between a workspace and `tools/evals`, either has
+- [x] **PORT-06**: Every file copied between the two workspaces, or between a workspace and `tools/evals`, either has
   one source or a test that fails when the copies differ [G5]
 - [ ] **PORT-07**: The sample-fence check uses TypeScript's `erasableSyntaxOnly` in the samples `tsconfig` in place of
   the hand-written `check-erasable-ts` tokenizer, so nested-paren decorators and `.tsx` apostrophes are judged by the
   compiler [G2, B2]
-- [ ] **PORT-08**: The e2e prompt sweep (ASCII and email allowlist, today `check-evals.mjs`) runs in each workspace's
+- [x] **PORT-08**: The e2e prompt sweep (ASCII and email allowlist, today `check-evals.mjs`) runs in each workspace's
   `npm run check` [B4]
 - [ ] **PORT-09**: The B5 cosmetics are gone: one `isMain` source, `node` resolved the same way in every script, the
   hygiene file-count floor current, and no stale `selfcheck-red` names [B5]
 
 ### Routing gate (GATE)
 
-- [ ] **GATE-01**: The evasion suite fails when a recorded open evasion becomes caught, as well as when a new one
+- [x] **GATE-01**: The evasion suite fails when a recorded open evasion becomes caught, as well as when a new one
   opens, so its recorded open count cannot go stale [B3]
 - [ ] **GATE-02**: Each open routing-gate evasion (F2/OPEN-10 description ownership, F4/OPEN-12, F5 with M14b,
   OPEN-8b, 8c, 8e and 8f, reviewer-B finding 1) is either caught by the gate or recorded as a ceiling the gate cannot
@@ -65,7 +65,7 @@ ruling (STATE.md, 2026-12-09).
 
 ### One source for repeated text (SRC)
 
-- [ ] **SRC-01**: The list of the plugin's skills is written once; the other places (eight on 2026-12-08) are generated
+- [x] **SRC-01**: The list of the plugin's skills is written once; the other places (eight on 2026-12-08) are generated
   from it or checked against it by a test [TD-07]
 - [ ] **SRC-02**: The step-ownership paragraph repeated in five files has one source or a drift guard; any shipped
   `SKILL.md` it changes passes the instruction-file review (thermos bug and quality reviewers, plugin-dev
@@ -105,11 +105,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PORT-03 | Phase 26 | Pending |
 | PORT-04 | Phase 25 | Pending |
 | PORT-05 | Phase 26 | Pending |
-| PORT-06 | Phase 24 | Pending |
+| PORT-06 | Phase 24 | Complete |
 | PORT-07 | Phase 26 | Pending |
-| PORT-08 | Phase 24 | Pending |
+| PORT-08 | Phase 24 | Complete |
 | PORT-09 | Phase 26 | Pending |
-| GATE-01 | Phase 24 | Pending |
+| GATE-01 | Phase 24 | Complete |
 | GATE-02 | Phase 25 | Pending |
 | GATE-03 | Phase 25 | Pending |
 | HRN-01 | Phase 27 | Pending |
@@ -120,7 +120,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SEC-01 | Phase 27 | Pending |
 | SEC-02 | Phase 27 | Pending |
 | SEC-03 | Phase 27 | Pending |
-| SRC-01 | Phase 24 | Pending |
+| SRC-01 | Phase 24 | Complete |
 | SRC-02 | Phase 28 | Pending |
 | SRC-03 | Phase 26 | Pending |
 

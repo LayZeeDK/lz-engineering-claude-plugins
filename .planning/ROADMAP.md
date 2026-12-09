@@ -100,7 +100,7 @@ close); the eval harness and security fixes (Phase 27); last and on its own, the
 mutation runs go to CI, never to local runs. A phase may close below mutation score 100; the milestone may not, so it
 ends with every mutation config at 100 in CI. No paid eval run without Lars's yes.
 
-- [ ] **Phase 24: Guards before the port** - Checks that fail when the evasion record, a copied file, an e2e prompt or the skill list goes stale
+- [x] **Phase 24: Guards before the port** - Checks that fail when the evasion record, a copied file, an e2e prompt or the skill list goes stale
 - [ ] **Phase 25: Red workspace port and routing gate** - Port the tddux-red workspace scripts, split its routing checkers, close or record every open evasion, pin the "pins" clause
 - [ ] **Phase 26: Refactor workspace port** - Port the tddux-refactor workspace scripts with one arm table, one catalog walk and compiler-judged samples; mutation 100 in both workspaces
 - [ ] **Phase 27: Eval harness and security debt** - The deferred `tools/evals` maintainability and bug fixes plus the three low security findings, mutation 100 kept
@@ -124,11 +124,11 @@ ends with every mutation config at 100 in CI. No paid eval run without Lars's ye
 
 Plans:
 **Wave 1**
-- [ ] 24-01-PLAN.md -- GATE-01: per-entry recorded verdict in the evasion suite, ratchet removed, D-02 controls (wave 1)
-- [ ] 24-02-PLAN.md -- PORT-08: shared e2e sweep in both check-evals.mjs, appended to both workspace checks, D-07 controls (wave 1)
+- [x] 24-01-PLAN.md -- GATE-01: per-entry recorded verdict in the evasion suite, ratchet removed, D-02 controls (wave 1)
+- [x] 24-02-PLAN.md -- PORT-08: shared e2e sweep in both check-evals.mjs, appended to both workspace checks, D-07 controls (wave 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 24-03-PLAN.md -- PORT-06 + SRC-01: tools/evals copies.test.ts drift guards and the skill-list guard in identity.test.ts (wave 2)
+- [x] 24-03-PLAN.md -- PORT-06 + SRC-01: tools/evals copies.test.ts drift guards and the skill-list guard in identity.test.ts (wave 2)
 
 ### Phase 25: Red workspace port and routing gate
 
@@ -195,7 +195,7 @@ Plans:
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 | ----- | --------- | -------------- | ------ | --------- |
-| 24. Guards before the port | tddux@0.1.1 | 0/0 | Not started | - |
+| 24. Guards before the port | tddux@0.1.1 | 3/3 | Complete | 2026-12-09 |
 | 25. Red workspace port and routing gate | tddux@0.1.1 | 0/0 | Not started | - |
 | 26. Refactor workspace port | tddux@0.1.1 | 0/0 | Not started | - |
 | 27. Eval harness and security debt | tddux@0.1.1 | 0/0 | Not started | - |

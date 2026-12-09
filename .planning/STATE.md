@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: tddux@0.1.1
 milestone_name: Debt paydown (Phases 24-28)
-current_phase: 24
-current_phase_name: Guards before the port
-status: executing
-stopped_at: Phase 24 planned -- next is `/gsd-execute-phase 24`
-last_updated: "2026-12-09T18:45:35.658Z"
+current_phase: 25
+current_phase_name: Red workspace port and routing gate
+status: ready_to_discuss
+stopped_at: Phase 24 complete -- next is `/gsd-discuss-phase 25 --analyze --auto`
+last_updated: "2026-12-09T19:35:00.000Z"
 last_activity: 2026-12-09
-last_activity_desc: Phase 24 execution started
-state_head: 0ab10fa0410e14b155d6ffb18e96ef3394b74945
+last_activity_desc: Phase 24 closed (verify, review, secure, validate, learnings)
+state_head: 635d9fc8
 progress:
   total_phases: 5
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
-  completed_plans: 0
-  percent: 0
+  completed_plans: 3
+  percent: 20
 ---
 
 # Project State
@@ -30,11 +30,13 @@ See: .planning/PROJECT.md (updated 2026-12-09 -- started milestone tddux@0.1.1)
 
 ## Current Position
 
-Phase: 24 (Guards before the port) -- EXECUTING; first of 5 phases in tddux@0.1.1 (Phases 24-28)
-Plan: 1 of 3 (sequential on the main checkout: 24-01, then 24-02, then 24-03)
-Status: Executing Phase 24; draft PR #5 open for CI
-Last activity: 2026-12-09 -- Phase 24 execution started on branch `gsd/tddux-0.1.1`. The tddux@0.1.0 history
-that sat in this section is in git at 9ec894fe (`.planning/STATE.md`).
+Phase: 25 (next) -- Phase 24 (Guards before the port) complete; 1 of 5 phases in tddux@0.1.1 (Phases 24-28) done
+Plan: Phase 25 not yet discussed or planned
+Status: Phase 24 closed; draft PR #5 open for CI (Evals mutation on 5e417042 still running at close)
+Last activity: 2026-12-09 -- Phase 24 closed: 3/3 plans, verification passed (re-verified after the 5 review
+fixes), code review 0 critical with WR-01..WR-05 fixed, security 16/16 closed, validation nyquist compliant
+(guard-controls.test.ts), learnings extracted. The tddux@0.1.0 history that sat in this section is in git at
+9ec894fe (`.planning/STATE.md`).
 
 ## Performance Metrics
 

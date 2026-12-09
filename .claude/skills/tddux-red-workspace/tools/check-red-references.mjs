@@ -83,9 +83,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { scaffoldPatterns } from "./lib/scaffold-phrases.ts";
 import { findBookCitedAsOwned } from "./lib/provenance-honesty.ts";
-import { ROW_SCOPED_GUARDS, RETIRED_LABELS } from "./lib/row-guards.mjs";
-import { scanTables } from "./lib/pipe-table.mjs";
-import { packageLinkGate, trackedFiles, trackedNonFiles } from "./lib/package-links.mjs";
+import { rowScopedGuards, retiredLabels } from "./lib/row-guards.ts";
+import { scanTables } from "./lib/pipe-table.ts";
+import { packageLinkGate, trackedFiles, trackedNonFiles } from "./lib/package-links.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // tools -> tddux-red-workspace -> skills -> .claude -> repo root
@@ -933,19 +933,19 @@ const provenanceText = readOrEmpty(PROVENANCE_PATH);
 const TWO_IG_GUARDS = [
   {
     label: `${PROVENANCE_LABEL}: [2ig] failure-versus-error boundary ROW backed`,
-    run: () => ROW_SCOPED_GUARDS.failureVsErrorRowBacked(provenanceText),
+    run: () => rowScopedGuards.failureVsErrorRowBacked(provenanceText),
   },
   {
     label: `${PROVENANCE_LABEL}: [2ig] classify-first seam ROW backed with the canonical tier`,
-    run: () => ROW_SCOPED_GUARDS.seamRowBacked(provenanceText),
+    run: () => rowScopedGuards.seamRowBacked(provenanceText),
   },
   {
     label: `${PROVENANCE_LABEL}: [2ig] Three Laws spine ROW backed`,
-    run: () => ROW_SCOPED_GUARDS.threeLawsRowBacked(provenanceText),
+    run: () => rowScopedGuards.threeLawsRowBacked(provenanceText),
   },
   {
     label: `${PROVENANCE_LABEL}: [2ig] kanban-cycle essay named IN THE ROW`,
-    run: () => ROW_SCOPED_GUARDS.kanbanEssayNamedInRow(provenanceText),
+    run: () => rowScopedGuards.kanbanEssayNamedInRow(provenanceText),
   },
 ];
 
@@ -1112,7 +1112,7 @@ const NEW_LABELS = [
 
 const emittedBeforeRoster = emitted;
 const missingNewLabels = NEW_LABELS.filter((label) => !emittedLabels.includes(label));
-const survivingRetiredLabels = RETIRED_LABELS.filter((label) => emittedLabels.includes(label));
+const survivingRetiredLabels = retiredLabels.filter((label) => emittedLabels.includes(label));
 const rosterOk =
   emittedBeforeRoster === EXPECTED_CHECKS &&
   missingNewLabels.length === 0 &&
@@ -1125,7 +1125,7 @@ const rosterDetail = [
     ? `all ${NEW_LABELS.length} new labels present`
     : `MISSING new label(s): ${missingNewLabels.join("; ")}`,
   survivingRetiredLabels.length === 0
-    ? `none of the ${RETIRED_LABELS.length} retired labels survive`
+    ? `none of the ${retiredLabels.length} retired labels survive`
     : `RETIRED label(s) still emitted: ${survivingRetiredLabels.join("; ")}`,
 ].join("; ");
 

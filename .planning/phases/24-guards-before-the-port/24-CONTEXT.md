@@ -53,7 +53,7 @@ across all three trees by `tools/evals/stryker-base.test.ts`.
 
 ### PORT-08: the e2e prompt sweep in `npm run check`
 
-- **D-06 (amended by Claude after research, 2026-12-09):** Add `node check-evals.mjs` to each workspace's `check`
+- **D-06:** (amended by Claude after research, 2026-12-09) Add `node check-evals.mjs` to each workspace's `check`
   script, and first make each script meet success criterion 3: copy the red workspace's e2e prompt sweep (ASCII plus
   email allowlist) into the refactor workspace's `check-evals.mjs`, and widen the red sweep to every `e2e-*` folder
   (it skips `e2e-rgr-srvx` today). The original "as it stands" pick left criterion 3 false: the refactor script

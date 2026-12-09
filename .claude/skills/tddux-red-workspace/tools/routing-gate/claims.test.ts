@@ -75,9 +75,9 @@ test('no self-claim: a branch taking the request for itself in the house form fa
   ]);
 });
 
-test('refactoring ask: a step-1 branch routing it to tddux-refactor passes, and sentence routers and mode gates are not read', () => {
+test('refactoring ask: a step-1 branch routing it to tddux-refactor first passes, and sentence routers and mode gates are not read', () => {
   const context = fixture(
-    `   a. Asking to extract a method or decompose a conditional: tddux-red first, then tddux-refactor.\n   b. ${residual}`,
+    `   a. Asking to extract a method or decompose a conditional: tddux-refactor first, then tddux-red.\n   b. ${residual}`,
     'Asking to extract a method is the red step: tddux-red.',
   );
 
@@ -86,6 +86,15 @@ test('refactoring ask: a step-1 branch routing it to tddux-refactor passes, and 
     '  [PASS] [cls-01] refactoring ask stays with tddux-refactor -- fixture-step1',
     '',
   ]);
+});
+
+test('refactoring ask: a step-1 branch that names tddux-refactor only after another skill fails', () => {
+  const context = fixture(`   a. Asking to extract a method: tddux-red first, then tddux-refactor.\n   b. ${residual}`, 'No prose.');
+
+  assert.deepEqual(
+    refactoringAskStaysWithRefactor(context).map(formatLine)[1],
+    '  [FAIL] [cls-01] refactoring ask stays with tddux-refactor -- fixture-step1 -- #1a -> tddux-red, tddux-refactor: [extract a method]',
+  );
 });
 
 test('refactoring ask: each step-1 branch outside tddux-refactor that names one fails, with its destinations and phrases', () => {

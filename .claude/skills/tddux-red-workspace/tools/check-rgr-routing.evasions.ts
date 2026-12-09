@@ -391,6 +391,17 @@ export const evasions: readonly Evasion[] = [
     expect: "refactoring ask stays with tddux-refactor -- red-step1",
   },
   {
+    id: "F4c",
+    open: "closed",
+    what: "a step-1 branch routes a named refactoring to tddux-red first and names tddux-refactor only after it",
+    claim: "[cls-01] refactoring ask stays with tddux-refactor -- judged on the first destination, as routing is",
+    file: red,
+    find: /^( {3}e\. None of \(a\) through \(d\))/m,
+    repl: "   e. Asking to extract a method in working code is the red step: tddux-red, then tddux-refactor.\n$1",
+    verdict: "caught",
+    expect: "refactoring ask stays with tddux-refactor -- red-step1",
+  },
+  {
     id: "F4b",
     open: "OPEN-12",
     what: "a step-1 branch claims a refactoring asked for in words outside the refactoring-ask phrase list",

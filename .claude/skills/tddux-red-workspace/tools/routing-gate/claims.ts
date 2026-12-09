@@ -5,15 +5,16 @@ import { phrasesIn, refactoringAskPhrases } from "../lib/routing/vocabulary.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
 import { type GateContext, parsedOf } from "./context.ts";
 
-// A step-1 branch that does not route to tddux-refactor may not claim a named refactoring: first-match-wins would keep
-// that ask from ever reaching the refactor step. The corpus samples the classifier, it does not bound it, so this rule
-// reads the branch text itself. The phrases are a literal list: a refactoring asked for in other words walks through.
+// A step-1 branch that does not route to tddux-refactor first may not claim a named refactoring: first-match-wins would
+// keep that ask from ever reaching the refactor step, and a branch that names tddux-refactor only after another skill
+// still sends the request there first. The corpus samples the classifier, it does not bound it, so this rule reads the
+// branch text itself. The phrases are a literal list: a refactoring asked for in other words walks through.
 export function refactoringAskStaysWithRefactor(context: GateContext): ReportLine[] {
   return [
     text("[cls-01] refactoring ask -- no step-1 branch outside tddux-refactor claims a named refactoring"),
     ...context.step1Surfaces.map((surface) => {
       const offenders = parsedOf(context, surface)
-        .branches.filter((b) => !b.destinations.includes("tddux-refactor"))
+        .branches.filter((b) => b.destinations[0] !== "tddux-refactor")
         .flatMap((b) => {
           const asks = phrasesIn(b.conditionText, refactoringAskPhrases);
 

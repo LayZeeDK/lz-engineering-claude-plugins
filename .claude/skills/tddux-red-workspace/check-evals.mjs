@@ -279,22 +279,28 @@ const suiteDirs = readdirSync(here, { withFileTypes: true })
   .map((e) => join(here, e.name));
 let suiteFileCount = 0;
 
+if (suiteDirs.length === 0) {
+  fail('found no e2e-* suite dir; the hygiene sweep has nothing to cover (a SKIP is not a pass)');
+}
+
 for (const suiteDir of suiteDirs) {
-  for (const file of authoredSuiteFiles(suiteDir)) {
+  const files = authoredSuiteFiles(suiteDir);
+  const suiteLabel = suiteDir.slice(here.length + 1);
+
+  if (files.length === 0) {
+    fail(
+      `${suiteLabel} holds no authored .json or .md file; the hygiene sweep is not reaching the ` +
+        'suite content it exists to cover (a SKIP is not a pass)',
+    );
+  }
+
+  for (const file of files) {
     const label = file.slice(here.length + 1).split('\\').join('/');
     const raw = readFileSync(file, 'utf8');
     scanNonAscii(label, raw);
     scanEmails(label, raw);
     suiteFileCount += 1;
   }
-}
-
-if (suiteDirs.length > 0 && suiteFileCount === 0) {
-  fail(
-    `found ${suiteDirs.length} swept suite dir(s) (e2e-*) but scanned 0 ` +
-      'authored files in them; the hygiene sweep is not reaching the suite content it exists to ' +
-      'cover (a SKIP is not a pass)',
-  );
 }
 // shared e2e sweep: end
 

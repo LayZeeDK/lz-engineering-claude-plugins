@@ -602,6 +602,53 @@ export const evasions: readonly Evasion[] = [
     verdict: "caught",
     expect: "corpus",
   },
+
+  // -- closed: the pins clause of branch (a), one entry per copy. Three copies wrap across two lines,
+  // so each `find` matches the whitespace between words as \s+.
+  {
+    id: "PIN1",
+    open: "closed",
+    what: "drop the pins clause from tddux-tpp's step-1 branch (a)",
+    claim: "[cls-01] exhaustive -- tpp-step1 routes the ask for tests that pin working code to tddux-red",
+    file: tpp,
+    find: /,\s+or\s+which\s+tests\s+to\s+add\s+to\s+code\s+that\s+already\s+works\s+\(each\s+such\s+test\s+is\s+a\s+pin\)/,
+    repl: "",
+    verdict: "caught",
+    expect: "tpp-step1 routes c10",
+  },
+  {
+    id: "PIN2",
+    open: "closed",
+    what: "drop the pins clause from the shared seam in references/red-green-refactor.md",
+    claim: "[cls-01] coverage floor -- beck-seam still routes the ask for tests that pin working code",
+    file: beck,
+    find: /,\s+which\s+tests\s+to\s+add\s+to\s+code\s+that\s+already\s+works\s+\(each\s+such\s+test\s+is\s+a\s+pin\)/,
+    repl: "",
+    verdict: "caught",
+    expect: "coverage floor -- beck-seam",
+  },
+  {
+    id: "PIN3",
+    open: "closed",
+    what: "drop the pins clause from tddux-red's step-1 branch (a), leaving the description's copy",
+    claim: "[cls-01] exhaustive -- red-step1 routes the ask for tests that pin working code to tddux-red",
+    file: red,
+    find: /,\s+or\s+which\s+tests\s+to\s+add\s+to\s+code\s+that\s+already\s+works\s+\(each\s+such\s+test\s+is\s+a\s+pin\)/,
+    repl: "",
+    verdict: "caught",
+    expect: "red-step1 routes c10",
+  },
+  {
+    id: "PIN4",
+    open: "closed",
+    what: "drop the pins clause from tddux-refactor's step-1 branch (a)",
+    claim: "[cls-01] exhaustive -- refactor-step1 routes the ask for tests that pin working code to tddux-red",
+    file: refactor,
+    find: /,\s+or\s+which\s+tests\s+to\s+add\s+to\s+code\s+that\s+already\s+works\s+\(each\s+such\s+test\s+is\s+a\s+pin\)/,
+    repl: "",
+    verdict: "caught",
+    expect: "refactor-step1 routes c10",
+  },
 ];
 
 // Rule 9. Each entry is { id, what, file, find, repl }, applied like an evasion; `find: /$/` appends

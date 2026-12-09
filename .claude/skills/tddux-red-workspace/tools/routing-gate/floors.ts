@@ -99,6 +99,6 @@ export const coverageFloor: Readonly<Record<string, readonly string[]>> = {
   "refactor-narrative": ["c3", "c4", "c5", "c6"],
   "red-narrative": ["c3", "c4", "c5", "c6"],
   "tpp-narrative": ["c3", "c4", "c5", "c6"],
-  "laws-classify": ["c1", "c3", "c4", "c5", "c6"],
-  "beck-seam": ["c1", "c3", "c4", "c5", "c6"],
+  "laws-classify": ["c1", "c3", "c4", "c5", "c6", "c10"],
+  "beck-seam": ["c1", "c3", "c4", "c5", "c6", "c10"],
 };

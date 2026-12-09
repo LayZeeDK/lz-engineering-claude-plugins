@@ -22,26 +22,35 @@ const here = dirname(fileURLToPath(import.meta.url));
 const evalPath = join(here, 'evals', 'trigger-eval.json');
 const specNegPath = join(here, 'evals', 'd07-chunks', 'negatives.json');
 
+// shared eval checks: begin
+// This block is kept byte-identical with the other workspace's check-evals.mjs, and
+// tools/evals/copies.test.ts fails when the two copies differ. Change both copies the same way.
 function fail(msg) {
   console.error(`check-evals: FAIL - ${msg}`);
   process.exit(1);
 }
 
-let raw;
+function readJson(p, label) {
+  let raw;
 
-try {
-  raw = readFileSync(evalPath, 'utf8');
-} catch (err) {
-  fail(`cannot read ${evalPath}: ${err.message}`);
+  try {
+    raw = readFileSync(p, 'utf8');
+  } catch (err) {
+    fail(`cannot read ${label} (${p}): ${err.message}`);
+  }
+
+  let data;
+
+  try {
+    data = JSON.parse(raw);
+  } catch (err) {
+    fail(`invalid JSON in ${label} (${p}): ${err.message}`);
+  }
+
+  return data;
 }
 
-let data;
-
-try {
-  data = JSON.parse(raw);
-} catch (err) {
-  fail(`invalid JSON in ${evalPath}: ${err.message}`);
-}
+const data = readJson(evalPath, 'trigger-eval.json');
 
 // (1) schema: top-level array of {query:string, should_trigger:boolean}
 if (!Array.isArray(data)) {
@@ -74,6 +83,16 @@ if (negatives.length < 8) {
   fail(`need >= 8 should_trigger:false entries, found ${negatives.length}`);
 }
 
+// (4) ASCII-only: no query byte may exceed 0x7F
+data.forEach((el, i) => {
+  const nonAscii = Buffer.from(el.query, 'utf8').some((b) => b > 0x7f);
+
+  if (nonAscii) {
+    fail(`entry ${i} query contains a non-ASCII byte (> 0x7F)`);
+  }
+});
+// shared eval checks: end
+
 // (3) >= 2 tddux-tpp-seam green-step negatives (the highest-value specificity probes)
 const seamRe =
   /failing test|make .* pass|minimal transformation|go green|green it|smallest (edit|step)/i;
@@ -84,15 +103,6 @@ if (seamNegatives.length < 2) {
     `need >= 2 tddux-tpp-seam should_trigger:false negatives, found ${seamNegatives.length}`,
   );
 }
-
-// (4) ASCII-only: no query byte may exceed 0x7F
-data.forEach((el, i) => {
-  const nonAscii = Buffer.from(el.query, 'utf8').some((b) => b > 0x7f);
-
-  if (nonAscii) {
-    fail(`entry ${i} query contains a non-ASCII byte (> 0x7F)`);
-  }
-});
 
 // (5) D-12 dual-write invariant: every should_trigger:false negative must be
 //     byte-consistent (same query strings, same order) with evals/d07-chunks/negatives.json,

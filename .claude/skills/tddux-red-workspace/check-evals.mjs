@@ -30,6 +30,9 @@ const specNegPath = join(here, 'evals', 'd07-chunks', 'negatives.json');
 const recipPath = join(here, 'evals', 'reciprocal-red.json');
 const behaviorPath = join(here, 'evals', 'evals.json'); // authored by 20-02; scanned only if present
 
+// shared eval checks: begin
+// This block is kept byte-identical with the other workspace's check-evals.mjs, and
+// tools/evals/copies.test.ts fails when the two copies differ. Change both copies the same way.
 function fail(msg) {
   console.error(`check-evals: FAIL - ${msg}`);
   process.exit(1);
@@ -88,6 +91,16 @@ if (negatives.length < 8) {
   fail(`need >= 8 should_trigger:false entries, found ${negatives.length}`);
 }
 
+// (4) ASCII-only: no query byte may exceed 0x7F
+data.forEach((el, i) => {
+  const nonAscii = Buffer.from(el.query, 'utf8').some((b) => b > 0x7f);
+
+  if (nonAscii) {
+    fail(`entry ${i} query contains a non-ASCII byte (> 0x7F)`);
+  }
+});
+// shared eval checks: end
+
 // (3) BOTH-seam near-misses (D-02/D-03.1): the near-misses must draw from BOTH sibling
 //     territories so the three-way boundary is proven, not just the tddux-tpp seam.
 //     tddux-tpp green-step seam: making an existing failing test pass / the minimal green move.
@@ -118,15 +131,6 @@ if (refactorSeamNegatives.length < 2) {
       `${refactorSeamNegatives.length} (the refactor-step seam is short)`,
   );
 }
-
-// (4) ASCII-only: no query byte may exceed 0x7F
-data.forEach((el, i) => {
-  const nonAscii = Buffer.from(el.query, 'utf8').some((b) => b > 0x7f);
-
-  if (nonAscii) {
-    fail(`entry ${i} query contains a non-ASCII byte (> 0x7F)`);
-  }
-});
 
 // (5) dual-write invariant: every should_trigger:false negative must be byte-consistent
 //     (same query strings, same order) with evals/d07-chunks/negatives.json, the file the

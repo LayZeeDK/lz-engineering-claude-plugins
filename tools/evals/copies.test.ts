@@ -35,15 +35,28 @@ function region(text: string, start: string, end: string): string {
   return text.slice(begin, finish);
 }
 
+function from(text: string, start: string): string {
+  const begin = text.indexOf(start);
+
+  if (begin === -1) {
+    throw new Error(`the tail from "${start}" is missing its marker`);
+  }
+
+  return text.slice(begin);
+}
+
 const sweepBegin = '// shared e2e sweep: begin';
 const sweepEnd = '// shared e2e sweep: end';
+const checksBegin = '// shared eval checks: begin';
+const checksEnd = '// shared eval checks: end';
+const samplesTail = 'console.log(`extract-samples:';
 
 interface CopyGroup {
   readonly name: string;
   readonly paths: readonly [string, ...string[]];
   readonly shared: (text: string) => string;
-  // Text inside the shared part, so a fixture can edit the shared part of a real copy.
-  readonly probe: string;
+  // Text inside each part of the shared code, so a fixture can edit every part of a real copy.
+  readonly probes: readonly [string, ...string[]];
 }
 
 const groups: readonly CopyGroup[] = [
@@ -51,61 +64,66 @@ const groups: readonly CopyGroup[] = [
     name: 'scaffold-phrases.mjs',
     paths: [`${red}/tools/lib/scaffold-phrases.mjs`, `${refactor}/tools/lib/scaffold-phrases.mjs`],
     shared: whole,
-    probe: 'Single source of truth',
+    probes: ['Single source of truth'],
   },
   {
     name: 'tsconfig.json',
     paths: [`${red}/tsconfig.json`, `${refactor}/tsconfig.json`],
     shared: whole,
-    probe: '"strict": true',
+    probes: ['"strict": true'],
   },
   {
     name: 'tsconfig.tools.json',
     paths: [`${red}/tsconfig.tools.json`, `${refactor}/tsconfig.tools.json`],
     shared: whole,
-    probe: '"strict": true',
+    probes: ['"strict": true'],
   },
   // tools/evals compiles only its own root *.ts; the workspaces also compile tools/**/*.ts.
   {
     name: 'tsconfig near-copy',
     paths: [`${red}/tsconfig.tools.json`, `${refactor}/tsconfig.tools.json`, 'tools/evals/tsconfig.json'],
     shared: (text) => withoutLines(text, /"include":/),
-    probe: '"strict": true',
+    probes: ['"strict": true'],
   },
   // The red copy carries three more comment lines on what a null return means to the routing gate.
   {
     name: 'section-body.mjs',
     paths: [`${red}/tools/lib/section-body.mjs`, `${refactor}/tools/lib/section-body.mjs`],
     shared: (text) => withoutLines(text, /^\s*\/\//),
-    probe: 'export const sectionBody',
+    probes: ['export const sectionBody'],
   },
-  // The header, scan roots, sample naming and summary labels are per workspace; the fs walk and fence extraction are not.
+  // The header, scan roots and sample naming are per workspace; the fs walk, fence extraction and tsc run are not.
+  // The tail differs only in its comments and the workspace's summary label.
   {
     name: 'extract-samples.mjs',
     paths: [`${red}/extract-samples.mjs`, `${refactor}/extract-samples.mjs`],
-    shared: (text) => region(text, 'const isDir', 'let extracted = 0;'),
-    probe: 'fs.statSync(p)',
+    shared: (text) =>
+      [
+        region(text, 'const isDir', 'let extracted = 0;'),
+        withoutLines(from(text, samplesTail), /^\s*\/\//).replaceAll(/RED-SAMPLES|FWL-04|empty-refs|empty-catalog/g, 'LABEL'),
+      ].join('\n'),
+    probes: ['fs.statSync(p)', 'result.status === 0'],
   },
   // Each workspace's own eval-file checks and skip-file names sit outside the markers.
   {
     name: 'check-evals.mjs',
     paths: [`${red}/check-evals.mjs`, `${refactor}/check-evals.mjs`],
-    shared: (text) => region(text, sweepBegin, sweepEnd),
-    probe: 'function scanEmails(label, raw)',
+    shared: (text) => [region(text, checksBegin, checksEnd), region(text, sweepBegin, sweepEnd)].join('\n'),
+    probes: ['process.exit(1);', 'function scanEmails(label, raw)'],
   },
   // Each tree mutates its own files, and tools/evals also keeps an incremental file.
   {
     name: 'stryker.config.ts',
     paths: [`${red}/stryker.config.ts`, `${refactor}/stryker.config.ts`, 'tools/evals/stryker.config.ts'],
     shared: (text) => withoutLines(text, /^\s*\/\/|mutate:|incrementalFile:/),
-    probe: '...base,',
+    probes: ['...base,'],
   },
   // As stryker.config.ts, and the workspaces import testFiles while tools/evals imports only base.
   {
     name: 'stryker.test-code.config.ts',
     paths: [`${red}/stryker.test-code.config.ts`, `${refactor}/stryker.test-code.config.ts`, 'tools/evals/stryker.test-code.config.ts'],
     shared: (text) => withoutLines(text, /^\s*\/\/|mutate:|incrementalFile:|^import \{ base/),
-    probe: '...base,',
+    probes: ['...base,'],
   },
 ];
 
@@ -117,7 +135,9 @@ muirTestEach(groups)('the copies of $name agree on their shared part', ({ paths:
   });
 });
 
-muirTestEach(groups)('a one-copy edit to $name is flagged', ({ paths: [first], shared, probe }) => {
+const probeRows = groups.flatMap(({ name, paths: [first], shared, probes }) => probes.map((probe) => ({ name, first, shared, probe })));
+
+muirTestEach(probeRows)('a one-copy edit to $name at $probe is flagged', ({ first, shared, probe }) => {
   const original = read(first);
   const edited = original.replace(probe, `${probe}#`);
 
@@ -130,6 +150,14 @@ muirTestEach([
   { missing: 'end', text: `${sweepBegin}\nconst a = 1;\n` },
 ])('a region without its $missing marker throws', ({ text }) => {
   assert.throws(() => region(text, sweepBegin, sweepEnd), /shared e2e sweep: begin" to "\/\/ shared e2e sweep: end" is missing a marker/);
+});
+
+test('a tail without its start marker throws', () => {
+  assert.throws(() => from('const a = 1;\n', samplesTail), /the tail from "console.log\(`extract-samples:" is missing its marker/);
+});
+
+test('a tail runs from its start marker to the end of the text', () => {
+  assert.equal(from(`a\n${samplesTail} b\nc\n`, samplesTail), `${samplesTail} b\nc\n`);
 });
 
 interface Manifest {

@@ -105,6 +105,35 @@ test('readContext reads a missing surface file as empty', (t) => {
   assert.deepEqual([...result.context.texts.values()], ['', '', '', '', '']);
 });
 
+test('readContext reads every plugin .md file, sorted, with forward-slash paths; none when the plugin folder is missing', (t) => {
+  const real = readContext(repoRoot);
+  const missing = readContext(scratch(t, '{"cases": []}'));
+  const root = scratch(t, '{"cases": []}');
+
+  mkdirSync(path.join(root, 'plugins', 'tddux', 'skills', 'x'), { recursive: true });
+  writeFileSync(path.join(root, 'plugins', 'tddux', 'skills', 'x', 'b.md'), 'B');
+  writeFileSync(path.join(root, 'plugins', 'tddux', 'a.md'), 'A');
+  writeFileSync(path.join(root, 'plugins', 'tddux', 'skip.json'), '{}');
+
+  const staged = readContext(root);
+
+  assert.ok(real.ok && missing.ok && staged.ok);
+
+  const keys = [...real.context.markdown.keys()];
+
+  assert.deepEqual(
+    [
+      [...staged.context.markdown],
+      missing.context.markdown.size,
+      keys.every((key) => key.startsWith('plugins/tddux/') && key.endsWith('.md') && !key.includes('\\')),
+      keys.includes(beckReferenceFile) && keys.includes(skillFile('tddux-red')),
+      [...keys].sort().join('\n') === keys.join('\n'),
+      buildContext({ corpusShown: '', cases: [], surfaces: [], texts: new Map() }).markdown.size,
+    ],
+    [[['plugins/tddux/a.md', 'A'], ['plugins/tddux/skills/x/b.md', 'B']], 0, true, true, true, 0],
+  );
+});
+
 test('readContext returns the error line when the corpus is not JSON', (t) => {
   const result = readContext(scratch(t, '{ not json'));
 

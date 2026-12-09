@@ -106,6 +106,15 @@ export const step1LeadIn = (text: string | null, heading: string): string | null
   return parts.length < 3 ? "" : flatten(parts[0] ?? "");
 };
 
+// The flattened prose between a section's `## ` heading and its top-level item 1, which numberedItem discards. null
+// when the heading or item 1 is absent; "" when item 1 follows the heading directly.
+export const step1Preamble = (text: string | null, heading: string): string | null => {
+  const body = sectionBody(text ?? "", heading);
+  const item1 = body === null ? -1 : body.search(/^1\.[ \t]+/m);
+
+  return body === null || item1 === -1 ? null : flatten(body.slice(0, item1));
+};
+
 // The flattened section split after each `.`, `!` or `?` that whitespace follows, with ids s1, s2, ... A link target
 // such as "(references/smells.md)" has no whitespace after its period, so it does not split.
 // shortcut: punctuation split, not a sentence tokenizer; an abbreviation merges two fragments, which no "does a branch

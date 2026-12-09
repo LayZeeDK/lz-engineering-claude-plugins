@@ -9,7 +9,7 @@ const repo = join(import.meta.dirname, '..', '..');
 const tools = '.claude/skills/tddux-red-workspace/tools';
 const evasions = `${tools}/check-rgr-routing.evasions.ts`;
 const m14Caught = 'verdict: "caught",\n    expect: "beck-seam",';
-const m14bOpen = 'verdict: "open",\n    ceiling:\n      "FOUND while re-anchoring M14';
+const m16Ceiling = 'verdict: "ceiling",\n    ceiling:\n      "CATCHALL_CONDITION_RE is a literal';
 
 interface Run {
   code: number | null;
@@ -49,8 +49,8 @@ function evasionRun(t: { after: (fn: () => void) => void }, edit: (text: string)
 
 const same = (text: string): string => text;
 const m14Open = (text: string): string => swap(text, m14Caught, 'verdict: "open",\n    ceiling: "probe",');
-const m14bCaught = (text: string): string =>
-  swap(text, m14bOpen, m14bOpen.replace('verdict: "open",', 'verdict: "caught",\n    expect: "beck-seam",'));
+const m16Caught = (text: string): string =>
+  swap(text, m16Ceiling, m16Ceiling.replace('verdict: "ceiling",', 'verdict: "caught",\n    expect: "beck-seam",'));
 
 test('the staged evasion copy reads green on an unchanged entry', (t) => {
   const result = evasionRun(t, same, ['--only', 'M14']);
@@ -65,19 +65,19 @@ test('C1: a caught entry recorded as open fails and names the entry', (t) => {
   assert.match(result.out, /\[VERDICT \] M14 /);
 });
 
-test('C2: an open entry recorded as caught fails and names the entry', (t) => {
-  const result = evasionRun(t, m14bCaught, ['--only', 'M14b']);
+test('C2: a ceiling entry recorded as caught fails and names the entry', (t) => {
+  const result = evasionRun(t, m16Caught, ['--only', 'M16']);
 
   assert.equal(result.code, 1, result.out);
-  assert.match(result.out, /\[EVADED {2}\] M14b /);
+  assert.match(result.out, /\[EVADED {2}\] M16 /);
 });
 
-test('C3: a net-zero swap of two verdicts fails on both entries', (t) => {
-  const result = evasionRun(t, (text) => m14bCaught(m14Open(text)), []);
+test('C3: a net-zero swap of two verdicts (M14 and M16) fails on both entries', (t) => {
+  const result = evasionRun(t, (text) => m16Caught(m14Open(text)), []);
 
   assert.equal(result.code, 1, result.out);
   assert.match(result.out, /\[VERDICT \] M14 /);
-  assert.match(result.out, /\[EVADED {2}\] M14b /);
+  assert.match(result.out, /\[EVADED {2}\] M16 /);
 });
 
 test('C4: an entry without a verdict fails before anything runs', (t) => {

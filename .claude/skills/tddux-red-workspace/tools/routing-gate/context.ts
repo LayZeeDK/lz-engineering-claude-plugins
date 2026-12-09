@@ -21,9 +21,13 @@ export interface GateInputs {
   readonly surfaces: readonly RoutingSurface[];
   // Repository-relative path (forward slashes) to its text; "" when the file could not be read.
   readonly texts: ReadonlyMap<string, string>;
+  // Every `.md` file under plugins/tddux, repository-relative path (forward slashes) to its text, for the rules that
+  // read the whole plugin rather than the declared surfaces.
+  readonly markdown?: ReadonlyMap<string, string>;
 }
 
 export interface GateContext extends GateInputs {
+  readonly markdown: ReadonlyMap<string, string>;
   // The three step-1 decision procedures: routers whose branches are lettered sub-items.
   readonly step1Surfaces: readonly RoutingSurface[];
   readonly routerSurfaces: readonly RoutingSurface[];
@@ -51,6 +55,7 @@ export function buildContext(inputs: GateInputs): GateContext {
     cases,
     surfaces,
     texts,
+    markdown: inputs.markdown ?? new Map(),
     step1Surfaces: surfaces.filter((s) => s.kind === "router" && s.parseMode === "lettered"),
     routerSurfaces: surfaces.filter((s) => s.kind === "router"),
     parsed: new Map(surfaces.map((s) => [s.id, parseRoutingBranches(textOf(inputs, s.file), s)] as const)),
@@ -98,6 +103,19 @@ function readOrEmpty(file: string): string {
   }
 }
 
+// Every `.md` path under plugins/tddux, repository-relative and sorted; none when the folder cannot be listed.
+function pluginMarkdownFiles(repoRoot: string): string[] {
+  try {
+    return fs
+      .readdirSync(path.join(repoRoot, "plugins", "tddux"), { recursive: true, encoding: "utf8" })
+      .filter((rel) => rel.endsWith(".md"))
+      .map((rel) => `plugins/tddux/${rel.split(path.sep).join("/")}`)
+      .sort();
+  } catch {
+    return [];
+  }
+}
+
 // A corpus that cannot be read or parsed means the gate could not run at all, so it is an error result (exit 2),
 // never a check failure.
 export function readContext(repoRoot: string): ContextResult {
@@ -115,9 +133,11 @@ export function readContext(repoRoot: string): ContextResult {
   }
 
   const files = [...new Set(routingSurfaces.map((s) => s.file))];
-  const texts = new Map(files.map((rel) => [rel, readOrEmpty(path.join(repoRoot, ...rel.split("/")))] as const));
+  const read = (rel: string) => [rel, readOrEmpty(path.join(repoRoot, ...rel.split("/")))] as const;
+  const texts = new Map(files.map(read));
+  const markdown = new Map(pluginMarkdownFiles(repoRoot).map(read));
 
-  return { ok: true, context: buildContext({ corpusShown, cases: parseCorpus(corpus), surfaces: routingSurfaces, texts }) };
+  return { ok: true, context: buildContext({ corpusShown, cases: parseCorpus(corpus), surfaces: routingSurfaces, texts, markdown }) };
 }
 
 export function header(context: GateContext): ReportLine[] {

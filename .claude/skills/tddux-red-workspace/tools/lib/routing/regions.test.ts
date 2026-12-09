@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { keysOnTestState } from "./vocabulary.ts";
-import { flatten, foldedBlock, foldedDescription, introBody, letteredChunks, numberedItem, sentenceChunks, step1LeadIn } from "./regions.ts";
+import { flatten, foldedBlock, foldedDescription, introBody, letteredChunks, numberedItem, sentenceChunks, step1LeadIn, step1Preamble } from "./regions.ts";
 
 test("flatten collapses every whitespace run to one space and trims; null is empty", () => {
   assert.deepEqual([flatten("  a\n\t b  c \n"), flatten(null)], ["a b c", ""]);
@@ -167,6 +167,21 @@ test("step1LeadIn excludes the lettered branches themselves", () => {
 
 test("step1LeadIn reads null text as empty", () => {
   assert.equal(step1LeadIn(null, "Fixture procedure"), null);
+});
+
+test("step1Preamble returns the flattened prose between the heading and item 1, not item 1 or a later section", () => {
+  const text = `Above.\n\n## Fixture procedure\n\nRun these steps\n   in order. Not 1. an item.\n\n${leadInFixture.split("\n").slice(2).join("\n")}\n## Next\n\nAfter.\n`;
+
+  assert.deepEqual(
+    [
+      step1Preamble(text, "Fixture procedure"),
+      step1Preamble(leadInFixture, "Fixture procedure"),
+      step1Preamble(leadInFixture, "No Such Heading"),
+      step1Preamble("## Fixture procedure\n\nProse.\n2. Only a second item.\n  1. indented\n", "Fixture procedure"),
+      step1Preamble(null, "Fixture procedure"),
+    ],
+    ["Run these steps in order. Not 1. an item.", "", null, null, null],
+  );
 });
 
 test("letteredChunks-blind lead-in: a banned token planted there IS caught via step1LeadIn", () => {

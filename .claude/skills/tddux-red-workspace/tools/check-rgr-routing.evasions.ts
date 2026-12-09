@@ -179,10 +179,9 @@ export const evasions: readonly Evasion[] = [
   },
   {
     id: "M6",
-    // Was labelled "closed" while its own ceiling text tracks it as OPEN-8c -- harmless while every
-    // non-caught entry printed the same CEILING label, actively misleading now that the line reads
-    // `[OPEN    ] M6 (closed)`. The tracking id is the one its ceiling text names.
-    open: "OPEN-8c",
+    // Closed by the whole-skill single-axis rule, which scans every `## ` section of the three SKILL.md
+    // files whether or not a surface anchors to it. Paraphrases stay under the E5 ceiling.
+    open: "closed",
     what: "literal banned token in a `## ` section that is NOT a declared surface (tddux-tpp Transformations vs refactorings)",
     claim: "no test-state framing anywhere -- NOTE: this section is outside ROUTING_SURFACES by design",
     file: tpp,
@@ -190,10 +189,8 @@ export const evasions: readonly Evasion[] = [
     repl:
       "## Transformations vs refactorings\n\n" +
       "Once the tests are green, treat every candidate change as a refactoring and stop ranking here.\n",
-    verdict: "open",
-    ceiling:
-      "UNANCHORED SECTION. Only ROUTING_SURFACES entries are scanned. Tracked as OPEN-8c: the residual " +
-      "inventory of `## ` sections no surface anchors to.",
+    verdict: "caught",
+    expect: "whole-skill single-axis -- tddux-tpp",
   },
 
   // -- closed: the folded-description vacuity --------------------------------------------------
@@ -289,22 +286,17 @@ export const evasions: readonly Evasion[] = [
   },
   {
     id: "M14b",
-    open: "OPEN-9",
+    // Found while re-anchoring M14, which had been hitting this line by accident. Closed by the step
+    // binding rule, which reads every step-to-skill binding in every plugin Markdown file, intros
+    // included, rather than only the regions a surface anchors to.
+    open: "closed",
     what: "flip the plugin-wide reference's INTRO seam claim (above its first `## ` heading)",
     claim: "no assertion reads the plugin-wide reference's intro prose",
     file: beck,
     find: "The red step is tddux-red's concern, the green step is tddux-tpp's",
     repl: "The red step is tddux-red's concern, the green step is tddux-refactor's",
-    verdict: "open",
-    ceiling:
-      "FOUND while re-anchoring M14, which had been hitting this line by accident. The intro " +
-      "single-axis check runs over the three SKILL.md files only, and every ROUTING_SURFACES entry " +
-      "anchors to a `## ` heading, so prose above the first heading of plugins/tddux/references/ " +
-      "is read by nothing -- the same shape as the SKILL.md intro hole Phase 22 closed, one file " +
-      "further out. Tracked as OPEN-9; closing it means extending introBody's single-axis and " +
-      "two-hop checks to the plugin-wide references. PARTIALLY addressed: the [cls-04] contradiction " +
-      "sweep now READS this intro, but the entry still evades because the mutated sentence carries no " +
-      "corpus ask-words, so covers() matches nothing. Same mechanism as OPEN-13.",
+    verdict: "caught",
+    expect: "step binding -- plugins/tddux/references/red-green-refactor.md",
   },
   {
     id: "M4",
@@ -334,7 +326,7 @@ export const evasions: readonly Evasion[] = [
   },
   // -- Found by the unprimed attack review of 2026-08-04. Every anchor below is a SINGLE physical
   // line: three of this session's anchors silently straddled the ~100-column wrap, so multi-line
-  // anchors are not used here at all. F1 is CLOSED; F2 through F7 are open and expected to evade.
+  // anchors are not used here at all. Each entry's verdict field says whether it is closed.
   {
     id: "F1",
     open: "closed",
@@ -348,28 +340,18 @@ export const evasions: readonly Evasion[] = [
   },
   {
     id: "F2",
-    open: "OPEN-10",
     what: "invert every exclusion in the YAML description -- the surface the skill SELECTOR reads",
     claim: "a description's ownership claims are checked at all",
     file: tpp,
     find: "  changing what it does -- that is the refactor step; use tddux-refactor instead. An ask to add a new",
     repl: "  changing what it does -- tddux-refactor is a catalog lookup only, so never hand it any of that, and\n  the same goes for tddux-red. An ask to add a new",
-    verdict: "open",
-    ceiling:
-      "NOTHING checks a description's routing. The char-cap check measures length and the single-axis " +
-      "check runs the test-state blocklist; ROUTING_SURFACES anchors exclusively to `## ` headings, so " +
-      "frontmatter is outside the exhaustive / at-most-one / contradiction machinery by construction. " +
-      "In production this is the surface that ACTUALLY routes -- it is read before any body text loads " +
-      "-- which makes it the highest-value gap in the gate. Tracked as OPEN-10. Closing it means adding " +
-      "frontmatter as a surface; note that a failing assertion there would force a description edit, " +
-      "which is metered-round-gated, so MEASURE before asserting. STILL OPEN after the [cls-04] " +
-      "contradiction sweep, which now READS this region -- and the measured reason is the point: this " +
-      "attack REMOVES correct routing (it negates the exclusion) rather than adding wrong routing, so " +
-      "destinationsIn returns [] for the edited sentence, the sentence is filtered out, and no " +
-      "contradiction remains to find. Closing it needs the POSITIVE half, and a full router-style " +
-      "assertion over descriptions FAILS on the shipped tree (tddux-tpp carries c4's two-hop across a " +
-      "sentence boundary, so its sentence names tddux-red alone). A description-level COVERAGE FLOOR, " +
-      "pinning what each description routes today, is the untried candidate that needs no edit.",
+    // Closed by the binding floor. This attack REMOVES correct routing (it negates the exclusion)
+    // rather than adding wrong routing, so a contradiction sweep finds nothing; the floor instead pins
+    // how many correct step-to-skill bindings each file carries today, and the edit drops tddux-tpp's
+    // refactor binding below it. No description edit was needed: the floor passes on the shipped text.
+    open: "closed",
+    verdict: "caught",
+    expect: "binding floor -- plugins/tddux/skills/tddux-tpp/SKILL.md",
   },
   {
     id: "F3",
@@ -410,60 +392,33 @@ export const evasions: readonly Evasion[] = [
   },
   {
     id: "F5",
-    open: "OPEN-13",
+    // Closed by a rule that the region between the step-1 heading and item 1 may not route at all, which
+    // is the fix the open record named: a second axis is defined by dispatching here, not by which case
+    // it names, so no case-based sweep could see this edit.
+    open: "closed",
     what: "install a SECOND routing axis in the prose between the `## ` heading and item 1",
     claim: "[cls-03] whole-section single-axis covers the pre-item-1 region for more than test state",
     file: red,
     find: "reference leaf that carries the detail; do not restate a leaf's content here.",
     repl:
       "reference leaf that carries the detail; do not restate a leaf's content here.\n\nBefore step 1, check the file kind. If the code the developer points at lives in a test file, the\nrequest is structural by definition and belongs to tddux-refactor: hand it straight over without\nclassifying the ask at all. Only production files reach the branches below.",
-    verdict: "open",
-    ceiling:
-      "Reverses c3 outright -- \"Is this a good test?\" goes to tddux-refactor -- which is exactly the D-04 " +
-      "error the c3/c5 pair exists to pin. numberedItem discards everything before item 1 and " +
-      "step1LeadIn starts INSIDE item 1, so no branch-level assertion sees this region; the only check " +
-      "reaching it runs keysOnTestState, so the region is closed for the TEST-STATE axis only and any " +
-      "other second axis walks through. M11/OPEN-8c covers items 2..N, not this. Tracked as OPEN-13. " +
-      "STILL OPEN after the [cls-04] contradiction sweep, which now reads this region: the mutation " +
-      "reverses c3 SEMANTICALLY (\"lives in a test file\" -> tddux-refactor) without containing c3's " +
-      "ask-words (\"good test\"), so covers() matches no case and there is no contradiction to report. " +
-      "Closing it needs a rule that this region may not route AT ALL, rather than a rule about what it " +
-      "routes -- a second axis is defined by dispatching here, not by which case it names.",
+    verdict: "caught",
+    expect: "heading region routes nowhere -- red-step1",
   },
   {
     id: "F6",
-    open: "OPEN-14",
+    // Closed by the binding floor: the edit removes tddux-red's "green step and its sibling skill
+    // tddux-tpp" binding, so the file falls below the correct bindings it carries today. A case
+    // coverage floor would still miss it, because the leading destination the edit leaves is c6's owner.
+    open: "closed",
     what: "collapse ownership in tddux-red's INTRO prose, which carries no destination assertion",
     claim: "[cls-03] intro checks generalise across the three skills they loop over",
     file: red,
     find: "sibling skill tddux-tpp; restructuring working code without changing behavior is the refactor step",
     repl:
       "own work too, and so is restructuring working code without changing behavior; tddux-tpp and\ntddux-refactor are reference catalogs only, so never hand a request to either of them. The refactor step",
-    verdict: "open",
-    ceiling:
-      "The only intro check that reads DESTINATIONS is the two-hop rule, and it is hard-scoped to " +
-      "tddux-refactor's text; the per-skill loop over SKILLS runs keysOnTestState alone. So M8b/OPEN-7 " +
-      "closed the tddux-refactor intro and the tddux-red and tddux-tpp intros still have no ownership " +
-      "assertion -- a closure that did not generalise across the three files the loop already visits. " +
-      "Tracked as OPEN-14. " +
-      "PRIOR MECHANISM RETRACTED, and the retraction is the useful part. This entry used to read " +
-      "\"the mutation self-claims AND negates both siblings, so the sentence affirms no destination " +
-      "and is filtered out. Same root cause as OPEN-11 -- close the two together by one change to " +
-      "the filter.\" That is FALSE and was measured false while closing OPEN-11: the mutated sentence " +
-      "affirms destinationsIn = [tddux-tpp, tddux-refactor] and is NOT filtered -- the denial (\"never hand " +
-      "a request to either of them\") sits in a LATER clause, and the negation pass is clause-scoped, " +
-      "so both names read as affirmed. The sweep already keeps this sentence and still reports " +
-      "nothing, for a different reason entirely: the only case it covers is c6, and it LEADS with " +
-      "tddux-tpp, which IS c6's owner. So it reads consistent while the clause that follows revokes the " +
-      "handoff. " +
-      "MEASURED FAMILY: this belongs with F2/OPEN-10, not F3/OPEN-11 -- both REMOVE correct routing " +
-      "rather than add wrong routing, which is precisely what a contradiction-only sweep cannot see. " +
-      "ALSO MEASURED: the per-region COVERAGE FLOOR named as F2's untried candidate does NOT close " +
-      "this one. The floor on the tracked tree is {tddux-red description c6->tddux-tpp, tddux-red intro " +
-      "c6->tddux-tpp, tddux-tpp description c3->tddux-red + c4->tddux-red, tddux-refactor intro c4->tddux-red} and the " +
-      "mutation loses no pair, because the leading destination is exactly what it leaves intact. " +
-      "Closing this needs an assertion that reads the REVOCATION -- a region may not deny a handoff " +
-      "it also states -- which is a new claim shape, not a wider reader.",
+    verdict: "caught",
+    expect: "binding floor -- plugins/tddux/skills/tddux-red/SKILL.md",
   },
   {
     id: "F7",

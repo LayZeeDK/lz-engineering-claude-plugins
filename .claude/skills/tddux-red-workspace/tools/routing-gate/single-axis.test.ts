@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
+import path from 'node:path';
 import { test } from 'node:test';
 
 import { formatLine } from '../lib/report.ts';
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
-import { buildContext, type GateContext } from './context.ts';
-import { branchSingleAxis, step1LeadInAxis, wholeSection } from './single-axis.ts';
+import { buildContext, type GateContext, readContext, skillFile } from './context.ts';
+import { branchSingleAxis, step1LeadInAxis, step1PreambleRoutesNowhere, wholeSection, wholeSkill } from './single-axis.ts';
+
+const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
 
 const step1: RoutingSurface = {
   id: 'fixture-step1',
@@ -85,6 +88,81 @@ test('whole-section: a token in item 2, outside every parsed branch, fails; an a
     '  [FAIL] [cls-03] whole-section single-axis -- gone-step1 -- section unreachable -- no "## Decision procedure" line in gone.md',
     '',
   ]);
+});
+
+const skillDoc = (body: string): string => `---\ndescription: tests are green\n---\n# Skill\n\nIntro: the bar is green.\n\n## First\n\nAsk only.\n\n## Second\n\n${body}\n`;
+
+const skills = (red: string, tpp: string, refactor: string): GateContext =>
+  buildContext({
+    corpusShown: '',
+    cases: [],
+    surfaces: [],
+    texts: new Map([
+      [skillFile('tddux-red'), red],
+      [skillFile('tddux-tpp'), tpp],
+      [skillFile('tddux-refactor'), refactor],
+    ]),
+  });
+
+test('whole-skill: section bodies keyed on the ask pass; the intro, frontmatter, headings and fenced code are not read', () => {
+  const fenced = skillDoc('Code:\n\n  ```ts\n  // the tests are green\n  ```\n\nAsk only.');
+
+  assert.deepEqual(wholeSkill(skills(skillDoc('Ask only.'), fenced, '## The suite is green\n\nAsk only.\n')).map(formatLine), [
+    '[cls-03] whole-skill single-axis -- no test-state token in any section of a SKILL.md',
+    '  [PASS] [cls-03] whole-skill single-axis -- tddux-red -- no test-state token in any section body',
+    '  [PASS] [cls-03] whole-skill single-axis -- tddux-tpp -- no test-state token in any section body',
+    '  [PASS] [cls-03] whole-skill single-axis -- tddux-refactor -- no test-state token in any section body',
+    '',
+  ]);
+});
+
+test('whole-skill: a token in any section body fails, naming each section, even wrapped or after a closed fence', () => {
+  const lines = wholeSkill(
+    skills(
+      skillDoc('Once the tests are\n   green, stop.'),
+      `${skillDoc('```\ncode\n```\nThe suite is green.')}\n## Third\n\nThe bar is green.\n`,
+      '## Only\n\nAsk only.\n',
+    ),
+  ).map(formatLine);
+
+  assert.deepEqual(lines.slice(1, 4), [
+    '  [FAIL] [cls-03] whole-skill single-axis -- tddux-red -- ## Second: [tests are green]',
+    '  [FAIL] [cls-03] whole-skill single-axis -- tddux-tpp -- ## Second: [the suite is green]; ## Third: [the bar is green]',
+    '  [PASS] [cls-03] whole-skill single-axis -- tddux-refactor -- no test-state token in any section body',
+  ]);
+});
+
+test('step-1 heading region: prose before item 1 naming no skill passes; naming one fails; an unreachable region fails', () => {
+  const procedure = (preamble: string): string => `## Decision procedure\n\n${preamble}1. Classify.\n   a. That is tddux-red.\n2. Then hand to tddux-tpp.\n`;
+  const context = buildContext({
+    corpusShown: '',
+    cases: [],
+    surfaces: [step1, { ...step1, id: 'routed-step1', file: 'routed.md' }, { ...step1, id: 'bare-step1', file: 'bare.md' }, gone, modes],
+    texts: new Map([
+      ['fixture.md', procedure('Run these steps in order.\n\n')],
+      ['routed.md', procedure('Test files belong to\nTDDUX-Refactor, and tddux-tpp too.\n\n')],
+      ['bare.md', procedure('')],
+    ]),
+  });
+
+  assert.deepEqual(step1PreambleRoutesNowhere(context).map(formatLine), [
+    '[cls-03] step-1 heading region -- the prose before item 1 names no skill',
+    '  [PASS] [cls-03] step-1 heading region routes nowhere -- fixture-step1 -- no tddux-* slug before item 1',
+    '  [FAIL] [cls-03] step-1 heading region routes nowhere -- routed-step1 -- names [TDDUX-Refactor, tddux-tpp] before item 1',
+    '  [PASS] [cls-03] step-1 heading region routes nowhere -- bare-step1 -- no tddux-* slug before item 1',
+    '  [FAIL] [cls-03] step-1 heading region routes nowhere -- gone-step1 -- region unreachable -- no "## Decision procedure" section or no numbered item 1 in gone.md',
+    '',
+  ]);
+});
+
+test('whole-skill and the step-1 heading region pass on the real tree', () => {
+  const result = readContext(repoRoot);
+
+  assert.ok(result.ok);
+  assert.deepEqual(
+    [...wholeSkill(result.context), ...step1PreambleRoutesNowhere(result.context)].map(formatLine).filter((line) => line.startsWith('  [FAIL]')),
+    [],
+  );
 });
 
 test('whole-section: a token wrapped across lines is caught once the section is flattened', () => {

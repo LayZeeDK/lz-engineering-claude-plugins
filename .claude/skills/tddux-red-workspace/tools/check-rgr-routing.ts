@@ -2,7 +2,8 @@
 // with the plugin. Every assertion is derived from a parsed (condition -> destination) table rather than from token
 // presence: every corpus case lands on a named owner (exhaustive), no case is self-claimed by two step-1 procedures
 // (at-most-one), and no routing text keys on test state (single-axis), plus the floors, citation, intro, contradiction,
-// tie-break, description and forward-handoff rules under routing-gate/.
+// tie-break, description, forward-handoff, step-binding, whole-skill and step-1 heading-region rules under
+// routing-gate/.
 //
 // A GREEN result proves the authored classifier is exhaustive, disjoint and single-axis over the corpus; it does not
 // prove that a model routes correctly, which is the metered eval's claim. The phrase lists are literal, so a green
@@ -17,12 +18,13 @@ import { noBareCatchAll, noSelfClaim } from "./routing-gate/claims.ts";
 import { type GateContext, header, readContext, repoRootFrom } from "./routing-gate/context.ts";
 import { contradictions } from "./routing-gate/contradictions.ts";
 import { descriptionCap, descriptionCharCap, descriptionSingleAxis } from "./routing-gate/descriptions.ts";
+import { bindingFloorRows, stepBindings } from "./routing-gate/bindings.ts";
 import { atMostOne, exhaustive, nonStep1Routers } from "./routing-gate/exhaustive.ts";
 import { corpusFloor, scanFloor } from "./routing-gate/floors.ts";
 import { forwardHandoffs } from "./routing-gate/handoffs.ts";
 import { introSingleAxis, introTwoHop } from "./routing-gate/intro.ts";
 import { modeGates } from "./routing-gate/mode-gates.ts";
-import { branchSingleAxis, step1LeadInAxis, wholeSection } from "./routing-gate/single-axis.ts";
+import { branchSingleAxis, step1LeadInAxis, step1PreambleRoutesNowhere, wholeSection, wholeSkill } from "./routing-gate/single-axis.ts";
 import { tieBreak } from "./routing-gate/tie-break.ts";
 
 // Every line the gate prints before its SUMMARY line, in order.
@@ -48,6 +50,10 @@ export function runGate(context: GateContext): ReportLine[] {
     ...descriptionCap(context),
     ...descriptionSingleAxis(context),
     ...forwardHandoffs(context),
+    ...stepBindings(context),
+    ...bindingFloorRows(context),
+    ...wholeSkill(context),
+    ...step1PreambleRoutesNowhere(context),
   ];
 }
 

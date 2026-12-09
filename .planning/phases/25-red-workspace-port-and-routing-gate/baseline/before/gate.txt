@@ -1,0 +1,191 @@
+RGR routing gate (exhaustive + at-most-one + single-axis over a parsed routing table)
+  surfaces: 11 (8 router, 3 mode-gate)
+  corpus:   9 cases from .claude\skills\tddux-red-workspace\tools\rgr-cases.json
+
+[cls] scan floor -- every declared surface parses to at least one branch
+  [PASS] [cls] scan floor -- refactor-step1 -- 5 branch(es) from plugins/tddux/skills/tddux-refactor/SKILL.md
+  [PASS] [cls] scan floor -- refactor-modes -- 8 branch(es) from plugins/tddux/skills/tddux-refactor/SKILL.md
+  [PASS] [cls] scan floor -- refactor-narrative -- 7 branch(es) from plugins/tddux/skills/tddux-refactor/SKILL.md
+  [PASS] [cls] scan floor -- red-step1 -- 5 branch(es) from plugins/tddux/skills/tddux-red/SKILL.md
+  [PASS] [cls] scan floor -- red-modes -- 7 branch(es) from plugins/tddux/skills/tddux-red/SKILL.md
+  [PASS] [cls] scan floor -- red-narrative -- 7 branch(es) from plugins/tddux/skills/tddux-red/SKILL.md
+  [PASS] [cls] scan floor -- tpp-step1 -- 5 branch(es) from plugins/tddux/skills/tddux-tpp/SKILL.md
+  [PASS] [cls] scan floor -- tpp-modes -- 7 branch(es) from plugins/tddux/skills/tddux-tpp/SKILL.md
+  [PASS] [cls] scan floor -- tpp-narrative -- 7 branch(es) from plugins/tddux/skills/tddux-tpp/SKILL.md
+  [PASS] [cls] scan floor -- laws-classify -- 9 branch(es) from plugins/tddux/skills/tddux-red/references/three-laws-and-test-selection.md
+  [PASS] [cls] scan floor -- beck-seam -- 6 branch(es) from plugins/tddux/references/red-green-refactor.md
+
+  [PASS] [cls] corpus floor -- cases loaded with non-empty matchTokens, declared shape intact, over a non-empty surface list -- 9 cases, 11 surfaces, 3 step-1 procedures, 1 no-owner case (c9), 1 ordered two-hop (c4)
+
+[cls-01] exhaustive -- every step-1 procedure independently routes every corpus case
+  [PASS] [cls-01] exhaustive -- refactor-step1 routes c1 -- tddux-refactor via #1d
+  [PASS] [cls-01] exhaustive -- refactor-step1 routes c2 -- tddux-red via #1a
+  [PASS] [cls-01] exhaustive -- refactor-step1 routes c3 -- tddux-red via #1a
+  [PASS] [cls-01] exhaustive -- refactor-step1 routes c4 -- tddux-red then tddux-tpp (ordered) via #1c
+  [PASS] [cls-01] exhaustive -- refactor-step1 routes c5 -- tddux-refactor via #1d
+  [PASS] [cls-01] exhaustive -- refactor-step1 routes c6 -- tddux-tpp via #1b
+  [PASS] [cls-01] exhaustive -- refactor-step1 routes c7 -- tddux-refactor via #1d
+  [PASS] [cls-01] exhaustive -- refactor-step1 routes c8 -- tddux-red via #1a
+  [PASS] [cls-01] exhaustive -- refactor-step1 routes c9 -- declared residual claims no owner, and nothing captures it via #1e
+  [PASS] [cls-01] exhaustive -- red-step1 routes c1 -- tddux-refactor via #1d
+  [PASS] [cls-01] exhaustive -- red-step1 routes c2 -- tddux-red via #1a
+  [PASS] [cls-01] exhaustive -- red-step1 routes c3 -- tddux-red via #1a
+  [PASS] [cls-01] exhaustive -- red-step1 routes c4 -- tddux-red then tddux-tpp (ordered) via #1c
+  [PASS] [cls-01] exhaustive -- red-step1 routes c5 -- tddux-refactor via #1d
+  [PASS] [cls-01] exhaustive -- red-step1 routes c6 -- tddux-tpp via #1b
+  [PASS] [cls-01] exhaustive -- red-step1 routes c7 -- tddux-refactor via #1d
+  [PASS] [cls-01] exhaustive -- red-step1 routes c8 -- tddux-red via #1a
+  [PASS] [cls-01] exhaustive -- red-step1 routes c9 -- declared residual claims no owner, and nothing captures it via #1e
+  [PASS] [cls-01] exhaustive -- tpp-step1 routes c1 -- tddux-refactor via #1d
+  [PASS] [cls-01] exhaustive -- tpp-step1 routes c2 -- tddux-red via #1a
+  [PASS] [cls-01] exhaustive -- tpp-step1 routes c3 -- tddux-red via #1a
+  [PASS] [cls-01] exhaustive -- tpp-step1 routes c4 -- tddux-red then tddux-tpp (ordered) via #1c
+  [PASS] [cls-01] exhaustive -- tpp-step1 routes c5 -- tddux-refactor via #1d
+  [PASS] [cls-01] exhaustive -- tpp-step1 routes c6 -- tddux-tpp via #1b
+  [PASS] [cls-01] exhaustive -- tpp-step1 routes c7 -- tddux-refactor via #1d
+  [PASS] [cls-01] exhaustive -- tpp-step1 routes c8 -- tddux-red via #1a
+  [PASS] [cls-01] exhaustive -- tpp-step1 routes c9 -- declared residual claims no owner, and nothing captures it via #1e
+
+[cls-01] non-step-1 routers -- every case a surface CLAIMS, it routes correctly
+  [PASS] [cls-01] coverage floor -- refactor-narrative still claims its measured cases -- covers [c3, c4, c5, c6] (floor [c3, c4, c5, c6])
+  [PASS] [cls-01] non-step-1 router -- refactor-narrative routes c3 -- tddux-red via #s4
+  [PASS] [cls-01] non-step-1 router -- refactor-narrative routes c4 -- tddux-red then tddux-tpp (ordered) via #s6
+  [PASS] [cls-01] non-step-1 router -- refactor-narrative routes c5 -- tddux-refactor via #s7
+  [PASS] [cls-01] non-step-1 router -- refactor-narrative routes c6 -- tddux-tpp via #s5
+  [PASS] [cls-01] non-step-1 router -- refactor-narrative routes c9 -- declared residual claims no owner, and nothing captures it via #s8
+  [PASS] [cls-01] coverage floor -- red-narrative still claims its measured cases -- covers [c3, c4, c5, c6] (floor [c3, c4, c5, c6])
+  [PASS] [cls-01] non-step-1 router -- red-narrative routes c3 -- tddux-red via #s5
+  [PASS] [cls-01] non-step-1 router -- red-narrative routes c4 -- tddux-red then tddux-tpp (ordered) via #s7
+  [PASS] [cls-01] non-step-1 router -- red-narrative routes c5 -- tddux-refactor via #s8
+  [PASS] [cls-01] non-step-1 router -- red-narrative routes c6 -- tddux-tpp via #s2, #s6
+  [PASS] [cls-01] non-step-1 router -- red-narrative routes c9 -- declared residual claims no owner, and nothing captures it via #s9
+  [PASS] [cls-01] coverage floor -- tpp-narrative still claims its measured cases -- covers [c3, c4, c5, c6] (floor [c3, c4, c5, c6])
+  [PASS] [cls-01] non-step-1 router -- tpp-narrative routes c3 -- tddux-red via #s7
+  [PASS] [cls-01] non-step-1 router -- tpp-narrative routes c4 -- tddux-red then tddux-tpp (ordered) via #s8
+  [PASS] [cls-01] non-step-1 router -- tpp-narrative routes c5 -- tddux-refactor via #s9
+  [PASS] [cls-01] non-step-1 router -- tpp-narrative routes c6 -- tddux-tpp via #s6
+  [PASS] [cls-01] non-step-1 router -- tpp-narrative routes c9 -- declared residual claims no owner, and nothing captures it via #s10
+  [PASS] [cls-01] coverage floor -- laws-classify still claims its measured cases -- covers [c1, c3, c4, c5, c6] (floor [c1, c3, c4, c5, c6])
+  [PASS] [cls-01] non-step-1 router -- laws-classify routes c1 -- tddux-refactor via #s23
+  [PASS] [cls-01] non-step-1 router -- laws-classify routes c3 -- tddux-red via #s20
+  [PASS] [cls-01] non-step-1 router -- laws-classify routes c4 -- tddux-red then tddux-tpp (ordered) via #s22
+  [PASS] [cls-01] non-step-1 router -- laws-classify routes c5 -- tddux-refactor via #s23
+  [PASS] [cls-01] non-step-1 router -- laws-classify routes c6 -- tddux-tpp via #s21
+  [PASS] [cls-01] non-step-1 router -- laws-classify routes c9 -- declared residual claims no owner, and nothing captures it via #s25
+  [PASS] [cls-01] coverage floor -- beck-seam still claims its measured cases -- covers [c1, c3, c4, c5, c6] (floor [c1, c3, c4, c5, c6])
+  [PASS] [cls-01] non-step-1 router -- beck-seam routes c1 -- tddux-refactor via #s6
+  [PASS] [cls-01] non-step-1 router -- beck-seam routes c3 -- tddux-red via #s3
+  [PASS] [cls-01] non-step-1 router -- beck-seam routes c4 -- tddux-red then tddux-tpp (ordered) via #s5
+  [PASS] [cls-01] non-step-1 router -- beck-seam routes c5 -- tddux-refactor via #s6
+  [PASS] [cls-01] non-step-1 router -- beck-seam routes c6 -- tddux-tpp via #s4
+  [PASS] [cls-01] non-step-1 router -- beck-seam routes c9 -- declared residual claims no owner, and nothing captures it via #s8
+
+[cls-03] mode gates -- each admits what its own skill owns and delegates the rest
+  [PASS] [cls-03] mode gate admission -- refactor-modes admits tddux-refactor's own cases and delegates -- admits [c1, c5, c7] and delegates via "step 1 classifies the ask"
+  [PASS] [cls-03] mode gate admission -- red-modes admits tddux-red's own cases and delegates -- admits [c2, c3, c4, c8] and delegates via "step 1 classifies the ask"
+  [PASS] [cls-03] mode gate admission -- tpp-modes admits tddux-tpp's own cases and delegates -- admits [c6] and delegates via "step 1 classifies the ask"
+
+[cls-01] no bare catch-all terminal -- no router keeps an otherwise-is-this-skill branch
+  [PASS] [cls-01] no bare catch-all terminal -- refactor-step1
+  [PASS] [cls-01] no bare catch-all terminal -- refactor-narrative
+  [PASS] [cls-01] no bare catch-all terminal -- red-step1
+  [PASS] [cls-01] no bare catch-all terminal -- red-narrative
+  [PASS] [cls-01] no bare catch-all terminal -- tpp-step1
+  [PASS] [cls-01] no bare catch-all terminal -- tpp-narrative
+  [PASS] [cls-01] no bare catch-all terminal -- laws-classify
+  [PASS] [cls-01] no bare catch-all terminal -- beck-seam
+
+[cls-01] no self-claiming branch -- no router branch takes the request for itself
+  [PASS] [cls-01] no self-claiming branch -- refactor-step1
+  [PASS] [cls-01] no self-claiming branch -- refactor-narrative
+  [PASS] [cls-01] no self-claiming branch -- red-step1
+  [PASS] [cls-01] no self-claiming branch -- red-narrative
+  [PASS] [cls-01] no self-claiming branch -- tpp-step1
+  [PASS] [cls-01] no self-claiming branch -- tpp-narrative
+  [PASS] [cls-01] no self-claiming branch -- laws-classify
+  [PASS] [cls-01] no self-claiming branch -- beck-seam
+
+[cls-02] at-most-one -- no case is self-claimed by two step-1 procedures
+  [PASS] [cls-02] at-most-one -- c1 claimed by at most one step-1 procedure -- claimed by refactor-step1
+  [PASS] [cls-02] at-most-one -- c2 claimed by at most one step-1 procedure -- claimed by red-step1
+  [PASS] [cls-02] at-most-one -- c3 claimed by at most one step-1 procedure -- claimed by red-step1
+  [PASS] [cls-02] at-most-one -- c4 claimed by at most one step-1 procedure -- claimed by red-step1
+  [PASS] [cls-02] at-most-one -- c5 claimed by at most one step-1 procedure -- claimed by refactor-step1
+  [PASS] [cls-02] at-most-one -- c6 claimed by at most one step-1 procedure -- claimed by tpp-step1
+  [PASS] [cls-02] at-most-one -- c7 claimed by at most one step-1 procedure -- claimed by refactor-step1
+  [PASS] [cls-02] at-most-one -- c8 claimed by at most one step-1 procedure -- claimed by red-step1
+  [PASS] [cls-02] at-most-one -- c9 (no-owner case) claimed by NO step-1 procedure -- claimed by no procedure for itself
+
+[cls-03] single-axis -- no branch keys on test state
+  [PASS] [cls-03] single-axis -- refactor-step1 has no test-state-keyed branch -- 5 branch(es) key on the ask only
+  [PASS] [cls-03] single-axis -- refactor-modes has no test-state-keyed branch -- 8 branch(es) key on the ask only
+  [PASS] [cls-03] single-axis -- refactor-narrative has no test-state-keyed branch -- 7 branch(es) key on the ask only
+  [PASS] [cls-03] single-axis -- red-step1 has no test-state-keyed branch -- 5 branch(es) key on the ask only
+  [PASS] [cls-03] single-axis -- red-modes has no test-state-keyed branch -- 7 branch(es) key on the ask only
+  [PASS] [cls-03] single-axis -- red-narrative has no test-state-keyed branch -- 7 branch(es) key on the ask only
+  [PASS] [cls-03] single-axis -- tpp-step1 has no test-state-keyed branch -- 5 branch(es) key on the ask only
+  [PASS] [cls-03] single-axis -- tpp-modes has no test-state-keyed branch -- 7 branch(es) key on the ask only
+  [PASS] [cls-03] single-axis -- tpp-narrative has no test-state-keyed branch -- 7 branch(es) key on the ask only
+  [PASS] [cls-03] single-axis -- laws-classify has no test-state-keyed branch -- 9 branch(es) key on the ask only
+  [PASS] [cls-03] single-axis -- beck-seam has no test-state-keyed branch -- 6 branch(es) key on the ask only
+
+[cls-03] citations resolve inside tddux-refactor/SKILL.md
+  [PASS] [cls-03] sweep-rule citation is DISCRIMINATING -- behaviour-change destinations {tddux-tpp, tddux-red} is a strict subset of the 3 slugs, so a wrong citation can still fail
+  [PASS] [cls-03] sweep-rule citation resolves -- cites [tddux-tpp, tddux-red], each a step-1 behavior-change destination
+  [PASS] [cls-03] sweep-rule citation PAIRS each ask with the skill step 1 routes it to -- 2 ask-to-skill pairing(s) resolve against step 1
+  [PASS] [cls-03] doing-step anchor resolves -- heading present and named verbatim by the procedure
+
+[cls-03] intro prose -- the blind spot above the first heading
+  [PASS] [cls-03] intro single-axis -- tddux-red's intro keys on the ask only -- no test-state token in the intro paragraph
+  [PASS] [cls-03] intro single-axis -- tddux-tpp's intro keys on the ask only -- no test-state token in the intro paragraph
+  [PASS] [cls-03] intro single-axis -- tddux-refactor's intro keys on the ask only -- no test-state token in the intro paragraph
+
+  [PASS] [cls-03] intro two-hop rule -- tddux-refactor's intro routes the first hop to tddux-red before tddux-tpp -- hops [tddux-red, tddux-tpp] claimed via "opens the red step", "red step first" -- D-02's two-hop rule (the surface the phase's BLOCKER lived on)
+
+[cls-04] contradiction sweep -- no unasserted prose region routes a case to the wrong skill
+  [PASS] [cls-04] contradiction sweep -- tddux-red description -- no sentence routes a case to a non-owner
+  [PASS] [cls-04] contradiction sweep -- tddux-red intro -- no sentence routes a case to a non-owner
+  [PASS] [cls-04] contradiction sweep -- tddux-red pre-item-1 -- no sentence routes a case to a non-owner
+  [PASS] [cls-04] contradiction sweep -- tddux-tpp description -- no sentence routes a case to a non-owner
+  [PASS] [cls-04] contradiction sweep -- tddux-tpp intro -- no sentence routes a case to a non-owner
+  [PASS] [cls-04] contradiction sweep -- tddux-tpp pre-item-1 -- no sentence routes a case to a non-owner
+  [PASS] [cls-04] contradiction sweep -- tddux-refactor description -- no sentence routes a case to a non-owner
+  [PASS] [cls-04] contradiction sweep -- tddux-refactor intro -- no sentence routes a case to a non-owner
+  [PASS] [cls-04] contradiction sweep -- tddux-refactor pre-item-1 -- no sentence routes a case to a non-owner
+  [PASS] [cls-04] contradiction sweep -- beck reference intro -- no sentence routes a case to a non-owner
+
+[cls-04] step-1 tie-break rules -- the three rules that make overlapping branches deterministic
+  [PASS] [cls-04] tie-break rules -- refactor-step1 states first-match, self-report-is-context and primary-ask -- all three present
+  [PASS] [cls-04] tie-break rules -- red-step1 states first-match, self-report-is-context and primary-ask -- all three present
+  [PASS] [cls-04] tie-break rules -- tpp-step1 states first-match, self-report-is-context and primary-ask -- all three present
+
+[cls-03] step-1 lead-in -- the blind spot before the first lettered branch
+  [PASS] [cls-03] step-1 lead-in single-axis -- refactor-step1 -- no test-state token in the lead-in prose
+  [PASS] [cls-03] step-1 lead-in single-axis -- red-step1 -- no test-state token in the lead-in prose
+  [PASS] [cls-03] step-1 lead-in single-axis -- tpp-step1 -- no test-state token in the lead-in prose
+
+[cls-03] whole-section single-axis -- no test-state token anywhere in a declared surface
+  [PASS] [cls-03] whole-section single-axis -- refactor-step1 -- no test-state token anywhere in the section, filtered or not
+  [PASS] [cls-03] whole-section single-axis -- refactor-modes -- no test-state token anywhere in the section, filtered or not
+  [PASS] [cls-03] whole-section single-axis -- refactor-narrative -- no test-state token anywhere in the section, filtered or not
+  [PASS] [cls-03] whole-section single-axis -- red-step1 -- no test-state token anywhere in the section, filtered or not
+  [PASS] [cls-03] whole-section single-axis -- red-modes -- no test-state token anywhere in the section, filtered or not
+  [PASS] [cls-03] whole-section single-axis -- red-narrative -- no test-state token anywhere in the section, filtered or not
+  [PASS] [cls-03] whole-section single-axis -- tpp-step1 -- no test-state token anywhere in the section, filtered or not
+  [PASS] [cls-03] whole-section single-axis -- tpp-modes -- no test-state token anywhere in the section, filtered or not
+  [PASS] [cls-03] whole-section single-axis -- tpp-narrative -- no test-state token anywhere in the section, filtered or not
+  [PASS] [cls-03] whole-section single-axis -- laws-classify -- no test-state token anywhere in the section, filtered or not
+  [PASS] [cls-03] whole-section single-axis -- beck-seam -- no test-state token anywhere in the section, filtered or not
+
+[cls] description char cap -- each skill's description within 1536 chars
+  [PASS] [cls] description char cap -- tddux-red -- 1507 chars, 29 of headroom
+  [PASS] [cls] description char cap -- tddux-tpp -- 1073 chars, 463 of headroom
+  [PASS] [cls] description char cap -- tddux-refactor -- 1510 chars, 26 of headroom
+
+[cls-03] description single-axis -- no skill's description keys on test state
+  [PASS] [cls-03] description single-axis -- tddux-red -- banned=[] over 1507 folded chars
+  [PASS] [cls-03] description single-axis -- tddux-tpp -- banned=[] over 1073 folded chars
+  [PASS] [cls-03] description single-axis -- tddux-refactor -- banned=[] over 1510 folded chars
+
+SUMMARY: RGR-ROUTING GREEN -- 9 corpus cases exhaustive and at-most-one over 3 step-1 procedures, no bare catch-all terminal, no test-state key in any of 11 surfaces, in any intro paragraph, or in any of 3 step-1 lead-ins, citations resolve, descriptions within the 1536-char cap and single-axis
+exit: 0

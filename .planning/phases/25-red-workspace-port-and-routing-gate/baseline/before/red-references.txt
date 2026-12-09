@@ -1,0 +1,127 @@
+tddux-red Phase-18 decision-procedure + reference completeness check (RED-on-stubs by design)
+  references dir: plugins\tddux\skills\tddux-red\references
+
+  [PASS] three-laws-and-test-selection.md: running test list
+  [PASS] three-laws-and-test-selection.md: one small/single step
+  [PASS] three-laws-and-test-selection.md: degenerate / starter case
+  [PASS] three-laws-and-test-selection.md: triangulation (test-selection facet)
+  [PASS] three-laws-and-test-selection.md: tddux-tpp GREEN firewall reference
+  [PASS] three-laws-and-test-selection.md: Three Laws spine present
+  [PASS] three-laws-and-test-selection.md: classify-first framing
+  [PASS] three-laws-and-test-selection.md: [j9m] Law 2 sizes the test, not the hand-forward bar
+  [PASS] three-laws-and-test-selection.md: >= 1 ts fence
+  [PASS] three-laws-and-test-selection.md: no scaffold phrase
+  [PASS] three-laws-and-test-selection.md: no stale deferral marker
+  [PASS] test-structure-and-assertions.md: arrange-act-assert
+  [PASS] test-structure-and-assertions.md: given-when-then
+  [PASS] test-structure-and-assertions.md: assert-first
+  [PASS] test-structure-and-assertions.md: evident test data
+  [PASS] test-structure-and-assertions.md: one concept per test
+  [PASS] test-structure-and-assertions.md: four pillars
+  [PASS] test-structure-and-assertions.md: resistance to refactoring
+  [PASS] test-structure-and-assertions.md: F.I.R.S.T. properties
+  [PASS] test-structure-and-assertions.md: observable behavior
+  [PASS] test-structure-and-assertions.md: communication-based selection
+  [PASS] test-structure-and-assertions.md: links functional-core.md
+  [PASS] test-structure-and-assertions.md: links message-matrix.md
+  [PASS] test-structure-and-assertions.md: links seams-and-legacy.md
+  [PASS] test-structure-and-assertions.md: F.I.R.S.T. red-step baseline
+  [PASS] test-structure-and-assertions.md: >= 1 ts fence
+  [PASS] test-structure-and-assertions.md: no scaffold phrase
+  [PASS] test-structure-and-assertions.md: no stale deferral marker
+  [PASS] naming.md: should-naming primary convention
+  [PASS] naming.md: behavior-oriented naming
+  [PASS] naming.md: Osherove three-part alternative
+  [PASS] naming.md: match-the-codebase naming stance section
+  [PASS] naming.md: >= 1 ts fence
+  [PASS] naming.md: no scaffold phrase
+  [PASS] testing-stance/README.md: detection signal
+  [PASS] testing-stance/README.md: route table
+  [PASS] testing-stance/README.md: links functional-core.md
+  [PASS] testing-stance/README.md: links message-matrix.md
+  [PASS] testing-stance/README.md: links seams-and-legacy.md
+  [PASS] testing-stance/README.md: no scaffold phrase
+  [PASS] testing-stance/functional-core.md: functional core
+  [PASS] testing-stance/functional-core.md: imperative shell
+  [PASS] testing-stance/functional-core.md: value-based/output-based assert
+  [PASS] testing-stance/functional-core.md: no doubles in the core
+  [PASS] testing-stance/functional-core.md: >= 1 ts fence
+  [PASS] testing-stance/functional-core.md: no scaffold phrase
+  [PASS] testing-stance/functional-core.md: [lc9] no Mock rule label
+  [PASS] testing-stance/message-matrix.md: incoming query
+  [PASS] testing-stance/message-matrix.md: incoming command
+  [PASS] testing-stance/message-matrix.md: outgoing command
+  [PASS] testing-stance/message-matrix.md: outgoing query
+  [PASS] testing-stance/message-matrix.md: expect-to-send warranted double
+  [PASS] testing-stance/message-matrix.md: [lc9] Test Spy named for the record-then-inspect double
+  [PASS] testing-stance/message-matrix.md: >= 1 ts fence
+  [PASS] testing-stance/message-matrix.md: no scaffold phrase
+  [PASS] testing-stance/message-matrix.md: [lc9] no Mock rule label
+  [PASS] testing-stance/seams-and-legacy.md: seam
+  [PASS] testing-stance/seams-and-legacy.md: characterization
+  [PASS] testing-stance/seams-and-legacy.md: sequencing
+  [PASS] testing-stance/seams-and-legacy.md: cross-link refactoring-without-tests.md
+  [PASS] testing-stance/seams-and-legacy.md: no scaffold phrase
+  [PASS] vitest-typescript-mechanics.md: it.todo running test list
+  [PASS] vitest-typescript-mechanics.md: test.each/it.each triangulation
+  [PASS] vitest-typescript-mechanics.md: vi.* restraint
+  [PASS] vitest-typescript-mechanics.md: watch loop
+  [PASS] vitest-typescript-mechanics.md: fails for the right reason
+  [PASS] vitest-typescript-mechanics.md: advanced red pointer
+  [PASS] vitest-typescript-mechanics.md: cross-ref anti-patterns.md
+  [PASS] vitest-typescript-mechanics.md: cross-ref message-matrix.md
+  [PASS] vitest-typescript-mechanics.md: fail-for-the-right-reason procedure step
+  [PASS] vitest-typescript-mechanics.md: [j9m] collection vs act-line failure
+  [PASS] vitest-typescript-mechanics.md: [j9m] not-implemented throw is a valid red
+  [PASS] vitest-typescript-mechanics.md: >= 1 ts fence
+  [PASS] vitest-typescript-mechanics.md: no scaffold phrase
+  [PASS] vitest-typescript-mechanics.md: no stale deferral marker
+  [PASS] vitest-typescript-mechanics.md: [j9m] no false never-reached-the-assertion claim
+  [PASS] vitest-typescript-mechanics.md: [j9m] no bare broken-harness verdict on an unresolved name
+  [PASS] anti-patterns.md: over-mock/test-per-class
+  [PASS] anti-patterns.md: private methods
+  [PASS] anti-patterns.md: multiple unrelated assertions
+  [PASS] anti-patterns.md: passes immediately / no red
+  [PASS] anti-patterns.md: snapshot as thinking
+  [PASS] anti-patterns.md: slow / order-dependent
+  [PASS] anti-patterns.md: listen to the tests
+  [PASS] anti-patterns.md: GOOS counterpoint
+  [PASS] anti-patterns.md: Test Desiderata
+  [PASS] anti-patterns.md: tradeoff/heuristic lens
+  [PASS] anti-patterns.md: [j9m] false-green carve-out names characterization
+  [PASS] anti-patterns.md: no scaffold phrase
+  [PASS] anti-patterns.md: [j9m] no stale later-phase marker
+  [PASS] SKILL.md: classify-first
+  [PASS] SKILL.md: Three Laws spine
+  [PASS] SKILL.md: stance routing step
+  [PASS] SKILL.md: house test idiom
+  [PASS] SKILL.md: natural-language override
+  [PASS] SKILL.md: fail for the right reason
+  [PASS] SKILL.md: forward tddux-tpp handoff
+  [PASS] SKILL.md: [j9m] valid but blunter red
+  [PASS] SKILL.md: [j9m] prerequisite to clear
+  [PASS] SKILL.md: [j9m] characterization carve-out
+  [PASS] SKILL.md: [lc9] side-qualification rule inline in the decision procedure
+  [PASS] SKILL.md: >= 1 non-ignore ts fence
+  [PASS] SKILL.md: no scaffold phrase
+  [PASS] SKILL.md: no stale deferral marker
+  [PASS] SKILL.md: [wev G14] worked example does not deny the not-implemented throw
+  [PASS] SKILL.md: [wev G15] worked-example body is not the identity return
+  [PASS] tddux-tpp/SKILL.md: SEAM-02 reverse pointers (tddux-red AND tddux-refactor)
+  [PASS] tddux-refactor/SKILL.md: TD-02 return pointer to tddux-red
+  [PASS] provenance/principle-backing-sources.md: D-05 honesty gate (no Owned row cites the book)
+  [PASS] provenance/principle-backing-sources.md: owned/oracle-verified tier
+  [PASS] provenance/principle-backing-sources.md: no-oracle tier
+  [PASS] provenance/principle-backing-sources.md: named Phase-17 source (Khorikov)
+  [PASS] [wev G17] no bare unqualified contested word in the shipped tree
+  [PASS] [lc9] no ragged pipe table
+  [PASS] [lc9] every relative markdown link in the shipped tree resolves inside its plugin package
+  [PASS] [lc9] no test-double taxonomy copy in the shipped tree
+  [PASS] provenance/principle-backing-sources.md: [2ig] failure-versus-error boundary ROW backed
+  [PASS] provenance/principle-backing-sources.md: [2ig] classify-first seam ROW backed with the canonical tier
+  [PASS] provenance/principle-backing-sources.md: [2ig] Three Laws spine ROW backed
+  [PASS] provenance/principle-backing-sources.md: [2ig] kanban-cycle essay named IN THE ROW
+  [PASS] [2ig] roster integrity: exact emitted-check count -- 120 checks, equal to the PREDICTED literal; all 12 new labels present; none of the 80 retired labels survive
+
+SUMMARY: RED-REFS GREEN -- 10/10 tddux-red surfaces authored (SKILL.md decision procedure + SEL/STR/NAME/ASRT/RTR/VIT/ANTI references) with topics + required ts fences + cross-links, no scaffold leak, no stale Phase-18 markers, the red criterion consistent across every surface that restates it, no ragged pipe table and no dead relative link anywhere in the shipped tree, no per-skill copy of the development-time vocabulary map, SEAM-02 tddux-tpp reverse pointers present, TD-02 tddux-refactor return pointer to tddux-red present, D-05 honesty gate holds
+exit: 0

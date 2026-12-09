@@ -1,0 +1,53 @@
+  [ok] fixtures declare 5 blinding heading(s)
+  [ok] an answer naming one skill is cardinality exactly-one
+  [ok] exactly-one matching the expected label PASSES deterministically (tddux-refactor)
+  [ok] a deterministically resolved run sends nothing to the judge
+  [ok] the same answer FAILS deterministically against a case expecting tddux-red
+  [ok] a skill mentioned only in an exclusion clause is not affirmed (cardinality stays exactly-one)
+  [ok] the exclusion-clause answer still resolves to the correct destination
+  [ok] an answer naming two skills is cardinality multiple
+  [ok] multiple is emitted as unresolved rather than guessed
+  [ok] the ORDER is preserved, so the informational label reads tddux-red -> tddux-tpp
+  [ok] the unresolved run carries a judge input
+  [ok] the judge input does NOT carry the expected label (the judge stays blind)
+  [ok] a two-hop answer naming only the first hop is cardinality exactly-one
+  [ok] exactly-one on the ordered two-hop case is unresolved, not a deterministic FAIL
+  [ok] an answer naming no skill is cardinality zero
+  [ok] zero on a non-residual case is unresolved, not an automatic fail
+  [ok] the residual fixture targets the case expecting NONE
+  [ok] zero on the residual case is unresolved, not a deterministic PASS
+  [ok] a residual answer that coaches the question as a refactor without naming a skill does not pass deterministically
+  [ok] a longer name starting with a tracked name affirms nothing (the boundary class refuses it)
+  [ok] tddux-redux does not match tddux-red
+  [ok] tddux-red-workspace does not match tddux-red
+  [ok] positive control: a bare tddux-red DOES match
+  [ok] the no-result sentinel answer throws rather than scoring
+  [ok] a non-zero exit_code throws rather than scoring
+  [ok] a meta predating the retrieval instrumentation throws (its read rate is unmeasurable)
+  [ok] a corpus case with no expectedOwner throws
+  [ok] a whitespace-only answer throws
+  [ok] both leak kinds fired and are reported (reference-path, section-heading)
+  [ok] the counts are reported, not just a boolean (path 3, heading 1)
+  [ok] the shared table path is gone from the judge input
+  [ok] the plugin-root variable is gone from the judge input
+  [ok] the recited section heading is gone from the judge input (RED vs the green step (tddux-tpp) and the refactor step (tddux-refactor))
+  [ok] both leaks are replaced by neutral placeholders, not deleted
+  [ok] a recited variant-table heading ("Edge cases") fires section-heading
+  [ok] a recited variant-table edge-case title fires section-heading
+  [ok] an answer with no leak reports NO normalization (the pass is not vacuous)
+  [ok] normalization never strips a bare destination name
+  [ok] a mixed batch is marked preliminary with the unresolved run listed
+  [ok] pass is null while anything is unresolved
+  [ok] judge items remaining -> the PRELIMINARY path, never the requested final one
+  [ok] a fully resolved batch is final
+  [ok] pass is a boolean once every run resolved
+  [ok] no judge items -> the requested final path is honored
+  [ok] expectation texts are UNIQUE per run (merge-judge refuses duplicates)
+  [ok] the artifact shape is what merge-judge.mjs consumes: expectations[{text,passed,evidence}] + summary + preliminary + judge_required
+  [ok] each graded run carries the routing_table_read fact, so the read rate can be reported next to the pass rate
+  [ok] --suite on a path with no suite.json fails closed
+  [ok] --suite with zero captured runs fails closed
+  [ok] --allow-empty accepts a suite with zero captured runs
+
+grade-routing --selfcheck: OK -- destination extraction (word-bounded + negation-aware), the three cardinality classes, deterministic pass/fail against the corpus, judge routing for multiple and zero, the longer-name refusal, five fail-closed paths, two-leak judge blinding with its firing report, the preliminary-path guard and the retrieval fact all verified over 10 hand-authored fixtures; zero spend.
+exit: 0

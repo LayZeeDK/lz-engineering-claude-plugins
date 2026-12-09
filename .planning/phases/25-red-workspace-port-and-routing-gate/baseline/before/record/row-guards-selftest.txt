@@ -1,0 +1,59 @@
+row-guards self-test (pipe-table scanners + row-scoped guards)
+
+lib/pipe-table.mjs -- parseRows
+  [PASS] taxonomy fixture parses to 15 data rows
+  [PASS] backing fixture parses to 5 data rows
+  [PASS] header row is dropped BY VALUE, not by position
+  [PASS] a width mismatch SKIPS the row rather than guessing
+  [PASS] empty text parses to zero rows, no crash
+  [PASS] a row containing an escaped pipe parses to the intended width
+
+lib/pipe-table.mjs -- scanTables
+  [PASS] scanTables: a well-formed three-column table -> no offender
+  [PASS] scanTables: a data cell deleted WITH its pipe -> exactly one offender naming the table and the row
+  [PASS] scanTables: a cell BLANKED with its pipe KEPT -> no offender, that is a different gate
+  [PASS] scanTables: a ragged-looking table inside a fence is not a table at all
+  [PASS] scanTables: an INDENTED ragged table is seen and reported, not skipped silently
+  [PASS] scanTables: an indented well-formed table is one table with no offender
+  [PASS] scanTables: FOUR leading spaces is a code block, not a table
+  [PASS] parseRows: an indented row is a row
+  [PASS] scanTables: two tables of different widths are two tables, not one ragged one
+  [PASS] scanTables: empty text -> zero tables and no offender, so the caller must assert the count
+
+lib/pipe-table.mjs -- findLinkTargets
+  [PASS] findLinkTargets: a same-document fragment is an anchor
+  [PASS] findLinkTargets: a URI scheme is a scheme
+  [PASS] findLinkTargets: a root-relative path is absolute
+  [PASS] findLinkTargets: a bare sibling path is relative
+  [PASS] findLinkTargets: a file-plus-fragment target is relative and keeps its fragment in raw
+  [PASS] findLinkTargets: a link inside a fence is not a link site
+
+lib/row-guards.mjs -- four ROW-SCOPED guards (pristine / evasion / old needle / empty)
+  [PASS] failureVsErrorRowBacked: pristine row names Fowler's Refactoring 2e Ch. 4 -> PASS
+  [PASS] failureVsErrorRowBacked: EVASION (row deleted, prose still says failure) -> FAIL
+  [PASS] failureVsErrorRowBacked: OLD file-scoped needle PASSES that same evasion
+  [PASS] failureVsErrorRowBacked: empty text -> FAIL (anti-vacuity)
+  [PASS] seamRowBacked: pristine row carries the canonical no-oracle tier -> PASS
+  [PASS] seamRowBacked: EVASION (row deleted, prose still says seam and handoff) -> FAIL
+  [PASS] seamRowBacked: OLD file-scoped needle PASSES that same evasion
+  [PASS] seamRowBacked: a NON-EMPTY but wrong tier -> FAIL (a bare non-empty check could not catch this)
+  [PASS] seamRowBacked: empty text -> FAIL (anti-vacuity)
+  [PASS] threeLawsRowBacked: pristine row names Robert C. Martin -> PASS
+  [PASS] threeLawsRowBacked: EVASION (row deleted, section lead-in survives) -> FAIL
+  [PASS] threeLawsRowBacked: OLD file-scoped needle PASSES that same evasion
+  [PASS] threeLawsRowBacked: empty text -> FAIL (anti-vacuity)
+  [PASS] kanbanEssayNamedInRow: pristine row names the owned essay -> PASS
+  [PASS] kanbanEssayNamedInRow: EVASION (row reverted to the contradicting chapter, prose still names the essay) -> FAIL
+  [PASS] kanbanEssayNamedInRow: OLD file-scoped needle PASSES that same evasion
+  [PASS] kanbanEssayNamedInRow: row citing the BOOK instead of the essay -> FAIL
+  [PASS] kanbanEssayNamedInRow: empty text -> FAIL (anti-vacuity)
+  [PASS] oneRow: a DUPLICATED target row -> FAIL (exactly one, or fail)
+
+lib/row-guards.mjs -- export roster (a count alone cannot see a renamed or swapped guard)
+  [PASS] ROW_SCOPED_GUARDS exports exactly the four named row-scoped guards
+  [PASS] OLD_NEEDLES carries one superseded needle per row-scoped guard
+  [PASS] RETIRED_LABELS carries exactly eighty composed labels
+  [PASS] RETIRED_LABELS are non-empty, duplicate-free, and each carries a filename or a bracketed tag
+
+SUMMARY: row-guards self-test GREEN -- all assertions pass
+exit: 0

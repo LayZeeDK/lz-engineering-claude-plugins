@@ -4,7 +4,7 @@
 //          (2) >= 8 should_trigger:true AND >= 8 should_trigger:false;
 //          (3) >= 2 should_trigger:false entries are tddux-tpp-seam green-step negatives;
 //          (4) every query is ASCII-only (no byte > 0x7F);
-//          (5) D-12 dual-write: negatives are byte-consistent (same strings, same order)
+//          (5) dual-write: negatives are byte-consistent (same strings, same order)
 //              with evals/d07-chunks/negatives.json (the file the spec runner reads);
 //          (6) repo hygiene over the AUTHORED files of every `e2e-*` suite dir: ASCII-only AND
 //              the email allowlist (allowlist-inversion: the only address permitted is the
@@ -12,7 +12,7 @@
 //              check-evals.ts carries byte for byte.
 // Exits non-zero with a clear message on any violation (fail-closed).
 // ponytail: single self-contained script, no framework, no config file.
-// This is a local lint, NOT a claude -p run (D-10 respected).
+// This is a local lint, NOT a claude -p run.
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -122,10 +122,10 @@ if (seamNegatives.length < 2) {
   );
 }
 
-// (5) D-12 dual-write invariant: every should_trigger:false negative must be
+// (5) dual-write invariant: every should_trigger:false negative must be
 //     byte-consistent (same query strings, same order) with evals/d07-chunks/negatives.json,
 //     the file the SPEC runner actually reads. Drift here silently makes the spec runner
-//     measure a stale negative set, invalidating the SC1 specificity guarantee.
+//     measure a stale negative set, so its specificity result no longer holds.
 let specRaw: string;
 
 try {

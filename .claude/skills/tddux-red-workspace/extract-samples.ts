@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // RED-SAMPLES compile harness. Walks the FLAT tddux-red references tree (plus the testing-stance/
-// subdir stubs, which carry zero ts fences in Phase 16), extracts every fenced `ts` block into its
+// subdir stubs), extracts every fenced `ts` block into its
 // OWN module under samples/ (one module per fence so snippets that reuse the same symbol names never
 // collide), then runs tsc --strict --noEmit.
 // Fences whose info string carries "ignore" (e.g. ```ts ignore) are skipped and counted.
@@ -19,7 +19,7 @@ const repoRoot = path.resolve(here, "..", "..", "..");
 // tddux-red references are FLAT files directly under one dir (no catalog subdirs). walkMd recurses,
 // so this single root covers the flat refs plus the testing-stance/ subdir stubs.
 const references = path.join(repoRoot, "plugins", "tddux", "skills", "tddux-red", "references");
-// The SKILL.md coach procedure carries the VIT-02 worked example. SKILL.md sits at the skill root
+// The SKILL.md coach procedure carries a worked example. SKILL.md sits at the skill root
 // (parent of references/), so walkMd(references) never reaches it; prepend it to the walk. Its
 // basename is "SKILL" (not "readme"), so it passes the README-skip guard; a ts fence extracts as
 // SKILL-1.ts, or under the file name its first comment line declares.
@@ -92,7 +92,7 @@ const extractFences = (text: string): { readonly fences: readonly Fence[]; reado
     }
   }
 
-  // WR-01: a fence opened but never closed (EOF with open !== null) would otherwise be
+  // A fence opened but never closed (EOF with open !== null) would otherwise be
   // silently dropped -- shrinking compile coverage instead of failing. Surface it so the
   // caller can fail loudly rather than let a malformed example pass as green.
   return { fences, unterminated: open !== null };

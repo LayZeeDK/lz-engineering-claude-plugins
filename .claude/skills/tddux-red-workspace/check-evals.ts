@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-// check-evals.ts -- build-time lint over evals/trigger-eval.json (tddux-red trigger eval, EVL-01).
+// check-evals.ts -- build-time lint over evals/trigger-eval.json (the tddux-red trigger eval).
 // Asserts (fail-closed; exits non-zero with a clear message on any violation):
 //   (1) array of {query:string, should_trigger:boolean};
 //   (2) >= 8 should_trigger:true AND >= 8 should_trigger:false;
-//   (3) BOTH-seam near-misses (D-02/D-03.1): >= 2 tddux-tpp green-step negatives AND
+//   (3) BOTH-seam near-misses: >= 2 tddux-tpp green-step negatives AND
 //       >= 2 tddux-refactor refactor-step negatives (each seam matched independently);
 //   (4) every query is ASCII-only (no byte > 0x7F);
 //   (5) dual-write: negatives are byte-consistent (same strings, same order) with
 //       evals/d07-chunks/negatives.json (the file the spec runner reads);
-//   (6) D-03.2 reciprocal dual-write: evals/reciprocal-red.json is an array, every entry
+//   (6) reciprocal dual-write: evals/reciprocal-red.json is an array, every entry
 //       should_trigger:false, byte-consistent with the trigger-eval should_trigger:true
 //       positives (the RED positives re-tagged should_trigger:false for the sibling probes);
 //   (7) repo hygiene (AGENTS.md): the ONLY email-shaped token in any present eval file is the
@@ -18,7 +18,7 @@
 //       workspace's check-evals.ts carries byte for byte. Those are hand-written prose files in a
 //       public repo.
 // ponytail: single self-contained script, no framework, no config file.
-// This is a local lint, NOT a claude -p run (D-11 respected).
+// This is a local lint, NOT a claude -p run.
 
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -28,7 +28,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const evalPath = join(here, 'evals', 'trigger-eval.json');
 const specNegPath = join(here, 'evals', 'd07-chunks', 'negatives.json');
 const recipPath = join(here, 'evals', 'reciprocal-red.json');
-const behaviorPath = join(here, 'evals', 'evals.json'); // authored by 20-02; scanned only if present
+const behaviorPath = join(here, 'evals', 'evals.json'); // scanned only if present
 
 // shared eval checks: begin
 // This block is kept byte-identical with the other workspace's check-evals.ts, and
@@ -119,7 +119,7 @@ data.forEach((el, i) => {
 });
 // shared eval checks: end
 
-// (3) BOTH-seam near-misses (D-02/D-03.1): the near-misses must draw from BOTH sibling
+// (3) BOTH-seam near-misses: the near-misses must draw from BOTH sibling
 //     territories so the three-way boundary is proven, not just the tddux-tpp seam.
 //     tddux-tpp green-step seam: making an existing failing test pass / the minimal green move.
 const tppSeamRe =
@@ -174,7 +174,7 @@ trigNegQueries.forEach((q, i) => {
   }
 });
 
-// (6) D-03.2 reciprocal dual-write: reciprocal-red.json is the RED positives re-tagged
+// (6) reciprocal dual-write: reciprocal-red.json is the RED positives re-tagged
 //     should_trigger:false (run against the tddux-tpp AND tddux-refactor skill-paths to prove both
 //     siblings stay quiet on RED intent). Assert it is an array, every entry is
 //     should_trigger:false, and its query strings byte-match the trigger-eval positives in order.
@@ -213,8 +213,8 @@ posQueries.forEach((q, i) => {
 //
 // Derived rollups that sit at a suite-dir ROOT, where suiteSkipDir cannot reach them. Both are
 // gitignored byproducts of a tabulate pass over captured model text. `mechanical-routing.json` is
-// the routing suite's rollup; the name is FIXED HERE and 22-05's tabulate step follows it, matching
-// the explicit .gitignore lines added in the same commit as this edit.
+// the routing suite's rollup; the name is FIXED HERE, the tabulate step follows it, and .gitignore
+// lists both files by name.
 const suiteSkipFiles = new Set(['mechanical-red.json', 'mechanical-routing.json']);
 
 // shared e2e sweep: begin

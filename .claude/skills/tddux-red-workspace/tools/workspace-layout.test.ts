@@ -4,7 +4,8 @@ import { join, matchesGlob } from 'node:path';
 import { test } from 'node:test';
 
 // The split routing checkers, as workspace-relative paths: an entry file, or a folder that stands for every non-test
-// .ts file directly in it. Each file stays under 500 lines and keeps planning ids out of its comments.
+// .ts file directly in it. Each file stays under 500 lines. Every workspace source, listed or not, keeps planning ids
+// out of its comments.
 export const splitCheckers = [
   'tools/check-red-references.ts',
   'tools/red-references',
@@ -73,7 +74,7 @@ export function layoutFindings(files: readonly SourceFile[], split: readonly str
   const long = members
     .filter(({ text }) => lineCount(text) >= lineLimit)
     .map(({ path, text }) => `${path}: ${lineCount(text)} lines, a split checker file stays under ${lineLimit}`);
-  const ids = members.flatMap(({ path, text }) =>
+  const ids = files.filter(({ path }) => isSource(path)).flatMap(({ path, text }) =>
     text.split(/\r?\n/).flatMap((line, index) => {
       const found = planningId.exec(commentOf(line) ?? '');
 
@@ -342,10 +343,21 @@ test('an id in printed text or code is no finding: only comments are scanned', (
   assert.deepEqual(layoutFindings(files, ['tools/gate']), []);
 });
 
-test('a split checker outside the list is not scanned', () => {
-  const files = [file('tools/gate/a.ts', '// OPEN-1\n'), file('tools/gate/a.test.ts'), file('tools/other.ts', lines(700)), file('tools/other.test.ts')];
+test('a source outside the split list keeps no line bar but gets the planning-id scan; a test file gets neither', () => {
+  const files = [
+    file('tools/gate/a.ts', '// OPEN-1\n'),
+    file('tools/gate/a.test.ts', '// D-12\n'),
+    file('tools/other.ts', `${lines(700)}// see D-12\n`),
+    file('tools/other.test.ts'),
+    file('check-evals.ts', '// EVL-01 lint\n'),
+    file('check-evals.test.ts'),
+  ];
 
-  assert.deepEqual(layoutFindings(files, ['tools/gate']), ['tools/gate/a.ts:1: planning id OPEN-1 in a comment']);
+  assert.deepEqual(layoutFindings(files, ['tools/gate']), [
+    'tools/gate/a.ts:1: planning id OPEN-1 in a comment',
+    'tools/other.ts:701: planning id D-12 in a comment',
+    'check-evals.ts:1: planning id EVL-01 in a comment',
+  ]);
 });
 
 test('a listed split checker folder or entry file that is missing is a finding', () => {

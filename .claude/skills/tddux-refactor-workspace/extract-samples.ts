@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// FWL-04 / KRV-01 compile harness. Walks BOTH the Fowler and Kerievsky catalog leaves (incl. any
+// Catalog compile harness. Walks BOTH the Fowler and Kerievsky catalog leaves (incl. any
 // *-walkthrough.md overflow companions), extracts every fenced `ts` block into its OWN module under
 // samples/ (one module per fence so before/after snippets that reuse the same symbol names never
 // collide), then runs tsc --strict --noEmit.
@@ -94,7 +94,7 @@ const extractFences = (text: string): { readonly fences: readonly Fence[]; reado
     }
   }
 
-  // WR-01: a fence opened but never closed (EOF with open !== null) would otherwise be
+  // A fence opened but never closed (EOF with open !== null) would otherwise be
   // silently dropped -- shrinking compile coverage instead of failing. Surface it so the
   // caller can fail loudly rather than let a malformed example pass as green.
   return { fences, unterminated: open !== null };

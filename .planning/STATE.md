@@ -178,7 +178,13 @@ it. 4: OK 5: OK"):
   core (srvx pair, apply-lz-red pair, apply-lz-tpp trio, apply-lz-refactor pair) plus the six doing suites, 21.74 USD
   a tree, 43.48 both, 47.83 with 10%, cap 51 USD; triggers, renames and the rest go to separate runs later.
   Lars, 2026-12-01, verbatim: "1: OK". Plan 08's Task 1 run set (option C, 65b928d0) is superseded by this design.
-Last activity: 2026-12-09 -- Milestone /lars-review round over c2b187d3...37d24cbe done: /thermos on harness+CI and
+Last activity: 2026-12-09 -- Lars's rulings applied: milestone renumbered tddux@0.1.0 (c8752553), next milestone
+  tddux@0.1.1 (9a9d24d4), D-04 OK, D-05 (.mjs scripts to the quality bar) deferred to a milestone after the repo
+  transfer, D-06 Muir extended + experimental mutators on in all three src configs (d1c4406c; 12 new mutants, 11
+  detected, 1 equivalent ListenerOnce disabled with its reason) and feedback in .planning/upstream-filings/
+  muirjs-muir.md (30df9d80). CI on d1c4406c+30df9d80: Evals check, Names check, Evals mutation 10/10 and Workspace
+  mutation 4/4 at break 100. Merge of PR #3 waits on Lars.
+  Earlier the same day: Milestone /lars-review round over c2b187d3...37d24cbe done: /thermos on harness+CI and
   workspaces, shipped-docs review, eval-case review, /open-code-review:delegate-review, scoped re-reviews of every
   late fix; /security-audit:security-audit (3 low, deferred) and /security-review (no findings). Fixes: CI trigger
   paths (a1157e0f), routing-table pins clause (a2b46a2b, 3f390aab), sample compile gate (0723ab44, 1aef0bb2),

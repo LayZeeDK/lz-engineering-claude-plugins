@@ -1,82 +1,78 @@
+---
+last_mapped_commit: 5161ec9dd0662ea0ac6a852a2b3cb1ed242a4ed7
+last_mapped_at: 2026-12-09
+---
 # External Integrations
 
-**Analysis Date:** 2026-07-17
-
-> This repository is a Claude Code plugin marketplace that ships static, knowledge-only
-> Markdown. The shipped plugin makes NO network calls, stores NO data, and integrates with
-> NO external runtime services. The integrations below are almost entirely about
-> DISTRIBUTION and the local AUTHORING/EVAL toolchain, not about a running application.
+**Analysis Date:** 2026-12-09
 
 ## APIs & External Services
 
-**Distribution platform:**
-- GitHub (`github.com/tddux/tddux`) - Hosts the public marketplace. Declared in `plugins/tddux/.claude-plugin/plugin.json` (`homepage`, `repository`). Users add the marketplace by repo slug; no API key required.
+**Claude Code / Anthropic:**
+- Claude Code CLI - hosts the plugin and runs evals
+  - `claude plugin validate` checks the manifests
+  - `claude plugin eval` and slim `claude -p` run skill evals (`tools/evals/plugin-eval.ts`, `tools/evals/slim.ts`); these spend metered usage and need explicit approval
+  - Auth: the developer's own Claude login; no keys stored in the repo
 
-**Claude Code plugin runtime:**
-- Claude Code plugin/skill system - Consumes `.claude-plugin/marketplace.json` and `plugins/tddux/.claude-plugin/plugin.json`, then loads and auto-triggers the skills. This is the delivery channel, not a called API.
+**Plugin distribution:**
+- GitHub repository `https://github.com/tddux/tddux` (homepage and repository in `plugins/tddux/.claude-plugin/plugin.json`) - marketplace installs by git, relative `source: "./plugins/tddux"`
 
-**Evaluation-time (local, NON-shipped harness):**
-- Claude Code headless (`claude -p`) - The `.claude/skills/tddux-refactor-workspace/` eval harness spawns `claude -p` subprocesses to run trigger and applied-output evals, then grades transcripts (`grade-run.mjs`, `grade-reference.mjs`, `merge-judge.mjs`). Runs only during skill authoring/measurement; never part of the distributed plugin.
+**Runtime calls from the shipped skills:**
+- None. The skills are Markdown only and call no external API.
 
 ## Data Storage
 
 **Databases:**
-- None. No database, ORM, or client anywhere in the repo.
+- None
 
 **File Storage:**
-- Local filesystem only. All content is Markdown/JSON in the repo. Eval run byproducts are written to gitignored `results*/`, `run-*/`, and `outputs/` trees under `.claude/skills/tddux-refactor-workspace/`.
+- Local filesystem only: eval fixtures and results in `evals/fixtures/`, `evals/results/`, `evals/tddux/`, `evals/tddux-apply/`
 
 **Caching:**
-- None (no runtime service to cache).
+- GitHub Actions cache in `.github/workflows/evals-mutation.yml` (`actions/cache`), Stryker incremental data
 
 ## Authentication & Identity
 
 **Auth Provider:**
-- None. The plugin has no accounts, sessions, or auth surface.
-
-**Maintainer identity (public-repo hygiene, enforced convention):**
-- Commits by the maintainer must use `larsbrinknielsen@gmail.com` as author AND committer. The maintainer's employer email/domain must never appear in committed files, commit messages, or identity. See `AGENTS.md` (allowlist-inversion detection). This is a process control, not a technical integration.
+- None for the repo. Maintainer contact `larsbrinknielsen@gmail.com` in `.claude-plugin/marketplace.json` and `plugins/tddux/.claude-plugin/plugin.json`.
 
 ## Monitoring & Observability
 
 **Error Tracking:**
-- None. No runtime to observe.
+- None
 
 **Logs:**
-- Local only: eval harness writes `*.log`, `*.stream.jsonl`, and `run_loop_stdout.json` under the workspace; all gitignored.
+- Eval traces handled by `tools/evals/trace.ts`; mutation reports uploaded as workflow artifacts
 
 ## CI/CD & Deployment
 
 **Hosting:**
-- GitHub repository serves as both source and distribution. "Deployment" = pushing to `main` (or tagging a release, e.g. tag `lz-tdd@0.0.2`); the marketplace resolves versions from `plugin.json`.
+- GitHub (public repository)
 
 **CI Pipeline:**
-- None. No `.github/workflows/`. Structural validation (`claude plugin validate .`), the checker battery (`npm run check`), and the compile harness (`npm run typecheck`) are run locally by the maintainer.
-
-## Authoring & Verification Toolchain (local integrations)
-
-- `skill-creator` plugin - Draft/iterate skills, run trigger + output evals, optimize `description` triggering.
-- `plugin-dev` plugin (v0.1.0) - Scaffolds structure; bundles the `plugin-validator` and `skill-reviewer` agents.
-- `claude plugin validate .` - First-party structural validator (marketplace schema, plugin manifests, skill frontmatter, path-traversal).
-- Repo-local checker battery - `.claude/skills/tddux-refactor-workspace/tools/*.mjs` (catalog/consistency gates) + `extract-samples.mjs` (`tsc --strict` on catalog code fences).
-- Clean-room `.oracle/` subagents - `.claude/agents/oracle.md` and `.claude/agents/oracle-reviewer.md` read gitignored copyrighted source excerpts (`.oracle/`, copied into worktrees via `.worktreeinclude`) to gate authored catalog leaves. Read-only; excerpts never enter the shipped repo.
+- GitHub Actions, workflows in `.github/workflows/`:
+  - `evals-check.yml` - `npm run check` on ubuntu and windows, Node.js 22, 24, 26
+  - `names-check.yml` - old-name guard (`node tools/evals/check-names.ts`), Node.js 24, no install
+  - `evals-mutation.yml` - Stryker run for the evals harness
+  - `workspace-mutation.yml` - Stryker run for skill workspace tools
+- Actions pinned by commit SHA; permissions `contents: read`
 
 ## Environment Configuration
 
 **Required env vars:**
-- None for the shipped plugin. The eval harness relies only on `claude` being on PATH and Node.js v24.
+- None for the plugin or the check. `NODE_VERSION` is set inside `evals-mutation.yml` for cache keys.
 
 **Secrets location:**
-- No secrets. No `.env`, credential files, or API keys in the repo.
+- None in the repo. `.claude/settings.local.json` is local and not part of the product.
 
 ## Webhooks & Callbacks
 
 **Incoming:**
-- None.
+- None
 
 **Outgoing:**
-- None.
+- None
 
 ---
 
-*Integration audit: 2026-07-17*
+*Integration audit: 2026-12-09*

@@ -1,283 +1,155 @@
-<!-- refreshed: 2026-07-17 -->
+---
+last_mapped_commit: 5161ec9dd0662ea0ac6a852a2b3cb1ed242a4ed7
+last_mapped_at: 2026-12-09
+---
+<!-- refreshed: 2026-12-09 -->
 # Architecture
 
-**Analysis Date:** 2026-07-17
+**Analysis Date:** 2026-12-09
 
 ## System Overview
 
-This repository is a Claude Code plugin marketplace. It ships no executable
-runtime: the product is a tree of Markdown knowledge artifacts (skills, catalog
-indexes, and per-item reference leaves) that Claude Code loads and reasons over.
-"Runtime" here is the Claude Code plugin host that installs the marketplace,
-namespaces the skills, and progressively loads their Markdown as context.
-
 ```text
-+---------------------------------------------------------------+
-|                  Claude Code plugin host                      |
-|  reads marketplace -> installs plugin -> namespaces skills    |
-|  `.claude-plugin/marketplace.json`                            |
-+---------------------------+-----------------------------------+
-                            |
-                            v
-+---------------------------------------------------------------+
-|                  Plugin: tddux                               |
-|  `plugins/tddux/.claude-plugin/plugin.json`                  |
-+------------------------------+--------------------------------+
-         |                                        |
-         v                                        v
-+--------------------------+          +---------------------------+
-|  Skill: tddux-tpp           |          |  Skill: tddux-refactor       |
-|  (green / transform step)|          |  (refactor step)          |
-|  `skills/tddux-tpp/SKILL.md`|          | `skills/tddux-refactor/      |
-|                          |          |   SKILL.md`               |
-+------------+-------------+          +-------------+-------------+
-             |                                      |
-             v                                      v
-+--------------------------+          +---------------------------+
-|  tddux-tpp references/      |          |  tddux-refactor references/  |
-|  transformations.md,     |          |  THIN indexes -> leaves:  |
-|  fibonacci-worked-       |          |  smells, fowler-catalog,  |
-|  example, ts-and-tco     |          |  kerievsky, gof, extra-   |
-|                          |          |  patterns, functional     |
-+--------------------------+          +-------------+-------------+
-                                                    |
-                                                    v
-                                      +---------------------------+
-                                      |  Clean-room source gate   |
-                                      |  `.oracle/` (gitignored)  |
-                                      |  read only via oracle /   |
-                                      |  oracle-reviewer agents   |
-                                      +---------------------------+
++-------------------------------------------------------------+
+|                 Marketplace catalog (root)                  |
+|               `.claude-plugin/marketplace.json`             |
++-------------------------------------------------------------+
+                               | source: ./plugins/tddux
+                               v
++-------------------------------------------------------------+
+|                  Plugin `tddux` (shipped)                   |
+|  `plugins/tddux/.claude-plugin/plugin.json`                 |
++--------------+--------------+---------------+---------------+
+|  tddux-red   |  tddux-tpp   | tddux-refactor| tddux-coach   |
+| skills/.../  | skills/.../  | skills/.../   | skills/.../   |
+| SKILL.md     | SKILL.md     | SKILL.md      | SKILL.md      |
++------+-------+------+-------+-------+-------+---------------+
+       v              v               v
+   `references/` (loaded on demand) + shared
+   `plugins/tddux/references/red-green-refactor.md`
+
++-------------------------------------------------------------+
+|        Repository-only eval harness (never shipped)         |
+|  `tools/evals/*.ts`  ->  `evals/tddux*/` suites + cases     |
+|  results in `evals/results/`, CI in `.github/workflows/`    |
++-------------------------------------------------------------+
 ```
 
 ## Component Responsibilities
 
 | Component | Responsibility | File |
 |-----------|----------------|------|
-| Marketplace catalog | Names the marketplace, lists plugins and their `source` paths | `.claude-plugin/marketplace.json` |
-| Plugin manifest | Declares `tddux` identity/metadata; anchors auto-discovery of `skills/` | `plugins/tddux/.claude-plugin/plugin.json` |
-| tddux-tpp skill (router) | Green-step coach: recommend next code transformation by TPP priority; explain TPP on demand | `plugins/tddux/skills/tddux-tpp/SKILL.md` |
-| tddux-refactor skill (router) | Refactor-step coach: recognize smell, route to named Fowler/Kerievsky refactoring, gate patterns by net-cost; explain on demand | `plugins/tddux/skills/tddux-refactor/SKILL.md` |
-| Catalog indexes (thin) | Navigation-only tables mapping a name/`Use when:` selector to a leaf; no inlined mechanics | `.../tddux-refactor/references/*/README.md`, `.../references/smells.md` |
-| Reference leaves | The actual per-refactoring / per-smell / per-pattern / per-idiom content | `.../tddux-refactor/references/<catalog>/<item>.md` |
-| oracle agent | Clean-room open-ended lookup FROM copyrighted books, answers in own words | `.claude/agents/oracle.md` |
-| oracle-reviewer agent | Clean-room fidelity gate on a drafted leaf against the source | `.claude/agents/oracle-reviewer.md` |
-| Eval workspaces | Skill-triggering and applied-output evals + `.mjs` check scripts (dev tooling, not shipped) | `.claude/skills/tddux-refactor-workspace/`, `.claude/skills/tddux-tpp-workspace/` |
+| Marketplace catalog | Lists the plugin, `renames` map lz-tdd -> tddux | `.claude-plugin/marketplace.json` |
+| Plugin manifest | Name, version 0.1.0, metadata | `plugins/tddux/.claude-plugin/plugin.json` |
+| tddux-red | Red step: writes and runs the next failing test, one report line | `plugins/tddux/skills/tddux-red/SKILL.md` |
+| tddux-tpp | Green step: applies the highest-priority TPP transformation, runs tests | `plugins/tddux/skills/tddux-tpp/SKILL.md` |
+| tddux-refactor | Refactor step: Fowler and Kerievsky refactorings, runs tests | `plugins/tddux/skills/tddux-refactor/SKILL.md` |
+| tddux-coach | Explains TDD and guides a person; never edits | `plugins/tddux/skills/tddux-coach/SKILL.md` |
+| Shared cycle reference | Red-green-refactor loop text shared by the skills | `plugins/tddux/references/red-green-refactor.md` |
+| Eval harness | Builds runs, grades traces, aggregates, guards content | `tools/evals/` |
+| Eval suites | Case definitions per skill (trigger, doing, apply, routing) | `evals/tddux/`, `evals/tddux-apply/` |
+| Workspace evals (legacy layout) | Per-skill Stryker and eval scripts | `.claude/skills/tddux-*-workspace/` |
+| Oracle agents | Repo-local subagents guarding source-book content | `.claude/agents/oracle.md`, `.claude/agents/oracle-reviewer.md` |
 
 ## Pattern Overview
 
-**Overall:** Progressive-disclosure knowledge base behind a two-skill router.
+**Overall:** Content-only Claude Code plugin (Markdown skills with progressive disclosure) plus a separate TypeScript eval harness.
 
 **Key Characteristics:**
-- Each skill's `SKILL.md` is a lightweight router (< 500 lines) that classifies
-  intent, then links out to references; it never inlines catalog content.
-- Three-tier disclosure: `SKILL.md` (router) -> catalog `README.md` (thin index,
-  navigation only) -> per-item leaf (full mechanics/example). Context loads only
-  the tier the task needs.
-- Two-mode routing per skill: Coach mode (act on current code) vs Reference mode
-  (explain/lookup). Intent classification precedes any recommendation.
-- Clean-room authoring: copyrighted book prose lives only in gitignored `.oracle/`
-  and is reachable exclusively through read-only agents that return facts in their
-  own words, so verbatim expression cannot enter the committed tree (DST-04).
+- No runtime code ships; the product is `SKILL.md` files plus `references/` Markdown.
+- Each skill does its step (edit, run tests, one report line) and hands off to the next skill until the request is done; `tddux-coach` is the only non-editing skill.
+- `SKILL.md` stays short (150-314 lines); detail lives in `references/` and is read on demand.
+- Skills are auto-discovered from `plugins/tddux/skills/`; the directory name sets the `/tddux:<skill>` command.
 
 ## Layers
 
-**Router layer (skills):**
-- Purpose: classify the request and route to the right reference, or run the
-  coach decision procedure
+**Catalog layer:**
+- Purpose: marketplace registration
+- Location: `.claude-plugin/`
+- Depends on: plugin directory path
+- Used by: `/plugin marketplace add`
+
+**Skill layer:**
+- Purpose: trigger description + step procedure
 - Location: `plugins/tddux/skills/<skill>/SKILL.md`
-- Contains: mode split, decision procedure, seam rules, index links
-- Depends on: the reference layer (via relative links)
-- Used by: the Claude Code plugin host (auto-trigger via `description`, or explicit
-  `/tddux:<skill>` invocation)
+- Depends on: its `references/` files and `plugins/tddux/references/`
+- Used by: Claude Code skill router and users
 
-**Index layer (catalog READMEs):**
-- Purpose: map a name or `Use when:` selector to the correct leaf
-- Location: `plugins/tddux/skills/tddux-refactor/references/<catalog>/README.md` and
-  `references/smells.md`
-- Contains: thin tables only (name, aliases/tags, one-line selector, leaf link)
-- Depends on: the leaf layer (mirrors each leaf's `Use when:` selector verbatim)
-- Used by: the router layer
+**Reference layer:**
+- Purpose: catalogs and mechanics (`transformations.md`, `smells.md`, `refactorings-catalog/`, `patterns-catalog/`, `functional-catalog/`, `testing-stance/`)
+- Location: `plugins/tddux/skills/*/references/`
+- Used by: skills, on demand
 
-**Leaf layer (reference documents):**
-- Purpose: hold the full content for one refactoring, smell, pattern, or idiom
-- Location: `plugins/tddux/skills/tddux-refactor/references/<catalog>/<item>.md`,
-  `references/smells/<smell>.md`, and tddux-tpp `references/*.md`
-- Contains: motivation, mechanics, examples, watch-fors (template varies by source)
-- Depends on: nothing downstream; cross-links sideways to sibling leaves
-- Used by: the index layer and, for cross-links, other leaves
+**Eval layer:**
+- Purpose: measure triggering, step behavior, and shipped-text integrity
+- Location: `tools/evals/`, `evals/`
+- Depends on: `claude plugin eval` and slim `claude -p` runs
 
 ## Data Flow
 
-### Primary Request Path (tddux-refactor coach mode)
+### Cycle flow (skill hand-off)
 
-1. Request arrives; host auto-triggers or user runs `/tddux:tddux-refactor`
-   (`plugins/tddux/skills/tddux-refactor/SKILL.md:1` frontmatter `description`).
-2. Classify against the tddux-tpp seam: a red test to pass means green step, hand off
-   to tddux-tpp and stop (`SKILL.md:45`).
-3. Recognize the smell by scanning recognize-by cues, then open the matching smell
-   leaf (`references/smells.md` -> `references/smells/<smell>.md`) (`SKILL.md:49`).
-4. Route by smell kind to a candidate named refactoring in the Fowler or Kerievsky
-   catalog (`SKILL.md:52`).
-5. For a pattern-directed refactoring, run the one-line net-cost APPLY/DECLINE
-   verdict before any code (`SKILL.md:63`).
-6. Loop audit: enumerate loops/accumulators, decide pipeline conversions
-   (`SKILL.md:88`).
-7. Coach or drive by QUESTION/COMMAND intent: present the smallest step, or perform
-   behavior-preserving steps when asked (`SKILL.md:114`).
+1. A request matches the `description` of `tddux-red` (`plugins/tddux/skills/tddux-red/SKILL.md`); it writes a failing test and runs it.
+2. `tddux-tpp` makes the test pass with the simplest transformation, reading `references/transformations.md`.
+3. `tddux-refactor` improves the structure, reading catalog leaves; each skill ends with one report line.
 
-### Reference / explain path
+### Eval flow
 
-1. Request is "explain this smell/refactoring/principle" or a named lookup.
-2. Router routes to the correct `references/` doc (`SKILL.md:110`).
-3. Answer from the leaf; the router never restates leaf content.
+1. Cases are defined as `prompt.md` + `graders/` + `suite.json` under `evals/tddux/<suite>/` (`tools/evals/cases.ts`).
+2. `tools/evals/stage.ts` stages a packaged plugin copy; `plugin-eval.ts` or `slim.ts` runs it.
+3. `tools/evals/grade.ts` and `trace.ts` grade the traces with grader JSON from `evals/fixtures/graders/`; `aggregate.ts` summarizes; output goes to `evals/results/<run>/`.
 
-### tddux-tpp coach path
-
-1. Confirm the green phase (exactly one failing test, prior tests green,
-   compiles) (`skills/tddux-tpp/SKILL.md:44`).
-2. Enumerate candidate minimal changes, map each to the canonical 14-item list in
-   `references/transformations.md` (`SKILL.md:48`).
-3. Recommend the highest-priority transformation and name it; apply the TS/JS TCO
-   overlay when it changes the pick (`SKILL.md:51`).
-4. Show, don't drive: present the minimal diff; do not edit or run tests unasked
-   (`SKILL.md:63`).
-
-**State Management:**
-- Stateless. Each invocation is a fresh routing pass over static Markdown; there is
-  no persisted application state. The only "state" is the Claude Code context window
-  and the GSD `.planning/` workflow artifacts (out of the shipped product).
+**State Management:** None at runtime; eval run sets are resumable files under `evals/results/`.
 
 ## Key Abstractions
 
-**Skill router:**
-- Purpose: single entry file that classifies intent and dispatches to references
-- Examples: `plugins/tddux/skills/tddux-tpp/SKILL.md`,
-  `plugins/tddux/skills/tddux-refactor/SKILL.md`
-- Pattern: YAML frontmatter (`name` + triggering `description`) + Markdown body
-  with a two-mode split and a numbered decision procedure
+**Skill with on-demand references:**
+- Examples: `plugins/tddux/skills/tddux-refactor/SKILL.md`, `plugins/tddux/skills/tddux-refactor/references/refactorings-catalog/README.md`
+- Pattern: index README + one leaf Markdown file per refactoring or pattern.
 
-**Thin catalog index:**
-- Purpose: navigation-only selector table, one row per leaf
-- Examples: `.../references/fowler-catalog/README.md`,
-  `.../references/gof-catalog/README.md`, `.../references/smells.md`
-- Pattern: each row mirrors its leaf's `Use when:` / recognize-by line verbatim;
-  no mechanics inlined (the functional-catalog index adds an N:1 pattern->idiom map)
-
-**Reference leaf:**
-- Purpose: one self-contained unit of knowledge
-- Examples: `.../references/fowler-catalog/extract-function.md`,
-  `.../references/smells/long-function.md`
-- Pattern: leaf template mirrors its own source (Fowler = Motivation/Mechanics/
-  Example/Watch-for; GoF = Intent/Applicability/Consequences/Example/Related)
+**Eval case / suite / grader:**
+- Examples: `evals/tddux/doing-tddux-red/suite.json`, `evals/fixtures/graders/red-line.json`
+- Pattern: declarative JSON/YAML consumed by `tools/evals/cases.ts` and `grade.ts`.
 
 ## Entry Points
 
-**Skill auto-invocation:**
-- Location: `description` frontmatter in each `SKILL.md`
-- Triggers: request text matching the skill's coach/reference triggers
-- Responsibilities: load the router and run its decision procedure
-
-**Explicit slash command:**
-- Location: derived from the skill directory name -> `/tddux:tddux-tpp`,
-  `/tddux:tddux-refactor`
-- Triggers: user types the namespaced command
-- Responsibilities: force Reference mode (or coach if a target is present)
-
-**Marketplace install:**
-- Location: `.claude-plugin/marketplace.json`
-- Triggers: `/plugin marketplace add tddux/tddux`
-- Responsibilities: register the marketplace and expose `tddux` for install
+**Marketplace add:** `.claude-plugin/marketplace.json`, run by `/plugin marketplace add`.
+**Skill invocation:** `/tddux:tddux-red`, `/tddux:tddux-tpp`, `/tddux:tddux-refactor`, `/tddux:tddux-coach`, or auto-trigger by description.
+**Eval check:** `npm run check` in `tools/evals/` (type-check, node tests, then `check-cases.ts`, `check-skills.ts`, `check-citations.ts`, `check-provenance.ts`, `check-names.ts`).
 
 ## Architectural Constraints
 
-- **No runtime code path:** the product is pure Markdown; there is no server,
-  process, or thread model. The eval harness under `.claude/skills/*-workspace/`
-  is Node.js ESM (`.mjs`) dev tooling, not shipped with the plugin.
-- **SKILL.md size ceiling:** each router stays under ~500 lines
-  (tddux-refactor is 181, tddux-tpp is 82) so it loads cheaply; depth goes into leaves.
-- **Thin-index invariant:** catalog READMEs carry navigation only. Inlining leaf
-  mechanics into an index breaks progressive disclosure and the selector-mirror
-  contract.
-- **Clean-room boundary (DST-04):** copyrighted source lives only in gitignored
-  `.oracle/`; the main authoring context must never read it. Only the read-only
-  `oracle` / `oracle-reviewer` agents (`model: opus`, tools limited to Read/Glob)
-  touch it, and they return facts in their own words.
-- **Worktree provisioning:** `.oracle/` is gitignored, so `.worktreeinclude` lists
-  it to copy it into new worktrees where the oracle agents run.
-- **GSD tooling:** planning runs on the user-scope GSD Core install (bare `/gsd-*`
-  commands); the repo carries no GSD settings. This is workflow tooling, not part
-  of the shipped plugin.
+- **Threading:** Not applicable (no runtime); eval runs spawn `claude` processes via `tools/evals/slim.ts`.
+- **Global state:** None in shipped code.
+- **Shipping boundary:** only `plugins/tddux/` ships; `tools/`, `evals/`, `.claude/`, `.planning/` are repository-only.
+- **Old names:** `lz-tdd`/`lz-red` names must not reappear; `tools/evals/check-names.ts` guards this in CI (`.github/workflows/names-check.yml`).
+- **Versioning:** `version` lives in `plugin.json` only, not in the marketplace entry.
+- **Public hygiene:** only the public gmail contact may appear anywhere (`AGENTS.md`).
 
 ## Anti-Patterns
 
-### Guessing a refactoring from the index
+### Version in two places
 
-**What happens:** picking a refactoring straight off a catalog README row without
-opening the leaf.
-**Why it's wrong:** the index is navigation-only; it carries no mechanics and no
-smell-to-refactoring map, so a guess skips the confirmation the leaf provides.
-**Do this instead:** scan cues in `references/smells.md`, open the matching smell
-leaf, then follow it to the named refactoring leaf (`tddux-refactor/SKILL.md:49`).
+**What happens:** `version` declared in both marketplace entry and manifest.
+**Why it's wrong:** `plugin.json` wins silently and masks the other.
+**Do this instead:** declare it in `plugins/tddux/.claude-plugin/plugin.json` only.
 
-### Applying a pattern without a net-cost verdict
+### Running evals against the source directory
 
-**What happens:** introducing a GoF/Kerievsky pattern because it "removes the
-conditional complexity", with no count.
-**Why it's wrong:** naming the smell is not a cost count; unwarranted patterns add
-more structure than they remove (e.g. 4 type codes -> Replace Conditional with
-Polymorphism adds 4 classes, removes 0 duplication sites).
-**Do this instead:** emit one `APPLY: removes ... > adds ...` or
-`DECLINE: adds ... >= removes ...` line and keep the simplest form on DECLINE
-(`tddux-refactor/SKILL.md:63`).
-
-### Editing working code on a QUESTION
-
-**What happens:** performing the refactoring when the developer only asked "what
-would you do here?".
-**Why it's wrong:** unrequested changes to working code are unwelcome; coach mode
-must show, not drive.
-**Do this instead:** present the named refactoring and smallest next step; only act
-on an explicit COMMAND (`tddux-refactor/SKILL.md:114`).
-
-### Inlining a copyrighted definition into a leaf
-
-**What happens:** pasting a book's wording, headings, or example code into a leaf.
-**Why it's wrong:** it leaks copyrighted expression into the public repo (DST-04).
-**Do this instead:** author from the oracle agents' own-words facts and gate the
-draft through `oracle-reviewer` before committing.
+**What happens:** `--plugin-dir` pointed at `plugins/tddux`.
+**Why it's wrong:** packaging-broken links go unseen.
+**Do this instead:** stage a packaged copy via `tools/evals/stage.ts`.
 
 ## Error Handling
 
-**Strategy:** advisory guardrails, not exceptions. The skills encode pause-and-ask
-gates and revert-on-red rules rather than throwing.
-
-**Patterns:**
-- Blast-radius guard: if a change alters an exported/public-API symbol whose
-  consumers are not covered by local tests, pause and ask before applying
-  (`tddux-refactor/SKILL.md:82`).
-- No-tests gate: route to `references/refactoring-without-tests.md` to add
-  characterization tests before refactoring untested code (`SKILL.md:79`).
-- Revert-on-red: in a sweep, if a step turns tests red, revert and take a smaller
-  step; halt if green cannot be restored (`SKILL.md:136`).
-- Impasse backtrack (tddux-tpp): when only a low-priority transformation fits, pose a
-  simpler test or look for a structure-only refactoring first (`tddux-tpp/SKILL.md:57`).
+**Strategy:** Eval scripts throw on malformed cases; guards in `tools/evals/guards.ts` narrow unknown JSON; `check-*.ts` scripts exit nonzero on drift.
 
 ## Cross-Cutting Concerns
 
-**Logging:** Not applicable to the shipped product. Eval harness scripts under
-`.claude/skills/*-workspace/tools/` emit their own run output.
-
-**Validation:** `claude plugin validate .` (marketplace/plugin/skill frontmatter);
-the `check-*.mjs` scripts under `.claude/skills/tddux-refactor-workspace/tools/`
-validate catalog structure, selector mirroring, and hygiene during authoring.
-
+**Logging:** Not applicable; eval traces are kept as result files.
+**Validation:** `claude plugin validate .`, plus `tools/evals/check-skills.ts` and `check-citations.ts`.
 **Authentication:** Not applicable.
-
-**Content integrity:** the clean-room oracle gate (agents + `.oracle/` + DST-04
-rule) is the load-bearing cross-cutting concern in place of the usual
-security/auth layer.
 
 ---
 
-*Architecture analysis: 2026-07-17*
+*Architecture analysis: 2026-12-09*

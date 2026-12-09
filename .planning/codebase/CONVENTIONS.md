@@ -1,256 +1,92 @@
+---
+last_mapped_commit: 5161ec9dd0662ea0ac6a852a2b3cb1ed242a4ed7
+last_mapped_at: 2026-12-09
+---
 # Coding Conventions
 
-**Analysis Date:** 2026-07-17
+**Analysis Date:** 2026-12-09
 
-This repository has **two authored surfaces**, each with its own conventions:
+The repository has three authored surfaces, each with its own conventions:
 
-1. **Shippable Markdown** -- the plugin/skill content that ships to users: skill
-   manifests, `SKILL.md` bodies, and the reference catalogs under
-   `plugins/tddux/skills/*/references/`. This is the product.
-2. **Local Node.js harness** -- the validation + eval tooling under
-   `.claude/skills/*-workspace/`. This never ships; it verifies the Markdown and
-   measures skill quality. Written as ESM `.mjs`, node builtins only.
+1. **Shipped Markdown** -- `plugins/tddux/` (skills `tddux-red`, `tddux-tpp`, `tddux-refactor`, `tddux-coach`, their `references/` catalogs, `README.md`, `ATTRIBUTION.md`). This is the product.
+2. **Eval harness** -- `tools/evals/*.ts` (TypeScript run by Node.js type stripping). Never ships.
+3. **Workspace checks** -- `.claude/skills/tddux-red-workspace/` and `.claude/skills/tddux-refactor-workspace/`: gates that verify the shipped Markdown. Mixed TypeScript (`*.ts`) and grandfathered `.mjs` scripts. Never ships.
 
 ## Naming Patterns
 
 **Files:**
-- Markdown catalog leaves: kebab-case slug of the leaf's `# H1` title, e.g.
-  `Extract Function` -> `extract-function.md`. This is enforced as a
-  deterministic cross-link target (`slugFor` in
-  `.claude/skills/tddux-refactor-workspace/tools/check-catalog.mjs`).
-- Harness scripts: kebab-case `.mjs`, e.g. `check-catalog.mjs`, `grade-run.mjs`,
-  `verify-scaffold.mjs`, `merge-judge.mjs`.
-- Catalog directories: kebab-case grouped by source authority:
-  `fowler-catalog/`, `kerievsky-catalog/`, `gof-catalog/`,
-  `extra-patterns-catalog/`, `functional-catalog/`, `smells/`.
-- Every catalog directory has a `README.md` index (navigation-only; never a leaf).
+- Kebab-case everywhere: `check-names.ts`, `run-set.ts`, `row-guards.mjs`, `three-laws-and-test-selection.md`.
+- A test sits beside its subject with `.test.ts`: `tools/evals/guards.ts` and `tools/evals/guards.test.ts`.
+- Older `.mjs` selftests use `*.selftest.mjs`: `.claude/skills/tddux-red-workspace/tools/row-guards.selftest.mjs`.
+- Catalog leaves in `plugins/tddux/skills/tddux-refactor/references/*-catalog/` are the kebab-case slug of the leaf's `# H1` (`Extract Function` -> `extract-function.md`); each catalog directory has a navigation-only `README.md`.
+- Skill directory name equals the `name:` frontmatter field and the `/tddux:<name>` command.
 
-**Functions (JavaScript):**
-- camelCase for functions and helpers: `sectionBody`, `collectH1Lines`,
-  `slugFor`, `layersInResponse`, `toolDrive`, `scoreCheck`, `parseArgs`.
-- Arrow-function consts for small pure helpers: `const isDir = (p) => {...}`,
-  `const report = (ok, label, detail) => {...}`.
+**Functions and variables (TypeScript):**
+- lowerCamelCase for functions, `const` and `let`: `assertName`, `isRecord`, `requireRecord`, `jsonLines`, `readJson`, `namePattern`.
+- No UPPER_SNAKE_CASE for `const`; the older `.mjs` files use it for tables (`NAMES`, `EXPECTED`) and are not the model for new code.
+- Type guards are `isX` returning `value is X`; throwing narrowers are `requireX`; assertions are `assertX`.
+- Name code for what it does; no catch-all `helpers`/`utils`/`common` files (`tools/evals/guards.ts`, `shipped-text.ts` name their purpose).
 
-**Variables:**
-- camelCase for locals: `repoRoot`, `exampleBody`, `useWhen`, `verbatimTargets`.
-- SCREAMING_SNAKE_CASE for module-level constants / data tables: `NAMES`,
-  `EXPECTED`, `WEB_ONLY`, `FOWLER`, `KERIEVSKY`, `KERIEVSKY_AWAY`, `FUNCTIONAL`,
-  `NAME_LAYERS`, `APPROVED_EMAILS`, `EMAIL_RE`, `QUOTE_THRESHOLD`, `SCAFFOLD_RES`.
-
-**Types:**
-- No TypeScript in the harness (plain `.mjs`). TypeScript appears only *inside*
-  fenced code examples within the Markdown catalog (`ts` / `typescript` fences).
+**Types:** PascalCase; `type` and `interface` only (no `enum`, no `const enum`); string-literal unions instead.
 
 ## Code Style
 
-**Language / module system:**
-- ESM only in the harness: `import fs from "node:fs";`, top-level `export`.
-  File extension `.mjs`. The vendored GSD toolchain uses `.cjs`; do not follow it.
-- **Node builtins only. Zero dependencies, no framework, no config file.** Every
-  harness header states this explicitly (e.g. "Node builtins only; no deps").
-  There is no `package.json`, no lockfile, no `node_modules/` for authored code.
+**Formatting (observed in `tools/evals/*.ts`):**
+- No Prettier or ESLint config is committed; style is consistent by hand: 2-space indent, single quotes, semicolons, trailing commas, lines up to about 120 columns.
+- A blank line before and after `if`, `for`, `while`, `try`, `switch` and `return` (except first or last in a block); always braces on control flow bodies.
+- ASCII only in shipped Markdown and manifests (no em dashes, arrows or curly quotes); use `->`, `--`, `|--`. Enforced by `check-hygiene.mjs` in `.claude/skills/tddux-refactor-workspace/tools/`.
 
-**ASCII-only (HARD rule, enforced):**
-- No non-ASCII bytes anywhere in shippable Markdown or manifests. Enforced by
-  `check-hygiene.mjs` (axis (a)), which fails on any byte `> 0x7F` and reports
-  `file@byteN`. Rationale: Windows cp1252 mojibake risk.
-- Use ASCII substitutes: `->` not an arrow glyph, `--` not an em dash, straight
-  quotes, `*`/`-` for bullets. Tree diagrams use `|`, `|--`, `'--`, `-`.
-
-**Formatting (JavaScript), observed consistently:**
-- Two-space indentation, double-quoted strings (harness), semicolons.
-  (Note: `check-evals.mjs` uses single quotes -- the newer files use double
-  quotes; match the file you are editing.)
-- **Blank line around control-flow and `return`:** a blank line precedes and
-  follows `if` / `for` / `while` / `try` / `return` blocks unless the statement
-  is first/last in its block. Visible throughout `grade-run.mjs`,
-  `check-catalog.mjs`, `check-hygiene.mjs`.
-- **Always use braces** for control-flow bodies -- no braceless one-liners.
-- No linter/formatter config is committed (no ESLint/Prettier/Biome). Style is
-  maintained by convention and by review, not tooling.
-
-**`ponytail:` comments** mark deliberate simplifications with their ceiling, e.g.
-`// ponytail: single self-contained script, no framework, no config file`
-(`check-evals.mjs`). Read them as intent, not omission.
+**TypeScript compiler as the linter (`tools/evals/tsconfig.json`):**
+- `strict`, `erasableSyntaxOnly`, `verbatimModuleSyntax`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns`.
+- `module: nodenext`; import relative files with the `.ts` extension (`import { isMain } from './guards.ts'`).
+- Scripts stay TypeScript in erasable syntax and run directly with `node file.ts`. New `.mjs`/`.cjs`/`.js` under a `*-workspace/` is refused by `.claude/skills/tddux-refactor-workspace/tools/check-no-new-js.ts` (grandfather list `grandfathered-js.txt`).
+- No casts (`as`), no `any`, no `!`: narrow with guards from `tools/evals/guards.ts` (`isRecord`, `isStringArray`, `requireRecord`). Untrusted JSON is parsed at the boundary with `readJson`/`jsonLines`.
 
 ## Import Organization
 
-Harness scripts open with node builtins, then local `./lib/*` helpers:
+1. Node builtins with the `node:` prefix (`node:fs`, `node:path`, `node:test`), sorted by module.
+2. Blank line, then third-party packages (rare; the harness is near dependency-free).
+3. Blank line, then relative `./x.ts` imports.
 
-```js
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { collectH1Lines } from "./lib/heading-scan.mjs";
-import { SCAFFOLD_RES } from "./lib/scaffold-phrases.mjs";
-import { sectionBody } from "./lib/section-body.mjs";
-```
-
-**Order:**
-1. `node:` builtins (`fs`, `path`, `url`).
-2. Local `./lib/*.mjs` shared helpers.
-
-**No path aliases** (no bundler, no tsconfig paths). All local imports are
-explicit relative paths with the `.mjs` extension.
-
-**Path resolution idiom** (every script that touches the repo tree):
-```js
-const here = path.dirname(fileURLToPath(import.meta.url));
-// tools -> tddux-refactor-workspace -> skills -> .claude -> repo root
-const repoRoot = path.resolve(here, "..", "..", "..", "..");
-```
-Always comment the `..` walk so the depth is auditable. Never hardcode absolute
-paths (except real-repo eval targets in `suite.json`, which are data, not code).
+No path aliases. Node builtins only for production code; Stryker and `@muirjs/*` packages are dev dependencies.
 
 ## Error Handling
 
-**Validators (`check-*.mjs`, `verify-scaffold.mjs`) accumulate then exit:**
-- A module-level `let failures = 0;` counter and a shared
-  `report(ok, label, detail)` that increments on failure and prints
-  `  [PASS]/[FAIL] <label> -- <detail>`.
-- Print a final `SUMMARY: ... GREEN` / `SUMMARY: ... RED` line, then
-  `process.exit(failures === 0 ? 0 : 1)`.
-
-**Three deliberate failure modes** (named in comments, follow them):
-- **fail-loud** -- an unrecognized-but-present input is reported explicitly, never
-  silently passed (e.g. `toolDrive` returns `recognized:false` and the nodrive
-  check fails with "unrecognized shape" evidence in `grade-run.mjs`).
-- **fail-closed** -- refuse to emit a final artifact while unresolved work remains
-  (e.g. `grade-run.mjs` writes `grading.preliminary.json` instead of
-  `grading.json` when LLM-judge items are still pending, and deletes any stale
-  final file).
-- **fail-safe / scan-floor** -- assert the load-bearing input actually exists so an
-  empty scan cannot read as "clean" (e.g. `check-hygiene.mjs` fails loud if
-  `SKILL.md` or either manifest anchor is missing).
-
-**IO / usage errors** use `try/catch` around `fs` reads with a clear message and
-`process.exit(2)` (distinct from the `1` used for check failures):
-```js
-try {
-  resp = fs.readFileSync(args.output, "utf8");
-} catch (e) {
-  console.error(`cannot read --output ${args.output}: ${e.message}`);
-  process.exit(2);
-}
-```
+- Throw `Error` with a message that names the offending value: `` throw new Error(`${kind} name ${JSON.stringify(value)} must match ${String(pattern)}`) `` (`tools/evals/guards.ts`).
+- Fail loud: a check script exits non-zero on the first violated rule; never loosen a gate to get green.
+- Command-line entry points guard with `isMain(import.meta.main, 'file.ts')`, which throws on a Node.js without `import.meta.main` instead of silently exiting 0.
+- Names that become folder names go through `assertName` so nothing can leave the run set.
 
 ## Logging
 
-**Framework:** `console.log` / `console.error` only. No logging library.
-
-**Patterns:**
-- Human-readable check output: `[PASS]` / `[FAIL]` line-item prefixes and a
-  `SUMMARY:` closing line. ASCII markers only.
-- Machine-readable output goes to a JSON file via `fs.writeFileSync(path,
-  JSON.stringify(result, null, 2) + "\n")`, not to stdout.
-- `console.error` for usage and IO failures; `console.log` for results.
+`console` only, in check scripts and CLIs; library modules do not log. Check scripts print one line per rule and a final verdict.
 
 ## Comments
 
-**When to Comment:**
-- **Every harness script opens with a header block** stating: what it checks/does,
-  the invariants it asserts, its scope, and a `//   node <path>` usage line.
-  See `check-catalog.mjs:1-19`, `check-hygiene.mjs:1-12`,
-  `grade-run.mjs:1-45`. This is the strongest convention in the codebase --
-  reproduce it for any new script.
-- Comment non-obvious regex intent and edge cases inline (e.g. why word
-  boundaries stop `Extract Function` sub-matching `Extract Functionality` in
-  `grade-run.mjs`).
-- Shared `lib/*.mjs` helpers document that they are the "single source of truth"
-  and why divergence is dangerous (`heading-scan.mjs:1`, `section-body.mjs:1`).
-
-**Markdown catalog leaves** carry provenance/decision references in comments and
-prose (`WR-02`, `D-04`, `DST-04`, `CR-01`, dated owner decisions). Preserve these
-identifiers when editing -- they tie content to planning decisions.
-
-**No JSDoc/TSDoc.** Documentation is prose header comments, not typed doc blocks.
+- Default to no comment. Keep a header line saying what the file is and that it is repository-only (`// Narrowing and parsing of the untrusted JSON ... Repository-only; nothing here ships with the plugin.`).
+- Comment only the reason the code cannot show, one or two lines, true as long as the code is. No history, review remarks or planning IDs in new code.
+- No JSDoc/TSDoc; types carry the contract.
 
 ## Function Design
 
-**Size:** Small, single-purpose helpers. Pure predicate/transform helpers
-(`isDir`, `slugFor`, `nameRe`, `sectionBody`, `collectH1Lines`) are extracted to
-`tools/lib/` when shared by more than one checker, explicitly to prevent the four
-catalog checkers from diverging.
-
-**Parameters:** Positional for small helpers. CLI scripts parse `--flag value`
-and `--flag=value` via a hand-rolled `parseArgs` (no arg library).
-
-**Return values:** Helpers return plain data (arrays, `Map`, objects like
-`{ recognized, drove, detail }`), or `null` to signal "absent" (`sectionBody`
-returns `null` when the heading is missing). Callers null-check.
+- Small, pure, single-purpose functions with explicit parameter and return types; exported functions are the unit tests' subject.
+- Positional parameters for one or two arguments; an options object beyond that.
+- Return values or throw; no `null` sentinel returns for failure.
 
 ## Module Design
 
-**Exports:** Named exports for reusable data/helpers
-(`export { nameRe, FOWLER, KERIEVSKY, ... }` in `grade-run.mjs`;
-`export const sectionBody`, `export const collectH1Lines`).
+- Named exports only; no default exports; no barrel files.
+- One concept per module, one owner per fact; copies are guarded by a check that fails the build (for example `tools/evals/check-names.ts`, `check-skills.ts`, `check-citations.ts`, `check-provenance.ts`).
 
-**Main-module guard** so a script can be both executed and imported:
-```js
-const isMainModule = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+## Shipped Markdown Conventions
 
-if (isMainModule) {
-  main();
-}
-```
-Use this for any script whose data tables or helpers another script reuses.
-
-**Barrel files:** None. Import each `./lib/*.mjs` helper directly.
-
-## Markdown Authoring Conventions (the shippable product)
-
-**Skill frontmatter** (`SKILL.md`): YAML with `name` (equal to the skill
-directory name) and a folded `description: >-` block. The `description` is the
-primary auto-trigger mechanism -- it enumerates trigger phrases and, critically,
-the negative seam (what to route elsewhere: "use tddux-tpp instead"). Do NOT add a
-`version` field to skill frontmatter (not in the Claude Code skill spec; version
-lives in `plugin.json`). See `plugins/tddux/skills/tddux-refactor/SKILL.md:1-18`.
-
-**Progressive disclosure:** `SKILL.md` stays lean (a decision procedure plus
-links); it never restates reference content. Detail lives in
-`references/**/*.md`, loaded on demand. `SKILL.md` should stay under ~500 lines.
-
-**Cross-references:** relative Markdown links to sibling files,
-`[Extract Function](replace-inline-code-with-function-call.md)`. The link target
-must be the kebab-slug filename of the leaf.
-
-**Catalog-leaf template** (enforced by `check-catalog.mjs`, `check-gof.mjs`,
-`check-kerievsky.mjs`, `check-functional.mjs`, `check-extra-patterns.mjs`) --
-each leaf is one `.md` file with:
-- Exactly one `# <Canonical Name>` level-1 heading (its identity), optionally
-  with a trailing `[tag]` such as `[web-only]`.
-- An optional `*Aliases: ...*` line.
-- A one-line `Use when: <selector>` immediately usable as the trigger.
-- `## Motivation`, `## Mechanics` (numbered steps), and `## Example` containing
-  at least one `ts`/`js` fenced block. Fowler leaves allow `js`; GoF leaves are
-  `ts`-only.
-- Optional `## Watch for` caveats.
-- The leaf's `Use when:` line must be mirrored verbatim into its `README.md`
-  index row.
-
-**No draft scaffolding** may leak into a shipped leaf (no uppercase `TODO`,
-"once it exists", etc.) -- enforced via `SCAFFOLD_RES` in
-`tools/lib/scaffold-phrases.mjs`.
-
-**No verbatim copyrighted prose** (DST-04): paraphrase book content in original
-wording. `check-hygiene.mjs` axis (c) fails on any double-quoted run >= 120 chars
-over the tddux-refactor tree + root prose. Copyrighted source excerpts live only in
-the gitignored `.oracle/` tree, read solely by a review subagent.
-
-## Public-Repo Identity Hygiene (mandatory)
-
-This is a public MIT repo. For the maintainer's authored content, the ONLY
-email-shaped token permitted -- in files, commit messages, and commit
-author/committer identity -- is `larsbrinknielsen@gmail.com`. The employer email
-and its bare domain must never appear, plain or obfuscated.
-
-**Detect by allowlist-inversion, never by encoding the forbidden value.**
-`check-hygiene.mjs` axis (b) enumerates every email-shaped token, subtracts the
-approved set (`APPROVED_EMAILS`), and asserts the remainder is empty. Do not write
-the forbidden address/domain as a search needle -- the needle is itself the leak.
-Outside contributors commit under their own identity and are never gated by this
-check (it is maintainer-scoped). See `AGENTS.md`.
+- Skill file: YAML frontmatter (`name`, `description` with trigger phrases first and "Do NOT use it for ..." exclusions), body under 500 lines, details in `references/` loaded on demand. See `plugins/tddux/skills/tddux-red/SKILL.md`.
+- Bracketed tags in shipped Markdown are code spans, never bare and never inside link text.
+- A `## Contents` block only for references over 300 lines.
+- Original wording only for catalog leaves (Intent lines are paraphrased, never copied from the books); sources credited in `plugins/tddux/ATTRIBUTION.md`.
+- Public-repo hygiene: the only email-shaped token allowed is the approved public contact `larsbrinknielsen@gmail.com`; check by allowlist-inversion (see `AGENTS.md`).
+- Conventional Commits; no AI attribution; stage files by name.
 
 ---
 
-*Convention analysis: 2026-07-17*
+*Convention analysis: 2026-12-09*

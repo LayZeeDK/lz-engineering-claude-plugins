@@ -21,7 +21,7 @@ label (D-12), never house vocabulary.
 | `variant_c` | `out/tddux-variant-c` (generated) | shared routing table REPLACING the three per-skill narrative sections; the lettered branch lists stay inline. |
 
 Variant A needs no generated copy because the tracked tree IS variant A (D-24). That is also what
-makes it the composition anchor that `selfcheck-routing.mjs`'s arm-composition check asserts.
+makes it the composition anchor that `selfcheck-routing.ts`'s arm-composition check asserts.
 
 ---
 
@@ -64,10 +64,10 @@ Until approval, the phase is BUILD-complete and HALTED, and the held pull reques
    ```
    node tools/check-variants.ts build
    node tools/check-variants.ts
-   node selfcheck-routing.mjs
+   node selfcheck-routing.ts
    ```
 
-   `check-variants.ts build` runs `variants/build-variants.mjs` and records a stamp of the source tree,
+   `check-variants.ts build` runs `variants/build-variants.ts` and records a stamp of the source tree,
    the builder and `variants/rgr-routing.md`; `check-variants.ts` fails when that stamp is missing or
    no longer matches, when a built tree was edited after the build, and when any line a variant adds
    keys on test state. A missing or stale stamp blocks the run: rebuild, never launch an arm over
@@ -449,8 +449,8 @@ npm --prefix .claude/skills/tddux-red-workspace run check
 npm --prefix .claude/skills/tddux-refactor-workspace run check
 node .claude/skills/tddux-red-workspace/extract-samples.ts
 node .claude/skills/tddux-red-workspace/check-evals.ts
-node .claude/skills/tddux-red-workspace/variants/build-variants.mjs
-node .claude/skills/tddux-red-workspace/selfcheck-routing.mjs
+node .claude/skills/tddux-red-workspace/variants/build-variants.ts
+node .claude/skills/tddux-red-workspace/selfcheck-routing.ts
 node .claude/skills/tddux-red-workspace/grade-red.mjs --selfcheck
 node .claude/skills/tddux-red-workspace/tabulate-mechanical-red.mjs --selfcheck
 node .claude/skills/tddux-red-workspace/merge-judge.mjs --selfcheck
@@ -462,7 +462,7 @@ The destination grader's checks are node:test files (`grade-routing.test.ts` and
 red workspace check above runs; the grader has no self-check flag of its own.
 
 `selfcheck-red.mjs`, which used to sit beside this battery, was retired in 70db6a1 (Phase 22.1); do not
-look for it. Its routing-arm checks live on in `selfcheck-routing.mjs`.
+look for it. Its routing-arm checks live on in `selfcheck-routing.ts`.
 
 A fresh git worktree does not carry gitignored files, so `node_modules` is absent there. Restore it
 from the tracked, pinned lockfile before running anything that needs a compiler:

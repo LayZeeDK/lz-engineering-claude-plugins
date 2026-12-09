@@ -1,4 +1,4 @@
-// Freshness and single-axis check over the generated placement variant trees (variants/build-variants.mjs).
+// Freshness and single-axis check over the generated placement variant trees (variants/build-variants.ts).
 // Repository-only; nothing here ships with the plugin.
 //
 //   node tools/check-variants.ts build   runs the builder, then records the source stamp the trees were built from
@@ -7,46 +7,17 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { artifactRel, hashTree, skillRels, sourceDir, variantDest, variants } from '../variants/build-variants.ts';
 import { isMain } from './lib/is-main.ts';
 import { keysOnTestState } from './lib/routing/vocabulary.ts';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const builderPath = join(here, '..', 'variants', 'build-variants.mjs');
+const here = import.meta.dirname;
+const builderPath = join(here, '..', 'variants', 'build-variants.ts');
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
-
-function isFunction(value: unknown): value is (...args: unknown[]) => unknown {
-  return typeof value === 'function';
-}
-
-// The .mjs modules have no type declarations, so each export is loaded as unknown and checked before use.
-async function loadModule(file: string): Promise<Record<string, unknown>> {
-  const loaded: unknown = await import(pathToFileURL(file).href);
-
-  if (!isRecord(loaded)) {
-    // Stryker disable next-line StringLiteral: import() always resolves to a module namespace object, so this throw never runs
-    throw new Error(`${file} did not load as a module`);
-  }
-
-  return loaded;
-}
-
-function exported<T>(module: Record<string, unknown>, name: string, guard: (value: unknown) => value is T): T {
-  const value = module[name];
-
-  if (!guard(value)) {
-    throw new Error(`build-variants.mjs no longer exports ${name} in the expected shape`);
-  }
-
-  return value;
-}
-
-const builder = await loadModule(builderPath);
-const hashTree = exported(builder, 'hashTree', isFunction);
 
 // The test-state phrases in `text` (lib/routing/vocabulary.ts), the single-axis rule's banned routing conditions.
 function testStatePhrases(text: string): string[] {
@@ -60,23 +31,10 @@ function displayPath(rel: string): string {
 
 // The builder's per-file hashes, as sorted `relative/path NUL hash` lines.
 function treeDigest(dir: string): string {
-  const tree = hashTree(dir);
-
-  if (!(tree instanceof Map)) {
-    throw new Error('hashTree did not return a Map');
-  }
-
-  const lines: string[] = [];
-
-  for (const [rel, hash] of tree) {
-    if (typeof rel !== 'string' || typeof hash !== 'string') {
-      throw new Error('hashTree returned a non-string entry');
-    }
-
-    lines.push(`${displayPath(rel)}\0${hash}`);
-  }
-
-  return lines.sort().join('\n');
+  return [...hashTree(dir)]
+    .map(([rel, hash]) => `${displayPath(rel)}\0${hash}`)
+    .sort()
+    .join('\n');
 }
 
 function fileHash(file: string): string {
@@ -149,11 +107,11 @@ export function checkVariants(layout: VariantLayout): VariantReport {
   let recorded: ReturnType<typeof readStamp> | undefined;
 
   if (layout.variants.length === 0) {
-    problems.push('no variants to check: build-variants.mjs exports an empty VARIANTS list');
+    problems.push('no variants to check: build-variants.ts exports an empty variants list');
   }
 
   if (layout.skillRels.length === 0) {
-    problems.push('no skills to check: build-variants.mjs exports an empty SKILL_RELS map');
+    problems.push('no skills to check: build-variants.ts exports an empty skillRels map');
   }
 
   if (!existsSync(layout.stampFile)) {
@@ -172,7 +130,7 @@ export function checkVariants(layout: VariantLayout): VariantReport {
 
   if (recorded !== undefined && recorded.stamp !== layout.currentStamp) {
     problems.push(
-      'variant trees are stale: the source tree, build-variants.mjs or rgr-routing.md changed since the build; ' +
+      'variant trees are stale: the source tree, build-variants.ts or rgr-routing.md changed since the build; ' +
         'rebuild: node tools/check-variants.ts build',
     );
   }
@@ -214,38 +172,13 @@ export function checkVariants(layout: VariantLayout): VariantReport {
   return { problems, variants: layout.variants.length, linesChecked };
 }
 
-function isString(value: unknown): value is string {
-  return typeof value === 'string';
-}
-
-function isVariantList(value: unknown): value is { id: string; outName: string }[] {
-  return (
-    Array.isArray(value) &&
-    value.every((variant: unknown) => isRecord(variant) && isString(variant['id']) && isString(variant['outName']))
-  );
-}
-
-function isStringRecord(value: unknown): value is Record<string, string> {
-  return isRecord(value) && Object.values(value).every(isString);
-}
-
 // The real layout: the builder's variants, skills, artifact path and destinations, and the stamp beside them.
 function builtLayout(stampFile: string, currentStamp: string): VariantLayout {
-  const variantDest = exported(builder, 'variantDest', isFunction);
-
   return {
-    sourceDir: exported(builder, 'SOURCE_DIR', isString),
-    variants: exported(builder, 'VARIANTS', isVariantList).map((variant) => {
-      const root = variantDest(variant.outName);
-
-      if (!isString(root)) {
-        throw new Error('variantDest did not return a path');
-      }
-
-      return { id: variant.id, root };
-    }),
-    skillRels: Object.values(exported(builder, 'SKILL_RELS', isStringRecord)),
-    artifactRel: exported(builder, 'ARTIFACT_REL', isString),
+    sourceDir,
+    variants: variants.map((variant) => ({ id: variant.id, root: variantDest(variant.outName) })),
+    skillRels: Object.values(skillRels),
+    artifactRel,
     stampFile,
     currentStamp,
   };
@@ -254,7 +187,7 @@ function builtLayout(stampFile: string, currentStamp: string): VariantLayout {
 if (isMain(import.meta.main, import.meta.filename)) {
   const artifactSource = join(here, '..', 'variants', 'rgr-routing.md');
   const stampFile = join(here, '..', 'variants', 'out', 'source-stamp.json');
-  const currentStamp = sourceStamp(exported(builder, 'SOURCE_DIR', isString), builderPath, artifactSource);
+  const currentStamp = sourceStamp(sourceDir, builderPath, artifactSource);
   const mode = process.argv[2];
 
   if (mode === 'build') {
@@ -274,7 +207,7 @@ if (isMain(import.meta.main, import.meta.filename)) {
     } catch (error) {
       const status = isRecord(error) ? error['status'] : undefined;
 
-      console.log('check-variants: build-variants.mjs failed, so no stamp was written');
+      console.log('check-variants: build-variants.ts failed, so no stamp was written');
       process.exitCode = typeof status === 'number' ? status : 1;
     }
   } else if (mode === undefined) {

@@ -49,7 +49,7 @@ const CODE_REVIEW_COMMAND = '/mattpocock-skills:code-review';
 
 // The D-12 TREATMENT plugin tree on the invoke_treatment arm: a generated copy of plugins/tddux
 // carrying the test-double artifact plus the one citation line that reaches it. Built on demand by
-// .claude/skills/tddux-red-workspace/treatment/build-treatment.mjs, which hardcodes this same path.
+// .claude/skills/tddux-red-workspace/treatment/build-treatment.ts, which hardcodes this same path.
 // KEEP THE TWO IN SYNC -- if they drift, the arm loads a stale or absent tree and the run silently
 // degrades into a second invoke_skill baseline.
 //
@@ -70,7 +70,7 @@ const FORCING_DIR = path.join(REPO_ROOT, 'out', 'tddux-forcing');
 // The D-08 PLACEMENT variant trees on the `placement` arm group: generated copies of plugins/tddux
 // carrying the routing content in variant B (shared table PLUS inline rationale) and variant C
 // (shared table REPLACING the per-skill narrative sections). Built on demand by
-// .claude/skills/tddux-red-workspace/variants/build-variants.mjs, which hardcodes these same paths.
+// .claude/skills/tddux-red-workspace/variants/build-variants.ts, which hardcodes these same paths.
 // KEEP THE TWO IN SYNC -- if they drift, the arm loads a stale or absent tree and the run silently
 // degrades into a second variant_a baseline, which is the failure mode that looks healthiest.
 //
@@ -1202,7 +1202,7 @@ if (isMainModule) {
   main();
 }
 
-// VARIANT_B_DIR / VARIANT_C_DIR are exported so selfcheck-routing.mjs (22-06) can compare the
+// VARIANT_B_DIR / VARIANT_C_DIR are exported so selfcheck-routing.ts can compare the
 // dry-run argv against the SOURCE OF TRUTH instead of recomputing the same two paths in a second
 // place -- a recomputation that would still pass if this file's defaults ever changed.
 export { extractResult, buildSyntheticBase, countModelFired, git, MATTPOCOCK_DIR, CODE_REVIEW_COMMAND, VARIANT_B_DIR, VARIANT_C_DIR };

@@ -11,7 +11,7 @@ import { checkVariants, sourceStamp, treeStamp, variantAdditions } from './check
 
 const root = mkdtempSync(join(tmpdir(), 'check-variants-'));
 const staleLine =
-  'variant trees are stale: the source tree, build-variants.mjs or rgr-routing.md changed since the build; ' +
+  'variant trees are stale: the source tree, build-variants.ts or rgr-routing.md changed since the build; ' +
   'rebuild: node tools/check-variants.ts build';
 
 after(() => rmSync(root, { recursive: true, force: true }));
@@ -36,7 +36,7 @@ function stampInputs() {
 
   return {
     sourceDir,
-    builder: put(join(dir, 'build.mjs'), 'build\n'),
+    builder: put(join(dir, 'build.ts'), 'build\n'),
     artifact: put(join(dir, 'table.md'), 'table\n'),
     stamp(): string {
       return sourceStamp(sourceDir, this.builder, this.artifact);
@@ -337,11 +337,11 @@ test('checkVariants reports a variant tree that is missing the routing table', (
   assert.match(problems[0] ?? '', /v1.*references\/table\.md.*missing/);
 });
 
-const realBuilder = pathToFileURL(join(import.meta.dirname, '..', 'variants', 'build-variants.mjs')).href;
+const realBuilder = pathToFileURL(join(import.meta.dirname, '..', 'variants', 'build-variants.ts')).href;
 
 // What the stand-in builder writes into each variant tree when it runs: one added line per SKILL.md.
 const writeTrees = [
-  'for (const variant of VARIANTS) {',
+  'for (const variant of variants) {',
   `  for (const [file, text] of Object.entries(${JSON.stringify({ 'skills/a/SKILL.md': 'shared\nnew a\n', 'references/table.md': '# table\n' })})) {`,
   '    const target = join(variantDest(variant.outName), file);',
   '    mkdirSync(dirname(target), { recursive: true });',
@@ -351,17 +351,16 @@ const writeTrees = [
   "console.log('build-variants: trees written');",
 ].join('\n');
 
-// A build-variants.mjs that exports what check-variants.ts reads, pointed at the copy's own folder. `exports` replaces
-// an export's source text; `build` is what it does when run as the entry.
-function standInBuilder(dir: string, exports: Record<string, string>, build: string): string {
+// A build-variants.ts that exports what check-variants.ts reads, pointed at the copy's own folder. `build` is what it
+// does when run as the entry.
+function standInBuilder(dir: string, build: string): string {
   const values = {
     hashTree: 'realHashTree',
-    SOURCE_DIR: JSON.stringify(join(dir, 'source')),
-    VARIANTS: "[{ id: 'v1', outName: 'one' }, { id: 'v2', outName: 'two' }]",
-    SKILL_RELS: "{ a: 'skills/a/SKILL.md' }",
-    ARTIFACT_REL: "'references/table.md'",
+    sourceDir: JSON.stringify(join(dir, 'source')),
+    variants: "[{ id: 'v1', outName: 'one' }, { id: 'v2', outName: 'two' }]",
+    skillRels: "{ a: 'skills/a/SKILL.md' }",
+    artifactRel: "'references/table.md'",
     variantDest: `(outName) => join(${JSON.stringify(join(dir, 'out'))}, outName)`,
-    ...exports,
   };
 
   return [
@@ -377,14 +376,14 @@ function standInBuilder(dir: string, exports: Record<string, string>, build: str
 
 // check-variants.ts reads its builder and routing table one folder above itself, so a copy at the workspace's depth
 // runs against a tree the test owns. The copy runs with the test's environment, so the runner records its coverage.
-function copyTree(options: { exports?: Record<string, string>; build?: string } = {}) {
+function copyTree(options: { build?: string } = {}) {
   const dir = mkdtempSync(join(root, 'copy-'));
   const workspace = join(dir, '.claude', 'skills', 'tddux-red-workspace');
   const script = join(workspace, 'tools', 'check-variants.ts');
 
   cpSync(join(import.meta.dirname, 'lib'), join(workspace, 'tools', 'lib'), { recursive: true });
   cpSync(join(import.meta.dirname, 'check-variants.ts'), script);
-  put(join(workspace, 'variants', 'build-variants.mjs'), standInBuilder(dir, options.exports ?? {}, options.build ?? writeTrees));
+  put(join(workspace, 'variants', 'build-variants.ts'), standInBuilder(dir, options.build ?? writeTrees));
   put(join(workspace, 'variants', 'rgr-routing.md'), '# table\n');
   put(join(dir, 'source', 'skills', 'a', 'SKILL.md'), 'shared\nold a\n');
 
@@ -429,7 +428,7 @@ for (const [name, build, status] of [
 
     assert.deepEqual(
       [result.status, result.stdout, existsSync(copy.stampFile)],
-      [status, 'check-variants: build-variants.mjs failed, so no stamp was written\n', false],
+      [status, 'check-variants: build-variants.ts failed, so no stamp was written\n', false],
     );
   });
 }
@@ -451,33 +450,6 @@ test('importing check-variants.ts runs no check', () => {
 
   assert.deepEqual([status, stdout], [0, '']);
 });
-
-function errorLine(stderr: string): string | undefined {
-  return stderr.split(/\r?\n/).find((line) => line.startsWith('Error: '));
-}
-
-function shapeError(name: string): string {
-  return `Error: build-variants.mjs no longer exports ${name} in the expected shape`;
-}
-
-for (const [name, source, error] of [
-  ['hashTree', '1', shapeError('hashTree')],
-  ['hashTree', '() => ({})', 'Error: hashTree did not return a Map'],
-  ['hashTree', "() => new Map([[1, 'hash']])", 'Error: hashTree returned a non-string entry'],
-  ['hashTree', "() => new Map([['file', 2]])", 'Error: hashTree returned a non-string entry'],
-  ['VARIANTS', "'v1'", shapeError('VARIANTS')],
-  ['VARIANTS', "[{ id: 'v1', outName: 'one' }, { id: 2, outName: 'two' }]", shapeError('VARIANTS')],
-  ['VARIANTS', "[{ id: 'v1', outName: 1 }]", shapeError('VARIANTS')],
-  ['SKILL_RELS', "{ a: 'skills/a/SKILL.md', b: 1 }", shapeError('SKILL_RELS')],
-  ['ARTIFACT_REL', '1', shapeError('ARTIFACT_REL')],
-  ['variantDest', '() => 1', 'Error: variantDest did not return a path'],
-] as const) {
-  test(`the command line stops with "${error}" when the builder exports ${name} as ${source}`, () => {
-    const { status, stderr } = copyTree({ exports: { [name]: source } }).run();
-
-    assert.deepEqual([status, errorLine(stderr)], [1, error]);
-  });
-}
 
 test('the command line prints the stale line and exits 1 when the source changes after the build', () => {
   const copy = copyTree();

@@ -22,12 +22,12 @@ function realContext() {
   return result.context;
 }
 
-test('the rule families pass on the real tree with 174 rows, the header first', () => {
+test('the rule families pass on the real tree with 180 rows, the header first', () => {
   const lines = runGate(realContext());
 
   assert.deepEqual(
     [lines.map(formatLine).filter((line) => line.startsWith('  [FAIL]')), rowLabels(lines).length, formatLine(lines[0] ?? { kind: 'text', text: '' })],
-    [[], 174, 'RGR routing gate (exhaustive + at-most-one + single-axis over a parsed routing table)'],
+    [[], 180, 'RGR routing gate (exhaustive + at-most-one + single-axis over a parsed routing table)'],
   );
 });
 
@@ -37,7 +37,7 @@ test('the summary line is GREEN with the counts, or RED with the failure count',
   assert.deepEqual(
     [summaryLine(context, failureCount(runGate(context))), summaryLine(context, 2)],
     [
-      'SUMMARY: RGR-ROUTING GREEN -- 9 corpus cases exhaustive and at-most-one over 3 step-1 procedures, no bare catch-all terminal, no test-state key in any of 11 surfaces, in any intro paragraph, or in any of 3 step-1 lead-ins, citations resolve, descriptions within the 1536-char cap and single-axis',
+      'SUMMARY: RGR-ROUTING GREEN -- 10 corpus cases exhaustive and at-most-one over 3 step-1 procedures, no bare catch-all terminal, no test-state key in any of 11 surfaces, in any intro paragraph, or in any of 3 step-1 lead-ins, citations resolve, descriptions within the 1536-char cap and single-axis',
       'SUMMARY: RGR-ROUTING RED -- 2 hard failure(s)',
     ],
   );

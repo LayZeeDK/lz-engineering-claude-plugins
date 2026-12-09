@@ -242,11 +242,11 @@ muirTestEach(realSets)(
   },
 );
 
-test('routingCases gives the nine corpus prompts verbatim with owner and quiet graders', () => {
+test('routingCases gives the ten corpus prompts verbatim with owner and quiet graders', () => {
   const cases = routingCases(evalRepo(process.env));
   const byName = new Map(cases.map((c) => [c.name, c]));
 
-  assert.deepEqual([...byName.keys()], Array.from({ length: 9 }, (_, i) => `routing-c${String(i + 1)}`));
+  assert.deepEqual([...byName.keys()], Array.from({ length: 10 },(_, i) => `routing-c${String(i + 1)}`));
   assert.equal(byName.get('routing-c1')?.body, 'I just finished making a test pass. What now?\n');
   assert.deepEqual(byName.get('routing-c4')?.graders, [
     { name: 'owner-fired', skill: 'tddux-red', quiet: false },

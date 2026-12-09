@@ -261,7 +261,7 @@ test('loadCorpus reads the cases and fails closed on a bad corpus, naming the fi
   const dir = mkdtempSync(join(root, 'corpus-'));
   const corpus = (name: string, text: string): string => put(join(dir, name), text);
 
-  assert.deepEqual(cases.map((c) => c.id), ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9']);
+  assert.deepEqual(cases.map((c) => c.id), ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10']);
   assert.deepEqual(caseById('c4'), { id: 'c4', expectedOwner: 'tddux-red', expectedSecondHop: 'tddux-tpp' });
   assert.deepEqual(
     loadCorpus(corpus('hop.json', '{"cases":[{"id":"a","expectedOwner":"NONE","expectedSecondHop":""},{"id":"b","expectedOwner":"x"}]}')),
@@ -327,7 +327,7 @@ test('gradeRunDir grades a captured run folder and fails closed on an unreadable
 
   assert.throws(() => gradeRunDir(foreign, cases, headings), {
     message:
-      `grade-routing: run ${foreign} names case 'c99', which is absent from the corpus (have c1, c2, c3, c4, c5, c6, c7, c8, c9) ` +
+      `grade-routing: run ${foreign} names case 'c99', which is absent from the corpus (have c1, c2, c3, c4, c5, c6, c7, c8, c9, c10) ` +
       '-- the prompts and the corpus have DIVERGED, which is a measurement error rather than a missing file (fail closed)',
   });
   assert.throws(() => gradeRunDir(run('list', '[]', 'x'), cases, headings), { message: /names case 'undefined', which is absent/ });

@@ -62,7 +62,7 @@ test('the real tree passes exhaustive, non-step-1 and at-most-one with one row p
 
   assert.deepEqual(
     [rendered.flatMap(failures), rendered.map((r) => r.filter((line) => line.startsWith('  [PASS]')).length)],
-    [[], [27, 32, 9]],
+    [[], [30, 34, 10]],
   );
 });
 
@@ -147,6 +147,6 @@ test('the real red-step1 losing its own branch (a) fails exhaustive on that surf
   assert.notEqual(edited, text);
   assert.deepEqual(
     failures(lines(buildContext({ ...context, texts: new Map(context.texts).set(file, edited) }), exhaustive)).map((line) => line.split(' -- ')[1]),
-    ['red-step1 routes c2', 'red-step1 routes c3', 'red-step1 routes c8'],
+    ['red-step1 routes c2', 'red-step1 routes c3', 'red-step1 routes c8', 'red-step1 routes c10'],
   );
 });

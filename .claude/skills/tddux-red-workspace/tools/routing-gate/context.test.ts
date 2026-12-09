@@ -94,7 +94,7 @@ test('readContext on the real tree loads the corpus and every surface file', () 
   assert.ok(result.ok);
   assert.deepEqual(
     [result.context.cases.length, result.context.corpusShown, result.context.texts.size, [...result.context.texts.values()].every((t) => t.length > 0)],
-    [9, corpusShown, 5, true],
+    [10, corpusShown, 5, true],
   );
 });
 

@@ -4,8 +4,8 @@ import { muirProteusJsMutators } from '@muirjs/proteus-js';
 import { muirProteusNodeMutators } from '@muirjs/proteus-node';
 import { base } from './stryker.base.ts';
 
-await muirProteusNodeMutators();
-await muirProteusJsMutators({ MuirProteusJsNumericLiteral: true });
+await muirProteusNodeMutators({ extended: true, experimental: true });
+await muirProteusJsMutators({ extended: true, experimental: true });
 
 export default {
   ...base,

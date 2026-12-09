@@ -600,6 +600,7 @@ export function spawnLogged(command: Command, args: readonly string[], rawDir: s
       closeSync(stderr);
       done({ status, timedOut });
     };
+    // Stryker disable next-line MuirProteusNodeListenerOnce: a child emits error again only when child.kill or child.send fails, and this code calls neither (killTree stops it by pid)
     child.on('error', (error) => {
       writeFileSync(`${rawDir}/${log}.spawn-error.txt`, `${error.message}\n`);
       finish(null);

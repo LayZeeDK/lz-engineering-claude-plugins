@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [tddux@0.1.0] - Unreleased
+## [tddux@0.1.0] - 2026-12-09
 
 Adds the `tddux-red` skill (`/tddux:tddux-red`) to the `tddux` plugin for the red step of
 red-green-refactor TDD, and changes `tddux-tpp` and `tddux-refactor` so that all three step skills

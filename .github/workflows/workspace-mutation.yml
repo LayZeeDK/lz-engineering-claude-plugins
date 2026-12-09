@@ -28,7 +28,7 @@ jobs:
       fail-fast: false
       matrix:
         # Every run is a full run, so no incremental cache. An empty `mutate` runs the config's own list.
-        # Each red src row mutates the files its `mutate` names, subfolders of tools/ get their own row as they appear, and the rest row's single-level patterns never reach a subfolder.
+        # Each red src row mutates the files its `mutate` names, subfolders of tools/ get their own row as they appear, and the rest row's single-level patterns never reach a subfolder. tools/workspace-layout.test.ts fails when a red source is in no row or in two.
         include:
           - workspace: tddux-red-workspace
             config: src

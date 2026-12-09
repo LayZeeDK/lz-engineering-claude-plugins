@@ -8,11 +8,11 @@
       "id": "RGR",
       "code_target": false,
       "code_target_note": "This suite has NO code target and deliberately declares no `file`. The graded artifact is the answer prose's named DESTINATION -- a closed label out of the three shipped skill names, a none label, or D-02's ordered two-hop pair -- never a diff, and recommend mode hard-blocks Edit/Write/MultiEdit/NotebookEdit/Bash so no diff can exist. Omitting `file` is fail-loud on purpose: --synthetic-base and apply mode both need one and will throw naming this target rather than quietly building a meaningless equal-input baseline for a suite that has no input to equalize.",
-      "graded_artifact": "results/recommend/<arm>/<case-id>/run-N/answer.md, graded by grade-routing.mjs",
+      "graded_artifact": "results/recommend/<arm>/<case-id>/run-N/answer.md, graded by grade-routing.ts",
       "expected_labels": "Per case, from the corpus: expectedOwner (one of the three shipped skill names, or NONE for the declared residual) plus expectedSecondHop, which is non-null for exactly one case -- the corpus's only ordered two-hop.",
       "why_this_file_exists": "run-e2e.mjs reads targets.json UNCONDITIONALLY at module load, before any flag is parsed, so a suite dir without it throws before --dry-run can even report what it would have composed. This file therefore ships even though the suite grades prose (RESEARCH Pitfall 8).",
       "axis": "routing correctness (destination label), with the deterministic-vs-judge split and the shared-table READ RATE reported per arm alongside the pass rate",
-      "read_rate_note": "The read rate is not decoration. This repo has MEASURED zero-of-six retrieval on a cited reference, so a variant that scores well at a ZERO read rate was answered from the inline residue and its number says nothing about placement (Finding 3 / Pitfall 5). run-e2e.mjs records routing_table_read per run and grade-routing.mjs carries it into the grade so the two rates can be read together."
+      "read_rate_note": "The read rate is not decoration. This repo has MEASURED zero-of-six retrieval on a cited reference, so a variant that scores well at a ZERO read rate was answered from the inline residue and its number says nothing about placement (Finding 3 / Pitfall 5). run-e2e.mjs records routing_table_read per run and grade-routing.ts carries it into the grade so the two rates can be read together."
     }
   ]
 }

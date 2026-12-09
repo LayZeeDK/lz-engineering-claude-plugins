@@ -82,7 +82,7 @@ Until approval, the phase is BUILD-complete and HALTED, and the held pull reques
    result is void (D-11).
 
 3. **The read-rate instrumentation is present.** Confirm `run-e2e.mjs` records `routing_table_read`
-   and `routing_table_read_path` on every run's `meta.json`, and that `grade-routing.mjs` carries the
+   and `routing_table_read_path` on every run's `meta.json`, and that `grade-routing.ts` carries the
    fact into each grade. The grader FAILS CLOSED on a meta without a boolean `routing_table_read`, so
    a capture that predates the instrumentation cannot be silently graded -- but confirm it before
    spending rather than discovering it at grade time.
@@ -148,7 +148,7 @@ Captures land under `e2e-rgr-routing/results/recommend/<arm>/<case-id>/run-N/ans
 ### Then, per captured run -- the destination grader
 
 ```
-node .claude/skills/tddux-red-workspace/grade-routing.mjs \
+node .claude/skills/tddux-red-workspace/grade-routing.ts \
   --suite .claude/skills/tddux-red-workspace/e2e-rgr-routing
 ```
 
@@ -451,13 +451,15 @@ node .claude/skills/tddux-red-workspace/extract-samples.ts
 node .claude/skills/tddux-red-workspace/check-evals.ts
 node .claude/skills/tddux-red-workspace/variants/build-variants.mjs
 node .claude/skills/tddux-red-workspace/selfcheck-routing.mjs
-node .claude/skills/tddux-red-workspace/grade-routing.mjs --selfcheck
 node .claude/skills/tddux-red-workspace/grade-red.mjs --selfcheck
 node .claude/skills/tddux-red-workspace/tabulate-mechanical-red.mjs --selfcheck
 node .claude/skills/tddux-red-workspace/merge-judge.mjs --selfcheck
 claude plugin validate .
 claude plugin validate . --strict
 ```
+
+The destination grader's checks are node:test files (`grade-routing.test.ts` and `tools/grading/*.test.ts`) that the
+red workspace check above runs; the grader has no self-check flag of its own.
 
 `selfcheck-red.mjs`, which used to sit beside this battery, was retired in 70db6a1 (Phase 22.1); do not
 look for it. Its routing-arm checks live on in `selfcheck-routing.mjs`.
@@ -481,7 +483,7 @@ That adds no package. It restores a committed dependency set.
 
 2. **Then, BEFORE the numbers are recorded as findings, at least one from-scratch UNBIASED reviewer
    audits three things:**
-   - the grader SOURCE (`grade-routing.mjs`, including the affirmation test and the normalization
+   - the grader SOURCE (`grade-routing.ts` and `tools/grading/`, including the affirmation test and the normalization
      pass),
    - a SAMPLE of normalized judge inputs (does the normalization actually blind, and did it strip
      anything load-bearing),

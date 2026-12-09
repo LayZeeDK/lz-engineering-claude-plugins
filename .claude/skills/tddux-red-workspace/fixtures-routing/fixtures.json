@@ -1,5 +1,5 @@
 {
-  "purpose": "Hand-authored INPUTS for grade-routing.mjs --selfcheck. Every answer is written by hand for this file; none is captured model output, so nothing here can drift with a re-run and nothing here spends anything. The expected OUTCOMES live in the selfcheck's own named assertions rather than in this file, deliberately: a fixture that declares what the code does proves only that the two agree.",
+  "purpose": "Hand-authored INPUTS for the grader's tests (tools/grading/*.test.ts, run by the red workspace check). Every answer is written by hand for this file; none is captured model output, so nothing here can drift with a re-run and nothing here spends anything. The expected OUTCOMES live in the tests' own named assertions rather than in this file, deliberately: a fixture that declares what the code does proves only that the two agree.",
   "sibling_note": "This directory is a SIBLING of fixtures/, not a subtree of it. fixtures/ belongs to grade-red.mjs and carries Phase 21's canaries, whose verdict classes are frozen evidence; adding a differently-shaped fixture family there would put this phase's inputs inside that evidence set.",
   "judge_blinding_headings": [
     "RED vs the green step (tddux-tpp) and the refactor step (tddux-refactor)",
@@ -8,7 +8,7 @@
     "Coach decision procedure",
     "Two modes"
   ],
-  "judge_blinding_headings_note": "A HERMETIC heading set for the selfcheck, so the normalization legs do not depend on the shipped tree's current wording and cannot go quietly vacuous when that wording changes. The real gate derives its set from the tracked tree instead (shippedSectionHeadings), which is what keeps it self-maintaining; these five are the per-skill narrative headings plus two shared ones as they stood when this fixture was authored, and they exist only to give the selfcheck something concrete to strip.",
+  "judge_blinding_headings_note": "A HERMETIC heading set for the tests, so the normalization legs do not depend on the shipped tree's current wording and cannot go quietly vacuous when that wording changes. The real gate derives its set from the tracked tree instead (shippedSectionHeadings), which is what keeps it self-maintaining; these five are the per-skill narrative headings plus two shared ones as they stood when this fixture was authored, and they exist only to give the tests something concrete to strip.",
   "fixtures": [
     {
       "name": "single-correct",

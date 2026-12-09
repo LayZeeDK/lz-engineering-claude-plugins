@@ -30,7 +30,7 @@
 //      file without a corresponding case. A divergence between the guard's corpus and the eval's
 //      prompts is a silent MEASUREMENT error rather than a cosmetic one, so it gets its own crux.
 //   6. GRADER ALIGNMENT  -- every case's expected label is one the grader RECOGNIZES, proven by
-//      round-tripping a synthetic answer through grade-routing.mjs's own extractor rather than by
+//      round-tripping a synthetic answer through the grader's own extractor rather than by
 //      matching a second literal, and the one two-hop case's ORDERED pair is representable.
 //
 // WHY THIS FILE TARGETS ONE NAMED SUITE DIR DIRECTLY, instead of auto-discovering a namespace the way
@@ -52,7 +52,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { VARIANT_B_DIR, VARIANT_C_DIR } from '../tddux-refactor-workspace/e2e-nx/run-e2e.mjs';
 import { VARIANTS, SKILL_NAMES, SKILL_RELS, SOURCE_DIR, variantDest } from './variants/build-variants.mjs';
-import { extractDestination, expectedLabelFor, loadCorpus } from './grade-routing.mjs';
+import { extractDestination } from './tools/grading/extract.ts';
+import { expectedLabelFor, loadCorpus } from './tools/grading/grade.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 // tddux-red-workspace -> skills -> .claude -> repo root
@@ -466,7 +467,7 @@ function cruxCorpusDerivation(suite, cases) {
 // ---- crux 6: grader alignment ------------------------------------------------------------------
 
 // A synthetic answer that DESIGNATES the case's expected owner in ordinary coaching register. The
-// point is the round trip: the expected label has to be one grade-routing.mjs's own extractor
+// point is the round trip: the expected label has to be one the grader's own extractor
 // produces, not a second literal that merely looks like one.
 function syntheticAnswer(owner, secondHop) {
   if (owner === 'NONE') {

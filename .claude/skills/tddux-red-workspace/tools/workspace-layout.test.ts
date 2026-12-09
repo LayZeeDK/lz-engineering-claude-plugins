@@ -82,6 +82,31 @@ export function layoutFindings(files: readonly SourceFile[], split: readonly str
   return [...untested, ...missing, ...long, ...ids];
 }
 
+// The folders the `mutate:` line of stryker.config.ts names with a `<folder>/*.ts` pattern; `*.ts` names the root,
+// written ''. Null when the config has no `mutate:` line.
+function mutateFolders(strykerConfig: string): ReadonlySet<string> | null {
+  const line = strykerConfig.split(/\r?\n/).find((text) => /^\s*mutate:/.test(text));
+
+  if (line === undefined) {
+    return null;
+  }
+
+  return new Set([...line.matchAll(/'((?:[^'!/]+\/)*)\*\.ts'/g)].map((match) => (match[1] ?? '').replace(/\/$/, '')));
+}
+
+// Every workspace source whose folder the Stryker mutate list does not name, so mutation testing would never reach it.
+export function mutateScopeFindings(files: readonly SourceFile[], strykerConfig: string): string[] {
+  const folders = mutateFolders(strykerConfig);
+
+  if (folders === null) {
+    return ['stryker.config.ts: no mutate: line to read the mutation scope from'];
+  }
+
+  return files
+    .filter(({ path }) => isSource(path) && !folders.has(path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : ''))
+    .map(({ path }) => `${path}: its folder is not in the stryker.config.ts mutate list`);
+}
+
 // Generated output and installed packages; the walk reads the files themselves, so it also runs in the Stryker
 // sandbox, which holds no .git folder.
 const skippedFolders = new Set(['node_modules', 'out', 'reports', 'samples']);
@@ -114,6 +139,32 @@ test('the red workspace has a test beside every source and no split-checker find
 
   assert.ok(files.some(({ path }) => path === 'tools/workspace-layout.test.ts'), 'the walk did not reach tools/');
   assert.deepEqual(layoutFindings(files), []);
+  assert.deepEqual(mutateScopeFindings(files, readFileSync(join(root, 'stryker.config.ts'), 'utf8')), []);
+});
+
+test('a source whose folder the stryker.config.ts mutate list does not name is a finding', () => {
+  const config = "export default {\n  mutate: ['*.ts', 'tools/*.ts', 'tools/lib/*.ts', 'variants/*.ts', '!**/*.test.ts', '!stryker*.ts'],\n};\n";
+  const files = [
+    file('a.ts'),
+    file('tools/b.ts'),
+    file('tools/lib/c.ts'),
+    file('variants/d.ts'),
+    file('tools/lib/deep/e.ts'),
+    file('tools/gate/f.ts'),
+    file('treatment/g.ts'),
+    file('tools/gate/f.test.ts'),
+    file('stryker.config.ts'),
+    file('samples/h.ts'),
+  ];
+
+  assert.deepEqual(mutateScopeFindings(files, config), [
+    'tools/lib/deep/e.ts: its folder is not in the stryker.config.ts mutate list',
+    'tools/gate/f.ts: its folder is not in the stryker.config.ts mutate list',
+    'treatment/g.ts: its folder is not in the stryker.config.ts mutate list',
+  ]);
+  assert.deepEqual(mutateScopeFindings([file('tools/gate/f.ts')], "  mutate: ['tools/gate/*.ts'],"), []);
+  assert.deepEqual(mutateScopeFindings([file('a.ts')], "  mutate: ['tools/*.ts', '!*.ts'],"), ['a.ts: its folder is not in the stryker.config.ts mutate list']);
+  assert.deepEqual(mutateScopeFindings([file('a.ts')], "  checkers: ['*.ts'],"), ['stryker.config.ts: no mutate: line to read the mutation scope from']);
 });
 
 test('a source without a test beside it is a finding, wherever the layout places it', () => {

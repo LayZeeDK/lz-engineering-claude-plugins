@@ -1,0 +1,19 @@
+selfcheck-routing -- offline placement-arm proof (zero spend)
+  suite:  rgr-routing (.claude/skills/tddux-red-workspace/e2e-rgr-routing)
+  corpus: 9 cases
+
+[crux 1] OK -- placement composed 3 arms x 9 prompt(s); 3 distinct plugin dirs; variant_a is the shipped tree
+[crux 1] OK -- variant_b/variant_c match the driver's exported consts; all argv identical outside --plugin-dir; 5 tools blocked
+[crux 1] OK -- builder destinations and driver consts are in SYNC for both generated trees
+[crux 2] OK -- all 9 prompts BYTE-IDENTICAL across the 3 arms, none forced with a slash command
+[crux 3] OK -- tddux-red frontmatter identical across all 3 trees (3d2ff6cb8be4d103)
+[crux 3] OK -- tddux-tpp frontmatter identical across all 3 trees (79693536a8b6ed93)
+[crux 3] OK -- tddux-refactor frontmatter identical across all 3 trees (649503374692b32b)
+[crux 4] OK -- variant-b delta set equals its declaration exactly (4 path(s))
+[crux 4] OK -- variant-c delta set equals its declaration exactly (4 path(s))
+[crux 5] OK -- one-to-one corpus-to-prompt derivation: 9 cases, 9 prompt ids, 9 files, no orphan on either side
+[crux 6] OK -- all 9 expected labels round-trip through the grader's extractor, decoys rejected
+[crux 6] OK -- the single ordered two-hop (c4: tddux-red -> tddux-tpp) is representable and its reverse is a DIFFERENT label
+
+SUMMARY: routing selfcheck GREEN -- 6/6 cruxes PASS. 3 placement arms compose distinctly off 9 byte-identical prompts with byte-identical descriptions across all 3 trees; both generated deltas match their declaration; 9 cases map one-to-one to prompts and round-trip through the grader. Zero spend.
+exit: 0

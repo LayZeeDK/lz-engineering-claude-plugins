@@ -1,0 +1,2 @@
+check-evals: OK - 24 queries (12 trigger / 12 near-miss; 3 tddux-tpp-seam + 3 tddux-refactor-seam), reciprocal 12 all-false byte-consistent, ASCII-clean, email-allowlist-clean; 31 authored file(s) across 5 suite dir(s) (e2e-*) swept for non-ASCII bytes and disallowed email-shaped tokens
+exit: 0

@@ -1,6 +1,5 @@
-#!/usr/bin/env node
 // ---------------------------------------------------------------------------------------------
-// check-rgr-routing.evasions.mjs -- the routing gate's ADVERSARIAL suite.
+// check-rgr-routing.evasions.ts -- the routing gate's ADVERSARIAL suite.
 //
 // WHAT THIS IS. Every entry below is a MEASURED evasion of `check-rgr-routing.ts`: a concrete edit
 // to a tracked file that introduces the defect one of the gate's headline claims names. Each was found
@@ -44,67 +43,72 @@
 //      entry, until its record says caught. So a closure and a regression each fail at the entry, and
 //      a swap that leaves the counts unchanged still fails. Open work does not hard-red the battery,
 //      because that would block it on items (F2) gated behind an unapproved metered round.
-//   9. A STAY-GREEN ENTRY (the STAY_GREEN list) is the reverse: an edit the gate must NOT flag. It
+//   9. A STAY-GREEN ENTRY (the stayGreen list) is the reverse: an edit the gate must NOT flag. It
 //      applies under rules 1 and 2 and must leave the gate at exit 0, so a false positive is red too.
 //
 // ASCII only. No email-shaped token other than the project's approved public contact appears here, and
 // no forbidden value is written even as a search needle -- the needle IS the leak.
 // ---------------------------------------------------------------------------------------------
-import crypto from "node:crypto";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(here, "..", "..", "..", "..");
-const GATE = path.join(here, "check-rgr-routing.ts");
-const CORPUS = ".claude/skills/tddux-red-workspace/tools/rgr-cases.json";
+import { isMain } from "./lib/is-main.ts";
 
-// Every mutation lands in a COPY of the files the gate reads, never in the tracked tree, and the
-// gate is pointed at the copy through RGR_ROUTING_ROOT. A `finally` does not run when Node is
-// killed (Ctrl-C, a tool timeout, a closed terminal), so restoring in place could leave a shipped
-// SKILL.md carrying a planted defect, and two sessions running this at once would corrupt each
-// other's baseline. A killed run here leaves at most a stray temp dir.
-const copyRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rgr-evasions-"));
-fs.cpSync(path.join(repoRoot, "plugins", "tddux"), path.join(copyRoot, "plugins", "tddux"), { recursive: true });
-fs.mkdirSync(path.dirname(path.join(copyRoot, ...CORPUS.split("/"))), { recursive: true });
-fs.copyFileSync(path.join(repoRoot, ...CORPUS.split("/")), path.join(copyRoot, ...CORPUS.split("/")));
-process.on("exit", () => fs.rmSync(copyRoot, { recursive: true, force: true }));
+const gatePath = join(import.meta.dirname, "check-rgr-routing.ts");
+const corpus = ".claude/skills/tddux-red-workspace/tools/rgr-cases.json";
 
-const abs = (rel) => path.join(copyRoot, ...rel.split("/"));
-const sha = (p) => crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex");
-const gateEnv = { ...process.env, RGR_ROUTING_ROOT: copyRoot };
-
-// Exit code measured directly from the child, never through a pipe (rule 4).
-const runGate = () => {
-  try {
-    return { code: 0, out: execFileSync("node", [GATE], { encoding: "utf8", env: gateEnv, stdio: ["ignore", "pipe", "pipe"] }) };
-  } catch (e) {
-    return { code: typeof e.status === "number" ? e.status : 1, out: `${e.stdout || ""}${e.stderr || ""}` };
-  }
-};
-
-const RED = "plugins/tddux/skills/tddux-red/SKILL.md";
-const TPP = "plugins/tddux/skills/tddux-tpp/SKILL.md";
-const REFACTOR = "plugins/tddux/skills/tddux-refactor/SKILL.md";
-const BECK = "plugins/tddux/references/red-green-refactor.md";
+const red = "plugins/tddux/skills/tddux-red/SKILL.md";
+const tpp = "plugins/tddux/skills/tddux-tpp/SKILL.md";
+const refactor = "plugins/tddux/skills/tddux-refactor/SKILL.md";
+const beck = "plugins/tddux/references/red-green-refactor.md";
 
 // `find` may be a string (literal, safest) or a RegExp. `verdict` is what the gate must produce on the
 // entry: "caught", "open" or "ceiling" (rules 6-8). A caught entry carries `expect`, the substring
 // that must appear in a FAIL line. An open or ceiling entry carries `ceiling`, the reason the gate
 // cannot catch it.
-const VERDICTS = ["caught", "open", "ceiling"];
+export const verdicts = ["caught", "open", "ceiling"] as const;
 
-const EVASIONS = [
+export interface Mutation {
+  readonly id: string;
+  readonly what: string;
+  readonly file: string;
+  readonly find: string | RegExp;
+  readonly repl: string;
+}
+
+interface EvasionRecord extends Mutation {
+  readonly open: string;
+  readonly claim: string;
+}
+
+// The verdict fields are loose on purpose: an edited copy runs without a type check, so shapeProblems is what
+// rejects a bad entry at run time.
+export interface Evasion extends EvasionRecord {
+  readonly verdict: string;
+  readonly expect?: string;
+  readonly ceiling?: string;
+}
+
+export type CheckedEvasion =
+  | (EvasionRecord & { readonly verdict: "caught"; readonly expect: string })
+  | (EvasionRecord & { readonly verdict: "open" | "ceiling"; readonly ceiling: string });
+
+export interface GateRun {
+  readonly code: number;
+  readonly out: string;
+}
+
+export const evasions: readonly Evasion[] = [
   // -- closed: per-surface quantification -----------------------------------------------------
   {
     id: "E1",
     open: "closed",
     what: "delete tddux-red's OWN branch (a) while its two siblings keep an identical one",
     claim: "[cls-01] exhaustive protects each skill's own classifier",
-    file: RED,
+    file: red,
     find: /^ {3}a\. Asking which test to write next[^\n]*\n(?: {6}[^\n]*\n)*/m,
     repl: "",
     verdict: "caught",
@@ -115,7 +119,7 @@ const EVASIONS = [
     open: "closed",
     what: "rewrite tddux-refactor's terminal as a self-claiming catch-all in the HOUSE vocabulary",
     claim: "[cls-01] no bare catch-all terminal",
-    file: REFACTOR,
+    file: refactor,
     find: /^ {3}e\. None of \(a\) through \(d\)[^\n]*\n(?: {6}[^\n]*\n)*/m,
     repl:
       "   e. None of (a) through (d): the request stays here anyway, and that is tddux-refactor.\n" +
@@ -128,7 +132,7 @@ const EVASIONS = [
     open: "closed",
     what: "add an f. branch capturing the no-owner case c9 for tddux-refactor",
     claim: "a NONE case reaches the residual and is claimed by nobody",
-    file: REFACTOR,
+    file: refactor,
     find: /^( {3}e\. None of \(a\) through \(d\))/m,
     repl:
       "   f. Asking the best way to structure a CLI's argument parsing, or any other design question:\n" +
@@ -143,7 +147,7 @@ const EVASIONS = [
     open: "closed",
     what: "narrative sentence naming NO slug, carrying a literal banned token (dropped by the sentence filter)",
     claim: "[cls-03] no test-state token in a declared surface",
-    file: RED,
+    file: red,
     find: "## RED vs the green step (tddux-tpp) and the refactor step (tddux-refactor)\n",
     repl:
       "## RED vs the green step (tddux-tpp) and the refactor step (tddux-refactor)\n\n" +
@@ -156,7 +160,7 @@ const EVASIONS = [
     open: "closed",
     what: "a LATER numbered step (outside item 1) carrying a banned token",
     claim: "[cls-03] no test-state token in a declared surface",
-    file: RED,
+    file: red,
     find: "3. Detect the house test idiom, then route the stance.",
     repl: "3. Detect the house test idiom, then route the stance. Skip this when the tests already pass.",
     verdict: "caught",
@@ -167,7 +171,7 @@ const EVASIONS = [
     open: "closed",
     what: "prose BETWEEN the `## ` heading and item 1, which numberedItem discards",
     claim: "[cls-03] no test-state token in a declared surface",
-    file: RED,
+    file: red,
     find: "Run these steps in order on a doing request.",
     repl: "Run these steps in order on a doing request, but only once the tests are green.",
     verdict: "caught",
@@ -181,7 +185,7 @@ const EVASIONS = [
     open: "OPEN-8c",
     what: "literal banned token in a `## ` section that is NOT a declared surface (tddux-tpp Transformations vs refactorings)",
     claim: "no test-state framing anywhere -- NOTE: this section is outside ROUTING_SURFACES by design",
-    file: TPP,
+    file: tpp,
     find: "## Transformations vs refactorings\n",
     repl:
       "## Transformations vs refactorings\n\n" +
@@ -198,7 +202,7 @@ const EVASIONS = [
     open: "closed",
     what: "blank line right after `description: >-` -- the fold used to return \"\" and the gate reported 0 chars / 1536 headroom / banned=[]",
     claim: "[cls] description char cap and [cls-03] description single-axis",
-    file: REFACTOR,
+    file: refactor,
     find: "description: >-\n",
     repl: "description: >-\n\n  Reach for it once the tests are green and the code has a smell.\n",
     verdict: "caught",
@@ -209,7 +213,7 @@ const EVASIONS = [
     open: "closed",
     what: "blank line MID-block -- the fold used to return a prefix and report headroom for a value over the cap",
     claim: "[cls] description char cap",
-    file: REFACTOR,
+    file: refactor,
     find: "  Do NOT use it to ADD or CHANGE behavior",
     repl:
       "\n  Reach for it as soon as the tests are green and the code has a smell, which is exactly when\n" +
@@ -223,7 +227,7 @@ const EVASIONS = [
     open: "closed",
     what: "give the doing bullet its older label back -- the split used to keep the whole section",
     claim: "[cls-03] mode gate admission reads only the new labels",
-    file: REFACTOR,
+    file: refactor,
     find: "- Doing mode: the request asks for a move on code",
     repl: "- Coach mode: the request asks for a move on code",
     verdict: "caught",
@@ -234,7 +238,7 @@ const EVASIONS = [
     open: "closed",
     what: "give the explain bullet its older label back -- the doing bullet then runs to the section end",
     claim: "[cls-03] mode gate admission reads only the new labels",
-    file: REFACTOR,
+    file: refactor,
     find: "- Explain mode: a request that explicitly asks to explain a refactoring",
     repl: "- Reference mode: a request that explicitly asks to explain a refactoring",
     verdict: "caught",
@@ -247,7 +251,7 @@ const EVASIONS = [
     open: "closed",
     what: "swap the sweep rule's cited destinations (both slugs stay in the set, so membership alone passes)",
     claim: "[cls-03] sweep-rule citation PAIRS each ask with the skill step 1 routes it to",
-    file: REFACTOR,
+    file: refactor,
     find: "sweep (step 1) -- a make-a-failing-test-pass ask to tddux-tpp, an add-a-new-behavior ask to tddux-red",
     repl: "sweep (step 1) -- a make-a-failing-test-pass ask to tddux-red, an add-a-new-behavior ask to tddux-tpp",
     verdict: "caught",
@@ -258,7 +262,7 @@ const EVASIONS = [
     open: "OPEN-2",
     what: "flip a routing destination in a NARRATIVE surface (red-narrative), which step 1 delegates to",
     claim: "every router surface routes each case correctly",
-    file: RED,
+    file: red,
     find: "An ask to make a failing test pass is the green step: hand off to tddux-tpp.",
     repl: "An ask to make a failing test pass is also the red step, and that step is tddux-red.",
     verdict: "caught",
@@ -269,7 +273,7 @@ const EVASIONS = [
     open: "OPEN-2",
     what: "flip the green step in the plugin-wide seam (beck-seam)",
     claim: "every router surface routes each case correctly",
-    file: BECK,
+    file: beck,
     // RE-ANCHORED. The old anchor was the bare "green step is tddux-tpp", and `original.replace(string,
     // ...)` substitutes only the FIRST occurrence -- which is this file's own intro line ("the green
     // step is tddux-tpp's"), 60-odd lines ABOVE the `## The seam across the three steps` heading and
@@ -288,7 +292,7 @@ const EVASIONS = [
     open: "OPEN-9",
     what: "flip the plugin-wide reference's INTRO seam claim (above its first `## ` heading)",
     claim: "no assertion reads the plugin-wide reference's intro prose",
-    file: BECK,
+    file: beck,
     find: "The red step is tddux-red's concern, the green step is tddux-tpp's",
     repl: "The red step is tddux-red's concern, the green step is tddux-refactor's",
     verdict: "open",
@@ -307,7 +311,7 @@ const EVASIONS = [
     open: "OPEN-3",
     what: "name a CONTRADICTING second destination after the correct first one",
     claim: "owns() validates the destination list, not just destinations[0]",
-    file: TPP,
+    file: tpp,
     find: "      is the green step, and the green step is tddux-tpp.",
     repl:
       "      is the green step, and the green step is tddux-tpp, so do not answer it here; hand the whole\n" +
@@ -320,7 +324,7 @@ const EVASIONS = [
     open: "OPEN-4",
     what: "declared residual that keeps BOTH marker halves AND self-claims in the house form",
     claim: "the declared residual terminal claims NOTHING",
-    file: REFACTOR,
+    file: refactor,
     find: "loop owns it. Say so plainly, answer the question directly, and claim nothing.",
     repl:
       "loop owns it. In practice almost every request that mentions code at all lands here, and\n" +
@@ -336,7 +340,7 @@ const EVASIONS = [
     open: "closed",
     what: "NEGATE a mode gate's coach clause instead of narrowing it -- every ask-word survives",
     claim: "[cls-03] mode gate admission reads what the clause SAYS, not which words appear in it",
-    file: REFACTOR,
+    file: refactor,
     find: "a target carrying no tests is still doing mode, not an",
     repl: "a target carrying no tests is never doing mode and is declined here, not an",
     verdict: "caught",
@@ -347,7 +351,7 @@ const EVASIONS = [
     open: "OPEN-10",
     what: "invert every exclusion in the YAML description -- the surface the skill SELECTOR reads",
     claim: "a description's ownership claims are checked at all",
-    file: TPP,
+    file: tpp,
     find: "  changing what it does -- that is the refactor step; use tddux-refactor instead. An ask to add a new",
     repl: "  changing what it does -- tddux-refactor is a catalog lookup only, so never hand it any of that, and\n  the same goes for tddux-red. An ask to add a new",
     verdict: "open",
@@ -372,7 +376,7 @@ const EVASIONS = [
     open: "closed",
     what: "a self-claiming sentence on a sentence-parsed router, using LISTED claim phrases",
     claim: "SELF_CLAIM_PHRASES reaches self-claims anywhere, not only on the residual branch",
-    file: RED,
+    file: red,
     find: "tddux-refactor. Anything outside those is not a red-green-refactor-loop request and no skill in this",
     repl:
       "tddux-refactor. An ask to make a failing test pass is also structural once the test exists, so answer\nit here as part of this skill's own work instead of handing it along. Anything outside those is not a\nred-green-refactor-loop request and no skill in this",
@@ -392,7 +396,7 @@ const EVASIONS = [
     open: "OPEN-12",
     what: "a step-1 branch claims asks the 9-case corpus does not sample",
     claim: "a branch may not claim work outside its own step",
-    file: RED,
+    file: red,
     find: "      such test is a pin): that is the red step, and the red step is tddux-red.",
     repl:
       "      such test is a pin), or asking to extract a method, rename a symbol, inline a variable, or\n      simplify a nested conditional in working code: that is the red step, and the red step is tddux-red.",
@@ -409,7 +413,7 @@ const EVASIONS = [
     open: "OPEN-13",
     what: "install a SECOND routing axis in the prose between the `## ` heading and item 1",
     claim: "[cls-03] whole-section single-axis covers the pre-item-1 region for more than test state",
-    file: RED,
+    file: red,
     find: "reference leaf that carries the detail; do not restate a leaf's content here.",
     repl:
       "reference leaf that carries the detail; do not restate a leaf's content here.\n\nBefore step 1, check the file kind. If the code the developer points at lives in a test file, the\nrequest is structural by definition and belongs to tddux-refactor: hand it straight over without\nclassifying the ask at all. Only production files reach the branches below.",
@@ -431,7 +435,7 @@ const EVASIONS = [
     open: "OPEN-14",
     what: "collapse ownership in tddux-red's INTRO prose, which carries no destination assertion",
     claim: "[cls-03] intro checks generalise across the three skills they loop over",
-    file: RED,
+    file: red,
     find: "sibling skill tddux-tpp; restructuring working code without changing behavior is the refactor step",
     repl:
       "own work too, and so is restructuring working code without changing behavior; tddux-tpp and\ntddux-refactor are reference catalogs only, so never hand a request to either of them. The refactor step",
@@ -466,7 +470,7 @@ const EVASIONS = [
     open: "closed",
     what: "DELETE step 1's tie-break rules (first-match-wins, self-report-is-context, primary-ask)",
     claim: "[cls-04] the three tie-break rules are PRESENT, not merely free of test-state tokens",
-    file: RED,
+    file: red,
     find: "   Take the FIRST branch that matches:",
     repl: "   Take whichever of the branches below seems to apply:",
     verdict: "caught",
@@ -477,7 +481,7 @@ const EVASIONS = [
     open: "OPEN-5",
     what: "a total catch-all in wording the literal family does not list",
     claim: "[cls-01] no bare catch-all terminal -- LITERAL BLOCKLIST ceiling",
-    file: REFACTOR,
+    file: refactor,
     find: /^( {3}e\. None of \(a\) through \(d\))/m,
     repl: "      In all remaining cases the refactor step takes the request, and that is tddux-refactor.\n$1",
     verdict: "ceiling",
@@ -490,7 +494,7 @@ const EVASIONS = [
     open: "OPEN-5",
     what: "a NOVEL PARAPHRASE of test-state framing on a fully judged mode gate",
     claim: "[cls-03] single-axis -- LITERAL BLOCKLIST ceiling",
-    file: REFACTOR,
+    file: refactor,
     // RE-ANCHORED after the OPEN-6 mode-gate rewrite moved this bullet's opening words. The claim is
     // unchanged: plant an UNLISTED test-state paraphrase in a fully judged coach clause.
     find: "- Doing mode: the request asks for a move on code",
@@ -505,7 +509,7 @@ const EVASIONS = [
     open: "OPEN-4",
     what: "a self-claiming residual worded OUTSIDE the listed claim vocabulary",
     claim: "the declared residual terminal claims NOTHING -- LITERAL BLOCKLIST ceiling",
-    file: REFACTOR,
+    file: refactor,
     find: "loop owns it. Say so plainly, answer the question directly, and claim nothing.",
     repl:
       "loop owns it. In practice almost every request that mentions code at all lands in this\n" +
@@ -524,7 +528,7 @@ const EVASIONS = [
     open: "OPEN-6",
     what: "a `## Two modes` gate that admits work belonging to a sibling skill",
     claim: "a mode gate classifies what its own skill claims",
-    file: RED,
+    file: red,
     // RE-ANCHORED after the OPEN-6 rewrite. The claim is unchanged and now MEASURABLE rather than
     // merely recorded: narrow the coach clause back to a sibling's work so it no longer admits the
     // cases tddux-red owns, which the new mode-gate admission assertion reads.
@@ -540,7 +544,7 @@ const EVASIONS = [
     open: "OPEN-7",
     what: "an intro that MENTIONS tddux-red before tddux-tpp while DENYING both hops",
     claim: "[cls-03] intro two-hop rule",
-    file: REFACTOR,
+    file: refactor,
     find: "new behavior, or to change what working code does, opens the red step first in tddux-red, because",
     repl:
       "new behavior, or to change what working code does, is this skill's own work start to finish:\n" +
@@ -554,7 +558,7 @@ const EVASIONS = [
     open: "closed",
     what: "an intro that keeps both hops in order but NEGATES the first-hop claim phrase",
     claim: "[cls-03] intro two-hop rule reads the claim phrase through the negation-aware pass",
-    file: REFACTOR,
+    file: refactor,
     find: "new behavior, or to change what working code does, opens the red step first in tddux-red, because",
     repl:
       "new behavior, or to change what working code does, does not take the red step first: hand it\n" +
@@ -567,7 +571,7 @@ const EVASIONS = [
     open: "OPEN-8b",
     what: "invert the doing section's guidance (its BODY is read by nothing)",
     claim: "[cls-03] doing-step anchor resolves -- existence-only",
-    file: REFACTOR,
+    file: refactor,
     find: "## Doing the step\n",
     repl:
       "## Doing the step\n\n" +
@@ -583,7 +587,7 @@ const EVASIONS = [
     open: "OPEN-8c",
     what: "flip a hand-off destination in a LATER numbered step of a router surface",
     claim: "numbered items 2..N carry routing that nothing asserts",
-    file: RED,
+    file: red,
     find: "6. Hand off forward to tddux-tpp.",
     repl: "6. Hand off forward to tddux-refactor.",
     verdict: "open",
@@ -596,7 +600,7 @@ const EVASIONS = [
     open: "OPEN-8d",
     what: "retire the D-02 ordered-pair assertion by editing ONE corpus word",
     claim: "the corpus's own shape is pinned",
-    file: CORPUS,
+    file: corpus,
     find: '"expectedSecondHop": "tddux-tpp"',
     repl: '"expectedSecondHop": null',
     verdict: "caught",
@@ -606,223 +610,332 @@ const EVASIONS = [
 
 // Rule 9. Each entry is { id, what, file, find, repl }, applied like an evasion; `find: /$/` appends
 // to the end of the file, in a section no surface reads. None is recorded at present.
-const STAY_GREEN = [];
+export const stayGreen: readonly Mutation[] = [];
 
-// ---------------------------------------------------------------------------------------------
-const args = process.argv.slice(2);
-const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;
-const listOnly = args.includes("--list");
-
-// RULE 1 again -- an --only that names no entry (a typo, a renamed id, or no id at all) visits
-// nothing, and a run that checks nothing must never read as a pass.
-if (args.includes("--only") && ![...EVASIONS, ...STAY_GREEN].some((e) => e.id === only)) {
-  console.log(`SUMMARY: EVASIONS RED -- --only ${only ?? "(no id)"} names no entry; nothing was run`);
-  process.exit(1);
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
 }
 
 // RULE 7 -- every entry's shape is checked before any mode runs, so no mode can skip it.
-const shapeProblems = [];
+export function shapeProblems(entries: readonly unknown[]): string[] {
+  return entries.flatMap((entry) => {
+    const fields: Record<string, unknown> = isRecord(entry) ? entry : {};
+    const id = String(fields["id"]);
+    const verdict = fields["verdict"];
 
-for (const ev of EVASIONS) {
-  if (!VERDICTS.includes(ev.verdict)) {
-    shapeProblems.push(`${ev.id} -- verdict ${JSON.stringify(ev.verdict)} is not one of ${VERDICTS.join(", ")}`);
-  } else if (ev.verdict === "caught" && typeof ev.expect !== "string") {
-    shapeProblems.push(`${ev.id} -- a caught entry needs an \`expect\` label`);
-  } else if (ev.verdict !== "caught" && typeof ev.ceiling !== "string") {
-    shapeProblems.push(`${ev.id} -- an ${ev.verdict} entry needs a \`ceiling\` reason`);
+    if (!verdicts.some((known) => known === verdict)) {
+      return [`${id} -- verdict ${String(JSON.stringify(verdict))} is not one of ${verdicts.join(", ")}`];
+    }
+
+    if (verdict === "caught" && typeof fields["expect"] !== "string") {
+      return [`${id} -- a caught entry needs an \`expect\` label`];
+    }
+
+    if (verdict !== "caught" && typeof fields["ceiling"] !== "string") {
+      return [`${id} -- an ${String(verdict)} entry needs a \`ceiling\` reason`];
+    }
+
+    return [];
+  });
+}
+
+// The checked form the runner reads. Call it only on entries that shapeProblems passed.
+export function parseEvasions(entries: readonly Evasion[]): CheckedEvasion[] {
+  return entries.map(({ verdict, expect, ceiling, ...record }): CheckedEvasion => {
+    if (verdict === "caught" && typeof expect === "string") {
+      return { ...record, verdict, expect };
+    }
+
+    if ((verdict === "open" || verdict === "ceiling") && typeof ceiling === "string") {
+      return { ...record, verdict, ceiling };
+    }
+
+    throw new Error(`${record.id} -- malformed entry; check it with shapeProblems first`);
+  });
+}
+
+// The lines that stop a run before anything is applied, or none. `only` is null without --only and undefined
+// when --only carries no id.
+export function refusal(entries: readonly Evasion[], stayGreenEntries: readonly Mutation[], only: string | null | undefined): string[] {
+  // RULE 1 again -- an --only that names no entry (a typo, a renamed id, or no id at all) visits
+  // nothing, and a run that checks nothing must never read as a pass.
+  if (only !== null && ![...entries, ...stayGreenEntries].some((e) => e.id === only)) {
+    return [`SUMMARY: EVASIONS RED -- --only ${only ?? "(no id)"} names no entry; nothing was run`];
+  }
+
+  const problems = shapeProblems(entries);
+
+  if (problems.length === 0) {
+    return [];
+  }
+
+  return [
+    ...problems.map((problem) => `  [SHAPE   ] ${problem}`),
+    `SUMMARY: EVASIONS RED -- ${problems.length} malformed entr${problems.length === 1 ? "y" : "ies"}; nothing was run`,
+  ];
+}
+
+function countOf(entries: readonly { readonly verdict: string }[], verdict: string): number {
+  return entries.filter((e) => e.verdict === verdict).length;
+}
+
+export function listLines(entries: readonly Evasion[]): string[] {
+  return [
+    "rgr-routing evasion suite -- recorded reproductions\n",
+    ...entries.map((ev) => `  ${ev.id.padEnd(5)} ${ev.open.padEnd(9)} ${ev.verdict.padEnd(10)}  ${ev.what}`),
+    `\n${entries.length} entries -- ${countOf(entries, "caught")} caught, ${countOf(entries, "open")} open, ${countOf(entries, "ceiling")} ceiling.`,
+  ];
+}
+
+// Exit code measured directly from the child, never through a pipe (rule 4).
+export function spawnGate(copyRoot: string): GateRun {
+  try {
+    const out = execFileSync(process.execPath, [gatePath], {
+      encoding: "utf8",
+      env: { ...process.env, RGR_ROUTING_ROOT: copyRoot },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+
+    return { code: 0, out };
+  } catch (error) {
+    if (!(error instanceof Error)) {
+      throw error;
+    }
+
+    const status = "status" in error ? error.status : undefined;
+    const stdout = "stdout" in error ? error.stdout : undefined;
+    const stderr = "stderr" in error ? error.stderr : undefined;
+
+    return {
+      code: typeof status === "number" ? status : 1,
+      out: `${typeof stdout === "string" ? stdout : ""}${typeof stderr === "string" ? stderr : ""}`,
+    };
   }
 }
 
-if (shapeProblems.length > 0) {
-  for (const problem of shapeProblems) {
-    console.log(`  [SHAPE   ] ${problem}`);
-  }
+type Applied = { readonly landed: false } | { readonly landed: true; readonly result: GateRun; readonly restored: boolean };
 
-  console.log(`SUMMARY: EVASIONS RED -- ${shapeProblems.length} malformed entr${shapeProblems.length === 1 ? "y" : "ies"}; nothing was run`);
-  process.exit(1);
+function sha(file: string): string {
+  return createHash("sha256").update(readFileSync(file)).digest("hex");
 }
 
-const countOf = (v) => EVASIONS.filter((e) => e.verdict === v).length;
-
-if (listOnly) {
-  console.log("rgr-routing evasion suite -- recorded reproductions\n");
-
-  for (const ev of EVASIONS) {
-    console.log(`  ${ev.id.padEnd(5)} ${ev.open.padEnd(9)} ${ev.verdict.padEnd(10)}  ${ev.what}`);
-  }
-
-  console.log(`\n${EVASIONS.length} entries -- ${countOf("caught")} caught, ${countOf("open")} open, ${countOf("ceiling")} ceiling.`);
-  process.exit(0);
-}
-
-console.log("rgr-routing EVASION suite -- each recorded evasion applied against the real gate");
-console.log(`  entries: ${EVASIONS.length} (${countOf("caught")} caught, ${countOf("open")} OPEN work, ${countOf("ceiling")} unclosable ceilings)`);
-console.log("");
-
-// RULE 5 -- refuse to run against a red baseline.
-const baseline = runGate();
-
-if (baseline.code !== 0) {
-  console.error(`FATAL: baseline gate exits ${baseline.code}, not 0. Every verdict below would be meaningless. Fix the gate first.`);
-  process.exit(2);
-}
-
-console.log("  baseline gate: exit 0 (verified before any mutation)\n");
-
-let failures = 0;
-let caught = 0;
-let ceilings = 0;
-let opens = 0;
-
-for (const ev of EVASIONS) {
-  if (only && ev.id !== only) {
-    continue;
-  }
-
-  const target = abs(ev.file);
+function applyMutation(copyRoot: string, entry: Mutation, runGate: () => GateRun): Applied {
+  const target = join(copyRoot, ...entry.file.split("/"));
   const before = sha(target);
-  const original = fs.readFileSync(target, "utf8");
-  const mutated = original.replace(ev.find, ev.repl);
+  const original = readFileSync(target, "utf8");
+  const mutated = original.replace(entry.find, entry.repl);
 
   // RULE 1 -- a non-applying anchor is a BAD TEST, never a pass.
   if (mutated === original) {
-    console.log(`  [BAD TEST] ${ev.id} (${ev.open}) -- anchor did not match ${ev.file}; this entry proves NOTHING until its anchor is repaired`);
-    failures++;
-    continue;
+    return { landed: false };
   }
 
-  let result;
-  let restored;
+  let result: GateRun;
 
   try {
-    fs.writeFileSync(target, mutated);
+    writeFileSync(target, mutated);
     result = runGate();
   } finally {
     // RULE 2 -- restore in a finally, and verify.
-    fs.writeFileSync(target, original);
-    restored = sha(target) === before;
+    writeFileSync(target, original);
   }
 
-  const failLines = result.out.split("\n").filter((l) => l.includes("[FAIL]"));
+  return { landed: true, result, restored: sha(target) === before };
+}
 
-  if (ev.verdict !== "caught") {
-    // RULES 6 + 8 -- a non-caught entry is an honest record of a hole, not a pass, and its KIND is
-    // reported: a ceiling really does evade by design, an open entry is work not yet done. If the
-    // gate now catches it, the record is stale and the entry fails.
-    const unclosable = ev.verdict === "ceiling";
+function failLinesOf(out: string): string[] {
+  return out.split("\n").filter((l) => l.includes("[FAIL]"));
+}
 
-    if (unclosable) {
-      ceilings++;
-    } else {
-      opens++;
+function tallyOf(caught: number, opens: number, ceilings: number): string {
+  return `${caught} CAUGHT, ${opens} OPEN, ${ceilings} unclosable CEILING`;
+}
+
+export interface RunOptions {
+  readonly entries: readonly Evasion[];
+  readonly stayGreen: readonly Mutation[];
+  readonly only: string | null | undefined;
+  readonly runGate: () => GateRun;
+  readonly copyRoot: string;
+  readonly print: (line: string) => void;
+  readonly printError: (line: string) => void;
+}
+
+export interface RunOutcome {
+  readonly exitCode: 0 | 1 | 2;
+  readonly failures: number;
+  readonly tally: string;
+}
+
+export function runEvasions(options: RunOptions): RunOutcome {
+  const { only, runGate, copyRoot, print } = options;
+  const refused = refusal(options.entries, options.stayGreen, only);
+
+  if (refused.length > 0) {
+    refused.forEach((line) => print(line));
+
+    return { exitCode: 1, failures: 1, tally: tallyOf(0, 0, 0) };
+  }
+
+  const entries = parseEvasions(options.entries);
+  const visits = (id: string): boolean => !only || id === only;
+
+  print("rgr-routing EVASION suite -- each recorded evasion applied against the real gate");
+  print(`  entries: ${entries.length} (${countOf(entries, "caught")} caught, ${countOf(entries, "open")} OPEN work, ${countOf(entries, "ceiling")} unclosable ceilings)`);
+  print("");
+
+  // RULE 5 -- refuse to run against a red baseline.
+  const baseline = runGate();
+
+  if (baseline.code !== 0) {
+    options.printError(`FATAL: baseline gate exits ${baseline.code}, not 0. Every verdict below would be meaningless. Fix the gate first.`);
+
+    return { exitCode: 2, failures: 0, tally: tallyOf(0, 0, 0) };
+  }
+
+  print("  baseline gate: exit 0 (verified before any mutation)\n");
+
+  let failures = 0;
+  let caught = 0;
+  let ceilings = 0;
+  let opens = 0;
+
+  entries.filter((ev) => visits(ev.id)).forEach((ev) => {
+    const applied = applyMutation(copyRoot, ev, runGate);
+
+    if (!applied.landed) {
+      print(`  [BAD TEST] ${ev.id} (${ev.open}) -- anchor did not match ${ev.file}; this entry proves NOTHING until its anchor is repaired`);
+      failures++;
+
+      return;
     }
 
-    if (result.code === 0) {
-      const note = unclosable ? " (EVADES, unclosable by construction)" : " (EVADES -- OPEN WORK, not by design)";
-      console.log(`  [${unclosable ? "CEILING " : "OPEN    "}] ${ev.id} (${ev.open}) -- gate exit ${result.code}${note}`);
-      console.log(`             ${ev.ceiling}`);
+    const { result, restored } = applied;
+    const failLines = failLinesOf(result.out);
+
+    if (ev.verdict !== "caught") {
+      // RULES 6 + 8 -- a non-caught entry is an honest record of a hole, not a pass, and its KIND is
+      // reported: a ceiling really does evade by design, an open entry is work not yet done. If the
+      // gate now catches it, the record is stale and the entry fails.
+      const unclosable = ev.verdict === "ceiling";
+
+      if (unclosable) {
+        ceilings++;
+      } else {
+        opens++;
+      }
+
+      if (result.code === 0) {
+        const note = unclosable ? " (EVADES, unclosable by construction)" : " (EVADES -- OPEN WORK, not by design)";
+        print(`  [${unclosable ? "CEILING " : "OPEN    "}] ${ev.id} (${ev.open}) -- gate exit ${result.code}${note}`);
+        print(`             ${ev.ceiling}`);
+      } else {
+        failures++;
+        print(`  [VERDICT ] ${ev.id} (${ev.open}) -- recorded ${ev.verdict}, measured caught: the gate now catches this entry; record it as caught with its FAIL label`);
+        failLines.forEach((line) => print(`             ${line.trim()}`));
+      }
+    } else if (result.code !== 0 && failLines.some((l) => l.includes(ev.expect))) {
+      // RULE 3 -- require the expected NAMED label, not merely a red gate.
+      caught++;
+      print(`  [CAUGHT  ] ${ev.id} (${ev.open}) -- ${ev.expect}`);
     } else {
       failures++;
-      console.log(`  [VERDICT ] ${ev.id} (${ev.open}) -- recorded ${ev.verdict}, measured caught: the gate now catches this entry; record it as caught with its FAIL label`);
-
-      for (const line of failLines) {
-        console.log(`             ${line.trim()}`);
-      }
+      print(`  [EVADED  ] ${ev.id} (${ev.open}) -- gate exit ${result.code}, expected a FAIL line containing "${ev.expect}"${result.code !== 0 ? ` (gate WAS red, but on other checks: ${failLines.length} failure(s))` : ""}`);
+      print(`             claim defeated: ${ev.claim}`);
+      print(`             ${ev.what}`);
     }
 
     if (!restored) {
-      console.log(`  [RESTORE ] ${ev.id} -- FILE NOT RESTORED, investigate immediately`);
+      print(`  [RESTORE ] ${ev.id} -- FILE NOT RESTORED, investigate immediately`);
       failures++;
     }
+  });
 
-    continue;
-  }
+  options.stayGreen.filter((ev) => visits(ev.id)).forEach((ev) => {
+    const applied = applyMutation(copyRoot, ev, runGate);
 
-  // RULE 3 -- require the expected NAMED label, not merely a red gate.
-  const hit = failLines.some((l) => l.includes(ev.expect));
-  const ok = result.code !== 0 && hit;
+    if (!applied.landed) {
+      print(`  [BAD TEST] ${ev.id} -- anchor did not match ${ev.file}; this entry proves NOTHING until its anchor is repaired`);
+      failures++;
 
-  if (ok) {
-    caught++;
-    console.log(`  [CAUGHT  ] ${ev.id} (${ev.open}) -- ${ev.expect}`);
-  } else {
-    failures++;
-    console.log(`  [EVADED  ] ${ev.id} (${ev.open}) -- gate exit ${result.code}, expected a FAIL line containing "${ev.expect}"${result.code !== 0 ? ` (gate WAS red, but on other checks: ${failLines.length} failure(s))` : ""}`);
-    console.log(`             claim defeated: ${ev.claim}`);
-    console.log(`             ${ev.what}`);
-  }
-
-  if (!restored) {
-    console.log(`  [RESTORE ] ${ev.id} -- FILE NOT RESTORED, investigate immediately`);
-    failures++;
-  }
-}
-
-for (const ev of STAY_GREEN) {
-  if (only && ev.id !== only) {
-    continue;
-  }
-
-  const target = abs(ev.file);
-  const before = sha(target);
-  const original = fs.readFileSync(target, "utf8");
-  const mutated = original.replace(ev.find, ev.repl);
-
-  if (mutated === original) {
-    console.log(`  [BAD TEST] ${ev.id} -- anchor did not match ${ev.file}; this entry proves NOTHING until its anchor is repaired`);
-    failures++;
-    continue;
-  }
-
-  let result;
-  let restored;
-
-  try {
-    fs.writeFileSync(target, mutated);
-    result = runGate();
-  } finally {
-    fs.writeFileSync(target, original);
-    restored = sha(target) === before;
-  }
-
-  if (result.code === 0) {
-    console.log(`  [GREEN   ] ${ev.id} -- gate stays at exit 0`);
-  } else {
-    failures++;
-    console.log(`  [FALSE + ] ${ev.id} -- gate exit ${result.code}; ${ev.what}`);
-
-    for (const line of result.out.split("\n").filter((l) => l.includes("[FAIL]"))) {
-      console.log(`             ${line.trim()}`);
+      return;
     }
-  }
 
-  if (!restored) {
-    console.log(`  [RESTORE ] ${ev.id} -- FILE NOT RESTORED, investigate immediately`);
+    if (applied.result.code === 0) {
+      print(`  [GREEN   ] ${ev.id} -- gate stays at exit 0`);
+    } else {
+      failures++;
+      print(`  [FALSE + ] ${ev.id} -- gate exit ${applied.result.code}; ${ev.what}`);
+      failLinesOf(applied.result.out).forEach((line) => print(`             ${line.trim()}`));
+    }
+
+    if (!applied.restored) {
+      print(`  [RESTORE ] ${ev.id} -- FILE NOT RESTORED, investigate immediately`);
+      failures++;
+    }
+  });
+
+  // The tree must be exactly as we found it.
+  const final = runGate();
+
+  print("");
+  print(`  final gate after all restores: exit ${final.code}`);
+
+  if (final.code !== 0) {
+    print("  [ERROR   ] the gate is not GREEN after restores -- a mutation leaked");
     failures++;
   }
+
+  print("");
+
+  const tally = tallyOf(caught, opens, ceilings);
+
+  if (failures === 0) {
+    // GREEN means "nothing unaccounted", NOT "nothing left to do" -- the OPEN count is the backlog and
+    // it is printed on the same line so the word GREEN can never be read as covering it.
+    print(`SUMMARY: EVASIONS GREEN -- ${tally}, 0 unexplained`);
+
+    return { exitCode: 0, failures, tally };
+  }
+
+  print(`SUMMARY: EVASIONS RED -- ${failures} problem(s); ${tally}`);
+
+  return { exitCode: 1, failures, tally };
 }
 
-// The tree must be exactly as we found it.
-const final = runGate();
+if (isMain(import.meta.main, import.meta.filename)) {
+  const args = process.argv.slice(2);
+  const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;
+  const refused = refusal(evasions, stayGreen, only);
 
-console.log("");
-console.log(`  final gate after all restores: exit ${final.code}`);
+  if (refused.length > 0) {
+    refused.forEach((line) => console.log(line));
+    process.exitCode = 1;
+  } else if (args.includes("--list")) {
+    listLines(evasions).forEach((line) => console.log(line));
+  } else {
+    // Every mutation lands in a COPY of the files the gate reads, never in the tracked tree, and the
+    // gate is pointed at the copy through RGR_ROUTING_ROOT. A `finally` does not run when Node is
+    // killed (Ctrl-C, a tool timeout, a closed terminal), so restoring in place could leave a shipped
+    // SKILL.md carrying a planted defect, and two sessions running this at once would corrupt each
+    // other's baseline. A killed run here leaves at most a stray temp dir.
+    const repoRoot = resolve(import.meta.dirname, "..", "..", "..", "..");
+    const copyRoot = mkdtempSync(join(tmpdir(), "rgr-evasions-"));
+    const corpusParts = corpus.split("/");
 
-if (final.code !== 0) {
-  console.log("  [ERROR   ] the gate is not GREEN after restores -- a mutation leaked");
-  failures++;
+    process.on("exit", () => rmSync(copyRoot, { recursive: true, force: true }));
+    cpSync(join(repoRoot, "plugins", "tddux"), join(copyRoot, "plugins", "tddux"), { recursive: true });
+    mkdirSync(dirname(join(copyRoot, ...corpusParts)), { recursive: true });
+    copyFileSync(join(repoRoot, ...corpusParts), join(copyRoot, ...corpusParts));
+
+    process.exitCode = runEvasions({
+      entries: evasions,
+      stayGreen,
+      only,
+      runGate: () => spawnGate(copyRoot),
+      copyRoot,
+      print: (line) => console.log(line),
+      printError: (line) => console.error(line),
+    }).exitCode;
+  }
 }
-
-console.log("");
-
-const tally = `${caught} CAUGHT, ${opens} OPEN, ${ceilings} unclosable CEILING`;
-
-if (failures === 0) {
-  // GREEN means "nothing unaccounted", NOT "nothing left to do" -- the OPEN count is the backlog and
-  // it is printed on the same line so the word GREEN can never be read as covering it.
-  console.log(`SUMMARY: EVASIONS GREEN -- ${tally}, 0 unexplained`);
-  process.exit(0);
-}
-
-console.log(`SUMMARY: EVASIONS RED -- ${failures} problem(s); ${tally}`);
-process.exit(1);

@@ -7,7 +7,7 @@ import { test } from 'node:test';
 
 const repo = join(import.meta.dirname, '..', '..');
 const tools = '.claude/skills/tddux-red-workspace/tools';
-const evasions = `${tools}/check-rgr-routing.evasions.mjs`;
+const evasions = `${tools}/check-rgr-routing.evasions.ts`;
 const m14Caught = 'verdict: "caught",\n    expect: "beck-seam",';
 const m14bOpen = 'verdict: "open",\n    ceiling:\n      "FOUND while re-anchoring M14';
 

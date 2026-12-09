@@ -457,7 +457,7 @@ function errorLine(stderr: string): string | undefined {
 }
 
 function shapeError(name: string): string {
-  return `Error: build-variants.mjs or routing-parse.mjs no longer exports ${name} in the expected shape`;
+  return `Error: build-variants.mjs no longer exports ${name} in the expected shape`;
 }
 
 for (const [name, source, error] of [
@@ -478,17 +478,6 @@ for (const [name, source, error] of [
     assert.deepEqual([status, errorLine(stderr)], [1, error]);
   });
 }
-
-test('the command line stops when keysOnTestState returns something other than a list of phrases', () => {
-  const copy = copyTree();
-
-  copy.run('build');
-  put(join(copy.workspace, 'tools', 'lib', 'routing-parse.mjs'), 'export function keysOnTestState() {\n  return [1];\n}\n');
-
-  const { status, stderr } = copy.run();
-
-  assert.deepEqual([status, errorLine(stderr)], [1, 'Error: keysOnTestState did not return a list of phrases']);
-});
 
 test('the command line prints the stale line and exits 1 when the source changes after the build', () => {
   const copy = copyTree();

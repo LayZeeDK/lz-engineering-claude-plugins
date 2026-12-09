@@ -101,21 +101,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { sectionBody } from "./lib/section-body.ts";
-import {
-  ROUTING_SURFACES,
-  destinationsIn,
-  foldedDescription,
-  introBody,
-  step1LeadIn,
-  covers,
-  owns,
-  isDeclaredResidual,
-  routesCase,
-  keysOnTestState,
-  affirmedPhrasesIn,
-  parseRoutingBranches,
-  RESIDUAL_MARKER_RE,
-} from "./lib/routing-parse.mjs";
+import { parseRoutingBranches } from "./lib/routing/branches.ts";
+import { covers, routesCase } from "./lib/routing/case-routing.ts";
+import { destinationsIn } from "./lib/routing/destinations.ts";
+import { foldedDescription, introBody, step1LeadIn } from "./lib/routing/regions.ts";
+import { routingSurfaces as ROUTING_SURFACES } from "./lib/routing/surfaces.ts";
+import { affirmedPhrasesIn, keysOnTestState, residualMarkerRe as RESIDUAL_MARKER_RE } from "./lib/routing/vocabulary.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // tools -> tddux-red-workspace -> skills -> .claude -> repo root. RGR_ROUTING_ROOT points the gate at
@@ -375,7 +366,7 @@ console.log("");
 // ---------------------------------------------------------------------------------------------
 
 // covers / owns / isDeclaredResidual and the pair-level quantifier routesCase now live in
-// lib/routing-parse.mjs and are imported. They used to be defined here and RESTATED by hand in the
+// lib/routing/case-routing.ts and are imported. They used to be defined here and RESTATED by hand in the
 // selftest, which is how the selftest's `coveredBy` came to run over one surface while this gate
 // pooled three -- proving a discrimination the gate did not have. One definition, two callers.
 

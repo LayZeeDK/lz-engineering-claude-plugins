@@ -10,6 +10,7 @@ import { dirname, join, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { isMain } from './lib/is-main.ts';
+import { keysOnTestState } from './lib/routing/vocabulary.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const builderPath = join(here, '..', 'variants', 'build-variants.mjs');
@@ -38,7 +39,7 @@ function exported<T>(module: Record<string, unknown>, name: string, guard: (valu
   const value = module[name];
 
   if (!guard(value)) {
-    throw new Error(`build-variants.mjs or routing-parse.mjs no longer exports ${name} in the expected shape`);
+    throw new Error(`build-variants.mjs no longer exports ${name} in the expected shape`);
   }
 
   return value;
@@ -46,18 +47,11 @@ function exported<T>(module: Record<string, unknown>, name: string, guard: (valu
 
 const builder = await loadModule(builderPath);
 const hashTree = exported(builder, 'hashTree', isFunction);
-const keysOnTestState = exported(await loadModule(join(here, 'lib', 'routing-parse.mjs')), 'keysOnTestState', isFunction);
 
-// The TEST_STATE_TOKENS phrases in `text` (routing-parse.mjs), the single-axis rule's banned routing conditions.
+// The test-state phrases in `text` (lib/routing/vocabulary.ts), the single-axis rule's banned routing conditions.
 function testStatePhrases(text: string): string[] {
   // Collapsing whitespace lets a phrase that a Markdown line wrap splits across indented lines still match.
-  const found: unknown = keysOnTestState(text.replace(/\s+/g, ' '));
-
-  if (!Array.isArray(found) || !found.every((phrase: unknown): phrase is string => typeof phrase === 'string')) {
-    throw new Error('keysOnTestState did not return a list of phrases');
-  }
-
-  return found;
+  return keysOnTestState(text.replace(/\s+/g, ' '));
 }
 
 function displayPath(rel: string): string {

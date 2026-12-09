@@ -14,7 +14,7 @@ on:
       - '.planning/REQUIREMENTS.md'
       - '.planning/milestones/*-REQUIREMENTS.md'
       - '.claude/skills/*-workspace/evals/**'
-      - '.claude/skills/tddux-red-workspace/tools/rgr-cases.json'
+      - '.claude/skills/tddux-red-workspace/tools/**'
       - '.claude/skills/tddux-red-workspace/e2e-rgr-routing/prompts/**'
       - '.claude/skills/tddux-red-workspace/stryker.base.ts'
       - '.claude/skills/tddux-refactor-workspace/stryker.base.ts'
@@ -109,7 +109,7 @@ jobs:
         run: |
           inputs=$(git ls-files -s -- tools/evals plugins evals README.md CHANGELOG.md .claude-plugin .planning/PROJECT.md \
             .planning/REQUIREMENTS.md '.planning/milestones/*-REQUIREMENTS.md' '.claude/skills/*-workspace/evals/*' \
-            .claude/skills/tddux-red-workspace/tools/rgr-cases.json .claude/skills/tddux-red-workspace/e2e-rgr-routing/prompts \
+            .claude/skills/tddux-red-workspace/tools .claude/skills/tddux-red-workspace/e2e-rgr-routing/prompts \
             .claude/skills/tddux-red-workspace/stryker.base.ts .claude/skills/tddux-refactor-workspace/stryker.base.ts \
             '.claude/skills/*-workspace/tools/lib/scaffold-phrases.mjs' '.claude/skills/*-workspace/tools/lib/section-body.mjs' \
             '.claude/skills/*-workspace/extract-samples.mjs' '.claude/skills/*-workspace/check-evals.mjs' \

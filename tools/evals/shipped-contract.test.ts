@@ -67,7 +67,7 @@ muirTestEach(['README.md', 'plugins/tddux/README.md', 'plugins/tddux/.claude-plu
 );
 
 test('the version lives in plugin.json only', () => {
-  assert.ok(folded('plugins/tddux/.claude-plugin/plugin.json').includes('"version": "0.0.3"'));
+  assert.ok(folded('plugins/tddux/.claude-plugin/plugin.json').includes('"version": "0.1.0"'));
   assert.ok(!folded('.claude-plugin/marketplace.json').includes('"version"'));
 });
 

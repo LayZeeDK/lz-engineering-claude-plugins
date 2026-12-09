@@ -10,7 +10,7 @@ Martin's Transformation Priority Premise for the green step, and `tddux-refactor
 (`/tddux:tddux-refactor`, added in lz-tdd@0.0.2) operationalizes Martin Fowler's
 *Refactoring* (2nd ed) and Joshua Kerievsky's *Refactoring to Patterns* for the refactor
 step. A third skill, `tddux-red` (`/tddux:tddux-red`), for the red (failing-test) step is in
-progress under tddux@0.0.3. In 0.0.3 the three skills do their step: each edits the code,
+progress under tddux@0.1.0. In 0.1.0 the three skills do their step: each edits the code,
 runs the tests and ends with one report line, and they hand off to each other until the
 request is done. Explaining TDD ideas and guiding a person through the cycle move to a
 fourth skill, `tddux-coach` (`/tddux:tddux-coach`), which never edits. It is for
@@ -24,7 +24,7 @@ failing test -- and runs the tests. Explaining the premise lives in `tddux-coach
 If everything else fails, this transformation-priority choice must be correct and
 usable.
 
-## Current Milestone: tddux@0.0.3 -- tddux-red Skill (RED phase)
+## Current Milestone: tddux@0.1.0 -- tddux-red Skill (RED phase)
 
 **Goal:** Add a third agent skill, `/tddux:tddux-red`, that does the RED step of
 red-green-refactor -- choosing, writing and running the next failing unit test, adaptively
@@ -68,7 +68,7 @@ refactor step). All 36 milestone requirements satisfied; milestone audit passed;
 Nyquist 11/11 compliant. Full detail archived at
 `.planning/milestones/lz-tdd@0.0.2-{ROADMAP,REQUIREMENTS,MILESTONE-AUDIT}.md`.
 
-**Next milestone:** tddux@0.0.3, in progress (see Current Milestone).
+**Next milestone:** tddux@0.1.0, in progress (see Current Milestone).
 
 **Delivered:**
 
@@ -161,7 +161,7 @@ lz-refactor catalogs, coach, distribution & evals (Phases 7-14, shipped lz-tdd@0
 
 <!-- Current scope. Hypotheses until shipped and validated. -->
 
-Active milestone: **tddux@0.0.3 -- `tddux-red` skill (RED phase)** (see Current Milestone above). Requirements are being defined in a fresh `.planning/REQUIREMENTS.md`. Deferred candidates still tracked as backlog: additional plugins, npm packaging/distribution, multi-language example sets beyond TypeScript, outside-in / acceptance / double-loop TDD (deferred out of 0.0.3), and the archived 0.0.2 Future Requirements (FUT-01 full Tidy First? tidyings catalog; FUT-02 multi-language examples; FUT-03 automated refactoring execution / codemods; FUT-04 split the Kerievsky layer into its own skill). Carried-forward tech-debt: add a reverse `tddux-tpp -> tddux-refactor` pointer on the next tddux-tpp edit (the seam is one-directional); when `tddux-red` ships, connect the `tddux-red -> tddux-tpp` seam and a reverse `tddux-tpp -> tddux-red` pointer.
+Active milestone: **tddux@0.1.0 -- `tddux-red` skill (RED phase)** (see Current Milestone above). Requirements are being defined in a fresh `.planning/REQUIREMENTS.md`. Deferred candidates still tracked as backlog: additional plugins, npm packaging/distribution, multi-language example sets beyond TypeScript, outside-in / acceptance / double-loop TDD (deferred out of 0.0.3), and the archived 0.0.2 Future Requirements (FUT-01 full Tidy First? tidyings catalog; FUT-02 multi-language examples; FUT-03 automated refactoring execution / codemods; FUT-04 split the Kerievsky layer into its own skill). Carried-forward tech-debt: add a reverse `tddux-tpp -> tddux-refactor` pointer on the next tddux-tpp edit (the seam is one-directional); when `tddux-red` ships, connect the `tddux-red -> tddux-tpp` seam and a reverse `tddux-tpp -> tddux-red` pointer.
 
 ### Out of Scope
 
@@ -172,12 +172,12 @@ Active milestone: **tddux@0.0.3 -- `tddux-red` skill (RED phase)** (see Current 
 - npm packaging/distribution -- git-based marketplace install is sufficient for 0.0.1
 - Deep language-specific guides beyond TypeScript examples -- agnostic principles + TS examples cover 0.0.1
 - Additional TDD skills under `lz-tdd` (e.g., test naming, triangulation) -- future skills, not 0.0.1
-- Outside-in / acceptance / double-loop TDD in `tddux-red` (tddux@0.0.3) -- deferred to a later milestone; unit RED first
+- Outside-in / acceptance / double-loop TDD in `tddux-red` (tddux@0.1.0) -- deferred to a later milestone; unit RED first
 - DHH's "TDD is dead" / test-induced design damage as a `tddux-red` source -- excluded by maintainer decision (hard ban)
 
 ## Context
 
-- **In progress (tddux@0.0.3, Phase 23):** `tddux-red`, `tddux-tpp` and `tddux-refactor` no longer only recommend: each does its step (edits the code, runs the tests, ends with a `RED:`, `GREEN:` or `REFACTOR:` line), and the three hand off to each other until the request is done. `tddux-coach` explains the ideas and guides a person through the cycle without editing.
+- **In progress (tddux@0.1.0, Phase 23):** `tddux-red`, `tddux-tpp` and `tddux-refactor` no longer only recommend: each does its step (edits the code, runs the tests, ends with a `RED:`, `GREEN:` or `REFACTOR:` line), and the three hand off to each other until the request is done. `tddux-coach` explains the ideas and guides a person through the cycle without editing.
 - **Last release (lz-tdd@0.0.2, shipped 2026-07-17):** the `lz-tdd` plugin shipped two dual-mode skills -- `lz-tpp` (green step) and `lz-refactor` (refactor step). lz-refactor bundles five reference catalogs (Fowler 62 refactorings + 24 smells + Ch.2 principles; Kerievsky 27; GoF 23 + 5 extra; Functional 19 idioms) with a unified smell taxonomy, a coach decision procedure, and no-oracle principle backing -- 178 Markdown files, `tsc --strict`-clean TS samples, `claude plugin validate . --strict` clean. All 36 milestone requirements satisfied; audit passed; Nyquist 11/11. Books present under git-ignored `.oracle/` (Fowler 2nd ed, Kerievsky, GoF) were sourced ONLY via the clean-room oracle/oracle-reviewer agents (DST-04).
 - **Prior state (lz-tdd@0.0.1 shipped 2026-07-04):** first public release -- marketplace + `lz-tdd` plugin + dual-mode `lz-tpp` skill, ~909 LOC under `plugins/`, MIT-licensed. All 24 requirements satisfied; evals 100%/100% trigger recall/specificity, 29/30 coaching.
 - Authoritative sources (from the brief):
@@ -187,13 +187,13 @@ Active milestone: **tddux@0.0.3 -- `tddux-red` skill (RED phase)** (see Current 
 - JS/TS tail-call caveat: ES6 proper tail calls are implemented only in JavaScriptCore (Safari); V8 (Node/Chrome) and SpiderMonkey (Firefox) do not optimize tail recursion. Recursion-based transformations therefore need stack-safe alternatives in JS/TS -- trampolines, generators-as-state-machines, Continuation-Passing Style (CPS) -- or a switch to the iterative transformation. The skill must teach this explicitly.
 - TPP subject matter: an ordered list of "transformations" (for example `{}->nil`, `nil->constant`, `constant->variable`, `statement->statements`, `unconditional->if`, `...->recursion`, `...->while`) applied simplest-first during TDD. Higher-priority (simpler) transformations are preferred to avoid premature complexity and to escape local maxima where a test forces a large leap.
 - Build tooling already installed: `skill-creator` plugin (create/optimize the skill and run evals), `plugin-dev` plugin (scaffold marketplace/plugin, validate structure).
-- 0.0.1 research artifacts archived to `.planning/milestones/lz-tdd@0.0.1-research/`: STACK, FEATURES (incl. canonical transformation list), ARCHITECTURE, PITFALLS, SUMMARY, and TPP-TYPESCRIPT.md (verified TCO status + trampoline/generator/CPS patterns + functional-vs-imperative decision guide for TPP-05/TPP-07). Fresh tddux@0.0.3 research lands in `.planning/research/`.
+- 0.0.1 research artifacts archived to `.planning/milestones/lz-tdd@0.0.1-research/`: STACK, FEATURES (incl. canonical transformation list), ARCHITECTURE, PITFALLS, SUMMARY, and TPP-TYPESCRIPT.md (verified TCO status + trampoline/generator/CPS patterns + functional-vs-imperative decision guide for TPP-05/TPP-07). Fresh tddux@0.1.0 research lands in `.planning/research/`.
 - Transcription tooling (local):
   - Primary: `node D:\projects\github\LayZeeDK\lz-cybernetics-ai-plugins\tools\youtube-to-markdown\youtube-to-markdown.mjs B93QezwTQpI --output <prefix>`
   - Fallback (if transcript quality is poor): markitdown CLI at `C:\Users\LarsGyrupBrinkNielse\AppData\Local\Temp\markitdown-mcp-npx\venv\Scripts\markitdown`
 - Naming (finalized 2026-07-02): repo `lz-engineering-claude-plugins` (plural), first plugin `lz-tdd`, first skill `lz-tpp` (`/lz-tdd:lz-tpp`). The physical folder rename and GitHub repo creation are complete; the working directory and `origin` remote both use `lz-engineering-claude-plugins`.
 - Renamed to TDDux (Phase 23.2, 2026-12-08): marketplace and plugin `tddux`, skills `tddux-red`, `tddux-tpp`,
-  `tddux-refactor` and `tddux-coach` (`/tddux:tddux-red` and so on), milestone label `tddux@0.0.3`; the published tags
+  `tddux-refactor` and `tddux-coach` (`/tddux:tddux-red` and so on), milestone label `tddux@0.1.0`; the published tags
   keep their names. The repository moves to `tddux/tddux` right after the milestone PR merges (hand-off in STATE.md
   pending todos); the local folder name and the milestone branch name stay.
 - Remote: https://github.com/LayZeeDK/lz-engineering-claude-plugins (created, public, owner `LayZeeDK`; `origin` wired, `main` in sync). `claude plugin marketplace add LayZeeDK/lz-engineering-claude-plugins` resolves and validates the marketplace and its `./plugins/lz-tdd` source.
@@ -231,6 +231,7 @@ Active milestone: **tddux@0.0.3 -- `tddux-red` skill (RED phase)** (see Current 
 | lz-tdd@0.0.3 scope = unit RED only; outside-in / acceptance / double-loop deferred | Keep `lz-red` lz-tpp-sized; avoid premature scope | Pending |
 | Skills perform their step; explaining and guiding move to `lz-tdd-coach` | Lars 2026-11-24 (D-01, D-14): "an agent using the skill makes the red/green/refactor step/changes automatically and keeps progressing between the TDD phases and cycles"; `lz-red`, `lz-tpp` and `lz-refactor` edit the code, run the tests and end with a `RED:` / `GREEN:` / `REFACTOR:` line, and `lz-tdd-coach` explains and guides without editing | Pending -- measured by the Phase 23 after run |
 | Rename to TDDux: plugin and marketplace `tddux`, skills `tddux-red` / `tddux-tpp` / `tddux-refactor` / `tddux-coach`, `TDDUX_` public and `_TDDUX_INTERNAL_` internal environment variables, milestone label `tddux@0.0.3` | Lars 2026-11-26 (the name mapping) and 2026-12-07 (answers to the Phase 23.2 research questions, recorded verbatim in 23.2-AFK-LOG.md); published tags, frozen history and other repositories' names keep their names | Pending -- Phase 23.2 |
+| Milestone and plugin version `tddux@0.1.0`, not 0.0.3 | Lars 2026-12-09, verbatim: "Rename the `tddux@0.0.3` milestone to `tddux@0.1.0` sine renaming the plugin and skills should definitely be considered a pre-release breaking change according to SemVer". `plugin.json`, CHANGELOG and the live planning labels say 0.1.0; phase records written before the ruling keep 0.0.3 | Done 2026-12-09 |
 
 ## Evolution
 

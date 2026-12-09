@@ -1,6 +1,6 @@
 ---
 gsd_state_version: "1.0"
-milestone: tddux@0.0.3
+milestone: tddux@0.1.0
 milestone_name: tddux-red Skill (RED phase) (Phases 15-22)
 current_phase: 23.2.1
 current_phase_name: Mutation score 100 for every milestone mutation config, measured in CI
@@ -24,9 +24,9 @@ progress:
 
 See: .planning/PROJECT.md (updated 2026-07-18 -- started milestone lz-tdd@0.0.3)
 
-**Core value:** `tddux-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next code transformation by TPP priority and runs the tests; explaining the premise lives in `tddux-coach`. lz-tdd@0.0.2 added `tddux-refactor` (refactor step); tddux@0.0.3 adds `tddux-red` (red step) to complete the loop.
+**Core value:** `tddux-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next code transformation by TPP priority and runs the tests; explaining the premise lives in `tddux-coach`. lz-tdd@0.0.2 added `tddux-refactor` (refactor step); tddux@0.1.0 adds `tddux-red` (red step) to complete the loop.
 **Current focus:** Phase 23.2.1 -- Mutation score 100 for every milestone mutation config, measured in CI
-**Milestone:** tddux@0.0.3 (tddux-red Skill, RED phase) -- planning (started 2026-07-18)
+**Milestone:** tddux@0.1.0 (tddux-red Skill, RED phase) -- planning (started 2026-07-18)
 
 ## Current Position
 
@@ -552,7 +552,7 @@ Recent decisions affecting current work:
 - 2026-11-24, closed by plan 23-07 (the todo now sits in `.planning/todos/completed/`
   as `2026-11-24-lz-refactor-reachability-fowler-sources-gof-line.md`): link the seven unreachable lz-refactor
   leaves, add a Fowler Sources section, fix the stale GoF line in PROJECT.md (field-triage C8, C9, E1).
-- 2026-11-28: before milestone tddux@0.0.3 completes, bring tools/evals (and any other code the milestone
+- 2026-11-28: before milestone tddux@0.1.0 completes, bring tools/evals (and any other code the milestone
   mutates) to a 100% mutation score, measured by the `Evals mutation` CI workflow, never by local heavy runs.
   Lars, verbatim: "1: The end result of milestone must have a 100% mutation test score. Heavy mutation test runs
   should be delegated to CI." First score 77.40 (CI run 46141636201 on 0533f88: 629 Survived, 177 NoCoverage).
@@ -1062,7 +1062,7 @@ Superseded Open next (2026-07-16): /gsd-audit-milestone lz-tdd@0.0.2 (user-scope
 
 ## Operator Next Steps
 
-- Milestone tddux@0.0.3 close order after phase 23.2 (Lars, 2026-12-07, verbatim "1: OK" to swapping mutation
+- Milestone tddux@0.1.0 close order after phase 23.2 (Lars, 2026-12-07, verbatim "1: OK" to swapping mutation
   testing ahead of the review round): (1) `/gsd-audit-milestone` and any gap phases; (2) mutation testing to 100 in
   the Evals mutation CI workflow; (3) the `/lars-review` round over the final code (`/thermos`,
   `/open-code-review:delegate-review`, `/security-review`, `/security-audit:security-audit`); (4) a last CI run so the

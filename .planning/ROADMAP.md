@@ -4,7 +4,7 @@
 
 - [SHIPPED] **lz-tdd@0.0.1 First Release** -- Phases 1-5 (shipped 2026-07-04)
 - [SHIPPED] **lz-tdd@0.0.2 lz-refactor Skill (Fowler + Kerievsky)** -- Phases 6-14 (shipped 2026-07-17)
-- [IN PROGRESS] **tddux@0.0.3 tddux-red Skill (RED phase)** -- Phases 15-22 (8 of 9 complete; Phases 15-21 done 2026-08-03, Phase 22 added 2026-08-03 to close the three-way classifier before the milestone ships. PR #3 open and held for it.)
+- [IN PROGRESS] **tddux@0.1.0 tddux-red Skill (RED phase)** -- Phases 15-22 (8 of 9 complete; Phases 15-21 done 2026-08-03, Phase 22 added 2026-08-03 to close the three-way classifier before the milestone ships. PR #3 open and held for it.)
 
 ## Phases
 
@@ -50,7 +50,7 @@ Full phase detail archived at `.planning/milestones/lz-tdd@0.0.2-ROADMAP.md`
 
 </details>
 
-### [IN PROGRESS] tddux@0.0.3 tddux-red Skill (RED phase) (Phases 15-22)
+### [IN PROGRESS] tddux@0.1.0 tddux-red Skill (RED phase) (Phases 15-22)
 
 **Milestone Goal:** Add a third dual-mode agent skill, `/tddux:tddux-red`, that coaches the
 RED step of red-green-refactor -- choosing and writing the next failing unit test well,
@@ -317,13 +317,13 @@ snippets).
 | 12. Autonomous multi-round refactoring for whole-package sweeps | lz-tdd@0.0.2 | 3/3 | Complete | 2026-07-14 |
 | 13. lz-refactor vs base Opus eval: book authenticity & correctness | lz-tdd@0.0.2 | 5/5 | Complete | 2026-07-15 |
 | 14. Compare lz-refactor to mattpocock-skills code-review skill | lz-tdd@0.0.2 | 5/5 | Complete | 2026-07-15 |
-| 15. lz-red Skill Scaffold & Description Boundary | tddux@0.0.3 | 1/1 | Complete    | 2026-07-18 |
-| 16. Source Distillation & Core RED References | tddux@0.0.3 | 3/3 | Complete    | 2026-07-19 |
-| 17. Assertion Design, Stance Router & TS/Vitest Mechanics | tddux@0.0.3 | 6/6 | Complete   | 2026-07-19 |
-| 18. Coach Procedure & lz-tpp Seam Wiring | tddux@0.0.3 | 6/6 | Complete    | 2026-07-20 |
-| 19. Distribution & Hygiene | tddux@0.0.3 | 3/3 | Complete    | 2026-07-20 |
-| 20. Skill-Effectiveness Evals | tddux@0.0.3 | 3/3 | Complete    | 2026-07-21 |
-| 21. Applied RED Eval in Real OSS Repos (multi-dimensional, 3-arm) | tddux@0.0.3 | 4/4 | Complete    | 2026-07-23 |
+| 15. lz-red Skill Scaffold & Description Boundary | tddux@0.1.0 | 1/1 | Complete    | 2026-07-18 |
+| 16. Source Distillation & Core RED References | tddux@0.1.0 | 3/3 | Complete    | 2026-07-19 |
+| 17. Assertion Design, Stance Router & TS/Vitest Mechanics | tddux@0.1.0 | 6/6 | Complete   | 2026-07-19 |
+| 18. Coach Procedure & lz-tpp Seam Wiring | tddux@0.1.0 | 6/6 | Complete    | 2026-07-20 |
+| 19. Distribution & Hygiene | tddux@0.1.0 | 3/3 | Complete    | 2026-07-20 |
+| 20. Skill-Effectiveness Evals | tddux@0.1.0 | 3/3 | Complete    | 2026-07-21 |
+| 21. Applied RED Eval in Real OSS Repos (multi-dimensional, 3-arm) | tddux@0.1.0 | 4/4 | Complete    | 2026-07-23 |
 
 ### Phase 22: Three-way classifier correctness (lz-refactor + lz-red)
 
@@ -862,4 +862,4 @@ Plans:
 - [ ] TBD (promote with /gsd:review-backlog when ready)
 
 ---
-*Roadmap created: 2026-07-02 | lz-tdd@0.0.1 shipped: 2026-07-04 | lz-tdd@0.0.2 shipped: 2026-07-17 | lz-tdd@0.0.3 roadmap added: 2026-07-18 (Phases 15-20); Phase 21 (applied eval) inserted 2026-07-22. Per-milestone phase detail lives in `.planning/milestones/`. | Milestone label renamed to tddux@0.0.3: 2026-12-08 (Phase 23.2).*
+*Roadmap created: 2026-07-02 | lz-tdd@0.0.1 shipped: 2026-07-04 | lz-tdd@0.0.2 shipped: 2026-07-17 | lz-tdd@0.0.3 roadmap added: 2026-07-18 (Phases 15-20); Phase 21 (applied eval) inserted 2026-07-22. Per-milestone phase detail lives in `.planning/milestones/`. | Milestone label renamed to tddux@0.1.0: 2026-12-08 (Phase 23.2).*

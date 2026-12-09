@@ -1,11 +1,11 @@
-# Requirements: tddux -- tddux@0.0.3 (tddux-red)
+# Requirements: tddux -- tddux@0.1.0 (tddux-red)
 
 **Defined:** 2026-07-18
 **Core Value:** tddux-red helps Claude choose and write the next failing unit test well during red-green-refactor TDD -- adaptively matching the codebase's testing stance -- then hands off to tddux-tpp for the green step. It completes the red-green-refactor loop alongside tddux-tpp (green) and tddux-refactor (refactor).
 
-## tddux@0.0.3 Requirements
+## tddux@0.1.0 Requirements
 
-Requirements for milestone tddux@0.0.3. Each maps to a roadmap phase. Grounded in the locked literature (Beck, R.C. Martin, Metz + Owen, Bernhardt, Khorikov, Feathers, Ian Cooper, North, Wake, Osherove; GOOS counterpoint; DHH hard-banned).
+Requirements for milestone tddux@0.1.0. Each maps to a roadmap phase. Grounded in the locked literature (Beck, R.C. Martin, Metz + Owen, Bernhardt, Khorikov, Feathers, Ian Cooper, North, Wake, Osherove; GOOS counterpoint; DHH hard-banned).
 
 ### Skill scaffold and boundary (SKL)
 
@@ -61,7 +61,7 @@ Requirements for milestone tddux@0.0.3. Each maps to a roadmap phase. Grounded i
 
 ### Distribution and hygiene (DST)
 
-- [x] **DST-01**: `plugin.json` bumped to 0.0.3; README + CHANGELOG document tddux-red as the RED step completing the three-skill red-green-refactor loop; the marketplace listing names all three skills.
+- [x] **DST-01**: `plugin.json` bumped to 0.0.3 (0.1.0 since Lars's 2026-12-09 renumbering); README + CHANGELOG document tddux-red as the RED step completing the three-skill red-green-refactor loop; the marketplace listing names all three skills.
 - [x] **DST-02**: The repo passes `claude plugin validate . --strict`; the plugin-validator and skill-reviewer agents both PASS on tddux-red.
 - [x] **DST-03**: Hygiene -- ASCII-only shipped tree; no verbatim book prose or talk transcripts (own-words, DST-04 clean-room via git-ignored `.oracle/`); maintainer work-email absent (allowlist-inversion); all TypeScript samples tsc --strict-clean.
 
@@ -159,8 +159,8 @@ Deferred to a later tddux release. Tracked, not in this roadmap.
   8 in total.
 - **FUT-TAXONOMY-SHARED**: relocate the archived test-double taxonomy into the plugin as ONE plugin-wide
   shared reference at `plugins/tddux/references/`. The subject is `.planning/research/test-double-taxonomy.md`
-  today; a milestone close relocates it, so after `tddux@0.0.3` closes expect it at
-  `.planning/milestones/tddux@0.0.3-research/test-double-taxonomy.md`, following the
+  today; a milestone close relocates it, so after `tddux@0.1.0` closes expect it at
+  `.planning/milestones/tddux@0.1.0-research/test-double-taxonomy.md`, following the
   `.planning/milestones/lz-tdd@0.0.1-research/` precedent already on disk. Cite it as INLINE CODE carrying
   the `${CLAUDE_PLUGIN_ROOT}` variable, never as a Markdown link -- guard N2 existsSync-checks any target it
   classifies as `relative`, and a variable-prefixed path is classified relative yet can never resolve on
@@ -199,7 +199,7 @@ Deferred to a later tddux release. Tracked, not in this roadmap.
 
 ## Out of Scope
 
-Explicitly excluded from tddux@0.0.3. Documented to prevent scope creep.
+Explicitly excluded from tddux@0.1.0. Documented to prevent scope creep.
 
 | Feature | Reason |
 |---------|--------|
@@ -279,7 +279,7 @@ Which phases cover which requirements. Populated during roadmap creation.
 
 **Coverage:**
 
-- tddux@0.0.3 requirements: 57 total (33 through Phase 22, EVH-01..12 from 22.1, AGD-01..12 from 23; recounted by the 2026-12-08 milestone audit)
+- tddux@0.1.0 requirements: 57 total (33 through Phase 22, EVH-01..12 from 22.1, AGD-01..12 from 23; recounted by the 2026-12-08 milestone audit)
 - Mapped to phases: 57
 - Unmapped: 0
 

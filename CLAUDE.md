@@ -13,7 +13,7 @@ Martin's Transformation Priority Premise for the green step, and `tddux-refactor
 (`/tddux:tddux-refactor`, added in lz-tdd@0.0.2) operationalizes Martin Fowler's
 *Refactoring* (2nd ed) and Joshua Kerievsky's *Refactoring to Patterns* for the refactor
 step. A third skill, `tddux-red` (`/tddux:tddux-red`), for the red (failing-test) step is in
-progress under tddux@0.0.3. In 0.0.3 the three skills do their step: each edits the code,
+progress under tddux@0.1.0. In 0.1.0 the three skills do their step: each edits the code,
 runs the tests and ends with one report line, and they hand off to each other until the
 request is done. Explaining TDD ideas and guiding a person through the cycle move to a
 fourth skill, `tddux-coach` (`/tddux:tddux-coach`), which never edits. It is for

@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [tddux@0.0.3] - Unreleased
+## [tddux@0.1.0] - Unreleased
 
 Adds the `tddux-red` skill (`/tddux:tddux-red`) to the `tddux` plugin for the red step of
 red-green-refactor TDD, and changes `tddux-tpp` and `tddux-refactor` so that all three step skills
@@ -13,9 +13,9 @@ do their step: each one edits the code, runs the tests, and ends with one report
 `tddux-red`, `tddux-tpp` and `tddux-refactor` hand off to each other -- red, green, refactor, then
 the next test -- until the request is done. Explaining the ideas and guiding a person
 through the cycle move to the new `tddux-coach` skill (`/tddux:tddux-coach`). The
-plugin manifest moves to version 0.0.3. The plugin, its skills and the marketplace are renamed
-to TDDux, which changes every install and command; see "Moving an existing install" in the
-README.
+plugin manifest moves to version 0.1.0. The plugin, its skills and the marketplace are renamed
+to TDDux, which changes every install and command, so this release raises the minor version; see
+"Moving an existing install" in the README.
 
 ### Added
 
@@ -49,7 +49,7 @@ README.
 - **Anti-pattern and Test Desiderata references**: the over-mocking and test-per-class
   anti-pattern and a Test Desiderata tradeoff lens, each bundled as a reference file and
   linked, not inlined.
-- **Manifest and docs**: `tddux` manifest bumped to 0.0.3 with a description of the four
+- **Manifest and docs**: `tddux` manifest bumped to 0.1.0 with a description of the four
   skills and RED-phase keywords; `README.md` documents `tddux-red` and `tddux-coach`
   alongside `tddux-tpp` and `tddux-refactor`.
 
@@ -140,6 +140,6 @@ plugin and its dual-mode `lz-tpp` skill (`/lz-tdd:lz-tpp`).
   TCO-safe recursion patterns (trampoline, generator-as-state-machine, CPS).
 - **Distribution**: root `README.md` (install and usage) and an MIT `LICENSE`.
 
-[tddux@0.0.3]: https://github.com/tddux/tddux/releases/tag/tddux%400.0.3
+[tddux@0.1.0]: https://github.com/tddux/tddux/releases/tag/tddux%400.1.0
 [lz-tdd@0.0.2]: https://github.com/tddux/tddux/releases/tag/lz-tdd%400.0.2
 [lz-tdd@0.0.1]: https://github.com/tddux/tddux/releases/tag/lz-tdd%400.0.1

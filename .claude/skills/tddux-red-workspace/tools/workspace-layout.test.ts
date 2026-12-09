@@ -5,7 +5,13 @@ import { test } from 'node:test';
 
 // The split routing checkers, as workspace-relative paths: an entry file, or a folder that stands for every non-test
 // .ts file directly in it. Each file stays under 500 lines and keeps planning ids out of its comments.
-export const splitCheckers = ['tools/check-red-references.ts', 'tools/red-references', 'tools/lib/routing'] as const;
+export const splitCheckers = [
+  'tools/check-red-references.ts',
+  'tools/red-references',
+  'tools/lib/routing',
+  'tools/check-rgr-routing.ts',
+  'tools/routing-gate',
+] as const;
 
 interface SourceFile {
   readonly path: string;

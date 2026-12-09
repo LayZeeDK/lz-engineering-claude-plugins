@@ -42,6 +42,10 @@ jobs:
             config: src
             shard: routing
             mutate: 'tools/lib/routing/*.ts,!**/*.test.ts'
+          - workspace: tddux-red-workspace
+            config: src
+            shard: gate
+            mutate: 'tools/routing-gate/*.ts,!**/*.test.ts'
           - { workspace: tddux-red-workspace, config: test-code, shard: all, mutate: '' }
           - { workspace: tddux-refactor-workspace, config: src, shard: all, mutate: '' }
           - { workspace: tddux-refactor-workspace, config: test-code, shard: all, mutate: '' }

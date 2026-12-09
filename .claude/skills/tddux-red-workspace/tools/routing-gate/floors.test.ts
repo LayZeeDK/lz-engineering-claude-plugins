@@ -1,0 +1,144 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { formatLine } from '../lib/report.ts';
+import { parseRoutingBranches } from '../lib/routing/branches.ts';
+import type { RoutingCase } from '../lib/routing/case-routing.ts';
+import { type RoutingSurface, routingSurfaces } from '../lib/routing/surfaces.ts';
+import { buildContext } from './context.ts';
+import { corpusFloor, corpusFloorOk, corpusFloorReasons, coverageFloor, scanFloor, scanFloorOk } from './floors.ts';
+
+const pristine = [
+  '# Fixture coach',
+  '',
+  '## Decision procedure',
+  '',
+  '1. Classify the request by what the developer is asking for.',
+  '   a. Asking what test to write next -> the red step. That is tddux-red.',
+  '   b. None of the above: this is not a red-green-refactor-loop request; no skill in this loop owns it.',
+  '',
+  '## Two modes',
+  '',
+  '- Doing mode: the request names code and asks which refactoring to apply.',
+].join('\n');
+
+const router: RoutingSurface = {
+  id: 'fixture-router',
+  file: 'fixture/coach.md',
+  heading: 'Decision procedure',
+  kind: 'router',
+  owner: 'tddux-refactor',
+  parseMode: 'lettered',
+  variantScope: 'all',
+};
+
+const modeGate: RoutingSurface = { ...router, id: 'fixture-modes', heading: 'Two modes', kind: 'mode-gate', parseMode: 'sentences' };
+
+const kase = (id: string, expectedOwner: string, expectedSecondHop: string | null, matchTokens: readonly string[]): RoutingCase => ({
+  id,
+  expectedOwner,
+  expectedSecondHop,
+  matchTokens,
+});
+
+const fixtureCases = [
+  kase('f1', 'tddux-refactor', null, ['finished', 'test pass', 'what now']),
+  kase('f2', 'tddux-red', 'tddux-tpp', ['add a new behavior']),
+  kase('f3', 'NONE', null, ['argument parsing']),
+];
+
+const parseWith = (text: string) => (surface: RoutingSurface) => parseRoutingBranches(text, surface);
+
+test('mutation 8 the corpus floor holds on the fixture corpus', () => {
+  assert.equal(corpusFloorOk(fixtureCases), true);
+});
+
+test('mutation 8 an EMPTIED corpus fails the corpus floor', () => {
+  assert.equal(corpusFloorOk([]), false);
+});
+
+test('mutation 8 a case with no usable matchTokens fails the corpus floor', () => {
+  assert.equal(corpusFloorOk([...fixtureCases, kase('fx', 'tddux-red', null, ['  '])]), false);
+});
+
+test('the corpus floor fails without exactly three step-1 procedures', () => {
+  assert.deepEqual(
+    [corpusFloorOk(fixtureCases, routingSurfaces.filter((s) => s.id !== 'tpp-step1')), corpusFloorOk(fixtureCases, [...routingSurfaces, { ...router, id: 'extra-step1' }])],
+    [false, false],
+  );
+});
+
+test('mutation 8 the scan floor holds on the fixture surfaces', () => {
+  assert.equal(scanFloorOk([router, modeGate], parseWith(pristine)), true);
+});
+
+test('mutation 8 an EMPTIED surface list fails the scan floor', () => {
+  assert.equal(scanFloorOk([], parseWith(pristine)), false);
+});
+
+test('mutation 8 a surface whose text vanished fails the scan floor', () => {
+  assert.deepEqual([scanFloorOk([router], parseWith('')), scanFloorOk([router, modeGate], parseWith(pristine.replace('## Two modes', '## Moved')))], [false, false]);
+});
+
+test('corpusFloorReasons names every broken claim, in order', () => {
+  assert.deepEqual(corpusFloorReasons([], []), [
+    'corpus carries zero cases',
+    'surface list is empty',
+    'expected 3 step-1 router surfaces, found 0',
+    "expected exactly 1 no-owner case (D-01's declared residual), found 0",
+    'expected exactly 1 ordered two-hop case (D-02), found 0 -- the ordered-pair arm of owns() is untested without it',
+  ]);
+  assert.deepEqual(
+    corpusFloorReasons(
+      [
+        kase('a', 'NONE', 'tddux-tpp', ['x']),
+        kase('b', 'NONE', 'nobody', ['', ' ']),
+        kase('c', 'tddux-blue', null, ['y']),
+      ],
+      routingSurfaces,
+    ),
+    [
+      'case(s) with no usable matchTokens: b',
+      "expected exactly 1 no-owner case (D-01's declared residual), found 2 [a, b]",
+      'expected exactly 1 ordered two-hop case (D-02), found 2 [a, b] -- the ordered-pair arm of owns() is untested without it',
+      'expectedOwner outside [tddux-red | tddux-tpp | tddux-refactor | NONE]: c:tddux-blue',
+      'expectedSecondHop outside [tddux-red | tddux-tpp | tddux-refactor]: b:nobody',
+    ],
+  );
+});
+
+test('the corpus floor row names the counts and the two pinned cases, or the reasons', () => {
+  const context = (cases: readonly RoutingCase[]) => buildContext({ corpusShown: '', cases, surfaces: routingSurfaces, texts: new Map() });
+
+  assert.deepEqual(
+    [corpusFloor(context(fixtureCases)).map(formatLine), corpusFloor(context([])).map(formatLine)[0]?.slice(0, 60)],
+    [
+      [
+        '  [PASS] [cls] corpus floor -- cases loaded with non-empty matchTokens, declared shape intact, over a non-empty surface list -- 3 cases, 11 surfaces, 3 step-1 procedures, 1 no-owner case (f3), 1 ordered two-hop (f2)',
+        '',
+      ],
+      '  [FAIL] [cls] corpus floor -- cases loaded with non-empty m',
+    ],
+  );
+});
+
+test('the scan floor prints one row per surface, with the branch count or the reason', () => {
+  const context = buildContext({ corpusShown: '', cases: [], surfaces: [router, modeGate], texts: new Map([['fixture/coach.md', pristine.replace('## Two modes', '## Moved')]]) });
+
+  assert.deepEqual(scanFloor(context).map(formatLine), [
+    '[cls] scan floor -- every declared surface parses to at least one branch',
+    '  [PASS] [cls] scan floor -- fixture-router -- 2 branch(es) from fixture/coach.md',
+    '  [FAIL] [cls] scan floor -- fixture-modes -- heading absent -- no "## Two modes" line in this file (fixture/coach.md)',
+    '',
+  ]);
+});
+
+test('the coverage floor pins the measured cases of each free router', () => {
+  assert.deepEqual(coverageFloor, {
+    'refactor-narrative': ['c3', 'c4', 'c5', 'c6'],
+    'red-narrative': ['c3', 'c4', 'c5', 'c6'],
+    'tpp-narrative': ['c3', 'c4', 'c5', 'c6'],
+    'laws-classify': ['c1', 'c3', 'c4', 'c5', 'c6'],
+    'beck-seam': ['c1', 'c3', 'c4', 'c5', 'c6'],
+  });
+});

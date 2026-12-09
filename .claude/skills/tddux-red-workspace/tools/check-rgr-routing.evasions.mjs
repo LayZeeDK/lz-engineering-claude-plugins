@@ -2,7 +2,7 @@
 // ---------------------------------------------------------------------------------------------
 // check-rgr-routing.evasions.mjs -- the routing gate's ADVERSARIAL suite.
 //
-// WHAT THIS IS. Every entry below is a MEASURED evasion of `check-rgr-routing.mjs`: a concrete edit
+// WHAT THIS IS. Every entry below is a MEASURED evasion of `check-rgr-routing.ts`: a concrete edit
 // to a tracked file that introduces the defect one of the gate's headline claims names. Each was found
 // by a human review reading the files, never by the gate. This file applies each one, runs the real
 // gate, and asserts the expected outcome.
@@ -59,7 +59,7 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..", "..", "..");
-const GATE = path.join(here, "check-rgr-routing.mjs");
+const GATE = path.join(here, "check-rgr-routing.ts");
 const CORPUS = ".claude/skills/tddux-red-workspace/tools/rgr-cases.json";
 
 // Every mutation lands in a COPY of the files the gate reads, never in the tracked tree, and the

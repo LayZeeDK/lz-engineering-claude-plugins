@@ -2,8 +2,6 @@
 .claude/skills/tddux-red-workspace/grade-routing.mjs
 .claude/skills/tddux-red-workspace/selfcheck-routing.mjs
 .claude/skills/tddux-red-workspace/tools/check-rgr-routing.evasions.mjs
-.claude/skills/tddux-red-workspace/tools/check-rgr-routing.mjs
-.claude/skills/tddux-red-workspace/tools/check-rgr-routing.selftest.mjs
 .claude/skills/tddux-red-workspace/treatment/build-treatment.mjs
 .claude/skills/tddux-red-workspace/variants/build-variants.mjs
 .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.mjs

@@ -584,16 +584,28 @@ export const evasions: readonly Evasion[] = [
   },
   {
     id: "M11",
-    open: "OPEN-8c",
+    open: "closed",
     what: "flip a hand-off destination in a LATER numbered step of a router surface",
     claim: "numbered items 2..N carry routing that nothing asserts",
     file: red,
     find: "6. Hand off forward to tddux-tpp.",
     repl: "6. Hand off forward to tddux-refactor.",
-    verdict: "open",
+    verdict: "caught",
+    expect: "forward handoff -- tddux-red",
+  },
+  {
+    id: "M11b",
+    open: "OPEN-8c",
+    what: "flip the same hand-off destination in wording outside the phrase the forward-handoff rule reads",
+    claim: "[cls-01] forward handoff -- LITERAL PHRASE ceiling",
+    file: red,
+    find: "6. Hand off forward to tddux-tpp.",
+    repl: "6. Pass the test on to tddux-refactor.",
+    verdict: "ceiling",
     ceiling:
-      "letteredChunks/numberedItem keep item 1 only. Items 2..N reach only the coarse whole-section " +
-      "token scan, which does not check destinations. Tracked as OPEN-8c/8e.",
+      "The forward-handoff rule reads one phrase shape, \"hand off forward to <slug>\" or \"hands forward " +
+      "to <slug>\", so a handoff worded another way is not read. M11 closes the demonstrated wording, not " +
+      "the axis; items 2..N still reach no destination assertion beyond that phrase.",
   },
   {
     id: "M9",

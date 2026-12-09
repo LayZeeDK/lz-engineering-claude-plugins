@@ -9,6 +9,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, join, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { isMain } from './lib/is-main.ts';
+
 const here = dirname(fileURLToPath(import.meta.url));
 const builderPath = join(here, '..', 'variants', 'build-variants.mjs');
 
@@ -253,15 +255,6 @@ function builtLayout(stampFile: string, currentStamp: string): VariantLayout {
     stampFile,
     currentStamp,
   };
-}
-
-// Below Node.js 22.18.0 import.meta.main is undefined, which would skip the check and exit 0.
-export function isMain(main: unknown, file: string): boolean {
-  if (typeof main !== 'boolean') {
-    throw new Error(`${file} needs Node.js >= 22.18.0 (import.meta.main)`);
-  }
-
-  return main;
 }
 
 if (isMain(import.meta.main, import.meta.filename)) {

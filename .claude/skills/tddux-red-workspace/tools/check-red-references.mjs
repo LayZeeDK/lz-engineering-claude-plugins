@@ -82,7 +82,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { scaffoldPatterns } from "./lib/scaffold-phrases.ts";
-import { findBookCitedAsOwned } from "./lib/provenance-honesty.mjs";
+import { findBookCitedAsOwned } from "./lib/provenance-honesty.ts";
 import { ROW_SCOPED_GUARDS, RETIRED_LABELS } from "./lib/row-guards.mjs";
 import { scanTables } from "./lib/pipe-table.mjs";
 import { packageLinkGate, trackedFiles, trackedNonFiles } from "./lib/package-links.mjs";

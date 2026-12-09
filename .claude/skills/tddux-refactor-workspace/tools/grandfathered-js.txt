@@ -7,11 +7,9 @@
 .claude/skills/tddux-red-workspace/tools/check-rgr-routing.selftest.mjs
 .claude/skills/tddux-red-workspace/tools/lib/package-links.mjs
 .claude/skills/tddux-red-workspace/tools/lib/pipe-table.mjs
-.claude/skills/tddux-red-workspace/tools/lib/provenance-honesty.mjs
 .claude/skills/tddux-red-workspace/tools/lib/routing-parse.mjs
 .claude/skills/tddux-red-workspace/tools/lib/row-guards.mjs
 .claude/skills/tddux-red-workspace/tools/package-links.selftest.mjs
-.claude/skills/tddux-red-workspace/tools/provenance-honesty.selftest.mjs
 .claude/skills/tddux-red-workspace/tools/row-guards.selftest.mjs
 .claude/skills/tddux-red-workspace/treatment/build-treatment.mjs
 .claude/skills/tddux-red-workspace/variants/build-variants.mjs

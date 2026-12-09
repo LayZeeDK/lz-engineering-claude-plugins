@@ -1,3 +1,10 @@
+---
+audit_acknowledged:
+  milestone: tddux@0.1.0
+  at: 2026-12-09
+  status: unknown
+---
+
 # Quick Task 260729-2ig: GAP CLOSURE -- the chronology ban
 
 **Executed:** 2026-07-29

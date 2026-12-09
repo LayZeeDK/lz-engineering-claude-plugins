@@ -1,34 +1,41 @@
 ---
 gsd_state_version: "1.0"
 milestone: tddux@0.1.0
-milestone_name: tddux-red Skill (RED phase) (Phases 15-22)
+milestone_name: tddux-red Skill (RED phase) (Phases 15-23.2.1)
 current_phase: 23.2.1
 current_phase_name: Mutation score 100 for every milestone mutation config, measured in CI
-status: completed
-stopped_at: Milestone review round done, PR #3 updated, CI green on 37d24cbe -- waiting for Lars to merge PR #3
-last_updated: "2026-12-08T22:58:07.324Z"
-last_activity: 2026-12-08
-last_activity_desc: Phase 23.2.1 complete
-state_head: 00878012608f4385004a29d3be661a24521c7388
+status: shipped
+stopped_at: tddux@0.1.0 shipped and archived; planning the next milestone (tddux@0.1.1)
+last_updated: "2026-12-09T12:00:00.000Z"
+last_activity: 2026-12-09
+last_activity_desc: Milestone tddux@0.1.0 completed and archived
+state_head: 1e7b19af
 progress:
   total_phases: 16
-  completed_phases: 13
+  completed_phases: 16
   total_plans: 105
   completed_plans: 105
-  percent: 81
+  percent: 100
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-07-18 -- started milestone lz-tdd@0.0.3)
+See: .planning/PROJECT.md (updated 2026-12-09 -- after the tddux@0.1.0 milestone)
 
 **Core value:** `tddux-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next code transformation by TPP priority and runs the tests; explaining the premise lives in `tddux-coach`. lz-tdd@0.0.2 added `tddux-refactor` (refactor step); tddux@0.1.0 adds `tddux-red` (red step) to complete the loop.
-**Current focus:** Phase 23.2.1 -- Mutation score 100 for every milestone mutation config, measured in CI
-**Milestone:** tddux@0.1.0 (tddux-red Skill, RED phase) -- planning (started 2026-07-18)
+**Current focus:** Planning the next milestone (tddux@0.1.1); start it with `/gsd-new-milestone`
+**Milestone:** tddux@0.1.0 (tddux-red Skill, RED phase) -- SHIPPED 2026-12-09 (started 2026-07-18)
 
 ## Current Position
+
+**LATEST (2026-12-09, milestone close).** tddux@0.1.0 shipped: PR #3 merged to `main` (1e7b19af), the repository
+moved to `tddux/tddux`, tag `tddux@0.1.0` and its GitHub Release published after `main` CI passed. Milestone archived
+to `.planning/milestones/tddux@0.1.0-{ROADMAP,REQUIREMENTS,MILESTONE-AUDIT,MILESTONE-REVIEW}.md` and the phase
+directories to `.planning/milestones/tddux@0.1.0-phases/`, by hand like lz-tdd@0.0.2, because `gsd-tools query
+milestone.complete` rejects `@` in a milestone label. 13 open artifacts acknowledged at close (Deferred Items below).
+The entries below are the milestone's history.
 
 **LATEST (2026-08-04, quick-260804-kvh, commits febb9a1 + dcb56c5).** Two instrument items closed
 against the owner's pick, both proven by the arbiter rather than asserted. (1) The evasion suite
@@ -980,7 +987,22 @@ Items acknowledged and carried forward from previous milestone close:
 
 | Category | Item | Status | Deferred At |
 |----------|------|--------|-------------|
-| *(none)* | | | |
+| verification_gaps | 23.1/23.1-VERIFICATION.md (human_needed; audit TD-04) | acknowledged | tddux@0.1.0 |
+| quick_tasks | 260726-relocate-grading-worktree (no SUMMARY; stub added) | acknowledged | tddux@0.1.0 |
+| quick_tasks | 260729-2ig-remediate-the-test-double-taxonomy-after | acknowledged | tddux@0.1.0 |
+| quick_tasks | 260729-lc9-scope-the-test-double-taxonomy-to-lz-red | acknowledged | tddux@0.1.0 |
+| quick_tasks | 260801-w8b-build-the-d-12-option-a-dedicated-apply- (no SUMMARY; stub added) | acknowledged | tddux@0.1.0 |
+| quick_tasks | 260804-kvh-instrument-hardening-all-evasions (no SUMMARY; stub added) | acknowledged | tddux@0.1.0 |
+| deferred_items | 22/deferred-items.md: `canary-rdxf-red` selfcheck cannot run in a fresh worktree (resolved there) | acknowledged | tddux@0.1.0 |
+| deferred_items | 22/deferred-items.md: lz-refactor SKILL.md intro vs classifier | acknowledged | tddux@0.1.0 |
+| deferred_items | 22/deferred-items.md: two skill-relative sentences in beck-tdd-by-example.md | acknowledged | tddux@0.1.0 |
+| deferred_items | 22/deferred-items.md: Round A ROLLUP cannot reach the routing suite (Round A retired 2026-12-08) | acknowledged | tddux@0.1.0 |
+| deferred_items | 23.1.1/deferred-items.md: wilson(10, 10) upper bound below 1 | acknowledged | tddux@0.1.0 |
+| deferred_items | 23.1.1/deferred-items.md: MH-7 and MH-8 override re-measures | acknowledged | tddux@0.1.0 |
+| deferred_items | 23.1.1/deferred-items.md: code review items left open (23.1.1-REVIEW.md) | acknowledged | tddux@0.1.0 |
+
+Close type: override_closeout. The milestone audit (`.planning/milestones/tddux@0.1.0-MILESTONE-AUDIT.md`, status
+tech_debt) places each item; phase paths now sit under `.planning/milestones/tddux@0.1.0-phases/`.
 
 ## Quick Tasks Completed
 
@@ -1019,7 +1041,10 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-11-29 (resumed on Lars's word, AFK; rulings in
+Last session: 2026-12-09 (PR #3 merged, repository transfer, tag and Release, milestone close on branch
+`gsd/tddux-0.1.0-complete-milestone`, which reaches `main` through a draft PR)
+Stopped at: tddux@0.1.0 archived -- next is `/gsd-new-milestone` for tddux@0.1.1
+Earlier session: 2026-11-29 (resumed on Lars's word, AFK; rulings in
 .planning/phases/23-agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact/23-RULINGS.md, run log in git history)
 Stopped at: Milestone review round done, PR #3 updated, CI green -- waiting for Lars to merge PR #3
 Resume file: none (HANDOFF.json and .continue-here.md retired at resume)
@@ -1076,6 +1101,9 @@ Open next: Phase 20 - Skill-Effectiveness Evals (EVL-01/02) via /gsd-discuss-pha
 Superseded Open next (2026-07-16): /gsd-audit-milestone lz-tdd@0.0.2 (user-scoped; not yet run), then /gsd-complete-milestone lz-tdd@0.0.2. All milestone phases (6-12) are complete + reconciled on disk; Phase 12's last loose end (nx sweep auto-trigger re-confirmation on HEAD) is now CLOSED (quick 260714-vmy: p8 3/3, no regression). Milestone-audit note carried from 12-VERIFICATION audit_notes: the gaps closed while base Opus 4.8@high is ALSO catalog-grade (null skill output-delta); the skill's robust value is auto-trigger (proven) + a narrow reference edge. CLEANUP: nx throwaway branch lz-refactor-e2e-smoke left with run-3 edits (pristine 23.0.x intact) -- operator restores per quick/260714-vmy SUMMARY.
 
 ## Operator Next Steps
+
+- tddux@0.1.0 is closed (2026-12-09). Next: Lars merges the milestone-close draft PR, then `/gsd-new-milestone` for
+  tddux@0.1.1 (Active list in PROJECT.md). The close order below is done.
 
 - Milestone tddux@0.1.0 close order after phase 23.2 (Lars, 2026-12-07, verbatim "1: OK" to swapping mutation
   testing ahead of the review round): (1) `/gsd-audit-milestone` and any gap phases; (2) mutation testing to 100 in

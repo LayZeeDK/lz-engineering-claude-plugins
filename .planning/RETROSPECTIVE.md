@@ -85,6 +85,52 @@
 
 ---
 
+## Milestone: tddux@0.1.0 -- tddux-red Skill (RED phase)
+
+**Shipped:** 2026-12-09
+**Phases:** 16 | **Plans:** 105
+
+### What Was Built
+- `tddux-red` for the red step: picks, structures, names, writes and runs the next failing unit test on the Three Laws
+  spine, with an adaptive testing-stance router.
+- The change from recommending skills to skills that do their step: `tddux-red`, `tddux-tpp` and `tddux-refactor` edit
+  the code, run the tests, report one line and hand off; `tddux-coach` explains and guides without editing.
+- A shared request classifier across the three step skills, held by a routing gate.
+- The `tools/evals` harness on `claude plugin eval` and slim `claude -p`, run on both supported models, at mutation
+  score 100 in CI.
+- The rename from lz-tdd to TDDux, the move to the `tddux/tddux` repository, and the 0.1.0 version (a pre-release
+  breaking change under SemVer).
+
+### What Worked
+- Lars's direction change at Phase 23 (skills do the step) landed as inserted phases without reopening the shipped
+  red-step content.
+- Moving heavy mutation runs to CI kept the shared machine free and made 100 a checked gate (`break: 100`).
+- The milestone review round (`/thermos`, open-code-review, two security reviews) found issues the phase reviews missed.
+
+### What Was Inefficient
+- Scope grew from 6 planned phases to 16 directories; the milestone ran from 2026-07-18 to 2026-12-09.
+- Metered eval rounds stalled the milestone for months (2026-08-04 to 2026-11-24) while they waited for approval.
+- The rename touched names in planning records, eval suites and user-scope skills; the sweep needed its own phase
+  (23.1) plus the identity phase (23.2).
+- GSD tooling rejects `@` in a milestone label, so this close, like 0.0.2's, archived by hand.
+
+### Patterns Established
+- Milestones reach `main` only through a PR that carries `.planning/`, after a `/lars-review` round.
+- Every phase gets `/gsd-code-review` as a required gate.
+- Evals run through slim `claude -p` on a packaged copy of the plugin, on both supported models.
+- Mutation score 100 at milestone end, measured in CI.
+
+### Key Lessons
+1. Decide the product's name and version scheme before the first phase; the late rename cost two phases.
+2. A metered step that waits on approval blocks everything planned after it; schedule it where a wait does not stall
+   the milestone, or ask for the spend up front.
+3. Insert a phase for a direction change rather than editing finished phases; the records stay true to what shipped.
+
+### Cost Observations
+- Metered eval spend went to trigger checks, the applied RED eval and the 23.x lift phases; mutation testing ran in CI.
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -93,6 +139,7 @@
 |-----------|--------|-------|------------|
 | lz-tdd@0.0.1 | 5 | 11 | Baseline: content-dependency phasing + optional-final non-blocking eval phase |
 | lz-tdd@0.0.2 | 11 | 55 | Clean-room oracle loop for copyrighted sources; instrument-first catalog gates; per-plugin milestone id from the start; extended eval program (comparisons vs base Opus + a third-party skill) |
+| tddux@0.1.0 | 16 | 105 | Skills do their step and hand off; `claude plugin eval` + slim `claude -p` harness on two models; mutation 100 in CI; milestone PR plus review round |
 
 ### Cumulative Quality
 
@@ -100,6 +147,7 @@
 |-----------|--------------|-------|------|
 | lz-tdd@0.0.1 | 24/24 satisfied | passed (Nyquist COMPLIANT, security CLEAN) | trigger 100%/100%, coaching 29/30 |
 | lz-tdd@0.0.2 | 36/36 satisfied | passed (Nyquist 11/11 COMPLIANT) | EVL-01/02 PASS; parity vs base Opus (authenticity + correctness); loop-audit forcing-function recall 5/5 vs 0/3 control |
+| tddux@0.1.0 | 57/57 complete | tech_debt (13 items acknowledged at close) | EVL-01 recall 92% vs 100% target (closed on a held-out A/B); EVL-02 substance-only 0.97 vs 0.87 |
 
 ### Top Lessons (Verified Across Milestones)
 

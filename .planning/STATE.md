@@ -4,8 +4,8 @@ milestone: tddux@0.1.1
 milestone_name: Debt paydown (Phases 24-28)
 current_phase: 25
 current_phase_name: Red workspace port and routing gate
-status: ready_to_discuss
-stopped_at: Phase 24 complete -- next is `/gsd-discuss-phase 25 --analyze --auto`
+status: executing
+stopped_at: Phase 25 planned (7 plans, sequential) -- next is `/gsd-execute-phase 25`
 last_updated: "2026-12-09T19:35:00.000Z"
 last_activity: 2026-12-09
 last_activity_desc: Phase 24 closed (verify, review, secure, validate, learnings)
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-12-09 -- started milestone tddux@0.1.1)
 ## Current Position
 
 Phase: 25 (next) -- Phase 24 (Guards before the port) complete; 1 of 5 phases in tddux@0.1.1 (Phases 24-28) done
-Plan: Phase 25 not yet discussed or planned
+Plan: Phase 25 planned: 7 plans, one per wave, run one at a time on the main checkout (25-01 .. 25-07)
 Status: Phase 24 closed; draft PR #5 open for CI (Evals mutation on 5e417042 still running at close)
 Last activity: 2026-12-09 -- Phase 24 closed: 3/3 plans, verification passed (re-verified after the 5 review
 fixes), code review 0 critical with WR-01..WR-05 fixed, security 16/16 closed, validation nyquist compliant

@@ -78,7 +78,7 @@ tech_debt:
         severity: "info"
         affects: []
         issue: >
-          Known and deferred to 0.0.4 with prices in 23.2-AFK-LOG.md: the eval CLI cannot read pre-rename run sets;
+          Known and deferred to 0.0.4 with prices in 23.2-RULINGS.md: the eval CLI cannot read pre-rename run sets;
           the skill list is written in eight places; two descriptions sit 26-29 characters under the 1536 cap; the
           step-ownership paragraph is repeated in five files; the red trigger drop on Sonnet how-to cases (Lars
           2026-12-08 "1: OK": accept for 0.0.3).

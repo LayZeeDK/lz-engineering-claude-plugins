@@ -496,6 +496,12 @@ Prior entry: 2026-07-29 -- **THE FIX LOOP IS STOPPED, AWAITING AN OWNER DECISION
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
+- 2026-12-09, Lars, verbatim, answering Claude's PR #3 review questions: "1. Should the four phase *-AFK-LOG.md
+  files move to .scratch/ too: Yes, move them too. Any rulings that must be kept should be moved to other
+  `.planning/` artifacts" and "2. CHANGELOG date: OK". So the rulings moved to one `<phase>-RULINGS.md` per phase
+  (23, 23.1, 23.1.1, 23.2) and the logs moved to the git-ignored `.scratch/afk/`. At the merge, the last commit
+  before it replaces "Unreleased" with the merge date; merge, tag and GitHub Release each still wait for Lars's yes.
+
 - 2026-12-08, Lars, verbatim: "1: OK" -- retire CLS-05 Round A (the routing placement A/B never ran) and ship
   variant A, the tracked tree; no paid run. This releases the D-24 hold that tied PR #3 to that run (milestone audit
   OW-02).
@@ -572,7 +578,7 @@ Recent decisions affecting current work:
   `tools/evals/stryker.test-code.config.ts` (plan 23.2-03), and the production and test-code configs of the five
   node:test-covered workspace scripts, `stryker.config.ts` and `stryker.test-code.config.ts` in
   `.claude/skills/tddux-red-workspace/` and `.claude/skills/tddux-refactor-workspace/` (plan 23.2-13; first scores
-  in 23.2-13-SUMMARY.md). Claude's defaults, open for Lars and not his rulings (23.2-AFK-LOG.md,
+  in 23.2-13-SUMMARY.md). Claude's defaults, open for Lars and not his rulings (23.2-RULINGS.md,
   2026-12-07T23:29Z): the about 60 grandfathered `.mjs` checkers with their own self-tests stay OUT of mutation
   scope until a later milestone ports their tests to node:test; the 599 disable comments whose reason is that a
   test runs the code "as a process" are lifted file by file in the milestone's mutation-100 step (the 381 whose
@@ -1013,8 +1019,8 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-11-29 (resumed on Lars's word, AFK; log in
-.planning/phases/23-agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact/23-AFK-LOG.md)
+Last session: 2026-11-29 (resumed on Lars's word, AFK; rulings in
+.planning/phases/23-agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact/23-RULINGS.md, run log in git history)
 Stopped at: Milestone review round done, PR #3 updated, CI green -- waiting for Lars to merge PR #3
 Resume file: none (HANDOFF.json and .continue-here.md retired at resume)
 Earlier session: 2026-11-25 (AFK run, `/gsd-plan-phase 22.1`; log in .planning/afk/afk-run-2026-11-25.md)

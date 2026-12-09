@@ -8,7 +8,7 @@ import { test } from 'node:test';
 const repo = join(import.meta.dirname, '..', '..');
 const tools = '.claude/skills/tddux-red-workspace/tools';
 const evasions = `${tools}/check-rgr-routing.evasions.ts`;
-const m14Caught = 'verdict: "caught",\n    expect: "beck-seam",';
+const m14Caught = 'verdict: "caught",\n    expect: "non-step-1 router -- beck-seam routes c6",';
 const m16Ceiling = 'verdict: "ceiling",\n    ceiling:\n      "CATCHALL_CONDITION_RE is a literal';
 
 interface Run {

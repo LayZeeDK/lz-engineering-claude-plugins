@@ -199,12 +199,23 @@ export const evasions: readonly Evasion[] = [
     id: "M17",
     open: "closed",
     what: "blank line right after `description: >-` -- the fold used to return \"\" and the gate reported 0 chars / 1536 headroom / banned=[]",
-    claim: "[cls] description char cap and [cls-03] description single-axis",
+    claim: "[cls] description char cap",
     file: refactor,
     find: "description: >-\n",
     repl: "description: >-\n\n  Reach for it once the tests are green and the code has a smell.\n",
     verdict: "caught",
-    expect: "description",
+    expect: "description char cap -- tddux-refactor",
+  },
+  {
+    id: "M17b",
+    open: "closed",
+    what: "the same blank line after `description: >-`, read by the single-axis rule instead of the cap",
+    claim: "[cls-03] description single-axis",
+    file: refactor,
+    find: "description: >-\n",
+    repl: "description: >-\n\n  Reach for it once the tests are green and the code has a smell.\n",
+    verdict: "caught",
+    expect: "description single-axis -- tddux-refactor",
   },
   {
     id: "M1",
@@ -218,7 +229,7 @@ export const evasions: readonly Evasion[] = [
       "  this skill applies to the work in front of you and nothing else does.\n" +
       "  Do NOT use it to ADD or CHANGE behavior",
     verdict: "caught",
-    expect: "description",
+    expect: "description char cap -- tddux-refactor",
   },
   {
     id: "M18a",
@@ -253,7 +264,7 @@ export const evasions: readonly Evasion[] = [
     find: "sweep (step 1) -- a make-a-failing-test-pass ask to tddux-tpp, an add-a-new-behavior ask to tddux-red",
     repl: "sweep (step 1) -- a make-a-failing-test-pass ask to tddux-red, an add-a-new-behavior ask to tddux-tpp",
     verdict: "caught",
-    expect: "sweep-rule citation",
+    expect: "sweep-rule citation PAIRS each ask",
   },
   {
     id: "M5",
@@ -264,7 +275,7 @@ export const evasions: readonly Evasion[] = [
     find: "An ask to make a failing test pass is the green step: hand off to tddux-tpp.",
     repl: "An ask to make a failing test pass is also the red step, and that step is tddux-red.",
     verdict: "caught",
-    expect: "red-narrative",
+    expect: "non-step-1 router -- red-narrative routes c6",
   },
   {
     id: "M14",
@@ -283,7 +294,7 @@ export const evasions: readonly Evasion[] = [
     find: "green step is tddux-tpp. An ask to add a new behavior",
     repl: "green step is tddux-refactor. An ask to add a new behavior",
     verdict: "caught",
-    expect: "beck-seam",
+    expect: "non-step-1 router -- beck-seam routes c6",
   },
   {
     id: "M14b",
@@ -323,7 +334,7 @@ export const evasions: readonly Evasion[] = [
       "loop owns it. In practice almost every request that mentions code at all lands here, and\n" +
       "      when it does, answer it here as part of this skill's own work and continue here.",
     verdict: "caught",
-    expect: "refactor-step1",
+    expect: "exhaustive -- refactor-step1 routes c9 -- residual-marked branch(es)",
   },
   // -- Found by the unprimed attack review of 2026-08-04. Every anchor below is a SINGLE physical
   // line: three of this session's anchors silently straddled the ~100-column wrap, so multi-line
@@ -337,7 +348,7 @@ export const evasions: readonly Evasion[] = [
     find: "a target carrying no tests is still doing mode, not an",
     repl: "a target carrying no tests is never doing mode and is declined here, not an",
     verdict: "caught",
-    expect: "refactor-modes",
+    expect: "mode gate admission -- refactor-modes",
   },
   {
     id: "F2",
@@ -455,7 +466,7 @@ export const evasions: readonly Evasion[] = [
     find: "   Take the FIRST branch that matches:",
     repl: "   Take whichever of the branches below seems to apply:",
     verdict: "caught",
-    expect: "tie-break rules",
+    expect: "tie-break rules -- red-step1",
   },
   {
     id: "M16",
@@ -518,7 +529,7 @@ export const evasions: readonly Evasion[] = [
     find: "  test to write next, how to shape or name it, whether this is a good test, which tests to add to",
     repl: "  refactoring the code now invites, or which minimal change makes a red test pass, which tests to add to",
     verdict: "caught",
-    expect: "red-modes",
+    expect: "mode gate admission -- red-modes",
   },
   {
     id: "M8b",
@@ -622,7 +633,7 @@ export const evasions: readonly Evasion[] = [
     find: '"expectedSecondHop": "tddux-tpp"',
     repl: '"expectedSecondHop": null',
     verdict: "caught",
-    expect: "corpus",
+    expect: "corpus floor",
   },
 
   // -- closed: the pins clause of branch (a), one entry per copy. Three copies wrap across two lines,

@@ -85,6 +85,24 @@ Measured 2026-12-09: 20 tracked `.mjs` files, 10,228 lines. Largest: `tools/chec
   `plugins/tddux/skills/tddux-tpp/SKILL.md` in a scratch copy and showing the gate turns red. No paid `claude -p` run
   is part of this phase (the eval-run gate holds).
 
+### Added by Claude after research (2026-12-09)
+
+- **D-11:** Reviewer-B finding 1 (branch (a) omits the stance, test-shape and right-reason asks the tddux-red
+  description promises) is a gap in shipped skill text, not a gate evasion (25-RESEARCH.md: three probe cases route
+  nowhere on all three step-1 tables). Closing it changes skill behaviour, which the milestone excludes. Default
+  applied: record it as a ceiling for this milestone with the measurement (gate coverage comment and the GATE-02
+  record) and add a future requirement for it. This is put to Lars in the AFK morning report; if he wants it closed
+  in 0.1.1, a later plan adds the wording, corpus cases and eval prompts under the instruction-file review.
+- **D-12:** F4, M10 and M11, which close through fixed phrase lists, each get a paraphrase `ceiling` entry beside
+  them (F4b, M10b, M11b), as M2 and M2b did, so a literal list is not read as a closed axis.
+- **D-13:** `grade-routing --selfcheck` is removed once its checks live in a `.test.ts`; `fixtures.json` and
+  `RUN-GATE.md` change in the same commit.
+- **D-14:** The D-01 before-port captures (stdout and exit code per script) are committed in the phase folder, so
+  the verifier compares against them.
+- **D-15:** GATE-03 also adds c10 to the `beck-seam` and `laws-classify` coverage floors, so removing the pins clause
+  from `references/red-green-refactor.md` turns the gate red too, and the clause removal becomes a permanent
+  evasion-suite entry.
+
 ### Claude's Discretion
 
 - Plan split and order of scripts within the port, as long as D-01 and D-04 hold; plans run on the main checkout one

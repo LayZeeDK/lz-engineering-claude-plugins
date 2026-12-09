@@ -121,38 +121,28 @@ muirTestEach([
   assert.match(namesWorkflowFindings(broken).join('\n'), finding);
 });
 
-interface PluginEntry {
-  readonly name?: unknown;
-  readonly displayName?: unknown;
-  readonly source?: unknown;
-}
-
-interface Marketplace {
-  readonly name?: unknown;
-  readonly description?: unknown;
-  readonly plugins?: readonly PluginEntry[];
-  readonly renames?: Readonly<Record<string, unknown>>;
+function field(value: unknown, key: string): unknown {
+  return typeof value === 'object' && value !== null ? Reflect.get(value, key) : undefined;
 }
 
 test('the marketplace carries the TDDux identity and migrates the old plugin name', () => {
-  const marketplace: Marketplace = JSON.parse(read('.claude-plugin', 'marketplace.json'));
-  const renames = Object.entries(marketplace.renames ?? {});
+  const marketplace: unknown = JSON.parse(read('.claude-plugin', 'marketplace.json'));
+  const plugins = field(marketplace, 'plugins');
+  const renames = field(marketplace, 'renames');
 
-  assert.equal(marketplace.name, 'tddux');
-  assert.match(String(marketplace.description), /If it quacks like a bug\.\.\./);
+  assert.equal(field(marketplace, 'name'), 'tddux');
+  assert.match(String(field(marketplace, 'description')), /If it quacks like a bug\.\.\./);
+  assert.ok(Array.isArray(plugins), 'marketplace.json plugins is not an array');
   assert.deepEqual(
-    marketplace.plugins?.map(({ name, displayName, source }) => ({ name, displayName, source })),
+    plugins.map((entry: unknown) => ({ name: field(entry, 'name'), displayName: field(entry, 'displayName'), source: field(entry, 'source') })),
     [{ name: 'tddux', displayName: 'TDDux', source: './plugins/tddux' }],
   );
-  assert.equal(renames.length, 1);
-  assert.deepEqual(
-    renames.map(([, to]) => to),
-    ['tddux'],
-  );
+  assert.ok(typeof renames === 'object' && renames !== null, 'marketplace.json renames is not an object');
+  assert.deepEqual(Object.values(renames), ['tddux']);
 
-  const plugin: { readonly name?: unknown } = JSON.parse(read('plugins', 'tddux', '.claude-plugin', 'plugin.json'));
+  const plugin: unknown = JSON.parse(read('plugins', 'tddux', '.claude-plugin', 'plugin.json'));
 
-  assert.equal(plugin.name, 'tddux');
+  assert.equal(field(plugin, 'name'), 'tddux');
 });
 
 test('the README names TDDux, its install commands, its skills and the migration section', () => {

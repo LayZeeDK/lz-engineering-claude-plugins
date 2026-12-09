@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { spawn, type ChildProcess } from 'node:child_process';
 import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -745,18 +744,20 @@ test('a failed build reports its own error exactly when the half-built folder is
   });
 });
 
-// Read-only on Linux and macOS, where removing an entry needs write access to its folder; held as a process's working
-// directory on Windows, which refuses to delete that.
+// Read-only on Linux and macOS, where removing an entry needs write access to its folder; held as this process's
+// working directory on Windows, which refuses to delete that. A spawned child would hold it only once its own startup
+// opens it, which can come after the build has already removed the folder.
 test('a failed build adds why the half-built folder could not be removed, keeping its own error as the cause', () => {
   const f = fixture('npm-locked', (commit) => ({ built: committedLock(commit, { build: 'build' }) }));
   commitLockfile(f);
   const failing = fakeNpmBuild({ steps: [] }, 3);
-  const held: { child: ChildProcess | null; dir: string } = { child: null, dir: '' };
+  const held = { dir: '' };
+  const cwd = process.cwd();
   const locking: Toolchain = {
     ...failing,
     run: (dir, script) => {
       held.dir = dir;
-      held.child = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)'], { cwd: dir, stdio: 'ignore' });
+      process.chdir(dir);
       chmodSync(dir, 0o555);
 
       return failing.run(dir, script);
@@ -779,7 +780,7 @@ test('a failed build adds why the half-built folder could not be removed, keepin
       },
     );
   } finally {
-    held.child?.kill();
+    process.chdir(cwd);
     chmodSync(held.dir, 0o755);
   }
 });

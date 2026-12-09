@@ -5,7 +5,7 @@ milestone_name: tddux-red Skill (RED phase) (Phases 15-22)
 current_phase: 23.2.1
 current_phase_name: Mutation score 100 for every milestone mutation config, measured in CI
 status: completed
-stopped_at: Phase 23.2.1 complete -- all phases complete, milestone close next (/lars-review round)
+stopped_at: Milestone review round done, PR #3 updated, CI green on 37d24cbe -- waiting for Lars to merge PR #3
 last_updated: "2026-12-08T22:58:07.324Z"
 last_activity: 2026-12-08
 last_activity_desc: Phase 23.2.1 complete
@@ -178,7 +178,15 @@ it. 4: OK 5: OK"):
   core (srvx pair, apply-lz-red pair, apply-lz-tpp trio, apply-lz-refactor pair) plus the six doing suites, 21.74 USD
   a tree, 43.48 both, 47.83 with 10%, cap 51 USD; triggers, renames and the rest go to separate runs later.
   Lars, 2026-12-01, verbatim: "1: OK". Plan 08's Task 1 run set (option C, 65b928d0) is superseded by this design.
-Last activity: 2026-12-08 -- Phase 23.2.1 complete: verification passed 9/9 (re-run after the review fixes, 00878012),
+Last activity: 2026-12-09 -- Milestone /lars-review round over c2b187d3...37d24cbe done: /thermos on harness+CI and
+  workspaces, shipped-docs review, eval-case review, /open-code-review:delegate-review, scoped re-reviews of every
+  late fix; /security-audit:security-audit (3 low, deferred) and /security-review (no findings). Fixes: CI trigger
+  paths (a1157e0f), routing-table pins clause (a2b46a2b, 3f390aab), sample compile gate (0723ab44, 1aef0bb2),
+  docs (14eee9cd, 5963a23d). The Evals check had been red since 6aa8ad6f (plan 08 merge; merges read only mutation
+  runs): fixed aff5e993 (Windows x64 SystemRoot abort, Node.js 22 unref'd timer) and 37d24cbe (Windows folder-hold
+  race). CI on 37d24cbe: Evals check push + pull_request green, Evals mutation 10/10 at break 100; workspaces 4/4 at
+  100 on aff5e993. Deferred items with price: 0.0.4 (review record). PR #3 body and title updated. Merge waits on Lars.
+  Earlier: 2026-12-08 -- Phase 23.2.1 complete: verification passed 9/9 (re-run after the review fixes, 00878012),
   code review (1 critical, 5 warnings) fixed in 08ae0b58 with runs 48173260612 and 48173268369 at 0 live,
   SECURITY threats_open 0 (2086eb62), VALIDATION nyquist-compliant (7cae3236), LEARNINGS 24 items (67a3b46f).
   Next: milestone close (/lars-review round, final CI, PR #3 update; merge waits for Lars).
@@ -998,7 +1006,7 @@ Items acknowledged and carried forward from previous milestone close:
 
 Last session: 2026-11-29 (resumed on Lars's word, AFK; log in
 .planning/phases/23-agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact/23-AFK-LOG.md)
-Stopped at: Phase 23.2.1 complete -- all phases complete, milestone close next
+Stopped at: Milestone review round done, PR #3 updated, CI green -- waiting for Lars to merge PR #3
 Resume file: none (HANDOFF.json and .continue-here.md retired at resume)
 Earlier session: 2026-11-25 (AFK run, `/gsd-plan-phase 22.1`; log in .planning/afk/afk-run-2026-11-25.md)
 Earlier: Phase 22.1 context gathered (31d105d); D-11 settled by Lars ("D-11, which suites get ported: OK", option B).

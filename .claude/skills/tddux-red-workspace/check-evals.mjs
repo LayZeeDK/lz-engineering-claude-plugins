@@ -13,13 +13,10 @@
 //       positives (the RED positives re-tagged should_trigger:false for the sibling probes);
 //   (7) repo hygiene (AGENTS.md): the ONLY email-shaped token in any present eval file is the
 //       approved public contact -- allowlist-inversion; the forbidden value is NEVER encoded here.
-//   (8) the same hygiene over the AUTHORED files of BOTH suite families (suite.json, targets.json,
-//       prompts/*.md): ASCII-only AND the email allowlist. Those are hand-written prose files in a
-//       public repo and nothing else checked them mechanically. The families are the e2e-red-* apply
-//       suites AND the e2e-rgr-routing suite -- which deliberately sits OUTSIDE selfcheck-red.mjs's
-//       auto-discovered e2e-red-* namespace (D-22), because its routing corpus MUST carry test-state
-//       facts by design and that selfcheck's 13-token state-claim ban would hard-fail a corpus that
-//       is CORRECT. Clause 8 is therefore WIDENED to reach it rather than letting it go unswept.
+//   (8) the same hygiene over the AUTHORED files of every `e2e-*` suite dir (suite.json, targets.json,
+//       prompts/*.md): ASCII-only AND the email allowlist, by the shared e2e sweep that the refactor
+//       workspace's check-evals.mjs carries byte for byte. Those are hand-written prose files in a
+//       public repo.
 // ponytail: single self-contained script, no framework, no config file.
 // This is a local lint, NOT a claude -p run (D-11 respected).
 
@@ -205,9 +202,22 @@ posQueries.forEach((q, i) => {
   }
 });
 
-// (7) repo hygiene (AGENTS.md allowlist-inversion): the ONLY email-shaped token permitted in any
-//     committed eval file is the approved public contact. Assert-only-approved; the forbidden
-//     work-email / bare domain is NEVER written here, not even as a search needle.
+// (7) and (8): the email scan and the e2e suite sweep live in the shared region below; the eval
+//     files of clause (7) are scanned right after it.
+//
+// Derived rollups that sit at a suite-dir ROOT, where SUITE_SKIP_DIR cannot reach them. Both are
+// gitignored byproducts of a tabulate pass over captured model text. `mechanical-routing.json` is
+// the routing suite's rollup; the name is FIXED HERE and 22-05's tabulate step follows it, matching
+// the explicit .gitignore lines added in the same commit as this edit.
+const SUITE_SKIP_FILES = new Set(['mechanical-red.json', 'mechanical-routing.json']);
+
+// shared e2e sweep: begin
+// This block is kept byte-identical with the other workspace's check-evals.mjs, and
+// tools/evals/copies.test.ts fails when the two copies differ. Change both copies the same way.
+//
+// Repo hygiene (AGENTS.md allowlist-inversion): the ONLY email-shaped token permitted in committed
+// eval content is the approved public contact. Assert-only-approved; the forbidden work-email /
+// bare domain is NEVER written here, not even as a search needle.
 const APPROVED_EMAIL = 'larsbrinknielsen@gmail.com';
 const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 
@@ -224,43 +234,19 @@ function scanEmails(label, raw) {
   }
 }
 
-// The three files 20-01 authors are REQUIRED inputs (all read above -> guaranteed swept clean by
-// this GREEN gate). evals.json is authored by the parallel 20-02; scan it opportunistically IF
-// present, never as the sole hygiene guarantee for that file (20-02 owns its own gate).
-scanEmails('trigger-eval.json', readFileSync(evalPath, 'utf8'));
-scanEmails('d07-chunks/negatives.json', readFileSync(specNegPath, 'utf8'));
-scanEmails('reciprocal-red.json', readFileSync(recipPath, 'utf8'));
-
-if (existsSync(behaviorPath)) {
-  scanEmails('evals.json', readFileSync(behaviorPath, 'utf8'));
-}
-
-// (8) the same two hygiene properties over every AUTHORED file in the RED apply suite dirs.
+// The same two hygiene properties, ASCII-only and the email allowlist, over every AUTHORED file in
+// the e2e suite dirs. Each suite dir holds hand-written, prose-heavy files -- suite.json,
+// targets.json and one prompt per target. ASCII-only matters because Windows cp1252 mangles a stray
+// en dash or curly quote into mojibake the moment the file is piped anywhere.
 //
-// Each suite dir is four to six hand-written, prose-heavy files -- suite.json, targets.json and one
-// prompt per target -- and until now none of them was covered by anything mechanical. The radix
-// suite landed four such files and they were verified BY HAND, which does not survive the next
-// suite or the next author. ASCII-only matters because Windows cp1252 mangles a stray en dash or
-// curly quote into mojibake the moment the file is piped anywhere; the email allowlist is
-// AGENTS.md's rule for a public repo, asserted by inversion so the forbidden value is never written
-// here as a needle.
-//
-// Scope: `.json` and `.md` under EITHER suite family's dir, skipping the gitignored runtime output
-// that lives in the same dirs (`results*/`, `run-*/`, `outputs/`, and the per-family rollup JSON).
-// That output is captured MODEL text, not authored content, and it is not committed -- scanning it
-// would fail this lint on whatever a model happened to emit.
+// Scope: `.json` and `.md` under every `e2e-*` dir, skipping the gitignored runtime output that
+// lives in the same dirs (`results*/`, `run-*/`, `outputs/`, and the per-workspace rollups in
+// SUITE_SKIP_FILES). That output is captured MODEL text, not authored content, and it is not
+// committed -- scanning it would fail this lint on whatever a model happened to emit. For an ASCII
+// and email sweep a wider scope is the safe direction: a new e2e-* dir is swept from its first file.
 const SUITE_SCAN_EXTS = new Set(['.json', '.md']);
 const SUITE_SKIP_DIR = /^(?:results|outputs|node_modules)|^run-/;
-// Derived rollups that sit at a suite-dir ROOT, where SUITE_SKIP_DIR cannot reach them. Both are
-// gitignored byproducts of a tabulate pass over captured model text. `mechanical-routing.json` is
-// the routing suite's rollup; the name is FIXED HERE and 22-05's tabulate step follows it, matching
-// the explicit .gitignore lines added in the same commit as this edit.
-const SUITE_SKIP_FILES = new Set(['mechanical-red.json', 'mechanical-routing.json']);
-// The two swept suite families. An EXACT name for the routing suite, deliberately not a loosened
-// `e2e-` prefix: a bare prefix would silently sweep an unrelated future e2e-* dir in, and the point
-// of the widen is to reach one known dir, not to stop reasoning about which dirs are in scope.
-const ROUTING_SUITE_DIR = 'e2e-rgr-routing';
-const isSweptSuiteDir = (name) => name.startsWith('e2e-red-') || name === ROUTING_SUITE_DIR;
+const isSweptSuiteDir = (name) => name.startsWith('e2e-');
 
 function authoredSuiteFiles(dir, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -305,10 +291,21 @@ for (const suiteDir of suiteDirs) {
 
 if (suiteDirs.length > 0 && suiteFileCount === 0) {
   fail(
-    `found ${suiteDirs.length} swept suite dir(s) (e2e-red-* + ${ROUTING_SUITE_DIR}) but scanned 0 ` +
+    `found ${suiteDirs.length} swept suite dir(s) (e2e-*) but scanned 0 ` +
       'authored files in them; the hygiene sweep is not reaching the suite content it exists to ' +
       'cover (a SKIP is not a pass)',
   );
+}
+// shared e2e sweep: end
+
+// The eval files of clause (7). The first three are required inputs, all read above; evals.json is
+// scanned only if present.
+scanEmails('trigger-eval.json', readFileSync(evalPath, 'utf8'));
+scanEmails('d07-chunks/negatives.json', readFileSync(specNegPath, 'utf8'));
+scanEmails('reciprocal-red.json', readFileSync(recipPath, 'utf8'));
+
+if (existsSync(behaviorPath)) {
+  scanEmails('evals.json', readFileSync(behaviorPath, 'utf8'));
 }
 
 console.log(
@@ -317,6 +314,6 @@ console.log(
     `${tppSeamNegatives.length} tddux-tpp-seam + ${refactorSeamNegatives.length} tddux-refactor-seam), ` +
     `reciprocal ${recip.length} all-false byte-consistent, ASCII-clean, email-allowlist-clean; ` +
     `${suiteFileCount} authored file(s) across ${suiteDirs.length} suite dir(s) ` +
-    `(e2e-red-* + ${ROUTING_SUITE_DIR}) swept for non-ASCII bytes and disallowed email-shaped tokens`,
+    `(e2e-*) swept for non-ASCII bytes and disallowed email-shaped tokens`,
 );
 process.exit(0);

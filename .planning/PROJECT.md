@@ -23,6 +23,23 @@ failing test -- and runs the tests. Explaining the premise lives in `tddux-coach
 If everything else fails, this transformation-priority choice must be correct and
 usable.
 
+## Current Milestone: tddux@0.1.1 -- Debt paydown
+
+**Goal:** Pay down the debt tddux@0.1.0 deferred to 0.1.1, so the next feature milestone (the `tddux-green` skill,
+backlog 999.5) starts on checkers and an eval harness that are safe to change. No new skill behaviour.
+
+**Target features:**
+
+- Port the workspace `.mjs` checkers and eval scripts to erasable TypeScript with tests, inside mutation scope at 100
+  (D-05), splitting the oversized ones on the way.
+- Routing gate: close or record the open evasions, and make the evasion count fail when an evasion closes.
+- Eval harness maintainability and the deferred bug findings from the 0.1.0 review.
+- Low security findings S1-S3 from the 0.1.0 security review.
+- One source for text repeated across files (the skill list, the step-ownership paragraph), with drift guards.
+
+**Scope:** the items `.planning/milestones/tddux@0.1.0-MILESTONE-REVIEW.md` and the milestone audit defer to 0.1.1.
+Shipped skill wording changes only where a deferred item requires it.
+
 ## Current State: tddux@0.1.0 SHIPPED (2026-12-09)
 
 **Shipped:** the `tddux-red` skill for the red step and the `tddux-coach` skill, with
@@ -50,7 +67,7 @@ milestone audit reads `tech_debt` (debt placed, none blocking), and the close ac
 - The TDDux rename across the plugin, skills, marketplace, environment variables and eval
   suites, with a README section for moving an existing install.
 
-**Next milestone:** tddux@0.1.1 (not yet defined; start with `/gsd-new-milestone`).
+**Next milestone:** tddux@0.1.1, debt paydown (see Current Milestone).
 
 ## Earlier release: lz-tdd@0.0.2 (2026-07-17)
 
@@ -163,7 +180,7 @@ tddux-red, agent as developer and the TDDux rename (Phases 15-23.2, shipped tddu
 
 <!-- Current scope. Hypotheses until shipped and validated. -->
 
-No active milestone. The next one is tddux@0.1.1 (Lars 2026-12-09: pre-release SemVer, so features, patches and bug fixes go in 0.1.x); start it with `/gsd-new-milestone`. Carried into it: the deferred items the milestone audit placed (`.planning/milestones/tddux@0.1.0-MILESTONE-AUDIT.md`, TD-04 to TD-09, and the 23.1.1 overrides), the open routing-gate evasions (`.planning/tddux@0.1.0-MILESTONE-REVIEW.md`), D-05 (bring the `.mjs` workspace scripts up to the TypeScript quality bar), and backlog 999.1. Longer-term candidates: the Future Requirements in the archived REQUIREMENTS (ADV-01 type-level RED, ADV-02 property-based RED, FUT-OUTSIDE-IN, FUT-02 multi-language examples, FUT-04 Kerievsky split, FUT-METZ-REFACTOR), additional plugins, and npm packaging.
+Active milestone: **tddux@0.1.1 -- debt paydown** (see Current Milestone; requirements in `.planning/REQUIREMENTS.md`). The milestone after it builds the `tddux-green` skill (backlog 999.5). Carried into 0.1.1: the deferred items the milestone audit placed (`.planning/milestones/tddux@0.1.0-MILESTONE-AUDIT.md`, TD-04 to TD-09, and the 23.1.1 overrides), the open routing-gate evasions (`.planning/tddux@0.1.0-MILESTONE-REVIEW.md`), D-05 (bring the `.mjs` workspace scripts up to the TypeScript quality bar), and backlog 999.1. Longer-term candidates: the Future Requirements in the archived REQUIREMENTS (ADV-01 type-level RED, ADV-02 property-based RED, FUT-OUTSIDE-IN, FUT-02 multi-language examples, FUT-04 Kerievsky split, FUT-METZ-REFACTOR), additional plugins, and npm packaging.
 
 ### Out of Scope
 
@@ -239,6 +256,8 @@ No active milestone. The next one is tddux@0.1.1 (Lars 2026-12-09: pre-release S
 | Milestone and plugin version `tddux@0.1.0`, not 0.0.3 | Lars 2026-12-09, verbatim: "Rename the `tddux@0.0.3` milestone to `tddux@0.1.0` sine renaming the plugin and skills should definitely be considered a pre-release breaking change according to SemVer". `plugin.json`, CHANGELOG and the live planning labels say 0.1.0; phase records written before the ruling keep 0.0.3 | Done 2026-12-09 |
 | Next milestone `tddux@0.1.1`, not 0.0.4 | Lars 2026-12-09, verbatim: "1: No, pre-release SemVer calls for tddux@0.1.1 for features/patches/bugfixes. It would be tddux@0.2.0 only for breaking changes." Deferred items and backlog 999.1 now say 0.1.1; earlier records keep 0.0.4 | Done 2026-12-09 |
 
+| tddux@0.1.1 is a debt milestone; the `tddux-green` skill follows it | Lars 2026-12-09, verbatim: "Scope for tddux@0.1.1: Candidate D, then Candidate E 999.5 tddux-green skill in the milestone following it" (Candidate D = the debt deferred from 0.1.0; 999.5 = the tddux-green backlog phase) | Pending |
+
 ## Evolution
 
 This document evolves at phase transitions and milestone boundaries.
@@ -257,4 +276,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-09 after the tddux@0.1.0 milestone -- What This Is, Current State, Validated, Active, Context and Key Decisions updated for the shipped release and the move to `tddux/tddux`. Previous: 2026-12-08 -- Phase 23.2 carried the TDDux names into the live sections (What This Is, Core Value, Current Milestone, Active, Context, Constraints) and added the rename decision; shipped and dated records keep the names they had. Previous: 2026-07-18 -- started milestone lz-tdd@0.0.3 (`lz-red` skill, RED phase): added the Current Milestone section, reset Active scope to lz-red, added Out of Scope boundaries (outside-in deferred; DHH banned), and logged Key Decisions (adaptive testing-stance router, source access model, talk-transcript copyright rule + NDC-2011 removal). Previous: 2026-07-17 after shipping lz-tdd@0.0.2 (lz-refactor Skill).*
+*Last updated: 2026-12-09 -- started milestone tddux@0.1.1 (debt paydown): Current Milestone, Active and the scope ruling. Previous: 2026-12-09 after the tddux@0.1.0 milestone -- What This Is, Current State, Validated, Active, Context and Key Decisions updated for the shipped release and the move to `tddux/tddux`. Previous: 2026-12-08 -- Phase 23.2 carried the TDDux names into the live sections (What This Is, Core Value, Current Milestone, Active, Context, Constraints) and added the rename decision; shipped and dated records keep the names they had. Previous: 2026-07-18 -- started milestone lz-tdd@0.0.3 (`lz-red` skill, RED phase): added the Current Milestone section, reset Active scope to lz-red, added Out of Scope boundaries (outside-in deferred; DHH banned), and logged Key Decisions (adaptive testing-stance router, source access model, talk-transcript copyright rule + NDC-2011 removal). Previous: 2026-07-17 after shipping lz-tdd@0.0.2 (lz-refactor Skill).*

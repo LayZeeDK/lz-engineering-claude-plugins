@@ -7,6 +7,11 @@ import { muirTestEach } from '@muirjs/madrox-node-test';
 
 const repo = join(import.meta.dirname, '..', '..');
 const workflowDir = join(repo, '.github', 'workflows');
+// The skill folders are the one list of skills; every other place that lists them is checked against it.
+const skills = readdirSync(join(repo, 'plugins', 'tddux', 'skills'), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .toSorted();
 
 function read(...parts: readonly string[]): string {
   return readFileSync(join(repo, ...parts), 'utf8').replaceAll('\r\n', '\n');
@@ -159,7 +164,54 @@ test('the README names TDDux, its install commands, its skills and the migration
   assert.match(readme, /\/plugin install tddux@tddux/);
   assert.match(readme, /^## Moving an existing install$/m);
 
-  for (const skill of ['tddux-red', 'tddux-tpp', 'tddux-refactor', 'tddux-coach']) {
+  skills.forEach((skill) => {
     assert.match(readme, new RegExp(`/tddux:${skill}\\b`));
-  }
+  });
+});
+
+function named(text: string, pattern: RegExp): string[] {
+  return [...new Set([...text.matchAll(pattern)].map((match) => match[1] ?? match[0]))].toSorted();
+}
+
+const skillToken = /\btddux-[a-z0-9]+(?:-[a-z0-9]+)*/g;
+
+const listingPlaces = [
+  { place: 'README install bullets', path: 'README.md', pattern: /^- \*\*Skill:\*\* `([^`]+)`/gm, from: '**Skill:** `tddux-coach`', to: '**Skill:** `tddux-guide`' },
+  { place: 'README command block', path: 'README.md', pattern: /^\/tddux:(\S+)$/gm, from: '\n/tddux:tddux-coach\n', to: '\n/tddux:tddux-guide\n' },
+  { place: 'README section headings', path: 'README.md', pattern: /^## What (\S+) does$/gm, from: '## What tddux-coach does', to: '## What tddux-guide does' },
+  { place: 'README.md', path: 'README.md', pattern: skillToken, from: 'tddux-coach', to: 'tddux-guide' },
+  { place: 'plugins/tddux/README.md', path: 'plugins/tddux/README.md', pattern: skillToken, from: 'tddux-coach', to: 'tddux-guide' },
+  { place: 'marketplace.json', path: '.claude-plugin/marketplace.json', pattern: skillToken, from: 'tddux-coach', to: 'tddux-guide' },
+  { place: 'plugin.json', path: 'plugins/tddux/.claude-plugin/plugin.json', pattern: skillToken, from: 'tddux-coach', to: 'tddux-guide' },
+];
+
+muirTestEach(listingPlaces)('$place names exactly the skill folders', ({ place, path, pattern }) => {
+  assert.deepEqual(named(read(path), pattern), skills, `${place} does not name exactly the skills under plugins/tddux/skills`);
+});
+
+muirTestEach(listingPlaces)('a renamed skill in $place is flagged', ({ path, pattern, from, to }) => {
+  const original = read(path);
+  const edited = original.replace(from, to);
+
+  assert.notEqual(edited, original);
+  assert.notDeepEqual(named(edited, pattern), skills);
+});
+
+// Released sections keep the names they shipped with, so the changelog only has to name every current skill.
+function missingFromChangelog(text: string): string[] {
+  const tokens = named(text, skillToken);
+
+  return skills.filter((skill) => !tokens.includes(skill));
+}
+
+test('CHANGELOG.md names every skill folder', () => {
+  assert.deepEqual(missingFromChangelog(read('CHANGELOG.md')), []);
+});
+
+test('a CHANGELOG.md that renames a skill everywhere is flagged', () => {
+  const original = read('CHANGELOG.md');
+  const edited = original.replaceAll('tddux-coach', 'tddux-guide');
+
+  assert.notEqual(edited, original);
+  assert.deepEqual(missingFromChangelog(edited), ['tddux-coach']);
 });

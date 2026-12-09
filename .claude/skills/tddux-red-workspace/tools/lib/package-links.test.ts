@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 
-import { nonFileEntries, packageLinkGate, packageLinkProblems, trackedFiles, trackedNonFiles } from "./package-links.ts";
+import { errorReason, nonFileEntries, packageLinkGate, packageLinkProblems, trackedFiles, trackedNonFiles } from "./package-links.ts";
 import { findLinkTargets, type LinkTarget } from "./pipe-table.ts";
 
 const readme = "plugins/tddux/README.md";
@@ -226,6 +226,17 @@ test("W3: an unreadable tracked file is one hit and the gate continues", () => {
   });
 
   assert.deepEqual(result, { hits: ["plugins/p/a.md: UNREADABLE (EACCES)"], resolved: 1 });
+});
+
+test("W4: errorReason gives an error's code, else its message; a thrown non-error has neither", () => {
+  assert.deepEqual(
+    [
+      errorReason(Object.assign(new Error("EACCES: denied"), { code: "EACCES" })),
+      errorReason(new Error("no code here")),
+      errorReason("a thrown string"),
+    ],
+    ["EACCES", "no code here", "undefined"],
+  );
 });
 
 test("X8: tracked `.MD` and `.markdown` files are read and their dead links reported", () => {

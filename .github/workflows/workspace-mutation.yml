@@ -34,6 +34,10 @@ jobs:
             config: src
             shard: rest
             mutate: '*.ts,tools/*.ts,tools/lib/*.ts,variants/*.ts,treatment/*.ts,!**/*.test.ts,!stryker*.ts'
+          - workspace: tddux-red-workspace
+            config: src
+            shard: references
+            mutate: 'tools/red-references/*.ts,!**/*.test.ts'
           - { workspace: tddux-red-workspace, config: test-code, shard: all, mutate: '' }
           - { workspace: tddux-refactor-workspace, config: src, shard: all, mutate: '' }
           - { workspace: tddux-refactor-workspace, config: test-code, shard: all, mutate: '' }

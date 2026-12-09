@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 // The split routing checkers, as workspace-relative paths: an entry file, or a folder that stands for every non-test
 // .ts file directly in it. Each file stays under 500 lines and keeps planning ids out of its comments.
-export const splitCheckers = [] as const;
+export const splitCheckers = ['tools/check-red-references.ts', 'tools/red-references'] as const;
 
 interface SourceFile {
   readonly path: string;
@@ -121,7 +121,7 @@ test('a source without a test beside it is a finding, wherever the layout places
       file('stryker.config.ts'),
       file('variants/out/g.ts'),
       file('samples/h.ts'),
-    ]),
+    ], []),
     [
       'a.ts: no a.test.ts beside it',
       'tools/b.ts: no b.test.ts beside it',
@@ -189,6 +189,6 @@ test('a listed split checker folder or entry file that is missing is a finding',
   ]);
 });
 
-test('the split list starts empty and holds workspace-relative paths', () => {
+test('the split list holds workspace-relative paths', () => {
   assert.ok(splitCheckers.every((path: string) => !path.startsWith('/') && !path.includes('\\')));
 });

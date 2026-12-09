@@ -151,8 +151,8 @@ export function packageLinkProblems(
   return tracked.has(resolvedPath) || isTrackedDir(resolvedPath) ? [] : [dead];
 }
 
-// The error code of a failed read, or its message when it has no code.
-function unreadableReason(error: unknown): string {
+// The error code of a failed call, or its message when it has no code.
+export function errorReason(error: unknown): string {
   const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
   const message = error instanceof Error ? error.message : undefined;
 
@@ -178,7 +178,7 @@ export function packageLinkGate(tracked: ReadonlySet<string>, readText: (rel: st
     try {
       text = readText(rel);
     } catch (error) {
-      hits.push(`${rel}: UNREADABLE (${unreadableReason(error)})`);
+      hits.push(`${rel}: UNREADABLE (${errorReason(error)})`);
       continue;
     }
 

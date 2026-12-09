@@ -1,6 +1,6 @@
 ---
 phase: 24-guards-before-the-port
-verified: 2026-12-09T20:00:00Z
+verified: 2026-12-09T21:00:00Z
 status: passed
 score: 4/4 must-haves verified
 covered_files:
@@ -19,22 +19,27 @@ covered_files:
   - tools/evals/copies.test.ts
   - tools/evals/identity.test.ts
   - tools/evals/package.json
-covered_digest: "v4:sha256:22150d973bdb2a3ca5ecef7600f2b1c245326248bb6d60985847ef12c97fda8b"
+covered_digest: "v4:sha256:80da5d5de3c0d06ce024dd2b576770ca3ff0f65bedd8ee8a8f185f96c8b05e8d"
 behavior_unverified: 0
 overrides_applied: 0
-re_verification: false
+re_verification:
+  previous_status: passed
+  previous_score: 4/4
+  gaps_closed: []
+  gaps_remaining: []
+  regressions: []
 ---
 
 # Phase 24: Guards before the port Verification Report
 
 **Phase Goal:** Before any script is ported or any evasion closed, every recorded count and every copy the port touches has a check that fails when it goes stale.
-**Verified:** 2026-12-09
-**Status:** passed (one item, mutation score 100, is pending CI and is not counted as passed or failed here)
-**Re-verification:** No, initial verification
+**Verified:** 2026-12-09 (HEAD fb59e7b1)
+**Status:** passed (mutation score 100 is pending CI on PR #5 and is counted neither as passed nor failed here)
+**Re-verification:** Yes, after the five code-review fix commits (92f234a5, 6e863941, 1cb7cee5, aa5e9dee, 3a8460e0)
 
-The verifier edited no repository file. Every "mutate and run" control below ran against a scratch copy of HEAD
-(`git archive` into the session scratchpad), never the working tree. `git status` after verification shows only the
-four pre-existing untracked or modified `.planning` entries.
+The verifier edited no repository file. Every mutate-and-run control ran on a scratch `git archive` copy of HEAD, never
+on the working tree; `git status` afterwards shows only the five pre-existing `.planning` entries. Stryker and the full
+`tools/evals` `npm run check` were not run.
 
 ## Goal Achievement
 
@@ -42,141 +47,128 @@ four pre-existing untracked or modified `.planning` entries.
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | The evasion suite exits non-zero when a recorded open evasion becomes caught | VERIFIED | Real suite exit 0, `SUMMARY: EVASIONS GREEN -- 22 CAUGHT, 8 OPEN, 3 unclosable CEILING, 0 unexplained`. Scratch controls C1-C4, C6 below all exit 1 naming the entry. Code read at `check-rgr-routing.evasions.mjs` 616-636 and 701-732. |
-| 2 | Every copied file has one source or a test that fails when copies differ; editing one copy alone turns `npm run check` red | VERIFIED | `copies.test.ts` and its 25 rows pass; 8 scratch one-copy edits each exit 1 naming the file. The test is in the `tools/evals` `check` hand list (see observation 1 in Gaps Summary). |
-| 3 | `npm run check` in each workspace runs the e2e sweep; a non-ASCII byte or foreign email in an e2e prompt fails it | VERIFIED | Both `check` chains end in `node check-evals.mjs`; both `npm.cmd run check` exit 0; scratch controls: non-ASCII exit 1 and foreign email exit 1 in each workspace, approved contact exit 0. |
-| 4 | Skill list written once; other places checked against it; renaming a skill in one place fails a test | VERIFIED | `identity.test.ts` reads the `plugins/tddux/skills` folders as the one source; 32 rows pass; 7 scratch rename controls each exit 1 naming the place. |
+| 1 | The evasion suite exits non-zero when a recorded open evasion becomes caught | VERIFIED | Real suite exit 0, `SUMMARY: EVASIONS GREEN -- 22 CAUGHT, 8 OPEN, 3 unclosable CEILING, 0 unexplained`. Scratch: E1 recorded open (with a ceiling reason), `--only E1` exit 1, `SUMMARY: EVASIONS RED -- 1 problem(s); 0 CAUGHT, 1 OPEN, ...`. WR-02: `--only NOPE` and bare `--only` now exit 1. |
+| 2 | Every copied file has one source or a test that fails when copies differ; editing one copy alone turns the check red | VERIFIED | `copies.test.ts` passes on the real tree; 9 scratch one-copy edits each exit 1 naming the file (table below), including the two WR-03 cases and the new `check-evals.mjs` shared eval checks region. |
+| 3 | `npm run check` in each workspace runs the e2e prompt sweep; a non-ASCII byte or foreign email in an e2e prompt fails it | VERIFIED | Both `npm.cmd --prefix <ws> run check` exit 0 and end in `check-evals: OK ... swept`. Scratch controls: non-ASCII exit 1 and foreign email exit 1 in each workspace, approved contact exit 0. WR-01: empty `e2e-*` folder and no `e2e-*` folder both exit 1 in each workspace. |
+| 4 | Skill list written once; other places checked against it; renaming a skill in one place fails a test | VERIFIED | `identity.test.ts` reads the `plugins/tddux/skills` folders as the one source; 5 scratch rename controls each exit 1 naming the place; the WR-05 runtime checks fail on a wrong manifest shape. |
 
 **Score:** 4/4 truths verified (0 present, behavior-unverified)
 
-### Criterion 1 commands and output
+### Real-tree commands (HEAD fb59e7b1)
 
 | Command | Output |
 |---------|--------|
 | `node .claude/skills/tddux-red-workspace/tools/check-rgr-routing.evasions.mjs` | exit 0; `SUMMARY: EVASIONS GREEN -- 22 CAUGHT, 8 OPEN, 3 unclosable CEILING, 0 unexplained` |
 | same, `--list` | `33 entries -- 22 caught, 8 open, 3 ceiling.` |
-| Scratch C1: M6 given E1's mutation, kept `verdict: "open"`, `--only M6` | exit 1; `[VERDICT ] M6 (OPEN-8c) -- recorded open, measured caught: the gate now catches this entry; ...` |
-| Scratch C2: E1 recorded as open, `--only E1` | exit 1; `[VERDICT ] E1 (closed) -- recorded open, measured caught ...` |
-| Scratch C3: net-zero swap (E1 open, M6 ceiling), full suite | exit 1; `[VERDICT ] E1 ...`; `SUMMARY: EVASIONS RED -- 1 problem(s); 21 CAUGHT, 8 OPEN, 4 unclosable CEILING` (count unchanged at 8 OPEN, so the old count ratchet could not see it) |
-| Scratch C4: M6 verdict line removed | exit 1; `[SHAPE   ] M6 -- verdict undefined is not one of caught, open, ceiling`; `nothing was run` (no `baseline gate:` line) |
-| Scratch C6: M6 verdict misspelled, `--list` | exit 1; `[SHAPE   ] M6 -- verdict "opne" ...` (the shape check runs before `--list`) |
+| same, `--only NOPE` | exit 1; `SUMMARY: EVASIONS RED -- --only NOPE names no entry; nothing was run` |
+| same, bare `--only` | exit 1; `SUMMARY: EVASIONS RED -- --only (no id) names no entry; nothing was run` |
+| same, `--only E1` | exit 0; `SUMMARY: EVASIONS GREEN -- 1 CAUGHT, 0 OPEN, 0 unclosable CEILING, 0 unexplained` (a valid id still runs) |
+| `npm.cmd --prefix .claude/skills/tddux-red-workspace run check` | exit 0; last line `check-evals: OK - 24 queries ... 31 authored file(s) across 5 suite dir(s) (e2e-*) swept for non-ASCII bytes and disallowed email-shaped tokens` |
+| `npm.cmd --prefix .claude/skills/tddux-refactor-workspace run check` | exit 0; last line `check-evals: OK - 30 queries ... 79 authored file(s) across 4 suite dir(s) (e2e-*) swept ...` |
+| `node --test copies.test.ts identity.test.ts stryker-base.test.ts` (from `tools/evals`) | exit 0; `tests 62`, `pass 62`, `fail 0` |
+| `npx.cmd tsc --noEmit -p tools/evals/tsconfig.json` | exit 0, no output |
+| `node .../gsd-tools.cjs query verification.status <phase_dir> --pick status` | `passed`, exit 0 |
 
-The caught-evades direction (`[EVADED  ]`) is the pre-existing branch, read in code (lines 734-746), not re-run.
-The ratchet is gone: `EXPECTED_OPEN` and `[RATCHET` do not appear in the file.
+The ratchet stays gone: `EXPECTED_OPEN` and `[RATCHET` do not occur in the evasion suite.
 
-### Criterion 2 commands and output
+### Scratch controls (copy of HEAD; the table-test package replaced by a local stand-in that fans a table into `test()` calls)
 
-Real tree: `node --test tools/evals/copies.test.ts tools/evals/identity.test.ts tools/evals/stryker-base.test.ts` exit 0,
-58 pass, 0 fail. `npx.cmd tsc --noEmit -p tools/evals/tsconfig.json` exit 0.
+Baselines on the scratch copy first: copies + identity tests exit 0, both `check-evals.mjs` exit 0, evasion suite exit 0.
+Every row below ran as a mutation of one place, one run, then the file was restored.
 
-Independent measurement of same-named tracked files across the three trees (hashes after line-ending normalisation)
-matches the D-03 table: only `scaffold-phrases.mjs`, `tsconfig.json` and `tsconfig.tools.json` are byte-identical; every
-other shared name is a near-copy with a row, or unrelated content with none. No shared name is unclassified.
+| Control | Review item | Exit | Observed failure |
+|---------|-------------|------|------------------|
+| E1 recorded `open` plus a ceiling reason, `--only E1` | GATE-01 | 1 | `EVASIONS RED -- 1 problem(s); 0 CAUGHT, 1 OPEN` (recorded open, measured caught) |
+| `--only NOPE` | WR-02 | 1 | `names no entry; nothing was run` |
+| bare `--only` | WR-02 | 1 | `--only (no id) names no entry` |
+| `--only E1` unmodified | WR-02 | 0 | still runs |
+| empty `e2e-zz-control-empty` folder, red | WR-01 | 1 | `holds no authored .json or .md file` |
+| empty `e2e-zz-control-empty` folder, refactor | WR-01 | 1 | same message |
+| `isSweptSuiteDir` matches nothing, red | WR-01 | 1 | `found no e2e-* suite dir; ... (a SKIP is not a pass)` |
+| `isSweptSuiteDir` matches nothing, refactor | WR-01 | 1 | same message |
+| e2e prompt with an accented letter (red, refactor) | PORT-08 | 1, 1 | `contains a non-ASCII byte (> 0x7F)` |
+| e2e prompt with a foreign email-shaped token on the reserved `.invalid` domain (red, refactor) | PORT-08 | 1, 1 | `contains a disallowed email-shaped token` |
+| e2e prompt with the approved public contact (red) | PORT-08 | 0 | allowlist, not a blanket ban |
+| refactor `fail()` loses `process.exit(1);` | WR-03 | 1 | `tddux-refactor-workspace/check-evals.mjs drifted from ...red.../check-evals.mjs` |
+| refactor `extract-samples.mjs` `result.status === 0` becomes `!== 1` | WR-03 | 1 | `extract-samples.mjs drifted from ...` |
+| red `check-evals.mjs` clause (4) `b > 0x7f` becomes `b > 0xff` | WR-03 | 1 | `check-evals.mjs drifted from ...` |
+| refactor `check-evals.mjs` clause (1) `!Array.isArray(data)` edited | WR-03 | 1 | `check-evals.mjs drifted from ...` |
+| refactor `isSweptSuiteDir` prefix changed (sweep region) | WR-03 | 1 | `check-evals.mjs drifted from ...` |
+| red `extract-samples.mjs` tail marker line edited | WR-03 | 1 | the extract-samples row fails |
+| red `scaffold-phrases.mjs` one line changed | PORT-06 | 1 | `scaffold-phrases.mjs drifted from ...` |
+| refactor `tsconfig.json` `"strict": true` to false | PORT-06 | 1 | `tsconfig.json drifted from ...` |
+| `tools/evals/stryker.config.ts` extra non-comment property | PORT-06 | 1 | `stryker.config.ts drifted from ...` |
+| same file, comment-only change | PORT-06 | 0 | stays green by design (`withoutLines` drops comment lines from the shared part) |
+| `field(marketplace, 'plugins')` read as `'name'` in `identity.test.ts` | WR-05 | 1 | `the marketplace carries the TDDux identity and migrates the old plugin name` fails |
+| `plugins` in `marketplace.json` turned into an object | WR-05 | 1 | the same test fails |
+| `tddux-coach` renamed in README.md | SRC-01 | 1 | `README.md names exactly the skill folders` |
+| renamed in `plugins/tddux/README.md` | SRC-01 | 1 | `plugins/tddux/README.md names exactly ...` |
+| renamed in `marketplace.json` | SRC-01 | 1 | `marketplace.json names exactly ...` |
+| renamed in `plugin.json` | SRC-01 | 1 | `plugin.json names exactly ...` |
+| renamed everywhere in CHANGELOG.md | SRC-01 | 1 | `CHANGELOG.md names every skill folder` |
 
-Scratch controls (copy of HEAD, `@muirjs/madrox-node-test` replaced by a local stand-in `muirTestEach`; baseline 57 pass, 0 fail):
+Weakened guards: none found. The fixes only added failure cases (empty folder, no folder, unknown `--only` id, two more
+copy regions, a runtime shape check). Two behavior changes to note: (a) the refactor `check-evals.mjs` now reads
+`trigger-eval.json` through the shared `readJson()`, so its read-error text changed, and clause (4) moved ahead of the
+seam clause in both copies, so a file failing both reports clause (4) first; the checks themselves are unchanged and both
+copies pass. (b) `copies.test.ts` ignores comment-only edits in `stryker.config.ts`; that was already the design.
 
-| Edit | Exit | Failing test and message |
-|------|------|--------------------------|
-| red `scaffold-phrases.mjs` appended a line | 1 | `... agree on their shared part`: `.claude/skills/tddux-refactor-workspace/tools/lib/scaffold-phrases.mjs drifted from ...red...` |
-| refactor `tsconfig.json` `"strict": true` changed to false | 1 | `tsconfig.json ... drifted` |
-| refactor `check-evals.mjs` region: `\|\| []` changed to `?? []` | 1 | `check-evals.mjs ... drifted` |
-| refactor `check-evals.mjs` begin marker renamed | 1 | `check-evals.mjs` row fails (region throws) |
-| red `extract-samples.mjs` `statSync` changed to `lstatSync` in the shared region | 1 | row fails naming `extract-samples.mjs` |
-| `tools/evals/stryker.config.ts` extra line | 1 | `tools/evals/stryker.config.ts drifted from ...red...` |
-| refactor `package.json` `engines.node` changed | 1 | the `package.json` shared-engines test fails |
-| refactor `section-body.mjs` non-comment line changed | 1 | `section-body.mjs ... drifted` |
-
-The `check` script of `tools/evals/package.json` lists `copies.test.ts` by name right after `stryker-base.test.ts`; no glob.
-
-### Criterion 3 commands and output
+### WR-04 (workflow trigger and key), measured as far as local runs go
 
 | Command | Output |
 |---------|--------|
-| `npm.cmd --prefix .claude/skills/tddux-red-workspace run check` | exit 0; last line `check-evals: OK - 24 queries ... 31 authored file(s) across 5 suite dir(s) (e2e-*) swept ...` |
-| `npm.cmd --prefix .claude/skills/tddux-refactor-workspace run check` | exit 0; last line `check-evals: OK - 30 queries ... 79 authored file(s) across 4 suite dir(s) (e2e-*) swept ...` |
-| `diff` of the two `// shared e2e sweep` regions | exit 0, no output (byte-identical, non-empty) |
-| Scratch: red `e2e-rgr-srvx/prompts/zz-control.md` with one non-ASCII byte | exit 1; `check-evals: FAIL - ... contains a non-ASCII byte (> 0x7F)` |
-| Scratch: same file with a foreign email-shaped token (assembled from parts, reserved `.invalid` domain) | exit 1; `... contains a disallowed email-shaped token` |
-| Scratch: same file with the approved public contact | exit 0 (allowlist, not a blanket ban) |
-| Scratch: same three in refactor `e2e-gilded-rose/prompts/zz-control.md` | exit 1, exit 1, exit 0 |
-| Scratch: refactor `e2e-reference/aggregate.json` holding a non-ASCII byte | exit 0 (git-ignored rollup skipped, as designed) |
+| `git ls-files -s -- '.github/workflows/*.yml'` | `evals-check.yml`, `evals-mutation.yml`, `names-check.yml`, `workspace-mutation.yml` |
+| `python -c "import yaml; ..."` on `evals-mutation.yml` | parses; push `paths` ends with `'.github/workflows/*.yml'`; the key step's `git ls-files` list contains `'.github/workflows/*.yml'` |
+| identity.test.ts workflow rows (`readdirSync` of `.github/workflows`, `.yml` only) | in the 62-pass run above |
 
-`e2e-rgr-srvx`, skipped by the old red sweep, is now reached (5 dirs).
-
-### Criterion 4 commands and output
-
-Scratch controls (same stand-in setup), each a rename of `tddux-coach` to `tddux-guide` in one place:
-
-| Place | Exit | Failing test |
-|-------|------|--------------|
-| README.md (first occurrence) | 1 | `README.md names exactly the skill folders` |
-| README install bullet only | 1 | `README install bullets names exactly the skill folders` (plus whole-file rule and rename fixture) |
-| README `## What ... does` heading only | 1 | `README section headings names exactly the skill folders` |
-| `plugins/tddux/README.md` | 1 | `plugins/tddux/README.md names exactly the skill folders` |
-| `.claude-plugin/marketplace.json` | 1 | `marketplace.json names exactly the skill folders` |
-| `plugins/tddux/.claude-plugin/plugin.json` | 1 | `plugin.json names exactly the skill folders` |
-| CHANGELOG.md, every occurrence | 1 | `CHANGELOG.md names every skill folder` |
-
-The hardcoded four-name list is gone from `identity.test.ts`; the folder read is `readdirSync(join(repo, 'plugins', 'tddux', 'skills'), ...)`.
-Other repo files that mention `tddux-coach` are routing references in skill text, eval graders and per-skill contract data, not listings.
+The old exact entry `.github/workflows/evals-mutation.yml` is covered by the glob, so nothing narrower than before.
+That this trigger and key work on a real push is seen only in CI (see Pending CI).
 
 ### Required Artifacts
 
 | Artifact | Status | Details |
 |----------|--------|---------|
-| `.claude/skills/tddux-red-workspace/tools/check-rgr-routing.evasions.mjs` | VERIFIED | 33 entries with `verdict`; shape check, compare, ratchet removed |
-| both `check-evals.mjs` files | VERIFIED | marked shared region, byte-identical |
-| both workspace `package.json` | VERIFIED | `check` ends `&& node check-evals.mjs` |
-| `tools/evals/copies.test.ts` | VERIFIED | 9 groups, fixture rows, `region` throws on a missing marker, `package.json` rule |
-| `tools/evals/package.json` | VERIFIED | `copies.test.ts` in the hand list |
-| `tools/evals/identity.test.ts` | VERIFIED | folder-set guard, CHANGELOG subset, fixture rows |
-| `.github/workflows/evals-mutation.yml` | VERIFIED | `rg -o` count of the nine workspace pathspecs is 18 (push paths and key list); `CHANGELOG.md` in both; `git ls-files` over the nine pathspecs gives 18 files |
+| `.claude/skills/tddux-red-workspace/tools/check-rgr-routing.evasions.mjs` | VERIFIED | 33 entries with a `verdict`; shape check; `--only` unknown-id guard |
+| both `check-evals.mjs` | VERIFIED | two marked shared regions (eval checks, e2e sweep), compared by `copies.test.ts` |
+| both workspace `package.json` | VERIFIED | `check` ends in `node check-evals.mjs`; both `npm run check` exit 0 |
+| `tools/evals/copies.test.ts` | VERIFIED | `probes` per group, `region()` and `from()` throw on a missing marker |
+| `tools/evals/identity.test.ts` | VERIFIED | folder-set guard, CHANGELOG subset, runtime-checked manifests |
+| `.github/workflows/evals-mutation.yml` | VERIFIED | glob in trigger and key, parses as YAML |
 
 ### Key Link Verification
 
 | From | To | Status | Details |
 |------|----|--------|---------|
-| red `package.json` check | evasions suite | CONNECTED | `... && node tools/check-rgr-routing.evasions.mjs && ...` |
-| both workspace `package.json` check | `check-evals.mjs` | CONNECTED | last step; both runs exit 0 |
-| `tools/evals/package.json` check | `copies.test.ts` | CONNECTED | named in the list |
-| `copies.test.ts` | red and refactor `check-evals.mjs` region | CONNECTED | scratch region edit fails the row |
-| `identity.test.ts` | `plugins/tddux/skills` | CONNECTED | `readdirSync` is the expected set for every row |
-| `evals-mutation.yml` | workspace copies | CONNECTED | pathspecs in `paths` and in the key `git ls-files` |
-
-### Data-Flow Trace (Level 4)
-
-Not applicable: no rendered or dynamic-data artifact; all deliverables are checks.
-
-### Behavioral Spot-Checks and Probes
-
-The controls above are the behavioral evidence for every behavior-dependent truth (a check that must fail on a stale
-record). Probe execution: no `probe-*.sh` declared or present; skipped.
+| red `package.json` check | evasions suite | CONNECTED | the red `check` exit 0 includes `EVASIONS GREEN` |
+| both workspace `package.json` check | `check-evals.mjs` | CONNECTED | last step; both runs print the `check-evals: OK` line |
+| `tools/evals/package.json` check | `copies.test.ts` | CONNECTED | named in the list (unchanged since the first verification; the full check was not run) |
+| `copies.test.ts` | both `check-evals.mjs` regions | CONNECTED | scratch edits in the checks region and the sweep region fail the row |
+| `identity.test.ts` | `plugins/tddux/skills` | CONNECTED | rename controls fail |
 
 ### Requirements Coverage
 
 | Requirement | Source Plan | Description | Status | Evidence |
 |-------------|-------------|-------------|--------|----------|
-| GATE-01 | 24-01 | Evasion suite fails when a recorded open evasion becomes caught | SATISFIED | criterion 1 controls |
-| PORT-06 | 24-03 | Copied files have one source or a failing-on-drift test | SATISFIED | criterion 2 controls; classification re-measured |
+| GATE-01 | 24-01 | Evasion suite fails when a recorded open evasion becomes caught | SATISFIED | criterion 1 |
+| PORT-06 | 24-03 | Copied files have one source or a failing-on-drift test | SATISFIED | criterion 2 |
 | PORT-08 | 24-02 | e2e prompt sweep runs in each workspace `npm run check` | SATISFIED | criterion 3 |
 | SRC-01 | 24-03 | Skill list written once; others generated or checked | SATISFIED | criterion 4 |
 
-All four IDs from the PLAN frontmatter match REQUIREMENTS.md (lines 28, 33, 40, 68) and the traceability table maps
-each to Phase 24. No orphaned requirement: no other ID is mapped to Phase 24. Bookkeeping left for the orchestrator:
-REQUIREMENTS.md still shows these four as `[ ]` / `Pending`, and the ROADMAP.md plan checkboxes for 24-01 to 24-03 are unticked.
+No orphaned requirement. REQUIREMENTS.md checkboxes and ROADMAP plan checkboxes are orchestrator bookkeeping.
 
 ### Anti-Patterns Found
 
-| File | Line | Pattern | Severity | Impact |
-|------|------|---------|----------|--------|
-| changed files (6 scanned) | - | TBD / FIXME / XXX / TODO / HACK | none | `rg` exit 1, no marker |
-| changed files and the three SUMMARYs | - | non-ASCII byte; email-shaped token other than the approved gmail | none | both scans exit 1 (clean); every commit since phase start carries the approved identity |
+| Scope | Pattern | Severity | Result |
+|-------|---------|----------|--------|
+| the eight files changed since 09c0b533 | TBD / FIXME / XXX / TODO / HACK | none | `rg` exit 1, no marker |
+| same files | non-ASCII byte | none | `rg -P` finds none |
+| same files | email-shaped token other than the approved gmail (allowlist inversion) | none | none found; author and committer identity of every commit since 09c0b533 is the approved gmail |
 
 ### Pending CI (not counted as passed or failed)
 
-- Mutation score 100 for the test-code row on `copies.test.ts` and `identity.test.ts`, and a green Evals check run on
-  PR #5: measured in CI by the orchestrator. Stryker and the full `tools/evals` `npm run check` were not run here
-  (shared machine). The roadmap allows a phase to close below 100; the milestone may not.
+- Mutation score 100 for the test-code rows on `copies.test.ts` and `identity.test.ts` (the fix commits added rows and
+  regions, so the score is unmeasured until CI), and the first push run that shows the WR-04 trigger and key working:
+  pending CI on PR #5. The roadmap allows a phase to close below 100; the milestone may not.
 
 ### Human Verification Required
 
@@ -186,15 +178,17 @@ None.
 
 No gaps. Observations, none blocking:
 
-1. Criterion 2 is met through the `tools/evals` `check` (and Evals check CI), where `copies.test.ts` is listed. A
-   workspace's own `npm run check` does not run that test, so editing one workspace copy leaves that workspace's check
-   green and turns the `tools/evals` check red. This is the plan's stated design (24-RESEARCH Pitfall 6).
-2. A swap between `open` and `ceiling` alone (both still evading) is not measurable and stays green (24-01 SUMMARY,
-   notes). Only caught versus not caught is measured, which is what the criterion states.
-3. `--only <unknown id>` visits nothing and prints GREEN (accepted threat T-24-04; `npm run check` never passes `--only`).
-4. The verifier's `copies` and `identity` controls used a local stand-in for `muirTestEach`, because the dependency
-   folder is unreadable from the shell here. The assertions run are the committed ones; the stand-in only fans a table
-   into `test()` calls. The real-tree run with the real package passes 58 of 58.
+1. Criterion 2 is met through the `tools/evals` `check` (and the Evals check CI), where `copies.test.ts` is listed. A
+   workspace's own `npm run check` does not run that test (plan design, 24-RESEARCH Pitfall 6).
+2. A swap between `open` and `ceiling` alone (both still evading) is not measurable and stays green. Only caught
+   versus not caught is measured, which is what criterion 1 states.
+3. The first verification's observation that `--only <unknown id>` read GREEN is closed by WR-02.
+4. `field()` now exists in `copies.test.ts` and `identity.test.ts`; the fixer left it duplicated on purpose (a shared
+   module would join mutation shard i). Not a gap.
+5. `check-hygiene.mjs` lines 213-214 quote the old sweep failure message in a comment; the message changed in WR-01. A stale
+   comment, not a guard failure.
+6. The controls for `copies` and `identity` used a local stand-in for the table-test package (its folder is unreadable from
+   this shell); the assertions run are the committed ones. The real-tree run with the real package passes 62 of 62.
 
 ---
 

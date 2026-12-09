@@ -33,7 +33,7 @@
 // Nothing here throws. Every function returns plain data, or { ok, why, branches } when a parse can
 // fail. Node builtins only (in fact none -- only the sibling lib import).
 //   imported by .claude/skills/tddux-red-workspace/tools/check-rgr-routing.mjs
-import { sectionBody } from "./section-body.mjs";
+import { sectionBody } from "./section-body.ts";
 
 // The three shipped skill slugs, in a fixed order that does NOT decide destination order -- the
 // order emitted by destinationsIn is first-affirmed-occurrence order in the branch text.

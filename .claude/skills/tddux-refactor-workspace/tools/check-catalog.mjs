@@ -22,7 +22,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { collectH1Lines } from "./lib/heading-scan.mjs";
 import { scaffoldPatterns } from "./lib/scaffold-phrases.ts";
-import { sectionBody } from "./lib/section-body.mjs";
+import { sectionBody } from "./lib/section-body.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // tools -> tddux-refactor-workspace -> skills -> .claude -> repo root

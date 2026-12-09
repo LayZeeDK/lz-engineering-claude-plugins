@@ -43,7 +43,7 @@ import { fileURLToPath } from "node:url";
 import { githubSlug } from "./lib/github-slug.mjs";
 import { collectH1Lines } from "./lib/heading-scan.mjs";
 import { scaffoldPatterns } from "./lib/scaffold-phrases.ts";
-import { sectionBody } from "./lib/section-body.mjs";
+import { sectionBody } from "./lib/section-body.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // tools -> tddux-refactor-workspace -> skills -> .claude -> repo root
@@ -140,7 +140,7 @@ const isDir = (p) => {
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // sectionBody (## <heading> body up to the next ## or EOF; `### ` sub-headings stay inside) is
-// shared via lib/section-body.mjs, so `## When each fits` retains its per-pattern residuals (C5).
+// shared via lib/section-body.ts, so `## When each fits` retains its per-pattern residuals (C5).
 
 const walkMd = (dir) => {
   const out = [];

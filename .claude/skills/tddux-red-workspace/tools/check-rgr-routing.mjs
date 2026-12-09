@@ -100,7 +100,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { sectionBody } from "./lib/section-body.mjs";
+import { sectionBody } from "./lib/section-body.ts";
 import {
   ROUTING_SURFACES,
   destinationsIn,

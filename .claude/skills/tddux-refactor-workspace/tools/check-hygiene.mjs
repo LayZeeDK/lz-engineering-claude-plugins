@@ -210,7 +210,7 @@ report(
 
 // [cls] NON-VACUITY FLOOR on the D-21 widen. Before this, the file carried NO count assertion at
 // all -- the file counts appeared only in the detail/summary STRINGS below, so "the widen worked"
-// was unfalsifiable. Modelled on check-evals.mjs's suite-dir non-vacuity fail() ("found N dirs but
+// was unfalsifiable. Modelled on check-evals.ts's suite-dir non-vacuity fail() ("found N dirs but
 // scanned 0 authored files ... a SKIP is not a pass"): assert the newly-reached PATHS are actually
 // in both scope sets rather than trusting a printed total.
 //

@@ -91,12 +91,18 @@ const groups: readonly CopyGroup[] = [
     shared: (text) => withoutLines(text, /"include":/),
     probes: ['"strict": true'],
   },
-  // The red copy carries three more comment lines on what a null return means to the routing gate.
+  // The red copy carries one more comment line on what a null return means to the routing gate.
   {
-    name: 'section-body.mjs',
-    paths: [`${red}/tools/lib/section-body.mjs`, `${refactor}/tools/lib/section-body.mjs`],
+    name: 'section-body.ts',
+    paths: [`${red}/tools/lib/section-body.ts`, `${refactor}/tools/lib/section-body.ts`],
     shared: (text) => withoutLines(text, /^\s*\/\//),
     probes: ['export const sectionBody'],
+  },
+  {
+    name: 'section-body.test.ts',
+    paths: [`${red}/tools/lib/section-body.test.ts`, `${refactor}/tools/lib/section-body.test.ts`],
+    shared: whole,
+    probes: ['sectionBody'],
   },
   // The header, scan roots and sample naming are per workspace; the fs walk, fence extraction and tsc run are not.
   // The tail differs only in its comments and the workspace's summary label.
@@ -112,10 +118,10 @@ const groups: readonly CopyGroup[] = [
   },
   // Each workspace's own eval-file checks and skip-file names sit outside the markers.
   {
-    name: 'check-evals.mjs',
-    paths: [`${red}/check-evals.mjs`, `${refactor}/check-evals.mjs`],
+    name: 'check-evals.ts',
+    paths: [`${red}/check-evals.ts`, `${refactor}/check-evals.ts`],
     shared: (text) => [region(text, checksBegin, checksEnd), region(text, sweepBegin, sweepEnd)].join('\n'),
-    probes: ['process.exit(1);', 'function scanEmails(label, raw)'],
+    probes: ['process.exit(1);', 'function scanEmails(label: string, raw: string)'],
   },
   // Each tree mutates its own files, and tools/evals also keeps an incremental file.
   {

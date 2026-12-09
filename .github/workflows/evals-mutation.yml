@@ -20,9 +20,10 @@ on:
       - '.claude/skills/tddux-refactor-workspace/stryker.base.ts'
       - '.claude/skills/*-workspace/tools/lib/scaffold-phrases.ts'
       - '.claude/skills/*-workspace/tools/lib/scaffold-phrases.test.ts'
-      - '.claude/skills/*-workspace/tools/lib/section-body.mjs'
+      - '.claude/skills/*-workspace/tools/lib/section-body.ts'
+      - '.claude/skills/*-workspace/tools/lib/section-body.test.ts'
       - '.claude/skills/*-workspace/extract-samples.mjs'
-      - '.claude/skills/*-workspace/check-evals.mjs'
+      - '.claude/skills/*-workspace/check-evals.ts'
       - '.claude/skills/*-workspace/tsconfig.json'
       - '.claude/skills/*-workspace/tsconfig.tools.json'
       - '.claude/skills/*-workspace/stryker.config.ts'
@@ -113,8 +114,8 @@ jobs:
             .claude/skills/tddux-red-workspace/tools .claude/skills/tddux-red-workspace/e2e-rgr-routing/prompts \
             .claude/skills/tddux-red-workspace/stryker.base.ts .claude/skills/tddux-refactor-workspace/stryker.base.ts \
             '.claude/skills/*-workspace/tools/lib/scaffold-phrases.ts' '.claude/skills/*-workspace/tools/lib/scaffold-phrases.test.ts' \
-            '.claude/skills/*-workspace/tools/lib/section-body.mjs' \
-            '.claude/skills/*-workspace/extract-samples.mjs' '.claude/skills/*-workspace/check-evals.mjs' \
+            '.claude/skills/*-workspace/tools/lib/section-body.ts' '.claude/skills/*-workspace/tools/lib/section-body.test.ts' \
+            '.claude/skills/*-workspace/extract-samples.mjs' '.claude/skills/*-workspace/check-evals.ts' \
             '.claude/skills/*-workspace/tsconfig.json' '.claude/skills/*-workspace/tsconfig.tools.json' \
             '.claude/skills/*-workspace/stryker.config.ts' '.claude/skills/*-workspace/stryker.test-code.config.ts' \
             '.claude/skills/*-workspace/package.json' '.github/workflows/*.yml' \

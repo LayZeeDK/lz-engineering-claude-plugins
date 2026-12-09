@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// check-evals.mjs -- build-time lint over evals/trigger-eval.json (tddux-red trigger eval, EVL-01).
+// check-evals.ts -- build-time lint over evals/trigger-eval.json (tddux-red trigger eval, EVL-01).
 // Asserts (fail-closed; exits non-zero with a clear message on any violation):
 //   (1) array of {query:string, should_trigger:boolean};
 //   (2) >= 8 should_trigger:true AND >= 8 should_trigger:false;
@@ -15,7 +15,7 @@
 //       approved public contact -- allowlist-inversion; the forbidden value is NEVER encoded here.
 //   (8) the same hygiene over the AUTHORED files of every `e2e-*` suite dir (suite.json, targets.json,
 //       prompts/*.md): ASCII-only AND the email allowlist, by the shared e2e sweep that the refactor
-//       workspace's check-evals.mjs carries byte for byte. Those are hand-written prose files in a
+//       workspace's check-evals.ts carries byte for byte. Those are hand-written prose files in a
 //       public repo.
 // ponytail: single self-contained script, no framework, no config file.
 // This is a local lint, NOT a claude -p run (D-11 respected).
@@ -31,57 +31,75 @@ const recipPath = join(here, 'evals', 'reciprocal-red.json');
 const behaviorPath = join(here, 'evals', 'evals.json'); // authored by 20-02; scanned only if present
 
 // shared eval checks: begin
-// This block is kept byte-identical with the other workspace's check-evals.mjs, and
+// This block is kept byte-identical with the other workspace's check-evals.ts, and
 // tools/evals/copies.test.ts fails when the two copies differ. Change both copies the same way.
-function fail(msg) {
+interface EvalEntry {
+  readonly query: string;
+  readonly shouldTrigger: boolean;
+}
+
+function fail(msg: string): never {
   console.error(`check-evals: FAIL - ${msg}`);
   process.exit(1);
 }
 
-function readJson(p, label) {
-  let raw;
+function errorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
+
+function readJson(p: string, label: string): unknown {
+  let raw: string;
 
   try {
     raw = readFileSync(p, 'utf8');
   } catch (err) {
-    fail(`cannot read ${label} (${p}): ${err.message}`);
+    fail(`cannot read ${label} (${p}): ${errorMessage(err)}`);
   }
 
-  let data;
+  let data: unknown;
 
   try {
     data = JSON.parse(raw);
   } catch (err) {
-    fail(`invalid JSON in ${label} (${p}): ${err.message}`);
+    fail(`invalid JSON in ${label} (${p}): ${errorMessage(err)}`);
   }
 
   return data;
 }
 
-const data = readJson(evalPath, 'trigger-eval.json');
-
 // (1) schema: top-level array of {query:string, should_trigger:boolean}
-if (!Array.isArray(data)) {
-  fail('top-level value must be an array');
+function parseEvalEntries(value: unknown, label: string): readonly EvalEntry[] {
+  if (!Array.isArray(value)) {
+    fail(`${label} top-level value must be an array`);
+  }
+
+  const list: readonly unknown[] = value;
+
+  return list.map((el, i) => {
+    if (el === null || typeof el !== 'object' || Array.isArray(el)) {
+      fail(`${label} entry ${i} is not an object`);
+    }
+
+    const query: unknown = Reflect.get(el, 'query');
+    const shouldTrigger: unknown = Reflect.get(el, 'should_trigger');
+
+    if (typeof query !== 'string') {
+      fail(`${label} entry ${i} has a non-string \`query\``);
+    }
+
+    if (typeof shouldTrigger !== 'boolean') {
+      fail(`${label} entry ${i} has a non-boolean \`should_trigger\``);
+    }
+
+    return { query, shouldTrigger };
+  });
 }
 
-data.forEach((el, i) => {
-  if (el === null || typeof el !== 'object' || Array.isArray(el)) {
-    fail(`entry ${i} is not an object`);
-  }
-
-  if (typeof el.query !== 'string') {
-    fail(`entry ${i} has a non-string \`query\``);
-  }
-
-  if (typeof el.should_trigger !== 'boolean') {
-    fail(`entry ${i} has a non-boolean \`should_trigger\``);
-  }
-});
+const data = parseEvalEntries(readJson(evalPath, 'trigger-eval.json'), 'trigger-eval.json');
 
 // (2) split: >= 8 should_trigger:true AND >= 8 should_trigger:false
-const positives = data.filter((e) => e.should_trigger === true);
-const negatives = data.filter((e) => e.should_trigger === false);
+const positives = data.filter((e) => e.shouldTrigger);
+const negatives = data.filter((e) => !e.shouldTrigger);
 
 if (positives.length < 8) {
   fail(`need >= 8 should_trigger:true entries, found ${positives.length}`);
@@ -135,11 +153,7 @@ if (refactorSeamNegatives.length < 2) {
 // (5) dual-write invariant: every should_trigger:false negative must be byte-consistent
 //     (same query strings, same order) with evals/d07-chunks/negatives.json, the file the
 //     SPEC runner actually reads. Drift here silently measures a stale negative set.
-const specNeg = readJson(specNegPath, 'd07-chunks/negatives.json');
-
-if (!Array.isArray(specNeg)) {
-  fail(`d07-chunks/negatives.json top-level value must be an array`);
-}
+const specNeg = parseEvalEntries(readJson(specNegPath, 'd07-chunks/negatives.json'), 'd07-chunks/negatives.json');
 
 const trigNegQueries = negatives.map((e) => e.query);
 const specNegQueries = specNeg.map((e) => e.query);
@@ -164,22 +178,10 @@ trigNegQueries.forEach((q, i) => {
 //     should_trigger:false (run against the tddux-tpp AND tddux-refactor skill-paths to prove both
 //     siblings stay quiet on RED intent). Assert it is an array, every entry is
 //     should_trigger:false, and its query strings byte-match the trigger-eval positives in order.
-const recip = readJson(recipPath, 'reciprocal-red.json');
-
-if (!Array.isArray(recip)) {
-  fail(`reciprocal-red.json top-level value must be an array`);
-}
+const recip = parseEvalEntries(readJson(recipPath, 'reciprocal-red.json'), 'reciprocal-red.json');
 
 recip.forEach((el, i) => {
-  if (el === null || typeof el !== 'object' || Array.isArray(el)) {
-    fail(`reciprocal-red.json entry ${i} is not an object`);
-  }
-
-  if (typeof el.query !== 'string') {
-    fail(`reciprocal-red.json entry ${i} has a non-string \`query\``);
-  }
-
-  if (el.should_trigger !== false) {
+  if (el.shouldTrigger) {
     fail(
       `reciprocal-red.json entry ${i} must be should_trigger:false ` +
         `(the reciprocal set is the RED positives re-tagged to prove the siblings stay quiet)`,
@@ -209,27 +211,27 @@ posQueries.forEach((q, i) => {
 // (7) and (8): the email scan and the e2e suite sweep live in the shared region below; the eval
 //     files of clause (7) are scanned right after it.
 //
-// Derived rollups that sit at a suite-dir ROOT, where SUITE_SKIP_DIR cannot reach them. Both are
+// Derived rollups that sit at a suite-dir ROOT, where suiteSkipDir cannot reach them. Both are
 // gitignored byproducts of a tabulate pass over captured model text. `mechanical-routing.json` is
 // the routing suite's rollup; the name is FIXED HERE and 22-05's tabulate step follows it, matching
 // the explicit .gitignore lines added in the same commit as this edit.
-const SUITE_SKIP_FILES = new Set(['mechanical-red.json', 'mechanical-routing.json']);
+const suiteSkipFiles = new Set(['mechanical-red.json', 'mechanical-routing.json']);
 
 // shared e2e sweep: begin
-// This block is kept byte-identical with the other workspace's check-evals.mjs, and
+// This block is kept byte-identical with the other workspace's check-evals.ts, and
 // tools/evals/copies.test.ts fails when the two copies differ. Change both copies the same way.
 //
 // Repo hygiene (AGENTS.md allowlist-inversion): the ONLY email-shaped token permitted in committed
 // eval content is the approved public contact. Assert-only-approved; the forbidden work-email /
 // bare domain is NEVER written here, not even as a search needle.
-const APPROVED_EMAIL = 'larsbrinknielsen@gmail.com';
-const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+const approvedEmail = 'larsbrinknielsen@gmail.com';
+const emailRe = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 
-function scanEmails(label, raw) {
-  const matches = raw.match(EMAIL_RE) || [];
+function scanEmails(label: string, raw: string) {
+  const matches = raw.match(emailRe) || [];
 
   for (const token of matches) {
-    if (token.toLowerCase() !== APPROVED_EMAIL) {
+    if (token.toLowerCase() !== approvedEmail) {
       fail(
         `${label} contains a disallowed email-shaped token; the only address permitted in ` +
           `committed eval content is the approved public contact (allowlist-inversion, AGENTS.md)`,
@@ -245,24 +247,24 @@ function scanEmails(label, raw) {
 //
 // Scope: `.json` and `.md` under every `e2e-*` dir, skipping the gitignored runtime output that
 // lives in the same dirs (`results*/`, `run-*/`, `outputs/`, and the per-workspace rollups in
-// SUITE_SKIP_FILES). That output is captured MODEL text, not authored content, and it is not
+// suiteSkipFiles). That output is captured MODEL text, not authored content, and it is not
 // committed -- scanning it would fail this lint on whatever a model happened to emit. For an ASCII
 // and email sweep a wider scope is the safe direction: a new e2e-* dir is swept from its first file.
-const SUITE_SCAN_EXTS = new Set(['.json', '.md']);
-const SUITE_SKIP_DIR = /^(?:results|outputs|node_modules)|^run-/;
-const isSweptSuiteDir = (name) => name.startsWith('e2e-');
+const suiteScanExts = new Set(['.json', '.md']);
+const suiteSkipDir = /^(?:results|outputs|node_modules)|^run-/;
+const isSweptSuiteDir = (name: string) => name.startsWith('e2e-');
 
-function authoredSuiteFiles(dir, out = []) {
+function authoredSuiteFiles(dir: string, out: string[] = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.isDirectory()) {
-      if (!SUITE_SKIP_DIR.test(entry.name)) {
+      if (!suiteSkipDir.test(entry.name)) {
         authoredSuiteFiles(join(dir, entry.name), out);
       }
 
       continue;
     }
 
-    if (!SUITE_SKIP_FILES.has(entry.name) && SUITE_SCAN_EXTS.has(extname(entry.name))) {
+    if (!suiteSkipFiles.has(entry.name) && suiteScanExts.has(extname(entry.name))) {
       out.push(join(dir, entry.name));
     }
   }
@@ -270,7 +272,7 @@ function authoredSuiteFiles(dir, out = []) {
   return out;
 }
 
-function scanNonAscii(label, raw) {
+function scanNonAscii(label: string, raw: string) {
   const offending = Buffer.from(raw, 'utf8').findIndex((b) => b > 0x7f);
 
   if (offending !== -1) {

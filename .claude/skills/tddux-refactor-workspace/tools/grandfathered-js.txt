@@ -1,5 +1,4 @@
 # These .mjs/.cjs/.js files predate the erasable-TypeScript bar; delete a line when its file is ported to .ts.
-.claude/skills/tddux-red-workspace/check-evals.mjs
 .claude/skills/tddux-red-workspace/extract-samples.mjs
 .claude/skills/tddux-red-workspace/grade-routing.mjs
 .claude/skills/tddux-red-workspace/selfcheck-routing.mjs
@@ -12,13 +11,11 @@
 .claude/skills/tddux-red-workspace/tools/lib/provenance-honesty.mjs
 .claude/skills/tddux-red-workspace/tools/lib/routing-parse.mjs
 .claude/skills/tddux-red-workspace/tools/lib/row-guards.mjs
-.claude/skills/tddux-red-workspace/tools/lib/section-body.mjs
 .claude/skills/tddux-red-workspace/tools/package-links.selftest.mjs
 .claude/skills/tddux-red-workspace/tools/provenance-honesty.selftest.mjs
 .claude/skills/tddux-red-workspace/tools/row-guards.selftest.mjs
 .claude/skills/tddux-red-workspace/treatment/build-treatment.mjs
 .claude/skills/tddux-red-workspace/variants/build-variants.mjs
-.claude/skills/tddux-refactor-workspace/check-evals.mjs
 .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.mjs
 .claude/skills/tddux-refactor-workspace/e2e-nx/selfcheck-code-review.mjs
 .claude/skills/tddux-refactor-workspace/extract-samples.mjs
@@ -34,5 +31,4 @@
 .claude/skills/tddux-refactor-workspace/tools/check-smells.mjs
 .claude/skills/tddux-refactor-workspace/tools/lib/github-slug.mjs
 .claude/skills/tddux-refactor-workspace/tools/lib/heading-scan.mjs
-.claude/skills/tddux-refactor-workspace/tools/lib/section-body.mjs
 .claude/skills/tddux-refactor-workspace/tools/verify-scaffold.mjs

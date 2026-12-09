@@ -431,7 +431,7 @@ to `tddux-tpp` and `tddux-tpp` declined it. No eval set currently asks whether `
 mirrored dual-writes.** Both are currently NOTHING-FAILING-YET in the other sense too -- nothing fails
 today because nothing measures it, which is the least visible kind of gap.
 
-Note that `check-evals.mjs` ENFORCES the mirrors: it asserts the reciprocal set is byte-consistent
+Note that `check-evals.ts` ENFORCES the mirrors: it asserts the reciprocal set is byte-consistent
 with the positives and all-false. A one-sided edit -- adding a positive without its mirrored
 reciprocal entry -- is caught by the lint at zero spend rather than surviving to a metered round. Add
 both sides, then run the lint before spending anything.
@@ -448,7 +448,7 @@ verdict.
 npm --prefix .claude/skills/tddux-red-workspace run check
 npm --prefix .claude/skills/tddux-refactor-workspace run check
 node .claude/skills/tddux-red-workspace/extract-samples.mjs
-node .claude/skills/tddux-red-workspace/check-evals.mjs
+node .claude/skills/tddux-red-workspace/check-evals.ts
 node .claude/skills/tddux-red-workspace/variants/build-variants.mjs
 node .claude/skills/tddux-red-workspace/selfcheck-routing.mjs
 node .claude/skills/tddux-red-workspace/grade-routing.mjs --selfcheck

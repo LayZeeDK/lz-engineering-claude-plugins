@@ -94,7 +94,7 @@ test('WR-02: an --only id that names no entry fails', () => {
   assert.match(result.out, /names no entry/);
 });
 
-// Each workspace check-evals.mjs reads its own folder, so a copy beside a scratch evals/ folder
+// Each workspace check-evals.ts reads its own folder, so a copy beside a scratch evals/ folder
 // sweeps only the e2e-* folders the case writes.
 const workspaces = ['tddux-red-workspace', 'tddux-refactor-workspace'];
 const approved = ['larsbrinknielsen', 'gmail.com'].join('@');
@@ -107,7 +107,7 @@ function sweepRun(
 ): Run {
   const root = scratch(t);
   const src = join(repo, '.claude', 'skills', ws);
-  cpSync(join(src, 'check-evals.mjs'), join(root, 'check-evals.mjs'));
+  cpSync(join(src, 'check-evals.ts'), join(root, 'check-evals.ts'));
   cpSync(join(src, 'evals'), join(root, 'evals'), { recursive: true });
 
   for (const [dir, prompt] of Object.entries(suites)) {
@@ -118,7 +118,7 @@ function sweepRun(
     }
   }
 
-  return run(join(root, 'check-evals.mjs'), []);
+  return run(join(root, 'check-evals.ts'), []);
 }
 
 for (const ws of workspaces) {

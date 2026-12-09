@@ -6,7 +6,7 @@ status: planning
 last_updated: "2026-12-09T17:28:56.400Z"
 last_activity: 2026-12-09
 progress:
-  total_phases: 0
+  total_phases: 5
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -20,15 +20,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-09 -- started milestone tddux@0.1.1)
 
 **Core value:** `tddux-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next code transformation by TPP priority and runs the tests; explaining the premise lives in `tddux-coach`. tddux@0.1.0 shipped `tddux-red`, `tddux-tpp` and `tddux-refactor` as skills that do their step, plus `tddux-coach`.
-**Current focus:** tddux@0.1.1 debt paydown -- defining requirements
+**Current focus:** tddux@0.1.1 debt paydown -- Phase 24, Guards before the port
 **Milestone:** tddux@0.1.1 (Debt paydown) -- planning (started 2026-12-09)
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 24 (Guards before the port) -- first of 5 phases in tddux@0.1.1 (Phases 24-28)
 Plan: -
-Status: Defining requirements
-Last activity: 2026-12-09 -- Milestone tddux@0.1.1 started on branch `gsd/tddux-0.1.1`. The tddux@0.1.0 history
+Status: Ready to plan (roadmap created 2026-12-09)
+Last activity: 2026-12-09 -- Roadmap created (Phases 24-28, 23 requirements). Milestone tddux@0.1.1 started on branch
+`gsd/tddux-0.1.1`. The tddux@0.1.0 history
 that sat in this section is in git at 9ec894fe (`.planning/STATE.md`).
 
 ## Performance Metrics

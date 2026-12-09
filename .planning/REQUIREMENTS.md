@@ -100,11 +100,35 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| PORT-01 | Phase 26 | Pending |
+| PORT-02 | Phase 26 | Pending |
+| PORT-03 | Phase 26 | Pending |
+| PORT-04 | Phase 25 | Pending |
+| PORT-05 | Phase 26 | Pending |
+| PORT-06 | Phase 24 | Pending |
+| PORT-07 | Phase 26 | Pending |
+| PORT-08 | Phase 24 | Pending |
+| PORT-09 | Phase 26 | Pending |
+| GATE-01 | Phase 24 | Pending |
+| GATE-02 | Phase 25 | Pending |
+| GATE-03 | Phase 25 | Pending |
+| HRN-01 | Phase 27 | Pending |
+| HRN-02 | Phase 27 | Pending |
+| HRN-03 | Phase 27 | Pending |
+| HRN-04 | Phase 27 | Pending |
+| HRN-05 | Phase 27 | Pending |
+| SEC-01 | Phase 27 | Pending |
+| SEC-02 | Phase 27 | Pending |
+| SEC-03 | Phase 27 | Pending |
+| SRC-01 | Phase 24 | Pending |
+| SRC-02 | Phase 28 | Pending |
+| SRC-03 | Phase 26 | Pending |
 
 **Coverage:**
 - tddux@0.1.1 requirements: 23 total
-- Mapped to phases: 0 (roadmap not created yet)
+- Mapped to phases: 23
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-09*
-*Last updated: 2026-12-09 after initial definition*
+*Last updated: 2026-12-09 after roadmap creation (Phases 24-28)*

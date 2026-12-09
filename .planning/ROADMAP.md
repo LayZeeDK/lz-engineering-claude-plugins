@@ -5,6 +5,7 @@
 - [SHIPPED] **lz-tdd@0.0.1 First Release** -- Phases 1-5 (shipped 2026-07-04)
 - [SHIPPED] **lz-tdd@0.0.2 lz-refactor Skill (Fowler + Kerievsky)** -- Phases 6-14 (shipped 2026-07-17)
 - [SHIPPED] **tddux@0.1.0 tddux-red Skill (RED phase)** -- Phases 15-23.2.1 (shipped 2026-12-09)
+- [IN PROGRESS] **tddux@0.1.1 Debt paydown** -- Phases 24-28 (started 2026-12-09)
 
 ## Phases
 
@@ -82,6 +83,115 @@ Full phase detail archived at `.planning/milestones/tddux@0.1.0-ROADMAP.md`
 `.planning/milestones/tddux@0.1.0-MILESTONE-REVIEW.md`).
 
 </details>
+
+### [IN PROGRESS] tddux@0.1.1 Debt paydown (Phases 24-28)
+
+**Milestone Goal:** Pay down the debt tddux@0.1.0 deferred to 0.1.1, so the `tddux-green` milestone (backlog 999.5)
+starts on checkers and an eval harness that are safe to change. No new skill behaviour. Requirements are in
+`.planning/REQUIREMENTS.md`; the finding ids in brackets there come from
+`.planning/milestones/tddux@0.1.0-MILESTONE-REVIEW.md` and the milestone audit.
+
+**Order:** guards first (Phase 24), so the port and the evasion fixes run against checks that fail when something goes
+stale; the script port split by workspace (Phase 25 for tddux-red, Phase 26 for tddux-refactor, where both halves
+close); the eval harness and security fixes (Phase 27); last and on its own, the one change that may touch shipped
+`SKILL.md` text (Phase 28).
+
+**Every phase** closes with verify -> `/gsd-code-review` -> secure -> validate -> extract learnings (AGENTS.md). Heavy
+mutation runs go to CI, never to local runs. A phase may close below mutation score 100; the milestone may not, so it
+ends with every mutation config at 100 in CI. No paid eval run without Lars's yes.
+
+- [ ] **Phase 24: Guards before the port** - Checks that fail when the evasion record, a copied file, an e2e prompt or the skill list goes stale
+- [ ] **Phase 25: Red workspace port and routing gate** - Port the tddux-red workspace scripts, split its routing checkers, close or record every open evasion, pin the "pins" clause
+- [ ] **Phase 26: Refactor workspace port** - Port the tddux-refactor workspace scripts with one arm table, one catalog walk and compiler-judged samples; mutation 100 in both workspaces
+- [ ] **Phase 27: Eval harness and security debt** - The deferred `tools/evals` maintainability and bug fixes plus the three low security findings, mutation 100 kept
+- [ ] **Phase 28: One source for the step-ownership paragraph** - One source or a drift guard for the paragraph repeated in five files, with any shipped `SKILL.md` change reviewed
+
+## Phase Details
+
+### Phase 24: Guards before the port
+
+**Goal**: Before any script is ported or any evasion closed, every recorded count and every copy the port touches has a check that fails when it goes stale.
+**Depends on**: Nothing (first phase of the milestone; builds on the shipped tddux@0.1.0)
+**Requirements**: GATE-01, PORT-06, PORT-08, SRC-01
+**Success Criteria** (what must be TRUE):
+
+  1. The routing-gate evasion suite exits non-zero when a recorded open evasion becomes caught, as it already does when a new evasion opens, so its recorded open count cannot go stale.
+  2. Every file copied between the two workspaces, or between a workspace and `tools/evals`, has one source or a test that fails when the copies differ; editing one copy alone turns `npm run check` red.
+  3. `npm run check` in each workspace runs the e2e prompt sweep (today `check-evals.mjs`), and an e2e prompt holding a non-ASCII character or an email address other than the public contact fails it.
+  4. The plugin's skill list is written once; the other places (eight on 2026-12-08: the README twice, both manifests, the plugin README, the CHANGELOG) are generated from it or checked against it, and renaming a skill in only one place fails a test.
+
+**Plans**: TBD
+
+### Phase 25: Red workspace port and routing gate
+
+**Goal**: The tddux-red workspace runs only erasable TypeScript with a test beside each script, its routing checkers are split by concern, and every open routing-gate evasion is caught or recorded as a ceiling with its reason.
+**Depends on**: Phase 24 (the evasion suite fails both ways, and the copy guards hold the files the two workspaces share)
+**Requirements**: PORT-04, GATE-02, GATE-03
+**Also delivers**: the tddux-red half of the script port; the port's two requirements close in Phase 26, once both workspaces are done.
+**Success Criteria** (what must be TRUE):
+
+  1. No `.mjs` file is left in `.claude/skills/tddux-red-workspace/`; each script there is erasable TypeScript that Node.js runs directly, with a `.test.ts` beside it, inside the workspace's Stryker `mutate` scope, and the Workspace mutation CI workflow reports the workspace's score.
+  2. `check-rgr-routing`, `check-red-references`, `routing-parse` and `grade-routing` are split by concern into files under 500 lines each, with no planning ids in their comments, and the routing gate and its self-test pass on the same corpus as before the split.
+  3. Each open evasion (F2/OPEN-10 description ownership, F4/OPEN-12, F5 with M14b, OPEN-8b, 8c, 8e and 8f, reviewer-B finding 1) is caught by the gate or recorded as a ceiling the gate cannot reach, with the reason, and the evasion suite's recorded open count matches what it measures.
+  4. A routing eval case pins the "pins" clause of routing branch (a): it has a prompt and graders, the port test's case count includes it, and removing the clause from the `tddux-tpp` `SKILL.md` in a scratch copy turns the gate red.
+
+**Plans**: TBD
+
+### Phase 26: Refactor workspace port
+
+**Goal**: No `.mjs` script is left in either workspace, every ported script scores mutation 100 in CI, and the tddux-refactor checkers and e2e runner define each catalog walk and eval arm once.
+**Depends on**: Phase 25 (the red half of the port lands first; both halves close here)
+**Requirements**: PORT-01, PORT-02, PORT-03, PORT-05, PORT-07, PORT-09, SRC-03
+**Success Criteria** (what must be TRUE):
+
+  1. No `.mjs` file is left in either workspace; every script is erasable TypeScript with a `.test.ts` beside it, inside its workspace's `mutate` scope, and the Workspace mutation CI workflow reports score 100 for both workspaces with `thresholds.break: 100`, using the `@muirjs/*` packages for `node:test` code.
+  2. The e2e runner defines each eval arm in one place, and naming an arm its command builder does not know fails before any session starts, so no paid run goes out without its plugin.
+  3. The catalog checkers read the catalog through one shared walk module, and the sample-fence check relies on `erasableSyntaxOnly` in the samples `tsconfig`: the `check-erasable-ts` tokenizer is gone, and a fence with a nested-paren decorator or a `.tsx` apostrophe is judged by the compiler.
+  4. The scripts share one `isMain` source and resolve `node` the same way, the hygiene check's file-count floor matches the current tree, and no stale `selfcheck-red` name remains.
+  5. The plugin README carries the install lines, and no `.gitignore` comment names a retired script or a planning id.
+
+**Plans**: TBD
+
+### Phase 27: Eval harness and security debt
+
+**Goal**: `tools/evals` takes the deferred maintainability and bug fixes, the apply suites and the template copy close two low security findings, and workspace CI installs without running install scripts, with mutation score 100 kept.
+**Depends on**: Phase 26 (the shared `isMain` source settles there before `stubs.ts` takes it; the rest needs only Phase 24)
+**Requirements**: HRN-01, HRN-02, HRN-03, HRN-04, HRN-05, SEC-01, SEC-02, SEC-03
+**Success Criteria** (what must be TRUE):
+
+  1. `tools/evals` has the deferred maintainability changes (spawn code out of `run-set.ts`, a backend table, one `errorMessage`, `listSuites`, reuse of `git()` and `isStubBinary`, the `slimRoot` guard, `isMain` in `stubs.ts`, `for...of` style, `mutate` and `seen` kept in step), and the Evals mutation CI workflow still reports 100 for both `tools/evals` configs.
+  2. Two checkouts running the same run set at once write to different slim run folders, two stages racing on the same ref keep the first copy instead of failing, and test code parses JSON through a runtime check, never by declaring its type.
+  3. The eval CLI reads a run set recorded under the pre-rename lz-tdd suite and skill names instead of failing to find its suite.
+  4. Apply suites grant the session under test only the edits and commands its task needs, in a new suite version, and the suite versions behind runs already measured keep their recorded inputs.
+  5. Copying a kata template refuses a link that points outside the kata, and the workspace CI jobs install dependencies with `--ignore-scripts` and still pass.
+
+**Plans**: TBD
+
+### Phase 28: One source for the step-ownership paragraph
+
+**Goal**: The step-ownership paragraph repeated in five files has one source or a drift guard. It is a phase of its own because it may change shipped `SKILL.md` text, which gets the instruction-file review with nothing else mixed in.
+**Depends on**: Phase 27 (shipped text changes come after the code phases)
+**Requirements**: SRC-02
+**Success Criteria** (what must be TRUE):
+
+  1. The step-ownership paragraph lives in one source (`red-green-refactor.md`), or a test fails when any of its copies in the five files differs from it.
+  2. Any shipped `SKILL.md` the change touches passes the instruction-file review: the thermos bug and quality reviewers and the plugin-dev skill-reviewer.
+  3. Skill behaviour is unchanged: no skill description changes, the routing gate and the `tools/evals` shipped-text and skill-contract checks pass, and no paid eval runs without Lars's yes.
+  4. Any new guard code sits inside a mutation config, and every mutation config (`tools/evals` and both workspaces, production and test code) reads 100 in CI on the phase's last commit, so the milestone ends at 100.
+
+**Plans**: TBD
+
+## Progress
+
+**Execution Order:** Phases execute in numeric order: 24 -> 25 -> 26 -> 27 -> 28.
+
+| Phase | Milestone | Plans Complete | Status | Completed |
+| ----- | --------- | -------------- | ------ | --------- |
+| 24. Guards before the port | tddux@0.1.1 | 0/0 | Not started | - |
+| 25. Red workspace port and routing gate | tddux@0.1.1 | 0/0 | Not started | - |
+| 26. Refactor workspace port | tddux@0.1.1 | 0/0 | Not started | - |
+| 27. Eval harness and security debt | tddux@0.1.1 | 0/0 | Not started | - |
+| 28. One source for the step-ownership paragraph | tddux@0.1.1 | 0/0 | Not started | - |
 
 ## Backlog
 

@@ -40,19 +40,19 @@ created: "2026-12-09"
 
 Task ids are filled by the planner; the rows below map each requirement behaviour to its command.
 
-| Requirement | Behaviour | Test Type | Automated Command | File Exists | Status |
-|-------------|-----------|-----------|-------------------|-------------|--------|
-| GATE-01 | suite green at HEAD with recorded verdicts | script | `node .claude/skills/tddux-red-workspace/tools/check-rgr-routing.evasions.mjs` | yes (edited) | pending |
-| GATE-01 | recorded verdict differs from measured: fails, names entry | control | flip one entry's verdict, run, expect exit 1; revert | - | pending |
-| GATE-01 | entry without verdict fails | control | delete one verdict, run, expect exit 1; revert | - | pending |
-| GATE-01 | net-zero swap fails | control | caught -> open plus open -> ceiling, run, expect exit 1; revert | - | pending |
-| PORT-06 | every copy agrees on its shared part | unit | `node --test tools/evals/copies.test.ts` | no - Wave 0 | pending |
-| PORT-06 | one-copy edit flagged; renamed or missing copy fails | unit + control | same command | no - Wave 0 | pending |
-| PORT-08 | sweep runs in each workspace check | script | `npm --prefix .claude/skills/<ws> run check` | yes (edited) | pending |
-| PORT-08 | non-ASCII or non-approved email in an e2e prompt fails | control (D-07) | temporary prompt in each workspace, `node check-evals.mjs` exits 1; remove | - | pending |
-| SRC-01 | every listing place equals the skill folder set; CHANGELOG names every folder | unit | `node --test tools/evals/identity.test.ts` | yes (edited) | pending |
-| SRC-01 | renaming a skill in one place fails | unit + control | same command | partly | pending |
-| all | new tests keep mutation at 100 | CI | Evals mutation workflow | CI | pending |
+| Task | Requirement | Behaviour | Test Type | Automated Command | File Exists | Status |
+|------|-------------|-----------|-----------|-------------------|-------------|--------|
+| 24-01 T1 | GATE-01 | suite green at HEAD with recorded verdicts | script | `node .claude/skills/tddux-red-workspace/tools/check-rgr-routing.evasions.mjs` | yes (edited) | pending |
+| 24-01 T2 | GATE-01 | recorded verdict differs from measured: fails, names entry (C1 closure, C2 flip) | control | flip one entry's verdict, run, expect exit 1; revert | - | pending |
+| 24-01 T2 | GATE-01 | entry without verdict fails (C4) | control | delete one verdict, run, expect exit 1; revert | - | pending |
+| 24-01 T1+T2 | GATE-01 | net-zero swap fails (C3; old suite exit 0 measured in T1 step 0) | control | caught -> open plus open -> ceiling, run, expect exit 1; revert | - | pending |
+| 24-03 T1+T2 | PORT-06 | every copy agrees on its shared part | unit | `node --test tools/evals/copies.test.ts` | no - created by 24-03 T1 | pending |
+| 24-03 T1+T2 | PORT-06 | one-copy edit flagged; renamed or missing copy fails | unit + control | same command | no - created by 24-03 T1 | pending |
+| 24-02 T1+T2 | PORT-08 | sweep runs in each workspace check | script | `npm.cmd --prefix .claude/skills/<ws> run check` | yes (edited) | pending |
+| 24-02 T1+T2 | PORT-08 | non-ASCII or non-approved email in an e2e prompt fails | control (D-07) | temporary prompt in each workspace, `node check-evals.mjs` exits 1; remove | - | pending |
+| 24-03 T3 | SRC-01 | every listing place equals the skill folder set; CHANGELOG names every folder | unit | `node --test tools/evals/identity.test.ts` | yes (edited) | pending |
+| 24-03 T3 | SRC-01 | renaming a skill in one place fails | unit + control | same command | partly | pending |
+| phase gate | all | new tests keep mutation at 100 | CI | Evals mutation workflow, test-code row | CI | pending |
 
 ---
 

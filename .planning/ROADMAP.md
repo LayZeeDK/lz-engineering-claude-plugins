@@ -120,7 +120,12 @@ ends with every mutation config at 100 in CI. No paid eval run without Lars's ye
   3. `npm run check` in each workspace runs the e2e prompt sweep (today `check-evals.mjs`), and an e2e prompt holding a non-ASCII character or an email address other than the public contact fails it.
   4. The plugin's skill list is written once; the other places (eight on 2026-12-08: the README twice, both manifests, the plugin README, the CHANGELOG) are generated from it or checked against it, and renaming a skill in only one place fails a test.
 
-**Plans**: TBD
+**Plans:** 3 plans
+
+Plans:
+- [ ] 24-01-PLAN.md -- GATE-01: per-entry recorded verdict in the evasion suite, ratchet removed, D-02 controls (wave 1)
+- [ ] 24-02-PLAN.md -- PORT-08: shared e2e sweep in both check-evals.mjs, appended to both workspace checks, D-07 controls (wave 1)
+- [ ] 24-03-PLAN.md -- PORT-06 + SRC-01: tools/evals copies.test.ts drift guards and the skill-list guard in identity.test.ts (wave 2)
 
 ### Phase 25: Red workspace port and routing gate
 

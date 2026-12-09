@@ -123,8 +123,11 @@ ends with every mutation config at 100 in CI. No paid eval run without Lars's ye
 **Plans:** 3 plans
 
 Plans:
+**Wave 1**
 - [ ] 24-01-PLAN.md -- GATE-01: per-entry recorded verdict in the evasion suite, ratchet removed, D-02 controls (wave 1)
 - [ ] 24-02-PLAN.md -- PORT-08: shared e2e sweep in both check-evals.mjs, appended to both workspace checks, D-07 controls (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 24-03-PLAN.md -- PORT-06 + SRC-01: tools/evals copies.test.ts drift guards and the skill-list guard in identity.test.ts (wave 2)
 
 ### Phase 25: Red workspace port and routing gate

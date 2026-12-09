@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
@@ -15,6 +16,27 @@ function read(path: string): string {
 function whole(text: string): string {
   return text;
 }
+
+function withoutLines(text: string, drop: RegExp): string {
+  return text
+    .split('\n')
+    .filter((line) => !drop.test(line))
+    .join('\n');
+}
+
+function region(text: string, start: string, end: string): string {
+  const begin = text.indexOf(start);
+  const finish = text.indexOf(end, begin);
+
+  if (begin === -1 || finish === -1) {
+    throw new Error(`the region from "${start}" to "${end}" is missing a marker`);
+  }
+
+  return text.slice(begin, finish);
+}
+
+const sweepBegin = '// shared e2e sweep: begin';
+const sweepEnd = '// shared e2e sweep: end';
 
 interface CopyGroup {
   readonly name: string;
@@ -43,6 +65,48 @@ const groups: readonly CopyGroup[] = [
     shared: whole,
     probe: '"strict": true',
   },
+  // tools/evals compiles only its own root *.ts; the workspaces also compile tools/**/*.ts.
+  {
+    name: 'tsconfig near-copy',
+    paths: [`${red}/tsconfig.tools.json`, `${refactor}/tsconfig.tools.json`, 'tools/evals/tsconfig.json'],
+    shared: (text) => withoutLines(text, /"include":/),
+    probe: '"strict": true',
+  },
+  // The red copy carries three more comment lines on what a null return means to the routing gate.
+  {
+    name: 'section-body.mjs',
+    paths: [`${red}/tools/lib/section-body.mjs`, `${refactor}/tools/lib/section-body.mjs`],
+    shared: (text) => withoutLines(text, /^\s*\/\//),
+    probe: 'export const sectionBody',
+  },
+  // The header, scan roots, sample naming and summary labels are per workspace; the fs walk and fence extraction are not.
+  {
+    name: 'extract-samples.mjs',
+    paths: [`${red}/extract-samples.mjs`, `${refactor}/extract-samples.mjs`],
+    shared: (text) => region(text, 'const isDir', 'let extracted = 0;'),
+    probe: 'fs.statSync(p)',
+  },
+  // Each workspace's own eval-file checks and skip-file names sit outside the markers.
+  {
+    name: 'check-evals.mjs',
+    paths: [`${red}/check-evals.mjs`, `${refactor}/check-evals.mjs`],
+    shared: (text) => region(text, sweepBegin, sweepEnd),
+    probe: 'function scanEmails(label, raw)',
+  },
+  // Each tree mutates its own files, and tools/evals also keeps an incremental file.
+  {
+    name: 'stryker.config.ts',
+    paths: [`${red}/stryker.config.ts`, `${refactor}/stryker.config.ts`, 'tools/evals/stryker.config.ts'],
+    shared: (text) => withoutLines(text, /^\s*\/\/|mutate:|incrementalFile:/),
+    probe: '...base,',
+  },
+  // As stryker.config.ts, and the workspaces import testFiles while tools/evals imports only base.
+  {
+    name: 'stryker.test-code.config.ts',
+    paths: [`${red}/stryker.test-code.config.ts`, `${refactor}/stryker.test-code.config.ts`, 'tools/evals/stryker.test-code.config.ts'],
+    shared: (text) => withoutLines(text, /^\s*\/\/|mutate:|incrementalFile:|^import \{ base/),
+    probe: '...base,',
+  },
 ];
 
 muirTestEach(groups)('the copies of $name agree on their shared part', ({ paths: [first, ...others], shared }) => {
@@ -59,4 +123,70 @@ muirTestEach(groups)('a one-copy edit to $name is flagged', ({ paths: [first], s
 
   assert.notEqual(edited, original);
   assert.notEqual(shared(edited), shared(original));
+});
+
+muirTestEach([
+  { missing: 'begin', text: `const a = 1;\n${sweepEnd}\n` },
+  { missing: 'end', text: `${sweepBegin}\nconst a = 1;\n` },
+])('a region without its $missing marker throws', ({ text }) => {
+  assert.throws(() => region(text, sweepBegin, sweepEnd), /shared e2e sweep: begin" to "\/\/ shared e2e sweep: end" is missing a marker/);
+});
+
+interface Manifest {
+  readonly tree: string;
+  readonly json: unknown;
+}
+
+function field(value: unknown, key: string): unknown {
+  return typeof value === 'object' && value !== null ? Reflect.get(value, key) : undefined;
+}
+
+// Every tree runs on the same Node.js range, and a devDependency in more than one tree has one version.
+function packageFindings(manifests: readonly Manifest[]): string[] {
+  const engines = manifests.map(({ tree, json }) => ({ tree, node: field(field(json, 'engines'), 'node') }));
+  const deps = manifests.flatMap(({ json }) => {
+    const record = field(json, 'devDependencies');
+
+    return typeof record === 'object' && record !== null
+      ? Object.keys(record).map((name) => {
+          const version: unknown = Reflect.get(record, name);
+
+          return { name, version };
+        })
+      : [];
+  });
+  const names = [...new Set(deps.map(({ name }) => name))];
+
+  return [
+    ...engines
+      .filter(({ tree, node }) => !engines.some((other) => other.tree !== tree && other.node === node))
+      .map(({ tree, node }) => `${tree} engines.node ${String(node)} matches no other tree`),
+    ...names
+      .map((name) => ({ name, versions: [...new Set(deps.filter((dep) => dep.name === name).map(({ version }) => String(version)))] }))
+      .filter(({ versions }) => versions.length > 1)
+      .map(({ name, versions }) => `devDependency ${name} has versions ${versions.join(', ')}`),
+  ];
+}
+
+test('the three package.json files share engines.node and the versions of their shared devDependencies', () => {
+  const manifests = [red, refactor, 'tools/evals'].map((tree) => ({ tree, json: JSON.parse(read(`${tree}/package.json`)) }));
+
+  assert.deepEqual(packageFindings(manifests), []);
+});
+
+function fixtureManifests({ cNode = '1', pairB = '1.0.0', onlyA = '1.0.0' } = {}): Manifest[] {
+  return [
+    { tree: 'a', json: { engines: { node: '1' }, devDependencies: { shared: '1.0.0', pair: '1.0.0', only: onlyA } } },
+    { tree: 'b', json: { engines: { node: '1' }, devDependencies: { shared: '1.0.0', pair: pairB } } },
+    { tree: 'c', json: { engines: { node: cNode }, devDependencies: { shared: '1.0.0' } } },
+  ];
+}
+
+muirTestEach([
+  { change: 'no change', edit: {}, findings: [] },
+  { change: 'a changed engines.node in one tree', edit: { cNode: '2' }, findings: ['c engines.node 2 matches no other tree'] },
+  { change: 'a bump shared by two trees', edit: { pairB: '2.0.0' }, findings: ['devDependency pair has versions 1.0.0, 2.0.0'] },
+  { change: 'a bump in one tree only', edit: { onlyA: '2.0.0' }, findings: [] },
+])('package.json manifests with $change give the expected findings', ({ edit, findings }) => {
+  assert.deepEqual(packageFindings(fixtureManifests(edit)), findings);
 });

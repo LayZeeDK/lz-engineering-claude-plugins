@@ -17,6 +17,15 @@ on:
       - '.claude/skills/tddux-red-workspace/e2e-rgr-routing/prompts/**'
       - '.claude/skills/tddux-red-workspace/stryker.base.ts'
       - '.claude/skills/tddux-refactor-workspace/stryker.base.ts'
+      - '.claude/skills/*-workspace/tools/lib/scaffold-phrases.mjs'
+      - '.claude/skills/*-workspace/tools/lib/section-body.mjs'
+      - '.claude/skills/*-workspace/extract-samples.mjs'
+      - '.claude/skills/*-workspace/check-evals.mjs'
+      - '.claude/skills/*-workspace/tsconfig.json'
+      - '.claude/skills/*-workspace/tsconfig.tools.json'
+      - '.claude/skills/*-workspace/stryker.config.ts'
+      - '.claude/skills/*-workspace/stryker.test-code.config.ts'
+      - '.claude/skills/*-workspace/package.json'
       - '.github/workflows/evals-mutation.yml'
   workflow_dispatch:
     inputs:
@@ -85,7 +94,8 @@ jobs:
       - run: npm ci --prefix tools/evals
       # The key hashes the lockfile, configs, tsconfig, stubs, the harness files this row does not mutate, and the
       # repository files the real-tree tests read (plugin, eval, workspace corpus, README, manifest and planning text,
-      # and the two workspace stryker.base.ts files that the drift guard compares with tools/evals/stryker.base.ts).
+      # the two workspace stryker.base.ts files that the drift guard compares with tools/evals/stryker.base.ts, and the
+      # workspace copies that the copies drift guard compares with each other and with tools/evals).
       # Test files are left out: Stryker sees the code inside each test, but not test-file code outside every test
       # (module-level fixtures and tables), so a push run can keep a stale status there; the dispatch gate runs
       # --force and trusts no cache.
@@ -99,6 +109,11 @@ jobs:
             .planning/REQUIREMENTS.md '.planning/milestones/*-REQUIREMENTS.md' '.claude/skills/*-workspace/evals/*' \
             .claude/skills/tddux-red-workspace/tools/rgr-cases.json .claude/skills/tddux-red-workspace/e2e-rgr-routing/prompts \
             .claude/skills/tddux-red-workspace/stryker.base.ts .claude/skills/tddux-refactor-workspace/stryker.base.ts \
+            '.claude/skills/*-workspace/tools/lib/scaffold-phrases.mjs' '.claude/skills/*-workspace/tools/lib/section-body.mjs' \
+            '.claude/skills/*-workspace/extract-samples.mjs' '.claude/skills/*-workspace/check-evals.mjs' \
+            '.claude/skills/*-workspace/tsconfig.json' '.claude/skills/*-workspace/tsconfig.tools.json' \
+            '.claude/skills/*-workspace/stryker.config.ts' '.claude/skills/*-workspace/stryker.test-code.config.ts' \
+            '.claude/skills/*-workspace/package.json' \
             ':(exclude)tools/evals/*.test.ts' $SEEN | sha256sum | cut -c1-16)
           echo "prefix=stryker-inc-$RUN-node-$NODE_VERSION-$inputs-" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

@@ -87,6 +87,12 @@ Pushed 2026-12-09; evals-check CI triggered on adcb7473.
 - B2 check-erasable-ts misses nested-paren decorators, tsx apostrophes: DEFER 0.1.1 (no shipped fence has them;
   quality G2 proposes replacing it with erasableSyntaxOnly in the samples tsconfig).
 - B3 evasion ratchet does not fail on a closed evasion: DEFER 0.1.1. Price: the recorded open count can go stale.
+- Open routing-gate evasions from quick task 260804-kvh (F2/OPEN-10 description ownership, F4/OPEN-12, F5 + M14b,
+  OPEN-8b/8c/8e/8f, reviewer-B finding 1; the suite prints them as OPEN, matching its baseline): DEFER 0.1.1 with B3.
+  Price: the gate cannot catch these edits to routing prose; the shipped text routes all corpus cases correctly.
+  `.planning/.continue-here.md`, the 2026-08-04 handoff that listed them, is deleted (Lars's PR #3 review asked
+  whether it could go); its other items are done (Phase 22 closed, quick task complete) or superseded (the metered
+  rounds and the PR #3 hold).
 - B4 check-evals.mjs (ASCII + email sweep over e2e prompts) not in check: DEFER 0.1.1; passes at HEAD.
 - B5 cosmetics (isMain copy, PATH node, hygiene floor, stale selfcheck-red names): DEFER 0.1.1.
   Refactor `&&node` space FIXED 1aef0bb2.

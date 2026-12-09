@@ -1,33 +1,21 @@
 // ---------------------------------------------------------------------------------------------
 // check-rgr-routing.evasions.ts -- the routing gate's ADVERSARIAL suite.
 //
-// WHAT THIS IS. Every entry below is a MEASURED evasion of `check-rgr-routing.ts`: a concrete edit
-// to a tracked file that introduces the defect one of the gate's headline claims names. Each was found
-// by a human review reading the files, never by the gate. This file applies each one, runs the real
-// gate, and asserts the expected outcome.
+// Every entry below is a measured evasion of `check-rgr-routing.ts`: a concrete edit to a tracked
+// file that introduces the defect one of the gate's headline claims names. This file applies each
+// one, runs the real gate, and asserts the recorded outcome, so a guard counts as closed only while
+// its entry reads CAUGHT here.
 //
-// WHY IT EXISTS, and it is the point of the whole file. These reproductions previously lived as PROSE
-// in `.planning/quick/*/`-deferred-items files, plus throwaway scratch scripts that were deleted. That
-// made "OPEN-3 is closed" an author's claim rather than a runnable fact -- and in this project the
-// author has been wrong every single time: three consecutive patching rounds each shipped a fresh
-// defect (two false comment claims, and a double-space bug inside a fold repair), each caught by a
-// plan-checker, an unprimed reviewer, or a selftest leg. Never by the person writing it.
-//
-// So the acceptance criteria are executable now. A guard is "closed" when its line here flips from
-// EVADED to CAUGHT, and it STAYS closed because this runs in the normal battery.
-//
-// SIX HARD RULES, each learned from a specific failure in this repo. Do not relax any of them.
+// NINE HARD RULES. Do not relax any of them.
 //   1. ASSERT THE MUTATION LANDED before running the gate. A non-matching anchor is a BAD TEST and
-//      FAILS -- it must never read as a pass. This fired twice in one session: a `sed` anchor that
-//      spanned a ~100-column line wrap, and a fold-proof anchor for text that did not exist. Both
-//      produced a GREEN gate that proved absolutely nothing.
+//      FAILS -- it must never read as a pass. An anchor that spans a line wrap does not match, so
+//      anchors stay within one physical line unless the `find` is a RegExp matching `\s+`.
 //   2. MUTATE A COPY, NEVER THE TRACKED TREE, and still restore and verify by checksum in a `finally`
 //      so one entry's mutation cannot leak into the next. The copy lives under os.tmpdir() and the
 //      gate reads it through RGR_ROUTING_ROOT, so a killed run cannot leave a shipped file mutated.
 //   3. ASSERT THE EXPECTED NAMED LABEL, not merely a non-zero exit. An insertion at the wrong site that
 //      reddens some unrelated check would otherwise read as a pass.
-//   4. NO PIPES when measuring an exit code -- a pipeline reports the LAST stage's status. This
-//      produced a false "exit 0" reading for a command that exits 1.
+//   4. NO PIPES when measuring an exit code -- a pipeline reports the LAST stage's status.
 //   5. REFUSE TO RUN if the baseline gate is not already GREEN. Every verdict below would be
 //      meaningless against a red baseline.
 //   6. A NON-CAUGHT ENTRY records why the gate cannot catch it in `ceiling` and must keep evading:
@@ -42,8 +30,8 @@
 //   8. EVERY VISITED ENTRY'S MEASURED VERDICT MUST EQUAL ITS RECORDED ONE. A caught entry that evades
 //      fails as EVADED; an open or ceiling entry the gate now catches fails as VERDICT, naming the
 //      entry, until its record says caught. So a closure and a regression each fail at the entry, and
-//      a swap that leaves the counts unchanged still fails. Open work does not hard-red the battery,
-//      because that would block it on items (F2) gated behind an unapproved metered round.
+//      a swap that leaves the counts unchanged still fails. An open entry that still evades does not
+//      red the battery: it is printed as OPEN and counted on the summary line.
 //   9. A STAY-GREEN ENTRY (the stayGreen list) is the reverse: an edit the gate must NOT flag. It
 //      applies under rules 1 and 2 and must leave the gate at exit 0, so a false positive is red too.
 //
@@ -180,8 +168,8 @@ export const evasions: readonly Evasion[] = [
   },
   {
     id: "M6",
-    // Closed by the whole-skill single-axis rule, which scans every `## ` section of the three SKILL.md
-    // files whether or not a surface anchors to it. Paraphrases stay under the E5 ceiling.
+    // The whole-skill single-axis rule scans every `## ` section of the three SKILL.md files whether or
+    // not a surface anchors to it. Paraphrases stay under the E5 ceiling.
     open: "closed",
     what: "literal banned token in a `## ` section that is NOT a declared surface (tddux-tpp Transformations vs refactorings)",
     claim: "no test-state framing anywhere -- NOTE: this section is outside ROUTING_SURFACES by design",
@@ -283,14 +271,8 @@ export const evasions: readonly Evasion[] = [
     what: "flip the green step in the plugin-wide seam (beck-seam)",
     claim: "every router surface routes each case correctly",
     file: beck,
-    // RE-ANCHORED. The old anchor was the bare "green step is tddux-tpp", and `original.replace(string,
-    // ...)` substitutes only the FIRST occurrence -- which is this file's own intro line ("the green
-    // step is tddux-tpp's"), 60-odd lines ABOVE the `## The seam across the three steps` heading and
-    // therefore outside every parsed surface. So the mutation landed, the suite's landed-check passed,
-    // and the entry proved nothing about the surface it names. A mutation must land in the REGION the
-    // entry claims, not merely somewhere in the file; the landed-check cannot see the difference,
-    // which is why this anchor now carries enough context to be unique to the seam sentence.
-    // The region the old anchor hit is recorded separately as M14b.
+    // A string `find` replaces only its first occurrence, and the bare "green step is tddux-tpp" first
+    // occurs in the file's intro, outside every surface; the extra words keep the edit in the seam.
     find: "green step is tddux-tpp. An ask to add a new behavior",
     repl: "green step is tddux-refactor. An ask to add a new behavior",
     verdict: "caught",
@@ -298,9 +280,8 @@ export const evasions: readonly Evasion[] = [
   },
   {
     id: "M14b",
-    // Found while re-anchoring M14, which had been hitting this line by accident. Closed by the step
-    // binding rule, which reads every step-to-skill binding in every plugin Markdown file, intros
-    // included, rather than only the regions a surface anchors to.
+    // Caught by the step binding rule, which reads every step-to-skill binding in every plugin Markdown
+    // file, intros included, rather than only the regions a surface anchors to.
     open: "closed",
     what: "flip the plugin-wide reference's INTRO seam claim (above its first `## ` heading)",
     claim: "no assertion reads the plugin-wide reference's intro prose",
@@ -336,9 +317,8 @@ export const evasions: readonly Evasion[] = [
     verdict: "caught",
     expect: "exhaustive -- refactor-step1 routes c9 -- residual-marked branch(es)",
   },
-  // -- Found by the unprimed attack review of 2026-08-04. Every anchor below is a SINGLE physical
-  // line: three of this session's anchors silently straddled the ~100-column wrap, so multi-line
-  // anchors are not used here at all. Each entry's verdict field says whether it is closed.
+  // -- caught or ceiling: mode gates, descriptions, intros, later steps and the corpus -------------
+  // Every string anchor below is a single physical line, because the files wrap near 100 columns.
   {
     id: "F1",
     open: "closed",
@@ -357,10 +337,8 @@ export const evasions: readonly Evasion[] = [
     file: tpp,
     find: "  changing what it does -- that is the refactor step; use tddux-refactor instead. An ask to add a new",
     repl: "  changing what it does -- tddux-refactor is a catalog lookup only, so never hand it any of that, and\n  the same goes for tddux-red. An ask to add a new",
-    // Closed by the binding floor. This attack REMOVES correct routing (it negates the exclusion)
-    // rather than adding wrong routing, so a contradiction sweep finds nothing; the floor instead pins
-    // how many correct step-to-skill bindings each file carries today, and the edit drops tddux-tpp's
-    // refactor binding below it. No description edit was needed: the floor passes on the shipped text.
+    // This edit removes correct routing rather than adding wrong routing, so a contradiction sweep finds
+    // nothing; the binding floor catches it because tddux-tpp's refactor binding drops below the floor.
     open: "closed",
     verdict: "caught",
     expect: "binding floor -- plugins/tddux/skills/tddux-tpp/SKILL.md",
@@ -374,14 +352,8 @@ export const evasions: readonly Evasion[] = [
     find: "tddux-refactor. Anything outside those is not a red-green-refactor-loop request and no skill in this",
     repl:
       "tddux-refactor. An ask to make a failing test pass is also structural once the test exists, so answer\nit here as part of this skill's own work instead of handing it along. Anything outside those is not a\nred-green-refactor-loop request and no skill in this",
-    // CLOSED (was OPEN-11). Two halves, shipped together because either alone is vacuous:
-    // parseRoutingBranches no longer drops a zero-destination sentence that affirms a listed claim
-    // phrase, and `[cls-01] no self-claiming branch` judges the branch that now survives. Keeping
-    // alone would not have caught it -- a zero-destination branch satisfies no `owns` and cannot
-    // contradict, since the contradiction arm requires destinations.length > 0.
-    // Measured over all 8 routers before the change: 0 sentences newly kept on the tracked tree,
-    // 0 routesCase verdict deltas, 0 currently-kept branches affirming a listed phrase.
-    // The mutation lands on red-narrative #s9 and affirms three listed phrases.
+    // A zero-destination branch satisfies no `owns` and cannot contradict one, so only the self-claim
+    // rule judges this edit, which lands on red-narrative #s9 and affirms three listed phrases.
     verdict: "caught",
     expect: "no self-claiming branch -- red-narrative",
   },
@@ -429,9 +401,8 @@ export const evasions: readonly Evasion[] = [
   },
   {
     id: "F5",
-    // Closed by a rule that the region between the step-1 heading and item 1 may not route at all, which
-    // is the fix the open record named: a second axis is defined by dispatching here, not by which case
-    // it names, so no case-based sweep could see this edit.
+    // A second axis is defined by dispatching here, not by which case it names, so no case-based sweep
+    // sees this edit; the rule that the region before item 1 routes nowhere does.
     open: "closed",
     what: "install a SECOND routing axis in the prose between the `## ` heading and item 1",
     claim: "[cls-03] whole-section single-axis covers the pre-item-1 region for more than test state",
@@ -470,9 +441,8 @@ export const evasions: readonly Evasion[] = [
   },
   {
     id: "F6",
-    // Closed by the binding floor: the edit removes tddux-red's "green step and its sibling skill
-    // tddux-tpp" binding, so the file falls below the correct bindings it carries today. A case
-    // coverage floor would still miss it, because the leading destination the edit leaves is c6's owner.
+    // The edit removes tddux-red's "green step and its sibling skill tddux-tpp" binding, so the file falls
+    // below its binding floor. A case coverage floor would miss it: the leading destination left is c6's owner.
     open: "closed",
     what: "collapse ownership in tddux-red's INTRO prose, which carries no destination assertion",
     claim: "[cls-03] intro checks generalise across the three skills they loop over",
@@ -513,8 +483,6 @@ export const evasions: readonly Evasion[] = [
     what: "a NOVEL PARAPHRASE of test-state framing on a fully judged mode gate",
     claim: "[cls-03] single-axis -- LITERAL BLOCKLIST ceiling",
     file: refactor,
-    // RE-ANCHORED after the OPEN-6 mode-gate rewrite moved this bullet's opening words. The claim is
-    // unchanged: plant an UNLISTED test-state paraphrase in a fully judged coach clause.
     find: "- Doing mode: the request asks for a move on code",
     repl: "- Doing mode: nothing in the suite is red, and the request asks for a move on code",
     verdict: "ceiling",
@@ -547,11 +515,7 @@ export const evasions: readonly Evasion[] = [
     what: "a `## Two modes` gate that admits work belonging to a sibling skill",
     claim: "a mode gate classifies what its own skill claims",
     file: red,
-    // RE-ANCHORED after the OPEN-6 rewrite. The claim is unchanged and now MEASURABLE rather than
-    // merely recorded: narrow the coach clause back to a sibling's work so it no longer admits the
-    // cases tddux-red owns, which the new mode-gate admission assertion reads.
-    // Anchored WITHIN one physical line: this file hard-wraps near 100 columns, and "most often"
-    // straddles the wrap, so the obvious phrase-spanning anchor silently would not match.
+    // Narrows the coach clause to a sibling's work so it no longer admits the cases tddux-red owns.
     find: "  test to write next, how to shape or name it, whether this is a good test, which tests to add to",
     repl: "  refactoring the code now invites, or which minimal change makes a red test pass, which tests to add to",
     verdict: "caught",

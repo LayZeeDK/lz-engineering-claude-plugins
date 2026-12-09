@@ -71,7 +71,12 @@ to TDDux, which changes every install and command, so this release raises the mi
   refactoring in behavior-preserving steps with a test run after each one, undoes a step
   that turns a test red and stops, and ends with
   `REFACTOR: <refactoring names> -- tests green` or `REFACTOR: none -- <why>`. It no
-  longer stops at recommending the refactoring.
+  longer stops at recommending the refactoring. On code with no tests it pins the current
+  behavior with characterization tests first and reports each one with a `PIN:` line.
+- **Behavior changes to tested code start at the red step**: a request to change what
+  working code does goes to `tddux-red` whether or not tests already cover that code, and
+  the red step updates the expected results of the existing tests that assert the old
+  behavior. Sprout and Wrap, which add behavior to untested code, are red-step moves.
 - **Advice only on request**: a request that limits a step skill to advice ("just
   suggest", "don't change the code") gets the recommendation with no edits.
 - **Explaining moves to `tddux-coach`**: `tddux-red`, `tddux-tpp` and `tddux-refactor` no longer

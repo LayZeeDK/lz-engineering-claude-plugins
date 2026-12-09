@@ -43,7 +43,7 @@ tech_debt:
           Four tddux-refactor items left open by the 23-05 reviewer gate (U5-5 characterization tests have no report
           line, U5-6 seam order, U5-13 Sprout and Wrap inside the refactor step, U5-9 branch (c) wording). The todo
           asks the milestone audit to place or close each.
-        placement: "0.0.4 (Claude's default: wording and procedure changes to a shipped skill, each needing the reviewer trio and a trigger check; none breaks a flow verified here)"
+        placement: "FIXED in 0.1.0 on 2026-12-09 after Lars's PR #3 review asked to resolve the todo (todo moved to todos/completed with the per-item resolution; reviewer trio passed in two rounds; descriptions unchanged, so no trigger check was needed). Earlier default was 0.0.4."
   - phase: 23.1-source-name-sweep
     items:
       - id: "TD-04"

@@ -41,7 +41,8 @@ techniques already live in the tddux-refactor skill.
 
 This leaf is the RED-step framing only. The refactor-step moves that break dependencies and get
 awkward legacy code under test -- the object / link / preprocessing seam taxonomy, the change
-algorithm, Sprout and Wrap, Extract Interface, and Subclass and Override -- belong to the refactor
-step and are documented once, in the tddux-refactor skill. For those techniques, follow the cross-link
-rather than duplicating them here: see
+algorithm, Extract Interface, and Subclass and Override -- belong to the refactor step. Sprout and
+Wrap add behavior, so they are red-step moves: the failing test drives the new method or class, and
+the green step adds the one call from the untested code. All of these techniques are documented
+once, in the tddux-refactor skill; follow the cross-link rather than duplicating them here: see
 [refactoring-without-tests.md](../../../tddux-refactor/references/refactoring-without-tests.md).

@@ -172,9 +172,9 @@ reference leaf that carries the detail; do not restate a leaf's content here.
       such test is a pin): that is the red step, and the red step is tddux-red.
    b. Asking to make a failing test pass -- which minimal change turns this red test green: that
       is the green step, and the green step is tddux-tpp.
-   c. Asking to add a new behavior, or to change what working code does, before any test covers
-      it: the red step starts here in tddux-red, because Law 1 gates production code behind a
-      failing test; then tddux-tpp applies the transformation that turns that test green.
+   c. Asking to add a new behavior, or to change what working code does: the red step starts here
+      in tddux-red, because Law 1 gates production code behind a failing test; then tddux-tpp
+      applies the transformation that turns that test green.
    d. Asking to improve structure or readability without changing behavior -- clean up this
       function, tidy this test file, de-duplicate this module -- or saying "I just finished making
       a test pass, what now?": that is the refactor step, and the refactor step is tddux-refactor. A
@@ -212,11 +212,13 @@ reference leaf that carries the detail; do not restate a leaf's content here.
    import, module-resolution or collection failure is a prerequisite to CLEAR, not the red you hand
    forward; a type-level red fails in the type check instead, as the mechanics reference describes.
    Finish the assertion before the run: the test you hand forward states the expected
-   result, even when an earlier line already fails. A test that passes on its first run while driving
-   new behavior is a false green -- with one exception: a characterization test is green by
-   construction, because it pins existing behavior rather than driving new behavior, so it is a pin
-   and not a driver. F.I.R.S.T. is the quality baseline. Run the new test alone and read where its
-   failure originates. The red-bar mechanics are in
+   result, even when an earlier line already fails. When the request changes behavior existing tests
+   already assert, change each such test's expected result to the new behavior: the edited tests are
+   the red, so the green step never meets an old test asserting the replaced behavior. A test that
+   passes on its first run while driving new behavior is a false green -- with one exception: a
+   characterization test is green by construction, because it pins existing behavior rather than
+   driving new behavior, so it is a pin and not a driver. F.I.R.S.T. is the quality baseline. Run
+   the new test alone and read where its failure originates. The red-bar mechanics are in
    [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md) and the
    F.I.R.S.T. baseline in
    [references/test-structure-and-assertions.md](references/test-structure-and-assertions.md).

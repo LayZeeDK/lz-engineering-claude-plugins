@@ -64,8 +64,8 @@ branch that fits. An ask about which test comes next -- what a test should asser
 whether this is a good test, which tests to add to code that already works (each such test is a pin) --
 is the red step, and the red step is tddux-red. An ask to make a failing
 test pass, by picking and applying the next transformation by priority, is the green step, and the
-green step is tddux-tpp. An ask to add a new behavior, or to change what working code does, before any
-test covers it starts in tddux-red, because production code waits for a failing test, and moves on to
+green step is tddux-tpp. An ask to add a new behavior, or to change what working code does, starts in
+tddux-red, because production code waits for a failing test, and moves on to
 tddux-tpp once that test is red. An ask to improve structure or readability without changing behavior --
 clean up this function, tidy this test file, de-duplicate this module -- or saying "I just finished
 making a test pass, what now?" is the refactor step, and the refactor step is tddux-refactor. A

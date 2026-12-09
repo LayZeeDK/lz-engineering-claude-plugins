@@ -167,9 +167,9 @@ plainly and answer directly.
       such test is a pin): that is the red step, and the red step is tddux-red.
    b. Asking to make a failing test pass -- which minimal change turns this red test green: that
       is the green step, and the green step is tddux-tpp.
-   c. Asking to add a new behavior, or to change what working code does, before any test covers
-      it: hand off to tddux-red first, because Law 1 gates production code behind a failing test;
-      then tddux-tpp applies the transformation that turns that test green.
+   c. Asking to add a new behavior, or to change what working code does: hand off to tddux-red
+      first, because Law 1 gates production code behind a failing test; then tddux-tpp applies the
+      transformation that turns that test green.
    d. Asking to improve structure or readability without changing behavior -- clean up this
       function, tidy this test file, de-duplicate this module -- or saying "I just finished making
       a test pass, what now?": that is the refactor step, and the refactor step is tddux-refactor. A

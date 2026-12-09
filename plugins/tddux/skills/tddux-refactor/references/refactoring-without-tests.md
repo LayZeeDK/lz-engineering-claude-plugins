@@ -44,6 +44,13 @@ Each technique carries:
   sensed; break the dependencies that block testing (using seams); write characterization tests at
   those points; then make the change and refactor under the now-green tests.
 
+## Adding behavior to untested code
+
+Sprout and Wrap below add behavior, and adding behavior is the red step, not the refactor step. When a
+request adds behavior to untested code, hand it to tddux-red: its failing test drives the new method or
+class, and the green step adds the one call from the untested code that Sprout or Wrap needs. The
+refactor step uses neither.
+
 ## Sprout Method and Sprout Class
 
 - Technique: add new behavior as a fresh, test-driven method (Sprout Method) or class (Sprout Class)
@@ -87,5 +94,6 @@ Each technique carries:
 
 When the target code has no tests, do not refactor blind. Pick a seam, pin the current behavior with
 characterization tests, and only then apply the smallest refactoring steps, running the tests after
-each. If the class is hard to instantiate, reach for Extract Interface or Subclass and Override Method;
-if you only need to add behavior, Sprout or Wrap keeps the untested code nearly untouched.
+each. If the class is hard to instantiate, reach for Extract Interface or Subclass and Override Method.
+If the request adds behavior, it is not a refactoring: hand it to tddux-red (see "Adding behavior to
+untested code" above).

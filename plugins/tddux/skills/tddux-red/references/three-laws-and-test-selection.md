@@ -122,9 +122,9 @@ the new-behavior branch below. An ask about which test comes next -- what a test
 to name it, whether this is a good test, or which tests to add to code that already works -- is the
 red step, and the red step is tddux-red: apply the selection moves above under the Three Laws. An ask to
 make a failing test pass is the green step, and the green step is tddux-tpp: hand it off and stop. An
-ask to add a new behavior, or to change what working code does, before any test covers it starts in
-tddux-red, because Law 1 gates production code behind a failing test, and moves on to tddux-tpp once that
-test is red, which is the Law 3 handoff described above. An ask to improve structure or readability
+ask to add a new behavior, or to change what working code does, starts in tddux-red, because Law 1
+gates production code behind a failing test, and moves on to tddux-tpp once that test is red, which
+is the Law 3 handoff described above. An ask to improve structure or readability
 without changing behavior -- clean up this function, tidy this test file, de-duplicate this module --
 or saying "I just finished making a test pass, what now?" is the refactor step, and the refactor step
 is tddux-refactor. An ask about the test itself -- what it should assert, how it reads as a test -- is

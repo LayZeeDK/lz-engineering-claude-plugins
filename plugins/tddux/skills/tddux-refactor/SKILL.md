@@ -87,12 +87,13 @@ first refactoring, because a refactoring needs every test passing to prove it ke
 a refactoring turned a test red and was undone; or before changing an exported or public-API symbol
 whose consumers the local tests do not cover (step 5). A target with no tests is not a stop: step 5
 pins it with characterization tests first. A stopped step ends with one sentence naming why it
-stopped, what is needed, and any refactorings it already applied and kept green, and no report line
-of its own. Inside tddux-red's loop a stop also ends the loop: report it instead of returning to
-tddux-red, list the loop's report lines first, as tddux-red says, and the stop sentence also names the
-part of the goal still missing and any skip the loop added that is still in place.
+stopped, what is needed, and any refactorings it already applied and kept green, and no REFACTOR line
+of its own; characterization tests it already wrote stay in place, so their PIN lines (below) still
+go before that sentence. Inside tddux-red's loop a stop also ends the loop: report it instead of
+returning to tddux-red, list the loop's report lines first, as tddux-red says, and the stop sentence
+also names the part of the goal still missing and any skip the loop added that is still in place.
 
-End every completed refactor step with one report line, `REFACTOR: <refactoring names> -- tests green`,
+End every completed refactor step with one REFACTOR line, `REFACTOR: <refactoring names> -- tests green`,
 using the catalog names, once the run after the last refactoring passes;
 `REFACTOR: <refactoring names> -- tests not run (no shell tool)` when no shell tool can run them; or
 `REFACTOR: none -- <why>` when no refactoring earns its keep in scope (step 4 declined it, or nothing
@@ -104,9 +105,17 @@ REFACTOR: none -- the switch has two cases and no duplication to remove
 REFACTOR: Extract Function -- tests not run (no shell tool)
 ```
 
-Each catalog name in the line names a catalog leaf you opened with the Read tool in this reply. A move
-goes in the line in plain words, after the catalog names, only after you looked for its leaf (step 3's
-path, then the smell leaf's links) and the catalogs have none.
+When step 5 wrote characterization tests for an untested target, put one line per pinning test before
+the REFACTOR line, in tddux-red's format, `PIN: <test name> -- passes: pins existing behavior`:
+
+```text
+PIN: totalPrice applies the bulk discount at 10 items -- passes: pins existing behavior
+REFACTOR: Extract Function -- tests green
+```
+
+Each catalog name in the REFACTOR line names a catalog leaf you opened with the Read tool in this
+reply. A move goes in the line in plain words, after the catalog names, only after you looked for
+its leaf (step 3's path, then the smell leaf's links) and the catalogs have none.
 
 A reply that does not do the refactor step -- advice only, a hand-off to a sibling skill, or branch
 (e) -- ends with no REFACTOR line of its own; a sibling that acts ends with its own line.
@@ -119,11 +128,11 @@ REFACTOR line (`none` when no refactoring earns its keep, as above; an undone re
 not `none`) before going back to tddux-red for the next test, in every cycle, in the same reply and
 without asking. Inside the loop your line ends the reply only when tddux-red's goal is met, as tddux-red
 defines it, and that last message then lists the loop's report lines as tddux-red's loop paragraph says,
-with your line written once, as the last line of that list. Write the REFACTOR line exactly in the
-form shown above, as plain text on a line of its own, with no list marker, bold or code block, inside
-the loop as well. The reply ends on the last report line, followed only by a stopped step's one
-sentence: a next step the answer names goes before the report lines, and no summary, recap or offer
-comes after them.
+with your line written once, as the last line of that list. Write the REFACTOR line and any PIN
+lines exactly in the form shown above, as plain text on lines of their own, with no list marker, bold
+or code block, inside the loop as well. The reply ends on the last report line, followed only by a
+stopped step's one sentence: a next step the answer names goes before the report lines, and no
+summary, recap or offer comes after them.
 
 ## Refactoring vs the red step (tddux-red) and the green step (tddux-tpp)
 
@@ -156,9 +165,9 @@ request and no skill in this loop owns it; say so plainly and answer directly.
       such test is a pin): that is the red step, and the red step is tddux-red.
    b. Asking to make a failing test pass -- which minimal change turns this red test green: that
       is the green step, and the green step is tddux-tpp.
-   c. Asking to add a new behavior, or to change what working code does, before any test covers
-      it: hand off to tddux-red first, because Law 1 gates production code behind a failing test;
-      then tddux-tpp applies the transformation that turns that test green.
+   c. Asking to add a new behavior, or to change what working code does: hand off to tddux-red
+      first, because Law 1 gates production code behind a failing test; then tddux-tpp applies the
+      transformation that turns that test green.
    d. Asking to improve structure or readability without changing behavior -- clean up this
       function, tidy this test file, de-duplicate this module -- or saying "I just finished making
       a test pass, what now?": that is the refactor step, and the refactor step is tddux-refactor. A
@@ -205,8 +214,9 @@ request and no skill in this loop owns it; say so plainly and answer directly.
 5. Preserve behavior. Perform the smallest steps that keep the code working, following the chosen
    refactoring's catalog-leaf mechanics and running the tests after each; do not commit unless
    asked. If the target code has NO tests, route to
-   [references/refactoring-without-tests.md](references/refactoring-without-tests.md) to
-   pin current behavior with characterization tests first, then refactor. If a change alters an
+   [references/refactoring-without-tests.md](references/refactoring-without-tests.md) and follow its
+   change algorithm: break only the dependencies that keep a test from reaching the code, pin current
+   behavior with characterization tests, then refactor. If a change alters an
    exported or public-API symbol (or a caller in another package) whose downstream consumers are not
    covered by the local tests, stop and report before applying, because green local tests prove nothing
    about those consumers. Before you finish,

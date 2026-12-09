@@ -32,3 +32,21 @@ must place or close each one. Ids are from the two review reports summarized in 
 ## Solution
 
 Decide each item at the milestone audit: fix, fold into a later phase, or close with a reason.
+
+## Resolution (2026-12-09)
+
+Lars's PR #3 review asked to resolve this todo. Claude fixed the four wording items in
+tddux@0.1.0 after review by the thermos bug and quality reviewers and plugin-dev:skill-reviewer
+(two rounds), with the routing gate, evasion suite (22 caught / 8 open, baseline) and plugin
+validation green:
+
+- U5-5: tddux-refactor reports each characterization test with a `PIN:` line before its
+  REFACTOR line, and before the stop sentence when the step stops.
+- U5-6: step 5 follows the reference's change algorithm: break only the dependencies that keep a
+  test out, pin, then refactor.
+- U5-13: Sprout and Wrap are red-step moves in both the refactor and red references.
+- U5-9: branch (c) drops the coverage clause in all five copies, so a behavior change to tested
+  code also starts in tddux-red, which then updates the existing tests' expected results.
+- D-12 deviation: moved with the other `.mjs` gates under Lars's D-05 ruling (2026-12-09):
+  "Defer migrating .mjs scripts to the user-scope quality bar to a milestone after the repo
+  transfer."

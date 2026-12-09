@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import { formatLine } from '../lib/report.ts';
 import { buildContext, type GateContext, readContext, skillFile } from './context.ts';
-import { forwardHandoffs, forwardHandoffsIn, nextSkill } from './handoffs.ts';
+import { forwardHandoffs, forwardHandoffsIn, handoffFloor, nextSkill } from './handoffs.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
 
@@ -35,14 +35,29 @@ test('forwardHandoffsIn reads both phrase shapes across a line wrap and in any c
   );
 });
 
-test('the shipped wording passes, and a skill with no handoff passes with that detail', () => {
+test('the handoff floor holds the handoffs each skill carries today', () => {
+  assert.deepEqual(handoffFloor, { 'tddux-red': 1, 'tddux-tpp': 0, 'tddux-refactor': 0 });
+});
+
+test('the shipped wording passes, and a skill whose floor is 0 passes with no handoff', () => {
   assert.deepEqual(forwardHandoffs(fixture(shipped)).map(formatLine), [
     '[cls-01] forward handoff -- each skill hands forward to the next skill in the loop',
     '  [PASS] [cls-01] forward handoff -- tddux-red -- hands forward to [tddux-tpp]',
     '  [PASS] [cls-01] forward handoff -- tddux-tpp -- hands forward to [tddux-refactor]',
-    '  [PASS] [cls-01] forward handoff -- tddux-refactor -- no forward handoff found',
+    '  [PASS] [cls-01] forward handoff -- tddux-refactor -- no forward handoff carried today (floor 0), so nothing to hold',
     '',
   ]);
+});
+
+test('a skill that loses the handoff it carries today fails below its floor', () => {
+  const lines = forwardHandoffs(
+    fixture({
+      ...shipped,
+      [skillFile('tddux-red')]: '6. Pass the test on to tddux-tpp.',
+    }),
+  ).map(formatLine);
+
+  assert.deepEqual(lines.slice(1, 2), ['  [FAIL] [cls-01] forward handoff -- tddux-red -- 0 forward handoff(s) found; floor 1']);
 });
 
 test('a handoff naming any skill but the next one fails with the label, even beside a correct one', () => {
@@ -67,7 +82,7 @@ test('the real tree passes: tddux-red hands forward to tddux-tpp', () => {
   assert.ok(result.ok);
   assert.deepEqual(forwardHandoffs(result.context).map(formatLine).slice(1, 4), [
     '  [PASS] [cls-01] forward handoff -- tddux-red -- hands forward to [tddux-tpp]',
-    '  [PASS] [cls-01] forward handoff -- tddux-tpp -- no forward handoff found',
-    '  [PASS] [cls-01] forward handoff -- tddux-refactor -- no forward handoff found',
+    '  [PASS] [cls-01] forward handoff -- tddux-tpp -- no forward handoff carried today (floor 0), so nothing to hold',
+    '  [PASS] [cls-01] forward handoff -- tddux-refactor -- no forward handoff carried today (floor 0), so nothing to hold',
   ]);
 });

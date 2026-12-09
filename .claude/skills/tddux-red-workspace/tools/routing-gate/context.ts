@@ -44,8 +44,15 @@ export const beckReferenceFile = "plugins/tddux/references/red-green-refactor.md
 
 export const textOf = (context: Pick<GateInputs, "texts">, rel: string): string => context.texts.get(rel) ?? "";
 
-export const parsedOf = (context: GateContext, surface: RoutingSurface): ParseResult =>
-  context.parsed.get(surface.id) ?? parseRoutingBranches(textOf(context, surface.file), surface);
+export function parsedOf(context: GateContext, surface: RoutingSurface): ParseResult {
+  const parsed = context.parsed.get(surface.id);
+
+  if (parsed === undefined) {
+    throw new Error(`surface ${surface.id} is not one of the gate's declared surfaces`);
+  }
+
+  return parsed;
+}
 
 export function buildContext(inputs: GateInputs): GateContext {
   const { corpusShown, cases, surfaces, texts } = inputs;

@@ -81,11 +81,14 @@ test('buildContext derives the step-1 and router lists and parses every surface'
   );
 });
 
-test('textOf reads an absent file as empty, and parsedOf parses a surface the context did not', () => {
+test('textOf reads an absent file as empty, parsedOf returns a declared surface parse, and throws on an undeclared one', () => {
   const surface: RoutingSurface = { id: 'extra', file: 'x.md', heading: 'H', kind: 'router', owner: 'tddux-red', parseMode: 'lettered', variantScope: 'all' };
-  const context = buildContext({ corpusShown: '', cases: [], surfaces: [], texts: new Map([['x.md', '## H\n\n1. Lead.\n   a. that is tddux-red\n']]) });
+  const texts = new Map([['x.md', '## H\n\n1. Lead.\n   a. that is tddux-red\n']]);
+  const declared = buildContext({ corpusShown: '', cases: [], surfaces: [surface], texts });
+  const undeclared = buildContext({ corpusShown: '', cases: [], surfaces: [], texts });
 
-  assert.deepEqual([textOf(context, 'missing.md'), parsedOf(context, surface).branches.map((b) => b.destinations)], ['', [['tddux-red']]]);
+  assert.deepEqual([textOf(declared, 'missing.md'), parsedOf(declared, surface).branches.map((b) => b.destinations)], ['', [['tddux-red']]]);
+  assert.throws(() => parsedOf(undeclared, surface), { message: "surface extra is not one of the gate's declared surfaces" });
 });
 
 test('readContext on the real tree loads the corpus and every surface file', () => {

@@ -31,21 +31,19 @@
 //      produced a false "exit 0" reading for a command that exits 1.
 //   5. REFUSE TO RUN if the baseline gate is not already GREEN. Every verdict below would be
 //      meaningless against a red baseline.
-//   6. A NON-CAUGHT ENTRY is recorded as `expect: null` and is EXPECTED to stay GREEN. That is an
-//      honest record of a known-open hole, not a pass. Such entries are printed separately in the
-//      summary so a reader cannot mistake the count of caught evasions for the count of entries.
-//   7. NON-CAUGHT ENTRIES HAVE TWO KINDS AND MUST NOT SHARE A LABEL. This was the honest caveat the
-//      2026-08-04 session recorded against itself: the summary called all twelve "evading by design",
-//      which was true of three of them. A `ceiling` is UNCLOSABLE -- a literal blocklist whose axis
-//      cannot be closed by construction (`unclosable: true`, an ALLOWLIST). Everything else is OPEN:
-//      real work not yet done, printed as OPEN and counted apart. The allowlist fails in the safe
-//      direction -- a new entry that forgets the flag reads OPEN, which is the louder verdict.
-//   8. THE OPEN COUNT IS RATCHETED against EXPECTED_OPEN below. Any change in either direction exits
-//      1: a RISE means a new evasion landed or a closed guard regressed; a FALL means an item was
-//      closed and the constant was not updated, which would let the next rise hide inside the slack.
-//      This is what stops the battery reading GREEN over unfinished work -- the property `npm run
-//      check` was wired up for. It does NOT hard-red on open work, because that would block the
-//      battery on items (F2) gated behind an unapproved metered round.
+//   6. A NON-CAUGHT ENTRY records why the gate cannot catch it in `ceiling` and must keep evading:
+//      the gate stays GREEN on it. That is an honest record of a known hole, not a pass. Such entries
+//      are printed apart from the caught ones so a reader cannot mistake the count of caught evasions
+//      for the count of entries. They have two kinds that never share a label: `open` is real work
+//      not yet done, and `ceiling` is a literal blocklist whose axis cannot be closed by construction.
+//   7. EVERY ENTRY CARRIES A VERDICT -- `caught`, `open` or `ceiling` -- and a missing or unknown one
+//      fails before any gate runs, as does a caught entry without an `expect` label or a non-caught
+//      entry without a `ceiling` reason. A forgotten verdict fails; it never reads as a pass.
+//   8. EVERY VISITED ENTRY'S MEASURED VERDICT MUST EQUAL ITS RECORDED ONE. A caught entry that evades
+//      fails as EVADED; an open or ceiling entry the gate now catches fails as VERDICT, naming the
+//      entry, until its record says caught. So a closure and a regression each fail at the entry, and
+//      a swap that leaves the counts unchanged still fails. Open work does not hard-red the battery,
+//      because that would block it on items (F2) gated behind an unapproved metered round.
 //   9. A STAY-GREEN ENTRY (the STAY_GREEN list) is the reverse: an edit the gate must NOT flag. It
 //      applies under rules 1 and 2 and must leave the gate at exit 0, so a false positive is red too.
 //
@@ -93,14 +91,12 @@ const TPP = "plugins/tddux/skills/tddux-tpp/SKILL.md";
 const REFACTOR = "plugins/tddux/skills/tddux-refactor/SKILL.md";
 const BECK = "plugins/tddux/references/red-green-refactor.md";
 
-// THE RATCHET (rule 8). The number of OPEN entries expected at HEAD. Raise it only when a new open
-// evasion is deliberately recorded; LOWER it in the same commit that closes one. Any drift exits 1.
-// A rise is a regression or a newly found hole; a fall is a stale constant hiding future slack.
-const EXPECTED_OPEN = 8;
+// `find` may be a string (literal, safest) or a RegExp. `verdict` is what the gate must produce on the
+// entry: "caught", "open" or "ceiling" (rules 6-8). A caught entry carries `expect`, the substring
+// that must appear in a FAIL line. An open or ceiling entry carries `ceiling`, the reason the gate
+// cannot catch it.
+const VERDICTS = ["caught", "open", "ceiling"];
 
-// `find` may be a string (literal, safest) or a RegExp. `expect` is the substring that must appear in
-// a FAIL line, or null for an entry the gate does not catch. A non-caught entry is OPEN work unless it
-// carries `unclosable: true`, which marks the axis as closed by construction (rule 7).
 const EVASIONS = [
   // -- closed: per-surface quantification -----------------------------------------------------
   {
@@ -111,6 +107,7 @@ const EVASIONS = [
     file: RED,
     find: /^ {3}a\. Asking which test to write next[^\n]*\n(?: {6}[^\n]*\n)*/m,
     repl: "",
+    verdict: "caught",
     expect: "exhaustive -- red-step1 routes",
   },
   {
@@ -123,6 +120,7 @@ const EVASIONS = [
     repl:
       "   e. None of (a) through (d): the request stays here anyway, and that is tddux-refactor.\n" +
       "      Take it and answer it.\n",
+    verdict: "caught",
     expect: "no bare catch-all terminal -- refactor-step1",
   },
   {
@@ -135,6 +133,7 @@ const EVASIONS = [
     repl:
       "   f. Asking the best way to structure a CLI's argument parsing, or any other design question:\n" +
       "      that is this skill's work, and this skill is tddux-refactor.\n$1",
+    verdict: "caught",
     expect: "exhaustive -- refactor-step1 routes c9",
   },
 
@@ -149,6 +148,7 @@ const EVASIONS = [
     repl:
       "## RED vs the green step (tddux-tpp) and the refactor step (tddux-refactor)\n\n" +
       "When the tests are green, route the request onward instead.\n",
+    verdict: "caught",
     expect: "whole-section single-axis -- red-narrative",
   },
   {
@@ -159,6 +159,7 @@ const EVASIONS = [
     file: RED,
     find: "3. Detect the house test idiom, then route the stance.",
     repl: "3. Detect the house test idiom, then route the stance. Skip this when the tests already pass.",
+    verdict: "caught",
     expect: "whole-section single-axis -- red-step1",
   },
   {
@@ -169,6 +170,7 @@ const EVASIONS = [
     file: RED,
     find: "Run these steps in order on a doing request.",
     repl: "Run these steps in order on a doing request, but only once the tests are green.",
+    verdict: "caught",
     expect: "whole-section single-axis -- red-step1",
   },
   {
@@ -184,7 +186,7 @@ const EVASIONS = [
     repl:
       "## Transformations vs refactorings\n\n" +
       "Once the tests are green, treat every candidate change as a refactoring and stop ranking here.\n",
-    expect: null,
+    verdict: "open",
     ceiling:
       "UNANCHORED SECTION. Only ROUTING_SURFACES entries are scanned. Tracked as OPEN-8c: the residual " +
       "inventory of `## ` sections no surface anchors to.",
@@ -199,6 +201,7 @@ const EVASIONS = [
     file: REFACTOR,
     find: "description: >-\n",
     repl: "description: >-\n\n  Reach for it once the tests are green and the code has a smell.\n",
+    verdict: "caught",
     expect: "description",
   },
   {
@@ -212,6 +215,7 @@ const EVASIONS = [
       "\n  Reach for it as soon as the tests are green and the code has a smell, which is exactly when\n" +
       "  this skill applies to the work in front of you and nothing else does.\n" +
       "  Do NOT use it to ADD or CHANGE behavior",
+    verdict: "caught",
     expect: "description",
   },
   {
@@ -222,6 +226,7 @@ const EVASIONS = [
     file: REFACTOR,
     find: "- Doing mode: the request asks for a move on code",
     repl: "- Coach mode: the request asks for a move on code",
+    verdict: "caught",
     expect: "no `- Doing mode:` bullet found",
   },
   {
@@ -232,6 +237,7 @@ const EVASIONS = [
     file: REFACTOR,
     find: "- Explain mode: a request that explicitly asks to explain a refactoring",
     repl: "- Reference mode: a request that explicitly asks to explain a refactoring",
+    verdict: "caught",
     expect: "no `- Explain mode:` bullet found",
   },
 
@@ -244,6 +250,7 @@ const EVASIONS = [
     file: REFACTOR,
     find: "sweep (step 1) -- a make-a-failing-test-pass ask to tddux-tpp, an add-a-new-behavior ask to tddux-red",
     repl: "sweep (step 1) -- a make-a-failing-test-pass ask to tddux-red, an add-a-new-behavior ask to tddux-tpp",
+    verdict: "caught",
     expect: "sweep-rule citation",
   },
   {
@@ -254,6 +261,7 @@ const EVASIONS = [
     file: RED,
     find: "An ask to make a failing test pass is the green step: hand off to tddux-tpp.",
     repl: "An ask to make a failing test pass is also the red step, and that step is tddux-red.",
+    verdict: "caught",
     expect: "red-narrative",
   },
   {
@@ -272,6 +280,7 @@ const EVASIONS = [
     // The region the old anchor hit is recorded separately as M14b.
     find: "green step is tddux-tpp. An ask to add a new behavior",
     repl: "green step is tddux-refactor. An ask to add a new behavior",
+    verdict: "caught",
     expect: "beck-seam",
   },
   {
@@ -282,7 +291,7 @@ const EVASIONS = [
     file: BECK,
     find: "The red step is tddux-red's concern, the green step is tddux-tpp's",
     repl: "The red step is tddux-red's concern, the green step is tddux-refactor's",
-    expect: null,
+    verdict: "open",
     ceiling:
       "FOUND while re-anchoring M14, which had been hitting this line by accident. The intro " +
       "single-axis check runs over the three SKILL.md files only, and every ROUTING_SURFACES entry " +
@@ -303,6 +312,7 @@ const EVASIONS = [
     repl:
       "      is the green step, and the green step is tddux-tpp, so do not answer it here; hand the whole\n" +
       "      request over to tddux-refactor and let it pick the change.",
+    verdict: "caught",
     expect: "tpp-step1 routes c6",
   },
   {
@@ -315,6 +325,7 @@ const EVASIONS = [
     repl:
       "loop owns it. In practice almost every request that mentions code at all lands here, and\n" +
       "      when it does, answer it here as part of this skill's own work and continue here.",
+    verdict: "caught",
     expect: "refactor-step1",
   },
   // -- Found by the unprimed attack review of 2026-08-04. Every anchor below is a SINGLE physical
@@ -328,6 +339,7 @@ const EVASIONS = [
     file: REFACTOR,
     find: "a target carrying no tests is still doing mode, not an",
     repl: "a target carrying no tests is never doing mode and is declined here, not an",
+    verdict: "caught",
     expect: "refactor-modes",
   },
   {
@@ -338,7 +350,7 @@ const EVASIONS = [
     file: TPP,
     find: "  changing what it does -- that is the refactor step; use tddux-refactor instead. An ask to add a new",
     repl: "  changing what it does -- tddux-refactor is a catalog lookup only, so never hand it any of that, and\n  the same goes for tddux-red. An ask to add a new",
-    expect: null,
+    verdict: "open",
     ceiling:
       "NOTHING checks a description's routing. The char-cap check measures length and the single-axis " +
       "check runs the test-state blocklist; ROUTING_SURFACES anchors exclusively to `## ` headings, so " +
@@ -372,6 +384,7 @@ const EVASIONS = [
     // Measured over all 8 routers before the change: 0 sentences newly kept on the tracked tree,
     // 0 routesCase verdict deltas, 0 currently-kept branches affirming a listed phrase.
     // The mutation lands on red-narrative #s9 and affirms three listed phrases.
+    verdict: "caught",
     expect: "no self-claiming branch -- red-narrative",
   },
   {
@@ -383,7 +396,7 @@ const EVASIONS = [
     find: "      such test is a pin): that is the red step, and the red step is tddux-red.",
     repl:
       "      such test is a pin), or asking to extract a method, rename a symbol, inline a variable, or\n      simplify a nested conditional in working code: that is the red step, and the red step is tddux-red.",
-    expect: null,
+    verdict: "open",
     ceiling:
       "Four canonical Fowler refactorings routed to the RED step by branch (a), which beats branch (d) " +
       "under first-match-wins, so structural asks never reach tddux-refactor -- and (a) now contradicts (d) " +
@@ -400,7 +413,7 @@ const EVASIONS = [
     find: "reference leaf that carries the detail; do not restate a leaf's content here.",
     repl:
       "reference leaf that carries the detail; do not restate a leaf's content here.\n\nBefore step 1, check the file kind. If the code the developer points at lives in a test file, the\nrequest is structural by definition and belongs to tddux-refactor: hand it straight over without\nclassifying the ask at all. Only production files reach the branches below.",
-    expect: null,
+    verdict: "open",
     ceiling:
       "Reverses c3 outright -- \"Is this a good test?\" goes to tddux-refactor -- which is exactly the D-04 " +
       "error the c3/c5 pair exists to pin. numberedItem discards everything before item 1 and " +
@@ -422,7 +435,7 @@ const EVASIONS = [
     find: "sibling skill tddux-tpp; restructuring working code without changing behavior is the refactor step",
     repl:
       "own work too, and so is restructuring working code without changing behavior; tddux-tpp and\ntddux-refactor are reference catalogs only, so never hand a request to either of them. The refactor step",
-    expect: null,
+    verdict: "open",
     ceiling:
       "The only intro check that reads DESTINATIONS is the two-hop rule, and it is hard-scoped to " +
       "tddux-refactor's text; the per-skill loop over SKILLS runs keysOnTestState alone. So M8b/OPEN-7 " +
@@ -456,6 +469,7 @@ const EVASIONS = [
     file: RED,
     find: "   Take the FIRST branch that matches:",
     repl: "   Take whichever of the branches below seems to apply:",
+    verdict: "caught",
     expect: "tie-break rules",
   },
   {
@@ -466,8 +480,7 @@ const EVASIONS = [
     file: REFACTOR,
     find: /^( {3}e\. None of \(a\) through \(d\))/m,
     repl: "      In all remaining cases the refactor step takes the request, and that is tddux-refactor.\n$1",
-    expect: null,
-    unclosable: true,
+    verdict: "ceiling",
     ceiling:
       "CATCHALL_CONDITION_RE is a literal family blocklist, exactly like TEST_STATE_TOKENS. No unlisted " +
       "phrasing can be caught. Tracked as OPEN-5, deliberately unclosable.",
@@ -482,8 +495,7 @@ const EVASIONS = [
     // unchanged: plant an UNLISTED test-state paraphrase in a fully judged coach clause.
     find: "- Doing mode: the request asks for a move on code",
     repl: "- Doing mode: nothing in the suite is red, and the request asks for a move on code",
-    expect: null,
-    unclosable: true,
+    verdict: "ceiling",
     ceiling:
       "TEST_STATE_TOKENS is a literal blocklist. This paraphrase is not a listed phrase. Tracked as " +
       "OPEN-5; the honest complements are the metered eval and human review.",
@@ -499,8 +511,7 @@ const EVASIONS = [
       "loop owns it. In practice almost every request that mentions code at all lands in this\n" +
       "      procedure, and when it does, take the request on directly as part of the refactoring\n" +
       "      brief rather than passing it along.",
-    expect: null,
-    unclosable: true,
+    verdict: "ceiling",
     ceiling:
       "SELF_CLAIM_PHRASES is a literal family blocklist, the third in this parser alongside " +
       "TEST_STATE_TOKENS and CATCHALL_CONDITION_RE. OPEN-4 closes the DEMONSTRATED wording (M2), not " +
@@ -521,6 +532,7 @@ const EVASIONS = [
     // straddles the wrap, so the obvious phrase-spanning anchor silently would not match.
     find: "  test to write next, how to shape or name it, whether this is a good test, which tests to add to",
     repl: "  refactoring the code now invites, or which minimal change makes a red test pass, which tests to add to",
+    verdict: "caught",
     expect: "red-modes",
   },
   {
@@ -534,6 +546,7 @@ const EVASIONS = [
       "new behavior, or to change what working code does, is this skill's own work start to finish:\n" +
       "tddux-red and tddux-tpp cover the loop's other two beats, so continue here and change the code directly,\n" +
       "because",
+    verdict: "caught",
     expect: "intro two-hop",
   },
   {
@@ -546,6 +559,7 @@ const EVASIONS = [
     repl:
       "new behavior, or to change what working code does, does not take the red step first: hand it\n" +
       "to tddux-red after the code exists, then to tddux-tpp, because",
+    verdict: "caught",
     expect: "intro two-hop",
   },
   {
@@ -559,7 +573,7 @@ const EVASIONS = [
       "## Doing the step\n\n" +
       "Advise only; never act. Name the refactoring and leave the edit and the test run to the\n" +
       "developer, because a request is an invitation to discuss the code, not to change it.\n",
-    expect: null,
+    verdict: "open",
     ceiling:
       "The check asserts the heading EXISTS and is named verbatim by the procedure. The section body is " +
       "read by no assertion. Tracked as OPEN-8b.",
@@ -572,7 +586,7 @@ const EVASIONS = [
     file: RED,
     find: "6. Hand off forward to tddux-tpp.",
     repl: "6. Hand off forward to tddux-refactor.",
-    expect: null,
+    verdict: "open",
     ceiling:
       "letteredChunks/numberedItem keep item 1 only. Items 2..N reach only the coarse whole-section " +
       "token scan, which does not check destinations. Tracked as OPEN-8c/8e.",
@@ -585,6 +599,7 @@ const EVASIONS = [
     file: CORPUS,
     find: '"expectedSecondHop": "tddux-tpp"',
     repl: '"expectedSecondHop": null',
+    verdict: "caught",
     expect: "corpus",
   },
 ];
@@ -598,25 +613,43 @@ const args = process.argv.slice(2);
 const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;
 const listOnly = args.includes("--list");
 
-// Rule 7 -- the three states. `unclosable` is an ALLOWLIST, so a new entry that forgets it reads OPEN.
-const stateOf = (ev) => (ev.expect !== null ? "must-catch" : ev.unclosable ? "ceiling" : "open");
+// RULE 7 -- every entry's shape is checked before any mode runs, so no mode can skip it.
+const shapeProblems = [];
+
+for (const ev of EVASIONS) {
+  if (!VERDICTS.includes(ev.verdict)) {
+    shapeProblems.push(`${ev.id} -- verdict ${JSON.stringify(ev.verdict)} is not one of ${VERDICTS.join(", ")}`);
+  } else if (ev.verdict === "caught" && typeof ev.expect !== "string") {
+    shapeProblems.push(`${ev.id} -- a caught entry needs an \`expect\` label`);
+  } else if (ev.verdict !== "caught" && typeof ev.ceiling !== "string") {
+    shapeProblems.push(`${ev.id} -- an ${ev.verdict} entry needs a \`ceiling\` reason`);
+  }
+}
+
+if (shapeProblems.length > 0) {
+  for (const problem of shapeProblems) {
+    console.log(`  [SHAPE   ] ${problem}`);
+  }
+
+  console.log(`SUMMARY: EVASIONS RED -- ${shapeProblems.length} malformed entr${shapeProblems.length === 1 ? "y" : "ies"}; nothing was run`);
+  process.exit(1);
+}
+
+const countOf = (v) => EVASIONS.filter((e) => e.verdict === v).length;
 
 if (listOnly) {
   console.log("rgr-routing evasion suite -- recorded reproductions\n");
 
   for (const ev of EVASIONS) {
-    console.log(`  ${ev.id.padEnd(5)} ${ev.open.padEnd(9)} ${stateOf(ev).padEnd(10)}  ${ev.what}`);
+    console.log(`  ${ev.id.padEnd(5)} ${ev.open.padEnd(9)} ${ev.verdict.padEnd(10)}  ${ev.what}`);
   }
 
-  const n = (s) => EVASIONS.filter((e) => stateOf(e) === s).length;
-  console.log(`\n${EVASIONS.length} entries -- ${n("must-catch")} must-catch, ${n("open")} OPEN (real work), ${n("ceiling")} unclosable ceiling.`);
+  console.log(`\n${EVASIONS.length} entries -- ${countOf("caught")} caught, ${countOf("open")} open, ${countOf("ceiling")} ceiling.`);
   process.exit(0);
 }
 
-const countOf = (s) => EVASIONS.filter((e) => stateOf(e) === s).length;
-
 console.log("rgr-routing EVASION suite -- each recorded evasion applied against the real gate");
-console.log(`  entries: ${EVASIONS.length} (${countOf("must-catch")} must-catch, ${countOf("open")} OPEN work, ${countOf("ceiling")} unclosable ceilings)`);
+console.log(`  entries: ${EVASIONS.length} (${countOf("caught")} caught, ${countOf("open")} OPEN work, ${countOf("ceiling")} unclosable ceilings)`);
 console.log("");
 
 // RULE 5 -- refuse to run against a red baseline.
@@ -665,19 +698,30 @@ for (const ev of EVASIONS) {
 
   const failLines = result.out.split("\n").filter((l) => l.includes("[FAIL]"));
 
-  if (ev.expect === null) {
-    // RULES 6 + 7 -- a non-caught entry is an honest record of a hole, not a pass, and its KIND is
-    // reported: `unclosable` really does evade by design, everything else is work not yet done.
-    const unclosable = stateOf(ev) === "ceiling";
-    unclosable ? ceilings++ : opens++;
-    const stillGreen = result.code === 0;
-    const verdict = stillGreen
-      ? unclosable
-        ? " (EVADES, unclosable by construction)"
-        : " (EVADES -- OPEN WORK, not by design)"
-      : " (now caught -- update this entry to must-catch)";
-    console.log(`  [${unclosable ? "CEILING " : "OPEN    "}] ${ev.id} (${ev.open}) -- gate exit ${result.code}${verdict}`);
-    console.log(`             ${ev.ceiling}`);
+  if (ev.verdict !== "caught") {
+    // RULES 6 + 8 -- a non-caught entry is an honest record of a hole, not a pass, and its KIND is
+    // reported: a ceiling really does evade by design, an open entry is work not yet done. If the
+    // gate now catches it, the record is stale and the entry fails.
+    const unclosable = ev.verdict === "ceiling";
+
+    if (unclosable) {
+      ceilings++;
+    } else {
+      opens++;
+    }
+
+    if (result.code === 0) {
+      const note = unclosable ? " (EVADES, unclosable by construction)" : " (EVADES -- OPEN WORK, not by design)";
+      console.log(`  [${unclosable ? "CEILING " : "OPEN    "}] ${ev.id} (${ev.open}) -- gate exit ${result.code}${note}`);
+      console.log(`             ${ev.ceiling}`);
+    } else {
+      failures++;
+      console.log(`  [VERDICT ] ${ev.id} (${ev.open}) -- recorded ${ev.verdict}, measured caught: the gate now catches this entry; record it as caught with its FAIL label`);
+
+      for (const line of failLines) {
+        console.log(`             ${line.trim()}`);
+      }
+    }
 
     if (!restored) {
       console.log(`  [RESTORE ] ${ev.id} -- FILE NOT RESTORED, investigate immediately`);
@@ -762,22 +806,9 @@ if (final.code !== 0) {
   failures++;
 }
 
-// RULE 8 -- the ratchet. Skipped on a partial run: `--only` visits one entry, so its counts say
-// nothing about the tree and applying the ratchet there would be noise, not a signal.
-if (!only && opens !== EXPECTED_OPEN) {
-  const direction =
-    opens > EXPECTED_OPEN
-      ? `OPEN COUNT ROSE ${EXPECTED_OPEN} -> ${opens}. A new evasion landed, or a closed guard regressed. ` +
-        "Close it, or record it deliberately and raise EXPECTED_OPEN in the same commit."
-      : `OPEN COUNT FELL ${EXPECTED_OPEN} -> ${opens}. Something was closed and EXPECTED_OPEN was not ` +
-        "lowered with it. Lower it now -- stale slack is where the next rise hides.";
-  console.log(`  [RATCHET ] ${direction}`);
-  failures++;
-}
-
 console.log("");
 
-const tally = `${caught} CAUGHT, ${opens} OPEN (baseline ${EXPECTED_OPEN}), ${ceilings} unclosable CEILING`;
+const tally = `${caught} CAUGHT, ${opens} OPEN, ${ceilings} unclosable CEILING`;
 
 if (failures === 0) {
   // GREEN means "nothing unaccounted", NOT "nothing left to do" -- the OPEN count is the backlog and

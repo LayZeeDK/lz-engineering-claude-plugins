@@ -27,7 +27,7 @@ on:
       - '.claude/skills/*-workspace/stryker.config.ts'
       - '.claude/skills/*-workspace/stryker.test-code.config.ts'
       - '.claude/skills/*-workspace/package.json'
-      - '.github/workflows/evals-mutation.yml'
+      - '.github/workflows/*.yml'
   workflow_dispatch:
     inputs:
       force:
@@ -96,8 +96,8 @@ jobs:
       # The key hashes the lockfile, configs, tsconfig, stubs, the harness files this row does not mutate, and the
       # repository files the real-tree tests read (plugin, eval, workspace corpus, README, CHANGELOG, manifest and
       # planning text, the two workspace stryker.base.ts files that the drift guard compares with
-      # tools/evals/stryker.base.ts, and the workspace copies that the copies drift guard compares with each other and
-      # with tools/evals).
+      # tools/evals/stryker.base.ts, the workspace copies that the copies drift guard compares with each other and
+      # with tools/evals, and the workflow files that identity.test.ts checks).
       # Test files are left out: Stryker sees the code inside each test, but not test-file code outside every test
       # (module-level fixtures and tables), so a push run can keep a stale status there; the dispatch gate runs
       # --force and trusts no cache.
@@ -115,7 +115,7 @@ jobs:
             '.claude/skills/*-workspace/extract-samples.mjs' '.claude/skills/*-workspace/check-evals.mjs' \
             '.claude/skills/*-workspace/tsconfig.json' '.claude/skills/*-workspace/tsconfig.tools.json' \
             '.claude/skills/*-workspace/stryker.config.ts' '.claude/skills/*-workspace/stryker.test-code.config.ts' \
-            '.claude/skills/*-workspace/package.json' \
+            '.claude/skills/*-workspace/package.json' '.github/workflows/*.yml' \
             ':(exclude)tools/evals/*.test.ts' $SEEN | sha256sum | cut -c1-16)
           echo "prefix=stryker-inc-$RUN-node-$NODE_VERSION-$inputs-" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

@@ -87,6 +87,13 @@ test('C4: an entry without a verdict fails before anything runs', (t) => {
   assert.match(result.out, /\[SHAPE {3}\] M14 /);
 });
 
+test('C5: a caught entry with an empty `expect` label fails before anything runs', (t) => {
+  const result = evasionRun(t, (text) => swap(text, m14Caught, 'verdict: "caught",\n    expect: "",'), ['--only', 'M14']);
+
+  assert.equal(result.code, 1, result.out);
+  assert.match(result.out, /\[SHAPE {3}\] M14 -- a caught entry needs a non-empty `expect` label/);
+});
+
 test('WR-02: an --only id that names no entry fails', () => {
   const result = run(join(repo, evasions), ['--only', 'no-such-entry']);
 

@@ -1,7 +1,34 @@
-// No router keeps a bare catch-all terminal, and no router branch takes the request for itself in the house
-// self-reference form. Repository-only; nothing here ships with the plugin.
+// No router keeps a bare catch-all terminal, no router branch takes the request for itself in the house
+// self-reference form, and no step-1 branch outside tddux-refactor claims a named refactoring. Repository-only;
+// nothing here ships with the plugin.
+import { phrasesIn, refactoringAskPhrases } from "../lib/routing/vocabulary.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
 import { type GateContext, parsedOf } from "./context.ts";
+
+// A step-1 branch that does not route to tddux-refactor may not claim a named refactoring: first-match-wins would keep
+// that ask from ever reaching the refactor step. The corpus samples the classifier, it does not bound it, so this rule
+// reads the branch text itself. The phrases are a literal list: a refactoring asked for in other words walks through.
+export function refactoringAskStaysWithRefactor(context: GateContext): ReportLine[] {
+  return [
+    text("[cls-01] refactoring ask -- no step-1 branch outside tddux-refactor claims a named refactoring"),
+    ...context.step1Surfaces.map((surface) => {
+      const offenders = parsedOf(context, surface)
+        .branches.filter((b) => !b.destinations.includes("tddux-refactor"))
+        .flatMap((b) => {
+          const asks = phrasesIn(b.conditionText, refactoringAskPhrases);
+
+          return asks.length === 0 ? [] : [`#${b.branchId} -> ${b.destinations.join(", ") || "no skill"}: [${asks.join(" | ")}]`];
+        });
+
+      return row(
+        offenders.length === 0,
+        `[cls-01] refactoring ask stays with tddux-refactor -- ${surface.id}`,
+        offenders.length === 0 ? "" : offenders.join("; "),
+      );
+    }),
+    text(""),
+  ];
+}
 
 export function noBareCatchAll(context: GateContext): ReportLine[] {
   return [

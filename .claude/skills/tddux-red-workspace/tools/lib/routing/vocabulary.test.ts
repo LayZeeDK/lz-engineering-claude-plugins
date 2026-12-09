@@ -2,14 +2,62 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  adviseOnlyPhrases,
   affirmedPhrasesIn,
   catchallConditionRe,
   keysOnTestState,
+  phrasesIn,
+  refactoringAskPhrases,
   residualMarkerRe,
   selfClaimPhrases,
   selfClaimsIn,
   testStateTokens,
 } from "./vocabulary.ts";
+
+// Per phrase, in list order: the asks it must match, then near misses it must not (a different noun, a longer
+// word, the phrase glued to a preceding word).
+const phraseLegs = (phrases: readonly RegExp[], legs: readonly (readonly [readonly string[], readonly string[]])[]): boolean[][] =>
+  phrases.map((phrase, i) => [...(legs[i]?.[0] ?? []).map((ask) => phrase.test(ask)), ...(legs[i]?.[1] ?? []).map((miss) => !phrase.test(miss))]);
+
+test("refactoringAskPhrases: each phrase matches its asks and misses its near misses", () => {
+  const legs = [
+    [["extract a method", "extract a function", "Extract a\n variable", "extract a class"], ["extract the method", "reextract a method"]],
+    [["rename a symbol", "rename a variable"], ["rename a file", "rename a symbolic link"]],
+    [["inline a variable"], ["inline a function", "inline a variables"]],
+    [["simplify a nested conditional", "simplify a conditional"], ["simplify a loop", "simplify a conditionally"]],
+    [["decompose a conditional"], ["decompose a function", "decompose a conditionals"]],
+    [["move a method", "move a function"], ["move a field", "remove a method"]],
+  ] as const;
+
+  assert.deepEqual(phraseLegs(refactoringAskPhrases, legs), legs.map(([asks, misses]) => [...asks, ...misses].map(() => true)));
+});
+
+test("adviseOnlyPhrases: each phrase matches its ask and misses its near misses", () => {
+  const legs = [
+    [["Advise only"], ["advise mostly", "preadvise only"]],
+    [["never act"], ["never actually", "never acts"]],
+    [["not to change it"], ["not to change its name", "knot to change it"]],
+    [["only advise"], ["only advised", "commonly advise"]],
+    [["do not\nact"], ["do not acting", "undo not act"]],
+  ] as const;
+
+  assert.deepEqual(phraseLegs(adviseOnlyPhrases, legs), legs.map(([asks, misses]) => [...asks, ...misses].map(() => true)));
+});
+
+test("refactoringAskPhrases: the phrase count, and a near miss for the whole list", () => {
+  assert.deepEqual([refactoringAskPhrases.length, adviseOnlyPhrases.length, phrasesIn("pull a block out into its own function", refactoringAskPhrases)], [6, 5, []]);
+});
+
+test("phrasesIn names each phrase's first match in list order, flattened and lowercased, across a line wrap", () => {
+  assert.deepEqual(
+    [
+      phrasesIn("Simplify a\n  NESTED conditional, then Extract a method and extract a class.", refactoringAskPhrases),
+      phrasesIn("Advise only; never act, because a request is not to change it.", adviseOnlyPhrases),
+      phrasesIn("", adviseOnlyPhrases),
+    ],
+    [["extract a method", "simplify a nested conditional"], ["advise only", "never act", "not to change it"], []],
+  );
+});
 
 test("test-state POSITIVE control -- a live-shaped tests-are-green mode gate matches", () => {
   assert.deepEqual(

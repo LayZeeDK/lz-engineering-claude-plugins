@@ -90,6 +90,11 @@ export function corpusFloor(context: GateContext): ReportLine[] {
 
 // The cases each free router covered when measured on the tracked tree, as sets, so swapping which cases a surface
 // covers fails too. A surface may cover more than its floor; never less.
+//
+// Known gap: the corpus holds no stance, test-shape or right-reason ask ("match how this codebase already writes its
+// tests", "how should I structure this test", "does this test fail for the right reason"), because branch (a) of the
+// three step-1 tables does not route them: measured, three such asks route nowhere on all three tables. Adding those
+// cases turns the gate red until the skill text routes them.
 export const coverageFloor: Readonly<Record<string, readonly string[]>> = {
   "refactor-narrative": ["c3", "c4", "c5", "c6"],
   "red-narrative": ["c3", "c4", "c5", "c6"],

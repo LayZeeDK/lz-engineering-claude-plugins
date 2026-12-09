@@ -2,8 +2,8 @@
 // with the plugin. Every assertion is derived from a parsed (condition -> destination) table rather than from token
 // presence: every corpus case lands on a named owner (exhaustive), no case is self-claimed by two step-1 procedures
 // (at-most-one), and no routing text keys on test state (single-axis), plus the floors, citation, intro, contradiction,
-// tie-break, description, forward-handoff, step-binding, whole-skill and step-1 heading-region rules under
-// routing-gate/.
+// tie-break, description, forward-handoff, step-binding, whole-skill, step-1 heading-region, refactoring-ask and
+// doing-step rules under routing-gate/.
 //
 // A GREEN result proves the authored classifier is exhaustive, disjoint and single-axis over the corpus; it does not
 // prove that a model routes correctly, which is the metered eval's claim. The phrase lists are literal, so a green
@@ -13,8 +13,8 @@
 //   node .claude/skills/tddux-red-workspace/tools/check-rgr-routing.ts
 import { isMain } from "./lib/is-main.ts";
 import { failureCount, formatLine, type ReportLine } from "./lib/report.ts";
-import { citations } from "./routing-gate/citations.ts";
-import { noBareCatchAll, noSelfClaim } from "./routing-gate/claims.ts";
+import { citations, doingStepActs } from "./routing-gate/citations.ts";
+import { noBareCatchAll, noSelfClaim, refactoringAskStaysWithRefactor } from "./routing-gate/claims.ts";
 import { type GateContext, header, readContext, repoRootFrom } from "./routing-gate/context.ts";
 import { contradictions } from "./routing-gate/contradictions.ts";
 import { descriptionCap, descriptionCharCap, descriptionSingleAxis } from "./routing-gate/descriptions.ts";
@@ -54,6 +54,8 @@ export function runGate(context: GateContext): ReportLine[] {
     ...bindingFloorRows(context),
     ...wholeSkill(context),
     ...step1PreambleRoutesNowhere(context),
+    ...refactoringAskStaysWithRefactor(context),
+    ...doingStepActs(context),
   ];
 }
 

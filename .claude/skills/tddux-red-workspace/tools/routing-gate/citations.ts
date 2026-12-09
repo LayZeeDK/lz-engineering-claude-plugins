@@ -1,10 +1,11 @@
 // Same-file citations in tddux-refactor/SKILL.md: the sweep rule's "(step 1)" citation names the skills step 1 sends
-// each behaviour-change ask to, and the procedure's pointer to the doing section names that heading verbatim.
-// Repository-only; nothing here ships with the plugin.
+// each behaviour-change ask to, the procedure's pointer to the doing section names that heading verbatim, and the
+// doing section it points to says the step acts. Repository-only; nothing here ships with the plugin.
 import { sectionBody } from "../lib/section-body.ts";
 import { destinationsIn } from "../lib/routing/destinations.ts";
 import type { RoutingBranch } from "../lib/routing/branches.ts";
 import { skillNames } from "../lib/routing/surfaces.ts";
+import { adviseOnlyPhrases, phrasesIn } from "../lib/routing/vocabulary.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
 import { flatten, type GateContext, refactorSkillFile, textOf } from "./context.ts";
 
@@ -111,6 +112,27 @@ function anchorRow(refactorText: string): ReportLine {
   ];
 
   return row(reasons.length === 0, "[cls-03] doing-step anchor resolves", reasons.length === 0 ? "heading present and named verbatim by the procedure" : reasons.join("; "));
+}
+
+// The doing section's body says the step acts: no wording turns it into advice. The phrases are a literal list, so
+// advice-only wording outside it is not read.
+export function doingStepActs(context: GateContext): ReportLine[] {
+  const body = sectionBody(textOf(context, refactorSkillFile), anchorHeading);
+  const advice = body === null ? [] : phrasesIn(flatten(body), adviseOnlyPhrases);
+
+  return [
+    text("[cls-03] doing step -- the doing section tddux-refactor's procedure points to says the step acts"),
+    row(
+      body !== null && advice.length === 0,
+      "[cls-03] doing step acts -- tddux-refactor",
+      body === null
+        ? `no "## ${anchorHeading}" heading in tddux-refactor/SKILL.md`
+        : advice.length === 0
+          ? "no advise-only wording in the doing section"
+          : `the doing section advises instead of acting: [${advice.join(" | ")}]`,
+    ),
+    text(""),
+  ];
 }
 
 export function citations(context: GateContext): ReportLine[] {

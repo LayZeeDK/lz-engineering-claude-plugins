@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
+import path from 'node:path';
 import { test } from 'node:test';
 
 import { formatLine } from '../lib/report.ts';
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
-import { buildContext, type GateContext } from './context.ts';
-import { noBareCatchAll, noSelfClaim } from './claims.ts';
+import { buildContext, type GateContext, readContext, skillFile } from './context.ts';
+import { noBareCatchAll, noSelfClaim, refactoringAskStaysWithRefactor } from './claims.ts';
+
+const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
 
 const step1: RoutingSurface = {
   id: 'fixture-step1',
@@ -70,4 +73,62 @@ test('no self-claim: a branch taking the request for itself in the house form fa
     '  [PASS] [cls-01] no self-claiming branch -- fixture-step1',
     "  [FAIL] [cls-01] no self-claiming branch -- fixture-narrative -- branch(es) claim the request in the house self-reference form, naming no destination: #s2 (this skill's, answer it here, here as part of); #s3 (handle it here)",
   ]);
+});
+
+test('refactoring ask: a step-1 branch routing it to tddux-refactor passes, and sentence routers and mode gates are not read', () => {
+  const context = fixture(
+    `   a. Asking to extract a method or decompose a conditional: tddux-red first, then tddux-refactor.\n   b. ${residual}`,
+    'Asking to extract a method is the red step: tddux-red.',
+  );
+
+  assert.deepEqual(refactoringAskStaysWithRefactor(context).map(formatLine), [
+    '[cls-01] refactoring ask -- no step-1 branch outside tddux-refactor claims a named refactoring',
+    '  [PASS] [cls-01] refactoring ask stays with tddux-refactor -- fixture-step1',
+    '',
+  ]);
+});
+
+test('refactoring ask: each step-1 branch outside tddux-refactor that names one fails, with its destinations and phrases', () => {
+  const context = fixture(
+    [
+      '   a. Asking to extract a method or rename a',
+      '      variable: that is tddux-red.',
+      '   b. Asking to move a function: tddux-red, then tddux-tpp.',
+      '   c. Asking to simplify a nested conditional is unowned.',
+      '   d. Asking to inline a variable: tddux-refactor.',
+      `   e. ${residual}`,
+    ].join('\n'),
+    'No prose.',
+  );
+
+  assert.deepEqual(
+    refactoringAskStaysWithRefactor(context).map(formatLine)[1],
+    '  [FAIL] [cls-01] refactoring ask stays with tddux-refactor -- fixture-step1 -- #1a -> tddux-red: [extract a method | rename a variable]; #1b -> tddux-red, tddux-tpp: [move a function]; #1c -> no skill: [simplify a nested conditional]',
+  );
+});
+
+test('refactoring ask: the real tree passes, and the four refactorings added to tddux-red branch (a) fail', () => {
+  const result = readContext(repoRoot);
+
+  assert.ok(result.ok);
+
+  const file = skillFile('tddux-red');
+  const source = result.context.texts.get(file) ?? '';
+  const find = '      such test is a pin): that is the red step, and the red step is tddux-red.';
+
+  assert.ok(source.includes(find));
+
+  const edited = buildContext({
+    ...result.context,
+    texts: new Map(result.context.texts).set(
+      file,
+      source.replace(find, '      such test is a pin), or asking to extract a method, rename a symbol, inline a variable, or\n      simplify a nested conditional in working code: that is the red step, and the red step is tddux-red.'),
+    ),
+  });
+  const failing = (context: GateContext): string[] => refactoringAskStaysWithRefactor(context).map(formatLine).filter((line) => line.startsWith('  [FAIL]'));
+
+  assert.deepEqual(
+    [failing(result.context), failing(edited)],
+    [[], ['  [FAIL] [cls-01] refactoring ask stays with tddux-refactor -- red-step1 -- #1a -> tddux-red: [extract a method | rename a symbol | inline a variable | simplify a nested conditional]']],
+  );
 });

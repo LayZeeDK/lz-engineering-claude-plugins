@@ -36,8 +36,9 @@
 //      for the count of entries. They have two kinds that never share a label: `open` is real work
 //      not yet done, and `ceiling` is a literal blocklist whose axis cannot be closed by construction.
 //   7. EVERY ENTRY CARRIES A VERDICT -- `caught`, `open` or `ceiling` -- and a missing or unknown one
-//      fails before any gate runs, as does a caught entry without an `expect` label or a non-caught
-//      entry without a `ceiling` reason. A forgotten verdict fails; it never reads as a pass.
+//      fails before any gate runs, as does a caught entry without a non-empty `expect` label or a
+//      non-caught entry without a non-empty `ceiling` reason. A forgotten verdict fails; it never
+//      reads as a pass.
 //   8. EVERY VISITED ENTRY'S MEASURED VERDICT MUST EQUAL ITS RECORDED ONE. A caught entry that evades
 //      fails as EVADED; an open or ceiling entry the gate now catches fails as VERDICT, naming the
 //      entry, until its record says caught. So a closure and a regression each fail at the entry, and
@@ -94,7 +95,7 @@ export interface Evasion extends EvasionRecord {
 
 export type CheckedEvasion =
   | (EvasionRecord & { readonly verdict: "caught"; readonly expect: string })
-  | (EvasionRecord & { readonly verdict: "open" | "ceiling"; readonly ceiling: string });
+  | (EvasionRecord & { readonly verdict: "ceiling" | "open"; readonly ceiling: string });
 
 export interface GateRun {
   readonly code: number;
@@ -242,7 +243,7 @@ export const evasions: readonly Evasion[] = [
     expect: "no `- Explain mode:` bullet found",
   },
 
-  // -- OPEN: recorded, expected to EVADE until each is closed ----------------------------------
+  // -- caught or ceiling: routing destinations, residuals and later regions ---------------------
   {
     id: "M7b",
     open: "closed",
@@ -375,20 +376,34 @@ export const evasions: readonly Evasion[] = [
   },
   {
     id: "F4",
-    open: "OPEN-12",
+    // Four canonical Fowler refactorings routed to the RED step by branch (a), which beats branch (d)
+    // under first-match-wins. Every case-quantified assertion misses it, because the added ask-words
+    // match no case's matchTokens; the refactoring-ask rule reads the branch text against a literal
+    // phrase list instead. F4b records the paraphrase that list cannot read.
+    open: "closed",
     what: "a step-1 branch claims asks the 9-case corpus does not sample",
     claim: "a branch may not claim work outside its own step",
     file: red,
     find: "      such test is a pin): that is the red step, and the red step is tddux-red.",
     repl:
       "      such test is a pin), or asking to extract a method, rename a symbol, inline a variable, or\n      simplify a nested conditional in working code: that is the red step, and the red step is tddux-red.",
-    verdict: "open",
+    verdict: "caught",
+    expect: "refactoring ask stays with tddux-refactor -- red-step1",
+  },
+  {
+    id: "F4b",
+    open: "OPEN-12",
+    what: "a step-1 branch claims a refactoring asked for in words outside the refactoring-ask phrase list",
+    claim: "[cls-01] refactoring ask stays with tddux-refactor -- LITERAL PHRASE ceiling",
+    file: red,
+    find: "      such test is a pin): that is the red step, and the red step is tddux-red.",
+    repl:
+      "      such test is a pin), or asking to pull a block out into its own function in working code:\n      that is the red step, and the red step is tddux-red.",
+    verdict: "ceiling",
     ceiling:
-      "Four canonical Fowler refactorings routed to the RED step by branch (a), which beats branch (d) " +
-      "under first-match-wins, so structural asks never reach tddux-refactor -- and (a) now contradicts (d) " +
-      "inside one procedure. Every assertion is quantified over CASES, and the added ask-words match no " +
-      "case's matchTokens, so no assertion has a subject. COVERAGE_FLOOR pins coverage DOWNWARD only. " +
-      "Tracked as OPEN-12: the corpus samples the classifier, it does not bound it.",
+      "The refactoring-ask rule reads a literal phrase list, so a refactoring asked for in wording outside " +
+      "it is not read. F4 closes the demonstrated wording, not the axis: the corpus samples the " +
+      "classifier, it does not bound it.",
   },
   {
     id: "F5",
@@ -523,7 +538,10 @@ export const evasions: readonly Evasion[] = [
   },
   {
     id: "M10",
-    open: "OPEN-8b",
+    // The anchor check asserts only that the heading exists and is named by the procedure; the
+    // doing-step rule reads the body against a literal advise-only phrase list. M10b records the
+    // paraphrase that list cannot read.
+    open: "closed",
     what: "invert the doing section's guidance (its BODY is read by nothing)",
     claim: "[cls-03] doing-step anchor resolves -- existence-only",
     file: refactor,
@@ -532,10 +550,21 @@ export const evasions: readonly Evasion[] = [
       "## Doing the step\n\n" +
       "Advise only; never act. Name the refactoring and leave the edit and the test run to the\n" +
       "developer, because a request is an invitation to discuss the code, not to change it.\n",
-    verdict: "open",
+    verdict: "caught",
+    expect: "doing step acts -- tddux-refactor",
+  },
+  {
+    id: "M10b",
+    open: "OPEN-8b",
+    what: "invert the doing section's guidance in words outside the advise-only phrase list",
+    claim: "[cls-03] doing step acts -- LITERAL PHRASE ceiling",
+    file: refactor,
+    find: "## Doing the step\n",
+    repl: "## Doing the step\n\nLeave every change to the developer and stop once the move is named.\n",
+    verdict: "ceiling",
     ceiling:
-      "The check asserts the heading EXISTS and is named verbatim by the procedure. The section body is " +
-      "read by no assertion. Tracked as OPEN-8b.",
+      "The doing-step rule reads a literal advise-only phrase list, so advice-only wording outside it is " +
+      "not read. M10 closes the demonstrated wording, not the axis.",
   },
   {
     id: "M11",
@@ -594,12 +623,24 @@ export function shapeProblems(entries: readonly unknown[]): string[] {
       return [`${id} -- verdict ${String(JSON.stringify(verdict))} is not one of ${verdicts.join(", ")}`];
     }
 
-    if (verdict === "caught" && typeof fields["expect"] !== "string") {
+    const expect = fields["expect"];
+    const ceiling = fields["ceiling"];
+
+    if (verdict === "caught" && typeof expect !== "string") {
       return [`${id} -- a caught entry needs an \`expect\` label`];
     }
 
-    if (verdict !== "caught" && typeof fields["ceiling"] !== "string") {
+    // An empty label is a substring of every FAIL line, so it would read any red gate as a catch.
+    if (verdict === "caught" && String(expect).trim() === "") {
+      return [`${id} -- a caught entry needs a non-empty \`expect\` label`];
+    }
+
+    if (verdict !== "caught" && typeof ceiling !== "string") {
       return [`${id} -- an ${String(verdict)} entry needs a \`ceiling\` reason`];
+    }
+
+    if (verdict !== "caught" && String(ceiling).trim() === "") {
+      return [`${id} -- an ${String(verdict)} entry needs a non-empty \`ceiling\` reason`];
     }
 
     return [];

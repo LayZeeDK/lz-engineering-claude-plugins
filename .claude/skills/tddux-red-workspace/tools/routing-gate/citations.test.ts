@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { formatLine } from '../lib/report.ts';
 import { parseRoutingBranches } from '../lib/routing/branches.ts';
 import { routingSurfaces } from '../lib/routing/surfaces.ts';
-import { affirmsBehaviorChangeAsk, askPairings, askRouting, behaviorChangeAskTokens, citations } from './citations.ts';
+import { affirmsBehaviorChangeAsk, askPairings, askRouting, behaviorChangeAskTokens, citations, doingStepActs } from './citations.ts';
 import { buildContext, readContext, refactorSkillFile } from './context.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
@@ -151,12 +151,37 @@ test('askRouting maps each ask to the first destination of the first branch nami
   ]);
 });
 
-test('the real tree passes every citation row', () => {
+const acts = (text: string): string[] =>
+  doingStepActs(buildContext({ corpusShown: '', cases: [], surfaces: [], texts: new Map([[refactorSkillFile, text]]) })).map(formatLine);
+
+test('doing step acts: a doing section that acts passes, even when it quotes a request that limits it to advice', () => {
+  assert.deepEqual(acts(doc().replace('Do it.', 'Make the change. A request "just suggest" gets the named move; do not commit.')), [
+    "[cls-03] doing step -- the doing section tddux-refactor's procedure points to says the step acts",
+    '  [PASS] [cls-03] doing step acts -- tddux-refactor -- no advise-only wording in the doing section',
+    '',
+  ]);
+});
+
+test('doing step acts: advise-only wording in the doing section fails, naming each phrase; outside it, nothing is read', () => {
+  const advises = doc().replace('Do it.', 'Advise only; never\nact. Leave it, because a request is an invitation, not to change it.');
+  const elsewhere = doc({ sweep: 'Advise only (step 1) -- a make-a-failing-test-pass ask to tddux-tpp, an add-a-new-behavior ask to tddux-red.' });
+
+  assert.deepEqual(
+    [acts(advises)[1], acts(elsewhere)[1], acts(doc({ anchor: 'Doing it' }))[1]],
+    [
+      '  [FAIL] [cls-03] doing step acts -- tddux-refactor -- the doing section advises instead of acting: [advise only | never act | not to change it]',
+      '  [PASS] [cls-03] doing step acts -- tddux-refactor -- no advise-only wording in the doing section',
+      '  [FAIL] [cls-03] doing step acts -- tddux-refactor -- no "## Doing the step" heading in tddux-refactor/SKILL.md',
+    ],
+  );
+});
+
+test('the real tree passes every citation row and the doing-step row', () => {
   const result = readContext(repoRoot);
 
   assert.ok(result.ok);
   assert.deepEqual(
-    citations(result.context)
+    [...citations(result.context), ...doingStepActs(result.context)]
       .map(formatLine)
       .filter((line) => line.startsWith('  [FAIL]')),
     [],

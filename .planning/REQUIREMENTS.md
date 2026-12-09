@@ -81,6 +81,10 @@ Deferred to a later tddux release. Tracked, not in this roadmap.
   so a split needs a paid eval rerun [D4]
 - **FUT-RED-SONNET**: The red trigger drop on Sonnet how-to cases, accepted by Lars for 0.1.0 (2026-12-08, "1: OK");
   re-measure with a paid trigger check [TD-07]
+- **FUT-RED-ASKS**: Route the stance, test-shape and right-reason asks the tddux-red description promises through
+  branch (a) of the three step-1 tables; needs SKILL.md wording, corpus cases and eval prompts under the
+  instruction-file review (measured 2026-12-09: three probe asks route nowhere on all three tables) [reviewer B,
+  finding 1]
 - **FUT-GREEN**: The `tddux-green` skill (backlog 999.5), the next milestone (Lars, 2026-12-09)
 - Backlog 999.1-999.4 and the Future Requirements in `.planning/milestones/tddux@0.1.0-REQUIREMENTS.md`
 

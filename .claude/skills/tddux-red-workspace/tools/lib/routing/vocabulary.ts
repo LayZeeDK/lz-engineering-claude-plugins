@@ -59,6 +59,28 @@ export const selfClaimPhrases: readonly string[] = [
   "handle it here",
 ];
 
+// Asks for a named refactoring, which only the refactor step may take. Whitespace-tolerant, so a phrase wrapped across
+// lines still matches; a refactoring asked for in other words is not read.
+export const refactoringAskPhrases: readonly RegExp[] = [
+  /\bextract\s+a\s+(?:method|function|variable|class)\b/i,
+  /\brename\s+a\s+(?:symbol|variable)\b/i,
+  /\binline\s+a\s+variable\b/i,
+  /\bsimplify\s+a\s+(?:nested\s+)?conditional\b/i,
+  /\bdecompose\s+a\s+conditional\b/i,
+  /\bmove\s+a\s+(?:method|function)\b/i,
+];
+
+// Wording that turns a doing step into advice: the step names a move and leaves the edit undone.
+export const adviseOnlyPhrases: readonly RegExp[] = [/\badvise\s+only\b/i, /\bnever\s+act\b/i, /\bnot\s+to\s+change\s+it\b/i, /\bonly\s+advise\b/i, /\bdo\s+not\s+act\b/i];
+
+// The text each phrase matches first in `text`, in list order, whitespace-flattened and lowercased.
+export const phrasesIn = (text: string, phrases: readonly RegExp[]): string[] =>
+  phrases.flatMap((phrase) => {
+    const m = phrase.exec(text);
+
+    return m === null ? [] : [m[0].replace(/\s+/g, " ").toLowerCase()];
+  });
+
 const usable = (phrase: string): boolean => phrase.trim() !== "";
 
 // Whitespace-tolerant and left-boundaried, so "handle it here" cannot match inside a longer word.

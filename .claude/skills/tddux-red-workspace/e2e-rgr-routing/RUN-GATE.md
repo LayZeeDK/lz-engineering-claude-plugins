@@ -451,9 +451,6 @@ node .claude/skills/tddux-red-workspace/extract-samples.ts
 node .claude/skills/tddux-red-workspace/check-evals.ts
 node .claude/skills/tddux-red-workspace/variants/build-variants.ts
 node .claude/skills/tddux-red-workspace/selfcheck-routing.ts
-node .claude/skills/tddux-red-workspace/grade-red.mjs --selfcheck
-node .claude/skills/tddux-red-workspace/tabulate-mechanical-red.mjs --selfcheck
-node .claude/skills/tddux-red-workspace/merge-judge.mjs --selfcheck
 claude plugin validate .
 claude plugin validate . --strict
 ```
@@ -462,7 +459,9 @@ The destination grader's checks are node:test files (`grade-routing.test.ts` and
 red workspace check above runs; the grader has no self-check flag of its own.
 
 `selfcheck-red.mjs`, which used to sit beside this battery, was retired in 70db6a1 (Phase 22.1); do not
-look for it. Its routing-arm checks live on in `selfcheck-routing.ts`.
+look for it. Its routing-arm checks live on in `selfcheck-routing.ts`. `grade-red.mjs`, `tabulate-mechanical-red.mjs`
+and `merge-judge.mjs` were retired with the old eval runners in 70db6a1, f814630 and 076e05b; they have no
+self-check to run.
 
 A fresh git worktree does not carry gitignored files, so `node_modules` is absent there. Restore it
 from the tracked, pinned lockfile before running anything that needs a compiler:

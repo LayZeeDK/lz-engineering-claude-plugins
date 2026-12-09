@@ -1,9 +1,9 @@
 // Assembles and writes the grading artifact, and collects a suite's captured run folders. Repository-only; nothing
 // here ships with the plugin.
 //
-// The artifact is what merge-judge.mjs reads: expectations[{text,passed,evidence}], summary, preliminary and
-// judge_required, plus `pass`, `routing` and `judge_inputs`, which it ignores. Its output is rebuilt from the
-// expectations alone, so a rollup re-derives `pass` from the merged expectations.
+// The artifact holds expectations[{text,passed,evidence}], summary, preliminary and judge_required in the shape a
+// judge merge reads, plus `pass`, `routing` and `judge_inputs`. A rollup re-derives `pass` from the merged
+// expectations alone.
 import fs from 'node:fs';
 import path from 'node:path';
 

@@ -132,7 +132,7 @@ export function expectedLabelFor(caseSpec: CorpusCase): string {
   return caseSpec.expectedSecondHop === null ? caseSpec.expectedOwner : caseSpec.expectedOwner + hop + caseSpec.expectedSecondHop;
 }
 
-// Unique per run: merge-judge.mjs matches a verdict to an expectation by this string and refuses duplicates.
+// Unique per run, so a judge's verdict can be matched to its expectation by this string alone.
 function expectationText(runKey: string): string {
   return `${judgeQuestion} [run ${runKey}]`;
 }

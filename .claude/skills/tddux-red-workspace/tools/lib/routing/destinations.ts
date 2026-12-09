@@ -74,8 +74,13 @@ const hedgedContrastive = (text: string, idx: number, end: number): boolean => {
 };
 
 // Index of the first affirmed occurrence of `re` in `text`, or -1: present, negated in neither direction, and not a
-// hedged-then-retracted hypothetical. `re` must be global; the loop advances lastIndex.
+// hedged-then-retracted hypothetical. `re` must be global: the loop advances lastIndex, which a non-global RegExp
+// ignores, so a negated first match would repeat forever.
 export const firstAffirmedIndex = (text: string, re: RegExp): number => {
+  if (!re.global) {
+    throw new Error(`firstAffirmedIndex needs a global RegExp, got ${String(re)}`);
+  }
+
   let m: RegExpExecArray | null;
 
   while ((m = re.exec(text)) !== null) {

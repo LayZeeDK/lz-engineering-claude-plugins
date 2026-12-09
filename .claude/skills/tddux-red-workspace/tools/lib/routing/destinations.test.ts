@@ -95,3 +95,7 @@ test("a later affirmed occurrence counts when the first one is negated", () => {
 test("firstAffirmedIndex returns -1 when nothing matches and advances past a zero-width match", () => {
   assert.deepEqual([firstAffirmedIndex("abc", /x/g), firstAffirmedIndex("not x", /(?=x)/g), firstAffirmedIndex("ab", /(?=b)/g)], [-1, -1, 1]);
 });
+
+test("firstAffirmedIndex throws on a non-global RegExp instead of looping on a negated first match", () => {
+  assert.throws(() => firstAffirmedIndex("not x", /x/), { message: "firstAffirmedIndex needs a global RegExp, got /x/" });
+});

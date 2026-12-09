@@ -829,6 +829,13 @@ Plans:
 guard tests, `node:test` mechanics, table-driven tests, reds that hang or crash, environment-derived expected values,
 wrong-reason reds from fixtures, old tests a new requirement contradicts, slow or gated reds, boundary examples, and the
 hand-off to tddux-refactor when a seam is needed first.
+**Test runners (Lars 2026-12-09, verbatim: "Defer recommendations 1 and 2 to a later milestone"):** for `node:test` and
+Jest, the plan is one line in SKILL.md and at the head of `vitest-typescript-mechanics.md` saying the examples use
+Vitest and the red step uses the project's own runner and assertion library, translating the names; then red-step
+eval cases on a `node:test` repository and a Jest repository (paid, needs Lars's yes) to measure the translation. A
+runner-specific reference is written only if those cases show misses, for facts that change by version (such as
+`mock.module` behind `--experimental-test-module-mocks`). Claude's reasoning, 2026-12-09: the runner APIs are well
+known to the model; the gap is steering, since nothing tells the skill to translate the Vitest names.
 **Requirements:** TBD
 **Plans:** 0 plans
 

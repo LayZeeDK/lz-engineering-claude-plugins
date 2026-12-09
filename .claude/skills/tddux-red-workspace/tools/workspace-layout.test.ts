@@ -11,6 +11,8 @@ export const splitCheckers = [
   'tools/lib/routing',
   'tools/check-rgr-routing.ts',
   'tools/routing-gate',
+  'tools/check-rgr-routing.evasions.ts',
+  'tools/evasions',
   'grade-routing.ts',
   'tools/grading',
 ] as const;

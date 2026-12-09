@@ -49,7 +49,7 @@ jobs:
           - workspace: tddux-red-workspace
             config: src
             shard: evasions
-            mutate: 'tools/check-rgr-routing.evasions.ts'
+            mutate: 'tools/check-rgr-routing.evasions.ts,tools/evasions/*.ts,!**/*.test.ts'
           - workspace: tddux-red-workspace
             config: src
             shard: grading

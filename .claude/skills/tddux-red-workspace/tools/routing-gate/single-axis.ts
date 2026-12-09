@@ -86,21 +86,21 @@ export function wholeSkill(context: GateContext): ReportLine[] {
   return [
     text("[cls-03] whole-skill single-axis -- no test-state token in any section of a SKILL.md"),
     ...skillNames.map((skill) => {
-      const offenders = textOf(context, skillFile(skill))
-        .split(/^##[ \t]+/m)
-        .slice(1)
-        .flatMap((section) => {
-          const [heading = "", ...body] = section.split("\n");
-          const tokens = keysOnTestState(flatten(body.join("\n").replace(/^[ \t]*```[\s\S]*?^[ \t]*```[^\n]*$/gm, "")));
+      const label = `[cls-03] whole-skill single-axis -- ${skill}`;
+      const sections = textOf(context, skillFile(skill)).split(/^##[ \t]+/m).slice(1);
 
-          return tokens.length === 0 ? [] : [`## ${heading.trim()}: [${tokens.join(" | ")}]`];
-        });
+      if (sections.length === 0) {
+        return row(false, label, `no "## " section found in ${skillFile(skill)}`);
+      }
 
-      return row(
-        offenders.length === 0,
-        `[cls-03] whole-skill single-axis -- ${skill}`,
-        offenders.length === 0 ? "no test-state token in any section body" : offenders.join("; "),
-      );
+      const offenders = sections.flatMap((section) => {
+        const [heading = "", ...body] = section.split("\n");
+        const tokens = keysOnTestState(flatten(body.join("\n").replace(/^[ \t]*```[\s\S]*?^[ \t]*```[^\n]*$/gm, "")));
+
+        return tokens.length === 0 ? [] : [`## ${heading.trim()}: [${tokens.join(" | ")}]`];
+      });
+
+      return row(offenders.length === 0, label, offenders.length === 0 ? "no test-state token in any section body" : offenders.join("; "));
     }),
     text(""),
   ];

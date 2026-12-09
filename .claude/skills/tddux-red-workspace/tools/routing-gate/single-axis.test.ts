@@ -132,6 +132,16 @@ test('whole-skill: a token in any section body fails, naming each section, even 
   ]);
 });
 
+test('whole-skill: an empty SKILL.md or one with no "## " heading fails instead of passing with nothing read', () => {
+  const lines = wholeSkill(skills('', '# Skill\n\n### Demoted\n\nAsk only.\n', '## Only\n\nAsk only.\n')).map(formatLine);
+
+  assert.deepEqual(lines.slice(1, 4), [
+    `  [FAIL] [cls-03] whole-skill single-axis -- tddux-red -- no "## " section found in ${skillFile('tddux-red')}`,
+    `  [FAIL] [cls-03] whole-skill single-axis -- tddux-tpp -- no "## " section found in ${skillFile('tddux-tpp')}`,
+    '  [PASS] [cls-03] whole-skill single-axis -- tddux-refactor -- no test-state token in any section body',
+  ]);
+});
+
 test('step-1 heading region: prose before item 1 naming no skill or step passes; naming either fails; an unreachable region fails', () => {
   const procedure = (preamble: string): string => `## Decision procedure\n\n${preamble}1. Classify.\n   a. That is tddux-red.\n2. Then hand to tddux-tpp.\n`;
   const context = buildContext({

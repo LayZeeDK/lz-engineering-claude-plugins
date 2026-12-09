@@ -5,14 +5,18 @@
 //          (3) >= 2 should_trigger:false entries are tddux-tpp-seam green-step negatives;
 //          (4) every query is ASCII-only (no byte > 0x7F);
 //          (5) D-12 dual-write: negatives are byte-consistent (same strings, same order)
-//              with evals/d07-chunks/negatives.json (the file the spec runner reads).
+//              with evals/d07-chunks/negatives.json (the file the spec runner reads);
+//          (6) repo hygiene over the AUTHORED files of every `e2e-*` suite dir: ASCII-only AND
+//              the email allowlist (allowlist-inversion: the only address permitted is the
+//              approved public contact), by the shared e2e sweep that the red workspace's
+//              check-evals.mjs carries byte for byte.
 // Exits non-zero with a clear message on any violation (fail-closed).
 // ponytail: single self-contained script, no framework, no config file.
 // This is a local lint, NOT a claude -p run (D-10 respected).
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { dirname, extname, join } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const evalPath = join(here, 'evals', 'trigger-eval.json');
@@ -133,9 +137,104 @@ trigNegQueries.forEach((q, i) => {
   }
 });
 
+// (6) the e2e suite sweep, in the shared region below.
+//
+// The git-ignored rollup a tabulate pass writes at the e2e-reference root, where SUITE_SKIP_DIR
+// cannot reach it.
+const SUITE_SKIP_FILES = new Set(['aggregate.json']);
+
+// shared e2e sweep: begin
+// This block is kept byte-identical with the other workspace's check-evals.mjs, and
+// tools/evals/copies.test.ts fails when the two copies differ. Change both copies the same way.
+//
+// Repo hygiene (AGENTS.md allowlist-inversion): the ONLY email-shaped token permitted in committed
+// eval content is the approved public contact. Assert-only-approved; the forbidden work-email /
+// bare domain is NEVER written here, not even as a search needle.
+const APPROVED_EMAIL = 'larsbrinknielsen@gmail.com';
+const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+
+function scanEmails(label, raw) {
+  const matches = raw.match(EMAIL_RE) || [];
+
+  for (const token of matches) {
+    if (token.toLowerCase() !== APPROVED_EMAIL) {
+      fail(
+        `${label} contains a disallowed email-shaped token; the only address permitted in ` +
+          `committed eval content is the approved public contact (allowlist-inversion, AGENTS.md)`,
+      );
+    }
+  }
+}
+
+// The same two hygiene properties, ASCII-only and the email allowlist, over every AUTHORED file in
+// the e2e suite dirs. Each suite dir holds hand-written, prose-heavy files -- suite.json,
+// targets.json and one prompt per target. ASCII-only matters because Windows cp1252 mangles a stray
+// en dash or curly quote into mojibake the moment the file is piped anywhere.
+//
+// Scope: `.json` and `.md` under every `e2e-*` dir, skipping the gitignored runtime output that
+// lives in the same dirs (`results*/`, `run-*/`, `outputs/`, and the per-workspace rollups in
+// SUITE_SKIP_FILES). That output is captured MODEL text, not authored content, and it is not
+// committed -- scanning it would fail this lint on whatever a model happened to emit. For an ASCII
+// and email sweep a wider scope is the safe direction: a new e2e-* dir is swept from its first file.
+const SUITE_SCAN_EXTS = new Set(['.json', '.md']);
+const SUITE_SKIP_DIR = /^(?:results|outputs|node_modules)|^run-/;
+const isSweptSuiteDir = (name) => name.startsWith('e2e-');
+
+function authoredSuiteFiles(dir, out = []) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      if (!SUITE_SKIP_DIR.test(entry.name)) {
+        authoredSuiteFiles(join(dir, entry.name), out);
+      }
+
+      continue;
+    }
+
+    if (!SUITE_SKIP_FILES.has(entry.name) && SUITE_SCAN_EXTS.has(extname(entry.name))) {
+      out.push(join(dir, entry.name));
+    }
+  }
+
+  return out;
+}
+
+function scanNonAscii(label, raw) {
+  const offending = Buffer.from(raw, 'utf8').findIndex((b) => b > 0x7f);
+
+  if (offending !== -1) {
+    fail(`${label} contains a non-ASCII byte (> 0x7F) at offset ${offending}; committed content here is ASCII-only`);
+  }
+}
+
+const suiteDirs = readdirSync(here, { withFileTypes: true })
+  .filter((e) => e.isDirectory() && isSweptSuiteDir(e.name))
+  .map((e) => join(here, e.name));
+let suiteFileCount = 0;
+
+for (const suiteDir of suiteDirs) {
+  for (const file of authoredSuiteFiles(suiteDir)) {
+    const label = file.slice(here.length + 1).split('\\').join('/');
+    const raw = readFileSync(file, 'utf8');
+    scanNonAscii(label, raw);
+    scanEmails(label, raw);
+    suiteFileCount += 1;
+  }
+}
+
+if (suiteDirs.length > 0 && suiteFileCount === 0) {
+  fail(
+    `found ${suiteDirs.length} swept suite dir(s) (e2e-*) but scanned 0 ` +
+      'authored files in them; the hygiene sweep is not reaching the suite content it exists to ' +
+      'cover (a SKIP is not a pass)',
+  );
+}
+// shared e2e sweep: end
+
 console.log(
   `check-evals: OK - ${data.length} queries ` +
     `(${positives.length} trigger / ${negatives.length} near-miss; ` +
-    `${seamNegatives.length} tddux-tpp-seam negatives), ASCII-clean`,
+    `${seamNegatives.length} tddux-tpp-seam negatives), ASCII-clean; ` +
+    `${suiteFileCount} authored file(s) across ${suiteDirs.length} suite dir(s) ` +
+    `(e2e-*) swept for non-ASCII bytes and disallowed email-shaped tokens`,
 );
 process.exit(0);

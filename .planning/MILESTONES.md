@@ -1,5 +1,31 @@
 # Milestones
 
+## tddux@0.1.0 tddux-red Skill (RED phase) (Shipped: 2026-12-09)
+
+**Delivered:** `tddux-red` for the red step and `tddux-coach` for explaining and guiding, with `tddux-red`,
+`tddux-tpp` and `tddux-refactor` changed to do their step and hand off to each other; the plugin renamed from lz-tdd to
+TDDux and the repository moved to `tddux/tddux`.
+
+**Phases completed:** 16 phase directories (15, 16, 17, 17.1, 18, 19, 20, 21, 22, 22.1, 23, 23.1, 23.1.1, 23.1.2, 23.2,
+23.2.1), 105 plans.
+**Timeline:** 2026-07-18 -> 2026-12-09; 1474 commits since lz-tdd@0.0.2 (98 `feat(`).
+**Version note:** GSD milestone id `tddux@0.1.0`, first planned as `lz-tdd@0.0.3`; Lars ruled 0.1.0 on 2026-12-09
+because the rename is a pre-release breaking change. Git tag and GitHub Release: `tddux@0.1.0` on merge commit
+1e7b19af.
+**Requirements:** 57/57 complete. **Audit:** tech_debt (2026-12-08; debt placed, none blocking). **Known deferred items
+at close:** 13 (see STATE.md Deferred Items). Known verification overrides: 13 newly acknowledged, 0 carried forward.
+
+**Key accomplishments:**
+
+- `tddux-red` on the Three Laws spine: next-test selection, structure, naming, fail-for-the-right-reason, and an
+  adaptive testing-stance router (functional core, message matrix, seams and legacy).
+- Agent as developer: the three step skills edit, run tests and report `RED:`/`PIN:`, `GREEN:` and `REFACTOR:`, and
+  hand off until the goal's tests pass; `tddux-coach` never edits.
+- A request classifier shared by the three step skills, held by the routing gate.
+- `tools/evals`: `claude plugin eval` and slim `claude -p` suites on both supported models, mutation score 100 in CI.
+- The TDDux rename across plugin, skills, marketplace, environment variables and eval suites, with migration notes in
+  the README.
+
 ## lz-tdd@0.0.2 lz-refactor Skill (Fowler + Kerievsky) (Shipped: 2026-07-17)
 
 **Delivered:** A single `/lz-tdd:lz-refactor` dual-mode coach + reference that operationalizes Martin Fowler's *Refactoring* (2nd ed) and Joshua Kerievsky's *Refactoring to Patterns* -- picking the right named refactoring during the red-green-refactor "refactor" step and explaining it on demand -- completing the TDD loop alongside `lz-tpp` (lz-tpp drives the green step; lz-refactor drives the refactor step).

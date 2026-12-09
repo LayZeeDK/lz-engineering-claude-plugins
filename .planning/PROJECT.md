@@ -4,16 +4,15 @@
 
 A public Claude Code plugin marketplace repository that hosts engineering-focused
 plugins for Claude Code. The first plugin is `tddux`, a test-driven-development
-plugin. lz-tdd@0.0.2 shipped two skills covering the green and refactor steps of the
-red-green-refactor loop: `tddux-tpp` (`/tddux:tddux-tpp`) operationalizes Robert C.
-Martin's Transformation Priority Premise for the green step, and `tddux-refactor`
-(`/tddux:tddux-refactor`, added in lz-tdd@0.0.2) operationalizes Martin Fowler's
-*Refactoring* (2nd ed) and Joshua Kerievsky's *Refactoring to Patterns* for the refactor
-step. A third skill, `tddux-red` (`/tddux:tddux-red`), for the red (failing-test) step is in
-progress under tddux@0.1.0. In 0.1.0 the three skills do their step: each edits the code,
-runs the tests and ends with one report line, and they hand off to each other until the
-request is done. Explaining TDD ideas and guiding a person through the cycle move to a
-fourth skill, `tddux-coach` (`/tddux:tddux-coach`), which never edits. It is for
+plugin, shipped as tddux@0.1.0 from the `tddux/tddux` repository. Three skills cover the
+steps of the red-green-refactor loop: `tddux-red` (`/tddux:tddux-red`) writes and runs the
+next failing unit test, `tddux-tpp` (`/tddux:tddux-tpp`) operationalizes Robert C. Martin's
+Transformation Priority Premise for the green step, and `tddux-refactor`
+(`/tddux:tddux-refactor`) operationalizes Martin Fowler's *Refactoring* (2nd ed) and Joshua
+Kerievsky's *Refactoring to Patterns* for the refactor step. Each one does its step: it
+edits the code, runs the tests and ends with one report line, and the three hand off to
+each other until the request is done. A fourth skill, `tddux-coach` (`/tddux:tddux-coach`),
+explains TDD ideas and guides a person through the cycle without editing. It is for
 software engineers who use Claude Code and practice TDD.
 
 ## Core Value
@@ -24,41 +23,36 @@ failing test -- and runs the tests. Explaining the premise lives in `tddux-coach
 If everything else fails, this transformation-priority choice must be correct and
 usable.
 
-## Current Milestone: tddux@0.1.0 -- tddux-red Skill (RED phase)
+## Current State: tddux@0.1.0 SHIPPED (2026-12-09)
 
-**Goal:** Add a third agent skill, `/tddux:tddux-red`, that does the RED step of
-red-green-refactor -- choosing, writing and running the next failing unit test, adaptively
-matching the codebase's testing stance -- completing the RGR loop and handing off to `tddux-tpp`
-at the green step. Phase 23 changed the plan: all three skills do their step, and the
-explaining and guiding content moves to `tddux-coach` (see Key Decisions).
+**Shipped:** the `tddux-red` skill for the red step and the `tddux-coach` skill, with
+`tddux-tpp` and `tddux-refactor` changed so all three step skills do their step and hand off
+to each other; the plugin, skills and marketplace renamed from lz-tdd to TDDux. PR #3
+merged to `main` (1e7b19af), the repository moved to `tddux/tddux`, and the release is
+tagged `tddux@0.1.0` with a GitHub Release. All 57 milestone requirements complete; the
+milestone audit reads `tech_debt` (debt placed, none blocking), and the close acknowledged
+13 open artifacts as deferred (STATE.md Deferred Items). Full detail archived at
+`.planning/milestones/tddux@0.1.0-{ROADMAP,REQUIREMENTS,MILESTONE-AUDIT}.md`.
 
-**Target features:**
+**Delivered:**
 
-- `tddux-red` skill that writes and runs the next failing test (explaining moves to
-  `tddux-coach`, Phase 23) at `plugins/tddux/skills/tddux-red/`, mirroring tddux-tpp/tddux-refactor progressive disclosure (lean
-  `SKILL.md` + lazy `references/`).
-- RED decision procedure on the Three Laws of TDD spine: pick the next test (test list,
-  one-step, starter/degenerate, triangulation) -> structure it (AAA / Given-When-Then,
-  assert-first, evident data, one concept) -> assert observable behavior not implementation
-  -> behavior-shaped naming -> fail for the right reason -> hand off to tddux-tpp.
-- Adaptive testing-stance router: match house idiom always; route by structural control /
-  seams to Bernhardt (functional core-imperative shell) / Metz (Magic Tricks query-command
-  matrix) / Feathers (no-seam legacy); "listen to the tests" as the meta-rule; optional
-  override phrase (no flag).
-- TypeScript + Vitest specialization: `it.todo` as the test list, `test.each` for
-  triangulation, `expectTypeOf`/`assertType` for type-level RED, `vi.*` doubles with
-  restraint, watch-mode feedback loop; TS examples throughout SKILL.md and references.
-- tddux-tpp seam (Three Laws 1/2 -> Law 3 handoff) + reverse pointer; anti-pattern leaf
-  including Ian Cooper's over-mock / test-per-class warning.
-- Skill-effectiveness evals (trigger recall/specificity + RED-behavior accuracy), as in
-  0.0.1/0.0.2.
+- `tddux-red` on the Three Laws spine: picks the next test (test list, one small step,
+  starter case, triangulation), structures and names it, writes it, runs it alone and
+  confirms it fails in the code under test; reports `RED:` or `PIN:`.
+- Adaptive testing-stance router: matches the house idiom and routes by structural control
+  and seams to functional core, message matrix, or seams and legacy leaves.
+- Agent as developer: `tddux-tpp` reports `GREEN:` and `tddux-refactor` reports
+  `REFACTOR:`; asked for a behavior, `tddux-red` runs the whole loop until the goal's tests
+  pass. Explaining and guiding live in `tddux-coach`, which never edits.
+- A request classifier shared by the three step skills, held by the routing gate in the
+  tddux-red workspace, and the `tools/evals` harness (`claude plugin eval` and slim
+  `claude -p` runs on both supported models) with 100% mutation score in CI.
+- The TDDux rename across the plugin, skills, marketplace, environment variables and eval
+  suites, with a README section for moving an existing install.
 
-**Scope:** unit RED only; outside-in / acceptance / double-loop TDD deferred to a later
-milestone. Grounding sources and their access tiers (owned-book/transcribed-talk clean-room
-via git-ignored `.oracle/`; no-oracle high-confidence core; DHH banned) are recorded in Key
-Decisions; full requirements are defined in `.planning/REQUIREMENTS.md`.
+**Next milestone:** tddux@0.1.1 (not yet defined; start with `/gsd-new-milestone`).
 
-## Current State: lz-tdd@0.0.2 SHIPPED (2026-07-17)
+## Earlier release: lz-tdd@0.0.2 (2026-07-17)
 
 **Shipped:** A single `/lz-tdd:lz-refactor` agent skill -- a dual-mode refactoring
 coach + reference that operationalizes Martin Fowler's *Refactoring* (2nd ed) and
@@ -67,8 +61,6 @@ seam alongside `lz-tpp` (lz-tpp drives the green step; lz-refactor drives the
 refactor step). All 36 milestone requirements satisfied; milestone audit passed;
 Nyquist 11/11 compliant. Full detail archived at
 `.planning/milestones/lz-tdd@0.0.2-{ROADMAP,REQUIREMENTS,MILESTONE-AUDIT}.md`.
-
-**Next milestone:** tddux@0.1.0, in progress (see Current Milestone).
 
 **Delivered:**
 
@@ -157,11 +149,21 @@ lz-refactor catalogs, coach, distribution & evals (Phases 7-14, shipped lz-tdd@0
 - [x] Distribution & hygiene (DST-01..04) -- 0.0.2 bump, README + CHANGELOG, validate + `--strict`, plugin-validator + skill-reviewer PASS, no verbatim book prose, ASCII-only, work-email absent
 - [x] Skill-effectiveness evals (EVL-01, EVL-02) -- trigger recall/specificity + smell->refactoring behavior vs baseline, both PASS (native harness)
 
+tddux-red, agent as developer and the TDDux rename (Phases 15-23.2, shipped tddux@0.1.0 2026-12-09) -- all 57 requirements complete (full per-requirement traceability archived at `.planning/milestones/tddux@0.1.0-REQUIREMENTS.md`):
+
+- [x] Skill scaffold and boundary (SKL), test selection (SEL), structure (STR), assertion design (ASRT) and naming (NAME) -- `tddux-red` at `plugins/tddux/skills/tddux-red/` with lean `SKILL.md` and lazy `references/`
+- [x] Three Laws spine and fail-for-the-right-reason (LAW), adaptive testing-stance router (RTR), TypeScript and Vitest mechanics (VIT)
+- [x] tddux-tpp seam (SEAM) in both directions, anti-pattern and Test Desiderata references (ANTI)
+- [x] Distribution and hygiene (DST) and skill-effectiveness evals (EVL) -- EVL-01 recall 92% vs a 100% target, closed on a held-out A/B; EVL-02 substance-only 0.97 vs 0.87
+- [x] Request classifier correctness (CLS) across the three step skills, held by the routing gate
+- [x] Eval harness (EVH) -- `tools/evals` on `claude plugin eval` and slim `claude -p`, both supported models, mutation 100 in CI
+- [x] Agent as developer (AGD) -- the step skills edit, run tests and report; `tddux-coach` explains and guides
+
 ### Active
 
 <!-- Current scope. Hypotheses until shipped and validated. -->
 
-Active milestone: **tddux@0.1.0 -- `tddux-red` skill (RED phase)** (see Current Milestone above). Requirements are being defined in a fresh `.planning/REQUIREMENTS.md`. Deferred candidates still tracked as backlog: additional plugins, npm packaging/distribution, multi-language example sets beyond TypeScript, outside-in / acceptance / double-loop TDD (deferred out of 0.0.3), and the archived 0.0.2 Future Requirements (FUT-01 full Tidy First? tidyings catalog; FUT-02 multi-language examples; FUT-03 automated refactoring execution / codemods; FUT-04 split the Kerievsky layer into its own skill). Carried-forward tech-debt: add a reverse `tddux-tpp -> tddux-refactor` pointer on the next tddux-tpp edit (the seam is one-directional); when `tddux-red` ships, connect the `tddux-red -> tddux-tpp` seam and a reverse `tddux-tpp -> tddux-red` pointer.
+No active milestone. The next one is tddux@0.1.1 (Lars 2026-12-09: pre-release SemVer, so features, patches and bug fixes go in 0.1.x); start it with `/gsd-new-milestone`. Carried into it: the deferred items the milestone audit placed (`.planning/milestones/tddux@0.1.0-MILESTONE-AUDIT.md`, TD-04 to TD-09, and the 23.1.1 overrides), the open routing-gate evasions (`.planning/tddux@0.1.0-MILESTONE-REVIEW.md`), D-05 (bring the `.mjs` workspace scripts up to the TypeScript quality bar), and backlog 999.1. Longer-term candidates: the Future Requirements in the archived REQUIREMENTS (ADV-01 type-level RED, ADV-02 property-based RED, FUT-OUTSIDE-IN, FUT-02 multi-language examples, FUT-04 Kerievsky split, FUT-METZ-REFACTOR), additional plugins, and npm packaging.
 
 ### Out of Scope
 
@@ -177,7 +179,7 @@ Active milestone: **tddux@0.1.0 -- `tddux-red` skill (RED phase)** (see Current 
 
 ## Context
 
-- **In progress (tddux@0.1.0, Phase 23):** `tddux-red`, `tddux-tpp` and `tddux-refactor` no longer only recommend: each does its step (edits the code, runs the tests, ends with a `RED:`, `GREEN:` or `REFACTOR:` line), and the three hand off to each other until the request is done. `tddux-coach` explains the ideas and guides a person through the cycle without editing.
+- **Current release (tddux@0.1.0, shipped 2026-12-09):** `tddux-red`, `tddux-tpp` and `tddux-refactor` each do their step (edit the code, run the tests, end with a `RED:` or `PIN:`, `GREEN:` or `REFACTOR:` line), and the three hand off to each other until the request is done. `tddux-coach` explains the ideas and guides a person through the cycle without editing. Known debt: the milestone audit's TD items and the open routing-gate evasions (see Active).
 - **Last release (lz-tdd@0.0.2, shipped 2026-07-17):** the `lz-tdd` plugin shipped two dual-mode skills -- `lz-tpp` (green step) and `lz-refactor` (refactor step). lz-refactor bundles five reference catalogs (Fowler 62 refactorings + 24 smells + Ch.2 principles; Kerievsky 27; GoF 23 + 5 extra; Functional 19 idioms) with a unified smell taxonomy, a coach decision procedure, and no-oracle principle backing -- 178 Markdown files, `tsc --strict`-clean TS samples, `claude plugin validate . --strict` clean. All 36 milestone requirements satisfied; audit passed; Nyquist 11/11. Books present under git-ignored `.oracle/` (Fowler 2nd ed, Kerievsky, GoF) were sourced ONLY via the clean-room oracle/oracle-reviewer agents (DST-04).
 - **Prior state (lz-tdd@0.0.1 shipped 2026-07-04):** first public release -- marketplace + `lz-tdd` plugin + dual-mode `lz-tpp` skill, ~909 LOC under `plugins/`, MIT-licensed. All 24 requirements satisfied; evals 100%/100% trigger recall/specificity, 29/30 coaching.
 - Authoritative sources (from the brief):
@@ -194,9 +196,11 @@ Active milestone: **tddux@0.1.0 -- `tddux-red` skill (RED phase)** (see Current 
 - Naming (finalized 2026-07-02): repo `lz-engineering-claude-plugins` (plural), first plugin `lz-tdd`, first skill `lz-tpp` (`/lz-tdd:lz-tpp`). The physical folder rename and GitHub repo creation are complete; the working directory and `origin` remote both use `lz-engineering-claude-plugins`.
 - Renamed to TDDux (Phase 23.2, 2026-12-08): marketplace and plugin `tddux`, skills `tddux-red`, `tddux-tpp`,
   `tddux-refactor` and `tddux-coach` (`/tddux:tddux-red` and so on), milestone label `tddux@0.1.0`; the published tags
-  keep their names. The repository moves to `tddux/tddux` right after the milestone PR merges (hand-off in STATE.md
-  pending todos); the local folder name and the milestone branch name stay.
-- Remote: https://github.com/LayZeeDK/lz-engineering-claude-plugins (created, public, owner `LayZeeDK`; `origin` wired, `main` in sync). `claude plugin marketplace add LayZeeDK/lz-engineering-claude-plugins` resolves and validates the marketplace and its `./plugins/lz-tdd` source.
+  keep their names. The repository moved to `tddux/tddux` on 2026-12-09, after PR #3 merged; the local folder name
+  stays.
+- Remote: https://github.com/tddux/tddux (public; `origin` points there since the 2026-12-09 transfer, and GitHub
+  redirects the old `LayZeeDK/lz-engineering-claude-plugins` URL). Install with `/plugin marketplace add tddux/tddux`
+  and `/plugin install tddux@tddux`.
 
 ## Constraints
 
@@ -224,13 +228,14 @@ Active milestone: **tddux@0.1.0 -- `tddux-red` skill (RED phase)** (see Current 
 | Clean-room oracle model for copyrighted books in `.oracle/` (oracle/oracle-reviewer agents only; main context never reads book prose; own-words only crosses back) | DST-04 / copyright: ship original prose + code + names + facts, never verbatim source | Good -- Fowler/Kerievsky/GoF catalogs authored + verified this way; no-verbatim hygiene gate GREEN; skill-reviewer PASS |
 | Plugin-scoped milestone id (`<plugin>@<semver>`) from the start of 0.0.2 | 0.0.1's late relabel churn (v1.0 -> v0.0.1 -> lz-tdd@0.0.1); the marketplace hosts multiple plugins | Good -- lz-tdd@0.0.2 used the scoped id throughout; no rename sweep at close |
 | Skill-level loop-audit forcing-function (SKILL.md AUDIT+DECIDE step), shipped post-Phase-14 | Five prior passive-content probes were null on the output-warrant axis; an active enumeration step reproduced skill-alone recall while staying precise | Pending -- first non-null + safe lever; held-out A/B recall 5/5 vs 0/3 control, 0/5 over-conversions; needs `/reload-plugins` to go live in-session |
-| Third skill `lz-red` (`/lz-tdd:lz-red`) under `lz-tdd` for the RED step (lz-tdd@0.0.3) | Completes red-green-refactor alongside lz-tpp (green) + lz-refactor (refactor); keeps TDD skills grouped | Pending |
-| `lz-red` testing stance = adaptive auto-detect (match house idiom; route by structural control/seams -> Bernhardt FCIS / Metz Magic-Tricks matrix / Feathers no-seam legacy; "listen to the tests"), not one fixed school | Brownfield cannot assume functional core-imperative shell; Metz's message matrix is design-agnostic; Feathers creates a seam first | Pending |
+| Third skill `lz-red` (`/lz-tdd:lz-red`) under `lz-tdd` for the RED step (lz-tdd@0.0.3) | Completes red-green-refactor alongside lz-tpp (green) + lz-refactor (refactor); keeps TDD skills grouped | Good -- shipped as `tddux-red` in tddux@0.1.0 |
+| `lz-red` testing stance = adaptive auto-detect (match house idiom; route by structural control/seams -> Bernhardt FCIS / Metz Magic-Tricks matrix / Feathers no-seam legacy; "listen to the tests"), not one fixed school | Brownfield cannot assume functional core-imperative shell; Metz's message matrix is design-agnostic; Feathers creates a seam first | Good -- shipped in tddux@0.1.0 (RTR requirements complete) |
 | `lz-red` source access model: owned sources live git-ignored in `.oracle/` clean-room (own-words only, DST-04) -- books (RCM *Clean Code*; Metz + Owen *99 Bottles JS Ed*, for test naming) plus a transcribed-talk + written-content library under `.oracle/videos/` and `.oracle/written-content/` (Metz *The Magic Tricks of Testing* for the message matrix, *The Design of Tests*, and other Metz talks; Gary Bernhardt *Boundaries*; Kent Beck *Test Desiderata* + essays; Ian Cooper); remaining unowned refs = no-oracle high-confidence core; DHH hard-banned | Copyright hygiene: never commit verbatim copyrighted transcripts/prose; ship own-words synthesis | Good -- 0.0.3 Phase 17 uses these owned sources (message-matrix source corrected 99 Bottles -> Magic Tricks 2026-07-19) |
 | Verbatim transcripts of copyrighted talks are never committed to this public repo (git-ignored `.oracle/` only) | Open-source copyright hygiene; recorded talks are all-rights-reserved by default | Good -- NDC-2011 TPP transcript removed from HEAD (b79adef), no history rewrite |
-| lz-tdd@0.0.3 scope = unit RED only; outside-in / acceptance / double-loop deferred | Keep `lz-red` lz-tpp-sized; avoid premature scope | Pending |
-| Skills perform their step; explaining and guiding move to `lz-tdd-coach` | Lars 2026-11-24 (D-01, D-14): "an agent using the skill makes the red/green/refactor step/changes automatically and keeps progressing between the TDD phases and cycles"; `lz-red`, `lz-tpp` and `lz-refactor` edit the code, run the tests and end with a `RED:` / `GREEN:` / `REFACTOR:` line, and `lz-tdd-coach` explains and guides without editing | Pending -- measured by the Phase 23 after run |
-| Rename to TDDux: plugin and marketplace `tddux`, skills `tddux-red` / `tddux-tpp` / `tddux-refactor` / `tddux-coach`, `TDDUX_` public and `_TDDUX_INTERNAL_` internal environment variables, milestone label `tddux@0.0.3` | Lars 2026-11-26 (the name mapping) and 2026-12-07 (answers to the Phase 23.2 research questions, recorded verbatim in 23.2-RULINGS.md); published tags, frozen history and other repositories' names keep their names | Pending -- Phase 23.2 |
+| lz-tdd@0.0.3 scope = unit RED only; outside-in / acceptance / double-loop deferred | Keep `lz-red` lz-tpp-sized; avoid premature scope | Good -- held through tddux@0.1.0; outside-in stays FUT-OUTSIDE-IN |
+| Skills perform their step; explaining and guiding move to `lz-tdd-coach` | Lars 2026-11-24 (D-01, D-14): "an agent using the skill makes the red/green/refactor step/changes automatically and keeps progressing between the TDD phases and cycles"; `lz-red`, `lz-tpp` and `lz-refactor` edit the code, run the tests and end with a `RED:` / `GREEN:` / `REFACTOR:` line, and `lz-tdd-coach` explains and guides without editing | Good -- shipped in tddux@0.1.0 (Phase 23 verification passed); the loop re-measure items from the 23.1.1 overrides carry into 0.1.1 |
+| Rename to TDDux: plugin and marketplace `tddux`, skills `tddux-red` / `tddux-tpp` / `tddux-refactor` / `tddux-coach`, `TDDUX_` public and `_TDDUX_INTERNAL_` internal environment variables, milestone label `tddux@0.0.3` | Lars 2026-11-26 (the name mapping) and 2026-12-07 (answers to the Phase 23.2 research questions, recorded verbatim in 23.2-RULINGS.md); published tags, frozen history and other repositories' names keep their names | Good -- shipped in tddux@0.1.0 (Phase 23.2); the milestone label became `tddux@0.1.0` (next row) |
+| Move the repository to `tddux/tddux` right after the milestone PR merges | Lars 2026-12-07, verbatim: "I pre-approve the repo transfer"; the marketplace and plugin names match the owner and repository | Done 2026-12-09 -- transferred after PR #3 merged; tags `lz-tdd@0.0.1` and `lz-tdd@0.0.2` kept; `tddux@0.1.0` tagged and released there |
 | Milestone and plugin version `tddux@0.1.0`, not 0.0.3 | Lars 2026-12-09, verbatim: "Rename the `tddux@0.0.3` milestone to `tddux@0.1.0` sine renaming the plugin and skills should definitely be considered a pre-release breaking change according to SemVer". `plugin.json`, CHANGELOG and the live planning labels say 0.1.0; phase records written before the ruling keep 0.0.3 | Done 2026-12-09 |
 | Next milestone `tddux@0.1.1`, not 0.0.4 | Lars 2026-12-09, verbatim: "1: No, pre-release SemVer calls for tddux@0.1.1 for features/patches/bugfixes. It would be tddux@0.2.0 only for breaking changes." Deferred items and backlog 999.1 now say 0.1.1; earlier records keep 0.0.4 | Done 2026-12-09 |
 
@@ -252,4 +257,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-08 -- Phase 23.2 carried the TDDux names into the live sections (What This Is, Core Value, Current Milestone, Active, Context, Constraints) and added the rename decision; shipped and dated records keep the names they had. Previous: 2026-07-18 -- started milestone lz-tdd@0.0.3 (`lz-red` skill, RED phase): added the Current Milestone section, reset Active scope to lz-red, added Out of Scope boundaries (outside-in deferred; DHH banned), and logged Key Decisions (adaptive testing-stance router, source access model, talk-transcript copyright rule + NDC-2011 removal). Previous: 2026-07-17 after shipping lz-tdd@0.0.2 (lz-refactor Skill).*
+*Last updated: 2026-12-09 after the tddux@0.1.0 milestone -- What This Is, Current State, Validated, Active, Context and Key Decisions updated for the shipped release and the move to `tddux/tddux`. Previous: 2026-12-08 -- Phase 23.2 carried the TDDux names into the live sections (What This Is, Core Value, Current Milestone, Active, Context, Constraints) and added the rename decision; shipped and dated records keep the names they had. Previous: 2026-07-18 -- started milestone lz-tdd@0.0.3 (`lz-red` skill, RED phase): added the Current Milestone section, reset Active scope to lz-red, added Out of Scope boundaries (outside-in deferred; DHH banned), and logged Key Decisions (adaptive testing-stance router, source access model, talk-transcript copyright rule + NDC-2011 removal). Previous: 2026-07-17 after shipping lz-tdd@0.0.2 (lz-refactor Skill).*

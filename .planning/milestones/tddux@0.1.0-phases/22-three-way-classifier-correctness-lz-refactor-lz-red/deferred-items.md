@@ -73,12 +73,13 @@ committed dependency set rather than resolving anything new).
 base. The plan's softer "`node selfcheck-red.mjs` exits 0" line is ALSO satisfied, measured in the
 main tree post-merge. The executor was right to refuse to claim a pass it had not observed; the
 orchestrator then observed it.
+  status: acknowledged
 
 ## From plan 22-03
 
 ### lz-refactor/SKILL.md intro paragraph contradicts the classifier beneath it -- OPEN, REQUIRED INPUT TO THE D-18/SC7 REVIEW
 
-**Status:** OPEN. Not fixed in Phase 22 execution. This entry exists so the item reaches the
+**Status:** acknowledged
 D-18/SC7 acceptance review as a NAMED input rather than depending on a reviewer happening to read
 five particular lines.
 
@@ -119,7 +120,7 @@ evidence that this paragraph is fine -- the gate is structurally blind to it.
 
 ### Two skill-relative sentences survive OUTSIDE beck-tdd-by-example.md's two repaired regions -- OPEN, REQUIRED INPUT TO THE D-26 REVIEW
 
-**Status:** OPEN. Not fixed in plan 22-04. Recorded so the ORCHESTRATOR has the item in hand when it
+**Status:** acknowledged
 reads the D-26 unprimed reviewer's report, because that reviewer is asked precisely "is any sentence
 skill-relative in a plugin-wide file" and will very likely surface these two. They are NOT regressions
 introduced by 22-04 and they are NOT defects the executor left in its own diff.
@@ -154,7 +155,7 @@ GREEN routing gate as evidence they are fine.
 
 ### Round A's ROLLUP steps cannot reach the routing suite -- OPEN, BLOCKS THE A/B WRITEUP, NOT THE CAPTURE
 
-**Status:** OPEN. Not fixed in Phase 22 execution. Both halves are MEASURED, not inferred. Neither
+**Status:** acknowledged
 blocks the metered CAPTURE or the per-run GRADING; both block the ROLLUP that turns captured grades
 into the numbers `ROUTING-AB-RESULTS.md` is scaffolded to hold. Recorded here, and stated in full in
 `e2e-rgr-routing/RUN-GATE.md` under KNOWN GAPS, so the operator meets them before spending rather

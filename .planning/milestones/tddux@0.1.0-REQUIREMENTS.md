@@ -1,3 +1,14 @@
+# Milestone Archive: tddux@0.1.0 Requirements
+
+**Status:** SHIPPED 2026-12-09 -- all 57 requirements complete (3-source cross-reference: VERIFICATION.md + SUMMARY
+frontmatter + the traceability table below). See `tddux@0.1.0-MILESTONE-AUDIT.md` (status: tech_debt; the debt is
+placed, none of it blocking).
+
+> Archived snapshot of `REQUIREMENTS.md` at the tddux@0.1.0 ship. The live `.planning/REQUIREMENTS.md` is removed at
+> milestone close and recreated fresh for the next milestone via `/gsd-new-milestone`.
+
+---
+
 # Requirements: tddux -- tddux@0.1.0 (tddux-red)
 
 **Defined:** 2026-07-18

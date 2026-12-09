@@ -9,6 +9,7 @@
   `share <= interval[1]`, so 1.0 fails. Floating-point rounding in `centre + half`. The plan 07 decision rule reads
   only outside-below verdicts (`share < low`), so the arm decision is not affected. A fix (clamp to 1 when passed ===
   total, or compare with a small tolerance) belongs to tools/evals with a test written first; out of plan 07's scope.
+  status: acknowledged
 
 ## From the MH-7 and MH-8 overrides (Lars, 2026-12-05)
 
@@ -28,6 +29,7 @@ item until a phase plans it.
 - **RESULTS.md Notes.** `aggregate` rewrites RESULTS.md and drops hand-written Notes; keep notes out of the
   generated file or make aggregate keep them.
 - **lz-refactor quiet cases 17-21** were never run in this phase's run set.
+  status: acknowledged
 
 ## From the code review (23.1.1-REVIEW.md), left open by Claude's decision (2026-12-05)
 
@@ -45,3 +47,4 @@ goes to the phase that re-measures it.
   lines. WR-04 makes named-recommendation an upper bound; the content of those replies was not re-judged.
 - **IN-04:** when_to_use support in three checkers with no shipped skill using the key. Keep until 23.2 decides
   whether any skill adopts when_to_use; delete the support then if none does.
+  status: acknowledged

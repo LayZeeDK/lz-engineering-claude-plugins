@@ -1,3 +1,10 @@
+---
+audit_acknowledged:
+  milestone: tddux@0.1.0
+  at: 2026-12-09
+  status: unknown
+---
+
 # quick-260729-lc9 -- INSTRUMENT AUDIT FIX SUMMARY
 
 Closes every finding in `260729-lc9-INSTRUMENT-AUDIT.md`. Owner ruling: all instrument findings now.

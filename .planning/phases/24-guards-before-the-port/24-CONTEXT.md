@@ -53,8 +53,11 @@ across all three trees by `tools/evals/stryker-base.test.ts`.
 
 ### PORT-08: the e2e prompt sweep in `npm run check`
 
-- **D-06:** Add `node check-evals.mjs` to each workspace's `check` script as it stands (both copies exist and differ;
-  D-03 classifies them). The port to TypeScript is Phase 25/26 work.
+- **D-06 (amended by Claude after research, 2026-12-09):** Add `node check-evals.mjs` to each workspace's `check`
+  script, and first make each script meet success criterion 3: copy the red workspace's e2e prompt sweep (ASCII plus
+  email allowlist) into the refactor workspace's `check-evals.mjs`, and widen the red sweep to every `e2e-*` folder
+  (it skips `e2e-rgr-srvx` today). The original "as it stands" pick left criterion 3 false: the refactor script
+  checks no e2e prompt and no email (24-RESEARCH.md, finding 2). The port to TypeScript is Phase 25/26 work.
 - **D-07:** Positive control: a temporary e2e prompt holding a non-ASCII character, and one holding an email-shaped
   token other than the public contact, each turn `npm run check` red; then removed. Build the email sample from
   parts at run time so no forbidden-looking literal is committed (allowlist inversion, AGENTS.md).
@@ -65,8 +68,10 @@ across all three trees by `tools/evals/stryker-base.test.ts`.
   from there, so it is already the real source). No generated text and no new list file.
 - **D-09:** A TypeScript test in `tools/evals` reads that folder set and fails when a listing place names a skill that
   is not in it, or leaves one out: the root `README.md` (both places), `.claude-plugin/marketplace.json`,
-  `plugins/tddux/.claude-plugin/plugin.json`, and `plugins/tddux/README.md`. The planner confirms the exact places
-  with a search; the roadmap counted eight on 2026-12-08. -- **Reversibility:** reversible.
+  `plugins/tddux/.claude-plugin/plugin.json`, and `plugins/tddux/README.md`. Research measured nine shipped places
+  (README.md four times, the plugin README, both manifest descriptions, CHANGELOG.md) plus a hardcoded copy in
+  `tools/evals/identity.test.ts` line 162; the test extends `identity.test.ts` and replaces that copy with the folder
+  read. -- **Reversibility:** reversible.
 - **D-10:** `CHANGELOG.md` is history: its released sections stay as they shipped, so the test does not require them
   to match today's folders. It checks only that every skill folder is named somewhere in the CHANGELOG (each skill
   was announced in a release). This narrows the roadmap's "CHANGELOG" place to a weaker check, on purpose.

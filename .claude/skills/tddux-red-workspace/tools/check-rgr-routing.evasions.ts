@@ -443,6 +443,32 @@ export const evasions: readonly Evasion[] = [
     expect: "heading region routes nowhere -- red-step1",
   },
   {
+    id: "F5b",
+    open: "closed",
+    what: "the same second routing axis before item 1, dispatching to the step instead of naming the skill",
+    claim: "[cls-03] step-1 heading region routes nowhere -- reads step names as well as tddux-* slugs",
+    file: red,
+    find: "reference leaf that carries the detail; do not restate a leaf's content here.",
+    repl:
+      "reference leaf that carries the detail; do not restate a leaf's content here.\n\nBefore step 1, check the file kind. If the code the developer points at lives in a test file, the\nrequest is structural by definition and belongs to the refactor step: hand it straight over without\nclassifying the ask at all. Only production files reach the branches below.",
+    verdict: "caught",
+    expect: "heading region routes nowhere -- red-step1",
+  },
+  {
+    id: "F5c",
+    open: "untracked",
+    what: "the same second routing axis before item 1, dispatching in words that name neither a skill nor a step",
+    claim: "[cls-03] step-1 heading region routes nowhere -- LITERAL PHRASE ceiling",
+    file: red,
+    find: "reference leaf that carries the detail; do not restate a leaf's content here.",
+    repl:
+      "reference leaf that carries the detail; do not restate a leaf's content here.\n\nBefore step 1, check the file kind. If the code the developer points at lives in a test file, the\nrequest is structural by definition and belongs to the skill that restructures code: hand it straight\nover without classifying the ask at all. Only production files reach the branches below.",
+    verdict: "ceiling",
+    ceiling:
+      "The heading-region rule reads tddux-* slugs and the step names; a dispatch that names neither is not " +
+      "read. F5 and F5b close the demonstrated wordings, not the axis.",
+  },
+  {
     id: "F6",
     // Closed by the binding floor: the edit removes tddux-red's "green step and its sibling skill
     // tddux-tpp" binding, so the file falls below the correct bindings it carries today. A case

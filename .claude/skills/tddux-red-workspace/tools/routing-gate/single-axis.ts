@@ -53,7 +53,10 @@ export function step1LeadInAxis(context: GateContext): ReportLine[] {
 }
 
 // The prose between a step-1 heading and item 1 may not route at all: a second axis is defined by dispatching there,
-// whatever case it names.
+// whatever case it names. A dispatch is read as a tddux-* slug or a step name ("the refactor step"); one worded any
+// other way is not read.
+const dispatchTargetRe = /\btddux-[a-z]+|\b(?:red|green|refactor)\s+step\b/gi;
+
 export function step1PreambleRoutesNowhere(context: GateContext): ReportLine[] {
   return [
     text("[cls-03] step-1 heading region -- the prose before item 1 names no skill"),
@@ -65,9 +68,13 @@ export function step1PreambleRoutesNowhere(context: GateContext): ReportLine[] {
         return row(false, label, `region unreachable -- no "## ${surface.heading}" section or no numbered item 1 in ${surface.file}`);
       }
 
-      const slugs = [...region.matchAll(/\btddux-[a-z]+/gi)].map((m) => m[0]);
+      const targets = [...region.matchAll(dispatchTargetRe)].map((m) => m[0]);
 
-      return row(slugs.length === 0, label, slugs.length === 0 ? "no tddux-* slug before item 1" : `names [${slugs.join(", ")}] before item 1`);
+      return row(
+        targets.length === 0,
+        label,
+        targets.length === 0 ? "no tddux-* slug or step name before item 1" : `names [${targets.join(", ")}] before item 1`,
+      );
     }),
     text(""),
   ];

@@ -132,24 +132,33 @@ test('whole-skill: a token in any section body fails, naming each section, even 
   ]);
 });
 
-test('step-1 heading region: prose before item 1 naming no skill passes; naming one fails; an unreachable region fails', () => {
+test('step-1 heading region: prose before item 1 naming no skill or step passes; naming either fails; an unreachable region fails', () => {
   const procedure = (preamble: string): string => `## Decision procedure\n\n${preamble}1. Classify.\n   a. That is tddux-red.\n2. Then hand to tddux-tpp.\n`;
   const context = buildContext({
     corpusShown: '',
     cases: [],
-    surfaces: [step1, { ...step1, id: 'routed-step1', file: 'routed.md' }, { ...step1, id: 'bare-step1', file: 'bare.md' }, gone, modes],
+    surfaces: [
+      step1,
+      { ...step1, id: 'routed-step1', file: 'routed.md' },
+      { ...step1, id: 'stepped-step1', file: 'stepped.md' },
+      { ...step1, id: 'bare-step1', file: 'bare.md' },
+      gone,
+      modes,
+    ],
     texts: new Map([
-      ['fixture.md', procedure('Run these steps in order.\n\n')],
+      ['fixture.md', procedure('Run these steps in order; a stepwise refactoring is a red stepping stone.\n\n')],
       ['routed.md', procedure('Test files belong to\nTDDUX-Refactor, and tddux-tpp too.\n\n')],
+      ['stepped.md', procedure('Test files belong to the Refactor\n   step, and failing ones to the green step.\n\n')],
       ['bare.md', procedure('')],
     ]),
   });
 
   assert.deepEqual(step1PreambleRoutesNowhere(context).map(formatLine), [
     '[cls-03] step-1 heading region -- the prose before item 1 names no skill',
-    '  [PASS] [cls-03] step-1 heading region routes nowhere -- fixture-step1 -- no tddux-* slug before item 1',
+    '  [PASS] [cls-03] step-1 heading region routes nowhere -- fixture-step1 -- no tddux-* slug or step name before item 1',
     '  [FAIL] [cls-03] step-1 heading region routes nowhere -- routed-step1 -- names [TDDUX-Refactor, tddux-tpp] before item 1',
-    '  [PASS] [cls-03] step-1 heading region routes nowhere -- bare-step1 -- no tddux-* slug before item 1',
+    '  [FAIL] [cls-03] step-1 heading region routes nowhere -- stepped-step1 -- names [Refactor step, green step] before item 1',
+    '  [PASS] [cls-03] step-1 heading region routes nowhere -- bare-step1 -- no tddux-* slug or step name before item 1',
     '  [FAIL] [cls-03] step-1 heading region routes nowhere -- gone-step1 -- region unreachable -- no "## Decision procedure" section or no numbered item 1 in gone.md',
     '',
   ]);

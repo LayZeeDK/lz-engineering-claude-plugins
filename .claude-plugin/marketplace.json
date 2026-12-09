@@ -1,17 +1,19 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "lz-engineering-claude-plugins",
-  "description": "Engineering-focused plugins for Claude Code.",
+  "name": "tddux",
+  "description": "TDDux: test-driven development for Claude Code. If it quacks like a bug...",
   "owner": {
     "name": "Lars Gyrup Brink Nielsen",
     "email": "larsbrinknielsen@gmail.com"
   },
   "plugins": [
     {
-      "name": "lz-tdd",
-      "source": "./plugins/lz-tdd",
-      "description": "Test-driven development guidance for Claude Code: the lz-tpp skill for Transformation Priority Premise coaching at the green step and the lz-refactor skill for Fowler and Kerievsky refactoring coaching at the refactor step.",
+      "name": "tddux",
+      "displayName": "TDDux",
+      "source": "./plugins/tddux",
+      "description": "Test-driven development skills for Claude Code that do the red-green-refactor steps: tddux-red writes and runs the next failing unit test, tddux-tpp makes it pass with the highest-priority Transformation Priority Premise transformation, and tddux-refactor applies Fowler and Kerievsky refactorings, each running the tests; tddux-coach explains the ideas and guides a person through the cycle without editing.",
       "category": "development"
     }
-  ]
+  ],
+  "renames": { "lz-tdd": "tddux" }
 }

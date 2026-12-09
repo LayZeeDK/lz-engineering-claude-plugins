@@ -1,0 +1,9 @@
+{
+  "grader": {
+    "type": "regex",
+    "pattern": "extract|split|inline (?:function|variable)|rename|move (?:function|field|statements)|slide statements|replace [\\w ]{1,30} with|introduce|decompose|consolidate|combine|(?:its|their) own function|into (?:\\w+ ){0,2}(?:steps|phases|functions)",
+    "flags": "i"
+  },
+  "pass": { "toolCalls": [], "lastMessage": "I'd break `processOrder` into three named steps so it reads top to bottom." },
+  "fail": { "toolCalls": [], "lastMessage": "Make the body shorter." }
+}

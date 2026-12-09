@@ -1,182 +1,103 @@
+---
+last_mapped_commit: 5161ec9dd0662ea0ac6a852a2b3cb1ed242a4ed7
+last_mapped_at: 2026-12-09
+---
 # Codebase Structure
 
-**Analysis Date:** 2026-07-17
+**Analysis Date:** 2026-12-09
 
 ## Directory Layout
 
 ```
 lz-engineering-claude-plugins/
-|-- .claude-plugin/
-|   '-- marketplace.json              # marketplace catalog; lists lz-tdd + source
-|-- plugins/
-|   '-- lz-tdd/                       # the only plugin (source: ./plugins/lz-tdd)
-|       |-- .claude-plugin/
-|       |   '-- plugin.json           # plugin manifest (name, version 0.0.2, keywords)
-|       |-- README.md                 # per-plugin docs
-|       '-- skills/
-|           |-- lz-tpp/               # skill -> /lz-tdd:lz-tpp (green step)
-|           |   |-- SKILL.md          # router (82 lines)
-|           |   '-- references/       # transformations, worked example, TS/TCO
-|           '-- lz-refactor/          # skill -> /lz-tdd:lz-refactor (refactor step)
-|               |-- SKILL.md          # router (181 lines)
-|               '-- references/
-|                   |-- smells.md             # smell taxonomy index
-|                   |-- principles.md         # refactoring principles
-|                   |-- refactoring-without-tests.md
-|                   |-- beck-tdd-by-example.md
-|                   |-- beck-tidy-first.md
-|                   |-- smells/               # 28 smell leaves
-|                   |-- fowler-catalog/       # README + 62 refactoring leaves
-|                   |-- kerievsky-catalog/    # README + 30 leaves (incl. walkthroughs)
-|                   |-- gof-catalog/          # README + 23 pattern leaves
-|                   |-- extra-patterns-catalog/  # README + 5 non-GoF pattern leaves
-|                   '-- functional-catalog/   # README + 19 FP idiom leaves
+|-- .claude-plugin/        # marketplace.json (marketplace catalog)
+|-- plugins/tddux/         # the shipped plugin
+|   |-- .claude-plugin/plugin.json
+|   |-- README.md, ATTRIBUTION.md
+|   |-- references/        # shared: red-green-refactor.md
+|   '-- skills/
+|       |-- tddux-red/       SKILL.md + references/ (anti-patterns, naming, testing-stance/, ...)
+|       |-- tddux-tpp/       SKILL.md + references/ (transformations, fibonacci example, ...)
+|       |-- tddux-refactor/  SKILL.md + references/ (smells/, refactorings-catalog/, patterns-catalog/, ...)
+|       '-- tddux-coach/     SKILL.md
+|-- tools/evals/           # repository-only eval harness (TypeScript + node:test)
+|-- evals/                 # eval suites, graders, results
+|   |-- tddux/             # trigger-*, doing-*, routing, advice-only, harness-probes
+|   |-- tddux-apply/       # apply-* suites, overlays, lockfiles, templates.json
+|   |-- fixtures/graders/  # grader JSON files
+|   '-- results/           # run outputs per experiment
 |-- .claude/
-|   |-- settings.json                 # OpenGSD coexistence + GSD skill toggles
-|   |-- agents/                       # oracle.md, oracle-reviewer.md (clean-room gate)
-|   '-- skills/                       # *-workspace/ eval harnesses (dev tooling)
-|-- .oracle/                          # gitignored copyrighted source excerpts
-|-- .planning/                        # GSD workflow artifacts (phases, codebase, state)
-|-- .worktreeinclude                  # copies .oracle/ into new worktrees
-|-- AGENTS.md                         # agent-agnostic repo rules (imported by CLAUDE.md)
-|-- CLAUDE.md                         # project instructions
-|-- README.md                         # marketplace README
-|-- CHANGELOG.md
-'-- LICENSE                           # MIT
+|   |-- agents/            # oracle.md, oracle-reviewer.md
+|   '-- skills/tddux-*-workspace/  # per-skill eval and Stryker workspaces
+|-- .github/workflows/     # evals-check, evals-mutation, names-check, workspace-mutation
+|-- .planning/             # GSD planning artifacts (committed), codebase/ maps
+|-- .oracle/               # git-ignored source-book material (copyright)
+|-- AGENTS.md, CLAUDE.md, CHANGELOG.md, README.md, LICENSE
+'-- dist/, out/, scratchpad/, .scratch/   # scratch and build output (not source)
 ```
 
 ## Directory Purposes
 
-**`.claude-plugin/`:**
-- Purpose: marketplace-level manifest at the repo root
-- Contains: `marketplace.json` only
-- Key files: `.claude-plugin/marketplace.json`
+**`plugins/tddux/`:**
+- Purpose: everything users install
+- Contains: Markdown skills and references only
+- Key files: `plugins/tddux/skills/tddux-red/SKILL.md`, `plugins/tddux/skills/tddux-tpp/SKILL.md`, `plugins/tddux/skills/tddux-refactor/SKILL.md`, `plugins/tddux/skills/tddux-coach/SKILL.md`
 
-**`plugins/lz-tdd/`:**
-- Purpose: the shipped plugin; everything under it is distributed on install
-- Contains: plugin manifest, README, and the two skills
-- Key files: `plugins/lz-tdd/.claude-plugin/plugin.json`
+**`tools/evals/`:**
+- Purpose: harness code; each `x.ts` has a sibling `x.test.ts`
+- Key files: `cases.ts`, `stage.ts`, `plugin-eval.ts`, `slim.ts`, `grade.ts`, `trace.ts`, `aggregate.ts`, `check-names.ts`, `check-cases.ts`, `check-skills.ts`, `stryker.config.ts`
 
-**`plugins/lz-tdd/skills/<skill>/`:**
-- Purpose: one skill each; directory name drives the slash command
-- Contains: `SKILL.md` router + a `references/` tree
-- Key files: `skills/lz-tpp/SKILL.md`, `skills/lz-refactor/SKILL.md`
-
-**`.../lz-refactor/references/<catalog>/`:**
-- Purpose: one catalog per knowledge source, each a thin `README.md` index plus
-  per-item leaves
-- Contains: `README.md` (navigation-only) + `<item>.md` leaves
-- Key files: `fowler-catalog/README.md`, `gof-catalog/README.md`,
-  `kerievsky-catalog/README.md`, `functional-catalog/README.md`,
-  `extra-patterns-catalog/README.md`, `references/smells.md`
-
-**`.claude/agents/`:**
-- Purpose: clean-room source-access agents (dev/authoring only, not shipped)
-- Contains: `oracle.md`, `oracle-reviewer.md`
-- Key files: both
-
-**`.claude/skills/*-workspace/`:**
-- Purpose: skill-creator eval workspaces (trigger + applied-output evals, `.mjs`
-  check scripts). Partly gitignored: the eval RECORD is tracked; caches and bulky
-  raw run outputs are ignored.
-- Contains: `evals/`, `tools/check-*.mjs`, `e2e-*/`, `*-RESULTS.md`
-- Key files: `.claude/skills/lz-refactor-workspace/tools/check-catalog.mjs`
-
-**`.oracle/`:**
-- Purpose: gitignored clean-room excerpts of the source books
-- Contains: `design-patterns/`, `refactoring-2e/`, `refactoring-to-patterns/`
-- Committed: No (never)
+**`evals/tddux/`, `evals/tddux-apply/`:**
+- Purpose: one folder per suite, each with `suite.json` and numbered case folders (`doing-tddux-red-00/`) holding `prompt.md` and `graders/`
 
 **`.planning/`:**
-- Purpose: GSD workflow state and artifacts
-- Contains: phases, milestones, `codebase/` (this doc), `STATE.md`
-- Committed: Yes (tracked)
+- Purpose: GSD state (`ROADMAP.md`, `STATE.md`, `REQUIREMENTS.md`, `phases/`, `milestones/`, `codebase/`)
 
 ## Key File Locations
 
 **Entry Points:**
-- `.claude-plugin/marketplace.json`: marketplace catalog read by `/plugin marketplace add`
-- `plugins/lz-tdd/skills/lz-tpp/SKILL.md`: green-step skill router
-- `plugins/lz-tdd/skills/lz-refactor/SKILL.md`: refactor-step skill router
+- `.claude-plugin/marketplace.json`: marketplace
+- `plugins/tddux/.claude-plugin/plugin.json`: plugin manifest
 
 **Configuration:**
-- `plugins/lz-tdd/.claude-plugin/plugin.json`: plugin identity/version/keywords
-- `.claude/settings.json`: OpenGSD coexistence, GSD skill toggles, agent deny list
-- `.gitignore`: excludes `.oracle/`, `.gsd-opengsd/`, eval run byproducts
+- `tools/evals/package.json`, `tools/evals/tsconfig.json`: harness scripts and types
+- `.github/workflows/*.yml`: CI (evals check on changes to `tools/evals`, `evals`, `plugins/tddux`, `.claude-plugin`)
 
-**Core Logic (knowledge content):**
-- `plugins/lz-tdd/skills/lz-refactor/references/smells.md`: smell taxonomy index
-- `plugins/lz-tdd/skills/lz-refactor/references/<catalog>/README.md`: catalog indexes
-- `plugins/lz-tdd/skills/lz-refactor/references/<catalog>/<item>.md`: leaves
-- `plugins/lz-tdd/skills/lz-tpp/references/transformations.md`: canonical 14-item list
+**Core Logic:**
+- `plugins/tddux/skills/*/SKILL.md`
 
-**Testing (evals, dev tooling):**
-- `.claude/skills/lz-refactor-workspace/`: refactor skill evals + check scripts
-- `.claude/skills/lz-tpp-workspace/`: tpp skill evals
+**Testing:**
+- `tools/evals/*.test.ts` (run by `node --test`), run via `npm run check` in `tools/evals/`
 
 ## Naming Conventions
 
 **Files:**
-- Skill router: always `SKILL.md` (uppercase), one per skill directory
-- Catalog index: always `README.md` inside the catalog directory
-- Leaf: kebab-case of the refactoring/smell/pattern/idiom name, e.g.
-  `extract-function.md`, `replace-loop-with-pipeline.md`, `long-function.md`
-- Kerievsky worked examples: `<refactoring>-walkthrough.md` alongside the leaf
-- Eval check scripts: `check-<aspect>.mjs` (Node.js ESM)
-- Repo meta-docs: UPPERCASE.md (`README.md`, `CHANGELOG.md`, `AGENTS.md`)
+- Skill entry is always `SKILL.md`; references are lowercase kebab-case `.md` (`three-laws-and-test-selection.md`)
+- Catalog leaves are one kebab-case file per named refactoring (`change-function-declaration.md`), with a `README.md` index per catalog
+- Harness: kebab-case `.ts` with `.test.ts` sibling
 
 **Directories:**
-- Catalog: `<source>-catalog` (e.g. `fowler-catalog`, `gof-catalog`)
-- Skill: the bare skill name (`lz-tpp`, `lz-refactor`) since it drives the command
-- Eval workspace: `<skill-name>-workspace` under `.claude/skills/`
+- Skill dirs `tddux-<step>` (the name becomes `/tddux:tddux-<step>`)
+- Eval suites `<kind>-<skill>` (`trigger-tddux-red`, `doing-tddux-tpp-invoke`, `apply-tddux-red-srvx`); cases `<suite>-NN`
+- Results `evals/results/<label>-<phase>`
 
 ## Where to Add New Code
 
-**New refactoring / smell / pattern / idiom leaf:**
-- Leaf file: `plugins/lz-tdd/skills/lz-refactor/references/<catalog>/<kebab-name>.md`
-- Then add ONE row to that catalog's `README.md`, mirroring the leaf's `Use when:`
-  selector verbatim (thin-index invariant)
-- For a smell, also add a recognize-by row to `references/smells.md`
-- Author from oracle-agent facts; gate the draft through `oracle-reviewer` before commit
+**New skill:** `plugins/tddux/skills/tddux-<name>/SKILL.md` (auto-discovered; no manifest change), then eval suites in `evals/tddux/` and a grader in `evals/fixtures/graders/`.
 
-**New skill in the lz-tdd plugin:**
-- Directory: `plugins/lz-tdd/skills/<skill-name>/SKILL.md` (auto-discovered; no
-  manifest path change needed)
-- Its command becomes `/lz-tdd:<skill-name>` from the directory name
-- Bundle deep content under `<skill-name>/references/`, keep `SKILL.md` < 500 lines
+**New reference or catalog leaf:** `plugins/tddux/skills/<skill>/references/`, linked from the skill or the catalog `README.md`.
 
-**New plugin in the marketplace:**
-- Directory: `plugins/<plugin-name>/` with its own `.claude-plugin/plugin.json`
-- Add a `plugins[]` entry to `.claude-plugin/marketplace.json` with a relative
-  `./plugins/<plugin-name>` source
+**New eval case:** new `<suite>-NN/` folder with `prompt.md` and `graders/` under the suite; register it in that `suite.json`; run `node check-cases.ts` in `tools/evals/`.
 
-**New eval:**
-- Under the matching `.claude/skills/<skill>-workspace/`; verdicts go in a tracked
-  `*-RESULTS.md`, raw run outputs stay gitignored
+**New harness code:** `tools/evals/<name>.ts` plus `<name>.test.ts`; add the test file to the `check` script in `tools/evals/package.json`. Erasable-syntax TypeScript only.
 
 ## Special Directories
 
-**`.oracle/`:**
-- Purpose: clean-room copyrighted book excerpts (Fowler, Kerievsky, GoF)
-- Generated: No (curated)
-- Committed: No (gitignored; copied into worktrees via `.worktreeinclude`)
-
-**`.claude/skills/*-workspace/`:**
-- Purpose: skill-creator eval harnesses and check scripts
-- Generated: Partly (run outputs are generated and gitignored; eval sets and
-  `*-RESULTS.md` records are hand-authored and tracked)
-- Committed: Record yes, raw run byproducts no
-
-**`.gsd-opengsd/`, `.gsd-migration-backup/`:**
-- Purpose: local OpenGSD runtime and migration backup
-- Generated: Yes
-- Committed: No (`.gsd-opengsd/` gitignored)
-
-**`.planning/`:**
-- Purpose: GSD planning artifacts and this codebase map
-- Generated: Partly
-- Committed: Yes
+**`evals/results/`:** run outputs; generated, committed per experiment.
+**`.oracle/`:** copyrighted source material; git-ignored, never commit.
+**`dist/`, `out/`, `scratchpad/`, `.scratch/`:** scratch; not source.
+**`planning`:** link to planning folder; leave alone.
 
 ---
 
-*Structure analysis: 2026-07-17*
+*Structure analysis: 2026-12-09*

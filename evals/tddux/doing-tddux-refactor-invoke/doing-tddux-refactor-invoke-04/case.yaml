@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: doing-tddux-refactor-invoke-04
+tags: [doing, tddux-refactor, refactor-step]
+context:
+  scaffold_script: scaffold.sh

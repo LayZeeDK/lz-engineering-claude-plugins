@@ -1,0 +1,8 @@
+{
+  "backend": "plugin-eval",
+  "ablation": "with-without",
+  "allowTools": ["Write", "Edit"],
+  "scaffold": true,
+  "skill": "tddux-refactor",
+  "invokeTwin": "doing-tddux-refactor-invoke"
+}

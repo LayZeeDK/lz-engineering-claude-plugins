@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "samples": [
+    {
+      "estimateTokens": 190000,
+      "actualTokens": 43500
+    },
+    {
+      "estimateTokens": 170000,
+      "actualTokens": 31200
+    },
+    {
+      "estimateTokens": 150000,
+      "actualTokens": 58400
+    },
+    {
+      "estimateTokens": 120000,
+      "actualTokens": 11300
+    },
+    {
+      "estimateTokens": 240000,
+      "actualTokens": 103000
+    },
+    {
+      "estimateTokens": 60000,
+      "actualTokens": 9000
+    },
+    {
+      "estimateTokens": 90000,
+      "actualTokens": 6158
+    },
+    {
+      "estimateTokens": 110000,
+      "actualTokens": 9700
+    },
+    {
+      "estimateTokens": 100000,
+      "actualTokens": 3300
+    },
+    {
+      "estimateTokens": 70000,
+      "actualTokens": 2000
+    },
+    {
+      "estimateTokens": 70000,
+      "actualTokens": 2800
+    },
+    {
+      "estimateTokens": 90000,
+      "actualTokens": 4700
+    },
+    {
+      "estimateTokens": 80000,
+      "actualTokens": 10100
+    },
+    {
+      "estimateTokens": 120000,
+      "actualTokens": 5000
+    },
+    {
+      "estimateTokens": 130000,
+      "actualTokens": 5100
+    },
+    {
+      "estimateTokens": 110000,
+      "actualTokens": 6100
+    },
+    {
+      "estimateTokens": 300000,
+      "actualTokens": 9000
+    },
+    {
+      "estimateTokens": 240000,
+      "actualTokens": 6450
+    },
+    {
+      "estimateTokens": 260000,
+      "actualTokens": 70800
+    },
+    {
+      "estimateTokens": 120000,
+      "actualTokens": 7200
+    },
+    {
+      "estimateTokens": 260000,
+      "actualTokens": 27300
+    },
+    {
+      "estimateTokens": 240000,
+      "actualTokens": 13436
+    },
+    {
+      "estimateTokens": 260000,
+      "actualTokens": 22250
+    },
+    {
+      "estimateTokens": 120000,
+      "actualTokens": 17990
+    },
+    {
+      "estimateTokens": 300000,
+      "actualTokens": 15000
+    },
+    {
+      "estimateTokens": 60000,
+      "actualTokens": 12556
+    },
+    {
+      "estimateTokens": 70000,
+      "actualTokens": 3524
+    },
+    {
+      "estimateTokens": 60000,
+      "actualTokens": 1714
+    },
+    {
+      "estimateTokens": 70000,
+      "actualTokens": 5000
+    },
+    {
+      "estimateTokens": 80000,
+      "actualTokens": 5400
+    },
+    {
+      "estimateTokens": 80000,
+      "actualTokens": 4200
+    },
+    {
+      "estimateTokens": 120000,
+      "actualTokens": 19600
+    },
+    {
+      "estimateTokens": 100000,
+      "actualTokens": 7400
+    },
+    {
+      "estimateTokens": 80000,
+      "actualTokens": 9500
+    },
+    {
+      "estimateTokens": 70000,
+      "actualTokens": 6000
+    },
+    {
+      "estimateTokens": 110000,
+      "actualTokens": 10300
+    },
+    {
+      "estimateTokens": 90000,
+      "actualTokens": 9238
+    },
+    {
+      "estimateTokens": 100000,
+      "actualTokens": 2000
+    },
+    {
+      "estimateTokens": 110000,
+      "actualTokens": 14000
+    },
+    {
+      "estimateTokens": 150000,
+      "actualTokens": 30000
+    },
+    {
+      "estimateTokens": 110000,
+      "actualTokens": 5480
+    },
+    {
+      "estimateTokens": 80000,
+      "actualTokens": 5500
+    },
+    {
+      "estimateTokens": 150000,
+      "actualTokens": 25700
+    },
+    {
+      "estimateTokens": 100000,
+      "actualTokens": 1600
+    },
+    {
+      "estimateTokens": 140000,
+      "actualTokens": 7600
+    },
+    {
+      "estimateTokens": 90000,
+      "actualTokens": 6000
+    },
+    {
+      "estimateTokens": 120000,
+      "actualTokens": 9000
+    },
+    {
+      "estimateTokens": 220000,
+      "actualTokens": 116600
+    },
+    {
+      "estimateTokens": 90000,
+      "actualTokens": 2800
+    },
+    {
+      "estimateTokens": 160000,
+      "actualTokens": 33500
+    },
+    {
+      "estimateTokens": 100000,
+      "actualTokens": 9000
+    },
+    {
+      "estimateTokens": 120000,
+      "actualTokens": 7000
+    },
+    {
+      "estimateTokens": 120000,
+      "actualTokens": 56800
+    }
+  ]
+}

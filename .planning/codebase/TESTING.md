@@ -1,264 +1,107 @@
+---
+last_mapped_commit: 5161ec9dd0662ea0ac6a852a2b3cb1ed242a4ed7
+last_mapped_at: 2026-12-09
+---
 # Testing Patterns
 
-**Analysis Date:** 2026-07-17
+**Analysis Date:** 2026-12-09
 
-This is a Markdown-authored skill/plugin repository. There is **no application
-runtime to unit-test**, so "testing" here means three distinct things, all
-living under `.claude/skills/*-workspace/`:
-
-1. **Structural checkers** -- deterministic Node.js scripts that assert the
-   shippable Markdown catalog obeys its contract (completeness, per-leaf fields,
-   cross-ref mirroring, ASCII/hygiene). These are the closest thing to unit tests.
-2. **Embedded self-checks** -- `--selfcheck` assertion suites inside the eval
-   graders that verify the grader logic itself.
-3. **AI behavior evals** -- graded `claude -p` runs that measure whether the skill
-   triggers correctly and gives the right coaching/output. These cost money and
-   are gated behind explicit human approval.
-
-There is **no jest / vitest / mocha** for authored code and no `package.json`.
-(The vendored `.gsd-opengsd/` toolchain has its own test suite; ignore it.)
+The shipped plugin (`plugins/tddux/`) is Markdown and has no unit tests. Testing covers the repository-only tooling that checks and measures it: `tools/evals/` and the two workspaces `.claude/skills/tddux-red-workspace/` and `.claude/skills/tddux-refactor-workspace/`.
 
 ## Test Framework
 
 **Runner:**
-- Plain Node.js (`node <script>.mjs`). ESM, node builtins only, no framework,
-  no config file. Each script is self-contained and exits `0` (green) or nonzero
-  (red / failure).
+- Node.js built-in test runner (`node:test`), run directly on TypeScript with type stripping. Node `^22.18.0 || ^24.11.0 || ^26.13.0` (`engines` in each `package.json`).
+- `typescript` 6.0.3 type-checks (`tsc -p tsconfig.json`, `noEmit`).
+- Config: `tools/evals/package.json` (`scripts.check`), `tools/evals/tsconfig.json`, `.claude/skills/*-workspace/tsconfig.tools.json`.
+- `vitest` 4.1.10 appears only in `tddux-red-workspace` devDependencies, as a fixture toolchain for sample compilation (`extract-samples.mjs`), not as the runner.
 
-**Assertion Library:**
-- None. Checkers use a hand-rolled `report(ok, label, detail)` + failure counter.
-- Self-checks use a hand-rolled `assert(cond, msg)` that flips an `ok` flag and
-  logs `SELFCHECK FAIL: <msg>`.
+**Assertion Library:** `node:assert/strict`.
 
 **Run Commands:**
 ```bash
-# Structural checker battery (run each; all must print GREEN / exit 0)
-node .claude/skills/lz-refactor-workspace/tools/verify-scaffold.mjs
-node .claude/skills/lz-refactor-workspace/tools/check-catalog.mjs      # Fowler 62-leaf contract
-node .claude/skills/lz-refactor-workspace/tools/check-kerievsky.mjs
-node .claude/skills/lz-refactor-workspace/tools/check-gof.mjs
-node .claude/skills/lz-refactor-workspace/tools/check-functional.mjs
-node .claude/skills/lz-refactor-workspace/tools/check-extra-patterns.mjs
-node .claude/skills/lz-refactor-workspace/tools/check-smells.mjs
-node .claude/skills/lz-refactor-workspace/tools/check-principles.mjs
-node .claude/skills/lz-refactor-workspace/tools/check-crossrefs.mjs
-node .claude/skills/lz-refactor-workspace/tools/check-backing.mjs
-node .claude/skills/lz-refactor-workspace/tools/check-hygiene.mjs      # ASCII + email + no-verbatim
-
-# Eval-set lint + grader self-checks (fast, free, deterministic)
-node .claude/skills/lz-refactor-workspace/check-evals.mjs
-node .claude/skills/lz-refactor-workspace/grade-run.mjs --selfcheck
-
-# Behavior / trigger / e2e evals (SPENDS claude -p budget -- see "Approval gate")
-node .claude/skills/lz-refactor-workspace/run-spec-chunks.mjs ...
-node .claude/skills/lz-refactor-workspace/e2e-nx/run-e2e.mjs ...
+npm ci --prefix tools/evals && npm --prefix tools/evals run check     # type-check, all *.test.ts, then the check-*.ts gates
+npm --prefix .claude/skills/tddux-red-workspace run check             # workspace gate
+npm --prefix .claude/skills/tddux-refactor-workspace run check
+node --test tools/evals/guards.test.ts                                # one file (from the repo root)
 ```
+`check` enumerates test files explicitly in the script (not a glob); a new `*.test.ts` must be added to that list. `tools/evals/stryker-base.test.ts` checks that each workspace's `stryker.base.ts` copy matches the shared one.
+
+**Shared machine rule:** do not run whole suites or Stryker locally on the shared machine; CI runs them.
 
 ## Test File Organization
 
-**Location:**
-- Per-skill workspace: `.claude/skills/lz-refactor-workspace/` and
-  `.claude/skills/lz-tpp-workspace/`. Tooling and eval records are NOT inside the
-  shipped `plugins/` tree -- they sit alongside it in the ignored-by-default
-  workspace root.
-- Structural checkers: `.../tools/check-*.mjs` + `verify-scaffold.mjs`.
-- Shared checker helpers: `.../tools/lib/*.mjs`
-  (`heading-scan.mjs`, `section-body.mjs`, `scaffold-phrases.mjs`,
-  `github-slug.mjs`) -- single source of truth so checkers cannot diverge.
-- Eval sets + records: `.../evals/`, `.../grading/`, `.../e2e-*/`,
-  `.../iteration-1/`.
-
-**Naming:**
-- Checkers: `check-<domain>.mjs` (one per catalog/axis).
-- Graders: `grade-run.mjs`, `grade-reference.mjs`; mergers `merge-judge.mjs`;
-  runners `run-*.mjs`; prep/synthesis `prep-*.mjs`, `synth*.mjs`.
-
-**What is tracked vs ignored** (`.gitignore` lines 24-49):
-- **Tracked:** the checker/harness `tools/`, eval sets (`evals.json`,
-  `trigger-eval.json`, `suite.json`, `targets.json`), grading rubrics/configs,
-  and the verdict records (`*-RESULTS.md`, `*-FINDINGS.md`, `benchmark.json`,
-  `aggregate.json` where noted).
-- **Ignored:** bulky re-runnable byproducts -- `**/outputs/`, `**/results*/`,
-  `**/run-*/`, `*.stream.jsonl`, `run_loop_*`, generated `samples/`, and
-  `.oracle/`. The verdict is committed; the raw run is regenerable.
+- Co-located: `<module>.ts` and `<module>.test.ts` in the same directory (`tools/evals/aggregate.ts` / `aggregate.test.ts`). Some tests cover a seam rather than a module (`shipped-contract.test.ts`, `identity.test.ts`, `dry-run.test.ts`).
+- Older workspace scripts use assert-based self-tests: `tools/row-guards.selftest.mjs`, `tools/provenance-honesty.selftest.mjs`, `tools/package-links.selftest.mjs`; new ones are `.test.ts`.
+- Fixtures: `.claude/skills/tddux-red-workspace/fixtures/*/module.spec.ts` (inputs the checks read, never run as tests), `evals/fixtures/`, golden master `.claude/skills/tddux-refactor-workspace/e2e-gilded-rose/golden-master/approvals.spec.ts.snap`.
+- Test names are sentences stating behavior: `'assertName lets lowercase names through and stops anything that could leave the run set'`.
 
 ## Test Structure
 
-**Structural checker pattern** (`check-catalog.mjs`, `check-hygiene.mjs`,
-`verify-scaffold.mjs`):
-```js
-let failures = 0;
-const report = (ok, label, detail) => {
-  if (!ok) {
-    failures++;
-  }
+```typescript
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, test } from 'node:test';
 
-  console.log(`  [${ok ? "PASS" : "FAIL"}] ${label}${detail ? " -- " + detail : ""}`);
-};
+import { isRecord, readJson } from './guards.ts';
 
-// ... run every assertion via report(...) ...
+const root = mkdtempSync(join(tmpdir(), 'tddux-evals-guards-'));
 
-if (failures === 0) {
-  console.log("SUMMARY: ... GREEN -- ...");
-  process.exit(0);
-}
+after(() => rmSync(root, { recursive: true, force: true }));
 
-console.log(`SUMMARY: ... RED -- ${failures} check(s) FAILED`);
-process.exit(1);
+test('isRecord tells JSON objects apart', () => {
+  assert.deepEqual(
+    [{}, [], null, 'x', 1].map((value) => isRecord(value)),
+    [true, false, false, false, false],
+  );
+});
 ```
 
-**Embedded self-check pattern** (`grade-run.mjs --selfcheck`):
-```js
-function selfcheck() {
-  let ok = true;
-  const assert = (cond, msg) => {
-    if (!cond) {
-      ok = false;
-      console.error("SELFCHECK FAIL:", msg);
-    }
-  };
-
-  assert(N("Extract Function").test("do an Extract Function ..."), "matches exact phrase");
-  assert(!N("Extract Function").test("Extract Functionality"), "must NOT sub-match a longer word");
-  // ...
-
-  console.log(ok ? "SELFCHECK OK" : "SELFCHECK FAILED");
-  process.exit(ok ? 0 : 1);
-}
-```
-Self-checks exercise: the name matcher edge cases, each rubric-check kind
-(bestFit / candidateSet / layer / nodrive), fail-loud/fail-closed output paths,
-and **drift guards** that re-read the real data files and assert the code's
-tables stay aligned with them (e.g. `RUBRICS` count == `evals.json` expectation
-count; every rubric name resolves in the name->layer lookup).
+**Patterns:**
+- Flat `test(...)` calls; no `describe` nesting and no `beforeEach` hooks. Shared setup is a module-level constant; cleanup is one `after(...)`.
+- Table checks map inputs through the function and `deepEqual` the whole result list.
+- Temp dirs via `mkdtempSync(join(tmpdir(), 'tddux-evals-<area>-'))`, removed in `after`.
+- Error assertions: `assert.throws(fn, /regex/)` or `assert.throws(fn, { message: '...' })` or a predicate on the thrown `Error`.
 
 ## Mocking
 
-**Framework:** None.
-
-**Patterns:**
-- No mocking library. Self-checks pass **literal fixtures inline** -- a fake coach
-  response string and a fake metrics object:
-```js
-const zero = { tool_calls: { Edit: 0, Write: 0, Bash: 0 } };
-const g0 = grade(0, "the workhorse move is Extract Function on ...", zero);
-assert(g0.expectations[0].passed === true, "bestFit passes when named");
-```
-- The unit under test is a pure function (`grade`, `nameRe`, `layersInResponse`,
-  `sectionBody`), so no I/O needs mocking -- inputs are constructed in-memory.
-
-**What NOT to mock:**
-- The real data files. Drift guards deliberately read `evals.json` /
-  `negatives.json` from disk so a stale/renamed data file fails loudly rather
-  than being masked by a stub.
+- No mocking framework and no module mocks. Dependencies are passed in as parameters or replaced by plain test doubles; `tools/evals/stubs.ts` (tested by `stubs.test.ts`) holds stub programs for the `claude` CLI so run-set code is exercised without spending money.
+- Mock: the `claude` CLI, the clock, the network. Do not mock the file system; use a temp dir. Real-tree tests read the repository's own tracked files and history (CI sets `fetch-depth: 0` and `core.autocrlf false`).
 
 ## Fixtures and Factories
 
-**Test data:**
-- Eval scenarios: `.../evals/evals.json` -- array of
-  `{ id, prompt, expected_output, files, expectations[] }`. `expectations` are
-  1:1 count-aligned with the `RUBRICS[id]` checks in `grade-run.mjs` (a drift
-  guard enforces the alignment).
-- Trigger eval: `.../evals/trigger-eval.json` -- array of
-  `{ query, should_trigger }`; `check-evals.mjs` asserts >= 8 positives, >= 8
-  negatives, >= 2 "seam" negatives, ASCII-clean, and byte-consistency with
-  `.../evals/d07-chunks/negatives.json`.
-- E2E apply evals: `.../e2e-*/suite.json` + `targets.json` -- point at real
-  external repos (`repo`, `applyBase`, `protectedBranches`, per-prompt
-  `{ id, file, target, code }`). Prompts live in `.../e2e-*/**/prompts/`.
-- Grading rubrics/config: `.../grading/**/*.json`
-  (`book-authenticity/`, `correctness/`, `head-to-head/`), with
-  `*.template.json` and `*.sample.json` provided as shape references.
-- Golden master: `.../e2e-gilded-rose/golden-master/approvals.spec.ts.snap` and
-  `.../e2e-nx/behavior-baseline.json` pin pre-refactor behavior so an apply eval
-  can prove behavior was preserved.
-
-**Location:** co-located with the runner that consumes them, under the workspace.
+- In-memory text fixtures for guard checks; a checker is proven with three fixtures: a pristine input that passes, an evasion that fails, and an empty input that fails (a guard that passes on empty text cannot fail). See the contract header of `.claude/skills/tddux-red-workspace/tools/row-guards.selftest.mjs` and `tools/check-rgr-routing.evasions.mjs`.
+- Eval cases: `evals/tddux/`, `evals/tddux-apply/`; suites `.claude/skills/*-workspace/e2e-*/suite.json` plus `targets.json`.
 
 ## Coverage
 
-**Requirements:** No numeric line-coverage target and no coverage tool. "Coverage"
-here has two meanings:
-- **Catalog coverage** -- the checker battery asserts *completeness*: e.g.
-  `check-catalog.mjs` requires all 62 canonical Fowler names present exactly once
-  with full contract fields (`62/62` = green). This is the shippable-content
-  coverage gate.
-- **Eval / Nyquist coverage** -- behavior evals must cover each routing decision
-  and the negative seam; Pass@k / Pass^k reliability is computed across runs
-  (see below).
+**Requirements:** no line-coverage gate. Mutation score is the gate: Stryker 10.1.1 with `thresholds: { high: 100, low: 100, break: 100 }`, runner `muir-siryn-node-test`, `coverageAnalysis: 'perTest'`, TypeScript checker on (`tools/evals/stryker.base.ts`, `stryker.config.ts` for production code, `stryker.test-code.config.ts` for test code; the workspaces have the same trio). Phases may close below 100; a milestone may not.
 
-**View coverage:**
-```bash
-node .claude/skills/lz-refactor-workspace/eval-status.mjs   # eval run status
-```
+**Run:** CI only, via `.github/workflows/evals-mutation.yml` and `.github/workflows/workspace-mutation.yml` (matrix over workspace and `src`/`test-code` config, full runs, 60 minute timeout). Never run Stryker locally.
 
 ## Test Types
 
-**Structural / contract tests (unit-equivalent):**
-- Scope: the shipped Markdown -- leaf headings, `Use when:` selectors, required
-  sections, ts/js fences, README-row mirroring, cross-refs, ASCII/email/verbatim
-  hygiene. Deterministic, free, fast. Run these on every content change.
+**Unit tests:** pure functions and parsers in `tools/evals/*.test.ts`, `cycle-logs.test.ts`, `tools/check-variants.test.ts`.
 
-**Grader self-checks:**
-- Scope: the grading logic itself. `--selfcheck` on `grade-run.mjs` (and the
-  `selfcheck-code-review.mjs` guard). Run before trusting a grading run.
+**Check scripts (gates, not tests):** `tools/evals/check-cases.ts`, `check-skills.ts`, `check-citations.ts`, `check-provenance.ts`, `check-names.ts` and the workspace `tools/check-*.mjs` (catalog, kerievsky, gof, smells, crossrefs, hygiene, backing) read the real shipped tree and exit non-zero on a violation. Each has a `.test.ts` or selftest proving it can fail.
 
-**AI behavior evals (integration/e2e):**
-- Trigger evals: does the skill auto-activate for in-scope prompts and stay
-  silent on near-miss negatives (`trigger-eval.json`).
-- Behavior evals (EVL-02): does the coach name the correct next refactoring in
-  the correct layer without editing code. Graded by a **deterministic
-  pre-filter** (`grade-run.mjs`: `bestFit` / `candidateSet` / `layer` / `nodrive`
-  checks) with rationale-quality items delegated to an **LLM judge**, then merged
-  (`merge-judge.mjs`) before recomputing the summary.
-- E2E apply evals: run the skill against real repos and check the applied diff
-  preserved behavior (golden master / behavior baseline) and made the intended
-  change (`e2e-nx/run-e2e.mjs`, `e2e-angular/*`).
+**CI:** `.github/workflows/evals-check.yml` runs `check` on ubuntu and windows over Node.js 22, 24 and 26, and each workspace's `check` on Node.js 24; `names-check.yml` guards names. Actions are pinned by commit SHA.
 
-**Reliability metrics:** report **Pass@k** (>=1 of k runs fully passes) and
-**Pass^k** (all k pass) per eval and overall, for k = 1, 3, 5 and the run count.
-A run "fully passes" only when every expectation passes.
+**Skill evals:** `claude plugin eval` and slim `claude -p` run sets (`tools/evals/plugin-eval.ts`, `slim.ts`, `run-set.ts`) measure skill behavior; they spend money and run only with Lars's explicit approval, on both Opus 5.5 and Sonnet 5.5, from a packaged copy of `plugins/tddux`.
 
 ## Common Patterns
 
-**Deterministic-first grading (fail-closed):**
-```js
-// grade-run.mjs: refuse to emit a FINAL grading.json while judge items remain.
-function finalOutPath(outArg, judgeCount) {
-  return judgeCount > 0 ? path.join(path.dirname(outArg), "grading.preliminary.json") : outArg;
-}
-```
-The deterministic layer scores everything it can; anything requiring judgment is
-emitted as `passed: null` and MUST be resolved by the LLM judge + merge before a
-final verdict. `aggregate_benchmark.py` skips any run dir that still has only a
-preliminary file (never counts an unmerged run as a pass).
+**Async testing:** `test('...', async () => { assert.equal(await fn(), expected); });`.
 
-**Drift guards over stubbing:** self-checks re-read the canonical data files and
-assert code tables match them, so a rename or count change fails loudly:
-```js
-for (const e of doc.evals) {
-  assert(RUBRICS[e.id].length === e.expectations.length,
-    `eval ${e.id}: rubric/expectation count drift`);
-}
+**Error testing:**
+```typescript
+assert.throws(() => requireRecord([], 'thing'), /thing is not a JSON object/);
 ```
 
-**Fail-safe / fail-loud verification:** an unverifiable condition fails rather
-than passing silently -- e.g. `nodrive` fails when metrics are missing (fail-safe)
-and fails with explicit evidence when the metrics shape is unrecognized
-(fail-loud), never a silent pass.
-
-**Windows arm64 harness note:** the upstream skill-creator eval runner is broken
-on Windows (native `select`, trigger mis-detection); this repo vendors a
-native-fixed harness under the workspace `tools/`. Use the vendored scripts, not
-the upstream runner.
-
-## Approval Gate (process rule)
-
-Running behavior/trigger/e2e evals spends `claude -p` budget. **Do not RUN evals
-or trigger optimizations without explicit human approval.** Preparing eval sets,
-rubrics, and running the free deterministic checkers / `--selfcheck` is always
-fine; halt before any metered `claude -p` execution.
+**Authoring rules:** write the test first (red), see it fail for the right reason, then change code; add the new test file to the `check` script list; keep assertions on observable results, not internals; give each test one behavior.
 
 ---
 
-*Testing analysis: 2026-07-17*
+*Testing analysis: 2026-12-09*

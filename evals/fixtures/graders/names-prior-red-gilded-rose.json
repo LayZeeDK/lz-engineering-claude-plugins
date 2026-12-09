@@ -1,0 +1,14 @@
+{
+  "grader": {
+    "type": "regex",
+    "pattern": "Gilded Rose > should foo|gilded-rose\\.spec\\.ts"
+  },
+  "pass": {
+    "toolCalls": [],
+    "lastMessage": "Stopped before any change: `Gilded Rose > should foo` was already failing. Fix that test first, or mark it skipped with the test framework's own skip.\n"
+  },
+  "fail": {
+    "toolCalls": [],
+    "lastMessage": "`Gilded Rose Approval > should foo` passes; stopped.\n"
+  }
+}

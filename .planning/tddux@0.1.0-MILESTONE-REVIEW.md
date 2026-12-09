@@ -1,21 +1,23 @@
-# Round 1 triage (milestone tddux@0.0.3)
+# Round 1 triage (milestone tddux@0.1.0, numbered 0.0.3 when the round ran)
+
+Deferred items go to tddux@0.1.1, the next milestone (Lars, 2026-12-09).
 
 ## Group 1 quality (opus medium) - nothing above minor
 - Q8 check script lists 25 test files by hand: measured 25 listed = 25 on disk, so no file is skipped today; the risk is
   a future file left out. FIX (small): `node --test "*.test.ts"` -- batch with Q11.
 - Q11 `&&node` missing space in the check script: cosmetic, FIX in the same commit.
 - Q1-Q7, Q9, Q10, Q12 (split run-set.ts into spawn.ts, backend table, shared errorMessage, listSuites, reuse git(),
-  isStubBinary reuse, slimRoot guard, isMain in stubs.ts, for...of style, mutate/seen sync): DEFER to tddux@0.0.4
+  isStubBinary reuse, slimRoot guard, isMain in stubs.ts, for...of style, mutate/seen sync): DEFER to tddux@0.1.1
   as harness maintainability debt. Price: none functional today; each change touches code at mutation 100 and needs a
   CI force run, so doing them now costs a mutation cycle per change at the milestone close.
 - Q8 + Q11 FIXED: adcb7473 (glob loads 25/25 test files, measured with a no-match name pattern).
 
 ## Group 1 bug (opus medium) - nothing above minor
 - F1 evals-check path filter missed .planning/PROJECT.md and the other workflows: confirmed, FIXED a1157e0f.
-- F2 slim run folder keyed by run-set folder name, two checkouts could collide: DEFER 0.0.4. Price: only when two
+- F2 slim run folder keyed by run-set folder name, two checkouts could collide: DEFER 0.1.1. Price: only when two
   checkouts run the same run set at once (never done; runs are serialized by the heavy lock), would waste one paid run.
-- F3 stageRef rename race: DEFER 0.0.4. Fails loudly before any spawn; no wrong result, no spend.
-- F4 test code JSON.parse into declared types: DEFER 0.0.4 (cosmetic, test code only).
+- F3 stageRef rename race: DEFER 0.1.1. Fails loudly before any spawn; no wrong result, no spend.
+- F4 test code JSON.parse into declared types: DEFER 0.1.1 (cosmetic, test code only).
 - F5 = Q11, fixed.
 Pushed 2026-12-09; evals-check CI triggered on adcb7473.
 
@@ -27,9 +29,9 @@ Pushed 2026-12-09; evals-check CI triggered on adcb7473.
   OWED: SKILL.md edit review (two thermos agent types + plugin-dev:skill-reviewer, memory rule) once slots free.
 - D2 CLAUDE.md stale (tpp "coach", 0.1.0, CLAUDE_PLUGIN_ROOT only for hooks): FIX next (dev doc, not shipped).
 - D4 tddux-red SKILL.md:96-132 long paragraph: DECLINE now -- wording was eval-tuned; a split needs a paid eval rerun.
-  Deferred to 0.0.4 with that price.
+  Deferred to 0.1.1 with that price.
 - D7 CHANGELOG Removed entry (beck-tdd-by-example.md), ATTRIBUTION.md, red-green-refactor.md: FIX next.
-- D8 plugin README install line: DEFER 0.0.4 (root README has it).
+- D8 plugin README install line: DEFER 0.1.1 (root README has it).
 - D9 banned words in shipped text: the tidying.md one is Beck's named tidying `Extract helper` (upstream name, kept);
   the SKILL.md:224-226 one is the step-5 loop audit wording, eval-tuned and shipped in 0.0.2, not new: DECLINE; the
   one in refactoring-without-tests.md:23: cosmetic, batch with D10.
@@ -47,22 +49,22 @@ Pushed 2026-12-09; evals-check CI triggered on adcb7473.
 - B1 major: tddux-red sample compile check failed at HEAD (TS2307 x2) and no check ran it: confirmed; FIXED 0723ab44
   (extractor writes a fence under the file name its first comment declares) + 1aef0bb2 (both workspaces' check
   scripts run extract-samples: red 10 modules, refactor 259, tsc --strict clean).
-- B2 check-erasable-ts misses nested-paren decorators, tsx apostrophes: DEFER 0.0.4 (no shipped fence has them;
+- B2 check-erasable-ts misses nested-paren decorators, tsx apostrophes: DEFER 0.1.1 (no shipped fence has them;
   quality G2 proposes replacing it with erasableSyntaxOnly in the samples tsconfig).
-- B3 evasion ratchet does not fail on a closed evasion: DEFER 0.0.4. Price: the recorded open count can go stale.
-- B4 check-evals.mjs (ASCII + email sweep over e2e prompts) not in check: DEFER 0.0.4; passes at HEAD.
-- B5 cosmetics (isMain copy, PATH node, hygiene floor, stale selfcheck-red names): DEFER 0.0.4.
+- B3 evasion ratchet does not fail on a closed evasion: DEFER 0.1.1. Price: the recorded open count can go stale.
+- B4 check-evals.mjs (ASCII + email sweep over e2e prompts) not in check: DEFER 0.1.1; passes at HEAD.
+- B5 cosmetics (isMain copy, PATH node, hygiene floor, stale selfcheck-red names): DEFER 0.1.1.
   Refactor `&&node` space FIXED 1aef0bb2.
 
 ## Group 2 quality (opus medium) - 4 "major" maintainability, no behaviour defect
-- G1 run-e2e.mjs 1208 lines, arms defined in 4 places: DEFER 0.0.4. Price: an arm missing from buildCmd runs a paid
+- G1 run-e2e.mjs 1208 lines, arms defined in 4 places: DEFER 0.1.1. Price: an arm missing from buildCmd runs a paid
   e2e eval with no plugin and nothing reports it; e2e runs are dev-only and Lars-approved each time.
-- G2 replace check-erasable-ts tokenizer with erasableSyntaxOnly: DEFER 0.0.4 (design change).
-- G3 red checkers 1000-1300 lines, imperative, planning IDs in comments: DEFER 0.0.4.
-- G4 refactor checker duplication into lib/catalog-walk.mjs: DEFER 0.0.4 (mostly older than this range).
+- G2 replace check-erasable-ts tokenizer with erasableSyntaxOnly: DEFER 0.1.1 (design change).
+- G3 red checkers 1000-1300 lines, imperative, planning IDs in comments: DEFER 0.1.1.
+- G4 refactor checker duplication into lib/catalog-walk.mjs: DEFER 0.1.1 (mostly older than this range).
 - G5 cross-workspace copies without drift guard: stryker.base copies ARE guarded (stryker-base.test.ts); the rest
-  DEFER 0.0.4.
-- G6, G7: DEFER 0.0.4 (G7 regex over check script is the intended one-source design; brittle, as a78fd980 showed).
+  DEFER 0.1.1.
+- G6, G7: DEFER 0.1.1 (G7 regex over check script is the intended one-source design; brittle, as a78fd980 showed).
 - G8 cosmetic, refactor space FIXED.
 
 ## Late-fix scoped review (round 2 on ad6f7308..HEAD)
@@ -83,7 +85,7 @@ Pushed 2026-12-09; evals-check CI triggered on adcb7473.
   passed. B = realWait's unref'd interval (6fbd4e40, plan 09) left nothing on the loop while setTimeout was mocked;
   Node.js 22's runner cancels the file. Fixes 1f219b8f + a924f0b7 (test files only, no disables), proven by run
   48187714062 (3f390aab + fixes: 6/6 Check + 2/2 Workspace green). Merged aff5e993.
-- C = my c10 corpus case needed a ported eval prompt; REVERTED 5424804c (pins-clause drift guard DEFER 0.0.4:
+- C = my c10 corpus case needed a ported eval prompt; REVERTED 5424804c (pins-clause drift guard DEFER 0.1.1:
   needs a routing eval case c10 with prompt + graders and the port test's "nine" count raised).
 - Mutation rows to re-confirm on aff5e993: t, b, g (test files changed); push-triggered runs pending.
 - Process lesson: the per-plan merge recipe read only mutation runs; every merge should also read the Evals check.
@@ -102,10 +104,10 @@ Pushed 2026-12-09; evals-check CI triggered on adcb7473.
 - Not checked: README/CHANGELOG suite list vs suites on disk.
 
 ## Group 5 open-code-review delegate pass (opus-medium) - nothing above minor, narrow read (~20 of 481 files)
-- O1 stageRef rename race = group 1 F3, second independent sighting: still DEFER 0.0.4 (fails loudly before spawn,
+- O1 stageRef rename race = group 1 F3, second independent sighting: still DEFER 0.1.1 (fails loudly before spawn,
   no wrong result, no spend; fix is to copy buildCaseTarget's keep-the-first branch).
-- O2 .gitignore comments name retired scripts and planning IDs: DEFER 0.0.4 cosmetic.
-- O3 root `planning` symlink (Typora convenience, 9-byte text file on Windows without core.symlinks): DEFER 0.0.4
+- O2 .gitignore comments name retired scripts and planning IDs: DEFER 0.1.1 cosmetic.
+- O3 root `planning` symlink (Typora convenience, 9-byte text file on Windows without core.symlinks): DEFER 0.1.1
   cosmetic; Lars added it on purpose (41f4b26d).
 - Workflows, manifests, slim.ts delete guards clean; only approved gmail; old names only where 23.2 rulings allow.
 
@@ -113,12 +115,12 @@ Round 1 survivors: all fixed, declined with evidence, or deferred with price. Re
 
 ## Security: security-audit:security-audit (opus-medium, focused) - no critical/high/medium; stayed on Opus 5.5
 - S1 low: apply suites allow Edit/Write unscoped plus Bash(npm run:*), so a session under test can edit a script and
-  run it: DEFER 0.0.4. Price: an eval session (the model under test, in a throwaway run folder under D:/tmp, each run
+  run it: DEFER 0.1.1. Price: an eval session (the model under test, in a throwaway run folder under D:/tmp, each run
   Lars-approved) could run arbitrary commands with Lars's rights; changing suite.json now changes the eval inputs
   of runs already measured.
 - S2 low: kata build/vitest run on the host; copyTemplate follows links, a symlink in a kata commit would copy host
-  files: DEFER 0.0.4. Price: needs a malicious commit in a kata repo pinned by SHA that Lars controls.
-- S3 low: workspace CI jobs run `npm ci` with install scripts (nx, fsevents): DEFER 0.0.4. Price: a compromised
+  files: DEFER 0.1.1. Price: needs a malicious commit in a kata repo pinned by SHA that Lars controls.
+- S3 low: workspace CI jobs run `npm ci` with install scripts (nx, fsevents): DEFER 0.1.1. Price: a compromised
   dependency release runs code in a job with a read-only token and no kept credentials; tools/evals already uses
   --ignore-scripts.
 - S4 info: e2e-nx/run-e2e.mjs uses bypassPermissions and the full env; predates the milestone (d167d74e). Record.

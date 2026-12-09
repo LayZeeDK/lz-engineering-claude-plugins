@@ -783,7 +783,7 @@ Plans:
 - [x] 23.2.1-12-PLAN.md -- Windows-only remainder, after Lars chooses how (D-13 checkpoint) (wave 6)
 - [x] 23.2.1-13-PLAN.md -- break 100 in the three bases, overrides dropped, workflow trigger and cache fixes, final gate on both workflows (wave 7)
 
-### Phase 999.1: tddux@0.0.4 -- tddux-audit, tddux-review and explain-on-demand; agent-loop cost and speed (BACKLOG)
+### Phase 999.1: tddux@0.1.1 -- tddux-audit, tddux-review and explain-on-demand; agent-loop cost and speed (BACKLOG)
 
 **Goal:** Add `/tddux:tddux-audit` and `/tddux:tddux-review` skills on the lz-oop pattern (read-only, route-only
 SKILL.md plus auditor/reviewer agents used when the session wrote the code), carry explain-on-demand either inside them

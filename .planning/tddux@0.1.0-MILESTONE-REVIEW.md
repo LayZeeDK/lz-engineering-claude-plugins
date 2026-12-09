@@ -2,6 +2,41 @@
 
 Deferred items go to tddux@0.1.1, the next milestone (Lars, 2026-12-09).
 
+## Commit hashes after the 2026-12-09 reword
+
+Lars, 2026-12-09, verbatim: "Reword and force-push". The phase 23.2.1 close commit had the subject
+"docs(22.1): complete the phase and move to Phase 23"; `git filter-branch --msg-filter` gave it the subject below and
+force-pushed the branch. Every commit from it to the branch head got a new hash with an identical tree. This record
+and STATE.md quote the old hashes; this table maps them.
+
+| Old | New | Subject |
+|---|---|---|
+| `9b69a578` | `dd6d1f5b` | docs(roadmap): put test-runner coverage for tddux-red in backlog 999.3 |
+| `17079c36` | `44622c96` | docs: record the 0.1.0 renumbering and the Muir tiers in STATE |
+| `30df9d80` | `6fe36628` | docs: start the upstream filing record for muirjs/muir |
+| `d1c4406c` | `05c7e46b` | build(mutation): turn on Muir's extended and experimental mutators |
+| `9a9d24d4` | `97560edb` | docs: number the next milestone tddux@0.1.1 |
+| `c8752553` | `e94e4678` | chore(release)!: number the TDDux release 0.1.0 instead of 0.0.3 |
+| `777889eb` | `71e4f4b1` | docs(23.2.1): record Lars's rulings on D-04, D-05 and D-06 |
+| `f73e0992` | `2620a0da` | docs: record the tddux@0.0.3 milestone review round |
+| `37d24cbe` | `39be3f96` | merge: bring the deterministic Windows hold in the template build test |
+| `3cfab06e` | `aed9a326` | test(evals): hold the half-built folder as this process's working directory |
+| `aff5e993` | `96516991` | merge: bring the Evals check fixes (Windows x64 SystemRoot, Node.js 22 event loop) |
+| `a924f0b7` | `56c07da0` | test(evals): keep the event loop open while the slim tests wait |
+| `1f219b8f` | `f1f1ffd1` | test(evals): start the tar-cannot-start child with a real SystemRoot |
+| `5424804c` | `a5fef9e2` | revert(red-workspace): take routing case c10 back out of the corpus |
+| `c177f87f` | `0ff49512` | test(red-workspace): pin the "tests for working code" ask to tddux-red |
+| `3f390aab` | `141f821b` | docs(tddux): route an untested target to the refactor step in the shared seam |
+| `1aef0bb2` | `6db2549d` | build(workspaces): run the sample compile check in both check scripts |
+| `0723ab44` | `ed25bc5f` | fix(red-workspace): compile a test fence against the module fence it imports |
+| `a78fd980` | `d1eb083c` | fix(evals): list the test files again, Stryker reads them from check |
+| `5963a23d` | `972d7714` | docs: record the shared cycle reference and ATTRIBUTION.md in the changelog |
+| `14eee9cd` | `1fac35b4` | docs: match the green step's test scope and Beck's publication year |
+| `a2b46a2b` | `8dac7884` | docs(tddux): route pin requests to the red step in every routing table |
+| `adcb7473` | `277b7070` | build(evals): run every test file by glob in the check script |
+| `a1157e0f` | `d937818c` | ci(evals): run the evals check when workflows or PROJECT.md change |
+| `ad6f7308` | `2fd0209f` | docs(23.2.1): complete the phase and move to the milestone close |
+
 ## Group 1 quality (opus medium) - nothing above minor
 - Q8 check script lists 25 test files by hand: measured 25 listed = 25 on disk, so no file is skipped today; the risk is
   a future file left out. FIX (small): `node --test "*.test.ts"` -- batch with Q11.

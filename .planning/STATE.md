@@ -178,7 +178,10 @@ it. 4: OK 5: OK"):
   core (srvx pair, apply-lz-red pair, apply-lz-tpp trio, apply-lz-refactor pair) plus the six doing suites, 21.74 USD
   a tree, 43.48 both, 47.83 with 10%, cap 51 USD; triggers, renames and the rest go to separate runs later.
   Lars, 2026-12-01, verbatim: "1: OK". Plan 08's Task 1 run set (option C, 65b928d0) is superseded by this design.
-Last activity: 2026-12-09 -- Lars's rulings applied: milestone renumbered tddux@0.1.0 (c8752553), next milestone
+Last activity: 2026-12-09 -- Commit ad6f7308 reworded to "docs(23.2.1): complete the phase and move to the milestone
+  close" and the branch force-pushed (Lars: "Reword and force-push"); the hashes quoted below are from before the
+  rewrite, mapped to the new ones in .planning/tddux@0.1.0-MILESTONE-REVIEW.md, "Commit hashes after the 2026-12-09
+  reword". Earlier: Lars's rulings applied: milestone renumbered tddux@0.1.0 (c8752553), next milestone
   tddux@0.1.1 (9a9d24d4), D-04 OK, D-05 (.mjs scripts to the quality bar) deferred to a milestone after the repo
   transfer, D-06 Muir extended + experimental mutators on in all three src configs (d1c4406c; 12 new mutants, 11
   detected, 1 equivalent ListenerOnce disabled with its reason) and feedback in .planning/upstream-filings/

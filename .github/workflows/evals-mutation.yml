@@ -18,7 +18,8 @@ on:
       - '.claude/skills/tddux-red-workspace/e2e-rgr-routing/prompts/**'
       - '.claude/skills/tddux-red-workspace/stryker.base.ts'
       - '.claude/skills/tddux-refactor-workspace/stryker.base.ts'
-      - '.claude/skills/*-workspace/tools/lib/scaffold-phrases.mjs'
+      - '.claude/skills/*-workspace/tools/lib/scaffold-phrases.ts'
+      - '.claude/skills/*-workspace/tools/lib/scaffold-phrases.test.ts'
       - '.claude/skills/*-workspace/tools/lib/section-body.mjs'
       - '.claude/skills/*-workspace/extract-samples.mjs'
       - '.claude/skills/*-workspace/check-evals.mjs'
@@ -111,7 +112,8 @@ jobs:
             .planning/REQUIREMENTS.md '.planning/milestones/*-REQUIREMENTS.md' '.claude/skills/*-workspace/evals/*' \
             .claude/skills/tddux-red-workspace/tools .claude/skills/tddux-red-workspace/e2e-rgr-routing/prompts \
             .claude/skills/tddux-red-workspace/stryker.base.ts .claude/skills/tddux-refactor-workspace/stryker.base.ts \
-            '.claude/skills/*-workspace/tools/lib/scaffold-phrases.mjs' '.claude/skills/*-workspace/tools/lib/section-body.mjs' \
+            '.claude/skills/*-workspace/tools/lib/scaffold-phrases.ts' '.claude/skills/*-workspace/tools/lib/scaffold-phrases.test.ts' \
+            '.claude/skills/*-workspace/tools/lib/section-body.mjs' \
             '.claude/skills/*-workspace/extract-samples.mjs' '.claude/skills/*-workspace/check-evals.mjs' \
             '.claude/skills/*-workspace/tsconfig.json' '.claude/skills/*-workspace/tsconfig.tools.json' \
             '.claude/skills/*-workspace/stryker.config.ts' '.claude/skills/*-workspace/stryker.test-code.config.ts' \

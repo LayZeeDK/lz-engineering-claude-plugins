@@ -8,7 +8,7 @@
   "description": "NON-shipped compile + completeness gate for the tddux-red RED references (SEL/STR/NAME). Not part of the shipped plugin; the shipped skill stays dependency-free Markdown.",
   "scripts": {
     "typecheck": "node extract-samples.mjs",
-    "check": "tsc -p tsconfig.tools.json && node --test cycle-logs.test.ts tools/check-variants.test.ts && node ../tddux-refactor-workspace/tools/check-no-new-js.ts && node tools/provenance-honesty.selftest.mjs && node tools/row-guards.selftest.mjs && node tools/package-links.selftest.mjs && node tools/check-red-references.mjs && node tools/check-rgr-routing.selftest.mjs && node tools/check-rgr-routing.mjs && node tools/check-rgr-routing.evasions.mjs && node tools/check-variants.ts build && node tools/check-variants.ts && node selfcheck-routing.mjs && node extract-samples.mjs && node check-evals.mjs",
+    "check": "tsc -p tsconfig.tools.json && node --test cycle-logs.test.ts tools/check-variants.test.ts tools/lib/scaffold-phrases.test.ts && node ../tddux-refactor-workspace/tools/check-no-new-js.ts && node tools/provenance-honesty.selftest.mjs && node tools/row-guards.selftest.mjs && node tools/package-links.selftest.mjs && node tools/check-red-references.mjs && node tools/check-rgr-routing.selftest.mjs && node tools/check-rgr-routing.mjs && node tools/check-rgr-routing.evasions.mjs && node tools/check-variants.ts build && node tools/check-variants.ts && node selfcheck-routing.mjs && node extract-samples.mjs && node check-evals.mjs",
     "check:evasions": "node tools/check-rgr-routing.evasions.mjs"
   },
   "devDependencies": {

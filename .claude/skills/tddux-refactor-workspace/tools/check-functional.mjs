@@ -42,7 +42,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { githubSlug } from "./lib/github-slug.mjs";
 import { collectH1Lines } from "./lib/heading-scan.mjs";
-import { SCAFFOLD_RES } from "./lib/scaffold-phrases.mjs";
+import { scaffoldPatterns } from "./lib/scaffold-phrases.ts";
 import { sectionBody } from "./lib/section-body.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -394,7 +394,7 @@ for (const spec of LEAVES) {
   }
 
   // No draft-scaffolding phrases.
-  for (const re of SCAFFOLD_RES) {
+  for (const re of scaffoldPatterns) {
     if (re.test(leaf.text)) {
       missing.push(`scaffolding phrase ${re}`);
     }

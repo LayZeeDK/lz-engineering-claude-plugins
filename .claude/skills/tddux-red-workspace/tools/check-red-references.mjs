@@ -32,9 +32,9 @@
 // Surviving additions from quick-260728-j9m, both still PURELY ADDITIVE:
 //   - `absent` accepts EITHER a single guard object or an ARRAY of them, so one file can carry several
 //     no-stale-text guards, each independently reported under its own label.
-//   - An OPTIONAL per-entry `scaffoldExempt` array filters SCAFFOLD_RES for that entry only, for a file
+//   - An OPTIONAL per-entry `scaffoldExempt` array filters scaffoldPatterns for that entry only, for a file
 //     where one of those words is a genuine domain term rather than a draft marker. No entry sets it
-//     today; the shared phrase list in lib/scaffold-phrases.mjs stays untouched, because the
+//     today; the shared phrase list in lib/scaffold-phrases.ts stays untouched, because the
 //     tddux-refactor battery imports it too and an exemption must never reach another file.
 //
 // Revised in quick-260728-wev, again extended IN PLACE (no sibling checker). That task's acceptance
@@ -81,7 +81,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { SCAFFOLD_RES } from "./lib/scaffold-phrases.mjs";
+import { scaffoldPatterns } from "./lib/scaffold-phrases.ts";
 import { findBookCitedAsOwned } from "./lib/provenance-honesty.mjs";
 import { ROW_SCOPED_GUARDS, RETIRED_LABELS } from "./lib/row-guards.mjs";
 import { scanTables } from "./lib/pipe-table.mjs";
@@ -115,7 +115,7 @@ const readOrEmpty = (file) => (fs.existsSync(file) ? fs.readFileSync(file, "utf8
 // entry sets it to the skill root so the checker reaches the router at the tree root.
 // absent accepts a single guard object OR an array of them (j9m): the DEL-7 sweep needs several
 // no-stale-text guards on one file, and an array keeps them independently reported and named.
-// scaffoldExempt = optional array of SCAFFOLD_RES patterns to skip FOR THIS ENTRY ONLY, for a file
+// scaffoldExempt = optional array of scaffoldPatterns patterns to skip FOR THIS ENTRY ONLY, for a file
 // where one of those words is a genuine domain term rather than a draft marker.
 // labelPrefix = optional string prepended to this entry's AUTO-GENERATED labels (exists / fence /
 // scaffold), so a wholly NEW surface can be attributed as new work the same way its hand-written
@@ -454,7 +454,7 @@ for (const spec of FILES) {
   // Per-entry scaffold exemptions (j9m): filter the SHARED phrase list for this entry only, never
   // edit it. An exempt pattern is one whose word is a genuine domain term in that specific document.
   const scaffoldExempt = spec.scaffoldExempt ?? [];
-  const scaffoldRes = SCAFFOLD_RES.filter(
+  const scaffoldRes = scaffoldPatterns.filter(
     (re) => !scaffoldExempt.some((exempt) => exempt.source === re.source && exempt.flags === re.flags)
   );
   const scaffold = scaffoldRes.find((re) => re.test(text));

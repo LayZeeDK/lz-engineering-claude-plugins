@@ -12,7 +12,6 @@
 .claude/skills/tddux-red-workspace/tools/lib/provenance-honesty.mjs
 .claude/skills/tddux-red-workspace/tools/lib/routing-parse.mjs
 .claude/skills/tddux-red-workspace/tools/lib/row-guards.mjs
-.claude/skills/tddux-red-workspace/tools/lib/scaffold-phrases.mjs
 .claude/skills/tddux-red-workspace/tools/lib/section-body.mjs
 .claude/skills/tddux-red-workspace/tools/package-links.selftest.mjs
 .claude/skills/tddux-red-workspace/tools/provenance-honesty.selftest.mjs
@@ -35,6 +34,5 @@
 .claude/skills/tddux-refactor-workspace/tools/check-smells.mjs
 .claude/skills/tddux-refactor-workspace/tools/lib/github-slug.mjs
 .claude/skills/tddux-refactor-workspace/tools/lib/heading-scan.mjs
-.claude/skills/tddux-refactor-workspace/tools/lib/scaffold-phrases.mjs
 .claude/skills/tddux-refactor-workspace/tools/lib/section-body.mjs
 .claude/skills/tddux-refactor-workspace/tools/verify-scaffold.mjs

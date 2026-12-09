@@ -19,7 +19,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { SCAFFOLD_RES } from "./lib/scaffold-phrases.mjs";
+import { scaffoldPatterns } from "./lib/scaffold-phrases.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // tools -> tddux-refactor-workspace -> skills -> .claude -> repo root
@@ -110,7 +110,7 @@ for (const spec of FILES) {
     report(hit, `${spec.name}: ${topic.label}`, hit ? "" : "topic token absent");
   }
 
-  const scaffold = SCAFFOLD_RES.find((re) => re.test(text));
+  const scaffold = scaffoldPatterns.find((re) => re.test(text));
   report(!scaffold, `${spec.name}: no scaffold phrase`, scaffold ? `matches ${scaffold}` : "");
 }
 

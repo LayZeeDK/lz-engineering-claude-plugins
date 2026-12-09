@@ -61,10 +61,16 @@ interface CopyGroup {
 
 const groups: readonly CopyGroup[] = [
   {
-    name: 'scaffold-phrases.mjs',
-    paths: [`${red}/tools/lib/scaffold-phrases.mjs`, `${refactor}/tools/lib/scaffold-phrases.mjs`],
+    name: 'scaffold-phrases.ts',
+    paths: [`${red}/tools/lib/scaffold-phrases.ts`, `${refactor}/tools/lib/scaffold-phrases.ts`],
     shared: whole,
-    probes: ['Single source of truth'],
+    probes: ['export const scaffoldPatterns'],
+  },
+  {
+    name: 'scaffold-phrases.test.ts',
+    paths: [`${red}/tools/lib/scaffold-phrases.test.ts`, `${refactor}/tools/lib/scaffold-phrases.test.ts`],
+    shared: whole,
+    probes: ['scaffoldPatterns'],
   },
   {
     name: 'tsconfig.json',

@@ -143,7 +143,29 @@ Plans:
   3. Each open evasion (F2/OPEN-10 description ownership, F4/OPEN-12, F5 with M14b, OPEN-8b, 8c, 8e and 8f, reviewer-B finding 1) is caught by the gate or recorded as a ceiling the gate cannot reach, with the reason, and the evasion suite's recorded open count matches what it measures.
   4. A routing eval case pins the "pins" clause of routing branch (a): it has a prompt and graders, the port test's case count includes it, and removing the clause from the `tddux-tpp` `SKILL.md` in a scratch copy turns the gate red.
 
-**Plans**: TBD
+**Plans:** 7 plans
+
+Plans:
+**Wave 1**
+- [ ] 25-01-PLAN.md -- before-port captures (D-01, D-14); shared files ported in both workspaces; layout guard; sharded Workspace mutation matrix (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 25-02-PLAN.md -- PORT-04: reference-checker libraries and selftests to TypeScript; check-red-references split into tools/red-references/ (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 25-03-PLAN.md -- PORT-04: routing-parse split into tools/lib/routing/, gate split into tools/routing-gate/; closes OPEN-8e, OPEN-8f (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 25-04-PLAN.md -- evasion suite to TypeScript with an injected gate runner and tests (wave 4)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 25-05-PLAN.md -- PORT-04: grade-routing split into tools/grading/ (self-check flag removed); selfcheck and builders ported; after-port captures (wave 5)
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 25-06-PLAN.md -- GATE-02: one rule per open evasion, paraphrase ceilings, empty-label shape rule, reviewer-B record (wave 6)
+
+**Wave 7** *(blocked on Wave 6 completion)*
+- [ ] 25-07-PLAN.md -- GATE-03: routing case c10, coverage floors, pins-clause removal entries (wave 7)
 
 ### Phase 26: Refactor workspace port
 

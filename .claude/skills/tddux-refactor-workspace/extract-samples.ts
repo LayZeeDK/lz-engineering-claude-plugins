@@ -6,7 +6,7 @@
 // Fences whose info string carries "ignore" (e.g. ```ts ignore) are skipped and counted.
 // Node builtins only; the sole dependency is the pinned `typescript` (global tsc 6.0.3 also
 // works via PATH). Throwaway checker idiom, mirrors tools/verify-scaffold.mjs. Run from anywhere:
-//   node .claude/skills/tddux-refactor-workspace/extract-samples.mjs
+//   node .claude/skills/tddux-refactor-workspace/extract-samples.ts
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,20 +15,26 @@ import { spawnSync } from "node:child_process";
 const here = path.dirname(fileURLToPath(import.meta.url));
 // tddux-refactor-workspace -> skills -> .claude -> repo root
 const repoRoot = path.resolve(here, "..", "..", "..");
-const REFERENCES = path.join(repoRoot, "plugins", "tddux", "skills", "tddux-refactor", "references");
+const references = path.join(repoRoot, "plugins", "tddux", "skills", "tddux-refactor", "references");
 // Walk ALL catalogs (fowler, kerievsky, gof, extra-patterns); namespace sample filenames by catalog
 // so a slug that coincides across catalogs cannot silently overwrite another's sample module (false
 // green -- e.g. gof factory-method vs extra factory). walkMd's .md filter also picks up *-walkthrough.md.
-const CATALOGS = [
-  { dir: path.join(REFERENCES, "refactorings-catalog"), prefix: "fowler" },
-  { dir: path.join(REFERENCES, "pattern-refactorings-catalog"), prefix: "kerievsky" },
-  { dir: path.join(REFERENCES, "patterns-catalog"), prefix: "gof" },
-  { dir: path.join(REFERENCES, "extra-patterns-catalog"), prefix: "extra" },
-  { dir: path.join(REFERENCES, "functional-catalog"), prefix: "functional" },
+const catalogs = [
+  { dir: path.join(references, "refactorings-catalog"), prefix: "fowler" },
+  { dir: path.join(references, "pattern-refactorings-catalog"), prefix: "kerievsky" },
+  { dir: path.join(references, "patterns-catalog"), prefix: "gof" },
+  { dir: path.join(references, "extra-patterns-catalog"), prefix: "extra" },
+  { dir: path.join(references, "functional-catalog"), prefix: "functional" },
 ];
-const SAMPLES = path.join(here, "samples");
+const samples = path.join(here, "samples");
 
-const isDir = (p) => {
+interface Fence {
+  readonly lang: string;
+  readonly rest: readonly string[];
+  readonly code: string;
+}
+
+const isDir = (p: string): boolean => {
   try {
     return fs.statSync(p).isDirectory();
   } catch {
@@ -36,8 +42,8 @@ const isDir = (p) => {
   }
 };
 
-const walkMd = (dir) => {
-  const out = [];
+const walkMd = (dir: string): string[] => {
+  const out: string[] = [];
 
   if (!isDir(dir)) {
     return out;
@@ -58,11 +64,11 @@ const walkMd = (dir) => {
 
 // Split a Markdown source into its fenced code blocks. Each fence is {lang, rest, code}
 // where `lang` is the first info-string token (lowercased) and `rest` the remaining tokens.
-const extractFences = (text) => {
+const extractFences = (text: string): { readonly fences: readonly Fence[]; readonly unterminated: boolean } => {
   const lines = text.split(/\r?\n/);
-  const fences = [];
-  let open = null;
-  let body = [];
+  const fences: Fence[] = [];
+  let open: Omit<Fence, "code"> | null = null;
+  let body: string[] = [];
 
   for (const line of lines) {
     // CommonMark allows a fence marker to be indented up to 3 spaces (open and close alike).
@@ -70,7 +76,7 @@ const extractFences = (text) => {
 
     if (m) {
       if (open === null) {
-        const info = m[1].trim();
+        const info = String(m[1]).trim();
         const tokens = info.length ? info.split(/\s+/) : [];
         open = { lang: (tokens[0] || "").toLowerCase(), rest: tokens.slice(1).map((t) => t.toLowerCase()) };
         body = [];
@@ -95,17 +101,17 @@ const extractFences = (text) => {
 };
 
 // Fresh samples dir each run so a deleted fence never leaves a stale module behind.
-if (isDir(SAMPLES)) {
-  fs.rmSync(SAMPLES, { recursive: true, force: true });
+if (isDir(samples)) {
+  fs.rmSync(samples, { recursive: true, force: true });
 }
 
-fs.mkdirSync(SAMPLES, { recursive: true });
+fs.mkdirSync(samples, { recursive: true });
 
 let extracted = 0;
 let skipped = 0;
-const written = [];
+const written: string[] = [];
 
-for (const { dir, prefix } of CATALOGS) {
+for (const { dir, prefix } of catalogs) {
   for (const file of walkMd(dir)) {
     const leaf = path.basename(file, ".md");
 
@@ -143,7 +149,7 @@ for (const { dir, prefix } of CATALOGS) {
 
       // Namespace by catalog so a Kerievsky slug never overwrites a Fowler sample module.
       const outName = `${prefix}-${leaf}-${n}.ts`;
-      fs.writeFileSync(path.join(SAMPLES, outName), code, "utf8");
+      fs.writeFileSync(path.join(samples, outName), code, "utf8");
       written.push(outName);
       extracted++;
     }
@@ -154,7 +160,7 @@ console.log(`extract-samples: ${extracted} module(s) extracted, ${skipped} fence
 
 if (extracted === 0) {
   // ponytail: `tsc -p` errors ("No inputs were found") on an empty include set, so an empty
-  // catalog would false-RED. Nothing to compile == vacuously strict-clean; report GREEN.
+  // catalog would false-RED. With nothing to compile there is nothing to fail; report GREEN.
   console.log("SUMMARY: FWL-04 GREEN -- 0 modules to compile (empty-catalog baseline)");
   process.exit(0);
 }

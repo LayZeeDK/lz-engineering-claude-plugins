@@ -447,7 +447,7 @@ verdict.
 ```
 npm --prefix .claude/skills/tddux-red-workspace run check
 npm --prefix .claude/skills/tddux-refactor-workspace run check
-node .claude/skills/tddux-red-workspace/extract-samples.mjs
+node .claude/skills/tddux-red-workspace/extract-samples.ts
 node .claude/skills/tddux-red-workspace/check-evals.ts
 node .claude/skills/tddux-red-workspace/variants/build-variants.mjs
 node .claude/skills/tddux-red-workspace/selfcheck-routing.mjs

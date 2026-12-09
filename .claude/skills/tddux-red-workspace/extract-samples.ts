@@ -7,7 +7,7 @@
 // Node builtins only; the sole compile dependency is the pinned `typescript` (global tsc 6.0.3 also
 // works via PATH), plus a local `vitest` devDep so bundler resolution finds the vitest types the
 // example fences import. Throwaway checker idiom. Run from anywhere:
-//   node .claude/skills/tddux-red-workspace/extract-samples.mjs
+//   node .claude/skills/tddux-red-workspace/extract-samples.ts
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,15 +18,21 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..", "..");
 // tddux-red references are FLAT files directly under one dir (no catalog subdirs). walkMd recurses,
 // so this single root covers the flat refs plus the testing-stance/ subdir stubs.
-const REFERENCES = path.join(repoRoot, "plugins", "tddux", "skills", "tddux-red", "references");
+const references = path.join(repoRoot, "plugins", "tddux", "skills", "tddux-red", "references");
 // The SKILL.md coach procedure carries the VIT-02 worked example. SKILL.md sits at the skill root
-// (parent of references/), so walkMd(REFERENCES) never reaches it; prepend it to the walk. Its
+// (parent of references/), so walkMd(references) never reaches it; prepend it to the walk. Its
 // basename is "SKILL" (not "readme"), so it passes the README-skip guard; a ts fence extracts as
 // SKILL-1.ts, or under the file name its first comment line declares.
-const SKILL_MD = path.join(repoRoot, "plugins", "tddux", "skills", "tddux-red", "SKILL.md");
-const SAMPLES = path.join(here, "samples");
+const skillMd = path.join(repoRoot, "plugins", "tddux", "skills", "tddux-red", "SKILL.md");
+const samples = path.join(here, "samples");
 
-const isDir = (p) => {
+interface Fence {
+  readonly lang: string;
+  readonly rest: readonly string[];
+  readonly code: string;
+}
+
+const isDir = (p: string): boolean => {
   try {
     return fs.statSync(p).isDirectory();
   } catch {
@@ -34,8 +40,8 @@ const isDir = (p) => {
   }
 };
 
-const walkMd = (dir) => {
-  const out = [];
+const walkMd = (dir: string): string[] => {
+  const out: string[] = [];
 
   if (!isDir(dir)) {
     return out;
@@ -56,11 +62,11 @@ const walkMd = (dir) => {
 
 // Split a Markdown source into its fenced code blocks. Each fence is {lang, rest, code}
 // where `lang` is the first info-string token (lowercased) and `rest` the remaining tokens.
-const extractFences = (text) => {
+const extractFences = (text: string): { readonly fences: readonly Fence[]; readonly unterminated: boolean } => {
   const lines = text.split(/\r?\n/);
-  const fences = [];
-  let open = null;
-  let body = [];
+  const fences: Fence[] = [];
+  let open: Omit<Fence, "code"> | null = null;
+  let body: string[] = [];
 
   for (const line of lines) {
     // CommonMark allows a fence marker to be indented up to 3 spaces (open and close alike).
@@ -68,7 +74,7 @@ const extractFences = (text) => {
 
     if (m) {
       if (open === null) {
-        const info = m[1].trim();
+        const info = String(m[1]).trim();
         const tokens = info.length ? info.split(/\s+/) : [];
         open = { lang: (tokens[0] || "").toLowerCase(), rest: tokens.slice(1).map((t) => t.toLowerCase()) };
         body = [];
@@ -93,17 +99,17 @@ const extractFences = (text) => {
 };
 
 // Fresh samples dir each run so a deleted fence never leaves a stale module behind.
-if (isDir(SAMPLES)) {
-  fs.rmSync(SAMPLES, { recursive: true, force: true });
+if (isDir(samples)) {
+  fs.rmSync(samples, { recursive: true, force: true });
 }
 
-fs.mkdirSync(SAMPLES, { recursive: true });
+fs.mkdirSync(samples, { recursive: true });
 
 let extracted = 0;
 let skipped = 0;
-const written = [];
+const written: string[] = [];
 
-for (const file of [SKILL_MD, ...walkMd(REFERENCES)]) {
+for (const file of [skillMd, ...walkMd(references)]) {
   const leaf = path.basename(file, ".md");
 
   if (leaf.toLowerCase() === "readme") {
@@ -142,15 +148,15 @@ for (const file of [SKILL_MD, ...walkMd(REFERENCES)]) {
     // A fence whose first line names its file (`// sum-of.ts -- ...`) is written under that name in a
     // folder of its own Markdown file, so a test fence's `./sum-of` import resolves to the module fence.
     const declared = code.match(/^\/\/ ([a-z0-9][a-z0-9.-]*)\.ts\b/);
-    const outName = declared ? `${leaf}/${declared[1]}.ts` : `${leaf}-${n}.ts`;
+    const outName = declared ? `${leaf}/${String(declared[1])}.ts` : `${leaf}-${n}.ts`;
 
     if (written.includes(outName)) {
       console.log(`SUMMARY: RED-SAMPLES RED -- two fences in ${path.relative(repoRoot, file)} declare ${outName}`);
       process.exit(1);
     }
 
-    fs.mkdirSync(path.dirname(path.join(SAMPLES, outName)), { recursive: true });
-    fs.writeFileSync(path.join(SAMPLES, outName), code, "utf8");
+    fs.mkdirSync(path.dirname(path.join(samples, outName)), { recursive: true });
+    fs.writeFileSync(path.join(samples, outName), code, "utf8");
     written.push(outName);
     extracted++;
   }

@@ -107,8 +107,8 @@ const groups: readonly CopyGroup[] = [
   // The header, scan roots and sample naming are per workspace; the fs walk, fence extraction and tsc run are not.
   // The tail differs only in its comments and the workspace's summary label.
   {
-    name: 'extract-samples.mjs',
-    paths: [`${red}/extract-samples.mjs`, `${refactor}/extract-samples.mjs`],
+    name: 'extract-samples.ts',
+    paths: [`${red}/extract-samples.ts`, `${refactor}/extract-samples.ts`],
     shared: (text) =>
       [
         region(text, 'const isDir', 'let extracted = 0;'),

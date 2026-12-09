@@ -613,6 +613,13 @@ const args = process.argv.slice(2);
 const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;
 const listOnly = args.includes("--list");
 
+// RULE 1 again -- an --only that names no entry (a typo, a renamed id, or no id at all) visits
+// nothing, and a run that checks nothing must never read as a pass.
+if (args.includes("--only") && ![...EVASIONS, ...STAY_GREEN].some((e) => e.id === only)) {
+  console.log(`SUMMARY: EVASIONS RED -- --only ${only ?? "(no id)"} names no entry; nothing was run`);
+  process.exit(1);
+}
+
 // RULE 7 -- every entry's shape is checked before any mode runs, so no mode can skip it.
 const shapeProblems = [];
 

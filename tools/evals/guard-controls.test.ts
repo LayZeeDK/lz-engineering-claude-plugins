@@ -1,0 +1,158 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+const repo = join(import.meta.dirname, '..', '..');
+const tools = '.claude/skills/tddux-red-workspace/tools';
+const evasions = `${tools}/check-rgr-routing.evasions.mjs`;
+const m14Caught = 'verdict: "caught",\n    expect: "beck-seam",';
+const m14bOpen = 'verdict: "open",\n    ceiling:\n      "FOUND while re-anchoring M14';
+
+interface Run {
+  code: number | null;
+  out: string;
+}
+
+function scratch(t: { after: (fn: () => void) => void }): string {
+  const dir = mkdtempSync(join(tmpdir(), 'guard-controls-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+
+  return dir;
+}
+
+function run(script: string, args: string[]): Run {
+  const result = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
+
+  return { code: result.status, out: `${result.stdout}${result.stderr}` };
+}
+
+function swap(text: string, find: string, repl: string): string {
+  assert.ok(text.includes(find), `anchor missing: ${find}`);
+
+  return text.replace(find, repl);
+}
+
+// The suite locates the repo four folders above itself, so a copy staged in a scratch tree runs
+// against scratch files and the tracked tree is never touched.
+function evasionRun(t: { after: (fn: () => void) => void }, edit: (text: string) => string, args: string[]): Run {
+  const root = scratch(t);
+  cpSync(join(repo, 'plugins', 'tddux'), join(root, 'plugins', 'tddux'), { recursive: true });
+  cpSync(join(repo, tools), join(root, tools), { recursive: true });
+  const text = readFileSync(join(repo, evasions), 'utf8').replaceAll('\r\n', '\n');
+  writeFileSync(join(root, evasions), edit(text));
+
+  return run(join(root, evasions), args);
+}
+
+const same = (text: string): string => text;
+const m14Open = (text: string): string => swap(text, m14Caught, 'verdict: "open",\n    ceiling: "probe",');
+const m14bCaught = (text: string): string =>
+  swap(text, m14bOpen, m14bOpen.replace('verdict: "open",', 'verdict: "caught",\n    expect: "beck-seam",'));
+
+test('the staged evasion copy reads green on an unchanged entry', (t) => {
+  const result = evasionRun(t, same, ['--only', 'M14']);
+
+  assert.equal(result.code, 0, result.out);
+});
+
+test('C1: a caught entry recorded as open fails and names the entry', (t) => {
+  const result = evasionRun(t, m14Open, ['--only', 'M14']);
+
+  assert.equal(result.code, 1, result.out);
+  assert.match(result.out, /\[VERDICT \] M14 /);
+});
+
+test('C2: an open entry recorded as caught fails and names the entry', (t) => {
+  const result = evasionRun(t, m14bCaught, ['--only', 'M14b']);
+
+  assert.equal(result.code, 1, result.out);
+  assert.match(result.out, /\[EVADED {2}\] M14b /);
+});
+
+test('C3: a net-zero swap of two verdicts fails on both entries', (t) => {
+  const result = evasionRun(t, (text) => m14bCaught(m14Open(text)), []);
+
+  assert.equal(result.code, 1, result.out);
+  assert.match(result.out, /\[VERDICT \] M14 /);
+  assert.match(result.out, /\[EVADED {2}\] M14b /);
+});
+
+test('C4: an entry without a verdict fails before anything runs', (t) => {
+  const result = evasionRun(t, (text) => swap(text, m14Caught, 'expect: "beck-seam",'), ['--only', 'M14']);
+
+  assert.equal(result.code, 1, result.out);
+  assert.match(result.out, /\[SHAPE {3}\] M14 /);
+});
+
+test('WR-02: an --only id that names no entry fails', () => {
+  const result = run(join(repo, evasions), ['--only', 'no-such-entry']);
+
+  assert.equal(result.code, 1, result.out);
+  assert.match(result.out, /names no entry/);
+});
+
+// Each workspace check-evals.mjs reads its own folder, so a copy beside a scratch evals/ folder
+// sweeps only the e2e-* folders the case writes.
+const workspaces = ['tddux-red-workspace', 'tddux-refactor-workspace'];
+const approved = ['larsbrinknielsen', 'gmail.com'].join('@');
+const foreign = ['probe', 'example.invalid'].join('@');
+
+function sweepRun(
+  t: { after: (fn: () => void) => void },
+  ws: string,
+  suites: Record<string, string | null>,
+): Run {
+  const root = scratch(t);
+  const src = join(repo, '.claude', 'skills', ws);
+  cpSync(join(src, 'check-evals.mjs'), join(root, 'check-evals.mjs'));
+  cpSync(join(src, 'evals'), join(root, 'evals'), { recursive: true });
+
+  for (const [dir, prompt] of Object.entries(suites)) {
+    mkdirSync(join(root, dir));
+
+    if (prompt !== null) {
+      writeFileSync(join(root, dir, 'prompt.md'), prompt);
+    }
+  }
+
+  return run(join(root, 'check-evals.mjs'), []);
+}
+
+for (const ws of workspaces) {
+  test(`${ws}: a clean prompt naming the approved contact passes`, (t) => {
+    const result = sweepRun(t, ws, { 'e2e-probe': `Ask ${approved}.\n` });
+
+    assert.equal(result.code, 0, result.out);
+  });
+
+  test(`${ws}: D-07 a non-ASCII byte in an e2e prompt fails`, (t) => {
+    const result = sweepRun(t, ws, { 'e2e-probe': `caf${String.fromCharCode(0xe9)}\n` });
+
+    assert.equal(result.code, 1, result.out);
+    assert.match(result.out, /e2e-probe\/prompt\.md contains a non-ASCII byte/);
+  });
+
+  test(`${ws}: D-07 a non-approved email in an e2e prompt fails`, (t) => {
+    const result = sweepRun(t, ws, { 'e2e-probe': `Ask ${foreign}.\n` });
+
+    assert.equal(result.code, 1, result.out);
+    assert.match(result.out, /e2e-probe\/prompt\.md/);
+  });
+
+  test(`${ws}: WR-01 no e2e-* folder fails`, (t) => {
+    const result = sweepRun(t, ws, {});
+
+    assert.equal(result.code, 1, result.out);
+    assert.match(result.out, /found no e2e-\* suite dir/);
+  });
+
+  test(`${ws}: WR-01 an empty e2e-* folder fails beside a full one`, (t) => {
+    const result = sweepRun(t, ws, { 'e2e-full': 'ok\n', 'e2e-empty': null });
+
+    assert.equal(result.code, 1, result.out);
+    assert.match(result.out, /e2e-empty holds no authored/);
+  });
+}

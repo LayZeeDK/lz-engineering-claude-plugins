@@ -9,6 +9,7 @@ import { test } from 'node:test';
 export const splitCheckers = [
   'tools',
   'tools/lib',
+  'e2e-nx',
 ] as const;
 
 // A workspace source: a .ts file at the workspace root, anywhere under tools/, or directly in e2e-nx/, that is neither

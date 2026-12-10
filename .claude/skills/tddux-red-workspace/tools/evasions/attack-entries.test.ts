@@ -23,6 +23,39 @@ test('the attack entries, in order, each well formed and editing a target file',
   );
 });
 
+function findOf(id: string): string | RegExp {
+  const entry = attackEvasions.find((e) => e.id === id);
+
+  if (entry === undefined) {
+    throw new Error(`no attack entry ${id}`);
+  }
+
+  return entry.find;
+}
+
+test('the pins-clause anchors match their clause however it is wrapped, at every word gap', () => {
+  const wrapped = (clause: string) => clause.replaceAll(' ', '\n      ');
+  const withOr = wrapped(', or which tests to add to code that already works (each such test is a pin)');
+  const withoutOr = wrapped(', which tests to add to code that already works (each such test is a pin)');
+
+  assert.deepEqual(
+    [withOr.replace(findOf('PIN1'), ''), withoutOr.replace(findOf('PIN2'), ''), withOr.replace(findOf('PIN3'), ''), withOr.replace(findOf('PIN4'), '')],
+    ['', '', '', ''],
+  );
+});
+
+test('the branch (e) anchors match the branch label only at the start of a line', () => {
+  const label = '   e. None of (a) through (d)';
+
+  assert.deepEqual(
+    ['F4c', 'M16'].map((id) => [`x${label}\n`.replace(findOf(id), '<$1>'), `${label}\n`.replace(findOf(id), '<$1>')]),
+    [
+      [`x${label}\n`, `<${label}>\n`],
+      [`x${label}\n`, `<${label}>\n`],
+    ],
+  );
+});
+
 test('the ceiling entries are the literal-phrase records, each with its reason', () => {
   assert.deepEqual(
     attackEvasions.filter((e) => e.verdict === 'ceiling').map((e) => [e.id, typeof e.ceiling === 'string' && e.ceiling.length > 0]),

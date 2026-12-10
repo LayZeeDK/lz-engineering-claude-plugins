@@ -16,7 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { isMain } from "../../../../tools/evals/is-main.ts";
-import { githubSlug } from "./lib/catalog-walk.ts";
+import { anchorsOf, catalogFolders, leafFiles, referencesDir } from "./lib/catalog-walk.ts";
 import { failureCount, formatLine, type ReportLine, type ReportRow, row, text } from "./lib/report.ts";
 
 export interface CrossrefCounts {
@@ -38,66 +38,25 @@ interface Edge {
   readonly to: string;
 }
 
-const isDir = (p: string): boolean => {
-  try {
-    return fs.statSync(p).isDirectory();
-  } catch {
-    return false;
-  }
-};
-
-// GitHub-flavored heading -> anchor slug (github-slugger rules; duplicate slugs get -1, -2 ...).
-const slugsFor = (content: string): ReadonlySet<string> => {
-  const seen = new Map<string, number>();
-
-  return new Set(
-    content.split(/\r?\n/).flatMap((line) => {
-      const heading = /^#{1,6}\s+(.+?)\s*#*\s*$/.exec(line)?.[1];
-
-      if (heading === undefined) {
-        return [];
-      }
-
-      const base = githubSlug(heading);
-      const count = seen.get(base);
-
-      seen.set(base, count === undefined ? 0 : count + 1);
-
-      return [count === undefined ? base : `${base}-${String(count + 1)}`];
-    }),
-  );
-};
-
-const collectLeafFiles = (dir: string): string[] => {
-  if (!isDir(dir)) {
-    return [];
-  }
-
-  return fs
-    .readdirSync(dir, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith(".md") && entry.name.toLowerCase() !== "readme.md")
-    .map((entry) => path.join(dir, entry.name));
-};
-
 // Markdown link scan: the URL part of every ](...) that points at a .md file.
 const linkRe = /\]\(([^)\s]+\.md(?:#[^)\s]+)?)\)/g;
 
 // Reads the references under repoRoot and returns every line the checker prints before its SUMMARY line.
 export function checkCrossrefs(repoRoot: string): CrossrefResult {
-  const references = path.resolve(repoRoot, "plugins", "tddux", "skills", "tddux-refactor", "references");
+  const references = path.resolve(referencesDir(repoRoot));
   const pluginReferences = path.resolve(repoRoot, "plugins", "tddux", "references");
-  const catalog = path.join(references, "refactorings-catalog");
+  const catalog = path.join(references, catalogFolders.refactorings);
   const smellsIndex = path.join(references, "smells.md");
   // Every outbound link of these leaves is resolution-checked, but only refactorings-catalog leaves take part in the
   // inverse-of mutuality check, so one-way links between the other catalogs are not asked to be mutual.
   const coreGroups = [
-    ["refactorings-catalog", collectLeafFiles(catalog)],
-    ["pattern-refactorings-catalog", collectLeafFiles(path.join(references, "pattern-refactorings-catalog"))],
-    ["patterns-catalog", collectLeafFiles(path.join(references, "patterns-catalog"))],
-    ["extra-patterns-catalog", collectLeafFiles(path.join(references, "extra-patterns-catalog"))],
-    ["functional-catalog", collectLeafFiles(path.join(references, "functional-catalog"))],
-    ["smells", collectLeafFiles(path.join(references, "smells"))],
-  ] as const;
+    catalogFolders.refactorings,
+    catalogFolders.patternRefactorings,
+    catalogFolders.patterns,
+    catalogFolders.extraPatterns,
+    catalogFolders.functional,
+    catalogFolders.smells,
+  ].map((name) => [name, leafFiles(path.join(references, name))] as const);
   // The coach router sits one folder up from references/; principles.md is also a file-level link target below.
   const listed = [
     path.join(references, "..", "SKILL.md"),
@@ -110,20 +69,6 @@ export function checkCrossrefs(repoRoot: string): CrossrefResult {
   const missingRows = listed.filter((file) => !fs.existsSync(file)).map((file) => row(false, "listed source file exists", path.relative(repoRoot, file)));
   const emptyGroups = coreGroups.filter(([, files]) => files.length === 0).map(([name]) => name);
   const floorRow = row(emptyGroups.length === 0, "scan floor -- every core catalog contributes source files", emptyGroups.length === 0 ? "" : `empty: ${emptyGroups.join(", ")}`);
-  const anchorCache = new Map<string, ReadonlySet<string>>();
-  const anchorsOf = (file: string): ReadonlySet<string> => {
-    const cached = anchorCache.get(file);
-
-    if (cached !== undefined) {
-      return cached;
-    }
-
-    const anchors = slugsFor(fs.readFileSync(file, "utf8"));
-
-    anchorCache.set(file, anchors);
-
-    return anchors;
-  };
   const inverseEdges: Edge[] = [];
   let links = 0;
   let unresolved = 0;

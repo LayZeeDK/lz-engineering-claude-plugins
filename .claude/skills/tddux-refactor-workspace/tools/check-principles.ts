@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { isMain } from "../../../../tools/evals/is-main.ts";
+import { referencesDir } from "./lib/catalog-walk.ts";
 import { failureCount, formatLine, type ReportLine, row, text } from "./lib/report.ts";
 
 // Each entry: a label + a line-matching pattern (case-insensitive).
@@ -29,7 +30,7 @@ export interface PrinciplesResult {
 
 // Reads principles.md under repoRoot and returns every line the checker prints before its SUMMARY line.
 export function checkPrinciples(repoRoot: string): PrinciplesResult {
-  const principles = path.join(repoRoot, "plugins", "tddux", "skills", "tddux-refactor", "references", "principles.md");
+  const principles = path.join(referencesDir(repoRoot), "principles.md");
   const header = [text("FWL-03 Fowler Ch.2 principles topic check"), text(`  principles file: ${path.relative(repoRoot, principles)}`), text("")];
 
   if (!fs.existsSync(principles)) {

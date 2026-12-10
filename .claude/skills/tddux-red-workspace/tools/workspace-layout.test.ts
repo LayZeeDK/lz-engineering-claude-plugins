@@ -18,6 +18,16 @@ export const splitCheckers = [
   'tools/grading',
 ] as const;
 
+// A workspace source: a .ts file at the workspace root, anywhere under tools/, or directly in variants/ or treatment/,
+// that is neither a test nor a Stryker config.
+function isSource(path: string): boolean {
+  const name = path.slice(path.lastIndexOf('/') + 1);
+  const placed = !path.includes('/') || path.startsWith('tools/') || /^(variants|treatment)\/[^/]+$/.test(path);
+
+  return placed && path.endsWith('.ts') && !isTest(path) && !name.startsWith('stryker');
+}
+
+// shared layout rules: begin
 interface SourceFile {
   readonly path: string;
   readonly text: string;
@@ -28,15 +38,6 @@ const planningId = /OPEN-\d|\b[A-Z]{1,6}-\d{2}[a-z]?\b|\bPhase \d|\b\d{2}-\d{2}-
 
 function isTest(path: string): boolean {
   return path.endsWith('.test.ts');
-}
-
-// A workspace source: a .ts file at the workspace root, anywhere under tools/, or directly in variants/ or treatment/,
-// that is neither a test nor a Stryker config.
-function isSource(path: string): boolean {
-  const name = path.slice(path.lastIndexOf('/') + 1);
-  const placed = !path.includes('/') || path.startsWith('tools/') || /^(variants|treatment)\/[^/]+$/.test(path);
-
-  return placed && path.endsWith('.ts') && !isTest(path) && !name.startsWith('stryker');
 }
 
 function lineCount(text: string): number {
@@ -115,12 +116,12 @@ export interface Shard {
   readonly mutate: readonly string[] | null;
 }
 
-// The red src rows of the Workspace mutation workflow matrix, block or flow style, with the patterns of each row's
-// `mutate` (null when the row has none or an empty one, which would run the whole stryker.config.ts list).
-export function redSrcShards(workflow: string): Shard[] {
+// The src rows of one workspace in the Workspace mutation workflow matrix, block or flow style, with the patterns of
+// each row's `mutate` (null when the row has none or an empty one, which would run the whole stryker.config.ts list).
+export function srcShards(workflow: string, workspace: string): Shard[] {
   return workflow
     .split(/^\s*- /m)
-    .filter((item) => /\bworkspace: tddux-red-workspace\b/.test(item) && /\bconfig: src\b/.test(item))
+    .filter((item) => /\bworkspace: ([\w-]+)/.exec(item)?.[1] === workspace && /\bconfig: src\b/.test(item))
     .map((item) => {
       const mutate = /\bmutate: '([^']*)'/.exec(item)?.[1] ?? '';
 
@@ -135,7 +136,7 @@ function inShard(path: string, patterns: readonly string[]): boolean {
   return !excluded && patterns.filter((p) => !p.startsWith('!')).some((p) => matchesGlob(path, p));
 }
 
-// Every workspace source that no red src shard, or more than one, mutates in CI, and every shard without a list.
+// Every workspace source that no src shard, or more than one, mutates in CI, and every shard without a list.
 export function shardFindings(files: readonly SourceFile[], shards: readonly Shard[]): string[] {
   const unlisted = shards.filter((s) => s.mutate === null).map((s) => `shard ${s.name}: no mutate list, so it runs the whole config`);
   const listed = shards.flatMap((s) => (s.mutate === null ? [] : [s.mutate]));
@@ -144,7 +145,7 @@ export function shardFindings(files: readonly SourceFile[], shards: readonly Sha
     .flatMap(({ path }) => {
       const hits = listed.filter((patterns) => inShard(path, patterns)).length;
 
-      return hits === 1 ? [] : [`${path}: mutated by ${String(hits)} red src shard(s) in CI, expected exactly 1`];
+      return hits === 1 ? [] : [`${path}: mutated by ${String(hits)} src shard(s) in CI, expected exactly 1`];
     });
 
   return [...unlisted, ...counts];
@@ -165,6 +166,7 @@ function walk(root: string, dir: string, recursive: boolean): SourceFile[] {
     return entry.isFile() && entry.name.endsWith('.ts') ? [{ path, text: readFileSync(join(root, path), 'utf8') }] : [];
   });
 }
+// shared layout rules: end
 
 function file(path: string, text = 'export {};\n'): SourceFile {
   return { path, text };
@@ -193,14 +195,17 @@ test('the red workspace has a test beside every source and no split-checker find
   assert.deepEqual(mutateScopeFindings(files, readFileSync(join(root, 'stryker.config.ts'), 'utf8')), []);
 });
 
-test('every red workspace source is mutated by exactly one red src shard of the Workspace mutation workflow', () => {
+test('every red workspace source is mutated by exactly one src shard of the Workspace mutation workflow', () => {
   const root = sourceRoot;
   const files = [
     ...walk(root, '', false),
     ...walk(root, 'tools', true),
     ...['variants', 'treatment'].flatMap((dir) => walk(root, dir, false)),
   ];
-  const shards = redSrcShards(readFileSync(join(root, '..', '..', '..', '.github', 'workflows', 'workspace-mutation.yml'), 'utf8'));
+  const shards = srcShards(
+    readFileSync(join(root, '..', '..', '..', '.github', 'workflows', 'workspace-mutation.yml'), 'utf8'),
+    'tddux-red-workspace',
+  );
 
   assert.deepEqual(
     [shards.map((s) => s.name), shardFindings(files, shards)],
@@ -208,7 +213,7 @@ test('every red workspace source is mutated by exactly one red src shard of the 
   );
 });
 
-test('redSrcShards reads the red src rows in block and flow style, and a row without a mutate list', () => {
+test('srcShards reads the src rows of the named workspace in block and flow style, and a row without a mutate list', () => {
   const workflow = [
     '        include:',
     '          - workspace: tddux-red-workspace',
@@ -219,18 +224,20 @@ test('redSrcShards reads the red src rows in block and flow style, and a row wit
     "          - { workspace: tddux-red-workspace, config: src, shard: all, mutate: '' }",
     "          - { workspace: tddux-red-workspace, config: test-code, shard: all, mutate: '' }",
     "          - { workspace: tddux-refactor-workspace, config: src, shard: all, mutate: 'x.ts' }",
+    "          - { workspace: tddux-red-workspace-copy, config: src, shard: copy, mutate: 'y.ts' }",
     '    steps:',
     '      - uses: actions/checkout',
   ].join('\n');
 
-  assert.deepEqual(redSrcShards(workflow), [
+  assert.deepEqual(srcShards(workflow, 'tddux-red-workspace'), [
     { name: 'rest', mutate: ['*.ts', 'tools/*.ts', '!**/*.test.ts'] },
     { name: 'gate', mutate: ['tools/gate/*.ts'] },
     { name: 'all', mutate: null },
   ]);
+  assert.deepEqual(srcShards(workflow, 'tddux-refactor-workspace'), [{ name: 'all', mutate: ['x.ts'] }]);
 });
 
-test('a source no red src shard mutates, or two do, is a finding, and so is a shard without a list', () => {
+test('a source no src shard mutates, or two do, is a finding, and so is a shard without a list', () => {
   const shards: Shard[] = [
     { name: 'rest', mutate: ['*.ts', 'tools/*.ts', '!**/*.test.ts', '!stryker*.ts', '!tools/skip.ts'] },
     { name: 'gate', mutate: ['tools/gate/*.ts', '!**/*.test.ts'] },
@@ -249,9 +256,9 @@ test('a source no red src shard mutates, or two do, is a finding, and so is a sh
   ];
 
   assert.deepEqual(shardFindings(files, shards), [
-    'tools/twice.ts: mutated by 2 red src shard(s) in CI, expected exactly 1',
-    'tools/skip.ts: mutated by 0 red src shard(s) in CI, expected exactly 1',
-    'tools/foo/bar.ts: mutated by 0 red src shard(s) in CI, expected exactly 1',
+    'tools/twice.ts: mutated by 2 src shard(s) in CI, expected exactly 1',
+    'tools/skip.ts: mutated by 0 src shard(s) in CI, expected exactly 1',
+    'tools/foo/bar.ts: mutated by 0 src shard(s) in CI, expected exactly 1',
   ]);
   assert.deepEqual(shardFindings([file('a.ts')], [{ name: 'all', mutate: null }, { name: 'rest', mutate: ['*.ts'] }]), [
     'shard all: no mutate list, so it runs the whole config',

@@ -5,7 +5,7 @@
 // collide), then runs tsc --strict --noEmit.
 // Fences whose info string carries "ignore" (e.g. ```ts ignore) are skipped and counted.
 // Node builtins only; the sole dependency is the pinned `typescript` (global tsc 6.0.3 also
-// works via PATH). Throwaway checker idiom, mirrors tools/verify-scaffold.mjs. Run from anywhere:
+// works via PATH). Throwaway checker idiom, mirrors tools/verify-scaffold.ts. Run from anywhere:
 //   node .claude/skills/tddux-refactor-workspace/extract-samples.ts
 import fs from "node:fs";
 import path from "node:path";

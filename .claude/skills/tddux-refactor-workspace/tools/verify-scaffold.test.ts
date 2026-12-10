@@ -4,6 +4,9 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
+import { pathToFileURL } from 'node:url';
+
+import { parseFrontmatter, scanNonAscii } from './verify-scaffold.ts';
 
 const repo = join(import.meta.dirname, '..', '..', '..', '..');
 const skillParts = ['plugins', 'tddux', 'skills', 'tddux-refactor'];
@@ -11,19 +14,71 @@ const root = mkdtempSync(join(tmpdir(), 'tddux-refactor-verify-scaffold-'));
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
-// verify-scaffold.mjs reads the skill four folders above itself, so a copy at the same depth checks a copied skill.
+// verify-scaffold.ts reads the skill four folders above itself and imports isMain from tools/evals, so a copy at the
+// same depth, with that module beside it, checks a copied skill.
+function stageScript(copy: string): string {
+  const script = join(copy, '.claude', 'skills', 'tddux-refactor-workspace', 'tools', 'verify-scaffold.ts');
+  const evals = join(copy, 'tools', 'evals');
+
+  mkdirSync(dirname(script), { recursive: true });
+  mkdirSync(evals, { recursive: true });
+  cpSync(join(import.meta.dirname, 'verify-scaffold.ts'), script);
+  cpSync(join(repo, 'tools', 'evals', 'is-main.ts'), join(evals, 'is-main.ts'));
+  writeFileSync(join(evals, 'package.json'), '{"type":"module"}\n');
+
+  return script;
+}
+
 function runOnCopy(change: (text: string) => string): { status: number | null; stdout: string } {
   const copy = mkdtempSync(join(root, 'repo-'));
-  const tools = join(copy, '.claude', 'skills', 'tddux-refactor-workspace', 'tools');
+  const script = stageScript(copy);
   const skill = join(copy, ...skillParts);
-  mkdirSync(tools, { recursive: true });
-  cpSync(join(import.meta.dirname, 'verify-scaffold.mjs'), join(tools, 'verify-scaffold.mjs'));
   cpSync(join(repo, ...skillParts), skill, { recursive: true });
   writeFileSync(join(skill, 'SKILL.md'), change(readFileSync(join(skill, 'SKILL.md'), 'utf8')));
-  const { status, stdout } = spawnSync(process.execPath, [join(tools, 'verify-scaffold.mjs')], { encoding: 'utf8' });
+  const { status, stdout } = spawnSync(process.execPath, [script], { encoding: 'utf8' });
 
   return { status, stdout };
 }
+
+test('parseFrontmatter folds a block description and lists every top-level key', () => {
+  const text = ['---', 'name: tddux-refactor', 'description: >-', '  First line,', '', '  second line.', 'license: MIT', '---', 'body: no key'].join('\n');
+
+  assert.deepEqual(parseFrontmatter(text), {
+    keys: ['name', 'description', 'license'],
+    name: 'tddux-refactor',
+    description: 'First line, second line.',
+  });
+});
+
+test('parseFrontmatter gives null for a key the frontmatter lacks', () => {
+  assert.deepEqual(parseFrontmatter('---\nname: x\n---\n'), { keys: ['name'], name: 'x', description: null });
+});
+
+test('parseFrontmatter keeps the last value of a key given twice', () => {
+  assert.deepEqual(parseFrontmatter('---\nname: a\nname: b\n---\n'), { keys: ['name', 'name'], name: 'b', description: null });
+});
+
+test('scanNonAscii gives the offset of the first byte above 0x7f, or -1', () => {
+  const dir = mkdtempSync(join(root, 'bytes-'));
+  const ascii = join(dir, 'ascii.md');
+  const mixed = join(dir, 'mixed.md');
+
+  writeFileSync(ascii, Uint8Array.from([0x61, 0x7f, 0x0a]));
+  writeFileSync(mixed, Uint8Array.from([0x61, 0x62, 0x7f, 0x80, 0xff]));
+
+  assert.deepEqual([scanNonAscii(ascii), scanNonAscii(mixed)], [-1, 3]);
+});
+
+// An import is not a run: importing the entry prints nothing.
+test('importing verify-scaffold.ts runs no check', () => {
+  const { status, stdout } = spawnSync(
+    process.execPath,
+    ['--input-type=module', '--eval', `await import(${JSON.stringify(pathToFileURL(join(import.meta.dirname, 'verify-scaffold.ts')).href)});`],
+    { encoding: 'utf8' },
+  );
+
+  assert.deepEqual([status, stdout], [0, '']);
+});
 
 test('the shipped skill copied unchanged passes, and SC3 reports the description length alone', () => {
   const { status, stdout } = runOnCopy((text) => text);
@@ -43,9 +98,7 @@ test('a description over 1536 characters fails SC3', () => {
 // the shipped skill's text.
 function runOnSkill(files: Record<string, string | Uint8Array>): { status: number | null; lines: string[] } {
   const copy = mkdtempSync(join(root, 'skill-'));
-  const tools = join(copy, '.claude', 'skills', 'tddux-refactor-workspace', 'tools');
-  mkdirSync(tools, { recursive: true });
-  cpSync(join(import.meta.dirname, 'verify-scaffold.mjs'), join(tools, 'verify-scaffold.mjs'));
+  const script = stageScript(copy);
 
   for (const [file, content] of Object.entries(files)) {
     const target = join(copy, ...skillParts, file);
@@ -53,7 +106,7 @@ function runOnSkill(files: Record<string, string | Uint8Array>): { status: numbe
     writeFileSync(target, content);
   }
 
-  const { status, stdout } = spawnSync(process.execPath, [join(tools, 'verify-scaffold.mjs')], { encoding: 'utf8' });
+  const { status, stdout } = spawnSync(process.execPath, [script], { encoding: 'utf8' });
 
   return { status, lines: stdout.split('\n') };
 }

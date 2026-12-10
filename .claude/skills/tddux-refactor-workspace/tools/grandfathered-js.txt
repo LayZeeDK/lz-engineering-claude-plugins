@@ -13,4 +13,3 @@
 .claude/skills/tddux-refactor-workspace/tools/check-smells.mjs
 .claude/skills/tddux-refactor-workspace/tools/lib/github-slug.mjs
 .claude/skills/tddux-refactor-workspace/tools/lib/heading-scan.mjs
-.claude/skills/tddux-refactor-workspace/tools/verify-scaffold.mjs

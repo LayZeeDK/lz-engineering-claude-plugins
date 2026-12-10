@@ -50,6 +50,8 @@ const sweepEnd = '// shared e2e sweep: end';
 const checksBegin = '// shared eval checks: begin';
 const checksEnd = '// shared eval checks: end';
 const samplesTail = 'console.log(`extract-samples:';
+const layoutBegin = '// shared layout rules: begin';
+const layoutEnd = '// shared layout rules: end';
 
 interface CopyGroup {
   readonly name: string;
@@ -122,6 +124,13 @@ const groups: readonly CopyGroup[] = [
     paths: [`${red}/check-evals.ts`, `${refactor}/check-evals.ts`],
     shared: (text) => [region(text, checksBegin, checksEnd), region(text, sweepBegin, sweepEnd)].join('\n'),
     probes: ['process.exit(1);', 'function scanEmails(label: string, raw: string)'],
+  },
+  // Each workspace's split list, source placement and real-tree legs sit outside the markers.
+  {
+    name: 'workspace-layout.test.ts',
+    paths: [`${red}/tools/workspace-layout.test.ts`, `${refactor}/tools/workspace-layout.test.ts`],
+    shared: (text) => region(text, layoutBegin, layoutEnd),
+    probes: ['export function shardFindings'],
   },
   // Each tree mutates its own files, and tools/evals also keeps an incremental file.
   {

@@ -4,6 +4,7 @@ import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 
 import { evasions, stayGreen } from './check-rgr-routing.evasions.ts';
 import { attackEvasions } from './evasions/attack-entries.ts';
@@ -547,6 +548,16 @@ test('--list prints each entry with its id, open record, verdict and what, and r
       refusedLine,
     ],
   );
+});
+
+// An import is not a run: importing the entry prints nothing.
+test('importing the entry runs nothing and prints nothing', () => {
+  const result = spawnSync(process.execPath, ['--input-type=module', '--eval', `await import(${JSON.stringify(pathToFileURL(suite).href)});`], {
+    encoding: 'utf8',
+    env: { ...process.env },
+  });
+
+  assert.deepEqual([result.status, result.stdout, result.stderr], [0, '', '']);
 });
 
 test('a gate that never fails turns each caught entry into an EVADED report naming its label, claim and what', (t) => {

@@ -33,8 +33,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { githubSlug } from "./lib/github-slug.mjs";
-import { collectH1Lines } from "./lib/heading-scan.mjs";
+import { collectH1Lines, githubSlug } from "./lib/catalog-walk.ts";
 import { scaffoldPatterns } from "./lib/scaffold-phrases.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));

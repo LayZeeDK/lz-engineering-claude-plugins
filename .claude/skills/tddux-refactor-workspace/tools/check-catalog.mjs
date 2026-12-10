@@ -20,7 +20,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { collectH1Lines } from "./lib/heading-scan.mjs";
+import { collectH1Lines } from "./lib/catalog-walk.ts";
 import { scaffoldPatterns } from "./lib/scaffold-phrases.ts";
 import { sectionBody } from "./lib/section-body.ts";
 

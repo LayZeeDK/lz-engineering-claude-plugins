@@ -40,8 +40,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { githubSlug } from "./lib/github-slug.mjs";
-import { collectH1Lines } from "./lib/heading-scan.mjs";
+import { collectH1Lines, githubSlug } from "./lib/catalog-walk.ts";
 import { scaffoldPatterns } from "./lib/scaffold-phrases.ts";
 import { sectionBody } from "./lib/section-body.ts";
 
@@ -174,7 +173,7 @@ const collectLeaves = () => {
     }
 
     const text = fs.readFileSync(file, "utf8");
-    // Fence-aware H1 scan now routes through the shared lib/heading-scan.mjs helper (IN-02 / D-10),
+    // Fence-aware H1 scan now routes through the shared lib/catalog-walk.ts module,
     // so all four catalog checkers detect headings identically and a column-0 `#` inside a fenced
     // block can never be mistaken for a leaf heading.
     const h1s = collectH1Lines(text);

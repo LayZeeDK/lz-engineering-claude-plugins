@@ -75,6 +75,18 @@ const groups: readonly CopyGroup[] = [
     probes: ['scaffoldPatterns'],
   },
   {
+    name: 'report.ts',
+    paths: [`${red}/tools/lib/report.ts`, `${refactor}/tools/lib/report.ts`],
+    shared: whole,
+    probes: ['export function formatLine'],
+  },
+  {
+    name: 'report.test.ts',
+    paths: [`${red}/tools/lib/report.test.ts`, `${refactor}/tools/lib/report.test.ts`],
+    shared: whole,
+    probes: ['formatLine'],
+  },
+  {
     name: 'tsconfig.json',
     paths: [`${red}/tsconfig.json`, `${refactor}/tsconfig.json`],
     shared: whole,

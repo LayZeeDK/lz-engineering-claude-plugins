@@ -216,7 +216,7 @@ export const files: readonly FileSpec[] = [
       { label: "Three Laws spine", re: /three laws|law 1|law 2|law 3/i },
       // Requires a NUMBERED step that routes the stance, which is what "stance routing step" asserts.
       { label: "stance routing step", re: /^\d+\.\s.*\broute\b.*\bstance\b/i },
-      { label: "house test idiom", re: /house .*idiom|test idiom|idiom/i },
+      { label: "house test idiom", re: /idiom/i },
       { label: "natural-language override", re: /override|plain language|stance preference/i },
       { label: "fail for the right reason", re: /right reason|AssertionError/ },
       { label: "forward tddux-tpp handoff", re: /tddux-tpp/i },

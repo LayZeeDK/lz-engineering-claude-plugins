@@ -5,6 +5,5 @@
 .claude/skills/tddux-refactor-workspace/tools/check-crossrefs.mjs
 .claude/skills/tddux-refactor-workspace/tools/check-functional.mjs
 .claude/skills/tddux-refactor-workspace/tools/check-hygiene.mjs
-.claude/skills/tddux-refactor-workspace/tools/check-kerievsky.mjs
 .claude/skills/tddux-refactor-workspace/tools/check-principles.mjs
 .claude/skills/tddux-refactor-workspace/tools/check-smells.mjs

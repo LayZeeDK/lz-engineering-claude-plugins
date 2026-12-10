@@ -215,8 +215,8 @@ test('buildVariant matches deltas whatever their order, and names the ones it di
   assert.equal(buildFailure(lever({ expectedDeltas: [`edited  ${skillRel}`, 'removed zzz.md', 'removed aaa.md'] }), from, withRemoved), 'built');
   assert.equal(buildFailure(lever({ expectedDeltas: [`edited  ${skillRel}`, `added   ${manifestRel}`] }), from, withoutManifest), 'built');
   assert.equal(
-    buildFailure(lever(), from, new Map([...shipped, ['zzz.md', 'x']])),
-    `v: expected exactly 1 delta(s) (edited  ${skillRel}), got 2:\n  edited  ${skillRel}\n  removed zzz.md`,
+    buildFailure(lever({ expectedDeltas: [`edited  ${skillRel}`, 'removed bbb.md'] }), from, new Map([...shipped, ['zzz.md', 'x']])),
+    `v: expected exactly 2 delta(s) (edited  ${skillRel}, removed bbb.md), got 2:\n  edited  ${skillRel}\n  removed zzz.md`,
   );
 });
 

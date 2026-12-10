@@ -47,9 +47,9 @@ export const skillRels: Readonly<Record<SkillName, string>> = {
 
 // The operation vocabulary. Every operation is used by at least one variant, and each asserts its anchor before the
 // edit (it resolves exactly once: zero is a silent no-op after a rewording, more is ambiguous) and its own marker
-// after it. deleteSection's post-assert is the inverse -- the heading occurs zero times -- because a present-marker
-// assert on a deletion would be satisfied by the very no-op the pre-assert catches. replaceRun covers an insert at an
-// anchor: pass the anchor line as `from` and the anchor plus the new lines as `to`.
+// after it. deleteSection has no marker: its pre-assert finds the heading exactly once and the delete removes that
+// line, so the heading occurs zero times afterwards. replaceRun covers an insert at an anchor: pass the anchor line as
+// `from` and the anchor plus the new lines as `to`.
 interface AddFile {
   readonly op: 'addFile';
   readonly file: string;
@@ -249,7 +249,7 @@ export function frontmatterHash(file: string): string {
 
   const closeAt = lines.indexOf('---', 1);
 
-  if (closeAt < 0) {
+  if (closeAt === -1) {
     fail(`${file}: frontmatter is never closed by a second '---', so the description block cannot be extracted`);
   }
 
@@ -266,16 +266,17 @@ function exactLineIndexes(lines: readonly string[], wanted: string): number[] {
   return lines.flatMap((line, i) => (line === wanted ? [i] : []));
 }
 
-// Start index of every occurrence of the contiguous run of exact lines.
+// Start index of every occurrence of the contiguous run of exact lines. Past the end, lines[i + k] is undefined and
+// never equals a wanted string, so a run that would overrun the end does not match.
 function runIndexes(lines: readonly string[], run: readonly string[]): number[] {
-  return lines.flatMap((_, i) => (i + run.length <= lines.length && run.every((wanted, k) => lines[i + k] === wanted) ? [i] : []));
+  return lines.flatMap((_, i) => (run.every((wanted, k) => lines[i + k] === wanted) ? [i] : []));
 }
 
 // [start, end) of the one level-2 section with this heading: the heading line through the line before the next `## `
 // heading, or the end. Anything but exactly one match fails.
 function sectionRange(lines: readonly string[], heading: string, failure: (count: number) => string): { readonly start: number; readonly end: number } {
   const at = exactLineIndexes(lines, `## ${heading}`);
-  const start = at.length === 1 ? at.at(0) : undefined;
+  const start = at.length === 1 ? at[0] : undefined;
 
   if (start === undefined) {
     return fail(failure(at.length));
@@ -354,17 +355,11 @@ function deleteSection(where: string, transform: DeleteSection, target: string, 
   );
 
   writeLines(target, [...lines.slice(0, range.start), ...lines.slice(range.end)]);
-
-  const headingCount = exactLineIndexes(readLines(target), `## ${transform.heading}`).length;
-
-  if (headingCount !== 0) {
-    fail(`${where}: the heading still occurs ${headingCount} time(s) after the delete, expected 0`);
-  }
 }
 
 function replaceRun(where: string, transform: ReplaceRun, target: string, lines: readonly string[]): void {
   const at = runIndexes(lines, transform.from);
-  const start = at.length === 1 ? at.at(0) : undefined;
+  const start = at.length === 1 ? at[0] : undefined;
 
   if (start === undefined) {
     fail(
@@ -423,25 +418,22 @@ function applyTransform(variant: Variant, transform: Transform, dest: string): v
   }
 }
 
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === 'object' && value !== null;
-}
-
-function buildVariant(variant: Variant, before: ReadonlyMap<string, string>, root: string): void {
+// Builds one variant tree from `source` into root/out/<outName>; main passes the shipped tree and the repo root.
+export function buildVariant(variant: Variant, source: string, before: ReadonlyMap<string, string>, root: string): void {
   // Asserted before anything is deleted.
-  const dest = variantDest(variant.outName);
-  const lastTwo = dest.split(path.sep).slice(-2);
+  const dest = path.resolve(path.join(root, 'out', variant.outName));
 
   if (dest !== root && !dest.startsWith(root + path.sep)) {
     fail(`destination ${dest} is outside the repo root ${root}; refusing to delete anything`);
   }
 
-  if (lastTwo[0] !== 'out' || lastTwo[1] !== variant.outName) {
+  // A resolved path ends in outName only when outName is one plain folder name, which puts dest in root/out.
+  if (path.basename(dest) !== variant.outName) {
     fail(`destination ${dest} does not end in out/${variant.outName}; refusing to delete anything`);
   }
 
   fs.rmSync(dest, { recursive: true, force: true });
-  fs.cpSync(sourceDir, dest, { recursive: true });
+  fs.cpSync(source, dest, { recursive: true });
   variant.transforms.forEach((transform) => applyTransform(variant, transform, dest));
 
   const manifestPath = path.join(dest, manifestRel);
@@ -450,8 +442,8 @@ function buildVariant(variant: Variant, before: ReadonlyMap<string, string>, roo
     fail(`${variant.id}: generated tree has no ${manifestRel}; --plugin-dir would not load it`);
   }
 
-  const manifest: unknown = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  const name = isRecord(manifest) ? manifest['name'] : undefined;
+  // Object() boxes null and every other JSON primitive, and none of them has a `name`, so those read as undefined.
+  const name: unknown = Reflect.get(Object(JSON.parse(fs.readFileSync(manifestPath, 'utf8'))), 'name');
 
   if (name !== 'tddux') {
     fail(
@@ -482,6 +474,85 @@ function buildVariant(variant: Variant, before: ReadonlyMap<string, string>, roo
   sorted.forEach((delta) => console.log(`[OK] ${variant.id} delta: ${delta}`));
 }
 
+// An arm id and the root of its plugin tree.
+export type Tree = readonly [string, string];
+
+// The shipped tree is the baseline arm and the transform input: a mutated source would corrupt every comparison.
+export function untouchedLine(source: string, before: ReadonlyMap<string, string>, root: string): string {
+  const afterSource = hashTree(source);
+  const moved = [...before.keys()].filter((rel) => afterSource.get(rel) !== before.get(rel));
+  const appeared = [...afterSource.keys()].filter((rel) => !before.has(rel));
+
+  if (moved.length > 0 || appeared.length > 0) {
+    fail(
+      `the shipped tree was MUTATED by the build: ${moved.length} changed/removed, ${appeared.length} added:\n  ` +
+        [...moved, ...appeared].join('\n  '),
+    );
+  }
+
+  return `[OK] source tree ${path.relative(root, source)} UNTOUCHED: ${before.size} files hashed before and after, all identical`;
+}
+
+// Per SKILL.md, so a variant that changed one file cannot hide behind another file's difference.
+export function distinctLine(trees: readonly Tree[]): string {
+  skillNames.forEach((name) => {
+    const bodies = trees.map(([id, treeRoot]) => [id, fs.readFileSync(path.join(treeRoot, skillRels[name]), 'utf8')] as const);
+
+    bodies.forEach(([idA, textA], i) => {
+      bodies.slice(i + 1).forEach(([idB, textB]) => {
+        if (textA === textB) {
+          fail(`${idA} vs ${idB}: ${skillRels[name]} is IDENTICAL, so those arms are not distinct`);
+        }
+      });
+    });
+  });
+
+  return `[OK] pairwise DISTINCT: all 3 pairs differ for each of the ${skillNames.length} SKILL.md files (9 comparisons)`;
+}
+
+// B and C differ in placement only; a drifted table copy would make them two treatments.
+export function sharedTableLine(rootB: string, rootC: string): string {
+  const tableB = hashFile(path.join(rootB, artifactRel));
+  const tableC = hashFile(path.join(rootC, artifactRel));
+
+  if (tableB !== tableC) {
+    fail(`the shared table differs between variant-b (${tableB.slice(0, 12)}) and variant-c (${tableC.slice(0, 12)}); placement would not be the only variable`);
+  }
+
+  return `[OK] shared table BYTE-IDENTICAL in variant-b and variant-c (${tableB.slice(0, 12)})`;
+}
+
+export function stagingLine(trees: readonly Tree[]): string {
+  trees.forEach(([id, treeRoot]) => {
+    const artifact = path.join(treeRoot, artifactRel);
+
+    if (fs.existsSync(artifact) && occurrences(fs.readFileSync(artifact, 'utf8'), stagingHeading) !== 0) {
+      fail(`${id}: the copied table still carries the staging note, which would tell a model under test it is inside an experiment`);
+    }
+  });
+
+  return '[OK] no generated tree carries the staging note';
+}
+
+// The description drives auto-triggering and every arm uses a natural prompt, so a one-byte drift would make the
+// A/B measure triggering instead of placement. selfcheck-routing.ts re-asserts this at measurement time.
+export function frontmatterLines(trees: readonly Tree[]): string[] {
+  return skillNames.map((name) => {
+    const hashes = trees.map(([id, treeRoot]) => [id, frontmatterHash(path.join(treeRoot, skillRels[name]))] as const);
+    const distinct = [...new Set(hashes.map(([, hash]) => hash))];
+    const hash = distinct.length === 1 ? distinct[0] : undefined;
+
+    if (hash === undefined) {
+      return fail(
+        `${name}: frontmatter differs across the three trees, so the A/B would measure triggering rather than placement:\n  ` +
+          hashes.map(([id, treeHash]) => `${id} ${treeHash}`).join('\n  '),
+      );
+    }
+
+    return `[OK] ${name} frontmatter IDENTICAL across all 3 trees -- ${hash.slice(0, 16)}`;
+  });
+}
+
 export function main(): void {
   const root = path.resolve(repoRoot);
 
@@ -495,79 +566,19 @@ export function main(): void {
 
   const before = hashTree(sourceDir);
 
-  variants.forEach((variant) => buildVariant(variant, before, root));
+  variants.forEach((variant) => buildVariant(variant, sourceDir, before, root));
 
-  // The shipped tree is the baseline arm and the transform input: a mutated source would corrupt every comparison.
-  const afterSource = hashTree(sourceDir);
-  const moved = [...before.keys()].filter((rel) => afterSource.get(rel) !== before.get(rel));
-  const appeared = [...afterSource.keys()].filter((rel) => !before.has(rel));
-
-  if (moved.length > 0 || appeared.length > 0) {
-    fail(
-      `the shipped tree was MUTATED by the build: ${moved.length} changed/removed, ${appeared.length} added:\n  ` +
-        [...moved, ...appeared].join('\n  '),
-    );
-  }
-
-  console.log(`[OK] source tree ${path.relative(root, sourceDir)} UNTOUCHED: ${before.size} files hashed before and after, all identical`);
-
-  const trees: readonly (readonly [string, string])[] = [
+  const trees: readonly Tree[] = [
+    // Stryker disable next-line StringLiteral: main prints this id only when the shipped tree equals a generated SKILL.md or differs in frontmatter, and every variant edits each SKILL.md body (its declared deltas) and no frontmatter line
     ['variant-a', sourceDir],
-    ['variant-b', variantDest('tddux-variant-b')],
-    ['variant-c', variantDest('tddux-variant-c')],
+    ...variants.map((variant): Tree => [variant.id, variantDest(variant.outName)]),
   ];
 
-  // Per SKILL.md, so a variant that changed one file cannot hide behind another file's difference.
-  skillNames.forEach((name) => {
-    const bodies = trees.map(([id, treeRoot]) => [id, fs.readFileSync(path.join(treeRoot, skillRels[name]), 'utf8')] as const);
-
-    bodies.forEach(([idA, textA], i) => {
-      bodies.slice(i + 1).forEach(([idB, textB]) => {
-        if (textA === textB) {
-          fail(`${idA} vs ${idB}: ${skillRels[name]} is IDENTICAL, so those arms are not distinct`);
-        }
-      });
-    });
-  });
-
-  console.log(`[OK] pairwise DISTINCT: all 3 pairs differ for each of the ${skillNames.length} SKILL.md files (9 comparisons)`);
-
-  // B and C differ in placement only; a drifted table copy would make them two treatments.
-  const tableB = hashFile(path.join(variantDest('tddux-variant-b'), artifactRel));
-  const tableC = hashFile(path.join(variantDest('tddux-variant-c'), artifactRel));
-
-  if (tableB !== tableC) {
-    fail(`the shared table differs between variant-b (${tableB.slice(0, 12)}) and variant-c (${tableC.slice(0, 12)}); placement would not be the only variable`);
-  }
-
-  console.log(`[OK] shared table BYTE-IDENTICAL in variant-b and variant-c (${tableB.slice(0, 12)})`);
-
-  trees.forEach(([id, treeRoot]) => {
-    const artifact = path.join(treeRoot, artifactRel);
-
-    if (fs.existsSync(artifact) && occurrences(fs.readFileSync(artifact, 'utf8'), stagingHeading) !== 0) {
-      fail(`${id}: the copied table still carries the staging note, which would tell a model under test it is inside an experiment`);
-    }
-  });
-
-  console.log('[OK] no generated tree carries the staging note');
-
-  // The description drives auto-triggering and every arm uses a natural prompt, so a one-byte drift would make the
-  // A/B measure triggering instead of placement. selfcheck-routing.ts re-asserts this at measurement time.
-  skillNames.forEach((name) => {
-    const hashes = trees.map(([id, treeRoot]) => [id, frontmatterHash(path.join(treeRoot, skillRels[name]))] as const);
-    const distinct = [...new Set(hashes.map(([, hash]) => hash))];
-
-    if (distinct.length !== 1) {
-      fail(
-        `${name}: frontmatter differs across the three trees, so the A/B would measure triggering rather than placement:\n  ` +
-          hashes.map(([id, hash]) => `${id} ${hash}`).join('\n  '),
-      );
-    }
-
-    console.log(`[OK] ${name} frontmatter IDENTICAL across all 3 trees -- ${distinct.join('').slice(0, 16)}`);
-  });
-
+  console.log(untouchedLine(sourceDir, before, root));
+  console.log(distinctLine(trees));
+  console.log(sharedTableLine(variantDest('tddux-variant-b'), variantDest('tddux-variant-c')));
+  console.log(stagingLine(trees));
+  frontmatterLines(trees).forEach((line) => console.log(line));
   console.log('');
   console.log(
     `SUMMARY: variants GREEN -- ${variants.length} tree(s) built, each with ${expectedDeltas.length} declared delta(s) matched exactly; ` +

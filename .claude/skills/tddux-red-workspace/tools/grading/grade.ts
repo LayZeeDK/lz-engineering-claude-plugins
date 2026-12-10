@@ -60,7 +60,7 @@ interface RunMeta {
   readonly routing_table_read_path: unknown;
 }
 
-// run-e2e.mjs writes this when a run produced no result text; scoring it would score a crashed run.
+// run-e2e.ts writes this when a run produced no result text; scoring it would score a crashed run.
 export const noResultSentinel = '(no result text captured)';
 
 // The one question a blind judge is asked per unresolved run; it never names the expected label.
@@ -171,7 +171,7 @@ export function checkGradeable(answerText: string, meta: unknown, label: string)
     throw new Error(
       `grade-routing: ${label} meta has no boolean 'routing_table_read' -- it predates the retrieval ` +
         'instrumentation, so its read rate is unmeasurable and a pass rate cannot be read against it. ' +
-        'Re-capture the run with the current run-e2e.mjs (fail closed)',
+        'Re-capture the run with the current run-e2e.ts (fail closed)',
     );
   }
 
@@ -181,7 +181,7 @@ export function checkGradeable(answerText: string, meta: unknown, label: string)
 
   if (answerText.trim() === noResultSentinel) {
     throw new Error(
-      `grade-routing: ${label} answer is run-e2e.mjs's no-result sentinel, so the run captured no ` +
+      `grade-routing: ${label} answer is run-e2e.ts's no-result sentinel, so the run captured no ` +
         'model text at all (fail closed)',
     );
   }

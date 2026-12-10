@@ -24,6 +24,6 @@
     "allowUnusedLabels": false,
     "skipLibCheck": true
   },
-  "include": ["*.ts", "tools/**/*.ts", "variants/*.ts", "treatment/*.ts"],
+  "include": ["*.ts", "tools/**/*.ts", "variants/*.ts", "treatment/*.ts", "e2e-nx/*.ts"],
   "exclude": ["node_modules"]
 }

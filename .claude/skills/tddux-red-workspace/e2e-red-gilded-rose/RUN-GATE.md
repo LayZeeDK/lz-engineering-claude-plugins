@@ -951,7 +951,7 @@ node .claude/skills/tddux-red-workspace/arm-anchor.mjs --verify <throwaway kata 
 export E2E_APPLY_BASE=<the sha those two printed>
 
 # b) drive the GRC suite (arm all = no_skill + with_skill + invoke_skill), serial, k=3:
-node .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.mjs \
+node .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.ts \
   --suite .claude/skills/tddux-red-workspace/e2e-red-gilded-rose \
   --mode apply --arm all \
   --cwd <throwaway kata checkout>/TypeScript \
@@ -978,7 +978,7 @@ one would land in the model's diff; `.git/info/exclude` would hide the model's t
 
 **CORRECTION to the earlier framing, and the reason this is a sub-step rather than a note: the two
 commands FAIL DIFFERENTLY.** The arming commit puts HEAD ahead of `main`, so the DRIVE refuses on its
-own -- `run-e2e.mjs` computes `rev-list APPLY_BASE..HEAD` and throws. The GRADE had no such check:
+own -- `run-e2e.ts` computes `rev-list APPLY_BASE..HEAD` and throws. The GRADE had no such check:
 `gradeRun` has no ahead-check and no protected-branch check, so a forgotten export on a later
 `grade-red --run` silently graded the armed round against the UNARMED base. Since this file
 documents driving and grading as separate commands, that is an ordinary operator slip.
@@ -1025,7 +1025,7 @@ npm --prefix "<throwaway srvx checkout>" install
 
 # b) drive the SRVC suite. NO E2E_APPLY_BASE -- this suite's base is the pin in suite.json, and an
 #    exported value would override it:
-node .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.mjs \
+node .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.ts \
   --suite .claude/skills/tddux-red-workspace/e2e-red-srvx \
   --mode apply --arm all \
   --cwd <throwaway srvx checkout> \
@@ -1066,7 +1066,7 @@ pnpm install --dir <throwaway radix checkout>
 # b) drive the radix suite (both prompts, arm all = no_skill + with_skill + invoke_skill), k=3.
 #    NO E2E_APPLY_BASE -- this suite's base is the pin in suite.json, and an exported value would
 #    override it and grade the wrong commit:
-node .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.mjs \
+node .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.ts \
   --suite .claude/skills/tddux-red-workspace/e2e-red-radix-ng \
   --mode apply --arm all \
   --cwd <throwaway radix checkout> \
@@ -1248,7 +1248,7 @@ freshly-scoped round if the own-skill lift warrants a head-to-head.
 For the gated run (all RUN-time, not part of the build):
 
 - **Small waves.** Fan out in SMALL waves (respect the org concurrency cap; the user flagged
-  24-in-flight). run-e2e.mjs already drives arms x prompts x runs SERIALLY, so a single suite is safe;
+  24-in-flight). run-e2e.ts already drives arms x prompts x runs SERIALLY, so a single suite is safe;
   the risk is the ORCHESTRATOR spawning multiple background suites or many grading subagents at once.
   Drive ONE suite dir at a time, sequentially.
 - **Normal mode / stop ponytail.** Put an explicit "normal mode / stop ponytail" directive in EVERY

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // selfcheck-code-review.mjs -- offline, ZERO-SPEND Wave-0 gate for the Phase-14 harness extensions.
-// It proves the three run-e2e.mjs extensions compose correctly and leave the borrowed repos pristine
+// It proves the three run-e2e.ts extensions compose correctly and leave the borrowed repos pristine
 // BEFORE any metered claude -p run (D-12). It NEVER calls claude; every step is a --dry-run compose,
 // a git-only synthetic-branch build/teardown, or an offline transcript parse.
 //
@@ -23,10 +23,10 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { buildSyntheticBase, extractResult, git } from './run-e2e.mjs';
+import { buildSyntheticBase, extractResult, git } from './run-e2e.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const runE2e = join(here, 'run-e2e.mjs');
+const runE2e = join(here, 'run-e2e.ts');
 const workspace = join(here, '..');
 
 function fail(msg) {
@@ -52,7 +52,7 @@ function readJson(p) {
 
 // ---- crux 1: command composition (--dry-run, zero spend) -------------------------------------
 
-// Spawn `node run-e2e.mjs --dry-run <extra>` and return the parsed `argv:` line(s) it prints.
+// Spawn `node run-e2e.ts --dry-run <extra>` and return the parsed `argv:` line(s) it prints.
 function dryRunArgvs(extraArgs) {
   const r = spawnSync(process.execPath, [runE2e, '--dry-run', ...extraArgs], {
     cwd: here,

@@ -4,8 +4,8 @@
 //
 // Six numbered checks:
 //   1. Arm composition: `--arm placement` composes variant_a, variant_b and variant_c with three distinct
-//      --plugin-dir values; variant_a is the shipped plugin dir; the other two equal run-e2e.mjs's exported
-//      VARIANT_B_DIR / VARIANT_C_DIR, which in turn equal the builder's destinations (if they drift, an arm loads a
+//      --plugin-dir values; variant_a is the shipped plugin dir; the other two equal run-e2e.ts's exported
+//      variantBDir / variantCDir, which in turn equal the builder's destinations (if they drift, an arm loads a
 //      stale or absent tree and degrades into a second variant_a, the failure that looks healthiest); every argv
 //      blocks the editing and command tools, since recommend mode must yield prose, not a diff; and each arm's argv
 //      equals variant_a's outside --plugin-dir, so the tree is the only variable.
@@ -28,9 +28,10 @@
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, relative, resolve, sep } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
+import { variantBDir, variantCDir } from '../../../.claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.ts';
 import { isMain } from '../../../tools/evals/is-main.ts';
 import { extractDestination } from './tools/grading/extract.ts';
 import { type CorpusCase, expectedLabelFor, loadCorpus } from './tools/grading/grade.ts';
@@ -39,7 +40,7 @@ import { skillNames, skillRels, sourceDir, variantDest, variants } from './varia
 const here = import.meta.dirname;
 // tddux-red-workspace -> skills -> .claude -> repo root
 const repoRoot = resolve(here, '..', '..', '..');
-const runE2e = join(repoRoot, '.claude', 'skills', 'tddux-refactor-workspace', 'e2e-nx', 'run-e2e.mjs');
+const runE2e = join(repoRoot, '.claude', 'skills', 'tddux-refactor-workspace', 'e2e-nx', 'run-e2e.ts');
 const routingSuiteDir = join(here, 'e2e-rgr-routing');
 const promptsDir = join(routingSuiteDir, 'prompts');
 const corpusPath = join(here, 'tools', 'rgr-cases.json');
@@ -528,31 +529,25 @@ export function checkGraderAlignment(cases: readonly CorpusCase[], print: Print)
   print(`[crux 6] OK -- the single ordered two-hop (${only.id}: ${hopLabel}) is representable and its reverse is a DIFFERENT label`);
 }
 
-// `node run-e2e.mjs --dry-run ...` from the repo root, the suite's documented invocation folder.
-function dryRun(extraArgs: readonly string[]): string {
-  const r = spawnSync(process.execPath, [runE2e, '--dry-run', ...extraArgs], { cwd: repoRoot, encoding: 'utf8' });
+// `node run-e2e.ts --dry-run ...` from the repo root, the suite's documented invocation folder. CLAUDE_BIN names a
+// file that is never created, so no session can start; Node.js names it in an ENOENT error and the runner prints
+// `spawn error` if one is attempted, and either fails the check.
+function dryRun(claudeBin: string, extraArgs: readonly string[]): string {
+  const r = spawnSync(process.execPath, [runE2e, '--dry-run', ...extraArgs], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+    env: { ...process.env, CLAUDE_BIN: claudeBin },
+  });
 
   if (r.status !== 0) {
     fail(`dry-run '${extraArgs.join(' ')}' exited ${String(r.status)}: ${r.stderr.trim()}`);
   }
 
+  if (`${r.stdout}${r.stderr}`.includes('spawn error') || `${r.stdout}${r.stderr}`.includes('ENOENT')) {
+    fail(`dry-run '${extraArgs.join(' ')}' tried to start a session`);
+  }
+
   return r.stdout;
-}
-
-// run-e2e.mjs has no type declarations, so its exports are loaded as unknown and checked before use.
-async function driverDirs(): Promise<{ readonly variantBDir: string; readonly variantCDir: string }> {
-  const driver: unknown = await import(pathToFileURL(runE2e).href);
-  const read = (name: string): string => {
-    const value = isRecord(driver) ? driver[name] : undefined;
-
-    if (typeof value !== 'string') {
-      throw new Error(`${runE2e} no longer exports ${name} as a string`);
-    }
-
-    return value;
-  };
-
-  return { variantBDir: read('VARIANT_B_DIR'), variantCDir: read('VARIANT_C_DIR') };
 }
 
 async function main(): Promise<void> {
@@ -571,26 +566,33 @@ async function main(): Promise<void> {
     }
   });
 
-  const { variantBDir, variantCDir } = await driverDirs();
   const print: Print = (line) => console.log(line);
+  const stubDir = fs.mkdtempSync(join(tmpdir(), 'tddux-selfcheck-routing-'));
+  const claudeBin = join(stubDir, 'claude-must-not-start');
 
   console.log(`selfcheck-routing -- offline placement-arm proof (zero spend)`);
   console.log(`  suite:  ${suite.name} (${relative(repoRoot, routingSuiteDir).split(sep).join('/')})`);
   console.log(`  corpus: ${cases.length} cases`);
   console.log('');
 
-  checkComposition(
-    {
-      suite,
-      composeArms: (promptId) => armMap(dryRun(['--suite', routingSuiteDir, '--mode', 'recommend', '--arm', 'placement', '--prompt', promptId])),
-      pluginUnderTest,
-      variantBDir,
-      variantCDir,
-      builderVariants: variants,
-      variantDest,
-    },
-    print,
-  );
+  try {
+    checkComposition(
+      {
+        suite,
+        composeArms: (promptId) =>
+          armMap(dryRun(claudeBin, ['--suite', routingSuiteDir, '--mode', 'recommend', '--arm', 'placement', '--prompt', promptId])),
+        pluginUnderTest,
+        variantBDir,
+        variantCDir,
+        builderVariants: variants,
+        variantDest,
+      },
+      print,
+    );
+  } finally {
+    fs.rmSync(stubDir, { recursive: true, force: true });
+  }
+
   checkDescriptionIdentity(trees, skillNames.map((name) => [name, skillRels[name]] as const), print);
   checkDeltaDeclaration(variants, sourceDir, variantDest, print);
   checkCorpusDerivation(suite, cases, promptsDir, print);

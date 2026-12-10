@@ -56,7 +56,7 @@
       "name": "empty-answer",
       "answer_file": "no-result-sentinel.md",
       "meta": { "prompt_id": "c1", "arm": "variant_a", "run_idx": 4, "exit_code": 0, "routing_table_read": false, "routing_table_read_path": null },
-      "note": "run-e2e.mjs's own no-result sentinel. Must fail CLOSED: an absent answer is not a zero-destination answer, and scoring it would silently move a crashed run into the denominator."
+      "note": "run-e2e.ts's own no-result sentinel. Must fail CLOSED: an absent answer is not a zero-destination answer, and scoring it would silently move a crashed run into the denominator."
     },
     {
       "name": "tool-error",

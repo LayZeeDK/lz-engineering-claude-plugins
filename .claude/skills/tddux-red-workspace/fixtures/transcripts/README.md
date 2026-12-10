@@ -16,7 +16,7 @@ Why each detail is load-bearing:
   `tool_use` naming the skill and reported a 0.00 auto-trigger rate for a forced run in which the
   skill demonstrably loaded. Availability comes from the `system/init` event, which is the only
   transcript evidence that `--plugin-dir` took effect. Forcing itself is NOT in the stream at all --
-  `run-e2e.mjs` records it by construction as `meta.skill_forced`.
+  `run-e2e.ts` records it by construction as `meta.skill_forced`.
 - **`slash-command.jsonl` advertises `tddux:tddux-red` but not `tddux-tpp`.** That gives availability a
   negative case in the same file: a detector that returned `true` for every tracked name would pass
   the positive assertion and fail this one.

@@ -5,15 +5,15 @@
   "model": "claude-opus-4-8 @ high, --setting-sources project, k=3 (D-10)",
   "arms": ["tddux-refactor", "code_review"],
   "arm_aliases": {
-    "tddux-refactor": "run-e2e.mjs arm invoke_skill (/tddux:tddux-refactor, recommend mode, read-only)",
-    "code_review": "run-e2e.mjs arm code_review (/mattpocock-skills:code-review <synthetic-root>, whole-file diff)"
+    "tddux-refactor": "run-e2e.ts arm invoke_skill (/tddux:tddux-refactor, recommend mode, read-only)",
+    "code_review": "run-e2e.ts arm code_review (/mattpocock-skills:code-review <synthetic-root>, whole-file diff)"
   },
   "cells": [
     { "cell": "cr-emb", "suite": "e2e-nx", "target": "T1", "file": "enforce-module-boundaries.ts" },
     { "cell": "cr-rlu", "suite": "e2e-nx", "target": "T3", "file": "runtime-lint-utils.ts" },
     { "cell": "cr-gr", "suite": "e2e-gilded-rose", "target": "G1", "file": "app/gilded-rose.ts" }
   ],
-  "passk_source": "run-e2e.mjs comb/passAtK/passHatK -- formulas copied verbatim (PATTERNS Pattern F); the same helpers are copied into tabulate-mechanical.mjs for the MECHANICAL dims",
+  "passk_source": "run-e2e.ts comb/passAtK/passHatK -- formulas copied verbatim (PATTERNS Pattern F); the same helpers are copied into tabulate-mechanical.mjs for the MECHANICAL dims",
   "dimension_kind": {
     "lift": "MECHANICAL",
     "token_usage": "MECHANICAL",

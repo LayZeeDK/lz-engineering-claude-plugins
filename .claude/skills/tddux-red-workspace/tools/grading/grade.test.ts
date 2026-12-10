@@ -190,7 +190,7 @@ test('a longer name that starts with a tracked name affirms nothing', () => {
 
 test('the no-result sentinel, a non-zero exit and a whitespace answer throw instead of scoring', () => {
   assert.throws(() => grade('empty-answer'), {
-    message: "grade-routing: variant_a/c1/run-4 answer is run-e2e.mjs's no-result sentinel, so the run captured no model text at all (fail closed)",
+    message: "grade-routing: variant_a/c1/run-4 answer is run-e2e.ts's no-result sentinel, so the run captured no model text at all (fail closed)",
   });
   assert.throws(() => grade('tool-error'), {
     message: 'grade-routing: variant_a/c1/run-5 exited 1; a non-zero run is a tool error, not a graded answer (fail closed)',
@@ -207,7 +207,7 @@ test('a meta that predates the retrieval instrumentation throws', () => {
     message:
       "grade-routing: variant_a/c1/run-1 meta has no boolean 'routing_table_read' -- it predates the retrieval instrumentation, " +
       'so its read rate is unmeasurable and a pass rate cannot be read against it. Re-capture the run with the current ' +
-      'run-e2e.mjs (fail closed)',
+      'run-e2e.ts (fail closed)',
   });
 });
 
@@ -242,7 +242,7 @@ test('checkGradeable names each refusal and returns the checked meta', () => {
   assert.equal(refusal({ ...good, run_idx: 1.5 }), "grade-routing: L meta has no positive integer 'run_idx' (fail closed)");
   assert.equal(refusal({ ...good, run_idx: '1' }), "grade-routing: L meta has no positive integer 'run_idx' (fail closed)");
   assert.match(refusal({ ...good, routing_table_read: 'yes' }), /^grade-routing: L meta has no boolean 'routing_table_read'/);
-  assert.equal(refusal(good, `\n${noResultSentinel}\n`), "grade-routing: L answer is run-e2e.mjs's no-result sentinel, so the run captured no model text at all (fail closed)");
+  assert.equal(refusal(good, `\n${noResultSentinel}\n`), "grade-routing: L answer is run-e2e.ts's no-result sentinel, so the run captured no model text at all (fail closed)");
   assert.equal(refusal({ ...good, exit_code: 2 }), 'grade-routing: L exited 2; a non-zero run is a tool error, not a graded answer (fail closed)');
   assert.equal(refusal({ ...good, exit_code: 0 }), 'no refusal');
   assert.equal(refusal({ ...good, exit_code: null }), 'no refusal');

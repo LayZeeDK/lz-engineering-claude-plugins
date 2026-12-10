@@ -40,10 +40,10 @@ plugins; nx's own project settings load identically in both arms, so they do not
 ## Run
 
 ```bash
-node run-e2e.mjs --dry-run                                  # print composed prompts + commands, spend nothing
-node run-e2e.mjs --mode recommend --arm with_skill --runs 3 # recommend, with skill, k=3
-node run-e2e.mjs --mode recommend --arm no_skill --runs 3   # baseline (no --plugin-dir)
-node run-e2e.mjs --report                                   # summarize + Pass@k/Pass^k on skill-firing
+node run-e2e.ts --dry-run                                  # print composed prompts + commands, spend nothing
+node run-e2e.ts --mode recommend --arm with_skill --runs 3 # recommend, with skill, k=3
+node run-e2e.ts --mode recommend --arm no_skill --runs 3   # baseline (no --plugin-dir)
+node run-e2e.ts --report                                   # summarize + Pass@k/Pass^k on skill-firing
 ```
 
 Runs are pinned to `--effort high` (recorded in each `meta.json`); `--setting-sources project` drops
@@ -63,7 +63,7 @@ cd <nx>; git checkout -b tddux-refactor-e2e-apply         # throwaway branch
 # one-time: trust the nx workspace so tool perms aren't ignored (either accept the trust dialog by
 # running claude interactively in <nx> once, or set projects["<nx>"].hasTrustDialogAccepted: true
 # in ~/.claude.json)
-node run-e2e.mjs --mode apply --arm with_skill --cwd <nx> --runs 3
+node run-e2e.ts --mode apply --arm with_skill --cwd <nx> --runs 3
 # cleanup: cd <nx>; git checkout 23.0.x; git branch -D tddux-refactor-e2e-apply
 ```
 

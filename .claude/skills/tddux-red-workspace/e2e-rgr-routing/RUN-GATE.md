@@ -81,7 +81,7 @@ Until approval, the phase is BUILD-complete and HALTED, and the held pull reques
    are not identical across the arms, the A/B is measuring triggering rather than placement and its
    result is void (D-11).
 
-3. **The read-rate instrumentation is present.** Confirm `run-e2e.mjs` records `routing_table_read`
+3. **The read-rate instrumentation is present.** Confirm `run-e2e.ts` records `routing_table_read`
    and `routing_table_read_path` on every run's `meta.json`, and that `grade-routing.ts` carries the
    fact into each grade. The grader FAILS CLOSED on a meta without a boolean `routing_table_read`, so
    a capture that predates the instrumentation cannot be silently graded -- but confirm it before
@@ -122,7 +122,7 @@ invoking process's cwd, so every documented invocation assumes the repo root (pa
 override).
 
 ```
-node .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.mjs \
+node .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.ts \
   --suite .claude/skills/tddux-red-workspace/e2e-rgr-routing \
   --mode recommend \
   --arm placement \

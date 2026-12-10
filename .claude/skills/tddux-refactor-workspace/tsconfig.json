@@ -7,7 +7,9 @@
     "moduleResolution": "bundler",
     "lib": ["es2021"],
     "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    "erasableSyntaxOnly": true,
+    "jsx": "preserve"
   },
-  "include": ["samples/**/*.ts"]
+  "include": ["samples/**/*.ts", "samples/**/*.tsx", "samples/**/*.mts", "samples/**/*.cts"]
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test, type TestContext } from 'node:test';
@@ -8,19 +8,29 @@ import { test, type TestContext } from 'node:test';
 interface Run {
   readonly code: number | null;
   readonly out: string;
+  readonly samples: string;
 }
 
 const clean = '```ts\nexport const one: number = 1;\n```\n';
 const broken = '```ts\nexport const one: number = "one";\n```\n';
 
 // The script climbs three folders to the repository root, so the copy sits at the workspace depth of a temp tree,
-// beside the real tsconfig.json, with a tddux-red skill folder holding the given Markdown files. tsc comes from the
-// PATH, which `npm run check` gives the workspace's own compiler.
+// beside the real tsconfig.json and a junction to the workspace's node_modules (the compiler the script starts), with
+// a tddux-red skill folder holding the given Markdown files. The junction is unlinked before the temp tree is
+// removed, so the removal never reaches the real node_modules.
 function runCopy(t: TestContext, docs: Readonly<Record<string, string>>): Run {
   const root = mkdtempSync(join(tmpdir(), 'extract-samples-'));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
   const workspace = join(root, '.claude', 'skills', 'tddux-red-workspace');
+  const modules = join(workspace, 'node_modules');
+  t.after(() => {
+    if (existsSync(modules)) {
+      unlinkSync(modules);
+    }
+
+    rmSync(root, { recursive: true, force: true });
+  });
   mkdirSync(workspace, { recursive: true });
+  symlinkSync(join(import.meta.dirname, 'node_modules'), modules, 'junction');
   cpSync(join(import.meta.dirname, 'extract-samples.ts'), join(workspace, 'extract-samples.ts'));
   cpSync(join(import.meta.dirname, 'tsconfig.json'), join(workspace, 'tsconfig.json'));
   Object.entries({ 'SKILL.md': '# Skill\n', ...docs }).forEach(([rel, text]) => {
@@ -30,7 +40,7 @@ function runCopy(t: TestContext, docs: Readonly<Record<string, string>>): Run {
   });
   const result = spawnSync(process.execPath, [join(workspace, 'extract-samples.ts')], { encoding: 'utf8', env: { ...process.env } });
 
-  return { code: result.status, out: `${result.stdout}${result.stderr}` };
+  return { code: result.status, out: `${result.stdout}${result.stderr}`, samples: join(workspace, 'samples') };
 }
 
 test('one clean fence compiles green as one module', (t) => {
@@ -67,6 +77,62 @@ test('a tree without fences reports the empty-tree green line', (t) => {
 
   assert.equal(result.code, 0, result.out);
   assert.match(result.out, /SUMMARY: RED-SAMPLES GREEN -- 0 modules to compile \(empty-refs baseline\)/);
+});
+
+test('a tilde fence is extracted and compiled', (t) => {
+  const result = runCopy(t, { 'references/a.md': '~~~ts\nexport const one: number = 1;\n~~~\n' });
+
+  assert.equal(result.code, 0, result.out);
+  assert.match(result.out, /SUMMARY: RED-SAMPLES GREEN -- 1 module\(s\) tsc --strict --noEmit clean, 0 skipped/);
+  assert.ok(existsSync(join(result.samples, 'a-1.ts')));
+});
+
+test('each TypeScript fence language becomes a sample with its own extension', (t) => {
+  const fences = ['tsx', 'mts', 'cts', 'typescript'].map((lang) => `\`\`\`${lang}\nexport const one: number = 1;\n\`\`\`\n`).join('\n');
+  const result = runCopy(t, { 'references/a.md': fences });
+
+  assert.equal(result.code, 0, result.out);
+  assert.match(result.out, /SUMMARY: RED-SAMPLES GREEN -- 4 module\(s\) tsc --strict --noEmit clean, 0 skipped/);
+  assert.deepEqual(
+    ['a-1.tsx', 'a-2.mts', 'a-3.cts', 'a-4.ts'].map((name) => existsSync(join(result.samples, name))),
+    [true, true, true, true],
+  );
+});
+
+test('a fence that names its file keeps its own extension', (t) => {
+  const result = runCopy(t, { 'references/a.md': '```tsx\n// view.ts -- the view\nexport const one: number = 1;\n```\n' });
+
+  assert.equal(result.code, 0, result.out);
+  assert.ok(existsSync(join(result.samples, 'a', 'view.tsx')));
+});
+
+test('syntax that is not erasable turns the harness red', (t) => {
+  const result = runCopy(t, { 'references/a.md': '```ts\nexport enum Color { Red }\n```\n' });
+
+  assert.equal(result.code, 1, result.out);
+  assert.match(result.out, /TS1294/);
+  assert.match(result.out, /SUMMARY: RED-SAMPLES RED -- tsc --strict --noEmit failed over 1 module\(s\)/);
+});
+
+test('a ts fence inside a longer fence is body text, not a sample', (t) => {
+  const result = runCopy(t, { 'references/a.md': '````md\n```ts\nexport const one: number = "one";\n```\n````\n' });
+
+  assert.equal(result.code, 0, result.out);
+  assert.match(result.out, /SUMMARY: RED-SAMPLES GREEN -- 0 modules to compile \(empty-refs baseline\)/);
+});
+
+test('a marker line with an info string does not close a fence', (t) => {
+  const result = runCopy(t, { 'references/a.md': '```ts\nexport const two: number = 2;\n```ts\nexport const three: number = 3;\n```\n' });
+
+  assert.equal(result.code, 1, result.out);
+  assert.match(result.out, /extract-samples: 1 module\(s\) extracted, 0 fence\(s\) skipped \(ts ignore\)/);
+});
+
+test('a tilde fence does not close on a backtick marker', (t) => {
+  const result = runCopy(t, { 'references/a.md': '~~~ts\nexport const one: number = 1;\n```\n' });
+
+  assert.equal(result.code, 1, result.out);
+  assert.match(result.out, /SUMMARY: RED-SAMPLES RED -- unterminated code fence in \S+a\.md/);
 });
 
 test('an ignore fence is counted as skipped, not compiled', (t) => {

@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { isMain } from "../../../../tools/evals/is-main.ts";
+import { markdownFiles } from "./lib/catalog-walk.ts";
 import { failureCount, formatLine, type ReportLine, row, text } from "./lib/report.ts";
 
 // Only the public contact is allowed in the public repo.
@@ -30,30 +31,6 @@ export interface HygieneResult {
   readonly lines: readonly ReportLine[];
   readonly counts: HygieneCounts;
 }
-
-const isDir = (p: string): boolean => {
-  try {
-    return fs.statSync(p).isDirectory();
-  } catch {
-    return false;
-  }
-};
-
-const walkMd = (dir: string): string[] => {
-  if (!isDir(dir)) {
-    return [];
-  }
-
-  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const full = path.join(dir, entry.name);
-
-    if (entry.isDirectory()) {
-      return walkMd(full);
-    }
-
-    return entry.isFile() && entry.name.endsWith(".md") ? [full] : [];
-  });
-};
 
 const existing = (files: readonly string[]): string[] => files.filter((file) => fs.existsSync(file));
 
@@ -74,9 +51,9 @@ export function checkHygiene(repoRoot: string): HygieneResult {
   // Each skill tree's SKILL.md and references, then the plugin-wide surface: the scope floor below fails loud when
   // any of these drops out.
   const shippedProse = [
-    ...["tddux-refactor", "tddux-tpp", "tddux-red"].flatMap((name) => [...existing([path.join(skillDir(name), "SKILL.md")]), ...walkMd(path.join(skillDir(name), "references"))]),
+    ...["tddux-refactor", "tddux-tpp", "tddux-red"].flatMap((name) => [...existing([path.join(skillDir(name), "SKILL.md")]), ...markdownFiles(path.join(skillDir(name), "references"))]),
     ...existing(pluginRootFiles),
-    ...walkMd(pluginReferences),
+    ...markdownFiles(pluginReferences),
   ];
   const wideTargets = [...shippedProse, ...existing([rootReadme, rootChangelog, path.join(repoRoot, "LICENSE"), pluginManifest, marketplaceManifest])];
   const verbatimTargets = [...shippedProse, ...existing([rootReadme, rootChangelog])];

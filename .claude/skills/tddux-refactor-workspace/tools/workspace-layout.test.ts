@@ -6,7 +6,10 @@ import { test } from 'node:test';
 // The split checkers, as workspace-relative paths: an entry file, or a folder that stands for every non-test .ts file
 // directly in it. Each file stays under 500 lines. Every workspace source, listed or not, keeps planning ids out of
 // its comments.
-export const splitCheckers = ['tools/lib'] as const;
+export const splitCheckers = [
+  'tools',
+  'tools/lib',
+] as const;
 
 // A workspace source: a .ts file at the workspace root, anywhere under tools/, or directly in e2e-nx/, that is neither
 // a test nor a Stryker config.

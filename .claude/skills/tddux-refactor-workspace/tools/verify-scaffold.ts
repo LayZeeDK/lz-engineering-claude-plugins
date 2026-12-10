@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { isMain } from "../../../../tools/evals/is-main.ts";
+import { isDir, markdownFiles } from "./lib/catalog-walk.ts";
 
 const here = import.meta.dirname;
 // tools -> tddux-refactor-workspace -> skills -> .claude -> repo root
@@ -16,14 +17,6 @@ const references = path.join(skillDir, "references");
 
 const descCap = 1536;
 const lineCap = 500;
-
-const isDir = (p: string): boolean => {
-  try {
-    return fs.statSync(p).isDirectory();
-  } catch {
-    return false;
-  }
-};
 
 const keyRe = /^([A-Za-z][A-Za-z0-9_-]*):(.*)$/;
 
@@ -77,22 +70,6 @@ export const parseFrontmatter = (text: string): Frontmatter => {
 
 // The offset of the first byte above 0x7f in a file, or -1 when every byte is ASCII.
 export const scanNonAscii = (p: string): number => fs.readFileSync(p).findIndex((byte) => byte > 0x7f);
-
-const walkMd = (dir: string): string[] => {
-  if (!isDir(dir)) {
-    return [];
-  }
-
-  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const full = path.join(dir, entry.name);
-
-    if (entry.isDirectory()) {
-      return walkMd(full);
-    }
-
-    return entry.isFile() && entry.name.endsWith(".md") ? [full] : [];
-  });
-};
 
 function run(): number {
   let failures = 0;
@@ -186,7 +163,7 @@ function run(): number {
   );
 
   // Check 9: ASCII-only across SKILL.md and every references/*.md.
-  const asciiTargets = [skillMd, ...walkMd(references)];
+  const asciiTargets = [skillMd, ...markdownFiles(references)];
   const nonAscii = asciiTargets.flatMap((f) => {
     const at = scanNonAscii(f);
 

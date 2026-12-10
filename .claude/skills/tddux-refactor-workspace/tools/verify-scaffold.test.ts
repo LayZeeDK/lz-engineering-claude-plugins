@@ -14,15 +14,16 @@ const root = mkdtempSync(join(tmpdir(), 'tddux-refactor-verify-scaffold-'));
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
-// verify-scaffold.ts reads the skill four folders above itself and imports isMain from tools/evals, so a copy at the
-// same depth, with that module beside it, checks a copied skill.
+// verify-scaffold.ts reads the skill four folders above itself and imports isMain from tools/evals and the markdown
+// walk from lib/catalog-walk.ts, so a copy at the same depth, with those modules beside it, checks a copied skill.
 function stageScript(copy: string): string {
   const script = join(copy, '.claude', 'skills', 'tddux-refactor-workspace', 'tools', 'verify-scaffold.ts');
   const evals = join(copy, 'tools', 'evals');
 
-  mkdirSync(dirname(script), { recursive: true });
+  mkdirSync(join(dirname(script), 'lib'), { recursive: true });
   mkdirSync(evals, { recursive: true });
   cpSync(join(import.meta.dirname, 'verify-scaffold.ts'), script);
+  cpSync(join(import.meta.dirname, 'lib', 'catalog-walk.ts'), join(dirname(script), 'lib', 'catalog-walk.ts'));
   cpSync(join(repo, 'tools', 'evals', 'is-main.ts'), join(evals, 'is-main.ts'));
   writeFileSync(join(evals, 'package.json'), '{"type":"module"}\n');
 

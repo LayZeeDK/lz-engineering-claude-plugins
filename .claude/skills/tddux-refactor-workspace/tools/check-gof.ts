@@ -21,7 +21,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { isMain } from "../../../../tools/evals/is-main.ts";
-import { collectH1Lines } from "./lib/catalog-walk.ts";
+import { catalogFolders, type Leaf, plainLink, readLeaves, readmeRowsBySlug, referencesDir, slugFor } from "./lib/catalog-walk.ts";
 import { failureCount, formatLine, type ReportLine, type ReportRow, row, text } from "./lib/report.ts";
 import { scaffoldPatterns } from "./lib/scaffold-phrases.ts";
 import { sectionBody } from "./lib/section-body.ts";
@@ -78,91 +78,12 @@ const requiredAway: ReadonlyMap<string, string> = new Map([
   ["Iterator", "../pattern-refactorings-catalog/move-accumulation-to-visitor.md#move-accumulation-to-visitor"],
 ]);
 
-interface Leaf {
-  // Null when the leaf does not have exactly one level-1 heading.
-  readonly name: string | null;
-  readonly file: string;
-  readonly base: string;
-  readonly text: string;
-}
-
 export interface GofResult {
   // Every line printed before the SUMMARY line, in order.
   readonly lines: readonly ReportLine[];
   // How many canonical names have exactly one leaf.
   readonly present: number;
 }
-
-const isDir = (p: string): boolean => {
-  try {
-    return fs.statSync(p).isDirectory();
-  } catch {
-    return false;
-  }
-};
-
-// kebab-case slug of a canonical name (deterministic cross-link target).
-const slugFor = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-
-const walkMd = (dir: string): string[] => {
-  if (!isDir(dir)) {
-    return [];
-  }
-
-  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const full = path.join(dir, entry.name);
-
-    if (entry.isDirectory()) {
-      return walkMd(full);
-    }
-
-    return entry.isFile() && entry.name.endsWith(".md") ? [full] : [];
-  });
-};
-
-// Every leaf, and a failing row for each leaf without exactly one level-1 heading. A leaf's identity is its single
-// level-1 `# <Name>` heading, with a trailing `[tag]` (if any) stripped off the name.
-const collectLeaves = (repoRoot: string, catalog: string): { leaves: Leaf[]; rows: ReportRow[] } => {
-  const files = walkMd(catalog).filter((file) => path.basename(file).toLowerCase() !== "readme.md");
-  const leaves = files.map((file): Leaf => {
-    const text = fs.readFileSync(file, "utf8");
-    const h1s = collectH1Lines(text);
-    const h1 = h1s.length === 1 ? h1s[0] : undefined;
-    const base = path.basename(file, ".md");
-    const rel = path.relative(repoRoot, file);
-
-    if (h1 === undefined) {
-      return { name: null, file: rel, base, text };
-    }
-
-    const raw = h1.replace(/^#\s+/, "").trim();
-
-    return { name: raw.replace(/\s*\[[^\]]+\]\s*$/, "").trim(), file: rel, base, text };
-  });
-  const rows = leaves.flatMap((leaf) =>
-    leaf.name === null ? [row(false, `leaf ${leaf.base}.md has exactly one level-1 heading`, `found ${String(collectH1Lines(leaf.text).length)}`)] : [],
-  );
-
-  return { leaves, rows };
-};
-
-// slug -> the README lines that link to that slug's leaf.
-const readmeRowsBySlug = (readmeText: string | null): Map<string, string[]> => {
-  const map = new Map<string, string[]>();
-
-  if (readmeText === null) {
-    return map;
-  }
-
-  readmeText.split(/\r?\n/).forEach((line) => {
-    [...line.matchAll(/\]\(([a-z0-9][a-z0-9-]*)\.md\)/g)].forEach((match) => {
-      const slug = match[1] ?? "";
-      map.set(slug, [...(map.get(slug) ?? []), line]);
-    });
-  });
-
-  return map;
-};
 
 // What a single leaf is missing from its contract, assists, scaffold and README-mirror checks.
 const missingParts = (name: string, leaf: Leaf, readmeRows: ReadonlyMap<string, readonly string[]>): string[] => {
@@ -238,11 +159,14 @@ const missingParts = (name: string, leaf: Leaf, readmeRows: ReadonlyMap<string, 
 
 // Reads the catalog under repoRoot and returns every line the checker prints before its SUMMARY line.
 export function checkGof(repoRoot: string): GofResult {
-  const catalog = path.join(repoRoot, "plugins", "tddux", "skills", "tddux-refactor", "references", "patterns-catalog");
+  const catalog = path.join(referencesDir(repoRoot), catalogFolders.patterns);
   const readme = path.join(catalog, "README.md");
   const readmeText = fs.existsSync(readme) ? fs.readFileSync(readme, "utf8") : null;
-  const { leaves, rows: headingRows } = collectLeaves(repoRoot, catalog);
-  const readmeRows = readmeRowsBySlug(readmeText);
+  const leaves = readLeaves(catalog, repoRoot);
+  const headingRows = leaves.flatMap((leaf) =>
+    leaf.name === null ? [row(false, `leaf ${leaf.base}.md has exactly one level-1 heading`, `found ${String(leaf.h1Count)}`)] : [],
+  );
+  const readmeRows = readmeRowsBySlug(readme, plainLink);
   const byName = (name: string): Leaf[] => leaves.filter((leaf) => leaf.name === name);
   const nameRows = families.flatMap(([family, members]) =>
     members.map((name): ReportRow => {

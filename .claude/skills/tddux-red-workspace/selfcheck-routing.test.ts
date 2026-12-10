@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
@@ -15,17 +15,23 @@ import {
   checkCorpusDerivation,
   checkDeltaDeclaration,
   checkDescriptionIdentity,
+  checkDryRun,
   checkGraderAlignment,
   deltaSet,
+  failureReport,
   flagValue,
   flagValues,
   frontmatterBlock,
+  hashOf,
+  main,
   parseSuite,
+  readJson,
   samePath,
   syntheticAnswer,
   withoutPluginDir,
 } from './selfcheck-routing.ts';
-import type { CorpusCase } from './tools/grading/grade.ts';
+import { extractDestination } from './tools/grading/extract.ts';
+import { type CorpusCase, loadCorpus } from './tools/grading/grade.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'selfcheck-routing-'));
 
@@ -42,6 +48,10 @@ function collect(): { readonly lines: string[]; readonly print: (line: string) =
   const lines: string[] = [];
 
   return { lines, print: (line) => lines.push(line) };
+}
+
+function escape(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function failureOf(run: () => void): string {
@@ -62,6 +72,8 @@ test('armMap pairs each dry-run header with the argv line after it', () => {
     '--- recommend/variant_b/c1 ---',
     'other line',
     'argv: ["-p","y"]',
+    'note: --- recommend/variant_c/c1 ---',
+    'argv: ["-p","z"]',
   ].join('\n');
 
   assert.deepEqual(
@@ -73,6 +85,7 @@ test('armMap pairs each dry-run header with the argv line after it', () => {
   );
   assert.deepEqual(armMap('argv: ["no header"]'), new Map());
   assert.throws(() => armMap('--- r/variant_a/c1 ---\nargv: [1]'), { message: 'dry-run argv for variant_a is not a list of strings: argv: [1]' });
+  assert.throws(() => armMap('--- r/variant_a/c1 ---\nargv: ["-p",1]'), { message: 'dry-run argv for variant_a is not a list of strings: argv: ["-p",1]' });
 });
 
 test('flagValue, flagValues and withoutPluginDir read and drop flags', () => {
@@ -83,7 +96,8 @@ test('flagValue, flagValues and withoutPluginDir read and drop flags', () => {
   assert.deepEqual(flagValues(['--x', 'a', 'b'], '--x'), ['a', 'b']);
   assert.deepEqual(flagValues(argv, '--nope'), []);
   assert.deepEqual(withoutPluginDir(argv), ['-p', 'hi', '--disallowedTools', 'Edit', 'Bash', '--model', 'm']);
-  assert.deepEqual(withoutPluginDir(['-p', 'hi']), ['-p', 'hi']);
+  assert.deepEqual(withoutPluginDir(['-p', 'hi', '--x']), ['-p', 'hi', '--x']);
+  assert.deepEqual(withoutPluginDir(['--plugin-dir', 'dir', '-p', 'hi']), ['-p', 'hi']);
 });
 
 test('samePath ignores the path form, and case only on Windows', () => {
@@ -91,6 +105,18 @@ test('samePath ignores the path form, and case only on Windows', () => {
   assert.equal(samePath('A/b', 'a/b', 'win32'), true);
   assert.equal(samePath('A/b', 'a/b', 'linux'), false);
   assert.equal(samePath('a', 'b', 'win32'), false);
+  // Lower case keeps the sharp s while upper case turns it into SS.
+  assert.equal(samePath(String.fromCharCode(0xdf), 'ss', 'win32'), false);
+});
+
+test('readJson parses a file and names the file it cannot read or parse', () => {
+  const dir = mkdtempSync(join(root, 'json-'));
+  const missing = join(dir, 'missing.json');
+  const broken = put(join(dir, 'broken.json'), '{');
+
+  assert.deepEqual(readJson(put(join(dir, 'ok.json'), '{"a":[1]}'), 'x'), { a: [1] });
+  assert.match(failureOf(() => readJson(missing, 'the suite')), new RegExp(`^cannot read the suite at ${escape(missing)}: ENOENT`));
+  assert.match(failureOf(() => readJson(broken, 'the suite')), new RegExp(`^invalid JSON in the suite at ${escape(broken)}: \\S`));
 });
 
 test('parseSuite reads the name and prompts and refuses a suite without prompts', () => {
@@ -103,7 +129,7 @@ test('parseSuite reads the name and prompts and refuses a suite without prompts'
     ],
   });
 
-  for (const value of [{ prompts: [] }, { prompts: 'x' }, null]) {
+  for (const value of [{ prompts: [] }, { prompts: 'x' }, null, undefined]) {
     assert.equal(failureOf(() => parseSuite(value)), 'the routing suite declares no prompts, so every crux below would be vacuous');
   }
 });
@@ -152,7 +178,10 @@ test('checkComposition names each way an arm can drift', () => {
 
   assert.equal(check(composition({}, (arm) => (arm === 'variant_b' ? undefined : goodArgv(arm)))), '[crux 1] s/c1: dry-run did not compose the variant_b arm (got: variant_a, variant_c)');
   assert.equal(check(composition({}, without('variant_c', ['-p', 'prompt']))), '[crux 1] s/c1: variant_c composes no --plugin-dir, so it runs without any plugin tree');
-  assert.match(check(composition({}, without('variant_a', ['--plugin-dir', 'variant_a', '--disallowedTools', 'Edit']))), /^\[crux 1\] s\/c1: variant_a does not block \["Write","MultiEdit","NotebookEdit","Bash"\]/);
+  assert.equal(
+    check(composition({}, without('variant_a', ['--plugin-dir', 'variant_a', '--disallowedTools', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit']))),
+    '[crux 1] s/c1: variant_a does not block ["Bash"]; recommend mode must yield coaching prose rather than an applied diff (got ["Edit","Write","MultiEdit","NotebookEdit"])',
+  );
 
   let call = 0;
   const moving = composition({
@@ -168,9 +197,16 @@ test('checkComposition names each way an arm can drift', () => {
   assert.equal(check(composition({ pluginUnderTest: 'shipped' })), '[crux 1] s/c1: variant_a --plugin-dir is not the shipped plugin dir (D-24): "variant_a"');
   assert.equal(check(composition({ variantBDir: 'b' })), `[crux 1] s/c1: variant_b --plugin-dir "variant_b" is not the driver's VARIANT_B_DIR "b"`);
   assert.equal(check(composition({ variantCDir: 'c' })), `[crux 1] s/c1: variant_c --plugin-dir "variant_c" is not the driver's VARIANT_C_DIR "c"`);
-  assert.match(check(composition({}, without('variant_b', [...goodArgv('variant_b'), '--model', 'x']))), /^\[crux 1\] s\/c1: variant_b argv differs from variant_a OUTSIDE --plugin-dir/);
+  assert.equal(
+    check(composition({}, without('variant_b', [...goodArgv('variant_b'), '--model', 'x']))),
+    `[crux 1] s/c1: variant_b argv differs from variant_a OUTSIDE --plugin-dir (prompt bytes, model, effort or tool policy drifted): ${JSON.stringify([...goodArgv('variant_b'), '--model', 'x'])}`,
+  );
   assert.equal(check(composition({}, (arm) => ['-p', '', '--disallowedTools', ...blockedTools, '--plugin-dir', arm])), '[crux 2] s/c1: variant_a composes an empty -p');
   assert.equal(check(composition({}, (arm) => ['-p', '/tddux:x', '--disallowedTools', ...blockedTools, '--plugin-dir', arm])), '[crux 2] s/c1: variant_a -p must be a natural prompt (no leading slash command): "/tddux:x"');
+  assert.equal(
+    check(composition({}, (arm) => ['-p', `/${'a'.repeat(50)}`, '--disallowedTools', ...blockedTools, '--plugin-dir', arm])),
+    `[crux 2] s/c1: variant_a -p must be a natural prompt (no leading slash command): "/${'a'.repeat(39)}"`,
+  );
   assert.equal(
     check(composition({ variantDest: (outName) => outName })),
     `[crux 1] variant-b: the driver reads "variant_b" but the builder writes "x-variant-b"; the arm would load a stale or absent tree`,
@@ -183,6 +219,7 @@ test('frontmatterBlock returns the leading block and refuses a file without one'
   const unclosed = put(join(dir, 'unclosed.md'), '---\nname: a\n');
 
   assert.equal(frontmatterBlock(put(join(dir, 'a.md'), '---\r\nname: a\r\n---\r\nbody\r\n')), '---\nname: a\n---');
+  assert.equal(frontmatterBlock(put(join(dir, 'empty.md'), '---\n---\nbody\n---\n')), '---\n---');
   assert.equal(failureOf(() => frontmatterBlock(open)), `[crux 3] ${open}: no leading '---' frontmatter delimiter, so the description cannot be extracted`);
   assert.equal(failureOf(() => frontmatterBlock(unclosed)), `[crux 3] ${unclosed}: frontmatter is never closed by a second '---', so the description cannot be extracted`);
 });
@@ -198,8 +235,14 @@ test('checkDescriptionIdentity passes identical frontmatter and names the skill 
 
   checkDescriptionIdentity(trees, [['one', join('one', 'SKILL.md')]], out.print);
 
-  assert.deepEqual(out.lines.map((line) => line.replace(/\([0-9a-f]{16}\)$/, '(hash)')), ['[crux 3] OK -- one frontmatter identical across all 3 trees (hash)']);
-  assert.match(failureOf(() => checkDescriptionIdentity(trees, [['two', join('two', 'SKILL.md')]], () => undefined)), /^\[crux 3\] two: frontmatter is NOT identical across the three trees/);
+  const hashOfSkill = (tree: string, skill: string): string => hashOf(frontmatterBlock(join(tree, skill, 'SKILL.md')));
+
+  assert.deepEqual(out.lines, [`[crux 3] OK -- one frontmatter identical across all 3 trees (${hashOfSkill(join(dir, 'a'), 'one').slice(0, 16)})`]);
+  assert.equal(
+    failureOf(() => checkDescriptionIdentity(trees, [['two', join('two', 'SKILL.md')]], () => undefined)),
+    '[crux 3] two: frontmatter is NOT identical across the three trees, so the A/B would measure triggering rather than placement (D-11):\n  ' +
+      trees.map(([id, tree]) => `${id} ${hashOfSkill(tree, 'two')}`).join('\n  '),
+  );
 });
 
 test('deltaSet and checkDeltaDeclaration compare a tree with its source byte for byte', () => {
@@ -213,6 +256,10 @@ test('deltaSet and checkDeltaDeclaration compare a tree with its source byte for
   put(join(tree, 'same.md'), 'same');
   put(join(tree, 'edit.md'), 'new');
   put(join(tree, 'new', 'add.md'), 'add');
+  put(join(source, 'nested', 'n.md'), 'n');
+  put(join(tree, 'nested', 'n.md'), 'n');
+  // A link is neither a file nor a folder entry, so the walk skips it.
+  symlinkSync(join(source, 'nested'), join(tree, 'link'), 'junction');
 
   const deltas = ['added   ' + join('new', 'add.md'), 'edited  edit.md', 'removed gone.md'];
 
@@ -223,7 +270,10 @@ test('deltaSet and checkDeltaDeclaration compare a tree with its source byte for
   checkDeltaDeclaration([{ id: 'v', outName: 'tree', expectedDeltas: [...deltas].reverse() }], source, (name) => join(dir, name), out.print);
 
   assert.deepEqual(out.lines, ['[crux 4] OK -- v delta set equals its declaration exactly (3 path(s))']);
-  assert.match(failureOf(() => checkDeltaDeclaration([{ id: 'v', outName: 'tree', expectedDeltas: [] }], source, (name) => join(dir, name), () => undefined)), /^\[crux 4\] v: measured delta set does not equal the builder's declaration/);
+  assert.equal(
+    failureOf(() => checkDeltaDeclaration([{ id: 'v', outName: 'tree', expectedDeltas: ['removed b', 'added   a'] }], source, (name) => join(dir, name), () => undefined)),
+    `[crux 4] v: measured delta set does not equal the builder's declaration.\n  declared:\n    added   a\n    removed b\n  measured:\n    ${deltas.join('\n    ')}`,
+  );
   assert.equal(
     failureOf(() => checkDeltaDeclaration([{ id: 'v', outName: 'none', expectedDeltas: [] }], source, (name) => join(dir, name), () => undefined)),
     `[crux 4] v: generated tree missing at ${join(dir, 'none')}. Build it first: node variants/build-variants.ts`,
@@ -248,7 +298,10 @@ test('checkCorpusDerivation wants one prompt file per case and nothing else', ()
   assert.deepEqual(out.lines, ['[crux 5] OK -- one-to-one corpus-to-prompt derivation: 2 cases, 2 prompt ids, 2 files, no orphan on either side']);
   assert.equal(check(suite([['c1', 'c1.md']]), []), '[crux 5] the corpus carries no cases, so the derivation check would be vacuous');
   assert.equal(check(suite([['c1', 'c1.md'], ['c1', 'c2.md']]), ['c1']), '[crux 5] the suite declares a duplicate prompt id: ["c1","c1"]');
-  assert.match(check(suite([['c1', 'c1.md']]), ['c1', 'c2']), /cases without a prompt: \["c2"\]; prompts without a case: \[\]$/);
+  assert.equal(
+    check(suite([['c1', 'c1.md']]), ['c1', 'c2']),
+    `[crux 5] the corpus ids and the suite prompt ids are not the same set -- the guard's corpus and the eval's prompts have diverged. cases without a prompt: ["c2"]; prompts without a case: []`,
+  );
   assert.match(check(suite([['c1', 'c1.md'], ['c3', 'c2.md']]), ['c1']), /cases without a prompt: \[\]; prompts without a case: \["c3"\]$/);
   assert.equal(check(suite([['c1', 'c1.md'], ['c2', '']]), ['c1', 'c2']), '[crux 5] suite prompt c2 declares no file');
   assert.equal(check(suite([['c1', 'c1.md'], ['c2', 'c9.md']]), ['c1', 'c2']), `[crux 5] suite prompt c2 names c9.md, which does not exist in ${prompts}`);
@@ -264,6 +317,8 @@ test('syntheticAnswer designates the owner, the ordered pair, or nothing for NON
 test('checkGraderAlignment round-trips every label and wants exactly one ordered two-hop case', () => {
   const cases: CorpusCase[] = [
     { id: 'c1', expectedOwner: 'tddux-refactor', expectedSecondHop: null },
+    { id: 'c2', expectedOwner: 'tddux-red', expectedSecondHop: null },
+    { id: 'c3', expectedOwner: 'tddux-tpp', expectedSecondHop: null },
     { id: 'c4', expectedOwner: 'tddux-red', expectedSecondHop: 'tddux-tpp' },
     { id: 'c9', expectedOwner: 'NONE', expectedSecondHop: null },
   ];
@@ -272,14 +327,140 @@ test('checkGraderAlignment round-trips every label and wants exactly one ordered
   checkGraderAlignment(cases, out.print);
 
   assert.deepEqual(out.lines, [
-    "[crux 6] OK -- all 3 expected labels round-trip through the grader's extractor, decoys rejected",
+    "[crux 6] OK -- all 5 expected labels round-trip through the grader's extractor, decoys rejected",
     '[crux 6] OK -- the single ordered two-hop (c4: tddux-red -> tddux-tpp) is representable and its reverse is a DIFFERENT label',
   ]);
-  assert.match(failureOf(() => checkGraderAlignment([{ id: 'cX', expectedOwner: 'someone-else', expectedSecondHop: null }], () => undefined)), /^\[crux 6\] cX: the expected label "someone-else" is NOT one the grader produces/);
+
+  const stranger = extractDestination(syntheticAnswer('someone-else', null)).label;
+
+  assert.equal(
+    failureOf(() => checkGraderAlignment([{ id: 'cX', expectedOwner: 'someone-else', expectedSecondHop: null }], () => undefined)),
+    `[crux 6] cX: the expected label "someone-else" is NOT one the grader produces -- a synthetic answer designating that owner extracted ${JSON.stringify(stranger)}. The corpus and the grader's closed label vocabulary have diverged.`,
+  );
+
+  // An extractor that gives one label for every answer makes the decoy check fail and name its decoy.
+  const always = (label: string) => () => ({ label });
+  const decoyFailure = (owner: string): string =>
+    failureOf(() => checkGraderAlignment([{ id: 'd1', expectedOwner: owner, expectedSecondHop: null }], () => undefined, always(owner)));
+
+  assert.equal(decoyFailure('tddux-red'), '[crux 6] d1: a synthetic naming tddux-refactor also extracted "tddux-red", so the round trip is vacuous');
+  assert.equal(decoyFailure('tddux-refactor'), '[crux 6] d1: a synthetic naming tddux-red also extracted "tddux-refactor", so the round trip is vacuous');
+  assert.equal(decoyFailure('NONE'), '[crux 6] d1: a synthetic naming tddux-tpp also extracted "NONE", so the round trip is vacuous');
+
+  const orderBlind = (answer: string) => (answer.startsWith('Start with') ? { label: 'tddux-red -> tddux-tpp' } : extractDestination(answer));
+
+  assert.equal(
+    failureOf(() => checkGraderAlignment(cases, () => undefined, orderBlind)),
+    "[crux 6] c4: the REVERSED pair extracts the same label \"tddux-red -> tddux-tpp\", so order is not represented and D-02's ordering claim is unmeasurable",
+  );
   assert.equal(failureOf(() => checkGraderAlignment(cases.slice(0, 1), () => undefined)), '[crux 6] expected exactly ONE ordered two-hop case in the corpus, found 0 ()');
   assert.equal(
     failureOf(() => checkGraderAlignment([...cases, { id: 'c5', expectedOwner: 'tddux-red', expectedSecondHop: 'tddux-tpp' }], () => undefined)),
     '[crux 6] expected exactly ONE ordered two-hop case in the corpus, found 2 (c4, c5)',
+  );
+});
+
+test('checkDryRun passes a clean dry run and fails one that exits non-zero, starts a session or ignores CLAUDE_BIN', () => {
+  const sentinel = join(root, 'stub', 'claude-must-not-start');
+  const named = `DRY RUN -- nothing will be spent.\nclaude   : ${sentinel}\n`;
+  const check = (status: number | null, stdout: string, stderr: string): string => failureOf(() => checkDryRun(['--prompt', 'c1'], sentinel, { status, stdout, stderr }));
+
+  assert.equal(checkDryRun(['--prompt', 'c1'], sentinel, { status: 0, stdout: named, stderr: '' }), named);
+  assert.equal(check(1, named, 'usage: node run-e2e.ts\n'), "dry-run '--prompt c1' exited 1: usage: node run-e2e.ts");
+  assert.equal(check(null, '', ''), "dry-run '--prompt c1' exited null: ");
+  assert.equal(check(0, `${named}  [recommend/variant_a] c1: spawn error -- spawnSync ${sentinel} ENOENT\n`, ''), "dry-run '--prompt c1' tried to start a session");
+  assert.equal(check(0, `${named}  [recommend/variant_a] c1: spawn error -- spawnSync ${sentinel} EACCES\n`, ''), "dry-run '--prompt c1' tried to start a session");
+  assert.equal(check(0, named, `spawnSync ${sentinel} ENOENT\n`), "dry-run '--prompt c1' tried to start a session");
+  assert.equal(check(0, 'claude   : claude\n', ''), `dry-run '--prompt c1' does not name CLAUDE_BIN ${sentinel} as its claude binary`);
+});
+
+test('failureReport prints FAIL with exit 1 for a check failure and ERROR with exit 2 for anything else', () => {
+  assert.deepEqual(failureReport(new CheckFailure('a check')), ['selfcheck-routing: FAIL -- a check', 1]);
+  assert.deepEqual(failureReport(new Error('io')), ['selfcheck-routing: ERROR -- io', 2]);
+  assert.deepEqual(failureReport('thrown text'), ['selfcheck-routing: ERROR -- thrown text', 2]);
+});
+
+const workspace = import.meta.dirname;
+const shipped = join(workspace, '..', '..', '..', 'plugins', 'tddux');
+
+// Points the OS temp folder at `dir` while `run` runs, so a test can see what the run leaves there.
+function withTempFolder(dir: string, run: () => void): void {
+  const names = ['TMPDIR', 'TMP', 'TEMP'] as const;
+  const saved = names.map((name) => [name, process.env[name]] as const);
+
+  names.forEach((name) => {
+    process.env[name] = dir;
+  });
+
+  try {
+    run();
+  } finally {
+    saved.forEach(([name, value]) => {
+      if (value === undefined) {
+        delete process.env[name];
+      } else {
+        process.env[name] = value;
+      }
+    });
+  }
+}
+
+test('main proves the real suite through real dry runs, prints every check and leaves its temp folder empty', () => {
+  const tmp = mkdtempSync(join(root, 'tmp-'));
+  const out = collect();
+  const cases = loadCorpus(join(workspace, 'tools', 'rgr-cases.json'));
+  const twoHop = cases.filter((c) => c.expectedSecondHop !== null).map((c) => `${c.id}: ${c.expectedOwner} -> ${String(c.expectedSecondHop)}`);
+
+  withTempFolder(tmp, () =>
+    main(
+      out.print,
+      ['variant_a', 'variant_b', 'variant_c'].map((id) => [id, shipped] as const),
+      [],
+    ),
+  );
+
+  assert.deepEqual(readdirSync(tmp), []);
+  assert.deepEqual(out.lines, [
+    'selfcheck-routing -- offline placement-arm proof (zero spend)',
+    '  suite:  rgr-routing (.claude/skills/tddux-red-workspace/e2e-rgr-routing)',
+    `  corpus: ${cases.length} cases`,
+    '',
+    `[crux 1] OK -- placement composed 3 arms x ${cases.length} prompt(s); 3 distinct plugin dirs; variant_a is the shipped tree`,
+    "[crux 1] OK -- variant_b/variant_c match the driver's exported consts; all argv identical outside --plugin-dir; 5 tools blocked",
+    '[crux 1] OK -- builder destinations and driver consts are in SYNC for both generated trees',
+    `[crux 2] OK -- all ${cases.length} prompts BYTE-IDENTICAL across the 3 arms, none forced with a slash command`,
+    ...['tddux-red', 'tddux-tpp', 'tddux-refactor'].map(
+      (name) => `[crux 3] OK -- ${name} frontmatter identical across all 3 trees (${hashOf(frontmatterBlock(join(shipped, 'skills', name, 'SKILL.md'))).slice(0, 16)})`,
+    ),
+    `[crux 5] OK -- one-to-one corpus-to-prompt derivation: ${cases.length} cases, ${cases.length} prompt ids, ${cases.length} files, no orphan on either side`,
+    `[crux 6] OK -- all ${cases.length} expected labels round-trip through the grader's extractor, decoys rejected`,
+    `[crux 6] OK -- the single ordered two-hop (${twoHop.join(', ')}) is representable and its reverse is a DIFFERENT label`,
+    '',
+    `SUMMARY: routing selfcheck GREEN -- 6/6 cruxes PASS. 3 placement arms compose distinctly off ${cases.length} byte-identical prompts with byte-identical descriptions across all 3 trees; both generated deltas match their declaration; ${cases.length} cases map one-to-one to prompts and round-trip through the grader. Zero spend.`,
+  ]);
+});
+
+test('main refuses a missing plugin tree before it prints or makes a temp folder', () => {
+  const tmp = mkdtempSync(join(root, 'tmp-'));
+  const missing = join(root, 'no-such-tree');
+  const out = collect();
+  let failure = '';
+
+  withTempFolder(tmp, () => {
+    failure = failureOf(() => main(out.print, [['variant_a', shipped], ['variant_b', missing]], []));
+  });
+
+  assert.equal(failure, `variant_b: plugin tree missing at ${missing}. Build the generated trees first: node variants/build-variants.ts`);
+  assert.deepEqual([out.lines, readdirSync(tmp)], [[], []]);
+});
+
+test('the CLI prints its verdict and exits 0 on a pass or 1 with a FAIL line', () => {
+  // The generated trees exist only after a build, so either verdict is legitimate here; the exit code must match it.
+  const { status, stdout, stderr } = spawnSync(process.execPath, [join(workspace, 'selfcheck-routing.ts')], { encoding: 'utf8', env: { ...process.env } });
+
+  assert.deepEqual(
+    [status, stdout === '' && stderr === '', stderr === '' || stderr.startsWith('selfcheck-routing: FAIL -- ')],
+    [stderr === '' ? 0 : 1, false, true],
   );
 });
 

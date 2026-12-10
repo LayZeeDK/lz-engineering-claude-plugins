@@ -9,7 +9,8 @@
 //      stale or absent tree and degrades into a second variant_a, the failure that looks healthiest); every argv
 //      blocks the editing and command tools, since recommend mode must yield prose, not a diff; and each arm's argv
 //      equals variant_a's outside --plugin-dir, so the tree is the only variable.
-//   2. Prompt parity: for every prompt, the -p value is byte-identical across the three arms and starts with no slash.
+//   2. Prompt parity: for every prompt, the -p value is byte-identical across the three arms (check 1's argv identity
+//      outside --plugin-dir covers -p) and is a non-empty prompt that starts with no slash.
 //   3. Description identity: per skill, the frontmatter block is byte-identical across the three trees. The builder
 //      proves this at generation time; this proves it at measurement time with its own code, because a tree can be
 //      rebuilt or hand-touched in between, and a one-byte drift turns the placement A/B into a triggering one.
@@ -82,7 +83,7 @@ export function armMap(stdout: string): Map<string, readonly string[]> {
   let arm: string | null = null;
 
   stdout.split('\n').forEach((line) => {
-    const header = /^--- \S+\/(\S+)\/\S+/.exec(line)?.[1];
+    const header = /^--- \S+\/(\S+)\/\S/.exec(line)?.[1];
 
     if (header !== undefined) {
       arm = header;
@@ -191,14 +192,14 @@ export function frontmatterBlock(file: string): string {
 
   const closeAt = lines.indexOf('---', 1);
 
-  if (closeAt < 0) {
+  if (closeAt === -1) {
     fail(`[crux 3] ${file}: frontmatter is never closed by a second '---', so the description cannot be extracted`);
   }
 
   return lines.slice(0, closeAt + 1).join('\n');
 }
 
-function readJson(file: string, label: string): unknown {
+export function readJson(file: string, label: string): unknown {
   let raw: string;
 
   try {
@@ -321,7 +322,7 @@ export function checkComposition(inputs: CompositionInputs, print: Print): void 
     // The tree is the only variable: prompt bytes, model, effort and tool policy must all match.
     const base = JSON.stringify(withoutPluginDir(argvOf('variant_a')));
 
-    composed.slice(1).forEach(([name, argv]) => {
+    composed.forEach(([name, argv]) => {
       if (JSON.stringify(withoutPluginDir(argv)) !== base) {
         fail(
           `[crux 1] ${label}: ${name} argv differs from variant_a OUTSIDE --plugin-dir (prompt bytes, model, effort ` +
@@ -330,8 +331,8 @@ export function checkComposition(inputs: CompositionInputs, print: Print): void 
       }
     });
 
+    // The argv identity above makes -p byte-identical across the arms.
     const prompts = composed.map(([name, argv]) => [name, flagValue(argv, '-p') ?? ''] as const);
-    const promptA = flagValue(argvOf('variant_a'), '-p') ?? '';
 
     prompts.forEach(([name, prompt]) => {
       if (prompt === '') {
@@ -340,14 +341,6 @@ export function checkComposition(inputs: CompositionInputs, print: Print): void 
 
       if (prompt.startsWith('/')) {
         fail(`[crux 2] ${label}: ${name} -p must be a natural prompt (no leading slash command): ${JSON.stringify(prompt.slice(0, 40))}`);
-      }
-    });
-
-    prompts.slice(1).forEach(([name, prompt]) => {
-      if (prompt !== promptA) {
-        fail(
-          `[crux 2] ${label}: variant_a vs ${name} -p differ (must be byte-identical):\n  variant_a=${JSON.stringify(promptA)}\n  ${name}=${JSON.stringify(prompt)}`,
-        );
       }
     });
   });
@@ -376,13 +369,6 @@ export function checkDescriptionIdentity(
   skills: readonly (readonly [string, string])[],
   print: Print,
 ): void {
-  // A hash that cannot tell two blocks apart would make every comparison below pass.
-  const probe = '---\nname: probe\n---';
-
-  if (hashOf(probe) === hashOf(`${probe} `)) {
-    fail('[crux 3] the frontmatter hash does not discriminate a one-byte difference, so every identity check below is vacuous');
-  }
-
   skills.forEach(([name, rel]) => {
     const hashes = trees.map(([id, root]) => [id, hashOf(frontmatterBlock(join(root, rel)))] as const);
     const distinct = [...new Set(hashes.map(([, hash]) => hash))];
@@ -394,7 +380,7 @@ export function checkDescriptionIdentity(
       );
     }
 
-    print(`[crux 3] OK -- ${name} frontmatter identical across all 3 trees (${distinct.join('').slice(0, 16)})`);
+    print(`[crux 3] OK -- ${name} frontmatter identical across all 3 trees (${distinct[0]?.slice(0, 16)})`);
   });
 }
 
@@ -487,12 +473,16 @@ export function syntheticAnswer(owner: string, secondHop: string | null): string
 }
 
 // Check 6.
-export function checkGraderAlignment(cases: readonly CorpusCase[], print: Print): void {
+export function checkGraderAlignment(
+  cases: readonly CorpusCase[],
+  print: Print,
+  extract: (answerText: string) => { readonly label: string | null } = extractDestination,
+): void {
   const otherOwner = (owner: string): string => (owner === 'tddux-red' ? 'tddux-refactor' : 'tddux-red');
 
   cases.forEach((caseSpec) => {
     const expected = expectedLabelFor(caseSpec);
-    const got = extractDestination(syntheticAnswer(caseSpec.expectedOwner, caseSpec.expectedSecondHop)).label;
+    const got = extract(syntheticAnswer(caseSpec.expectedOwner, caseSpec.expectedSecondHop)).label;
 
     if (got !== expected) {
       fail(
@@ -504,7 +494,7 @@ export function checkGraderAlignment(cases: readonly CorpusCase[], print: Print)
 
     // A round trip that passes for every input proves nothing, so a decoy owner must not give the expected label.
     const decoyOwner = caseSpec.expectedOwner === 'NONE' ? 'tddux-tpp' : otherOwner(caseSpec.expectedOwner);
-    const decoy = extractDestination(syntheticAnswer(decoyOwner, null)).label;
+    const decoy = extract(syntheticAnswer(decoyOwner, null)).label;
 
     if (decoy === expected) {
       fail(`[crux 6] ${caseSpec.id}: a synthetic naming ${decoyOwner} also extracted ${JSON.stringify(expected)}, so the round trip is vacuous`);
@@ -512,14 +502,14 @@ export function checkGraderAlignment(cases: readonly CorpusCase[], print: Print)
   });
 
   const twoHop = cases.flatMap((c) => (c.expectedSecondHop === null ? [] : [{ ...c, secondHop: c.expectedSecondHop }]));
-  const only = twoHop.length === 1 ? twoHop.at(0) : undefined;
+  const only = twoHop.length === 1 ? twoHop[0] : undefined;
 
   if (only === undefined) {
     fail(`[crux 6] expected exactly ONE ordered two-hop case in the corpus, found ${twoHop.length} (${twoHop.map((c) => c.id).join(', ')})`);
   }
 
   const hopLabel = expectedLabelFor(only);
-  const reversed = extractDestination(syntheticAnswer(only.secondHop, only.expectedOwner)).label;
+  const reversed = extract(syntheticAnswer(only.secondHop, only.expectedOwner)).label;
 
   if (reversed === hopLabel) {
     fail(`[crux 6] ${only.id}: the REVERSED pair extracts the same label ${JSON.stringify(hopLabel)}, so order is not represented and D-02's ordering claim is unmeasurable`);
@@ -532,6 +522,34 @@ export function checkGraderAlignment(cases: readonly CorpusCase[], print: Print)
 // `node run-e2e.ts --dry-run ...` from the repo root, the suite's documented invocation folder. CLAUDE_BIN names a
 // file that is never created, so no session can start; Node.js names it in an ENOENT error and the runner prints
 // `spawn error` if one is attempted, and either fails the check.
+export interface DryRunResult {
+  readonly status: number | null;
+  readonly stdout: string;
+  readonly stderr: string;
+}
+
+// The verdict on one dry run: it must exit 0, attempt no session, and name the stub as its claude binary, which
+// proves CLAUDE_BIN reached the runner.
+export function checkDryRun(extraArgs: readonly string[], claudeBin: string, r: DryRunResult): string {
+  const label = `dry-run '${extraArgs.join(' ')}'`;
+
+  if (r.status !== 0) {
+    fail(`${label} exited ${String(r.status)}: ${r.stderr.trim()}`);
+  }
+
+  const output = `${r.stdout}${r.stderr}`;
+
+  if (output.includes('spawn error') || output.includes('ENOENT')) {
+    fail(`${label} tried to start a session`);
+  }
+
+  if (!r.stdout.split('\n').includes(`claude   : ${claudeBin}`)) {
+    fail(`${label} does not name CLAUDE_BIN ${claudeBin} as its claude binary`);
+  }
+
+  return r.stdout;
+}
+
 function dryRun(claudeBin: string, extraArgs: readonly string[]): string {
   const r = spawnSync(process.execPath, [runE2e, '--dry-run', ...extraArgs], {
     cwd: repoRoot,
@@ -539,26 +557,27 @@ function dryRun(claudeBin: string, extraArgs: readonly string[]): string {
     env: { ...process.env, CLAUDE_BIN: claudeBin },
   });
 
-  if (r.status !== 0) {
-    fail(`dry-run '${extraArgs.join(' ')}' exited ${String(r.status)}: ${r.stderr.trim()}`);
-  }
-
-  if (`${r.stdout}${r.stderr}`.includes('spawn error') || `${r.stdout}${r.stderr}`.includes('ENOENT')) {
-    fail(`dry-run '${extraArgs.join(' ')}' tried to start a session`);
-  }
-
-  return r.stdout;
+  return checkDryRun(extraArgs, claudeBin, r);
 }
 
-async function main(): Promise<void> {
-  const suite = parseSuite(readJson(join(routingSuiteDir, 'suite.json'), 'the routing suite'));
-  const cases = loadCorpus(corpusPath);
-  // Variant A first: the tracked tree is variant A and needs no generated copy.
-  const trees = [
+export interface DeclaredVariant {
+  readonly id: string;
+  readonly outName: string;
+  readonly expectedDeltas: readonly string[];
+}
+
+// Variant A first: the tracked tree is variant A and needs no generated copy.
+export function main(
+  print: Print,
+  trees: readonly (readonly [string, string])[] = [
     ['variant_a', pluginUnderTest],
     ['variant_b', variantDest('tddux-variant-b')],
     ['variant_c', variantDest('tddux-variant-c')],
-  ] as const;
+  ] as const,
+  declared: readonly DeclaredVariant[] = variants,
+): void {
+  const suite = parseSuite(readJson(join(routingSuiteDir, 'suite.json'), 'the routing suite'));
+  const cases = loadCorpus(corpusPath);
 
   trees.forEach(([id, root]) => {
     if (!fs.existsSync(root)) {
@@ -566,14 +585,15 @@ async function main(): Promise<void> {
     }
   });
 
-  const print: Print = (line) => console.log(line);
+  // Stryker disable next-line StringLiteral: the prefix only names the stub folder; without it the folder is made next to the temp folder and removed the same way
   const stubDir = fs.mkdtempSync(join(tmpdir(), 'tddux-selfcheck-routing-'));
+  // Stryker disable next-line StringLiteral: without the name CLAUDE_BIN is the empty stub folder, which can start no process either and which the runner names the same way
   const claudeBin = join(stubDir, 'claude-must-not-start');
 
-  console.log(`selfcheck-routing -- offline placement-arm proof (zero spend)`);
-  console.log(`  suite:  ${suite.name} (${relative(repoRoot, routingSuiteDir).split(sep).join('/')})`);
-  console.log(`  corpus: ${cases.length} cases`);
-  console.log('');
+  print(`selfcheck-routing -- offline placement-arm proof (zero spend)`);
+  print(`  suite:  ${suite.name} (${relative(repoRoot, routingSuiteDir).split(sep).join('/')})`);
+  print(`  corpus: ${cases.length} cases`);
+  print('');
 
   try {
     checkComposition(
@@ -584,39 +604,46 @@ async function main(): Promise<void> {
         pluginUnderTest,
         variantBDir,
         variantCDir,
-        builderVariants: variants,
+        builderVariants: declared,
         variantDest,
       },
       print,
     );
   } finally {
-    fs.rmSync(stubDir, { recursive: true, force: true });
+    // The stub folder is never filled, so a plain rmdir removes it and fails if anything was written there.
+    fs.rmdirSync(stubDir);
   }
 
   checkDescriptionIdentity(trees, skillNames.map((name) => [name, skillRels[name]] as const), print);
-  checkDeltaDeclaration(variants, sourceDir, variantDest, print);
+  checkDeltaDeclaration(declared, sourceDir, variantDest, print);
   checkCorpusDerivation(suite, cases, promptsDir, print);
   checkGraderAlignment(cases, print);
 
-  console.log('');
-  console.log(
+  print('');
+  print(
     `SUMMARY: routing selfcheck GREEN -- 6/6 cruxes PASS. 3 placement arms compose distinctly off ${suite.prompts.length} ` +
       `byte-identical prompts with byte-identical descriptions across all 3 trees; both generated deltas match their ` +
       `declaration; ${cases.length} cases map one-to-one to prompts and round-trip through the grader. Zero spend.`,
   );
 }
 
+// The CLI's stderr line and exit code for an error main threw.
+export function failureReport(error: unknown): readonly [string, number] {
+  if (error instanceof CheckFailure) {
+    return [`selfcheck-routing: FAIL -- ${error.message}`, 1];
+  }
+
+  // Anything else is an IO or usage error.
+  return [`selfcheck-routing: ERROR -- ${error instanceof Error ? error.message : String(error)}`, 2];
+}
+
 if (isMain(import.meta.main, import.meta.filename)) {
   try {
-    await main();
+    main(console.log);
   } catch (error) {
-    if (error instanceof CheckFailure) {
-      console.error(`selfcheck-routing: FAIL -- ${error.message}`);
-      process.exitCode = 1;
-    } else {
-      // Anything else is an IO or usage error.
-      console.error(`selfcheck-routing: ERROR -- ${error instanceof Error ? error.message : String(error)}`);
-      process.exitCode = 2;
-    }
+    const [line, code] = failureReport(error);
+
+    console.error(line);
+    process.exitCode = code;
   }
 }

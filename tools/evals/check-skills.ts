@@ -34,7 +34,7 @@ const coachSkill = 'tddux-coach';
 const pluginRoot = 'plugins/tddux';
 // The skill listing truncates a description past this many characters.
 const descriptionCap = 1536;
-// A double-quoted run this long reads as a verbatim quote, which the public repo keeps out (check-hygiene.mjs's limit).
+// A double-quoted run this long reads as a verbatim quote, which the public repo keeps out (check-hygiene.ts's limit).
 const quoteLimit = 120;
 // Phrases with which the doing skills told the agent to advise and leave the edit and the test run to the developer.
 // Matched lower-case after folding every whitespace run to one space.

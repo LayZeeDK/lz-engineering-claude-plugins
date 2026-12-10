@@ -255,6 +255,7 @@ test('a Correspondence with the wrong direction, no direction, or no catalog lin
       'functional-catalog/generator.md': (t) => t.replace('Correspondence: dissolves-from', 'Correspondence: alternative-to'),
       'functional-catalog/transducers.md': (t) => t.replace(/^Correspondence: alternative-to/m, 'Correspondence: replaces'),
       'functional-catalog/branded-type.md': (t) => t.replace(/^(Correspondence:.*)\]\(\.\.\//m, '$1](../../'),
+      'functional-catalog/option-and-either.md': (t) => t.replace(/^Correspondence: alternative-to/m, 'Correspondence: see alternative-to'),
     }),
     [
       row(false, 'Generator', 'missing: Correspondence enum "alternative-to" != expected "dissolves-from"'),
@@ -263,6 +264,7 @@ test('a Correspondence with the wrong direction, no direction, or no catalog lin
         'Branded Type',
         'missing: Correspondence link ../{patterns,pattern-refactorings,extra-patterns,refactorings}-catalog/<slug>.md#<anchor>',
       ),
+      row(false, 'Option and Either', 'missing: Correspondence enum {dissolves-from|alternative-to}'),
       row(false, 'Transducers', 'missing: Correspondence enum {dissolves-from|alternative-to}'),
     ],
   );
@@ -321,9 +323,11 @@ test('a many-to-one leaf needs exactly one sub-heading and one content line per 
     failingOf({
       'functional-catalog/thunk-and-lazy-value.md': (t) => t.replace(/^### Proxy\s*$/m, '### Proxy\n\nAn extra line.'),
       'functional-catalog/module-namespace.md': (t) => t.replace(/^### Facade\s*$/m, '### Facades'),
+      'functional-catalog/discriminated-union-and-fold.md': (t) => t.replace(/^(### State\n\n.*)$/m, '$1\nx ### y\nz'),
     }),
     [
       row(false, 'Thunk and Lazy Value', 'missing: "### Proxy" needs exactly one content line (found 2)'),
+      row(false, 'Discriminated Union and Fold', 'missing: "### State" needs exactly one content line (found 3)'),
       row(false, 'Module Namespace', 'missing: ## When each fits needs exactly one "### Facade" (found 0)'),
     ],
   );
@@ -340,6 +344,7 @@ test('an unknown heading, two level-1 headings and a duplicate leaf fail; back-l
   const { lines, present } = checkFunctional(copy);
 
   assert.deepEqual(lines[0], row(false, 'leaf transducers.md has exactly one level-1 heading', 'found 2'));
+  assert.ok(lines.some((line) => formatLine(line) === '  [FAIL] Branded Type -- 2 leaves (expected exactly 1)'));
   assert.deepEqual(
     [failing(lines).map((line) => (line.kind === 'row' ? line.label : '')), present],
     [
@@ -370,17 +375,99 @@ test('each malformed Functional alternative line on an OO leaf fails its row', (
       'patterns-catalog/flyweight.md': swap('[X](../functional-catalog/no-such-idiom.md#flyweight)'),
       'patterns-catalog/strategy.md': swap('[X](../functional-catalog/first-class-function.md#first-class-function)'),
       'patterns-catalog/observer.md': swap('[X](../functional-catalog/observer-callbacks.md#observer)'),
+      'patterns-catalog/mediator.md': swap('[X](../functional-catalog/reducer-and-store.md#reducer-and-store_x)'),
+      'patterns-catalog/prototype.md': swap('[X](./../functional-catalog/structural-clone.md#structural-clone)'),
     }).sort(byLabel),
     [
       row(false, 'patterns-catalog/command.md', 'Functional alternative: line missing'),
       row(false, 'patterns-catalog/flyweight.md', 'unknown idiom leaf "no-such-idiom"'),
       row(false, 'patterns-catalog/iterator.md', 'Functional alternative: has no Markdown link'),
+      row(
+        false,
+        'patterns-catalog/mediator.md',
+        'link "../functional-catalog/reducer-and-store.md#reducer-and-store_x" is not ../functional-catalog/<slug>.md#<anchor>',
+      ),
       row(false, 'patterns-catalog/memento.md', 'link "functional-catalog/immutable-snapshot.md#memento" is not ../functional-catalog/<slug>.md#<anchor>'),
       row(false, 'patterns-catalog/observer.md', 'anchor "#observer" is not a valid observer-callbacks target (expected one of: observer-callbacks)'),
+      row(false, 'patterns-catalog/prototype.md', 'link "./../functional-catalog/structural-clone.md#structural-clone" is not ../functional-catalog/<slug>.md#<anchor>'),
       row(false, 'patterns-catalog/proxy.md', 'expected exactly one Functional alternative: line, found 2'),
       row(false, 'patterns-catalog/strategy.md', 'anchor "#first-class-function" is not a valid first-class-function target (expected one of: strategy, bridge, adapter)'),
     ],
   );
+});
+
+test('near misses that still pass: tab and double-space separators, spaced headings, a one-character residual, a tight Functional alternative line', () => {
+  assert.deepEqual(
+    failingOf({
+      'functional-catalog/thunk-and-lazy-value.md': (t) =>
+        t
+          .replace(/^(Use when:) (.*)$/m, '$1\t\t$2\t\t')
+          .replace(/^Keep the OO form when: /m, 'Keep the OO form when:\t\t')
+          .replace(/^Correspondence: /m, 'Correspondence:  ')
+          .replace(/^## Idiom\n\n/m, '##  Idiom  \n')
+          .replace(/^## Example\n\n/m, '##  Example  \n')
+          .replace(/^## When each fits\n\n/m, '##  When each fits  \n')
+          .replace(/^### Proxy\n\n.*$/m, '### Proxy\n\nx\n  '),
+      'patterns-catalog/iterator.md': (t) =>
+        t.replace(/^Functional alternative: \[Generator\]\((.*)\)\n\n/m, 'Functional alternative:[Generator]( $1 )\nThe next line.\n'),
+      'patterns-catalog/memento.md': (t) => `${t}\nx Functional alternative: [Generator](../functional-catalog/generator.md#generator)\n`,
+    }),
+    [],
+  );
+});
+
+test('template parts and fences that start mid-line or carry a suffix, and empty selectors at the end, fail', () => {
+  assert.deepEqual(
+    failingOf({
+      'functional-catalog/generator.md': (t) =>
+        `${t
+          .replace(/^Use when:/m, 'x Use when: zzz\nOld:')
+          .replace(/^Keep the OO form when:/m, 'x Keep the OO form when: zzz\nOld:')
+          .replace(/^Correspondence:/m, 'x Correspondence:')
+          .replace(/^## Idiom$/m, 'x ## Idiom\n## IdiomZ')
+          .replace(/^## Example$/m, 'x ## Example\n## ExampleZ')
+          .replace(/^## When each fits$/m, 'x ## When each fits\n## When each fitsZ')
+          .replace(/^```(ts|typescript)\b/gm, 'x ```ts')}Use when:\n`,
+      'functional-catalog/branded-type.md': (t) => `${t.replace(/^Keep the OO form when:/m, 'Kept:').replace(/^```(ts|typescript)\b/gm, 'x ```ts')}Keep the OO form when:\n`,
+    }),
+    [
+      row(
+        false,
+        'Generator',
+        'missing: Use when: line; Keep the OO form when: line; ## Idiom; ## Example; ## When each fits; non-ignore ts fence in ## Example; Correspondence: line',
+      ),
+      row(false, 'Branded Type', 'missing: Keep the OO form when: line; non-ignore ts fence in ## Example'),
+      row(false, 'patterns-catalog/iterator.md <-> generator', 'idiom Correspondence does not name ../patterns-catalog/iterator.md back'),
+    ],
+  );
+});
+
+test('an empty idiom leaf fails its heading and name but leaves the back-link of its OO leaf unchecked', () => {
+  const { lines, present } = checkFunctional(copyWith({ 'functional-catalog/generator.md': () => '' }));
+
+  assert.deepEqual(
+    [failing(lines), present],
+    [[row(false, 'leaf generator.md has exactly one level-1 heading', 'found 0'), row(false, 'Generator', '0 leaves found')], 18],
+  );
+});
+
+test('an OO leaf whose file name holds a dot is linked back by its literal name', () => {
+  const copy = copyWith({
+    'functional-catalog/thunk-and-lazy-value.md': (t) => t.replace(/^(Correspondence: .*)$/m, '$1, [Command v2](../patterns-catalog/command.v2.md#command)'),
+  });
+
+  cpSync(join(copy, ...referencesParts, 'patterns-catalog', 'command.md'), join(copy, ...referencesParts, 'patterns-catalog', 'command.v2.md'));
+
+  const { lines } = checkFunctional(copy);
+
+  assert.deepEqual(failing(lines), [row(false, countLabel, 'found 56')]);
+  assert.ok(lines.some((line) => formatLine(line) === '  [PASS] patterns-catalog/command.v2.md -> thunk-and-lazy-value#command'));
+});
+
+test('a note item on a second README line with an anchored leaf link fails', () => {
+  assert.deepEqual(failingOf({ 'functional-catalog/README.md': (t) => `${t}\n- Pull Up Field: see [Generator](generator.md#generator).\n` }), [
+    row(false, 'note: Pull Up Field', 'note must not carry a functional-catalog leaf link'),
+  ]);
 });
 
 test('a walkthrough companion is not an OO leaf, and a missing OO leaf fails the count', () => {

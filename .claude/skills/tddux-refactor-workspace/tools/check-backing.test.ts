@@ -166,6 +166,17 @@ test('tidying.md with only ../ catalog links fails the cross-link row', () => {
   assert.deepEqual(failing(lines), [row(false, 'tidying.md: >=1 refactorings-catalog cross-link', 'topic token absent')]);
 });
 
+test('bare refactorings-catalog links and a lone "seam" still pass', () => {
+  const { lines } = checkBacking(
+    copyWith({
+      'tidying.md': (t) => t.replace(/\]\(\.\/refactorings-catalog\//g, '](refactorings-catalog/'),
+      'refactoring-without-tests.md': (t) => t.replace(/seams/gi, 'seam'),
+    }),
+  );
+
+  assert.deepEqual(failing(lines), []);
+});
+
 test('a scaffold phrase fails the scaffold row with the first matching pattern', () => {
   const { lines } = checkBacking(copyWith({ 'refactoring-without-tests.md': (t) => `${t}\nTBD and TODO.\n` }));
 

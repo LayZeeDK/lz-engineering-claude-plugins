@@ -80,8 +80,9 @@ export function checkCrossrefs(repoRoot: string): CrossrefResult {
     const isInverseLine = /\binverse\b/i.test(line);
 
     return [...line.matchAll(linkRe)].flatMap((match): ReportRow[] => {
-      const target = match[1] ?? "";
-      const [rel = "", anchor] = target.split("#");
+      const target = String(match[1]);
+      const [head, anchor] = target.split("#");
+      const rel = String(head);
       const targetPath = path.resolve(path.dirname(file), rel);
 
       links++;

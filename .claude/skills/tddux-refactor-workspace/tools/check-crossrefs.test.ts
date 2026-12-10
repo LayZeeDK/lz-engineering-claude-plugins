@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { after, test } from 'node:test';
@@ -162,16 +162,39 @@ test('a link to a missing file fails as target file not found', () => {
   assert.deepEqual([counts.links, counts.unresolved], [base.links + 1, 1]);
 });
 
-test('a link whose anchor matches no heading fails, and a duplicate heading resolves with a -1 suffix', () => {
+test('a link whose anchor matches no heading fails, a duplicate heading resolves with a -1 suffix, and an empty anchor is not checked', () => {
   const copy = copyWith({
     'refactorings-catalog/split-loop.md': (t) => `${t}\n## Dup Heading\n\n## Dup Heading\n`,
     'refactorings-catalog/extract-variable.md': (t) =>
-      `${t}\n[a](split-loop.md#dup-heading) [b](split-loop.md#dup-heading-1) [c](split-loop.md#dup-heading-2) [d](split-loop.md#no-such-heading)\n`,
+      `${t}\n[a](split-loop.md#dup-heading) [b](split-loop.md#dup-heading-1) [c](split-loop.md#dup-heading-2) [d](split-loop.md#no-such-heading) [e](split-loop.md##)\n`,
   });
+  const { lines, counts } = checkCrossrefs(copy);
 
-  assert.deepEqual(failing(checkCrossrefs(copy).lines), [
+  assert.deepEqual(failing(lines), [
     row(false, 'extract-variable.md -> split-loop.md#dup-heading-2', 'anchor does not resolve'),
     row(false, 'extract-variable.md -> split-loop.md#no-such-heading', 'anchor does not resolve'),
+  ]);
+  assert.equal(counts.unresolved, 2);
+});
+
+test('a repository with only smells.md and principles.md counts their sources and links exactly', () => {
+  const copy = mkdtempSync(join(root, 'small-'));
+
+  mkdirSync(join(copy, ...referencesParts), { recursive: true });
+  writeFileSync(join(copy, ...referencesParts, 'smells.md'), 'See [p](principles.md).\n');
+  writeFileSync(join(copy, ...referencesParts, 'principles.md'), '# P\n');
+
+  assert.deepEqual(checkCrossrefs(copy).lines.map(formatLine), [
+    ...listed.filter((parts) => parts.at(-1) !== 'principles.md').map((parts) => `  [FAIL] listed source file exists -- ${join(...parts)}`),
+    `  [FAIL] scan floor -- every core catalog contributes source files -- empty: ${coreCatalogs.join(', ')}`,
+    'Cross-reference consistency check (phase-gate; full at 07-10)',
+    `  references dir: ${join(...referencesParts)}`,
+    '  source files: 2',
+    '',
+    '  [INFO] cross-links checked -- 1 link(s), 0 unresolved',
+    '  [INFO] self-referential links -- 0 found',
+    '  [INFO] inverse-of pairs -- 0 inverse link(s), 0 one-sided',
+    '',
   ]);
 });
 
@@ -182,11 +205,12 @@ test('a leaf linking its own file is a self-reference', () => {
 });
 
 test('a principles.md link checks the file only: a missing hub fails, an unknown anchor into it does not', () => {
-  const { lines } = checkCrossrefs(
+  const { lines, counts } = checkCrossrefs(
     copyWith(appendTo('refactorings-catalog/extract-variable.md', '[p](../principles.md#no-such-heading) [q](../nested/principles.md#x)')),
   );
 
   assert.deepEqual(failing(lines), [row(false, 'extract-variable.md -> ../nested/principles.md', 'principles hub not found')]);
+  assert.deepEqual([counts.unresolved, lines.at(-4)], [1, text(`  [INFO] cross-links checked -- ${String(counts.links)} link(s), 1 unresolved`)]);
 });
 
 test('an inverse-of link without a link back is one-sided', () => {
@@ -198,11 +222,11 @@ test('an inverse-of link without a link back is one-sided', () => {
   assert.deepEqual(lines.at(-2), text(`  [INFO] inverse-of pairs -- ${String(base.inverseLinks + 1)} inverse link(s), 1 one-sided`));
 });
 
-test('an inverse line between leaves of other catalogs, or a plain line, records no inverse edge', () => {
+test('an inverse line between leaves of other catalogs or out of the catalog, or a plain line, records no inverse edge', () => {
   const base = checkCrossrefs(repo).counts;
   const { lines, counts } = checkCrossrefs(
     copyWith({
-      ...appendTo('refactorings-catalog/extract-variable.md', 'See [Inline Function](inline-function.md).'),
+      ...appendTo('refactorings-catalog/extract-variable.md', 'See [Inline Function](inline-function.md).\nInverse of [Long Function](../smells/long-function.md).'),
       ...appendTo('smells/long-function.md', 'Inverse of [Inline Function](../refactorings-catalog/inline-function.md).'),
     }),
   );

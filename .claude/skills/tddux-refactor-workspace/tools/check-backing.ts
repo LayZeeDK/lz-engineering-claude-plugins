@@ -85,7 +85,8 @@ const fileRows = (spec: BackingFile, filePath: string): ReportRow[] => {
   }
 
   const content = fs.readFileSync(filePath, "utf8");
-  const lines = content.split(/\r?\n/);
+  // A topic pattern never matches a carriage return, so a CRLF line needs no trim.
+  const lines = content.split('\n');
   const topicRows = spec.topics.map((topic) => {
     const hit = lines.some((line) => topic.re.test(line));
 

@@ -34,8 +34,8 @@ interface IdiomSpec {
   // The file name slug, equal to githubSlug(name) for every name here.
   readonly slug: string;
   readonly correspondence: "dissolves-from" | "alternative-to";
-  // The distinct patterns a many-to-one leaf serves, each needing a `### <Pattern>` residual; fewer than two means
-  // one-to-one, with no per-pattern split.
+  // The distinct patterns a many-to-one leaf serves, each needing a `### <Pattern>` residual; empty means one-to-one,
+  // with no per-pattern split.
   readonly served: readonly string[];
 }
 
@@ -98,7 +98,7 @@ const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 
 // The per-pattern residual problems of a many-to-one leaf's `## When each fits` section.
 const residualProblems = (spec: IdiomSpec, leafText: string): string[] => {
-  const wefBody = spec.served.length >= 2 ? sectionBody(leafText, "When each fits") : null;
+  const wefBody = sectionBody(leafText, "When each fits");
 
   if (wefBody === null) {
     return [];
@@ -111,22 +111,25 @@ const residualProblems = (spec: IdiomSpec, leafText: string): string[] => {
       return [`## When each fits needs exactly one "### ${pat}" (found ${String(subCount)})`];
     }
 
-    const after = wefBody.split(new RegExp(`^###\\s+${escapeRe(pat)}\\s*$`, "m"))[1] ?? "";
-    const contentLines = (after.split(/^###\s+/m)[0] ?? "").split(/\r?\n/).filter((l) => l.trim().length > 0);
+    const after = String(wefBody.split(new RegExp(`^###\\s+${escapeRe(pat)}\\s*$`, "m"))[1]);
+    const contentLines = String(after.split(/^###\s/m)[0]).split(/\r?\n/).filter((l) => l.trim().length > 0);
 
     return contentLines.length === 1 ? [] : [`"### ${pat}" needs exactly one content line (found ${String(contentLines.length)})`];
   });
 };
 
+// The trimmed value of a leaf's `Correspondence:` line, or undefined without one.
+const correspondenceOf = (leafText: string): string | undefined => /^Correspondence:\s*(.+?)\s*$/m.exec(leafText)?.[1];
+
 // The Correspondence problems of a leaf: a missing line, the wrong direction, or no pattern link.
 const correspondenceProblems = (spec: IdiomSpec, leafText: string): string[] => {
-  const val = /^Correspondence:\s*(.+?)\s*$/m.exec(leafText)?.[1];
+  const val = correspondenceOf(leafText);
 
   if (val === undefined) {
     return ["Correspondence: line"];
   }
 
-  const direction = /^(dissolves-from|alternative-to)\b/.exec(val)?.[1];
+  const direction = /^(?:dissolves-from|alternative-to)\b/.exec(val)?.[0];
   const problems: string[] = [];
 
   if (direction === undefined) {
@@ -204,7 +207,7 @@ const missingParts = (spec: IdiomSpec, leaf: Leaf, readmeRows: ReadonlyMap<strin
 const ooLeafRow = (dir: string, file: string, idiomTextBySlug: ReadonlyMap<string, string>): ReportRow => {
   const base = path.basename(file, ".md");
   const label = `${dir}/${base}.md`;
-  const all = [...fs.readFileSync(file, "utf8").matchAll(/^Functional alternative:\s*(.+?)\s*$/gm)];
+  const all = [...fs.readFileSync(file, "utf8").matchAll(/^Functional alternative:\s*(.+?)\s*$/gm)].map(([, value]) => value);
 
   if (all.length === 0) {
     return row(false, label, "Functional alternative: line missing");
@@ -214,7 +217,7 @@ const ooLeafRow = (dir: string, file: string, idiomTextBySlug: ReadonlyMap<strin
     return row(false, label, `expected exactly one Functional alternative: line, found ${String(all.length)}`);
   }
 
-  const target = /\[([^\]]+)\]\(([^)]+)\)/.exec(all[0]?.[1] ?? "")?.[2]?.trim();
+  const target = /\[([^\]]+)\]\(([^)]+)\)/.exec(String(all[0]))?.[2]?.trim();
 
   if (target === undefined) {
     return row(false, label, "Functional alternative: has no Markdown link");
@@ -235,7 +238,7 @@ const ooLeafRow = (dir: string, file: string, idiomTextBySlug: ReadonlyMap<strin
   }
 
   // A one-to-one leaf's link targets its own heading anchor; a many-to-one leaf's link targets a served pattern.
-  const validAnchors = spec.served.length >= 2 ? spec.served.map((p) => githubSlug(p)) : [githubSlug(spec.name)];
+  const validAnchors = spec.served.length === 0 ? [githubSlug(spec.name)] : spec.served.map((p) => githubSlug(p));
 
   if (!validAnchors.includes(anchor)) {
     return row(false, label, `anchor "#${anchor}" is not a valid ${idiomSlug} target (expected one of: ${validAnchors.join(", ")})`);
@@ -245,7 +248,7 @@ const ooLeafRow = (dir: string, file: string, idiomTextBySlug: ReadonlyMap<strin
   const idiomText = idiomTextBySlug.get(idiomSlug);
 
   if (idiomText !== undefined && idiomText !== "") {
-    const corr = /^Correspondence:\s*(.+?)\s*$/m.exec(idiomText)?.[1];
+    const corr = correspondenceOf(idiomText);
     const backRe = new RegExp(`\\.\\./${dir}/${escapeRe(base)}\\.md[#)]`);
 
     if (corr === undefined || !backRe.test(corr)) {
@@ -262,7 +265,7 @@ export function checkFunctional(repoRoot: string): FunctionalResult {
   const references = referencesDir(repoRoot);
   const catalog = path.join(references, catalogFolders.functional);
   const readme = path.join(catalog, "README.md");
-  const readmeText = fs.existsSync(readme) ? fs.readFileSync(readme, "utf8") : "";
+  const readmeLines = fs.existsSync(readme) ? fs.readFileSync(readme, "utf8").split(/\r?\n/) : null;
   // README rows may link a leaf with a #pattern-anchor.
   const readmeRows = readmeRowsBySlug(readme, anchoredLink);
   const leaves = readLeaves(catalog, repoRoot);
@@ -295,9 +298,8 @@ export function checkFunctional(repoRoot: string): FunctionalResult {
     leafFiles(path.join(references, dir), { skipWalkthrough: true }).map((file) => ooLeafRow(dir, file, idiomTextBySlug)),
   );
   const ooChecked = ooRows.length;
-  const readmeLines = readmeText.split(/\r?\n/);
   const noteRows = noteItems.map((item): ReportRow => {
-    const noteLines = readmeLines.filter((l) => l.includes(item));
+    const noteLines = readmeLines?.filter((l) => l.includes(item)) ?? [];
 
     if (noteLines.length === 0) {
       return row(false, `note: ${item}`, "no README note row");

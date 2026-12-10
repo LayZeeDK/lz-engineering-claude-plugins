@@ -37,7 +37,8 @@ export function checkPrinciples(repoRoot: string): PrinciplesResult {
     return { lines: [...header, row(false, "principles.md exists", "not found"), text("")], present: null };
   }
 
-  const lines = fs.readFileSync(principles, "utf8").split(/\r?\n/);
+  // A topic pattern never matches a carriage return, so a CRLF line needs no trim.
+  const lines = fs.readFileSync(principles, "utf8").split('\n');
   const hits = topics.map((topic) => ({ label: topic.label, hit: lines.some((line) => topic.re.test(line)) }));
 
   return {

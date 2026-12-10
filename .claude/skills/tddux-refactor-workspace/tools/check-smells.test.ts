@@ -236,6 +236,53 @@ test('an index row without a recognize-by cue, or a leaf the index does not link
   ]);
 });
 
+test('near misses that still pass: a cue above the first row or right after the last link, spaced headings, an empty anchor', () => {
+  const { lines } = checkSmells(
+    copyWith({
+      'smells.md': (t) =>
+        `Recognize by: a cue on the first line\n${t}`
+          .replace(/^Recognize by: (.*\(\[leaf\]\(smells\/mysterious-name\.md\)\))$/m, 'Spot: $1')
+          .replace(/\n\n### Duplicated Code\n\n(Recognize by: .*) (\(\[leaf\]\(smells\/duplicated-code\.md\)\))/, '\n$1\n### Duplicated Code\n$2'),
+      'smells/loops.md': (t) =>
+        `${t
+          .replace(/^Recognize by: /m, 'Recognize by:  ')
+          .replace(/^## Candidate refactorings\n\n/m, '##  Candidate refactorings  \n')}\n- [D](../refactorings-catalog/move-function.md##)\n`,
+    }),
+  );
+
+  assert.deepEqual(failing(lines), []);
+});
+
+test('index rows without their own cue are listed trimmed and joined, a cue split across lines or on the next row does not count', () => {
+  const { lines } = checkSmells(
+    copyWith({
+      'smells.md': (t) =>
+        t
+          .replace(/^Recognize by: (.*) \(\[leaf\]\(smells\/loops\.md\)\)$/m, '  Spot: $1 ([leaf](smells/loops.md#loops))  \nRecognize by: a cue below the link')
+          .replace(/^Recognize by: (.*) \(\[leaf\]\(smells\/feature-envy\.md\)\)$/m, 'Spot: $1 Recognize\n by: ([leaf](smells/feature-envy.md))'),
+    }),
+  );
+
+  assert.deepEqual(failing(lines), [
+    row(false, cueLabel, `2 linked row(s) without a recognize-by cue: by: ([leaf](smells/feature-envy.md)) | Spot: ${lineOf('loops')} ([leaf](smells/loops.md#loops))`),
+  ]);
+});
+
+test('a selector and a heading that start mid-line, a heading with a suffix and an empty selector at the end fail', () => {
+  const { lines } = checkSmells(
+    copyWith({
+      'smells/long-function.md': (t) =>
+        `${t
+          .replace(/^Recognize by:/m, 'x Recognize by:')
+          .replace(/^## Candidate refactorings$/m, 'x ## Candidate refactorings\n## Candidate refactoringsZ')}\n- [Z](../refactorings-catalog/no-such-leaf.md)\nRecognize by:\n`,
+    }),
+  );
+
+  assert.deepEqual(failing(lines), [
+    row(false, 'Long Function', 'missing: Recognize by: line; ## Candidate refactorings; unresolved candidates: ../refactorings-catalog/no-such-leaf.md (missing)'),
+  ]);
+});
+
 test('an index without smell links, or no index, fails', () => {
   const noLinks = checkSmells(copyWith({ 'smells.md': (t) => t.replace(/\]\(smells\//g, '](leaves/') })).lines;
   const copy = copyWith({});

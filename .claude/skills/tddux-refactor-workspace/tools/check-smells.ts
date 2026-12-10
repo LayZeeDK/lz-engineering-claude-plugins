@@ -74,7 +74,7 @@ const indexRows = (smellsIndex: string): ReportRow[] => {
   const rowsMissingCue = linkLineIdxs.flatMap((idx, n) => {
     const scope = indexLines.slice((linkLineIdxs[n - 1] ?? -1) + 1, idx + 1).join("\n");
 
-    return recognizeRe.test(scope) ? [] : [(indexLines[idx] ?? "").trim()];
+    return recognizeRe.test(scope) ? [] : [String(indexLines[idx]).trim()];
   });
   const cueRow =
     linkLineIdxs.length === 0
@@ -110,7 +110,8 @@ export function checkSmells(repoRoot: string): SmellsResult {
     const linkRe = /\]\(([^)\s]*(?:refactorings|pattern-refactorings)-catalog\/[a-z0-9-]+\.md(?:#[^)\s]+)?)\)/g;
     const matches = [...leaf.text.matchAll(linkRe)];
     const problems = matches.flatMap((match) => {
-      const [rel = "", anchor] = (match[1] ?? "").split("#");
+      const [head, anchor] = String(match[1]).split("#");
+      const rel = String(head);
       const targetPath = path.resolve(smellsDir, rel);
 
       if (!fs.existsSync(targetPath)) {

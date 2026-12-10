@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isMain } from './is-main.ts';
+import { isMain } from '../../../../tools/evals/is-main.ts';
 
 export interface Hit {
   line: number;

@@ -9,7 +9,8 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { evalRepo } from './cases.ts';
-import { isMain, isRecord, readJson } from './guards.ts';
+import { isRecord, readJson } from './guards.ts';
+import { isMain } from './is-main.ts';
 import { git } from './stage.ts';
 
 export const skills = ['tddux-red', 'tddux-tpp', 'tddux-refactor'] as const;

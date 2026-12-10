@@ -31,7 +31,7 @@ import fs from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { isMain } from './tools/lib/is-main.ts';
+import { isMain } from '../../../tools/evals/is-main.ts';
 import { extractDestination } from './tools/grading/extract.ts';
 import { type CorpusCase, expectedLabelFor, loadCorpus } from './tools/grading/grade.ts';
 import { skillNames, skillRels, sourceDir, variantDest, variants } from './variants/build-variants.ts';

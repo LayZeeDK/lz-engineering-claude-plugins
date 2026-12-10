@@ -31,7 +31,8 @@ function copyRepo() {
 
   cpSync(join(workspace, 'treatment', 'build-treatment.ts'), script);
   cpSync(artifact, join(copyWorkspace, 'treatment', 'test-double-taxonomy.md'));
-  cpSync(join(workspace, 'tools', 'lib', 'is-main.ts'), join(copyWorkspace, 'tools', 'lib', 'is-main.ts'));
+  cpSync(join(realRepo, 'tools', 'evals', 'is-main.ts'), join(dir, 'tools', 'evals', 'is-main.ts'));
+  writeFileSync(join(dir, 'tools', 'evals', 'package.json'), '{"type":"module"}\n');
   cpSync(join(realRepo, 'plugins', 'tddux'), join(dir, 'plugins', 'tddux'), { recursive: true });
 
   return {

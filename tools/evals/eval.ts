@@ -43,7 +43,8 @@ import { parseArgs } from 'node:util';
 import { aggregate, mergeRecheck, recheckCases, renderResults } from './aggregate.ts';
 import { evalRepo, evalsRoots } from './cases.ts';
 import { crosscheckRunSet } from './grade.ts';
-import { assertName, isMain, isRecord, readJson } from './guards.ts';
+import { assertName, isRecord, readJson } from './guards.ts';
+import { isMain } from './is-main.ts';
 import { claudeCommand, startPluginEvalRun, type PluginEvalContext } from './plugin-eval.ts';
 import {
   acquireRunSetLock,

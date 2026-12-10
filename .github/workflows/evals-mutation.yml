@@ -22,8 +22,6 @@ on:
       - '.claude/skills/*-workspace/tools/lib/scaffold-phrases.test.ts'
       - '.claude/skills/*-workspace/tools/lib/section-body.ts'
       - '.claude/skills/*-workspace/tools/lib/section-body.test.ts'
-      - '.claude/skills/tddux-refactor-workspace/tools/is-main.ts'
-      - '.claude/skills/tddux-refactor-workspace/tools/is-main.test.ts'
       - '.claude/skills/*-workspace/extract-samples.ts'
       - '.claude/skills/*-workspace/check-evals.ts'
       - '.claude/skills/*-workspace/tsconfig.json'
@@ -80,7 +78,7 @@ jobs:
               !cases.ts,!templates.ts,!trace.ts,!slim.ts,!grade.ts,!check-cases.ts"
             seen: ":(exclude)tools/evals/aggregate.ts :(exclude)tools/evals/check-citations.ts \
               :(exclude)tools/evals/check-names.ts :(exclude)tools/evals/check-provenance.ts :(exclude)tools/evals/check-skills.ts \
-              :(exclude)tools/evals/port-cases.ts :(exclude)tools/evals/shipped-text.ts"
+              :(exclude)tools/evals/is-main.ts :(exclude)tools/evals/port-cases.ts :(exclude)tools/evals/shipped-text.ts"
           - { config: test-code, shard: t, mutate: '*.test.ts', seen: '' }
     env:
       RUN: ${{ matrix.config }}-${{ matrix.shard }}
@@ -117,7 +115,6 @@ jobs:
             .claude/skills/tddux-red-workspace/stryker.base.ts .claude/skills/tddux-refactor-workspace/stryker.base.ts \
             '.claude/skills/*-workspace/tools/lib/scaffold-phrases.ts' '.claude/skills/*-workspace/tools/lib/scaffold-phrases.test.ts' \
             '.claude/skills/*-workspace/tools/lib/section-body.ts' '.claude/skills/*-workspace/tools/lib/section-body.test.ts' \
-            .claude/skills/tddux-refactor-workspace/tools/is-main.ts .claude/skills/tddux-refactor-workspace/tools/is-main.test.ts \
             '.claude/skills/*-workspace/extract-samples.ts' '.claude/skills/*-workspace/check-evals.ts' \
             '.claude/skills/*-workspace/tsconfig.json' '.claude/skills/*-workspace/tsconfig.tools.json' \
             '.claude/skills/*-workspace/stryker.config.ts' '.claude/skills/*-workspace/stryker.test-code.config.ts' \

@@ -47,7 +47,7 @@ import { runEvasions, spawnGate } from "./evasions/run.ts";
 import { type Evasion, listLines, type Mutation, refusal } from "./evasions/shape.ts";
 import { surfaceEvasions } from "./evasions/surface-entries.ts";
 import { corpus } from "./evasions/targets.ts";
-import { isMain } from "./lib/is-main.ts";
+import { isMain } from "../../../../tools/evals/is-main.ts";
 
 export const evasions: readonly Evasion[] = [...surfaceEvasions, ...attackEvasions];
 

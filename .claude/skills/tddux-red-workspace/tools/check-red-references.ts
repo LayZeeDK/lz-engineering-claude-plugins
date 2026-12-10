@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { isMain } from "./lib/is-main.ts";
+import { isMain } from "../../../../tools/evals/is-main.ts";
 import { errorReason, trackedFiles, trackedNonFiles } from "./lib/package-links.ts";
 import { failureCount, formatLine, type ReportLine, text } from "./lib/report.ts";
 import { crossSkillPointers, type CrossSkillContext } from "./red-references/cross-skill.ts";

@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, join, sep } from 'node:path';
 
 import { artifactRel, hashTree, skillRels, sourceDir, variantDest, variants } from '../variants/build-variants.ts';
-import { isMain } from './lib/is-main.ts';
+import { isMain } from '../../../../tools/evals/is-main.ts';
 import { keysOnTestState } from './lib/routing/vocabulary.ts';
 
 const here = import.meta.dirname;

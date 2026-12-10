@@ -8,7 +8,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { evalRepo, evalsRoots, readCaseYaml, readFrontmatter, readSuite, type Suite } from './cases.ts';
 import { gradeRun, readGraders, type Evidence, type GraderDef } from './grade.ts';
-import { isMain, isRecord, readJson } from './guards.ts';
+import { isRecord, readJson } from './guards.ts';
+import { isMain } from './is-main.ts';
 import { git } from './stage.ts';
 
 // The prompt.md frontmatter keys the `claude plugin eval` loader accepts (measured 2026-11-25; an unknown key fails at

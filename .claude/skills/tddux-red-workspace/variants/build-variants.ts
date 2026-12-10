@@ -22,7 +22,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { isMain } from '../tools/lib/is-main.ts';
+import { isMain } from '../../../../tools/evals/is-main.ts';
 
 const here = import.meta.dirname;
 // variants -> tddux-red-workspace -> skills -> .claude -> repo root

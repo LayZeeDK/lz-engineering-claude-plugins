@@ -13,7 +13,7 @@
 import { spawnSync } from 'node:child_process';
 import { lstatSync, readFileSync } from 'node:fs';
 import { evalRepo } from './cases.ts';
-import { isMain } from './guards.ts';
+import { isMain } from './is-main.ts';
 
 export interface NamesReport {
   readonly ok: boolean;

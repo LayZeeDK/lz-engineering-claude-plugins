@@ -35,7 +35,8 @@ function copyRepo() {
 
   cpSync(join(workspace, 'variants', 'build-variants.ts'), script);
   cpSync(join(workspace, 'variants', 'rgr-routing.md'), join(copyWorkspace, 'variants', 'rgr-routing.md'));
-  cpSync(join(workspace, 'tools', 'lib', 'is-main.ts'), join(copyWorkspace, 'tools', 'lib', 'is-main.ts'));
+  cpSync(join(realRepo, 'tools', 'evals', 'is-main.ts'), join(dir, 'tools', 'evals', 'is-main.ts'));
+  writeFileSync(join(dir, 'tools', 'evals', 'package.json'), '{"type":"module"}\n');
   cpSync(join(realRepo, 'plugins', 'tddux'), join(dir, 'plugins', 'tddux'), { recursive: true });
 
   return {

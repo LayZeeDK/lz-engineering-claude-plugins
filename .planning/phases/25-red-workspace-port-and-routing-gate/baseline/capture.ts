@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { delimiter, join, resolve } from 'node:path';
 
-import { isMain } from '../../../../.claude/skills/tddux-refactor-workspace/tools/is-main.ts';
+import { isMain } from '../../../../tools/evals/is-main.ts';
 
 // baseline -> phase -> phases -> .planning -> repo root
 const repoRoot = resolve(import.meta.dirname, '..', '..', '..', '..');

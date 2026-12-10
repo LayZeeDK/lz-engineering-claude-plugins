@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isMain } from './is-main.ts';
+import { isMain } from '../../../../tools/evals/is-main.ts';
 
 const workspaceScript = /^\.claude\/skills\/[^/]+-workspace\/.*\.[cm]?js$/i;
 

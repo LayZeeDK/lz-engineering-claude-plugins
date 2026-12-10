@@ -73,18 +73,6 @@ const groups: readonly CopyGroup[] = [
     probes: ['scaffoldPatterns'],
   },
   {
-    name: 'is-main.ts',
-    paths: [`${red}/tools/lib/is-main.ts`, `${refactor}/tools/is-main.ts`],
-    shared: whole,
-    probes: ["typeof main !== 'boolean'"],
-  },
-  {
-    name: 'is-main.test.ts',
-    paths: [`${red}/tools/lib/is-main.test.ts`, `${refactor}/tools/is-main.test.ts`],
-    shared: whole,
-    probes: ['needs Node.js >= 22.18.0'],
-  },
-  {
     name: 'tsconfig.json',
     paths: [`${red}/tsconfig.json`, `${refactor}/tsconfig.json`],
     shared: whole,

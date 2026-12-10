@@ -383,6 +383,8 @@ function copyTree(options: { build?: string } = {}) {
 
   cpSync(join(import.meta.dirname, 'lib'), join(workspace, 'tools', 'lib'), { recursive: true });
   cpSync(join(import.meta.dirname, 'check-variants.ts'), script);
+  cpSync(join(import.meta.dirname, '..', '..', '..', '..', 'tools', 'evals', 'is-main.ts'), join(dir, 'tools', 'evals', 'is-main.ts'));
+  put(join(dir, 'tools', 'evals', 'package.json'), '{"type":"module"}\n');
   put(join(workspace, 'variants', 'build-variants.ts'), standInBuilder(dir, options.build ?? writeTrees));
   put(join(workspace, 'variants', 'rgr-routing.md'), '# table\n');
   put(join(dir, 'source', 'skills', 'a', 'SKILL.md'), 'shared\nold a\n');

@@ -11,7 +11,7 @@
 //
 // Exit 0 when every check passes, 1 when one fails, 2 when the corpus cannot be read or parsed.
 //   node .claude/skills/tddux-red-workspace/tools/check-rgr-routing.ts
-import { isMain } from "./lib/is-main.ts";
+import { isMain } from "../../../../tools/evals/is-main.ts";
 import { failureCount, formatLine, type ReportLine } from "./lib/report.ts";
 import { citations, doingStepActs } from "./routing-gate/citations.ts";
 import { noBareCatchAll, noSelfClaim, refactoringAskStaysWithRefactor } from "./routing-gate/claims.ts";

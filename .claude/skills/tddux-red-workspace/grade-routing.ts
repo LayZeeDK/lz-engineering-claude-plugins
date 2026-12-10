@@ -12,7 +12,7 @@
 //     exits 2 when <suiteDir> has no suite.json or no captured runs (--allow-empty accepts zero)
 import path from 'node:path';
 
-import { isMain } from './tools/lib/is-main.ts';
+import { isMain } from '../../../tools/evals/is-main.ts';
 import { assembleArtifact, gradeFile, preliminaryGradeFile, resolveSuiteRunDirs, writeArtifact } from './tools/grading/artifact.ts';
 import { gradeRunDir, loadCorpus } from './tools/grading/grade.ts';
 import { shippedSectionHeadings } from './tools/grading/judge-blinding.ts';

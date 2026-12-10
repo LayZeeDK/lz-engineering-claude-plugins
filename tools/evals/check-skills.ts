@@ -16,7 +16,7 @@ import { posix } from 'node:path';
 import { evalRepo, evalsRoots, readSuite, treeFiles, type Backend } from './cases.ts';
 import { emailShaped, graderKey, publicContact } from './check-cases.ts';
 import { gradeRun, readGraders, type GraderDef } from './grade.ts';
-import { isMain } from './guards.ts';
+import { isMain } from './is-main.ts';
 
 export interface SkillReport {
   readonly problems: readonly string[];

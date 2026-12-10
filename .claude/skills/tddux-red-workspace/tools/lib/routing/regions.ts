@@ -122,9 +122,9 @@ export const step1Preamble = (text: string | null, heading: string): string | nu
     return null;
   }
 
-  const item1 = body.search(/^1\.[ \t]/m);
+  const parts = body.split(/^1\.[ \t]/m);
 
-  return item1 === -1 ? null : flatten(body.slice(0, item1));
+  return parts.length === 1 ? null : flatten(String(parts[0]));
 };
 
 // The flattened section split after each `.`, `!` or `?` that whitespace follows, with ids s1, s2, ... A link target

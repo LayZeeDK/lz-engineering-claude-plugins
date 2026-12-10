@@ -17,9 +17,9 @@ export const firstHopClaimPhrases: readonly string[] = [
   "goes to the red step first",
 ];
 
-// tddux-red is a hop, and tddux-tpp is a hop after it.
+// tddux-red is a hop, and tddux-tpp is a hop from tddux-red's index on, which holds tddux-red itself.
 export function hopsOrderedOk(hops: readonly string[]): boolean {
-  return hops.includes("tddux-red") && hops.includes("tddux-tpp", hops.indexOf("tddux-red") + 1);
+  return hops.includes("tddux-red") && hops.includes("tddux-tpp", hops.indexOf("tddux-red"));
 }
 
 export function introSingleAxis(context: GateContext): ReportLine[] {

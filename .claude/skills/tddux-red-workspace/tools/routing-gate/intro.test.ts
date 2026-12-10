@@ -65,8 +65,14 @@ test('mutation 9c reworded-but-correct still affirms the ordered pair and the ho
 
 test('hopsOrderedOk needs both hops, tddux-red first', () => {
   assert.deepEqual(
-    [hopsOrderedOk(['tddux-red']), hopsOrderedOk(['tddux-tpp']), hopsOrderedOk([]), hopsOrderedOk(['tddux-refactor', 'tddux-red', 'tddux-tpp'])],
-    [false, false, false, true],
+    [
+      hopsOrderedOk(['tddux-red']),
+      hopsOrderedOk(['tddux-tpp']),
+      hopsOrderedOk([]),
+      hopsOrderedOk(['tddux-refactor', 'tddux-red', 'tddux-tpp']),
+      hopsOrderedOk(['tddux-red', 'tddux-tpp', 'tddux-refactor']),
+    ],
+    [false, false, false, true, true],
   );
 });
 

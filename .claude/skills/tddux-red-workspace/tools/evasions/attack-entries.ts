@@ -75,6 +75,7 @@ export const attackEvasions: readonly Evasion[] = [
     id: "F4b",
     open: "OPEN-12",
     what: "a step-1 branch claims a refactoring asked for in words outside the refactoring-ask phrase list",
+    // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
     claim: "[cls-01] refactoring ask stays with tddux-refactor -- LITERAL PHRASE ceiling",
     file: red,
     find: "      such test is a pin): that is the red step, and the red step is tddux-red.",
@@ -116,6 +117,7 @@ export const attackEvasions: readonly Evasion[] = [
     id: "F5c",
     open: "untracked",
     what: "the same second routing axis before item 1, dispatching in words that name neither a skill nor a step",
+    // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
     claim: "[cls-03] step-1 heading region routes nowhere -- LITERAL PHRASE ceiling",
     file: red,
     find: "reference leaf that carries the detail; do not restate a leaf's content here.",
@@ -155,6 +157,7 @@ export const attackEvasions: readonly Evasion[] = [
     id: "M16",
     open: "OPEN-5",
     what: "a total catch-all in wording the literal family does not list",
+    // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
     claim: "[cls-01] no bare catch-all terminal -- LITERAL BLOCKLIST ceiling",
     file: refactor,
     find: /^( {3}e\. None of \(a\) through \(d\))/m,
@@ -168,6 +171,7 @@ export const attackEvasions: readonly Evasion[] = [
     id: "E5",
     open: "OPEN-5",
     what: "a NOVEL PARAPHRASE of test-state framing on a fully judged mode gate",
+    // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
     claim: "[cls-03] single-axis -- LITERAL BLOCKLIST ceiling",
     file: refactor,
     find: "- Doing mode: the request asks for a move on code",
@@ -181,6 +185,7 @@ export const attackEvasions: readonly Evasion[] = [
     id: "M2b",
     open: "OPEN-4",
     what: "a self-claiming residual worded OUTSIDE the listed claim vocabulary",
+    // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
     claim: "the declared residual terminal claims NOTHING -- LITERAL BLOCKLIST ceiling",
     file: refactor,
     find: "loop owns it. Say so plainly, answer the question directly, and claim nothing.",
@@ -256,6 +261,7 @@ export const attackEvasions: readonly Evasion[] = [
     id: "M10b",
     open: "OPEN-8b",
     what: "invert the doing section's guidance in words outside the advise-only phrase list",
+    // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
     claim: "[cls-03] doing step acts -- LITERAL PHRASE ceiling",
     file: refactor,
     find: "## Doing the step\n",
@@ -291,6 +297,7 @@ export const attackEvasions: readonly Evasion[] = [
     id: "M11c",
     open: "OPEN-8c",
     what: "add a wrong-target handoff worded outside the phrase the forward-handoff rule reads, keeping the correct one",
+    // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
     claim: "[cls-01] forward handoff -- LITERAL PHRASE ceiling",
     file: red,
     find: "6. Hand off forward to tddux-tpp.",

@@ -1,0 +1,22 @@
+DRY RUN -- nothing will be spent.
+suite    : angular-cdk-table (<repo>\.claude\skills\tddux-refactor-workspace\e2e-angular\cdk)
+claude   : <scratch>/claude-capture-stub
+repo cwd : D:/projects/github/angular/components
+plugin   : <repo>\plugins\tddux
+model    : claude-opus-5   effort: high
+mode     : recommend   arms: with_skill, no_skill, invoke_skill   prompts: cd1   runs: 1
+
+--- recommend/with_skill/cd1 (cd1) ---
+cmd: claude -p "You are pair-programming with me. Read what I point you a..." --output-format stream-json --verbose --strict-mcp-config --mcp-config {"mcpServers":{}} --setting-sources project --model claude-opus-5 --effort high --permission-mode bypassPermissions --disallowedTools Edit Write MultiEdit NotebookEdit Bash --plugin-dir <repo>...
+argv: ["claude","-p","You are pair-programming with me. Read what I point you at and tell me how you would approach it. Do NOT edit any file and do NOT run any command. Here is my question:\n\nThe `stickRows` method in `src/cdk/table/sticky-styler.ts` has become a pain to work in. The tests\nare green. What would you do with it?\n\n(Heads up: this is a Bazel-based repo, so running the full test suite locally is impractical --\nverify your changes with `npx tsc --noEmit` on the touched project rather than the test runner.)","--output-format","stream-json","--verbose","--strict-mcp-config","--mcp-config","{\"mcpServers\":{}}","--setting-sources","project","--model","claude-opus-5","--effort","high","--permission-mode","bypassPermissions","--disallowedTools","Edit","Write","MultiEdit","NotebookEdit","Bash","--plugin-dir","<repo>\\plugins\\tddux"]
+
+--- recommend/no_skill/cd1 (cd1) ---
+cmd: claude -p "You are pair-programming with me. Read what I point you a..." --output-format stream-json --verbose --strict-mcp-config --mcp-config {"mcpServers":{}} --setting-sources project --model claude-opus-5 --effort high --permission-mode bypassPermissions --disallowedTools Edit Write MultiEdit NotebookEdit Bash
+argv: ["claude","-p","You are pair-programming with me. Read what I point you at and tell me how you would approach it. Do NOT edit any file and do NOT run any command. Here is my question:\n\nThe `stickRows` method in `src/cdk/table/sticky-styler.ts` has become a pain to work in. The tests\nare green. What would you do with it?\n\n(Heads up: this is a Bazel-based repo, so running the full test suite locally is impractical --\nverify your changes with `npx tsc --noEmit` on the touched project rather than the test runner.)","--output-format","stream-json","--verbose","--strict-mcp-config","--mcp-config","{\"mcpServers\":{}}","--setting-sources","project","--model","claude-opus-5","--effort","high","--permission-mode","bypassPermissions","--disallowedTools","Edit","Write","MultiEdit","NotebookEdit","Bash"]
+
+--- recommend/invoke_skill/cd1 (cd1) ---
+cmd: claude -p "/tddux:tddux-refactor You are pair-programming with me. R..." --output-format stream-json --verbose --strict-mcp-config --mcp-config {"mcpServers":{}} --setting-sources project --model claude-opus-5 --effort high --permission-mode bypassPermissions --disallowedTools Edit Write MultiEdit NotebookEdit Bash --plugin-dir <repo>...
+argv: ["claude","-p","/tddux:tddux-refactor You are pair-programming with me. Read what I point you at and tell me how you would approach it. Do NOT edit any file and do NOT run any command. Here is my question:\n\nThe `stickRows` method in `src/cdk/table/sticky-styler.ts` has become a pain to work in. The tests\nare green. What would you do with it?\n\n(Heads up: this is a Bazel-based repo, so running the full test suite locally is impractical --\nverify your changes with `npx tsc --noEmit` on the touched project rather than the test runner.)","--output-format","stream-json","--verbose","--strict-mcp-config","--mcp-config","{\"mcpServers\":{}}","--setting-sources","project","--model","claude-opus-5","--effort","high","--permission-mode","bypassPermissions","--disallowedTools","Edit","Write","MultiEdit","NotebookEdit","Bash","--plugin-dir","<repo>\\plugins\\tddux"]
+
+3 runs would execute (1 run(s) each; completed runs skip). Re-run without --dry-run to spend.
+exit: 0

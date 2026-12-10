@@ -1,0 +1,69 @@
+FWL-01 refactorings catalog completeness + per-leaf contract check (62-scope)
+  catalog dir: plugins\tddux\skills\tddux-refactor\references\refactorings-catalog
+  leaf files found: 62
+
+  [PASS] Change Function Declaration
+  [PASS] Change Reference to Value
+  [PASS] Change Value to Reference
+  [PASS] Collapse Hierarchy
+  [PASS] Combine Functions into Class
+  [PASS] Combine Functions into Transform
+  [PASS] Consolidate Conditional Expression
+  [PASS] Decompose Conditional
+  [PASS] Encapsulate Collection
+  [PASS] Encapsulate Record
+  [PASS] Encapsulate Variable
+  [PASS] Extract Class
+  [PASS] Extract Function
+  [PASS] Extract Superclass
+  [PASS] Extract Variable
+  [PASS] Hide Delegate
+  [PASS] Inline Class
+  [PASS] Inline Function
+  [PASS] Inline Variable
+  [PASS] Introduce Assertion
+  [PASS] Introduce Parameter Object
+  [PASS] Introduce Special Case
+  [PASS] Move Field
+  [PASS] Move Function
+  [PASS] Move Statements into Function
+  [PASS] Move Statements to Callers
+  [PASS] Parameterize Function
+  [PASS] Preserve Whole Object
+  [PASS] Pull Up Constructor Body
+  [PASS] Pull Up Field
+  [PASS] Pull Up Method
+  [PASS] Push Down Field
+  [PASS] Push Down Method
+  [PASS] Remove Dead Code
+  [PASS] Remove Flag Argument
+  [PASS] Remove Middle Man
+  [PASS] Remove Setting Method
+  [PASS] Remove Subclass
+  [PASS] Rename Field
+  [PASS] Rename Variable
+  [PASS] Replace Command with Function
+  [PASS] Replace Conditional with Polymorphism
+  [PASS] Replace Constructor with Factory Function
+  [PASS] Replace Derived Variable with Query
+  [PASS] Replace Function with Command
+  [PASS] Replace Inline Code with Function Call
+  [PASS] Replace Loop with Pipeline
+  [PASS] Replace Nested Conditional with Guard Clauses
+  [PASS] Replace Parameter with Query
+  [PASS] Replace Primitive with Object
+  [PASS] Replace Query with Parameter
+  [PASS] Replace Subclass with Delegate
+  [PASS] Replace Superclass with Delegate
+  [PASS] Replace Temp with Query
+  [PASS] Replace Type Code with Subclasses
+  [PASS] Return Modified Value
+  [PASS] Separate Query from Modifier
+  [PASS] Slide Statements
+  [PASS] Split Loop
+  [PASS] Split Phase
+  [PASS] Split Variable
+  [PASS] Substitute Algorithm
+
+SUMMARY: FWL-01 GREEN -- 62/62 refactorings present with contract fields + provenance
+exit: 0

@@ -50,6 +50,16 @@ test("a surviving retired label fails even when the count balances", () => {
   );
 });
 
+test('two missing new labels and two surviving retired labels are each listed, separated by semicolons', () => {
+  const [first = '', second = '', ...rest] = newLabels;
+  const [retiredA = '', retiredB = ''] = retiredLabels;
+
+  assert.equal(
+    rosterLine(emitted([...rest, retiredA, retiredB])),
+    `  [FAIL] ${rosterLabel} -- ${String(expectedChecks)} checks, equal to the PREDICTED literal; MISSING new label(s): ${first}; ${second}; RETIRED label(s) still emitted: ${retiredA}; ${retiredB}`,
+  );
+});
+
 test("text lines are not counted as checks", () => {
   assert.equal(rosterLine([text("a"), text("b"), ...emitted()]).startsWith("  [PASS] "), true);
 });

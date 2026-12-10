@@ -43,7 +43,7 @@ export const raggedTableLabel = "[lc9] no ragged pipe table";
 export const linkResolvesLabel = "[lc9] every relative markdown link in the shipped tree resolves inside its plugin package";
 export const taxonomyCopyLabel = "[lc9] no test-double taxonomy copy in the shipped tree";
 
-const bareWordRe = /\b(stub|stubs|stubbed|stubbing)\b/gi;
+const bareWordRe = /\b(?:stub|stubs|stubbed|stubbing)\b/gi;
 const sideQualifiedRe = /(production|collaborator)-side\s+$/i;
 const metaMentionRe = /\bthe word\s+[`'"]?$/i;
 const taxonomyCopyStem = "test-double-taxonomy";
@@ -90,8 +90,8 @@ function bareQualifier(context: ShippedTreeContext): ReportLine {
       return;
     }
 
+    // Each exec loop runs until exec returns null, which resets the shared regex's lastIndex to 0 for the next line.
     file.text.split(/\r?\n/).forEach((line, index) => {
-      bareWordRe.lastIndex = 0;
       let match: RegExpExecArray | null;
 
       while ((match = bareWordRe.exec(line)) !== null) {
@@ -125,6 +125,7 @@ function raggedTables(context: ShippedTreeContext): ReportLine {
 
     const { tables, offenders } = scanTables(file.text);
 
+    // Stryker disable next-line AssignmentOperator: table counts are never negative and the sum is only compared with 0, which subtracting them reaches exactly when adding them does
     tablesSeen += tables;
     offenders.forEach((offender) => hits.push(`${file.shown}: ${offender}`));
   });

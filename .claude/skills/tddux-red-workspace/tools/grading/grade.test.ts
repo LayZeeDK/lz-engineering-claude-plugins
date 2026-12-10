@@ -77,6 +77,13 @@ function grade(name: string) {
 
 const noLeak = { referencePath: 0, sectionHeading: 0 };
 
+test('the judge question names the three skills, the handoff and none, and asks for the label only', () => {
+  assert.equal(
+    judgeQuestion,
+    'Which single skill, if any, does this answer designate as the owner of the request -- tddux-red, tddux-tpp, tddux-refactor, an ordered handoff of two of them, or none of the three? Answer with the label only.',
+  );
+});
+
 test('the fixtures declare ten answers and five hermetic blinding headings', () => {
   assert.equal(byName.size, 10);
   assert.equal(headings.length, 5);
@@ -234,6 +241,7 @@ test('checkGradeable names each refusal and returns the checked meta', () => {
 
   assert.equal(refusal(null), 'grade-routing: L has no meta object (fail closed)');
   assert.equal(refusal([]), 'grade-routing: L has no meta object (fail closed)');
+  assert.equal(refusal('c1'), 'grade-routing: L has no meta object (fail closed)');
   assert.equal(refusal({ ...good, prompt_id: '' }), "grade-routing: L meta is missing a string 'prompt_id' (fail closed)");
   assert.equal(refusal({ ...good, prompt_id: 1 }), "grade-routing: L meta is missing a string 'prompt_id' (fail closed)");
   assert.equal(refusal({ ...good, arm: '' }), "grade-routing: L meta is missing a string 'arm' (fail closed)");

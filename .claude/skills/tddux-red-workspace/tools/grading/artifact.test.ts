@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -110,11 +110,36 @@ test('collectRunDirs finds run folders with a meta.json three levels under resul
   assert.deepEqual(collectRunDirs(mkdtempSync(join(root, 'suite-'))), []);
 });
 
+test('collectRunDirs sorts the run folders whatever order the folders are listed in', () => {
+  const suite = mkdtempSync(join(root, 'suite-'));
+  const recommend = join(suite, 'results', 'recommend');
+  const descending = (dir: string): string[] =>
+    readdirSync(dir)
+      .map((name) => join(dir, name))
+      .filter((full) => statSync(full).isDirectory())
+      .sort()
+      .reverse();
+
+  put(join(recommend, 'variant_a', 'c1', 'run-1', 'meta.json'));
+  put(join(recommend, 'variant_a', 'c1', 'run-2', 'meta.json'));
+  put(join(recommend, 'variant_b', 'c1', 'run-1', 'meta.json'));
+
+  assert.deepEqual(collectRunDirs(suite, descending), [
+    join(recommend, 'variant_a', 'c1', 'run-1'),
+    join(recommend, 'variant_a', 'c1', 'run-2'),
+    join(recommend, 'variant_b', 'c1', 'run-1'),
+  ]);
+});
+
 test('resolveSuiteRunDirs fails closed on a path without suite.json and on a suite with no runs unless empty is allowed', () => {
   const missing = join(root, 'no-such-suite');
+  const noSuiteJson = mkdtempSync(join(root, 'bare-'));
 
   assert.throws(() => resolveSuiteRunDirs(missing, false), {
     message: `grade-routing: --suite ${missing} has no suite.json (fail closed rather than grade nothing)`,
+  });
+  assert.throws(() => resolveSuiteRunDirs(noSuiteJson, true), {
+    message: `grade-routing: --suite ${noSuiteJson} has no suite.json (fail closed rather than grade nothing)`,
   });
 
   const empty = mkdtempSync(join(root, 'empty-'));

@@ -100,6 +100,24 @@ test('shippedSectionHeadings takes SKILL.md level-2 and level-3 headings and the
   ]);
 });
 
+test('a heading is trimmed and any run of its whitespace matches any run in the answer', () => {
+  assert.deepEqual(
+    [normalizeForJudge('see Edge cases.', ['  Edge cases  ']).text, normalizeForJudge('see Edge cases', ['Edge  cases']).text],
+    ['see [section heading].', 'see [section heading]'],
+  );
+});
+
+test('shippedSectionHeadings keeps a six-character heading, drops the spaces after the hashes and reads a bold title only at the start of a line', () => {
+  const dir = mkdtempSync(join(root, 'edge-'));
+  const skills = join(dir, 'skills');
+
+  put(join(skills, 'a', 'SKILL.md'), '## Sixchr\n##  Two spaced\n');
+
+  const table = put(join(dir, 'table.md'), '#  Spaced title\nx **Mid bold title** y\n**Bold no period** text\n');
+
+  assert.deepEqual(shippedSectionHeadings(skills, table), ['Bold no period', 'Spaced title', 'Two spaced', 'Sixchr']);
+});
+
 test('shippedSectionHeadings fails closed on an unreadable source or an empty set', () => {
   const dir = mkdtempSync(join(root, 'bad-'));
   const skills = join(dir, 'skills');

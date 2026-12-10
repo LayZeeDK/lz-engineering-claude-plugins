@@ -11,7 +11,8 @@ export interface ProvenanceContext {
 
 export const provenanceLabel = "provenance/principle-backing-sources.md";
 
-// The tier and named-source topics, matched per line; a missing file reads as "" and every topic fails.
+// The tier and named-source topics. Each is one word or hyphenated term, so a match anywhere in the file is a match on
+// one of its lines; a missing file fails every topic.
 const provenanceTopics = [
   { label: "owned/oracle-verified tier", re: /oracle-verified/i },
   { label: "no-oracle tier", re: /no-oracle/i },
@@ -36,10 +37,8 @@ export function provenanceTiers(context: ProvenanceContext): ReportLine[] {
     );
   }
 
-  const provenanceLines = (context.provenance ?? "").split(/\r?\n/);
-
   provenanceTopics.forEach((topic) => {
-    const hit = provenanceLines.some((line) => topic.re.test(line));
+    const hit = context.provenance !== null && topic.re.test(context.provenance);
 
     lines.push(row(hit, `${provenanceLabel}: ${topic.label}`, hit ? "" : "topic token absent"));
   });
@@ -57,6 +56,7 @@ export const rowGuards: readonly { readonly label: string; readonly run: (text: 
 ];
 
 export function provenanceRows(context: ProvenanceContext): ReportLine[] {
+  // Stryker disable next-line StringLiteral: any text without a pipe table gives every guard the same found-0 verdict as ""
   const provenanceText = context.provenance ?? "";
 
   return rowGuards.map((guard) => {

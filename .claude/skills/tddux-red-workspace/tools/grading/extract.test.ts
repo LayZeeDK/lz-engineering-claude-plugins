@@ -77,6 +77,30 @@ test('a hedged guess retracted later in its sentence is not affirmed', () => {
   assert.deepEqual(affirmed('Initially tddux-tpp; in fact the job is done.'), []);
 });
 
+test('a negation counts only inside the clause: after the last mark and contrast word before a name, before the first mark after it', () => {
+  assert.deepEqual(affirmed('a, no x, tddux-red'), ['tddux-red']);
+  assert.deepEqual(affirmed('never x but not y yet tddux-red'), ['tddux-red']);
+});
+
+test('a hedge counts only in the sentence of the name, and so does the contrast that takes it back', () => {
+  assert.deepEqual(affirmed('Fine. You might think tddux-tpp, but actually tddux-red.'), ['tddux-red']);
+  assert.deepEqual(affirmed('You might think tddux-tpp. Really.'), ['tddux-tpp']);
+});
+
+test('every hedge and contrast phrase allows more than one space between its words', () => {
+  assert.deepEqual(
+    [
+      'You might  think tddux-tpp, but actually it is tddux-red.',
+      'You might be  tempted by tddux-tpp, but actually it is tddux-red.',
+      'At  first tddux-tpp, but actually it is tddux-red.',
+      'On  first  read tddux-tpp, but actually it is tddux-red.',
+      'It is tempting  to  say tddux-tpp, but actually it is tddux-red.',
+      'Initially tddux-tpp, in  fact tddux-red.',
+    ].map(affirmed),
+    [['tddux-red'], ['tddux-red'], ['tddux-red'], ['tddux-red'], ['tddux-red'], ['tddux-red']],
+  );
+});
+
 test('a later affirmed occurrence counts at its own position', () => {
   assert.deepEqual(affirmed('Not tddux-tpp. Use tddux-red, then tddux-tpp.'), ['tddux-red', 'tddux-tpp']);
 });

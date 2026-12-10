@@ -1,7 +1,7 @@
 // Which skill a captured answer designates as the owner of the request: the closed label set, the negation-aware
 // affirmation test and the cardinality classes. Repository-only; nothing here ships with the plugin.
 //
-// The clause logic below is a copy of the routing parser's (tools/lib/routing/destinations.ts), not an import:
+// The clause rules below are a copy of the routing parser's (tools/lib/routing/destinations.ts), not an import:
 // the two have different signatures, and grading must not move when the gate's parser changes.
 
 // The closed label set, in the corpus's reading order.
@@ -18,80 +18,52 @@ export interface Destination {
 }
 
 // Lookarounds, so a match index is the name's own index. Leaving '-' out of the class refuses a longer name that
-// starts with a tracked one (`tddux-redux`, `tddux-red-workspace`).
+// starts with a tracked one (`tddux-redux`, `tddux-red-workspace`). The names hold only letters and hyphens, so they
+// go into the pattern as they are.
 function nameReAll(name: string): RegExp {
-  const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-  return new RegExp(`(?<![a-z0-9-])${esc}(?![a-z0-9-])`, 'gi');
+  return new RegExp(`(?<![a-z0-9-])${name}(?![a-z0-9-])`, 'gi');
 }
 
 // Answers are dense with contrastive phrasing ("not this skill's job, use tddux-tpp instead"); a bare regex test
-// would credit the skill the answer excluded.
+// would credit the skill the answer excluded. The clause and sentence rules are the routing parser's, written as
+// replacements: everything up to the last mark before a name, or from the first mark after it, is cut away.
 const neg = /\b(?:not|no|never|neither|nor|without|isn't|aren't|wasn't|weren't|doesn't|don't|didn't|cannot|n't)\b/i;
-const contrast = /\b(?:but|however|rather|instead|whereas|while|though|although|yet)\b/gi;
-const fwdBoundary = /\b(?:and|or|but|however|rather|instead|whereas|while|though|although|yet|because|since|so|plus)\b/i;
-const hedge = /\b(?:might|may|could|would)\s+(?:guess|think|assume|suppose|expect|imagine|say|be\s+tempted)\b|\bat\s+first(?:\s+glance|\s+blush)?\b|\binitially\b|\bnaively\b|\bon\s+first\s+read\b|\btempting\s+to\s+(?:say|think|guess|assume)\b/i;
+const throughLastClauseMark = /[\s\S]*[.,;:!?\n]/;
+const fromFirstClauseMark = /[.,;:!?\n][\s\S]*/;
+const throughLastContrast = /[\s\S]*\b(?:but|however|rather|instead|whereas|while|though|although|yet)\b/i;
+const fromFirstFwdBoundary = /\b(?:and|or|but|however|rather|instead|whereas|while|though|although|yet|because|since|so|plus)\b[\s\S]*/i;
+const throughLastSentenceMark = /[\s\S]*[.!?\n]/;
+const fromFirstSentenceMark = /[.!?\n][\s\S]*/;
+const hedge = /\b(?:might|may|could|would)\s+(?:guess|think|assume|suppose|expect|imagine|say|be\s+tempted)\b|\bat\s+first\b|\binitially\b|\bnaively\b|\bon\s+first\s+read\b|\btempting\s+to\s+(?:say|think|guess|assume)\b/i;
 const contrastFwd = /\b(?:but|however|actually|instead|rather|whereas|yet|in\s+fact|really)\b/i;
 
+// The clause before idx: back to the last punctuation mark, then after the last contrast word in it.
 function clauseBefore(resp: string, idx: number): string {
-  let start = idx;
-
-  while (start > 0 && !'.,;:!?\n'.includes(resp.charAt(start - 1))) {
-    start--;
-  }
-
-  const clause = resp.slice(start, idx);
-  const last = [...clause.matchAll(contrast)].at(-1);
-
-  return last === undefined ? clause : clause.slice(last.index + last[0].length);
+  return resp.slice(0, idx).replace(throughLastClauseMark, '').replace(throughLastContrast, '');
 }
 
+// The clause after end: up to the next punctuation mark, then up to the first conjunction or contrast word in it.
 function clauseAfter(resp: string, end: number): string {
-  let stop = end;
-
-  while (stop < resp.length && !'.,;:!?\n'.includes(resp.charAt(stop))) {
-    stop++;
-  }
-
-  const clause = resp.slice(end, stop);
-  const fm = clause.search(fwdBoundary);
-
-  return fm >= 0 ? clause.slice(0, fm) : clause;
+  return resp.slice(end).replace(fromFirstClauseMark, '').replace(fromFirstFwdBoundary, '');
 }
 
-function sentenceAround(resp: string, idx: number, end: number): { readonly before: string; readonly after: string } {
-  let s = idx;
-
-  while (s > 0 && !'.!?\n'.includes(resp.charAt(s - 1))) {
-    s--;
-  }
-
-  let e = end;
-
-  while (e < resp.length && !'.!?\n'.includes(resp.charAt(e))) {
-    e++;
-  }
-
-  return { before: resp.slice(s, idx), after: resp.slice(end, e) };
-}
-
+// A hedge earlier in the name's sentence that a contrast later in the same sentence takes back.
 function hedgedContrastive(resp: string, idx: number, end: number): boolean {
-  const { before, after } = sentenceAround(resp, idx, end);
+  const before = resp.slice(0, idx).replace(throughLastSentenceMark, '');
+  const after = resp.slice(end).replace(fromFirstSentenceMark, '');
 
   return hedge.test(before) && contrastFwd.test(after);
 }
 
 // The first index where `name` is a real claim: negated in neither direction and not a hedged-then-retracted
-// hypothetical; -1 when every occurrence is excluded.
-function firstAffirmedIndex(text: string, name: string): number {
-  const match = [...text.matchAll(nameReAll(name))].find((m) => {
+// hypothetical; undefined when every occurrence is excluded.
+function firstAffirmedIndex(text: string, name: string): number | undefined {
+  return [...text.matchAll(nameReAll(name))].find((m) => {
     const end = m.index + m[0].length;
     const negated = neg.test(clauseBefore(text, m.index)) || neg.test(clauseAfter(text, end));
 
     return !negated && !hedgedContrastive(text, m.index, end);
-  });
-
-  return match === undefined ? -1 : match.index;
+  })?.index;
 }
 
 export function classifyCardinality(affirmed: readonly string[]): Cardinality {
@@ -106,8 +78,11 @@ export function classifyCardinality(affirmed: readonly string[]): Cardinality {
 // informational only; `multiple` never resolves without a judge.
 export function extractDestination(answerText: string): Destination {
   const affirmed = skillLabels
-    .map((name) => ({ name, idx: firstAffirmedIndex(answerText, name) }))
-    .filter(({ idx }) => idx >= 0)
+    .flatMap((name) => {
+      const idx = firstAffirmedIndex(answerText, name);
+
+      return idx === undefined ? [] : [{ name, idx }];
+    })
     .sort((a, b) => a.idx - b.idx)
     .map(({ name }) => name);
   const cardinality = classifyCardinality(affirmed);

@@ -50,8 +50,13 @@ export function assembleArtifact(records: readonly GradeRecord[]): Artifact {
 export function writeArtifact(outArg: string, artifact: Artifact): string {
   const outPath = finalOutPath(outArg, artifact.judge_required.length);
 
-  // A final artifact left by an earlier grading of the same run would otherwise still count as a score.
-  if (artifact.judge_required.length > 0 && fs.existsSync(outArg) && outArg !== outPath) {
+  // A final artifact left by an earlier grading of the same run would otherwise still count as a score. Only a run
+  // that still needs a judge moves away from outArg.
+  if (
+    fs.existsSync(outArg) &&
+    // Stryker disable next-line ConditionalExpression: when outArg is outPath the file is removed and written again just below, the same end state
+    outArg !== outPath
+  ) {
     fs.rmSync(outArg);
   }
 
@@ -67,16 +72,17 @@ function subfolders(dir: string): string[] {
     .filter((full) => fs.statSync(full).isDirectory());
 }
 
-export function collectRunDirs(suiteDir: string): string[] {
+// list returns a folder's subfolders in whatever order the file system gives; the result is sorted either way.
+export function collectRunDirs(suiteDir: string, list: (dir: string) => string[] = subfolders): string[] {
   const root = path.join(suiteDir, 'results', 'recommend');
 
   if (!fs.existsSync(root)) {
     return [];
   }
 
-  return subfolders(root)
-    .flatMap((armDir) => subfolders(armDir))
-    .flatMap((caseDir) => subfolders(caseDir))
+  return list(root)
+    .flatMap((armDir) => list(armDir))
+    .flatMap((caseDir) => list(caseDir))
     .filter((dir) => fs.existsSync(path.join(dir, 'meta.json')))
     .sort();
 }

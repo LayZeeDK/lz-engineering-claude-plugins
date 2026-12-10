@@ -59,6 +59,17 @@ test("a ts ignore fence satisfies only the loose fence check", () => {
   ]);
 });
 
+test('a bare fence counts only at the start of a line, indented up to three spaces and with trailing spaces', () => {
+  assert.deepEqual(
+    [printed({ 'f.md': 'x ```ts\nconst a = 1;\n```\n' }, [fenceSpec])[1], printed({ 'f.md': '  ```ts  \nconst a = 1;\n```\n' }, [fenceSpec])[1]],
+    ['  [FAIL] f.md: >= 1 non-ignore ts fence -- no bare tsc-strict TypeScript fence yet (a `ts ignore` fence does not count)', '  [PASS] f.md: >= 1 non-ignore ts fence'],
+  );
+});
+
+test('an exemption with the same flags but another source exempts nothing', () => {
+  assert.deepEqual(printed({ 'a.md': 'a TODO here\n' }, [{ name: 'a.md', topics: [], scaffoldExempt: [/zzz/] }]), ['  [FAIL] a.md: no scaffold phrase -- matches /\\bTODO\\b/']);
+});
+
 test("text without a fence fails both fence checks", () => {
   assert.deepEqual(printed({ "f.md": "prose\n" }, [fenceSpec]).slice(0, 2), [
     "  [FAIL] f.md: >= 1 ts fence -- no tsc-strict TypeScript fence yet",

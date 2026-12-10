@@ -41,6 +41,34 @@ test("a clean tree passes all four gates", () => {
   ]);
 });
 
+// Literal labels, so a rename at the emission site fails here.
+test('the four gates print under their labels', () => {
+  assert.deepEqual(printed(tree(clean)), [
+    '  [PASS] [wev G17] no bare unqualified contested word in the shipped tree',
+    '  [PASS] [lc9] no ragged pipe table',
+    '  [PASS] [lc9] every relative markdown link in the shipped tree resolves inside its plugin package',
+    '  [PASS] [lc9] no test-double taxonomy copy in the shipped tree',
+  ]);
+});
+
+test('a qualifier or meta-mention allows the word only when it ends right before it', () => {
+  const text = ['a production-side x stub', 'a production-side  stub', 'the word x stub', 'the word  stub', 'the word stub'].join('\n');
+
+  assert.equal(
+    printed(tree({ ...clean, 'plugins/p/c.md': text }))[0],
+    `  [FAIL] ${bareQualifierLabel} -- 2 bare use(s): plugins/p/c.md:1 (stub); plugins/p/c.md:3 (stub)`,
+  );
+});
+
+test('two taxonomy copies are both listed, separated by a semicolon', () => {
+  const copies: WalkedFile[] = ['plugins/p/test-double-taxonomy.md', 'plugins/q/test-double-taxonomy.txt'].map((shown) => ({ shown, stem: 'test-double-taxonomy', content: null }));
+
+  assert.equal(
+    printed(tree(clean, { walked: [...tree(clean).walked, ...copies] }))[3],
+    `  [FAIL] ${taxonomyCopyLabel} -- 2 copy/copies: plugins/p/test-double-taxonomy.md; plugins/q/test-double-taxonomy.txt`,
+  );
+});
+
 test("a bare contested word fails by file and line; a qualified one and a meta-mention pass", () => {
   const text = "a production-side stub\nthe word `stub` is quoted\nthen a Stub and stubbing\n";
 

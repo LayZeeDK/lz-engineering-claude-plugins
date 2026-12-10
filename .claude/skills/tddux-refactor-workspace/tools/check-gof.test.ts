@@ -1,0 +1,173 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, test } from 'node:test';
+import { pathToFileURL } from 'node:url';
+
+import { checkGof, summaryLine } from './check-gof.ts';
+import { type ReportLine, row, text } from './lib/report.ts';
+
+const repo = join(import.meta.dirname, '..', '..', '..', '..');
+const catalogParts = ['plugins', 'tddux', 'skills', 'tddux-refactor', 'references', 'patterns-catalog'];
+const root = mkdtempSync(join(tmpdir(), 'tddux-refactor-check-gof-'));
+
+after(() => rmSync(root, { recursive: true, force: true }));
+
+function failing(lines: readonly ReportLine[]): ReportLine[] {
+  return lines.filter((line) => line.kind === 'row' && !line.ok);
+}
+
+// A copy of the catalog with each named file changed; returns the copy's repository root.
+function copyWith(edits: Readonly<Record<string, (text: string) => string>>): string {
+  const copy = mkdtempSync(join(root, 'repo-'));
+  const catalog = join(copy, ...catalogParts);
+
+  cpSync(join(repo, ...catalogParts), catalog, { recursive: true });
+  Object.entries(edits).forEach(([file, edit]) => {
+    const before = readFileSync(join(catalog, file), 'utf8');
+    const changed = edit(before);
+
+    assert.notEqual(changed, before, `the edit to ${file} changed nothing`);
+    writeFileSync(join(catalog, file), changed);
+  });
+
+  return copy;
+}
+
+// An import is not a run: importing the entry prints nothing and sets no exit code.
+test('importing check-gof.ts runs no check', () => {
+  const href = JSON.stringify(pathToFileURL(join(import.meta.dirname, 'check-gof.ts')).href);
+  const { status, stdout } = spawnSync(
+    process.execPath,
+    ['--input-type=module', '--eval', `await import(${href}); console.log(String(process.exitCode));`],
+    { encoding: 'utf8' },
+  );
+
+  assert.deepEqual([status, stdout], [0, 'undefined\n']);
+});
+
+test('the checked-out GoF catalog has all 23 patterns, the family headings and no failing row', () => {
+  const { lines, present } = checkGof(repo);
+
+  assert.deepEqual(lines.slice(0, 5), [
+    text('GOF-01 GoF catalog completeness + per-leaf contract check (23-scope)'),
+    text(`  catalog dir: ${join(...catalogParts)}`),
+    text('  leaf files found: 23'),
+    text(''),
+    row(true, '[Creational] Abstract Factory', ''),
+  ]);
+  assert.deepEqual(lines.slice(-4), [
+    row(true, 'README family heading: Creational', ''),
+    row(true, 'README family heading: Structural', ''),
+    row(true, 'README family heading: Behavioral', ''),
+    text(''),
+  ]);
+  assert.deepEqual([failing(lines), present], [[], 23]);
+  assert.equal(summaryLine(present, 0), 'SUMMARY: GOF-01 GREEN -- 23/23 patterns present with 5-section contract + family index');
+});
+
+test('summaryLine gives the RED line when a check failed', () => {
+  assert.equal(summaryLine(22, 2), 'SUMMARY: GOF-01 RED -- 22/23 present, 2 check(s) FAILED');
+});
+
+test('a renamed leaf heading leaves its name without a leaf and is an unknown heading', () => {
+  const { lines, present } = checkGof(copyWith({ 'adapter.md': (t) => t.replace('# Adapter\n', '# Adaptor\n') }));
+
+  assert.deepEqual(
+    [failing(lines), present],
+    [[row(false, '[Structural] Adapter', '0 leaves found'), row(false, 'unknown leaf heading: Adaptor', join(...catalogParts, 'adapter.md'))], 22],
+  );
+});
+
+test('two leaves with one heading fail that name, and a leaf with two headings fails before the header', () => {
+  const copy = copyWith({ 'visitor.md': (t) => `${t}\n# Extra\n` });
+
+  cpSync(join(copy, ...catalogParts, 'bridge.md'), join(copy, ...catalogParts, 'bridge-copy.md'));
+
+  const { lines, present } = checkGof(copy);
+
+  assert.deepEqual(
+    [failing(lines), lines[0], present],
+    [
+      [
+        row(false, 'leaf visitor.md has exactly one level-1 heading', 'found 2'),
+        row(false, '[Structural] Bridge', '2 leaves (expected exactly 1)'),
+        row(false, '[Behavioral] Visitor', '0 leaves found'),
+      ],
+      row(false, 'leaf visitor.md has exactly one level-1 heading', 'found 2'),
+      21,
+    ],
+  );
+});
+
+test('a leaf missing a contract section, or whose Consequences is empty, fails its row', () => {
+  const { lines } = checkGof(
+    copyWith({
+      'adapter.md': (t) => t.replace(/^## Related patterns\r?\n/m, ''),
+      'bridge.md': (t) => t.replace(/^(## Consequences\r?\n)[\s\S]*?(?=^## )/m, '$1\n'),
+    }),
+  );
+
+  assert.deepEqual(failing(lines), [
+    row(false, '[Structural] Adapter', 'missing: ## Related patterns'),
+    row(false, '[Structural] Bridge', 'missing: ## Consequences empty (needs >=1 content line)'),
+  ]);
+});
+
+test('a leaf missing its README row, or whose first Applicability line differs from it, fails the mirror check', () => {
+  const { lines } = checkGof(
+    copyWith({
+      'README.md': (t) => t.replace(/^.*\(adapter\.md\).*\r?\n/m, ''),
+      'bridge.md': (t) => t.replace(/^(## Applicability\r?\n+)(\S)/m, '$1Rarely: $2'),
+    }),
+  );
+
+  assert.deepEqual(failing(lines), [
+    row(false, '[Structural] Adapter', 'missing: no README index row'),
+    row(false, '[Structural] Bridge', 'missing: Applicability first line not mirrored in README row'),
+  ]);
+});
+
+test('a Singleton leaf without Dependency Injection or its Away link fails, and a missing family heading fails', () => {
+  const { lines } = checkGof(
+    copyWith({
+      'singleton.md': (t) => t.replace('Dependency Injection', 'constructor parameters').replace('inline-singleton.md#inline-singleton', 'inline-singleton.md'),
+      'README.md': (t) => t.replace(/^## Structural$/m, '## Wrappers'),
+    }),
+  );
+
+  assert.deepEqual(failing(lines), [
+    row(
+      false,
+      '[Creational] Singleton',
+      'missing: Singleton Consequences must cite Dependency Injection; required Away link ../pattern-refactorings-catalog/inline-singleton.md#inline-singleton',
+    ),
+    row(false, 'README family heading: Structural', ''),
+  ]);
+});
+
+test('a wrong file name, a missing ts fence and a scaffold phrase each fail', () => {
+  const copy = copyWith({
+    'adapter.md': (t) => t.replace(/```(ts|typescript)\b/g, '```text'),
+    'bridge.md': (t) => `${t}\nTODO: finish.\n`,
+  });
+
+  cpSync(join(copy, ...catalogParts, 'proxy.md'), join(copy, ...catalogParts, 'proxies.md'));
+  rmSync(join(copy, ...catalogParts, 'proxy.md'));
+
+  const { lines } = checkGof(copy);
+
+  assert.deepEqual(failing(lines), [
+    row(false, '[Structural] Adapter', 'missing: ts fence in ## Example'),
+    row(false, '[Structural] Bridge', 'missing: scaffolding phrase /\\bTODO\\b/'),
+    row(false, '[Structural] Proxy', 'missing: filename proxies.md != proxy.md'),
+  ]);
+});
+
+test('a missing catalog folder fails every name and every family heading', () => {
+  const { lines, present } = checkGof(mkdtempSync(join(root, 'empty-')));
+
+  assert.deepEqual([failing(lines).length, lines[2], present], [26, text('  leaf files found: 0'), 0]);
+});

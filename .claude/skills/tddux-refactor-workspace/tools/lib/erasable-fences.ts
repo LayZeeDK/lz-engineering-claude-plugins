@@ -65,6 +65,7 @@ export function tsFences(markdown: string): TsFence[] {
       continue;
     }
 
+    // Stryker disable next-line MethodExpression: both markers are runs of one character, so a run that starts with the other also ends with it
     if (fence !== undefined && fence.marker.startsWith(open.marker) && fence.rest.trim() === '') {
       if (open.extension !== undefined) {
         fences.push({ extension: open.extension, firstLine: open.firstLine, code: open.body.join('\n') });
@@ -85,11 +86,12 @@ export function tsFences(markdown: string): TsFence[] {
 
 const compilerOptions: ts.CompilerOptions = {
   erasableSyntaxOnly: true,
-  noEmit: true,
   jsx: ts.JsxEmit.Preserve,
+  // Stryker disable next-line BooleanLiteral: a fence's import resolves to no file under /erasable-fences, so resolving adds only TS2307, which the TS1294 filter drops
   noResolve: true,
   // Stryker disable next-line ArrayDeclaration: a missing type package adds only TS2688, which the TS1294 filter drops
   types: [],
+  // Stryker disable next-line BooleanLiteral: the lib files declare everything ambiently, which TS1294 never flags, so checking them adds only time
   skipLibCheck: true,
   target: ts.ScriptTarget.ES2022,
 };

@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { countModelFired, extractResult, matchesSkillName } from './transcript.ts';
@@ -52,6 +55,33 @@ test('a full stream yields the answer, the four trigger facts, usage and the too
     },
     tool_calls: { Skill: 1, Read: 2, Bash: 1 },
   });
+});
+
+test('a transcript file on disk yields token, cost and tool fields from its final result event', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tddux-transcript-'));
+  const file = join(dir, 'transcript.stream.jsonl');
+
+  try {
+    writeFileSync(
+      file,
+      `${stream([
+        toolUse('Read', { file_path: 'a.ts' }),
+        { type: 'result', result: 'first', usage: { input_tokens: 1 }, total_cost_usd: 0.01 },
+        toolUse('Edit', { file_path: 'a.ts' }),
+        toolUse('Bash', { command: 'npm test' }),
+        { type: 'result', result: 'final', usage: { input_tokens: 900, output_tokens: 40 }, total_cost_usd: 1.5, num_turns: 9 },
+      ])}\n`,
+    );
+
+    const result = extractResult(readFileSync(file, 'utf8'));
+
+    assert.deepEqual(
+      [result.finalText, result.input_tokens, result.output_tokens, result.total_cost_usd, result.num_turns, result.tool_calls],
+      ['final', 900, 40, 1.5, 9, { Read: 1, Edit: 1, Bash: 1 }],
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('a stream with no result event gives empty text and zero counts', () => {

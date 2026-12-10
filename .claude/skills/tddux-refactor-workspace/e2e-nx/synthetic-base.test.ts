@@ -84,6 +84,43 @@ test('the review branch holds exactly the target file and teardown leaves the re
   assert.equal(existsSync(String(syn.worktree)), false);
 });
 
+// The review branch code_review diffs: its three-dot diff from the empty root is the whole target file and nothing
+// else, the arm runs in the suite's folder inside the worktree, and teardown leaves the borrowed repository as it was.
+function checkReviewBranch(repo: string, suiteRepo: string, targetFile: string, rootRelPath: string, armSubdir: string): void {
+  const syn = buildSyntheticBase(entry, context(suiteRepo, [{ id: 'T1', file: targetFile }]));
+
+  try {
+    assert.equal(syn.rootRelPath, rootRelPath);
+    assert.notEqual(run(repo, ['diff', `${syn.root}...${String(syn.tip)}`, '--stat']), '');
+    assert.equal(run(repo, ['diff', '--name-only', `${syn.root}...${String(syn.tip)}`]), rootRelPath);
+    assert.equal(run(repo, ['ls-tree', '-r', '--name-only', String(syn.tip)]), rootRelPath);
+    assert.equal(syn.armCwd, armSubdir === '' ? syn.worktree : join(String(syn.worktree), armSubdir));
+  } finally {
+    syn.teardown();
+  }
+
+  assert.equal(run(repo, ['status', '--porcelain']), '');
+  assert.equal(run(repo, ['branch', '--list', 'review-*']), '');
+  assert.doesNotMatch(run(repo, ['worktree', 'list']), /tddux-review-wt-/);
+}
+
+test('an nx-like target at a nested path gets a review branch scoped to that path', () => {
+  const repo = scratchRepo({
+    'packages/eslint-plugin/src/rules/enforce-module-boundaries.ts': 'export function run() {}\n',
+    'packages/eslint-plugin/src/index.ts': 'export {};\n',
+    'nx.json': '{}\n',
+  });
+  const target = 'packages/eslint-plugin/src/rules/enforce-module-boundaries.ts';
+
+  checkReviewBranch(repo, repo, target, target, '');
+});
+
+test('a kata-like suite in a subfolder gets the folder prefix and an arm cwd inside the worktree copy', () => {
+  const repo = scratchRepo({ 'TypeScript/app/gilded-rose.ts': 'export class GildedRose {}\n', 'README.md': 'kata\n' });
+
+  checkReviewBranch(repo, join(repo, 'TypeScript'), 'app/gilded-rose.ts', 'TypeScript/app/gilded-rose.ts', 'TypeScript');
+});
+
 test('a dry run builds only the loose root commit and no branch or worktree', () => {
   const repo = scratchRepo({ 'target.ts': 'export const a = 1;\n' });
   const syn = buildSyntheticBase(entry, context(repo, [{ id: 'T1', file: 'target.ts' }]), { dryRun: true });

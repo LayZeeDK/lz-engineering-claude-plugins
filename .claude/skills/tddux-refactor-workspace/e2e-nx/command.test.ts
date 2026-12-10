@@ -150,6 +150,28 @@ test('code_review blocks only the edit tools in both modes and loads the mattpoc
   assert.deepEqual(buildCmd('P', 'code_review', 'apply'), [...head('P'), ...editsOnly, '--plugin-dir', mattpocockDir]);
 });
 
+// The composition the code-review comparison rests on: code_review reviews the synthetic root with the mattpocock
+// tree and may run git, while invoke_skill stays read-only on the tddux tree.
+test('code_review composes the code-review command with the root sha and keeps Bash; invoke_skill blocks it', () => {
+  const suite = suiteWithPrompt('Look at a.ts.');
+  const rootSha = '3bd932f73594dd54df76d04a1a9d376ca42eb8a6';
+  const flagValue = (argv: readonly string[], flag: string): string | undefined => argv[argv.indexOf(flag) + 1];
+  const blocked = (argv: readonly string[]): readonly string[] => {
+    const start = argv.indexOf('--disallowedTools') + 1;
+    const end = argv.findIndex((value, index) => index >= start && value.startsWith('--'));
+
+    return argv.slice(start, end);
+  };
+  const review = buildCmd(composePrompt(suite, { ...entry, root_sha: rootSha }, 'recommend', 'code_review'), 'code_review', 'recommend');
+  const invoke = buildCmd(composePrompt(suite, entry, 'recommend', 'invoke_skill'), 'invoke_skill', 'recommend');
+
+  assert.equal(flagValue(review, '-p'), `/mattpocock-skills:code-review ${rootSha}`);
+  assert.equal(flagValue(review, '--plugin-dir'), mattpocockDir);
+  assert.deepEqual(blocked(review), ['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
+  assert.deepEqual(blocked(invoke), ['Edit', 'Write', 'MultiEdit', 'NotebookEdit', 'Bash']);
+  assert.equal(flagValue(invoke, '--plugin-dir'), join(repoRoot, 'plugins', 'tddux'));
+});
+
 test('the cmd: line cuts values over 60 characters to 57 plus ... and quotes values with whitespace', () => {
   const sixty = 'x'.repeat(60);
   const longer = `${'y'.repeat(57)}zzzz`;

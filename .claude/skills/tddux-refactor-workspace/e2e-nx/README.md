@@ -70,6 +70,21 @@ node run-e2e.ts --mode apply --arm with_skill --cwd <nx> --runs 3
 Each apply run captures `diff.patch` + `changed_files` (in meta) after a pristine reset. The agent
 also typechecks + runs the affected tests per the apply preamble (nx eslint-plugin uses Jest; heavy).
 
+## Offline checks
+
+The workspace `npm run check` runs the runner's tests, which spend nothing and never touch a clone
+outside the repository:
+
+- `command.test.ts`: the `code_review` arm composes the code-review command with the synthetic root
+  sha, loads the mattpocock tree and blocks only the edit tools; `invoke_skill` also blocks Bash and
+  loads `plugins/tddux`.
+- `synthetic-base.test.ts`: on scratch repositories (an nx-like nested target, and a kata-like suite
+  in a `TypeScript/` subfolder), the review branch's three-dot diff is exactly the target file, the
+  arm runs in the suite's folder inside the worktree, and teardown leaves the repository clean.
+- `transcript.test.ts`: token, cost and tool fields come from the stream's final result event.
+- `run-loop.test.ts`: with `CLAUDE_BIN`-style sentinel paths that do not exist, a run that is not done
+  fails to start with `ENOENT` and a done run is skipped.
+
 ## Output layout
 
 ```

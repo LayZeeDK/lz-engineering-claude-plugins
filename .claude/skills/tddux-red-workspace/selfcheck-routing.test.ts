@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
@@ -387,7 +387,8 @@ test('failureReport prints FAIL with exit 1 for a check failure and ERROR with e
 });
 
 const workspace = import.meta.dirname;
-const shipped = join(workspace, '..', '..', '..', 'plugins', 'tddux');
+const repo = resolve(workspace, '..', '..', '..');
+const shipped = join(repo, 'plugins', 'tddux');
 
 // Points the OS temp folder at `dir` while `run` runs, so a test can see what the run leaves there.
 function withTempFolder(dir: string, run: () => void): void {
@@ -430,7 +431,8 @@ test('main proves the real suite through real dry runs, prints every check and l
   assert.deepEqual(readdirSync(tmp), []);
   assert.deepEqual(out.lines, [
     'selfcheck-routing -- offline placement-arm proof (zero spend)',
-    '  suite:  rgr-routing (.claude/skills/tddux-red-workspace/e2e-rgr-routing)',
+    // Under Stryker the workspace is a sandbox copy, so the suite path is read from where this file runs.
+    `  suite:  rgr-routing (${relative(repo, join(workspace, 'e2e-rgr-routing')).replaceAll('\\', '/')})`,
     `  corpus: ${cases.length} cases`,
     '',
     `[crux 1] OK -- placement composed 3 arms x ${cases.length} prompt(s); 3 distinct plugin dirs; variant_a is the shipped tree`,

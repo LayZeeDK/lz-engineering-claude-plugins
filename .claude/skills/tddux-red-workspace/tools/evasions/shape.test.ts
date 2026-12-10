@@ -30,6 +30,8 @@ for (const [name, entry, problem] of [
   ['a caught entry with an empty `ceiling` beside its label', { ...base, verdict: 'caught', expect: 'label', ceiling: '' }, null],
   ['an open entry with an empty `expect` beside its reason', { ...base, verdict: 'open', ceiling: 'reason', expect: '' }, null],
   ['an entry that is not an object', 'X1', 'undefined -- verdict undefined is not one of caught, open, ceiling'],
+  ['an entry that is null', null, 'undefined -- verdict undefined is not one of caught, open, ceiling'],
+  ['an entry that is undefined', undefined, 'undefined -- verdict undefined is not one of caught, open, ceiling'],
 ] as const) {
   test(`${name} gives ${problem === null ? 'no' : 'one'} shape problem`, () => {
     assert.deepEqual(shapeProblems([{ ...base, id: 'ok', verdict: 'caught', expect: 'label' }, entry]), problem === null ? [] : [problem]);

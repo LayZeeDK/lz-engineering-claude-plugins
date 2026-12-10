@@ -15,29 +15,36 @@ export interface GateRun {
   readonly out: string;
 }
 
+// The gate run that the error execFileSync throws describes: a non-zero exit carries its status and output, and a gate
+// that never ran or was killed by a signal carries none, which still counts as a red gate.
+export function gateRunOf(error: unknown): GateRun {
+  if (!(error instanceof Error)) {
+    throw error;
+  }
+
+  const status = "status" in error ? error.status : undefined;
+  const stdout = "stdout" in error ? error.stdout : undefined;
+  const stderr = "stderr" in error ? error.stderr : undefined;
+
+  return {
+    code: typeof status === "number" ? status : 1,
+    out: `${typeof stdout === "string" ? stdout : ""}${typeof stderr === "string" ? stderr : ""}`,
+  };
+}
+
 // Exit code measured directly from the child, never through a pipe (rule 4).
 export function spawnGate(copyRoot: string): GateRun {
   try {
     const out = execFileSync(process.execPath, [gatePath], {
       encoding: "utf8",
       env: { ...process.env, RGR_ROUTING_ROOT: copyRoot },
+      // Stryker disable next-line ArrayDeclaration: an empty list pipes all three streams, and the gate reads no stdin, so it runs and reports the same
       stdio: ["ignore", "pipe", "pipe"],
     });
 
     return { code: 0, out };
   } catch (error) {
-    if (!(error instanceof Error)) {
-      throw error;
-    }
-
-    const status = "status" in error ? error.status : undefined;
-    const stdout = "stdout" in error ? error.stdout : undefined;
-    const stderr = "stderr" in error ? error.stderr : undefined;
-
-    return {
-      code: typeof status === "number" ? status : 1,
-      out: `${typeof stdout === "string" ? stdout : ""}${typeof stderr === "string" ? stderr : ""}`,
-    };
+    return gateRunOf(error);
   }
 }
 

@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 
 import { evasions, stayGreen } from './check-rgr-routing.evasions.ts';
 import { attackEvasions } from './evasions/attack-entries.ts';
+import { runEvasions } from './evasions/run.ts';
 import { shapeProblems } from './evasions/shape.ts';
 import { surfaceEvasions } from './evasions/surface-entries.ts';
+import { corpus } from './evasions/targets.ts';
 
 const repoRoot = resolve(import.meta.dirname, '..', '..', '..', '..');
 const suite = join(import.meta.dirname, 'check-rgr-routing.evasions.ts');
@@ -543,6 +545,52 @@ test('--list prints each entry with its id, open record, verdict and what, and r
       refusedLine,
       1,
       refusedLine,
+    ],
+  );
+});
+
+test('a gate that never fails turns each caught entry into an EVADED report naming its label, claim and what', (t) => {
+  const copyRoot = mkdtempSync(join(tmpdir(), 'rgr-evasions-test-'));
+  const corpusParts = corpus.split('/');
+  const lines: string[] = [];
+  const errors: string[] = [];
+
+  t.after(() => rmSync(copyRoot, { recursive: true, force: true }));
+  cpSync(join(repoRoot, 'plugins', 'tddux'), join(copyRoot, 'plugins', 'tddux'), { recursive: true });
+  mkdirSync(dirname(join(copyRoot, ...corpusParts)), { recursive: true });
+  copyFileSync(join(repoRoot, ...corpusParts), join(copyRoot, ...corpusParts));
+
+  const outcome = runEvasions({
+    entries: evasions,
+    stayGreen,
+    only: null,
+    runGate: () => ({ code: 0, out: '' }),
+    copyRoot,
+    print: (line) => lines.push(line),
+    printError: (line) => errors.push(line),
+  });
+
+  assert.deepEqual(
+    [outcome, lines, errors],
+    [
+      { exitCode: 1, failures: 38, tally: '0 CAUGHT, 0 OPEN, 7 unclosable CEILING' },
+      [
+        ...header,
+        ...expected.flatMap((entry) =>
+          entry.verdict === 'caught'
+            ? [
+                `  [EVADED  ] ${entry.id} (${entry.open}) -- gate exit 0, expected a FAIL line containing "${entry.label}"`,
+                `             claim defeated: ${entry.claim}`,
+                `             ${entry.what}`,
+              ]
+            : ceilingLines(entry),
+        ),
+        '',
+        '  final gate after all restores: exit 0',
+        '',
+        'SUMMARY: EVASIONS RED -- 38 problem(s); 0 CAUGHT, 0 OPEN, 7 unclosable CEILING',
+      ],
+      [],
     ],
   );
 });

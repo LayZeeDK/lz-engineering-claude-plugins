@@ -56,38 +56,46 @@ export const evasions: readonly Evasion[] = [...surfaceEvasions, ...attackEvasio
 export const stayGreen: readonly Mutation[] = [];
 
 if (isMain(import.meta.main, import.meta.filename)) {
-  const args = process.argv.slice(2);
-  const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;
-  const refused = refusal(evasions, stayGreen, only);
+  const { argv } = process;
+  const only = argv.includes("--only") ? argv[argv.indexOf("--only") + 1] : null;
 
-  if (refused.length > 0) {
-    refused.forEach((line) => console.log(line));
-    process.exitCode = 1;
-  } else if (args.includes("--list")) {
-    listLines(evasions).forEach((line) => console.log(line));
+  if (argv.includes("--list")) {
+    const refused = refusal(evasions, stayGreen, only);
+
+    if (refused.length > 0) {
+      refused.forEach((line) => console.log(line));
+      process.exitCode = 1;
+    } else {
+      listLines(evasions).forEach((line) => console.log(line));
+    }
   } else {
     // Every mutation lands in a COPY of the files the gate reads, never in the tracked tree, and the
     // gate is pointed at the copy through RGR_ROUTING_ROOT. A `finally` does not run when Node is
     // killed (Ctrl-C, a tool timeout, a closed terminal), so restoring in place could leave a shipped
     // SKILL.md carrying a planted defect, and two sessions running this at once would corrupt each
-    // other's baseline. A killed run here leaves at most a stray temp dir.
+    // other's baseline. A killed run here leaves at most a stray temp dir. runEvasions refuses a
+    // malformed table or an unknown --only itself, before it runs any gate.
     const repoRoot = resolve(import.meta.dirname, "..", "..", "..", "..");
+    // Stryker disable next-line StringLiteral: the prefix only names the temporary folder, which the run deletes before it ends
     const copyRoot = mkdtempSync(join(tmpdir(), "rgr-evasions-"));
     const corpusParts = corpus.split("/");
 
-    process.on("exit", () => rmSync(copyRoot, { recursive: true, force: true }));
-    cpSync(join(repoRoot, "plugins", "tddux"), join(copyRoot, "plugins", "tddux"), { recursive: true });
-    mkdirSync(dirname(join(copyRoot, ...corpusParts)), { recursive: true });
-    copyFileSync(join(repoRoot, ...corpusParts), join(copyRoot, ...corpusParts));
+    try {
+      cpSync(join(repoRoot, "plugins", "tddux"), join(copyRoot, "plugins", "tddux"), { recursive: true });
+      mkdirSync(dirname(join(copyRoot, ...corpusParts)), { recursive: true });
+      copyFileSync(join(repoRoot, ...corpusParts), join(copyRoot, ...corpusParts));
 
-    process.exitCode = runEvasions({
-      entries: evasions,
-      stayGreen,
-      only,
-      runGate: () => spawnGate(copyRoot),
-      copyRoot,
-      print: (line) => console.log(line),
-      printError: (line) => console.error(line),
-    }).exitCode;
+      process.exitCode = runEvasions({
+        entries: evasions,
+        stayGreen,
+        only,
+        runGate: () => spawnGate(copyRoot),
+        copyRoot,
+        print: (line) => console.log(line),
+        printError: console.error,
+      }).exitCode;
+    } finally {
+      rmSync(copyRoot, { recursive: true });
+    }
   }
 }

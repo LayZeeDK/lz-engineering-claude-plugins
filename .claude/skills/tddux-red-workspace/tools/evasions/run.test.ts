@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { type GateRun, runEvasions } from './run.ts';
+import { type GateRun, gateRunOf, runEvasions } from './run.ts';
 import type { Evasion, Mutation } from './shape.ts';
 
 const base = { id: 'X1', open: 'closed', what: 'probe what', claim: 'probe claim', file: 'a.md', find: 'old', repl: 'new' };
@@ -245,9 +245,9 @@ test('rule 7: a malformed entry stops the run before the gate is called', (t) =>
   const { outcome, lines } = drive({ entries: [caughtX1, { ...openX2, verdict: 'closed' }], root, runGate: gate.runGate });
 
   assert.deepEqual(
-    [outcome.exitCode, lines, gate.calls()],
+    [outcome, lines, gate.calls()],
     [
-      1,
+      { exitCode: 1, failures: 1, tally: '0 CAUGHT, 0 OPEN, 0 unclosable CEILING' },
       [
         '  [SHAPE   ] X2 -- verdict "closed" is not one of caught, open, ceiling',
         'SUMMARY: EVASIONS RED -- 1 malformed entry; nothing was run',
@@ -339,8 +339,12 @@ for (const [only, named] of [
     const { outcome, lines } = drive({ only, root, runGate: gate.runGate });
 
     assert.deepEqual(
-      [outcome.exitCode, lines, gate.calls()],
-      [1, [`SUMMARY: EVASIONS RED -- --only ${named} names no entry; nothing was run`], 0],
+      [outcome, lines, gate.calls()],
+      [
+        { exitCode: 1, failures: 1, tally: '0 CAUGHT, 0 OPEN, 0 unclosable CEILING' },
+        [`SUMMARY: EVASIONS RED -- --only ${named} names no entry; nothing was run`],
+        0,
+      ],
     );
   });
 }
@@ -357,3 +361,24 @@ for (const [only, visited] of [
     assert.deepEqual([lines.slice(4, -4), gate.calls()], [visited, 3]);
   });
 }
+
+test('a gate that exits non-zero reports its status and its stdout followed by its stderr', () => {
+  assert.deepEqual(gateRunOf(Object.assign(new Error('exit 3'), { status: 3, stdout: '  [FAIL] one\n', stderr: 'trace\n' })), {
+    code: 3,
+    out: '  [FAIL] one\ntrace\n',
+  });
+});
+
+test('a gate killed by a signal or never started is red with no output', () => {
+  assert.deepEqual(
+    [gateRunOf(Object.assign(new Error('killed'), { status: null, stdout: null, stderr: null })), gateRunOf(new Error('spawn failed'))],
+    [
+      { code: 1, out: '' },
+      { code: 1, out: '' },
+    ],
+  );
+});
+
+test('a thrown value that is not an Error is thrown on unchanged', () => {
+  assert.throws(() => gateRunOf('not an error'), (thrown) => thrown === 'not an error');
+});

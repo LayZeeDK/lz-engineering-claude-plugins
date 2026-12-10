@@ -26,6 +26,7 @@ type Row = readonly string[];
 
 // Column indices keyed BY NAME, never by a magic number at the call site.
 const backingColumns = 3;
+// Stryker disable next-line StringLiteral: the header row's first cell matches no guard's predicate, so keeping the header changes no lookup
 const backingHeader = "Recommendation";
 const backing = { Recommendation: 0, Source: 1, Tier: 2 } as const;
 
@@ -33,7 +34,8 @@ const ok = (): GuardResult => ({ ok: true, why: "" });
 const fail = (why: string): GuardResult => ({ ok: false, why });
 
 // parseRows keeps only rows of backingColumns cells, so every column index is present.
-const cell = (row: Row | undefined, column: number): string => row?.[column] ?? "";
+// Stryker disable next-line StringLiteral: every row comes from parseRows with backingColumns cells, so the fallback is never read
+const cell = (row: Row, column: number): string => row[column] ?? "";
 
 // Exactly one matching row, or a failure naming how many were found. The anti-vacuity spine.
 const oneRow = (
@@ -47,6 +49,7 @@ const oneRow = (
     return { row: undefined, why: `expected exactly ONE ${description}, found ${String(matches.length)}` };
   }
 
+  // Stryker disable next-line StringLiteral: the caller reads why only when no row was found
   return { row: matches[0], why: "" };
 };
 
@@ -118,9 +121,11 @@ export const threeLawsRowBacked = (text: string): GuardResult =>
 // honesty gate fails any row citing the book with a tier beginning `Owned`, so a revert to the book would be caught
 // twice -- but only if this guard looks at the ROW's own cell.
 export const kanbanEssayNamedInRow = (text: string): GuardResult => {
+  const rows = backingRows(text);
+  const predicate = (r: Row): boolean => /clear the compile error/i.test(cell(r, backing.Recommendation));
   const guard = rowCellGuard({
-    rows: backingRows(text),
-    predicate: (r) => /clear the compile error/i.test(cell(r, backing.Recommendation)),
+    rows,
+    predicate,
     description: "the clear-the-compile-error backing row",
     column: backing.Source,
     columnName: "Source",
@@ -132,13 +137,8 @@ export const kanbanEssayNamedInRow = (text: string): GuardResult => {
     return guard;
   }
 
-  const { row } = oneRow(
-    backingRows(text),
-    (r) => /clear the compile error/i.test(cell(r, backing.Recommendation)),
-    "the clear-the-compile-error backing row",
-  );
-
-  if (/Test-Driven Development by Example/i.test(cell(row, backing.Source))) {
+  // The guard found exactly one such row, so this reads that row's Source cell.
+  if (rows.some((r) => predicate(r) && /Test-Driven Development by Example/i.test(cell(r, backing.Source)))) {
     return fail("the clear-the-compile-error backing row cites the BOOK, not the owned essay");
   }
 
@@ -159,6 +159,7 @@ export const rowScopedGuards = {
 const fileScoped =
   (re: RegExp) =>
   (text: string): boolean =>
+    // Stryker disable next-line Regex: no needle is anchored or matches a line break, so a CRLF line left unsplit gives the same verdict
     text.split(/\r?\n/).some((line) => re.test(line));
 
 export const oldNeedles = {

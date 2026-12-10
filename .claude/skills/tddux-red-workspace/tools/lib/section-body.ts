@@ -13,7 +13,7 @@ export const sectionBody = (text: string, heading: string): string | null => {
     return null;
   }
 
-  const next = after.search(/^##\s+/m);
+  const next = after.search(/^##\s/m);
 
   return next === -1 ? after : after.slice(0, next);
 };

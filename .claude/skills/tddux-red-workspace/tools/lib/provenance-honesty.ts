@@ -20,7 +20,7 @@ export function findBookCitedAsOwned(text: string): string[] {
       continue;
     }
 
-    // The three groups are not optional, so a match always sets them.
+    // Stryker disable next-line StringLiteral: the three groups are not optional, so a match always sets them and no default is read
     const [, recommendation = "", source = "", tier = ""] = match;
 
     if (bookRe.test(source) && ownedRe.test(tier)) {

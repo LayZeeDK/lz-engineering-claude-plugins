@@ -28,6 +28,19 @@ test("violating table -- book cited AND tagged Owned -> caught", () => {
   assert.deepEqual(findBookCitedAsOwned(violatingTable), ["Evident test data"]);
 });
 
+// Optional whitespace around every pipe, and the row spans the whole line: rows packed against their pipes are read,
+// and a line with text before the first pipe or after the last is not a row.
+test("rows without spaces around their pipes are read; text outside the outer pipes makes a line no row", () => {
+  const text = [
+    "|[r3](x)| Test-Driven Development by Example |Owned|",
+    "| [r5](x) |Test-Driven Development by Example| Owned | ",
+    "x | [n1](x) | Test-Driven Development by Example | Owned |",
+    "| [n2](x) | Test-Driven Development by Example | Owned | extra",
+  ].join("\n");
+
+  assert.deepEqual(findBookCitedAsOwned(text), ["r3", "r5"]);
+});
+
 test("empty text -> no violations, no crash", () => {
   assert.deepEqual(findBookCitedAsOwned(""), []);
 });

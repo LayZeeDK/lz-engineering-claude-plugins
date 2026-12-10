@@ -59,8 +59,7 @@ export interface TableScan {
 }
 
 interface OpenFence {
-  readonly char: string;
-  readonly length: number;
+  readonly run: string;
   readonly line: number;
 }
 
@@ -94,27 +93,23 @@ const unsupportedLinkForms = [
 // trailing pipe already dropped. A backslash-escaped pipe is part of its cell, not a boundary: `a \| b` is ONE cell.
 const splitCells = (line: string): string[] => {
   const parts: string[] = [];
+  // Stryker disable next-line StringLiteral: the first part is the text before the leading pipe, which slice(1, -1) drops
   let current = "";
+  let escaped = false;
 
-  for (let index = 0; index < line.length; index++) {
-    const char = line.charAt(index);
+  [...line].forEach((char) => {
+    // Keep the escape AND the character it escapes -- consuming the pair is what stops an escaped pipe being read as
+    // a boundary.
+    if (escaped || char !== "|") {
+      current += char;
+      escaped = !escaped && char === "\\";
 
-    if (char === "\\" && index + 1 < line.length) {
-      // Keep the escape AND the character it escapes -- consuming the pair is what stops an escaped pipe being read
-      // as a boundary.
-      current += char + line.charAt(index + 1);
-      index++;
-      continue;
+      return;
     }
 
-    if (char === "|") {
-      parts.push(current);
-      current = "";
-      continue;
-    }
-
-    current += char;
-  }
+    parts.push(current);
+    current = "";
+  });
 
   parts.push(current);
 
@@ -122,7 +117,8 @@ const splitCells = (line: string): string[] => {
 };
 
 // Walk every line once, tracking fence state, and hand each line to a visitor with its ONE-BASED number and
-// whether it is fenced -- true for a fence delimiter itself as well as for the lines between delimiters. An
+// whether it is fenced -- true for an opening delimiter and the lines after it, false again from the closing
+// delimiter on, which holds nothing a visitor reads. An
 // unterminated fence leaves every following line fenced, and skipped content is the SILENT direction for a link
 // gate, so the open fence is returned for the caller to report. Fences inside list items and blockquotes are not
 // modelled: a list-item fence usually ends up unterminated (returned, loud), and a blockquote fence's content is
@@ -138,23 +134,16 @@ const scanLines = (
     const fence = fenceRe.exec(line);
 
     if (fence !== null) {
-      // Both groups are not optional, so a match always sets them.
+      // Stryker disable next-line StringLiteral: a match always sets both groups, so neither default is ever read
       const [, run = "", rest = ""] = fence;
-      const runChar = run.charAt(0);
 
-      // A backtick opener's info string may not hold a backtick, so such a line is not a fence.
-      if (state.open === null && (runChar !== "`" || !rest.includes("`"))) {
-        state.open = { char: runChar, length: run.length, line: index + 1 };
-        visit(line, index + 1, true);
-
-        return;
-      }
-
-      if (state.open !== null && runChar === state.open.char && run.length >= state.open.length && rest.trim() === "") {
+      // A backtick opener's info string may not hold a backtick, so such a line is not a fence. A run is one character
+      // repeated, so it holds the opener's run exactly when it is of the same character and at least as long.
+      if (state.open === null && (!run.includes("`") || !rest.includes("`"))) {
+        state.open = { run, line: index + 1 };
+      } else if (state.open !== null && run.includes(state.open.run) && rest.trim() === "") {
+        // A closing delimiter holds no table row and no link, so it is visited as an unfenced line.
         state.open = null;
-        visit(line, index + 1, true);
-
-        return;
       }
     }
 
@@ -266,11 +255,11 @@ export function findLinkTargets(text: string): LinkTarget[] {
       return;
     }
 
-    linkRe.lastIndex = 0;
+    // linkRe's lastIndex is 0 here: the loop below and replace() both leave it at 0.
     let match: RegExpExecArray | null;
 
     while ((match = linkRe.exec(line)) !== null) {
-      // The group is not optional, so a match always sets it.
+      // Stryker disable next-line StringLiteral: the group is not optional, so a match always sets it and the default is never read
       const [, raw = ""] = match;
 
       targets.push({ line: lineNumber, raw, kind: linkKind(raw) });

@@ -291,6 +291,45 @@ test("T9: a record with an empty path -> throws malformed", () => {
   assert.throws(() => nonFileEntries(lsRecord("120000", "")), malformedRecord);
 });
 
+test("T10: a record without a tab whose text minus its last character looks like a mode line -> throws malformed", () => {
+  assert.throws(() => nonFileEntries(`120000 ${objectId} 0x\0`), { message: `malformed git ls-files -s record: 120000 ${objectId} 0x` });
+});
+
+test("T11: a mode line with text before the mode or after the stage -> throws malformed", () => {
+  assert.throws(() => nonFileEntries(`x120000 ${objectId} 0\tplugins/p/a.md\0`), malformedRecord);
+  assert.throws(() => nonFileEntries(`120000 ${objectId} 0x\tplugins/p/a.md\0`), malformedRecord);
+});
+
+test("P1: an anchor-kind target is never resolved, whatever its raw text", () => {
+  assert.deepEqual(packageLinkProblems({ kind: "anchor", raw: "missing.md" }, readme, tracked), []);
+});
+
+test("P2: a fragment-only relative target resolves to nothing, even beside no tracked file", () => {
+  assert.deepEqual(packageLinkProblems({ kind: "relative", raw: "#x" }, "plugins/p/a.md", new Set()), []);
+});
+
+test("P3: a missing file with a fragment is dead", () => {
+  assert.deepEqual(problemsOf("missing.md#frag", readme), ["dead (target is not in the package)"]);
+});
+
+test("P4: `.` and empty segments do not deepen the path, so a climb past them leaves the package", () => {
+  assert.deepEqual(
+    [problemsOf("./../x.md", "plugins/p/a.md"), problemsOf("a//../../x.md", "plugins/p/a.md", new Set(["plugins/p/a/b.md"]))],
+    [["LEAVES PACKAGE"], ["LEAVES PACKAGE"]],
+  );
+});
+
+test("W5: the gate reads only names ending in a Markdown extension, sorted, and counts only path targets", () => {
+  const reads: string[] = [];
+  const result = packageLinkGate(new Set(["plugins/p/b.md", "plugins/p/a.md.txt", "plugins/p/a.md"]), (rel) => {
+    reads.push(rel);
+
+    return "[here](#top) [web](https://example.invalid/x) [b](b.md)\n";
+  });
+
+  assert.deepEqual({ reads, result }, { reads: ["plugins/p/a.md", "plugins/p/b.md"], result: { hits: [], resolved: 2 } });
+});
+
 // The tracked-set builder, against a real git repository: only the git-tracked files under plugins/ belong to the
 // package, and a non-ASCII name comes back unquoted.
 test("the tracked-set builders over a scratch git repository", async (t) => {
@@ -339,6 +378,6 @@ test("the tracked-set builders over a scratch git repository", async (t) => {
   });
 
   await t.test("T7: trackedNonFiles throws when git fails, so the caller fails closed", () => {
-    assert.throws(() => trackedNonFiles(join(repo, "no-such-dir")));
+    assert.throws(() => trackedNonFiles(join(repo, "no-such-dir")), { code: "ENOENT" });
   });
 });

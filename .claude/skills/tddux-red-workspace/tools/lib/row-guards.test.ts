@@ -179,6 +179,68 @@ test("oldNeedles carries one superseded needle per row-scoped guard", () => {
   assert.deepEqual(Object.keys(oldNeedles).sort(), Object.keys(rowScopedGuards).sort());
 });
 
+// The exact results: a pass carries no reason, and each failure names the row and what its cell reads.
+test("every guard passes the pristine fixture with an empty reason", () => {
+  assert.deepEqual(
+    Object.values(rowScopedGuards).map((guard) => guard(backing)),
+    [0, 1, 2, 3].map(() => ({ ok: true, why: "" })),
+  );
+});
+
+test("every guard on empty text names the row it expected exactly once", () => {
+  assert.deepEqual(
+    Object.values(rowScopedGuards).map((guard) => guard("").why),
+    [
+      "expected exactly ONE the failure-versus-error boundary backing row, found 0",
+      "expected exactly ONE the classify-first / forward tddux-tpp handoff backing row, found 0",
+      "expected exactly ONE the Three Laws of TDD spine backing row, found 0",
+      "expected exactly ONE the clear-the-compile-error backing row, found 0",
+    ],
+  );
+});
+
+test("a wrong cell names the row, the column, the expectation and what the cell reads", () => {
+  assert.deepEqual(
+    [
+      rowScopedGuards.failureVsErrorRowBacked(mutate(backing, "| Martin Fowler, Refactoring 2nd Edition Ch. 4 -- a failure is an assertion mismatch |", "| Martin Fowler |")),
+      rowScopedGuards.seamRowBacked(seamTierMutation),
+      rowScopedGuards.threeLawsRowBacked(mutate(backing, "| Robert C. Martin, Clean Code Ch. 9 |", "| Uncle Bob |")),
+      rowScopedGuards.kanbanEssayNamedInRow(mutate(backing, "| Kent Beck, TDD is Kanban for Code (essay) |", "| Kent Beck |")),
+    ],
+    [
+      { ok: false, why: "the failure-versus-error boundary backing row: its Source cell does not name Fowler's Refactoring 2e Ch. 4 -- cell reads \"Martin Fowler\"" },
+      {
+        ok: false,
+        why: "the classify-first / forward tddux-tpp handoff backing row: its Access tier cell does not match the canonical no-oracle tier string -- cell reads \"Owned; oracle-verified against the clean-room source.\"",
+      },
+      { ok: false, why: "the Three Laws of TDD spine backing row: its Source cell does not name Robert C. Martin -- cell reads \"Uncle Bob\"" },
+      { ok: false, why: "the clear-the-compile-error backing row: its Source cell does not name the owned kanban-cycle essay -- cell reads \"Kent Beck\"" },
+    ],
+  );
+});
+
+test("seamRowBacked: the canonical tier may drop its full stop but gains no text on either side", () => {
+  const tier = "| Unowned; high-confidence core only (no-oracle). |";
+
+  assert.deepEqual(
+    ["| Unowned; high-confidence core only (no-oracle) |", "| Now Unowned; high-confidence core only (no-oracle). |", "| Unowned; high-confidence core only (no-oracle). Later |"].map(
+      (cellText) => rowScopedGuards.seamRowBacked(mutate(backing, tier, cellText)).ok,
+    ),
+    [true, false, false],
+  );
+});
+
+test("kanbanEssayNamedInRow: the row naming the essay AND the book fails; the book in another row does not", () => {
+  assert.deepEqual(
+    rowScopedGuards.kanbanEssayNamedInRow(mutate(backing, "| Kent Beck, TDD is Kanban for Code (essay) |", "| Kent Beck, TDD is Kanban for Code; Test-Driven Development by Example |")),
+    { ok: false, why: "the clear-the-compile-error backing row cites the BOOK, not the owned essay" },
+  );
+  assert.deepEqual(rowScopedGuards.kanbanEssayNamedInRow(mutate(backing, "| Robert C. Martin, Clean Code Ch. 9 |", "| Kent Beck, Test-Driven Development by Example |")), {
+    ok: true,
+    why: "",
+  });
+});
+
 test("retiredLabels carries exactly eighty composed labels", () => {
   assert.equal(retiredLabels.length, 80);
 });

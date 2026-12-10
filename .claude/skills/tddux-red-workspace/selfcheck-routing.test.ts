@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
@@ -50,8 +50,14 @@ function collect(): { readonly lines: string[]; readonly print: (line: string) =
   return { lines, print: (line) => lines.push(line) };
 }
 
-function escape(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function thrownMessage(run: () => unknown): string {
+  try {
+    run();
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+
+  return 'no error';
 }
 
 function failureOf(run: () => void): string {
@@ -115,8 +121,8 @@ test('readJson parses a file and names the file it cannot read or parse', () => 
   const broken = put(join(dir, 'broken.json'), '{');
 
   assert.deepEqual(readJson(put(join(dir, 'ok.json'), '{"a":[1]}'), 'x'), { a: [1] });
-  assert.match(failureOf(() => readJson(missing, 'the suite')), new RegExp(`^cannot read the suite at ${escape(missing)}: ENOENT`));
-  assert.match(failureOf(() => readJson(broken, 'the suite')), new RegExp(`^invalid JSON in the suite at ${escape(broken)}: \\S`));
+  assert.equal(failureOf(() => readJson(missing, 'the suite')), `cannot read the suite at ${missing}: ${thrownMessage(() => readFileSync(missing))}`);
+  assert.equal(failureOf(() => readJson(broken, 'the suite')), `invalid JSON in the suite at ${broken}: ${thrownMessage(() => JSON.parse('{'))}`);
 });
 
 test('parseSuite reads the name and prompts and refuses a suite without prompts', () => {

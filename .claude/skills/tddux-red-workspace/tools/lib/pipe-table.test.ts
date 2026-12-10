@@ -300,3 +300,49 @@ for (const [label, text, line] of [
     assert.deepEqual(findUnsupportedLinkForms(text), [{ line, form: "unterminated fence" }]);
   });
 }
+
+test("parseRows: a separator row has dashes from the start to the end of EVERY cell", () => {
+  const text = ["| h | i | j |", "| x--- | x--- | x--- |", "| ---x | ---x | ---x |", "| --- | a | b |", "| :---: | --- | ---: |"].join("\n");
+
+  assert.deepEqual(parseRows(text, 3, "h"), [
+    ["x---", "x---", "x---"],
+    ["---x", "---x", "---x"],
+    ["---", "a", "b"],
+  ]);
+});
+
+test("parseRows: a line that does not start with a pipe is not a row, however it splits", () => {
+  assert.deepEqual(parseRows("x | a | b | c | y\n| d | e | f |", 3, "h"), [["d", "e", "f"]]);
+});
+
+test("parseRows: cell text keeps an escaped pipe and an escaped backslash as written", () => {
+  assert.deepEqual(parseRows("| a \\| b | c\\\\ | d |\n| e | f | g \\|", 3, "h"), [["a \\| b", "c\\\\", "d"]]);
+});
+
+test("scanTables: two ragged rows in one table are both named, comma-separated", () => {
+  assert.deepEqual(scanTables("| a | b |\n| c |\n| d | e | f |"), {
+    tables: 1,
+    offenders: ["table at line 1: header is 2 wide, but 2 row(s) differ -- line 2 is 1, line 3 is 3"],
+  });
+});
+
+for (const [label, text, raws] of [
+  ["Z1: a backtick run followed by a line separator is not a fence", "```" + String.fromCharCode(0x2028) + "x\n[a](dead.md)", ["dead.md"]],
+  ["Z2: a tilde opener's info string may hold a backtick", "~~~ x`y\n[a](dead.md)\n~~~\n[b](dead2.md)", ["dead2.md"]],
+  ["Z3: a link on a backtick opener line is fenced", "```[a](dead.md)\n```\n[b](dead2.md)", ["dead2.md"]],
+  ["Z4: a tilde run does not close a backtick fence", "```\n~~~\n[a](dead.md)\n```\n[b](dead2.md)", ["dead2.md"]],
+  ["Z5: a closing run with trailing spaces closes the fence", "```\n[a](dead.md)\n```   \n[b](dead2.md)", ["dead2.md"]],
+  ["Z6: a double-quoted title after two spaces is consumed", '[a](dead.md  "t")', ["dead.md"]],
+] as const) {
+  test(label, () => {
+    assert.deepEqual(rawTargetsOf(text), raws);
+  });
+}
+
+test("findLinkTargets: a colon after a path segment does not make a scheme", () => {
+  assert.deepEqual(findLinkTargets("see [x](dir/a:b.md)."), [{ line: 1, raw: "dir/a:b.md", kind: "relative" }]);
+});
+
+test("findUnsupportedLinkForms: a `](` that only appears once a link is removed is an unparsed link", () => {
+  assert.deepEqual(findUnsupportedLinkForms("see ][a](dead.md)(x"), [{ line: 1, form: "unparsed link" }]);
+});

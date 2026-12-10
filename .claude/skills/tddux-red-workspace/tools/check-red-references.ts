@@ -134,18 +134,30 @@ export function runChecks(context: RedReferencesContext): ReportLine[] {
   return [...lines, ...roster(lines), text("")];
 }
 
-if (isMain(import.meta.main, import.meta.filename)) {
-  const context = readContext(path.resolve(import.meta.dirname, ".."));
-  const lines = runChecks(context);
+// The SUMMARY line the entry prints after the check lines, and the exit code it sets.
+export function summary(context: RedReferencesContext, lines: readonly ReportLine[]): readonly [string, number] {
   const failures = failureCount(lines);
   const filesPresent = files.filter((spec) => context.texts.has(spec.name)).length;
 
-  lines.forEach((line) => console.log(formatLine(line)));
-
   if (failures === 0) {
-    console.log(`SUMMARY: RED-REFS GREEN -- ${String(filesPresent)}/${String(files.length)} tddux-red surfaces authored (SKILL.md decision procedure + SEL/STR/NAME/ASRT/RTR/VIT/ANTI references) with topics + required ts fences + cross-links, no scaffold leak, no stale Phase-18 markers, the red criterion consistent across every surface that restates it, no ragged pipe table and no dead relative link anywhere in the shipped tree, no per-skill copy of the development-time vocabulary map, SEAM-02 tddux-tpp reverse pointers present, TD-02 tddux-refactor return pointer to tddux-red present, D-05 honesty gate holds`);
-  } else {
-    console.log(`SUMMARY: RED-REFS RED -- ${String(filesPresent)}/${String(files.length)} surfaces present, ${String(failures)} check(s) FAILED (instrument-first Phase-18 RED baseline by design pre-content)`);
-    process.exitCode = 1;
+    return [
+      `SUMMARY: RED-REFS GREEN -- ${String(filesPresent)}/${String(files.length)} tddux-red surfaces authored (SKILL.md decision procedure + SEL/STR/NAME/ASRT/RTR/VIT/ANTI references) with topics + required ts fences + cross-links, no scaffold leak, no stale Phase-18 markers, the red criterion consistent across every surface that restates it, no ragged pipe table and no dead relative link anywhere in the shipped tree, no per-skill copy of the development-time vocabulary map, SEAM-02 tddux-tpp reverse pointers present, TD-02 tddux-refactor return pointer to tddux-red present, D-05 honesty gate holds`,
+      0,
+    ];
   }
+
+  return [
+    `SUMMARY: RED-REFS RED -- ${String(filesPresent)}/${String(files.length)} surfaces present, ${String(failures)} check(s) FAILED (instrument-first Phase-18 RED baseline by design pre-content)`,
+    1,
+  ];
+}
+
+if (isMain(import.meta.main, import.meta.filename)) {
+  const context = readContext(path.resolve(import.meta.dirname, ".."));
+  const lines = runChecks(context);
+  const [summaryLine, exitCode] = summary(context, lines);
+
+  lines.forEach((line) => console.log(formatLine(line)));
+  console.log(summaryLine);
+  process.exitCode = exitCode;
 }

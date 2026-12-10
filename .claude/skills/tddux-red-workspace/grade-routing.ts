@@ -99,5 +99,6 @@ export function main(argv: readonly string[]): number {
 }
 
 if (isMain(import.meta.main, import.meta.filename)) {
-  process.exitCode = main(process.argv.slice(2));
+  // argVal finds a flag anywhere in the list, and the node and script paths ahead of the arguments equal no flag.
+  process.exitCode = main(process.argv);
 }

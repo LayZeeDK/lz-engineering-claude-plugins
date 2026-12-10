@@ -209,7 +209,7 @@ test('every red workspace source is mutated by exactly one src shard of the Work
 
   assert.deepEqual(
     [shards.map((s) => s.name), shardFindings(files, shards)],
-    [['rest', 'builders', 'references', 'routing', 'gate', 'evasions', 'grading'], []],
+    [['rest', 'shared', 'builders', 'references', 'routing', 'gate', 'evasions', 'grading'], []],
   );
 });
 

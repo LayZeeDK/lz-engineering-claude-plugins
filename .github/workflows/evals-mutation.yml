@@ -28,6 +28,8 @@ on:
       - '.claude/skills/*-workspace/tools/lib/report.test.ts'
       - '.claude/skills/*-workspace/extract-samples.ts'
       - '.claude/skills/*-workspace/check-evals.ts'
+      - '.claude/skills/*-workspace/check-evals.test.ts'
+      - '.claude/skills/*-workspace/extract-samples.test.ts'
       - '.claude/skills/*-workspace/tsconfig.json'
       - '.claude/skills/*-workspace/tsconfig.tools.json'
       - '.claude/skills/*-workspace/stryker.config.ts'
@@ -122,6 +124,7 @@ jobs:
             '.claude/skills/*-workspace/tools/workspace-layout.test.ts' \
             '.claude/skills/*-workspace/tools/lib/report.ts' '.claude/skills/*-workspace/tools/lib/report.test.ts' \
             '.claude/skills/*-workspace/extract-samples.ts' '.claude/skills/*-workspace/check-evals.ts' \
+            '.claude/skills/*-workspace/check-evals.test.ts' '.claude/skills/*-workspace/extract-samples.test.ts' \
             '.claude/skills/*-workspace/tsconfig.json' '.claude/skills/*-workspace/tsconfig.tools.json' \
             '.claude/skills/*-workspace/stryker.config.ts' '.claude/skills/*-workspace/stryker.test-code.config.ts' \
             '.claude/skills/*-workspace/package.json' '.github/workflows/*.yml' \

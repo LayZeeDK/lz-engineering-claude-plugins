@@ -50,6 +50,8 @@ const sweepEnd = '// shared e2e sweep: end';
 const checksBegin = '// shared eval checks: begin';
 const checksEnd = '// shared eval checks: end';
 const samplesTail = 'console.log(`extract-samples:';
+const testsBegin = '// shared tests: begin';
+const testsEnd = '// shared tests: end';
 const layoutBegin = '// shared layout rules: begin';
 const layoutEnd = '// shared layout rules: end';
 
@@ -136,6 +138,13 @@ const groups: readonly CopyGroup[] = [
     paths: [`${red}/check-evals.ts`, `${refactor}/check-evals.ts`],
     shared: (text) => [region(text, checksBegin, checksEnd), region(text, sweepBegin, sweepEnd)].join('\n'),
     probes: ['process.exit(1);', 'function scanEmails(label: string, raw: string)'],
+  },
+  // Each workspace's own checks, real-tree leg and OK line sit outside the markers.
+  {
+    name: 'check-evals.test.ts',
+    paths: [`${red}/check-evals.test.ts`, `${refactor}/check-evals.test.ts`],
+    shared: (text) => region(text, testsBegin, testsEnd),
+    probes: ['function runFixture('],
   },
   // Each workspace's split list, source placement and real-tree legs sit outside the markers.
   {

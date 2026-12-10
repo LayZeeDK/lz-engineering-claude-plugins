@@ -35,7 +35,11 @@ jobs:
           - workspace: tddux-red-workspace
             config: src
             shard: rest
-            mutate: '*.ts,tools/*.ts,tools/lib/*.ts,!**/*.test.ts,!stryker*.ts,!tools/check-rgr-routing.evasions.ts,!tools/check-variants.ts'
+            mutate: '*.ts,tools/*.ts,tools/lib/*.ts,!**/*.test.ts,!stryker*.ts,!tools/check-rgr-routing.evasions.ts,!tools/check-variants.ts,!check-evals.ts,!extract-samples.ts'
+          - workspace: tddux-red-workspace
+            config: src
+            shard: shared
+            mutate: 'check-evals.ts,extract-samples.ts'
           - workspace: tddux-red-workspace
             config: src
             shard: builders
@@ -64,7 +68,11 @@ jobs:
           - workspace: tddux-refactor-workspace
             config: src
             shard: rest
-            mutate: '*.ts,tools/*.ts,tools/lib/*.ts,!**/*.test.ts,!stryker*.ts,!tools/check-catalog.ts,!tools/check-gof.ts,!tools/check-extra-patterns.ts,!tools/check-kerievsky.ts,!tools/lib/catalog-walk.ts,!tools/check-functional.ts,!tools/check-smells.ts,!tools/check-crossrefs.ts,!tools/check-principles.ts,!tools/check-backing.ts'
+            mutate: '*.ts,tools/*.ts,tools/lib/*.ts,!**/*.test.ts,!stryker*.ts,!tools/check-catalog.ts,!tools/check-gof.ts,!tools/check-extra-patterns.ts,!tools/check-kerievsky.ts,!tools/lib/catalog-walk.ts,!tools/check-functional.ts,!tools/check-smells.ts,!tools/check-crossrefs.ts,!tools/check-principles.ts,!tools/check-backing.ts,!check-evals.ts,!extract-samples.ts'
+          - workspace: tddux-refactor-workspace
+            config: src
+            shard: shared
+            mutate: 'check-evals.ts,extract-samples.ts'
           - workspace: tddux-refactor-workspace
             config: src
             shard: catalog

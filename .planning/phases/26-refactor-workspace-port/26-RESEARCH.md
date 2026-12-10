@@ -714,23 +714,32 @@ import { isMain } from '../../../../tools/evals/guards.ts'; // from a workspace'
 | A4 | Node.js 22/24 in CI run a `.ts` outside a `"type": "module"` package by syntax detection, as 26.13 did | Q5 | Only matters if a shared file moves outside `tools/evals` |
 | A5 | Adding `tools/evals/guards.ts` to workspace-mutation paths is wanted | Q5 | Missed reruns after a guards.ts change |
 
-## Open Questions (with recommendations)
+## Open Questions (RESOLVED)
 
 1. **The 18 tpp fences.** Known: only `check-erasable-ts` reads them; they fail a full compile but have no TS1294.
    Recommendation: a TS1294-only compile of them in the refactor `extract-samples` step. If Lars prefers to drop
    them, record it as his decision.
+   RESOLVED by D-18: the 18 fences keep a check, a compile with `erasableSyntaxOnly` that fails only on TS1294.
 2. **`selfcheck-red` and `run-e2e.mjs` names in suite/targets JSON notes and dated records.** D-16 says remove
    `selfcheck-red` names wherever they remain, but `suite.json`/`targets.json` note fields are suite inputs and some
    files are dated result records. Recommendation: rewrite notes and live docs (RUN-GATE commands, READMEs) in the
    port commits; check first whether any hash or run-set records suite JSON bytes (the eval harness records inputs for
    measured runs); keep dated `*-RESULTS.md` records as history only if Lars agrees.
+   RESOLVED by D-19: live notes and docs change with the rename; dated result records and run artifacts stay as
+   written.
 3. **Exit 2 for every argument error or only an unknown arm.** Recommendation: every parse error exits 2 with one line
    on stderr (usage error), added after the byte-identical port.
+   RESOLVED by D-20: every argument error, an unknown arm included, exits 2 with the usage line, and the change is
+   tested.
 4. **Grandfather list at zero.** Recommendation: keep `grandfathered-js.txt` with its comment line (D-04 wording);
    deleting the file and the stale leg is a later simplification.
+   RESOLVED by D-21: `check-no-new-js.ts` stays with an empty grandfather list, so a new `.js` or `.mjs` file still
+   fails.
 5. **`isMain` home.** D-14 says "a repository-level path"; the measurement favours the existing
    `tools/evals/guards.ts`. If Lars wants a dedicated file, use `tools/evals/is-main.ts`, never a folder without a
    `"type": "module"` package.json.
+   RESOLVED by D-22: the one `isMain` lives in its own `tools/evals/is-main.ts` with a test, imported by relative
+   path from both workspaces and the rest of `tools/evals`.
 
 ## Environment Availability
 

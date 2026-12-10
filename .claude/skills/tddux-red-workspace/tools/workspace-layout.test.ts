@@ -172,8 +172,16 @@ function file(path: string, text = 'export {};\n'): SourceFile {
 
 const lines = (count: number): string => 'export const a = 1;\n'.repeat(count);
 
+// The workspace as checked out. The Stryker sandbox sits as deep below the repository root as the workspace does, so
+// this path leads back to the original files there; the sandbox copies are instrumented and longer.
+const sourceRoot = join(import.meta.dirname, '..', '..', '..', '..', '.claude', 'skills', 'tddux-red-workspace');
+
+test('the walk reads the checked-out workspace, which holds this test file', () => {
+  assert.ok(readFileSync(join(sourceRoot, 'tools', 'workspace-layout.test.ts'), 'utf8').includes('const sourceRoot = join('));
+});
+
 test('the red workspace has a test beside every source and no split-checker finding', () => {
-  const root = join(import.meta.dirname, '..');
+  const root = sourceRoot;
   const files = [
     ...walk(root, '', false),
     ...walk(root, 'tools', true),
@@ -186,7 +194,7 @@ test('the red workspace has a test beside every source and no split-checker find
 });
 
 test('every red workspace source is mutated by exactly one red src shard of the Workspace mutation workflow', () => {
-  const root = join(import.meta.dirname, '..');
+  const root = sourceRoot;
   const files = [
     ...walk(root, '', false),
     ...walk(root, 'tools', true),

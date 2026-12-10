@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { destinationsIn, firstAffirmedIndex, matchesSkillName } from "./destinations.ts";
+import { destinationsIn, firstAffirmedIndex } from "./destinations.ts";
 
 test("a word-bounded slug is affirmed", () => {
   assert.deepEqual(destinationsIn("that is tddux-refactor"), ["tddux-refactor"]);
@@ -24,20 +24,14 @@ test("SELF-REFERENCE is deliberately NOT resolved (house form parses to zero des
   assert.deepEqual([destinationsIn("continue here (the refactor step)"), destinationsIn("that is this skill's work")], [[], []]);
 });
 
-test("null text affirms nothing", () => {
-  assert.deepEqual(destinationsIn(null), []);
+test("empty text affirms nothing", () => {
+  assert.deepEqual(destinationsIn(""), []);
 });
 
-test("matchesSkillName is boundary-anchored on both sides", () => {
+test('a slug is boundary-anchored on both sides and matched case-insensitively', () => {
   assert.deepEqual(
-    [
-      matchesSkillName("fixture:tddux-red here", "tddux-red"),
-      matchesSkillName("tddux-redux here", "tddux-red"),
-      matchesSkillName("xtddux-red", "tddux-red"),
-      matchesSkillName("TDDUX-RED", "tddux-red"),
-      matchesSkillName("tddux-red", "tddux.red"),
-    ],
-    [true, false, false, true, false],
+    ['fixture:tddux-red here', 'tddux-redux here', 'xtddux-red', 'tddux-red9', '-tddux-red', 'tddux-red-extra', 'TDDUX-RED'].map(destinationsIn),
+    [['tddux-red'], [], [], [], [], [], ['tddux-red']],
   );
 });
 
@@ -92,8 +86,55 @@ test("a later affirmed occurrence counts when the first one is negated", () => {
   assert.deepEqual(destinationsIn("not tddux-red here. tddux-tpp and then tddux-red."), ["tddux-tpp", "tddux-red"]);
 });
 
-test("firstAffirmedIndex returns -1 when nothing matches and advances past a zero-width match", () => {
-  assert.deepEqual([firstAffirmedIndex("abc", /x/g), firstAffirmedIndex("not x", /(?=x)/g), firstAffirmedIndex("ab", /(?=b)/g)], [-1, -1, 1]);
+test("firstAffirmedIndex returns undefined when nothing is affirmed and advances past a zero-width match", () => {
+  assert.deepEqual([firstAffirmedIndex("abc", /x/g), firstAffirmedIndex("not x", /(?=x)/g), firstAffirmedIndex("ab", /(?=b)/g)], [undefined, undefined, 1]);
+});
+
+test('a contrast word ends the negated part of the clause before a name', () => {
+  assert.deepEqual([destinationsIn('not tddux-tpp but tddux-red'), destinationsIn('never tddux-tpp yet tddux-red')], [['tddux-red'], ['tddux-red']]);
+});
+
+test('a boundary word ends the clause after a name', () => {
+  assert.deepEqual(
+    ['tddux-red plus no extras', 'tddux-red because tddux-tpp cannot'].map(destinationsIn),
+    [['tddux-red'], ['tddux-red']],
+  );
+});
+
+test('punctuation ends a clause in both directions', () => {
+  assert.deepEqual(['No. tddux-red owns it.', 'tddux-red; no doubt.', 'no\ntddux-red', 'no: tddux-red', 'no! tddux-red', 'no? tddux-red'].map(destinationsIn), [
+    ['tddux-red'],
+    ['tddux-red'],
+    ['tddux-red'],
+    ['tddux-red'],
+    ['tddux-red'],
+    ['tddux-red'],
+  ]);
+});
+
+test('a negation counts only inside the clause: after the last mark and contrast word before a name, before the first mark after it', () => {
+  assert.deepEqual(['a, no x, tddux-red', 'never x but not y yet tddux-red', 'tddux-red, x; not y'].map(destinationsIn), [['tddux-red'], ['tddux-red'], ['tddux-red']]);
+});
+
+test('a hedge counts only in the sentence of the name, and so does the contrast that takes it back', () => {
+  assert.deepEqual(
+    ['Fine. You might think tddux-tpp, but actually tddux-red.', 'You might think tddux-tpp. Really.', 'You might think tddux-tpp! Really.', 'You might think tddux-tpp? Really.'].map(destinationsIn),
+    [['tddux-red'], ['tddux-tpp'], ['tddux-tpp'], ['tddux-tpp']],
+  );
+});
+
+test('every hedge and contrast phrase allows more than one space between its words', () => {
+  assert.deepEqual(
+    [
+      'You might  think tddux-tpp, but actually it is tddux-red.',
+      'You might be  tempted by tddux-tpp, but actually it is tddux-red.',
+      'At  first tddux-tpp, but actually it is tddux-red.',
+      'On  first  read tddux-tpp, but actually it is tddux-red.',
+      'It is tempting  to  say tddux-tpp, but actually it is tddux-red.',
+      'Initially tddux-tpp, in  fact tddux-red.',
+    ].map(destinationsIn),
+    [['tddux-red'], ['tddux-red'], ['tddux-red'], ['tddux-red'], ['tddux-red'], ['tddux-red']],
+  );
 });
 
 test("firstAffirmedIndex throws on a non-global RegExp instead of looping on a negated first match", () => {

@@ -7,109 +7,63 @@
 // authored branch is shown to be mis-scored.
 import { skillNames } from "./surfaces.ts";
 
-const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
 // Boundary-anchored on both sides, so "tddux-red" does not match "tddux-redux" or "tddux-red-extra"; the boundary
 // class excludes "-" because the names contain one. Zero-width lookarounds rather than a consuming class, so a global
-// scan can enumerate two adjacent occurrences ("tddux-red tddux-red").
-const skillNameRe = (name: string, flags: string): RegExp => new RegExp(`(?<![a-z0-9-])${escapeRe(name)}(?![a-z0-9-])`, flags);
-
-export const matchesSkillName = (text: string, name: string): boolean => skillNameRe(name, "i").test(text);
+// scan can enumerate two adjacent occurrences ("tddux-red tddux-red"). The names hold only letters and hyphens, so
+// they go into the pattern as they are.
+const skillNameRe = (name: string): RegExp => new RegExp(`(?<![a-z0-9-])${name}(?![a-z0-9-])`, "gi");
 
 const neg = /\b(?:not|no|never|neither|nor|without|isn't|aren't|wasn't|weren't|doesn't|don't|didn't|cannot|n't)\b/i;
-const contrast = /\b(?:but|however|rather|instead|whereas|while|though|although|yet)\b/gi;
+const clauseMark = /[.,;:!?\n]/;
+const throughLastClauseMark = /[\s\S]*[.,;:!?\n]/;
+const throughLastContrast = /[\s\S]*\b(?:but|however|rather|instead|whereas|while|though|although|yet)\b/i;
 const fwdBoundary = /\b(?:and|or|but|however|rather|instead|whereas|while|though|although|yet|because|since|so|plus)\b/i;
-const hedge =
-  /\b(?:might|may|could|would)\s+(?:guess|think|assume|suppose|expect|imagine|say|be\s+tempted)\b|\bat\s+first(?:\s+glance|\s+blush)?\b|\binitially\b|\bnaively\b|\bon\s+first\s+read\b|\btempting\s+to\s+(?:say|think|guess|assume)\b/i;
+const sentenceMark = /[.!?\n]/;
+const throughLastSentenceMark = /[\s\S]*[.!?\n]/;
+const hedge = /\b(?:might|may|could|would)\s+(?:guess|think|assume|suppose|expect|imagine|say|be\s+tempted)\b|\bat\s+first\b|\binitially\b|\bnaively\b|\bon\s+first\s+read\b|\btempting\s+to\s+(?:say|think|guess|assume)\b/i;
 const contrastFwd = /\b(?:but|however|actually|instead|rather|whereas|yet|in\s+fact|really)\b/i;
 
+// The text after a match of `through`, which starts at index 0, or all of it when there is none.
+const past = (text: string, through: RegExp): string => text.slice(through.exec(text)?.[0].length);
+
+// The text before the first match of `stop`, or all of it when there is none.
+const upTo = (text: string, stop: RegExp): string => text.slice(0, stop.exec(text)?.index);
+
 // The clause before idx: back to the last punctuation mark, then after the last contrast word in it.
-const clauseBefore = (text: string, idx: number): string => {
-  let start = idx;
-
-  while (start > 0 && !".,;:!?\n".includes(text.charAt(start - 1))) {
-    start--;
-  }
-
-  const clause = text.slice(start, idx);
-  const last = [...clause.matchAll(contrast)].at(-1);
-
-  return last === undefined ? clause : clause.slice(last.index + last[0].length);
-};
+const clauseBefore = (text: string, idx: number): string => past(past(text.slice(0, idx), throughLastClauseMark), throughLastContrast);
 
 // The clause after end: up to the next punctuation mark, then up to the first conjunction or contrast word in it.
-const clauseAfter = (text: string, end: number): string => {
-  let stop = end;
+const clauseAfter = (text: string, end: number): string => upTo(upTo(text.slice(end), clauseMark), fwdBoundary);
 
-  while (stop < text.length && !".,;:!?\n".includes(text.charAt(stop))) {
-    stop++;
-  }
+// A hedge earlier in the match's sentence that a contrast later in the same sentence takes back.
+const hedgedContrastive = (text: string, idx: number, end: number): boolean =>
+  hedge.test(past(text.slice(0, idx), throughLastSentenceMark)) && contrastFwd.test(upTo(text.slice(end), sentenceMark));
 
-  const clause = text.slice(end, stop);
-  const fm = clause.search(fwdBoundary);
-
-  return fm >= 0 ? clause.slice(0, fm) : clause;
-};
-
-const sentenceAround = (text: string, idx: number, end: number): { readonly before: string; readonly after: string } => {
-  let s = idx;
-
-  while (s > 0 && !".!?\n".includes(text.charAt(s - 1))) {
-    s--;
-  }
-
-  let e = end;
-
-  while (e < text.length && !".!?\n".includes(text.charAt(e))) {
-    e++;
-  }
-
-  return { before: text.slice(s, idx), after: text.slice(end, e) };
-};
-
-const hedgedContrastive = (text: string, idx: number, end: number): boolean => {
-  const { before, after } = sentenceAround(text, idx, end);
-
-  return hedge.test(before) && contrastFwd.test(after);
-};
-
-// Index of the first affirmed occurrence of `re` in `text`, or -1: present, negated in neither direction, and not a
-// hedged-then-retracted hypothetical. `re` must be global: the loop advances lastIndex, which a non-global RegExp
-// ignores, so a negated first match would repeat forever.
-export const firstAffirmedIndex = (text: string, re: RegExp): number => {
+// Index of the first affirmed occurrence of `re` in `text`, or undefined: present, negated in neither direction, and
+// not a hedged-then-retracted hypothetical. `re` must be global, as matchAll requires; the message names the pattern.
+export const firstAffirmedIndex = (text: string, re: RegExp): number | undefined => {
   if (!re.global) {
     throw new Error(`firstAffirmedIndex needs a global RegExp, got ${String(re)}`);
   }
 
-  let m: RegExpExecArray | null;
+  return [...text.matchAll(re)].find((m) => {
+    const end = m.index + m[0].length;
+    const negated = neg.test(clauseBefore(text, m.index)) || neg.test(clauseAfter(text, end));
 
-  while ((m = re.exec(text)) !== null) {
-    const idx = m.index;
-    const end = idx + m[0].length;
-    const negated = neg.test(clauseBefore(text, idx)) || neg.test(clauseAfter(text, end));
-
-    if (!negated && !hedgedContrastive(text, idx, end)) {
-      return idx;
-    }
-
-    if (re.lastIndex === m.index) {
-      re.lastIndex++;
-    }
-  }
-
-  return -1;
+    return !negated && !hedgedContrastive(text, m.index, end);
+  })?.index;
 };
 
 // The skill names the branch affirms, in first-affirmed-occurrence order: a two-hop branch routes to tddux-red and
 // then tddux-tpp, so a destination is an ordered list. Self-reference ("continue here", "this skill") is never
 // resolved to the owning slug; a literal parse is what keeps a silently self-owning branch detectable, and the
 // self-claim phrases (vocabulary.ts) judge that wording instead.
-export const destinationsIn = (branchText: string | null): string[] => {
-  const text = branchText ?? "";
+export const destinationsIn = (text: string): string[] =>
+  skillNames
+    .flatMap((name) => {
+      const idx = firstAffirmedIndex(text, skillNameRe(name));
 
-  return skillNames
-    .map((name) => ({ name, idx: firstAffirmedIndex(text, skillNameRe(name, "gi")) }))
-    .filter((hit) => hit.idx >= 0)
+      return idx === undefined ? [] : [{ name, idx }];
+    })
     .sort((a, b) => a.idx - b.idx)
     .map((hit) => hit.name);
-};

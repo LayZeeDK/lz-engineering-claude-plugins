@@ -229,3 +229,51 @@ test("selfClaimsIn does NOT count a phrase inside a NEGATED clause -- the live l
 test("selfClaimsIn takes its own phrase list and finds handle it here by default", () => {
   assert.deepEqual([selfClaimsIn("we handle it here", ["we"]), selfClaimsIn("so handle it here")], [["we"], ["handle it here"]]);
 });
+
+test('catchallConditionRe allows more than one space between the words of each multi-word family', () => {
+  assert.deepEqual(
+    [
+      'in  every other case',
+      'in every  other case',
+      'in every other  case',
+      'failing  all of those',
+      'failing all  of those',
+      'failing all of  those',
+      'failing all of the  above',
+      'none  of the above',
+      'none of  the above',
+      'none of the  above',
+      'none  of (a) through',
+      'none of  (a) through',
+      'none of (a)  through',
+    ].map((s) => catchallConditionRe.test(s)),
+    [true, true, true, true, true, true, true, true, true, true, true, true, true],
+  );
+});
+
+test('every refactoring-ask and advise-only phrase allows more than one space between its words', () => {
+  assert.deepEqual(
+    [
+      phrasesIn('extract  a method; rename  a symbol; inline  a variable; simplify  a conditional; decompose  a conditional; move  a method', refactoringAskPhrases),
+      phrasesIn('rename a  symbol; inline a  variable; simplify a nested  conditional; decompose a  conditional; move a  method', refactoringAskPhrases),
+      phrasesIn('advise  only; never  act; not  to change it; only  advise; do  not act', adviseOnlyPhrases),
+      phrasesIn('not to  change it; do not  act', adviseOnlyPhrases),
+      phrasesIn('not to change  it', adviseOnlyPhrases),
+    ],
+    [
+      ['extract a method', 'rename a symbol', 'inline a variable', 'simplify a conditional', 'decompose a conditional', 'move a method'],
+      ['rename a symbol', 'inline a variable', 'simplify a nested conditional', 'decompose a conditional', 'move a method'],
+      ['advise only', 'never act', 'not to change it', 'only advise', 'do not act'],
+      ['not to change it', 'do not act'],
+      ['not to change it'],
+    ],
+  );
+});
+
+test('a phrase whose words a run of whitespace separates matches any run of whitespace', () => {
+  assert.deepEqual(affirmedPhrasesIn('so coach mode', ['coach  mode']), ['coach  mode']);
+});
+
+test('null text holds no phrase and no token, whatever the list holds', () => {
+  assert.deepEqual([affirmedPhrasesIn(null, ['was here']), affirmedPhrasesIn(undefined, ['was here']), keysOnTestState(null, ['was here'])], [[], [], []]);
+});

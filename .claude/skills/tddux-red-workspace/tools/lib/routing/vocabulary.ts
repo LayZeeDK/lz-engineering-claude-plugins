@@ -94,10 +94,10 @@ const phraseRe = (phrase: string): RegExp => {
 // substring test cannot tell an assertion from its inversion. Known limit: negation is clause-scoped, so an
 // unrelated negation word in the same clause suppresses affirmation ("carrying no tests is still coach mode"); that
 // fails closed.
-export const affirmedPhrasesIn = (text: string | null, phrases: readonly string[]): string[] => {
+export const affirmedPhrasesIn = (text: string | null | undefined, phrases: readonly string[]): string[] => {
   const s = text ?? "";
 
-  return phrases.filter(usable).filter((p) => firstAffirmedIndex(s, phraseRe(p)) >= 0);
+  return phrases.filter(usable).filter((p) => firstAffirmedIndex(s, phraseRe(p)) !== undefined);
 };
 
 export const selfClaimsIn = (branchText: string | null, phrases: readonly string[] = selfClaimPhrases): string[] =>

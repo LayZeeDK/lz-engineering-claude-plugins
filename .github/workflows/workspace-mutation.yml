@@ -60,11 +60,15 @@ jobs:
           - workspace: tddux-refactor-workspace
             config: src
             shard: rest
-            mutate: '*.ts,tools/*.ts,tools/lib/*.ts,e2e-nx/*.ts,!**/*.test.ts,!stryker*.ts,!tools/check-catalog.ts,!tools/check-gof.ts,!tools/check-extra-patterns.ts,!tools/check-kerievsky.ts,!tools/lib/catalog-walk.ts'
+            mutate: '*.ts,tools/*.ts,tools/lib/*.ts,e2e-nx/*.ts,!**/*.test.ts,!stryker*.ts,!tools/check-catalog.ts,!tools/check-gof.ts,!tools/check-extra-patterns.ts,!tools/check-kerievsky.ts,!tools/lib/catalog-walk.ts,!tools/check-functional.ts,!tools/check-smells.ts,!tools/check-crossrefs.ts,!tools/check-principles.ts,!tools/check-backing.ts'
           - workspace: tddux-refactor-workspace
             config: src
             shard: catalog
             mutate: 'tools/check-catalog.ts,tools/check-gof.ts,tools/check-extra-patterns.ts,tools/check-kerievsky.ts,tools/lib/catalog-walk.ts'
+          - workspace: tddux-refactor-workspace
+            config: src
+            shard: links
+            mutate: 'tools/check-functional.ts,tools/check-smells.ts,tools/check-crossrefs.ts,tools/check-principles.ts,tools/check-backing.ts'
           - { workspace: tddux-refactor-workspace, config: test-code, shard: all, mutate: '' }
     env:
       WORKSPACE: ${{ matrix.workspace }}

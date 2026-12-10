@@ -26,31 +26,41 @@ function nameReAll(name: string): RegExp {
 
 // Answers are dense with contrastive phrasing ("not this skill's job, use tddux-tpp instead"); a bare regex test
 // would credit the skill the answer excluded. The clause and sentence rules are the routing parser's, written as
-// replacements: everything up to the last mark before a name, or from the first mark after it, is cut away.
+// matches: the text past the last mark before a name, and the text up to the first mark after it.
 const neg = /\b(?:not|no|never|neither|nor|without|isn't|aren't|wasn't|weren't|doesn't|don't|didn't|cannot|n't)\b/i;
+const clauseMark = /[.,;:!?\n]/;
 const throughLastClauseMark = /[\s\S]*[.,;:!?\n]/;
-const fromFirstClauseMark = /[.,;:!?\n][\s\S]*/;
 const throughLastContrast = /[\s\S]*\b(?:but|however|rather|instead|whereas|while|though|although|yet)\b/i;
-const fromFirstFwdBoundary = /\b(?:and|or|but|however|rather|instead|whereas|while|though|although|yet|because|since|so|plus)\b[\s\S]*/i;
+const fwdBoundary = /\b(?:and|or|but|however|rather|instead|whereas|while|though|although|yet|because|since|so|plus)\b/i;
+const sentenceMark = /[.!?\n]/;
 const throughLastSentenceMark = /[\s\S]*[.!?\n]/;
-const fromFirstSentenceMark = /[.!?\n][\s\S]*/;
 const hedge = /\b(?:might|may|could|would)\s+(?:guess|think|assume|suppose|expect|imagine|say|be\s+tempted)\b|\bat\s+first\b|\binitially\b|\bnaively\b|\bon\s+first\s+read\b|\btempting\s+to\s+(?:say|think|guess|assume)\b/i;
 const contrastFwd = /\b(?:but|however|actually|instead|rather|whereas|yet|in\s+fact|really)\b/i;
 
+// The text after a match of `through`, which starts at index 0, or all of it when there is none.
+function past(text: string, through: RegExp): string {
+  return text.slice(through.exec(text)?.[0].length);
+}
+
+// The text before the first match of `stop`, or all of it when there is none.
+function upTo(text: string, stop: RegExp): string {
+  return text.slice(0, stop.exec(text)?.index);
+}
+
 // The clause before idx: back to the last punctuation mark, then after the last contrast word in it.
 function clauseBefore(resp: string, idx: number): string {
-  return resp.slice(0, idx).replace(throughLastClauseMark, '').replace(throughLastContrast, '');
+  return past(past(resp.slice(0, idx), throughLastClauseMark), throughLastContrast);
 }
 
 // The clause after end: up to the next punctuation mark, then up to the first conjunction or contrast word in it.
 function clauseAfter(resp: string, end: number): string {
-  return resp.slice(end).replace(fromFirstClauseMark, '').replace(fromFirstFwdBoundary, '');
+  return upTo(upTo(resp.slice(end), clauseMark), fwdBoundary);
 }
 
 // A hedge earlier in the name's sentence that a contrast later in the same sentence takes back.
 function hedgedContrastive(resp: string, idx: number, end: number): boolean {
-  const before = resp.slice(0, idx).replace(throughLastSentenceMark, '');
-  const after = resp.slice(end).replace(fromFirstSentenceMark, '');
+  const before = past(resp.slice(0, idx), throughLastSentenceMark);
+  const after = upTo(resp.slice(end), sentenceMark);
 
   return hedge.test(before) && contrastFwd.test(after);
 }

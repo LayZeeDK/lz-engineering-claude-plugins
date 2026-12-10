@@ -1,0 +1,2 @@
+check-no-new-js: 0 new, 0 stale
+exit: 0

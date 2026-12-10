@@ -1,0 +1,11 @@
+  [PASS] scan floor -- every core catalog contributes source files
+Cross-reference consistency check (phase-gate; full at 07-10)
+  references dir: plugins\tddux\skills\tddux-refactor\references
+  source files: 173
+
+  [INFO] cross-links checked -- 724 link(s), 0 unresolved
+  [INFO] self-referential links -- 0 found
+  [INFO] inverse-of pairs -- 20 inverse link(s), 0 one-sided
+
+SUMMARY: cross-refs GREEN -- 724 link(s) resolve, 20 inverse pair-link(s) mutual, no self-refs
+exit: 0

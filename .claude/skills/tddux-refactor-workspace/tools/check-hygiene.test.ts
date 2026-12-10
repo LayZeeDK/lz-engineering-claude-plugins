@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-import { checkHygiene, summaryLine } from './check-hygiene.ts';
+import { checkHygiene, scopeFloor, summaryLine } from './check-hygiene.ts';
 import { type ReportLine, row, text } from './lib/report.ts';
 
 const repo = join(import.meta.dirname, '..', '..', '..', '..');
@@ -33,7 +33,9 @@ function scannedCopy(): string {
   return copy;
 }
 
-const totals = (wide: number, verbatim: number): string => `wide ${String(wide)} / verbatim ${String(verbatim)} (197 / 190 before the D-21 widen)`;
+const totals = (wide: number, verbatim: number): string => `wide ${String(wide)} / verbatim ${String(verbatim)}`;
+const belowFloor = (axis: 'wide' | 'verbatim', count: number): string =>
+  `${axis}Targets holds ${String(count)} files, below the floor of ${String(scopeFloor[axis])}`;
 
 // An address on no allowlist, put together here so that no line of this file holds one.
 const foreignEmail = ['someone', String.fromCharCode(64), 'example.invalid'].join('');
@@ -120,9 +122,44 @@ test('a missing plugin-root file fails the scan floor and the scope floor on bot
     row(
       false,
       scopeLabel,
-      `wideTargets is missing plugins/tddux/ATTRIBUTION.md; verbatimTargets is missing plugins/tddux/ATTRIBUTION.md -- ${totals(base.wide - 1, base.verbatim - 1)}`,
+      [
+        'wideTargets is missing plugins/tddux/ATTRIBUTION.md',
+        belowFloor('wide', base.wide - 1),
+        'verbatimTargets is missing plugins/tddux/ATTRIBUTION.md',
+        belowFloor('verbatim', base.verbatim - 1),
+      ].join('; ') + ` -- ${totals(base.wide - 1, base.verbatim - 1)}`,
     ),
   ]);
+});
+
+test('the checked-out tree holds at least the floor of files in each scan set', () => {
+  const { counts } = checkHygiene(repo);
+
+  assert.deepEqual(scopeFloor, { wide: 199, verbatim: 196 });
+  assert.ok(counts.wide >= scopeFloor.wide && counts.verbatim >= scopeFloor.verbatim, `wide ${String(counts.wide)} / verbatim ${String(counts.verbatim)}`);
+});
+
+test('a copy with one reference leaf removed falls below the floor on both sets and keeps every path', () => {
+  const base = checkHygiene(repo).counts;
+  const copy = scannedCopy();
+
+  rmSync(join(copy, ...leafParts));
+
+  assert.deepEqual(failing(checkHygiene(copy).lines), [
+    row(false, scopeLabel, `${belowFloor('wide', base.wide - 1)}; ${belowFloor('verbatim', base.verbatim - 1)} -- ${totals(base.wide - 1, base.verbatim - 1)}`),
+  ]);
+});
+
+test('a copy with one more reference leaf stays above the floor', () => {
+  const base = checkHygiene(repo).counts;
+  const copy = scannedCopy();
+
+  cpSync(join(copy, ...leafParts), join(copy, ...leafParts.slice(0, -1), 'extract-variable-copy.md'));
+
+  const { lines, counts } = checkHygiene(copy);
+
+  assert.deepEqual(failing(lines), []);
+  assert.deepEqual(counts, { wide: base.wide + 1, verbatim: base.verbatim + 1 });
 });
 
 test('a scope-floor folder that holds no file fails on both sets', () => {
@@ -137,7 +174,12 @@ test('a scope-floor folder that holds no file fails on both sets', () => {
     row(
       false,
       scopeLabel,
-      `wideTargets reaches no file under plugins/tddux/skills/tddux-tpp/references; verbatimTargets reaches no file under plugins/tddux/skills/tddux-tpp/references -- ${totals(base.wide - removed, base.verbatim - removed)}`,
+      [
+        'wideTargets reaches no file under plugins/tddux/skills/tddux-tpp/references',
+        belowFloor('wide', base.wide - removed),
+        'verbatimTargets reaches no file under plugins/tddux/skills/tddux-tpp/references',
+        belowFloor('verbatim', base.verbatim - removed),
+      ].join('; ') + ` -- ${totals(base.wide - removed, base.verbatim - removed)}`,
     ),
   ]);
 });
@@ -156,7 +198,12 @@ test('missing anchors fail the scan floor; the plugin-wide reference was the onl
     row(
       false,
       scopeLabel,
-      `wideTargets reaches no file under plugins/tddux/references; verbatimTargets reaches no file under plugins/tddux/references -- ${totals(base.wide - 4, base.verbatim - 2)}`,
+      [
+        'wideTargets reaches no file under plugins/tddux/references',
+        belowFloor('wide', base.wide - 4),
+        'verbatimTargets reaches no file under plugins/tddux/references',
+        belowFloor('verbatim', base.verbatim - 2),
+      ].join('; ') + ` -- ${totals(base.wide - 4, base.verbatim - 2)}`,
     ),
   ]);
 });

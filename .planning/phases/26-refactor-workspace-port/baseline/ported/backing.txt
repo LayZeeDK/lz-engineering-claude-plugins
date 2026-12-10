@@ -1,0 +1,29 @@
+PRIN-01/02/03 principle-backing topic + shape check
+  references dir: plugins\tddux\skills\tddux-refactor\references
+  plugin-wide references dir: plugins\tddux\references
+
+  [PASS] red-green-refactor.md: red-green-refactor cycle
+  [PASS] red-green-refactor.md: the two rules
+  [PASS] red-green-refactor.md: Fake It
+  [PASS] red-green-refactor.md: Triangulate
+  [PASS] red-green-refactor.md: Obvious Implementation
+  [PASS] red-green-refactor.md: tddux-tpp seam
+  [PASS] red-green-refactor.md: no scaffold phrase
+  [PASS] tidying.md: structural change
+  [PASS] tidying.md: behavioral change
+  [PASS] tidying.md: coupling
+  [PASS] tidying.md: cohesion
+  [PASS] tidying.md: options
+  [PASS] tidying.md: >=1 refactorings-catalog cross-link
+  [PASS] tidying.md: no scaffold phrase
+  [PASS] refactoring-without-tests.md: seams
+  [PASS] refactoring-without-tests.md: characterization test
+  [PASS] refactoring-without-tests.md: the change algorithm
+  [PASS] refactoring-without-tests.md: Sprout Method/Class
+  [PASS] refactoring-without-tests.md: Wrap Method/Class
+  [PASS] refactoring-without-tests.md: Subclass and Override
+  [PASS] refactoring-without-tests.md: Extract Interface
+  [PASS] refactoring-without-tests.md: no scaffold phrase
+
+SUMMARY: PRIN-01/02/03 backing GREEN -- 3/3 references authored with core topics
+exit: 0

@@ -6,7 +6,8 @@
 //   (c) no-verbatim: a long double-quoted run fails, as a proxy for quoted prose. It scans a narrower set: the skill
 //       trees, the plugin-wide surface and the root README and CHANGELOG, without LICENSE (the verbatim MIT text) and
 //       the manifests (short quoted JSON).
-// Two floors keep an empty scan from reading as clean: the identity-anchor scan floor and the path-keyed scope floor.
+// Two floors keep an empty scan from reading as clean: the identity-anchor scan floor and the scope floor (paths each
+// scan set must reach, and a file count it must not fall below).
 //   node .claude/skills/tddux-refactor-workspace/tools/check-hygiene.ts
 import fs from "node:fs";
 import path from "node:path";
@@ -20,6 +21,8 @@ const approvedEmails: ReadonlySet<string> = new Set(["larsbrinknielsen@gmail.com
 const emailRe = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 // Characters inside a single "..." run that trip the no-verbatim gate.
 const quoteThreshold = 120;
+// The file counts of the two scan sets as measured on the full tree.
+export const scopeFloor: HygieneCounts = { wide: 199, verbatim: 196 };
 
 export interface HygieneCounts {
   readonly wide: number;
@@ -70,18 +73,20 @@ export function checkHygiene(repoRoot: string): HygieneResult {
     .filter(([, p]) => !fs.existsSync(p))
     .map(([key]) => key);
 
-  // The floor names the paths each set must reach rather than a total, so a new reference leaf does not turn it red.
+  // The floor names the paths each set must reach, and a file count each set must not fall below. A new reference
+  // file raises the count and never fails the floor; a removed one fails it until the floor is lowered on purpose.
   const floorDirs = [pluginReferences, tppReferences];
   const floorFiles = [...pluginRootFiles, tppSkillMd];
   const axes = [
-    ["wide", wideTargets],
-    ["verbatim", verbatimTargets],
+    ["wide", wideTargets, scopeFloor.wide],
+    ["verbatim", verbatimTargets, scopeFloor.verbatim],
   ] as const;
-  const scopeGaps = axes.flatMap(([axis, targets]) => [
+  const scopeGaps = axes.flatMap(([axis, targets, floor]) => [
     ...floorDirs.filter((dir) => !targets.some((file) => file.startsWith(dir + path.sep))).map((dir) => `${axis}Targets reaches no file under ${rel(dir)}`),
     ...floorFiles.filter((file) => !targets.includes(file)).map((file) => `${axis}Targets is missing ${rel(file)}`),
+    ...(targets.length < floor ? [`${axis}Targets holds ${String(targets.length)} files, below the floor of ${String(floor)}`] : []),
   ]);
-  const scopeTotals = `wide ${String(wideTargets.length)} / verbatim ${String(verbatimTargets.length)} (197 / 190 before the D-21 widen)`;
+  const scopeTotals = `wide ${String(wideTargets.length)} / verbatim ${String(verbatimTargets.length)}`;
 
   const nonAscii = wideTargets.flatMap((file) => {
     const at = fs.readFileSync(file).findIndex((byte) => byte > 0x7f);

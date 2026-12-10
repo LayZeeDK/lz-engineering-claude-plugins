@@ -1,0 +1,12 @@
+XTR-01 extra-patterns catalog completeness + per-leaf contract check (5-scope)
+  catalog dir: plugins\tddux\skills\tddux-refactor\references\extra-patterns-catalog
+  leaf files found: 5
+
+  [PASS] Null Object
+  [PASS] Factory
+  [PASS] Creation Method
+  [PASS] Composed Method
+  [PASS] Collecting Parameter
+
+SUMMARY: XTR-01 GREEN -- 5/5 extra patterns present with 5-section contract
+exit: 0

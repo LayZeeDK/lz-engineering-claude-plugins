@@ -159,6 +159,72 @@ test('the README names TDDux, its install commands, its skills and the migration
   });
 });
 
+function installLines(text: string): string[] {
+  return text.split('\n').filter((line) => line.startsWith('/plugin '));
+}
+
+// The text from a level-2 heading to the next one; the root README's migration section has /plugin lines of its own.
+function section(text: string, heading: string): string {
+  const start = text.indexOf(`\n${heading}\n`);
+
+  if (start === -1) {
+    throw new Error(`no "${heading}" section`);
+  }
+
+  const end = text.indexOf('\n## ', start + 1);
+
+  return end === -1 ? text.slice(start) : text.slice(start, end);
+}
+
+test('a section runs from its heading to the next level-2 heading, or to the end', () => {
+  const text = '# T\n\n## A\n/plugin a\n\n## B\n/plugin b\n';
+
+  assert.equal(section(text, '## A'), '\n## A\n/plugin a\n');
+  assert.equal(section(text, '## B'), '\n## B\n/plugin b\n');
+  assert.throws(() => section(text, '## C'), /no "## C" section/);
+});
+
+test('the plugin README carries the install lines exactly as the root README states them', () => {
+  const rootLines = installLines(section(read('README.md'), '## Installation'));
+
+  assert.deepEqual(rootLines, ['/plugin marketplace add tddux/tddux', '/plugin install tddux@tddux']);
+  assert.deepEqual(installLines(read('plugins', 'tddux', 'README.md')), rootLines);
+});
+
+test('an install line that differs from the root README is flagged', () => {
+  const original = read('plugins', 'tddux', 'README.md');
+  const edited = original.replace('/plugin install tddux@tddux', '/plugin install tddux@tdux');
+
+  assert.notEqual(edited, original);
+  assert.notDeepEqual(installLines(edited), installLines(section(read('README.md'), '## Installation')));
+});
+
+// The same planning-id pattern the workspace layout guards apply to comments, plus a .mjs name.
+const planningId = /OPEN-\d|\b[A-Z]{1,6}-\d{2}[a-z]?\b|\bPhase \d|\b\d{2}-\d{2}-PLAN\b|\b2\d{5}-[a-z0-9]{3}\b/;
+
+function gitignoreCommentFindings(text: string): string[] {
+  return text.split('\n').filter((line) => /^\s*#/.test(line) && (planningId.test(line) || /\.mjs\b/.test(line)));
+}
+
+test('no .gitignore comment names a .mjs script or a planning id', () => {
+  assert.deepEqual(gitignoreCommentFindings(read('.gitignore')), []);
+});
+
+muirTestEach([
+  { change: 'a .mjs script', line: '# written by extract-samples.mjs' },
+  { change: 'a decision id', line: '# kept apart on purpose (D-22)' },
+  { change: 'a phase number', line: '  # Phase 21 suites' },
+  { change: 'a quick-task id', line: '# reference eval (quick 260714-nxp)' },
+  { change: 'a plan file', line: '# see 26-07-PLAN' },
+  { change: 'an open-question id', line: '# OPEN-3 settles this' },
+])('a .gitignore comment with $change is flagged', ({ line }) => {
+  assert.deepEqual(gitignoreCommentFindings(`node_modules/\n${line}\n*.log\n`), [line]);
+});
+
+test('an ignore pattern that names .mjs files is not a comment and is not flagged', () => {
+  assert.deepEqual(gitignoreCommentFindings('*.mjs\n# plain words about generated files\n'), []);
+});
+
 function named(text: string, pattern: RegExp): string[] {
   return [...new Set([...text.matchAll(pattern)].map((match) => match[1] ?? match[0]))].toSorted();
 }

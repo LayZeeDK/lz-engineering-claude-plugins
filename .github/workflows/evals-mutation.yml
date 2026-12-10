@@ -9,6 +9,7 @@ on:
       - 'evals/**'
       - 'README.md'
       - 'CHANGELOG.md'
+      - '.gitignore'
       - '.claude-plugin/**'
       - '.planning/PROJECT.md'
       - '.planning/REQUIREMENTS.md'
@@ -99,8 +100,8 @@ jobs:
           cache-dependency-path: tools/evals/package-lock.json
       - run: npm ci --prefix tools/evals
       # The key hashes the lockfile, configs, tsconfig, stubs, the harness files this row does not mutate, and the
-      # repository files the real-tree tests read (plugin, eval, workspace corpus, README, CHANGELOG, manifest and
-      # planning text, the two workspace stryker.base.ts files that the drift guard compares with
+      # repository files the real-tree tests read (plugin, eval, workspace corpus, README, CHANGELOG, .gitignore,
+      # manifest and planning text, the two workspace stryker.base.ts files that the drift guard compares with
       # tools/evals/stryker.base.ts, the workspace copies that the copies drift guard compares with each other and
       # with tools/evals, and the workflow files that identity.test.ts checks).
       # Test files are left out: Stryker sees the code inside each test, but not test-file code outside every test
@@ -112,7 +113,7 @@ jobs:
           SEEN: ${{ matrix.seen }}
           NODE_VERSION: ${{ steps.node.outputs.node-version }}
         run: |
-          inputs=$(git ls-files -s -- tools/evals plugins evals README.md CHANGELOG.md .claude-plugin .planning/PROJECT.md \
+          inputs=$(git ls-files -s -- tools/evals plugins evals README.md CHANGELOG.md .gitignore .claude-plugin .planning/PROJECT.md \
             .planning/REQUIREMENTS.md '.planning/milestones/*-REQUIREMENTS.md' '.claude/skills/*-workspace/evals/*' \
             .claude/skills/tddux-red-workspace/tools .claude/skills/tddux-red-workspace/e2e-rgr-routing/prompts \
             .claude/skills/tddux-red-workspace/stryker.base.ts .claude/skills/tddux-refactor-workspace/stryker.base.ts \

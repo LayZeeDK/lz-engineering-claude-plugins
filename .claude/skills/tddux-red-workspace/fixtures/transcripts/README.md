@@ -1,9 +1,8 @@
-# Transcript fixtures for the trigger detector (selfcheck-red crux 4)
+# Transcript fixtures for the trigger detector
 
 Two hand-authored, minimal stream-json transcripts that pin the three trigger facts
 `extractResult()` must keep separate. Real captures are gitignored
-(`.claude/skills/*-workspace/**/*.stream.jsonl`) and are never committed, so crux 4 used to SKIP
-outright; these fixtures give it a permanent, zero-spend regression instead.
+(`.claude/skills/*-workspace/**/*.stream.jsonl`) and are never committed.
 
 | File | Shape | `skills_available` | `skills_model_fired` |
 |------|-------|--------------------|----------------------|

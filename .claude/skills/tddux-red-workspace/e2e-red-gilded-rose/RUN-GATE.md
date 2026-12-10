@@ -43,14 +43,10 @@ node .claude/skills/tddux-red-workspace/grade-red.mjs --selfcheck               
                                                                              # discrimination vs the pre-fix rule
 node .claude/skills/tddux-red-workspace/tabulate-mechanical-red.mjs --selfcheck # mechanical + Pass@k/Pass^k
 node .claude/skills/tddux-red-workspace/merge-judge.mjs --selfcheck             # judge merge + fail-closed verify
-node .claude/skills/tddux-red-workspace/selfcheck-red.mjs                       # composition/parity/worktree/classifier/nx
-                                                                             # + crux 4, the trigger detector (fixtures)
-                                                                             # + crux 7, the Step 2 target-toolchain canary
-                                                                             # + cruxes 8/9, the write-path containment
 node .claude/skills/tddux-red-workspace/check-evals.mjs                         # eval-set shape + ASCII/email hygiene
 ```
 
-`selfcheck-red.mjs` now takes **~6.5-7 minutes** and the radix suite is why. MEASURED 2026-07-26 on
+The self-check battery, retired since, took **~6.5-7 minutes**, and the radix suite was why. MEASURED 2026-07-26 on
 the same machine in the same session, in three stages: **114.9 s immediately BEFORE the radix suite
 was wired, then 232.1 s and 262.9 s once its first two canaries existed, then 404.5 s after the atc
 switch added two MORE radix canaries.** The first jump (+117 to +148 s) was the two radix toolchain
@@ -309,11 +305,8 @@ residual list in Step 2), so the next round measures what it claims to.
 ## Step 2 -- REQUIRED zero-spend canary before the full fan-out
 
 **This canary is a REQUIRED gate step; run it BEFORE committing to the full k=3 x 4-cell spend.
-It costs NOTHING, so there is no reason to skip it.**
-
-```
-node .claude/skills/tddux-red-workspace/selfcheck-red.mjs      # run in the BACKGROUND; ~6.5-7 min (404.5 s measured)
-```
+It costs NOTHING, so there is no reason to skip it.** The script that ran it has been retired; what
+follows records what the battery covered.
 
 The battery now covers **ELEVEN fabricated runDirs across three suites** -- five GRC, two srvx, FOUR
 radix -- and each is the discriminating check for a specific mechanism:
@@ -524,8 +517,7 @@ and the canary uses the target's toolchain rather than the workspace's.
   it. What contains it is structural rather than a scan: since 2026-07-25 the grading worktree's
   `node_modules` is a per-grade DISPOSABLE COPY, not a junction into the kata, so those writes land
   on a throwaway that teardown deletes. Measured against a stand-in repo: junction -> the sentinel
-  file read "PWNED" and a package was deleted; copy -> both byte-intact. `selfcheck-red` crux 9
-  re-runs that exact shape every time the battery runs.
+  file read "PWNED" and a package was deleted; copy -> both byte-intact.
 - **Still open, and NOT closed by the copy: a produced spec can write to an ABSOLUTE path.** The
   runner executes arbitrary model-authored code, so nothing in-process can stop
   `fs.writeFileSync('D:/.../GildedRose-Refactoring-Kata/...', ...)`; containing that needs a
@@ -583,8 +575,8 @@ and the canary uses the target's toolchain rather than the workspace's.
 - **`grade-red` creates its worktree at `<target volume root>\.tddux-red-grade-tmp`.** That parent
   directory is created on demand and left in place (empty) between runs; only the `red-wt-*`
   worktrees inside it are per-grade. An interrupted fan-out strands one of those, so if a battery or
-  a round is killed, check BOTH that directory and `os.tmpdir()` -- selfcheck-red scans both, and a
-  stranded radix worktree is ~949 MiB.
+  a round is killed, check BOTH that directory and `os.tmpdir()`; a stranded radix worktree is
+  ~949 MiB.
 - **Per-target grading cost is not flat.** GRC ~4.9 s, SRVC ~8.5 s plus a ~1.6 s prebuild, and each
   radix cell ~34.8 s plus a ~19 s double **atc** pass (re-priced 2026-07-26 from the tsc-era ~7.8 s).
   See the dedicated radix bullet below for its transient footprint and why hardlinking is not a way

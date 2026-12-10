@@ -1,0 +1,4 @@
+erasable-fences: 287 fence(s) compiled, 0 TS1294 finding(s)
+extract-samples: 259 module(s) extracted, 0 fence(s) skipped (ts ignore)
+SUMMARY: FWL-04 GREEN -- 259 module(s) tsc --strict --noEmit clean, 0 skipped
+exit: 0

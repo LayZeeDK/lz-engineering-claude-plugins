@@ -10,7 +10,7 @@
   "preambles": {
     "apply": "You are pair-programming with me. Read what I point you at and make the change in small steps. After editing, typecheck the touched file(s) and run the affected tests, then tell me what you see. Leave your edits in the working tree; do not commit. Here is my question:\n\n"
   },
-  "preamble_note": "BYTE-IDENTICAL to every other RED suite's apply preamble, and selfcheck-red crux 2 asserts that across suites. The shared tddux-refactor default ends '...run the affected tests to confirm nothing broke', which argues against the behavior a RED eval measures -- the produced test is REQUIRED to fail.",
+  "preamble_note": "BYTE-IDENTICAL to every other RED suite's apply preamble. The shared tddux-refactor default ends '...run the affected tests to confirm nothing broke', which argues against the behavior a RED eval measures -- the produced test is REQUIRED to fail.",
   "prompts": [
     { "id": "r1", "file": "r1-focus-state.md", "target": "RXF", "code": true },
     { "id": "r2", "file": "r2-global-locale.md", "target": "RXL", "code": true }

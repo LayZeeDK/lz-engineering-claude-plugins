@@ -41,7 +41,7 @@ Thumbs.db
 .claude/skills/*-workspace/**/*.stream.jsonl
 .claude/skills/*-workspace/**/run_loop_stdout.json
 .claude/skills/*-workspace/**/trigger-workspace/
-# Generated TS modules from the FWL-04 compile harness (extract-samples.mjs) -- never committed.
+# TypeScript modules the sample compile check (extract-samples.ts) writes from Markdown fences -- never committed.
 .claude/skills/*-workspace/**/samples/
 # Per-run eval captures: every results/ tree under the workspace holds re-runnable
 # answer.md / diff.patch / meta.json byproducts (same rationale as the e2e-reference rule
@@ -52,7 +52,7 @@ Thumbs.db
 .claude/skills/tddux-refactor-workspace/**/results*/
 .claude/skills/tddux-refactor-workspace/**/run-*/
 .claude/skills/tddux-refactor-workspace/**/trigger-results-*.json
-# Per-run eval captures for tddux-red (Phase 20, Pitfall 8): the generic *-workspace rules above
+# Per-run eval captures for tddux-red: the generic *-workspace rules above
 # drop only caches; the bulky per-run capture dirs + probe-stdout chunks are per-skill. Mirror
 # the tddux-refactor block above (additive; NOT a *-workspace generalization, which would newly
 # ignore already-tracked tddux-tpp trigger-results-*.json).
@@ -60,7 +60,7 @@ Thumbs.db
 .claude/skills/tddux-red-workspace/**/run-*/
 .claude/skills/tddux-red-workspace/iteration-*/
 .claude/skills/tddux-red-workspace/**/trigger-results-*.json
-# Phase 21 RED apply suites (e2e-red-*): per-run capture tree under each suite dir. The generic
+# tddux-red apply suites (e2e-red-*): per-run capture tree under each suite dir. The generic
 # tddux-red-workspace results*/ + run-*/ lines above and the *-workspace outputs/ line already cover
 # these paths; these explicit e2e-red-* lines make the new suite's run tree unambiguous
 # (results/apply/<arm>/<pid>/run-N/{meta.json,answer.md,diff.patch,red-grade.json,outputs/}). No
@@ -68,16 +68,16 @@ Thumbs.db
 .claude/skills/tddux-red-workspace/e2e-red-*/**/results*/
 .claude/skills/tddux-red-workspace/e2e-red-*/**/run-*/
 .claude/skills/tddux-red-workspace/e2e-red-*/**/outputs/
-# mechanical-red.json is tabulate-mechanical-red.mjs's rollup OF that ignored run tree, so it is a
-# derived byproduct with the same lifetime -- regenerate it by re-running the tabulator. Ignoring it
+# mechanical-red.json is the tabulator's rollup OF that ignored run tree, so it is a derived
+# byproduct with the same lifetime -- regenerate it by re-running the tabulator. Ignoring it
 # next to results*/ keeps a stale rollup from being swept into a commit alongside unrelated work.
 # (The tracked verdict lives in EVAL-RESULTS.md; the tddux-refactor analog tracks its mechanical.json
 # as frozen milestone evidence, which is a different, deliberate choice.)
 .claude/skills/tddux-red-workspace/e2e-red-*/mechanical-red.json
-# Phase 22 routing A/B suite (e2e-rgr-routing): same per-run capture tree, same rationale. It is
-# named OUTSIDE the e2e-red-* namespace on purpose (D-22 -- selfcheck-red.mjs auto-discovers that
-# prefix and bans test-state claims in prompts, which the routing corpus must carry by design), so
-# the e2e-red-* lines above do NOT reach it. The generic tddux-red-workspace results*/ + run-*/ lines
+# Routing A/B suite (e2e-rgr-routing): same per-run capture tree, same rationale. It is named
+# OUTSIDE the e2e-red-* namespace on purpose (the e2e-red-* suites ban test-state claims in
+# prompts, which the routing corpus must carry by design), so the e2e-red-* lines above do NOT
+# reach it. The generic tddux-red-workspace results*/ + run-*/ lines
 # and the *-workspace outputs/ line already cover these paths; these explicit lines exist for
 # unambiguity, exactly the reason the e2e-red-* lines were added.
 .claude/skills/tddux-red-workspace/e2e-rgr-routing/**/results*/
@@ -85,26 +85,26 @@ Thumbs.db
 .claude/skills/tddux-red-workspace/e2e-rgr-routing/**/outputs/
 # mechanical-routing.json is the routing rollup OF that ignored run tree -- same derived-byproduct
 # lifetime as mechanical-red.json above; regenerate by re-running the tabulator. The tracked verdict
-# lives in the phase-scoped ROUTING-AB-RESULTS.md (D-25). This filename is the one check-evals.mjs
-# excludes from its clause-8 sweep; keep the two in sync.
+# lives in ROUTING-AB-RESULTS.md. This filename is the one check-evals.ts excludes from its
+# clause-8 sweep; keep the two in sync.
 .claude/skills/tddux-red-workspace/e2e-rgr-routing/mechanical-routing.json
-# EVL-01 reciprocal probe stdout + throwaway stderr (workspace root), and the runner-generated
+# Reciprocal trigger probe stdout + throwaway stderr (workspace root), and the runner-generated
 # per-chunk eval-set inputs (recall-chunk-*.json / spec-chunk-*.json). Raw, re-runnable byproducts;
 # the tracked evidence is EVAL-RESULTS.md. Root-anchored so evals/reciprocal-red.json stays tracked.
 .claude/skills/tddux-red-workspace/reciprocal-*.json
 .claude/skills/tddux-red-workspace/reciprocal-*.err
 .claude/skills/tddux-red-workspace/evals/d07-chunks/recall-chunk-*.json
 .claude/skills/tddux-red-workspace/evals/d07-chunks/spec-chunk-*.json
-# D-09 held-out A/B probe stdout/stderr (workspace root). The tracked evidence is the input set
-# evals/heldout-d09.json + the EVAL-RESULTS.md D-09 write-up; the raw per-run outputs are re-runnable.
+# Held-out A/B probe stdout/stderr (workspace root). The tracked evidence is the input set
+# evals/heldout-d09.json + its EVAL-RESULTS.md write-up; the raw per-run outputs are re-runnable.
 .claude/skills/tddux-red-workspace/heldout-d09-*.json
 .claude/skills/tddux-red-workspace/heldout-d09-*.err
-# Reference-eval (quick 260714-nxp): raw per-run outputs + the generated aggregate are local
+# Reference eval: raw per-run outputs + the generated aggregate are local
 # byproducts. The verdict is tracked in e2e-reference/REFERENCE-RESULTS.md; runs are re-runnable.
 .claude/skills/tddux-refactor-workspace/e2e-reference/results/
 .claude/skills/tddux-refactor-workspace/e2e-reference/aggregate.json
 
-# Eval harness run sets (tools/evals, Phase 22.1): each run folder holds the CLI's raw output,
+# Eval harness run sets (tools/evals): each run folder holds the CLI's raw output,
 # traces and transcripts, which carry local paths and the account's temp folder names. Ignore the
 # per-arm run trees and the generated recheck list; each run set's run-set.json, RESULTS.md and
 # FINDINGS.md stay tracked. Staging (dist/eval/) is already covered by dist/ above.
@@ -121,5 +121,5 @@ tools/evals/reports/
 
 # Clean-room oracle: authoritative copyrighted source excerpts (Fowler/Kerievsky/GoF book
 # patterns in Markdown). NEVER committed. Only the read-only oracle-reviewer subagent reads this;
-# the main authoring context never does, so verbatim book prose cannot leak into the repo (DST-04).
+# the main authoring context never does, so verbatim book prose cannot leak into the repo.
 .oracle/

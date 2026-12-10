@@ -325,10 +325,9 @@ no captured runs under any of 3 RED suite(s) -- nothing to tabulate (run the gat
 Two independent causes, both in the tabulator's main path:
 
 1. `discoverSuiteDirs()` filters on `e2e-red-` as a directory-name prefix. This suite is deliberately
-   named `e2e-rgr-routing`, OUTSIDE that namespace, because `selfcheck-red.mjs` (since retired)
-   auto-discovered `e2e-red-*` siblings and its crux 2 banned thirteen state-claim tokens in
-   prompts -- while this corpus MUST carry test-state facts by design (D-03 exists precisely because routing has to IGNORE
-   them). The name is correct; the discovery filter simply does not reach it.
+   named `e2e-rgr-routing`, OUTSIDE that namespace, because the `e2e-red-*` suites ban
+   state-claim tokens in prompts -- while this corpus MUST carry test-state facts by design (D-03 exists precisely
+   because routing has to IGNORE them). The name is correct; the discovery filter simply does not reach it.
 2. `walkAllSuites()` walks `results/apply` only. This suite is recommend-only and writes to
    `results/recommend`.
 
@@ -458,8 +457,7 @@ claude plugin validate . --strict
 The destination grader's checks are node:test files (`grade-routing.test.ts` and `tools/grading/*.test.ts`) that the
 red workspace check above runs; the grader has no self-check flag of its own.
 
-`selfcheck-red.mjs`, which used to sit beside this battery, was retired in 70db6a1 (Phase 22.1); do not
-look for it. Its routing-arm checks live on in `selfcheck-routing.ts`. `grade-red.mjs`, `tabulate-mechanical-red.mjs`
+The routing-arm checks run in `selfcheck-routing.ts`. `grade-red.mjs`, `tabulate-mechanical-red.mjs`
 and `merge-judge.mjs` were retired with the old eval runners in 70db6a1, f814630 and 076e05b; they have no
 self-check to run.
 

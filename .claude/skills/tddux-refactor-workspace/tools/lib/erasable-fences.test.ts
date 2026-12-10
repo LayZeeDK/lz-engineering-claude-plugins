@@ -105,8 +105,12 @@ test('tsFences does not close a fence on another character, a shorter run or an 
   assert.deepEqual(tsFences(['~~~mts', '~~~js', 'x', '~~~'].join('\n')), [{ extension: 'mts', firstLine: 2, code: '~~~js\nx' }]);
 });
 
-test('tsFences closes a fence on a run followed only by spaces, and a fence left open keeps every line', () => {
+test('tsFences closes a fence on a run followed only by spaces or indented differently, and a fence left open keeps every line', () => {
   assert.deepEqual(tsFences(['```ts', 'x', '```   ', 'y'].join('\n')), [{ extension: 'ts', firstLine: 2, code: 'x' }]);
+  assert.deepEqual(tsFences(['```ts', 'x', '  ```', '  ```ts', 'y', '```'].join('\n')), [
+    { extension: 'ts', firstLine: 2, code: 'x' },
+    { extension: 'ts', firstLine: 5, code: 'y' },
+  ]);
   assert.deepEqual(tsFences(['```ts', 'a', 'b'].join('\n')), [{ extension: 'ts', firstLine: 2, code: 'a\nb' }]);
 });
 

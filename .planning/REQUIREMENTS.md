@@ -95,7 +95,7 @@ Deferred to a later tddux release. Tracked, not in this roadmap.
 | New or changed skill behaviour | This milestone is debt only (Lars, 2026-12-09); `tddux-green` is the next milestone |
 | The root `planning` link [O3] | Lars added it on purpose (41f4b26d) |
 | `run-e2e.mjs` `bypassPermissions` and full environment [S4] | Recorded only: it predates 0.1.0 and runs dev-only, Lars-approved e2e evals |
-| Sending `names-ab-23.1/RESULTS.md` to the lz-oop session [TD-04] | An action owed when that session runs, not a requirement |
+| Sending `names-ab-23.1/RESULTS.md` to the lz-oop session [TD-04] | Done 2026-12-08: left as `.scratch/lz-tdd-names-ab-result.md` in the lz-oop repository, as Lars allowed; not a requirement |
 | Paid eval runs | None of the requirements above needs one; any that turns out to will ask Lars first |
 
 ## Traceability

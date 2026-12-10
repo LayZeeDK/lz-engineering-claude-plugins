@@ -93,6 +93,27 @@ behaviour); paid eval runs; the eval-harness and security debt of Phase 27.
   stale `check-hygiene.mjs:213-214` comment owed from Phase 25 and the `check-evals.mjs` mention at `.gitignore`
   line 88).
 
+### Added by Claude after research (2026-12-10)
+
+The inventory is 15 tracked `.mjs` files with 4,791 lines (26-RESEARCH.md, measured), not the 16 and about 4,400
+the boundary above estimates.
+
+- **D-18:** The 18 `ts` fences in `tddux-tpp/references` that only `check-erasable-ts` reads today keep a check:
+  a compile with `erasableSyntaxOnly` that fails only on TS1294 (they reference undeclared names, so a full-error
+  compile would fail on TS2304). No fence loses coverage. The compiler is the workspace's own TypeScript, run through
+  `process.execPath` (D-15), never a `tsc` found on `PATH` (the global one is 7.0.2).
+- **D-19:** Live notes and docs that name `selfcheck-red` or `run-e2e.mjs` change with the rename; dated result
+  records and run artifacts stay as they were written, since they describe past runs.
+- **D-20:** Every argument error of the e2e runner, an unknown arm included, exits 2 with the usage line (today an
+  unknown arm exits 1); the change is tested.
+- **D-21:** `check-no-new-js.ts` stays with an empty grandfather list, so a new `.js` or `.mjs` file still fails.
+- **D-22:** The one `isMain` lives in its own `tools/evals/is-main.ts` with a test, imported by relative path from
+  both workspaces and the rest of `tools/evals` (a repository-level file outside a `"type": "module"` package fails
+  `tsc`, measured). It falls in the Evals mutation catch-all row; the row lists change in the same commit if needed.
+- **D-23:** Every test that drives the e2e runner sets `CLAUDE_BIN` to a stub that fails the test if it is ever
+  started, so a mutant that flips the dry-run branch cannot start a paid session; the `code_review` dry-run capture
+  pins git dates and identity so its output is stable.
+
 ### Claude's Discretion
 
 - Plan split, order of scripts and the names of split modules, within D-01, D-04 and D-05.

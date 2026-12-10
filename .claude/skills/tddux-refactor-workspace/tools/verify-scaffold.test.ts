@@ -51,6 +51,19 @@ test('parseFrontmatter folds a block description and lists every top-level key',
   });
 });
 
+test('parseFrontmatter folds a block description up to the closing fence, and a block a key follows at once is empty', () => {
+  assert.deepEqual(parseFrontmatter(['---', 'name: x', 'description: |', '  one', '  two', '---'].join('\n')), {
+    keys: ['name', 'description'],
+    name: 'x',
+    description: 'one two',
+  });
+  assert.deepEqual(parseFrontmatter(['---', 'description: >', 'name: x', '---'].join('\n')), {
+    keys: ['description', 'name'],
+    name: 'x',
+    description: '',
+  });
+});
+
 test('parseFrontmatter gives null for a key the frontmatter lacks', () => {
   assert.deepEqual(parseFrontmatter('---\nname: x\n---\n'), { keys: ['name'], name: 'x', description: null });
 });

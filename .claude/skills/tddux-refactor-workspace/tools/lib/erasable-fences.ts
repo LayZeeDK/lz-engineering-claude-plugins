@@ -38,13 +38,13 @@ interface TsFence {
 }
 
 function fenceOf(line: string): { readonly marker: string; readonly rest: string } | undefined {
-  const match = /^\s*(`{3,}|~{3,})(.*)$/.exec(line);
+  const match = /^\s*(`{3,}|~{3,})/.exec(line);
 
   if (match === null) {
     return undefined;
   }
 
-  return { marker: String(match[1]), rest: String(match[2]) };
+  return { marker: String(match[1]), rest: line.slice(match[0].length) };
 }
 
 // A fence opens on a run of three or more backticks or tildes at any indentation and closes on a bare run of the same
@@ -88,6 +88,7 @@ const compilerOptions: ts.CompilerOptions = {
   noEmit: true,
   jsx: ts.JsxEmit.Preserve,
   noResolve: true,
+  // Stryker disable next-line ArrayDeclaration: a missing type package adds only TS2688, which the TS1294 filter drops
   types: [],
   skipLibCheck: true,
   target: ts.ScriptTarget.ES2022,
@@ -103,14 +104,12 @@ export function erasableFences(repoRoot: string): ErasableReport {
   const base = ts.createCompilerHost(compilerOptions);
   const host: ts.CompilerHost = {
     ...base,
-    fileExists: (fileName) => sources.has(fileName) || base.fileExists(fileName),
-    readFile: (fileName) => sources.get(fileName)?.fence.code ?? base.readFile(fileName),
     getSourceFile: (fileName, languageVersion, onError, shouldCreateNewSourceFile) => {
       const entry = sources.get(fileName);
 
       return entry === undefined
         ? base.getSourceFile(fileName, languageVersion, onError, shouldCreateNewSourceFile)
-        : ts.createSourceFile(fileName, entry.fence.code, languageVersion, true);
+        : ts.createSourceFile(fileName, entry.fence.code, languageVersion);
     },
   };
   const program = ts.createProgram([...sources.keys()], compilerOptions, host);
@@ -118,15 +117,18 @@ export function erasableFences(repoRoot: string): ErasableReport {
     .getPreEmitDiagnostics(program)
     .filter((diagnostic) => diagnostic.code === erasableCode)
     .map((diagnostic): ErasableFinding => {
+      // Stryker disable next-line StringLiteral: a TS1294 message is one plain string, not a chain, so no separator is inserted
       const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ');
       const source = diagnostic.file;
       const entry = source === undefined ? undefined : sources.get(source.fileName);
 
       // A finding outside the fences (none is expected) still fails the check, under the compiler's own name.
       if (source === undefined || entry === undefined) {
+        // Stryker disable next-line StringLiteral,MuirProteusJsNumericLiteral: the program checks only the fences (noResolve, no types, skipLibCheck), so every TS1294 has a fence entry and this row is never built
         return { file: source?.fileName ?? '<program>', line: 0, message };
       }
 
+      // Stryker disable next-line MuirProteusJsNumericLiteral: a TS1294 diagnostic points at the syntax it rejects, so start is always set
       const { line } = source.getLineAndCharacterOfPosition(diagnostic.start ?? 0);
 
       return { file: entry.file, line: entry.fence.firstLine + line, message };

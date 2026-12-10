@@ -127,7 +127,7 @@ function run(): number {
   // Check 7 (subdirs exist) cover integrity.
   const pointerFloor = 5;
   const pointerRe = /\]\((references\/[^)]+)\)/g;
-  const pointerList = [...new Set([...skillText.matchAll(pointerRe)].flatMap((pm) => (pm[1] === undefined ? [] : [pm[1]])))];
+  const pointerList = [...new Set([...skillText.matchAll(pointerRe)].map((pm) => String(pm[1])))];
   report(
     pointerList.length >= pointerFloor,
     `SC2 at least ${pointerFloor} distinct references/ pointers`,

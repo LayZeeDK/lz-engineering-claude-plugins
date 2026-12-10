@@ -1375,3 +1375,45 @@ milestone audit counted.
 
 **Impact:** D-09 was widened before planning.
 **Source:** 24-CONTEXT.md (D-09)
+
+## phase-25 decisions Port and split first, close evasions second
+Plans 01-05 ported with printed output byte-identical to a committed capture; only 06-07 changed gate behaviour.
+
+**Rationale:** a behaviour change mixed into a port cannot be told apart from a port bug.
+**Source:** 25-CONTEXT.md (D-01, D-14)
+
+## phase-25 decisions Record what the gate cannot reach as a ceiling, with the reason
+Paraphrased evasions are ceilings; the suite fails if the gate starts catching one.
+
+**Rationale:** a literal-phrase gate cannot read paraphrase.
+**Source:** 25-CONTEXT.md (D-12), 25-REVIEW-FIX.md
+
+## phase-25 lessons A rule that passes on an empty match checks nothing
+The forward-handoff rule passed with no handoff at all, and its test asserted that pass; a floor on today's count
+fixed it.
+
+**Context:** only an outside review found it.
+**Source:** 25-REVIEW-A.md (CR-01)
+
+## phase-25 lessons Real-tree tests run inside the Stryker sandbox on instrumented copies
+The layout guard counted Stryker's instrumented `run.ts` (511 lines, source 232) and stopped the shard before any
+mutant ran; it now reads the checked-out workspace.
+
+**Context:** every local check was green.
+**Source:** 25-VERIFICATION.md, commit b56dfbf9
+
+## phase-25 patterns Capture, port, compare
+Commit every checker's printed output before a port and compare after each step.
+
+**When to use:** any rewrite that must not change behaviour.
+**Source:** 25-01-SUMMARY.md
+
+## phase-25 patterns Tie CI shards to the source tree with a test
+Expand each shard's mutate patterns and require exactly one shard per source file.
+
+**When to use:** any hand-written CI shard list.
+**Source:** 25-REVIEW-FIX.md (WR-08)
+
+## phase-25 surprises `port-cases.ts` regenerates the trigger suites differently from what is committed
+**Impact:** a question for Lars; not committed.
+**Source:** 25-07-SUMMARY.md

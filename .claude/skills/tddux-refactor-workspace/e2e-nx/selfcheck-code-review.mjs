@@ -23,7 +23,8 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { buildSyntheticBase, extractResult, git } from './run-e2e.ts';
+import { buildSyntheticBase, git } from './synthetic-base.ts';
+import { extractResult } from './transcript.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const runE2e = join(here, 'run-e2e.ts');

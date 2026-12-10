@@ -1,0 +1,140 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { countModelFired, extractResult, matchesSkillName } from './transcript.ts';
+
+function stream(events: readonly unknown[]): string {
+  return events.map((event) => JSON.stringify(event)).join('\n');
+}
+
+function toolUse(name: string, input: unknown): unknown {
+  return { type: 'assistant', message: { content: [{ type: 'text', text: 'thinking' }, { type: 'tool_use', name, input }] } };
+}
+
+const fullStream = stream([
+  { type: 'system', subtype: 'init', skills: ['tddux:tddux-refactor'], slash_commands: ['tddux:tddux-tpp', 'other:tddux-redux'] },
+  toolUse('Skill', { command: 'tddux:tddux-refactor', args: 'then hand off to tddux-tpp' }),
+  toolUse('Read', { file_path: 'D:/x/references/RGR-Routing.md' }),
+  toolUse('Read', { file_path: 'D:/x/references/rgr-routing.md' }),
+  toolUse('Bash', { command: 'npm test' }),
+  {
+    type: 'result',
+    result: 'Extract Function.',
+    usage: { input_tokens: 120, output_tokens: 30, cache_read_input_tokens: 5, cache_creation_input_tokens: 7 },
+    total_cost_usd: 0.25,
+    num_turns: 4,
+    modelUsage: { 'claude-opus-5': { inputTokens: 100, outputTokens: 20, costUSD: 0.2 }, 'claude-haiku': { inputTokens: 1 } },
+  },
+]);
+
+test('a full stream yields the answer, the four trigger facts, usage and the tool histogram', () => {
+  assert.deepEqual(extractResult(fullStream), {
+    finalText: 'Extract Function.',
+    used_skills: { 'tddux-refactor': 1, 'tddux-tpp': 1 },
+    skills_available: { 'tddux-refactor': true, 'tddux-tpp': true },
+    skills_model_fired: { 'tddux-refactor': 1, 'tddux-tpp': 0 },
+    routing_table_read: true,
+    routing_table_read_path: 'D:/x/references/RGR-Routing.md',
+    usedRefactor: true,
+    usedTpp: true,
+    refactorHits: 1,
+    tppHits: 1,
+    skillsInvoked: ['tddux:tddux-refactor'],
+    input_tokens: 120,
+    output_tokens: 30,
+    cache_read_input_tokens: 5,
+    cache_creation_input_tokens: 7,
+    total_cost_usd: 0.25,
+    num_turns: 4,
+    model_usage: {
+      'claude-opus-5': { input: 100, output: 20, costUSD: 0.2 },
+      'claude-haiku': { input: 1, output: 0, costUSD: 0 },
+    },
+    tool_calls: { Skill: 1, Read: 2, Bash: 1 },
+  });
+});
+
+test('a stream with no result event gives empty text and zero counts', () => {
+  const result = extractResult(stream([toolUse('Read', { path: 'a.ts' })]), ['tddux-red']);
+
+  assert.deepEqual(
+    [result.finalText, result.input_tokens, result.total_cost_usd, result.num_turns, result.model_usage, result.used_skills, result.usedRefactor, result.usedTpp],
+    ['', 0, 0, 0, {}, { 'tddux-red': 0 }, false, false],
+  );
+  assert.deepEqual([result.routing_table_read, result.routing_table_read_path, result.tool_calls], [false, null, { Read: 1 }]);
+});
+
+test('lines that are not JSON objects are skipped', () => {
+  const raw = ['not json', '42', 'null', '[1]', '', JSON.stringify({ type: 'result', result: 'ok', num_turns: 2 })].join('\n');
+  const result = extractResult(raw);
+
+  assert.deepEqual([result.finalText, result.num_turns], ['ok', 2]);
+});
+
+test('a result without usage, a non-string result and odd counts read as zero', () => {
+  const result = extractResult(stream([{ type: 'result', result: 7, usage: 'none', total_cost_usd: 'x', modelUsage: { m: null } }]));
+
+  assert.deepEqual(
+    [result.finalText, result.input_tokens, result.total_cost_usd, result.model_usage],
+    ['', 0, 0, { m: { input: 0, output: 0, costUSD: 0 } }],
+  );
+});
+
+test('the Skill descriptor falls back from command to skill to name to the input itself', () => {
+  const skills = ['tddux-red', 'tddux-tpp', 'tddux-refactor'];
+  const result = extractResult(
+    stream([
+      toolUse('Skill', { skill: 'tddux:tddux-red' }),
+      toolUse('Skill', { name: 'tddux-tpp' }),
+      toolUse('Skill', { other: 'tddux-refactor' }),
+      toolUse('Skill', 'bare'),
+      toolUse('Skill', null),
+    ]),
+    skills,
+  );
+
+  assert.deepEqual(result.skillsInvoked, ['tddux:tddux-red', 'tddux-tpp', '{"other":"tddux-refactor"}', '"bare"', '{}']);
+  assert.deepEqual(result.skills_model_fired, { 'tddux-red': 1, 'tddux-tpp': 1, 'tddux-refactor': 1 });
+  assert.deepEqual(result.used_skills, { 'tddux-red': 1, 'tddux-tpp': 1, 'tddux-refactor': 1 });
+  assert.deepEqual(result.tool_calls, { Skill: 5 });
+});
+
+test('availability needs the name in skills or slash_commands of the init event', () => {
+  const only = (event: unknown): Readonly<Record<string, boolean>> => extractResult(stream([event]), ['tddux-red']).skills_available;
+
+  assert.deepEqual(only({ type: 'system', subtype: 'init', slash_commands: ['tddux:tddux-red'] }), { 'tddux-red': true });
+  assert.deepEqual(only({ type: 'system', subtype: 'init', skills: 'tddux-red' }), { 'tddux-red': false });
+  assert.deepEqual(only({ type: 'system', subtype: 'other', skills: ['tddux-red'] }), { 'tddux-red': false });
+  assert.deepEqual(only({ type: 'user', subtype: 'init', skills: ['tddux-red'] }), { 'tddux-red': false });
+});
+
+test('a tool_use block without a name counts toward no tool', () => {
+  const raw = stream([{ type: 'assistant', message: { content: [{ type: 'tool_use', name: '', input: {} }, { type: 'tool_use' }, 'x'] } }]);
+
+  assert.deepEqual(extractResult(raw).tool_calls, {});
+});
+
+test('matchesSkillName anchors the bare name at both ends, ignoring case', () => {
+  assert.equal(matchesSkillName('tddux:tddux-red', 'tddux-red'), true);
+  assert.equal(matchesSkillName('tddux-red', 'tddux-red'), true);
+  assert.equal(matchesSkillName('/TDDUX:TDDUX-RED now', 'tddux-red'), true);
+  assert.equal(matchesSkillName('tddux:tddux-redux', 'tddux-red'), false);
+  assert.equal(matchesSkillName('tddux:tddux-red-extra', 'tddux-red'), false);
+  assert.equal(matchesSkillName('pre-tddux-red', 'tddux-red'), false);
+  assert.equal(matchesSkillName('axb', 'a.b'), false);
+  assert.equal(matchesSkillName(null, 'null'), true);
+});
+
+test('countModelFired counts runs where a tracked skill model-fired', () => {
+  const metas = [
+    { skills_model_fired: { 'tddux-red': 1 } },
+    { skills_model_fired: { 'tddux-red': 0, 'tddux-tpp': 2 } },
+    { skills_model_fired: { 'tddux-refactor': 3 } },
+    { skills_model_fired: null },
+    {},
+  ];
+
+  assert.equal(countModelFired(metas, ['tddux-red']), 1);
+  assert.equal(countModelFired(metas, ['tddux-red', 'tddux-tpp']), 2);
+  assert.equal(countModelFired(metas), 2);
+});

@@ -25,7 +25,7 @@ import {
   hashOf,
   main,
   parseSuite,
-  readJson,
+  readSuiteJson,
   samePath,
   syntheticAnswer,
   withoutPluginDir,
@@ -115,14 +115,14 @@ test('samePath ignores the path form, and case only on Windows', () => {
   assert.equal(samePath(String.fromCharCode(0xdf), 'ss', 'win32'), false);
 });
 
-test('readJson parses a file and names the file it cannot read or parse', () => {
+test('readSuiteJson parses a file and names the file it cannot read or parse', () => {
   const dir = mkdtempSync(join(root, 'json-'));
   const missing = join(dir, 'missing.json');
   const broken = put(join(dir, 'broken.json'), '{');
 
-  assert.deepEqual(readJson(put(join(dir, 'ok.json'), '{"a":[1]}'), 'x'), { a: [1] });
-  assert.equal(failureOf(() => readJson(missing, 'the suite')), `cannot read the suite at ${missing}: ${thrownMessage(() => readFileSync(missing))}`);
-  assert.equal(failureOf(() => readJson(broken, 'the suite')), `invalid JSON in the suite at ${broken}: ${thrownMessage(() => JSON.parse('{'))}`);
+  assert.deepEqual(readSuiteJson(put(join(dir, 'ok.json'), '{"a":[1]}')), { a: [1] });
+  assert.equal(failureOf(() => readSuiteJson(missing)), `cannot read the routing suite at ${missing}: ${thrownMessage(() => readFileSync(missing))}`);
+  assert.equal(failureOf(() => readSuiteJson(broken)), `invalid JSON in the routing suite at ${broken}: ${thrownMessage(() => JSON.parse('{'))}`);
 });
 
 test('parseSuite reads the name and prompts and refuses a suite without prompts', () => {

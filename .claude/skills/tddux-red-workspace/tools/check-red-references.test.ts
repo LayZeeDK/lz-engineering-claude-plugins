@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
@@ -124,6 +124,24 @@ test("the entry prints every check line, the summary line, and exits 0", () => {
   const { status, stdout } = spawnSync(process.execPath, [entry], { encoding: "utf8", env: { ...process.env } });
 
   assert.deepEqual([status, stdout], [0, [...realLines.map(formatLine), summary(realContext, realLines)[0], ""].join("\n")]);
+});
+
+// A copy of the tools in a repository without plugins/ fails its checks, which the real tree never does.
+test("the entry over a repository without plugins prints every line, the RED summary, and exits 1", () => {
+  const repo = path.join(scratch, "copy");
+  const ws = path.join(repo, ".claude", "skills", "ws");
+
+  cpSync(import.meta.dirname, path.join(ws, "tools"), { recursive: true });
+  cpSync(path.join(workspaceRoot, "..", "..", "..", "tools", "evals", "is-main.ts"), path.join(repo, "tools", "evals", "is-main.ts"));
+  writeFileSync(path.join(repo, "tools", "evals", "package.json"), '{"type":"module"}\n');
+  writeFileSync(path.join(ws, "package.json"), '{"type":"module"}\n');
+  execFileSync("git", ["init", "-q"], { cwd: repo });
+
+  const { status, stdout } = spawnSync(process.execPath, [path.join(ws, "tools", "check-red-references.ts")], { encoding: "utf8", env: { ...process.env } });
+  const context = readContext(ws);
+  const lines = runChecks(context);
+
+  assert.deepEqual([status, stdout], [1, [...lines.map(formatLine), summary(context, lines)[0], ""].join("\n")]);
 });
 
 // An import is not a run: importing the entry prints nothing.

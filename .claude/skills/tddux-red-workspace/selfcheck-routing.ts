@@ -199,13 +199,13 @@ export function frontmatterBlock(file: string): string {
   return lines.slice(0, closeAt + 1).join('\n');
 }
 
-export function readJson(file: string, label: string): unknown {
+export function readSuiteJson(file: string): unknown {
   let raw: string;
 
   try {
     raw = fs.readFileSync(file, 'utf8');
   } catch (error) {
-    fail(`cannot read ${label} at ${file}: ${error instanceof Error ? error.message : String(error)}`);
+    fail(`cannot read the routing suite at ${file}: ${error instanceof Error ? error.message : String(error)}`);
   }
 
   try {
@@ -213,7 +213,7 @@ export function readJson(file: string, label: string): unknown {
 
     return value;
   } catch (error) {
-    fail(`invalid JSON in ${label} at ${file}: ${error instanceof Error ? error.message : String(error)}`);
+    fail(`invalid JSON in the routing suite at ${file}: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -578,7 +578,7 @@ export function main(
   declared: readonly DeclaredVariant[] = variants,
   destOf: (outName: string) => string = variantDest,
 ): void {
-  const suite = parseSuite(readJson(join(routingSuiteDir, 'suite.json'), 'the routing suite'));
+  const suite = parseSuite(readSuiteJson(join(routingSuiteDir, 'suite.json')));
   const cases = loadCorpus(corpusPath);
 
   trees.forEach(([id, root]) => {

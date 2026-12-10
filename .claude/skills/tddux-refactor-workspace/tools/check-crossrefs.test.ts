@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { checkCrossrefs, summaryLine } from './check-crossrefs.ts';
-import { type ReportLine, row, text } from './lib/report.ts';
+import { formatLine, type ReportLine, row, text } from './lib/report.ts';
 
 const repo = join(import.meta.dirname, '..', '..', '..', '..');
 const skillParts = ['plugins', 'tddux', 'skills', 'tddux-refactor'];
@@ -41,7 +41,41 @@ function copyWith(edits: Readonly<Record<string, (text: string) => string>>): st
   return copy;
 }
 
-const appendTo = (file: string, added: string): Record<string, (text: string) => string> => ({ [file]: (t) => `${t}\n${added}\n` });
+const entryParts = ['.claude', 'skills', 'ws', 'tools'];
+
+// A repository holding only the entry, tools/lib and is-main.ts, so the entry finds no references.
+function entryCopy(parent: string, entry: string): string {
+  const copy = mkdtempSync(join(parent, 'entry-'));
+  const tools = join(copy, ...entryParts);
+
+  cpSync(join(import.meta.dirname, 'lib'), join(tools, 'lib'), { recursive: true });
+  cpSync(join(import.meta.dirname, entry), join(tools, entry));
+  cpSync(join(repo, 'tools', 'evals', 'is-main.ts'), join(copy, 'tools', 'evals', 'is-main.ts'));
+  writeFileSync(join(copy, 'package.json'), '{"type":"module"}\n');
+
+  return copy;
+}
+
+// The six catalogs, in the order the scan floor names them, and the five listed sources.
+const coreCatalogs = ['refactorings-catalog', 'pattern-refactorings-catalog', 'patterns-catalog', 'extra-patterns-catalog', 'functional-catalog', 'smells'];
+const listed = [
+  [...skillParts, 'SKILL.md'],
+  [...referencesParts, 'principles.md'],
+  [...pluginReferencesParts, 'red-green-refactor.md'],
+  [...referencesParts, 'tidying.md'],
+  [...referencesParts, 'refactoring-without-tests.md'],
+];
+
+// The checked-out tree's source files: every catalog leaf below the six folders, smells.md and the five listed files.
+function sourceFileCount(): number {
+  const leaves = coreCatalogs.flatMap((name) =>
+    readdirSync(join(repo, ...referencesParts, name), { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.md') && basename(file).toLowerCase() !== 'readme.md'),
+  );
+
+  return leaves.length + 1 + listed.length;
+}
+
+const appendTo =(file: string, added: string): Record<string, (text: string) => string> => ({ [file]: (t) => `${t}\n${added}\n` });
 
 test('importing check-crossrefs.ts runs no check', () => {
   const href = JSON.stringify(pathToFileURL(join(import.meta.dirname, 'check-crossrefs.ts')).href);
@@ -54,24 +88,59 @@ test('importing check-crossrefs.ts runs no check', () => {
   assert.deepEqual([status, stdout], [0, 'undefined\n']);
 });
 
-test('the checked-out references resolve every link and every inverse pair is mutual', () => {
+// The counts move with every edit to the references, so the real-tree leg reads them from the result; the small
+// repositories below pin them.
+test('the checked-out references print the floor row and the three INFO lines, and no failure', () => {
   const { lines, counts } = checkCrossrefs(repo);
 
-  assert.deepEqual(lines.slice(0, 3), [
-    row(true, 'scan floor -- every core catalog contributes source files', ''),
-    text('Cross-reference consistency check (phase-gate; full at 07-10)'),
-    text(`  references dir: ${join(...referencesParts)}`),
+  assert.deepEqual(lines.map(formatLine), [
+    '  [PASS] scan floor -- every core catalog contributes source files',
+    'Cross-reference consistency check (phase-gate; full at 07-10)',
+    `  references dir: ${join(...referencesParts)}`,
+    `  source files: ${String(sourceFileCount())}`,
+    '',
+    `  [INFO] cross-links checked -- ${String(counts.links)} link(s), 0 unresolved`,
+    '  [INFO] self-referential links -- 0 found',
+    `  [INFO] inverse-of pairs -- ${String(counts.inverseLinks)} inverse link(s), 0 one-sided`,
+    '',
   ]);
-  assert.deepEqual([failing(lines), counts.unresolved, counts.selfRefs, counts.oneSided, lines.at(-1)], [[], 0, 0, 0, text('')]);
+  assert.deepEqual([counts.unresolved, counts.selfRefs, counts.oneSided], [0, 0, 0]);
   assert.ok(counts.links > 500, `only ${String(counts.links)} links`);
   assert.ok(counts.inverseLinks > 10, `only ${String(counts.inverseLinks)} inverse links`);
-  assert.deepEqual(lines.slice(-4), [
-    text(`  [INFO] cross-links checked -- ${String(counts.links)} link(s), 0 unresolved`),
-    text('  [INFO] self-referential links -- 0 found'),
-    text(`  [INFO] inverse-of pairs -- ${String(counts.inverseLinks)} inverse link(s), 0 one-sided`),
-    text(''),
-  ]);
   assert.equal(summaryLine(counts, 0), `SUMMARY: cross-refs GREEN -- ${String(counts.links)} link(s) resolve, ${String(counts.inverseLinks)} inverse pair-link(s) mutual, no self-refs`);
+});
+
+test('the entry prints every line and the GREEN summary, and exits 0', () => {
+  const { lines, counts } = checkCrossrefs(repo);
+  const { status, stdout } = spawnSync(process.execPath, [join(import.meta.dirname, 'check-crossrefs.ts')], { encoding: 'utf8' });
+
+  assert.deepEqual([status, stdout], [0, [...lines.map(formatLine), summaryLine(counts, 0), ''].join('\n')]);
+});
+
+test('the entry in a repository without the references prints every line and the RED summary, and exits 1', () => {
+  const copy = entryCopy(root, 'check-crossrefs.ts');
+  const { status, stdout } = spawnSync(process.execPath, [join(copy, ...entryParts, 'check-crossrefs.ts')], { encoding: 'utf8' });
+
+  assert.deepEqual(
+    [status, stdout],
+    [
+      1,
+      [
+        ...listed.map((parts) => `  [FAIL] listed source file exists -- ${join(...parts)}`),
+        `  [FAIL] scan floor -- every core catalog contributes source files -- empty: ${coreCatalogs.join(', ')}`,
+        'Cross-reference consistency check (phase-gate; full at 07-10)',
+        `  references dir: ${join(...referencesParts)}`,
+        '  source files: 0',
+        '',
+        '  [INFO] cross-links checked -- 0 link(s), 0 unresolved',
+        '  [INFO] self-referential links -- 0 found',
+        '  [INFO] inverse-of pairs -- 0 inverse link(s), 0 one-sided',
+        '',
+        'SUMMARY: cross-refs RED -- 6 check(s) FAILED (0 unresolved, 0 self-ref, 0 one-sided inverse)',
+        '',
+      ].join('\n'),
+    ],
+  );
 });
 
 test('a plain copy matches the checked-out tree', () => {

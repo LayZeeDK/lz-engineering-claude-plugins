@@ -7,7 +7,7 @@ import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { checkSmells, summaryLine } from './check-smells.ts';
-import { type ReportLine, row, text } from './lib/report.ts';
+import { formatLine, type ReportLine, row, text } from './lib/report.ts';
 
 const repo = join(import.meta.dirname, '..', '..', '..', '..');
 const referencesParts = ['plugins', 'tddux', 'skills', 'tddux-refactor', 'references'];
@@ -38,6 +38,21 @@ function copyWith(edits: Readonly<Record<string, (text: string) => string>>): st
   return copy;
 }
 
+const entryParts = ['.claude', 'skills', 'ws', 'tools'];
+
+// A repository holding only the entry, tools/lib and is-main.ts, so the entry finds no references.
+function entryCopy(parent: string, entry: string): string {
+  const copy = mkdtempSync(join(parent, 'entry-'));
+  const tools = join(copy, ...entryParts);
+
+  cpSync(join(import.meta.dirname, 'lib'), join(tools, 'lib'), { recursive: true });
+  cpSync(join(import.meta.dirname, entry), join(tools, entry));
+  cpSync(join(repo, 'tools', 'evals', 'is-main.ts'), join(copy, 'tools', 'evals', 'is-main.ts'));
+  writeFileSync(join(copy, 'package.json'), '{"type":"module"}\n');
+
+  return copy;
+}
+
 test('importing check-smells.ts runs no check', () => {
   const href = JSON.stringify(pathToFileURL(join(import.meta.dirname, 'check-smells.ts')).href);
   const { status, stdout } = spawnSync(
@@ -49,18 +64,81 @@ test('importing check-smells.ts runs no check', () => {
   assert.deepEqual([status, stdout], [0, 'undefined\n']);
 });
 
-test('the checked-out smells have every leaf, contract and index row', () => {
+const smellNames = [
+  'Mysterious Name',
+  'Duplicated Code',
+  'Long Function',
+  'Long Parameter List',
+  'Global Data',
+  'Mutable Data',
+  'Divergent Change',
+  'Shotgun Surgery',
+  'Feature Envy',
+  'Data Clumps',
+  'Primitive Obsession',
+  'Repeated Switches',
+  'Loops',
+  'Lazy Element',
+  'Speculative Generality',
+  'Temporary Field',
+  'Message Chains',
+  'Middle Man',
+  'Insider Trading',
+  'Large Class',
+  'Alternative Classes with Different Interfaces',
+  'Data Class',
+  'Refused Bequest',
+  'Comments',
+];
+const patternDirected = ['Conditional Complexity', 'Indecent Exposure', 'Combinatorial Explosion', 'Oddball Solution'];
+
+test('the checked-out smells print a PASS row for every smell, pattern-directed smell and index check', () => {
   const { lines, present } = checkSmells(repo);
 
-  assert.deepEqual(lines.slice(0, 4), [
-    text('FWL-02 smell taxonomy check (smell-leaf model)'),
-    text(`  smells dir: ${smellsDir}`),
-    text('  smell leaves found: 28'),
-    text(''),
+  assert.deepEqual(lines.map(formatLine), [
+    'FWL-02 smell taxonomy check (smell-leaf model)',
+    `  smells dir: ${smellsDir}`,
+    '  smell leaves found: 28',
+    '',
+    ...smellNames.map((name) => `  [PASS] ${name}`),
+    ...patternDirected.map((name) => `  [PASS] pattern-directed smell ${name}`),
+    `  [PASS] ${cueLabel}`,
+    '  [PASS] smells.md links all 24 smell leaves',
+    '',
   ]);
-  assert.deepEqual(lines.slice(-3), [row(true, cueLabel, ''), row(true, 'smells.md links all 24 smell leaves', ''), text('')]);
-  assert.deepEqual([failing(lines), lines.length, present], [[], 35, 24]);
+  assert.equal(present, 24);
   assert.equal(summaryLine(present, 0), 'SUMMARY: FWL-02 GREEN -- 24/24 smell leaves with contract + navigation index');
+});
+
+test('the entry prints every line and the GREEN summary, and exits 0', () => {
+  const { lines, present } = checkSmells(repo);
+  const { status, stdout } = spawnSync(process.execPath, [join(import.meta.dirname, 'check-smells.ts')], { encoding: 'utf8' });
+
+  assert.deepEqual([status, stdout], [0, [...lines.map(formatLine), summaryLine(present, 0), ''].join('\n')]);
+});
+
+test('the entry in a repository without the references prints every line and the RED summary, and exits 1', () => {
+  const copy = entryCopy(root, 'check-smells.ts');
+  const { status, stdout } = spawnSync(process.execPath, [join(copy, ...entryParts, 'check-smells.ts')], { encoding: 'utf8' });
+
+  assert.deepEqual(
+    [status, stdout],
+    [
+      1,
+      [
+        'FWL-02 smell taxonomy check (smell-leaf model)',
+        `  smells dir: ${smellsDir}`,
+        '  smell leaves found: 0',
+        '',
+        ...smellNames.map((name) => `  [FAIL] ${name} -- 0 leaves found`),
+        ...patternDirected.map((name) => `  [FAIL] pattern-directed smell ${name} -- 0 leaves (expected exactly 1)`),
+        '  [FAIL] smells.md index exists -- not found',
+        '',
+        'SUMMARY: FWL-02 RED -- 0/24 smell leaves, 29 check(s) FAILED',
+        '',
+      ].join('\n'),
+    ],
+  );
 });
 
 test('summaryLine gives the RED line when a check failed', () => {

@@ -7,7 +7,7 @@ import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { checkFunctional, summaryLine } from './check-functional.ts';
-import { type ReportLine, row, text } from './lib/report.ts';
+import { formatLine, type ReportLine, row, text } from './lib/report.ts';
 
 const repo = join(import.meta.dirname, '..', '..', '..', '..');
 const referencesParts = ['plugins', 'tddux', 'skills', 'tddux-refactor', 'references'];
@@ -38,7 +38,22 @@ function copyWith(edits: Readonly<Record<string, (text: string) => string>>): st
   return copy;
 }
 
-const failingOf = (edits: Readonly<Record<string, (text: string) => string>>): ReportLine[] => failing(checkFunctional(copyWith(edits)).lines);
+const entryParts = ['.claude', 'skills', 'ws', 'tools'];
+
+// A repository holding only the entry, tools/lib and is-main.ts, so the entry finds no references.
+function entryCopy(parent: string, entry: string): string {
+  const copy = mkdtempSync(join(parent, 'entry-'));
+  const tools = join(copy, ...entryParts);
+
+  cpSync(join(import.meta.dirname, 'lib'), join(tools, 'lib'), { recursive: true });
+  cpSync(join(import.meta.dirname, entry), join(tools, entry));
+  cpSync(join(repo, 'tools', 'evals', 'is-main.ts'), join(copy, 'tools', 'evals', 'is-main.ts'));
+  writeFileSync(join(copy, 'package.json'), '{"type":"module"}\n');
+
+  return copy;
+}
+
+const failingOf =(edits: Readonly<Record<string, (text: string) => string>>): ReportLine[] => failing(checkFunctional(copyWith(edits)).lines);
 
 test('importing check-functional.ts runs no check', () => {
   const href = JSON.stringify(pathToFileURL(join(import.meta.dirname, 'check-functional.ts')).href);
@@ -51,21 +66,171 @@ test('importing check-functional.ts runs no check', () => {
   assert.deepEqual([status, stdout], [0, 'undefined\n']);
 });
 
-test('the checked-out catalog has all 19 idioms, 55 OO links and every note', () => {
-  const { lines, present } = checkFunctional(repo);
+const idiomNames = [
+  'First-Class Function',
+  'Thunk and Lazy Value',
+  'Function Composition',
+  'Discriminated Union and Fold',
+  'Reducer and Store',
+  'Observer Callbacks',
+  'Generator',
+  'Module Namespace',
+  'Factory Function',
+  'Memoization and Interning',
+  'Immutable Snapshot',
+  'Structural Clone',
+  'Branded Type',
+  'Option and Either',
+  'Functor and Monad',
+  'Lens and Optics',
+  'Currying and Partial Application',
+  'Transducers',
+  'Normalized Store',
+];
 
-  assert.deepEqual(lines.slice(0, 5), [
-    text('FUN-01..04 functional-catalog completeness + per-leaf contract check (19-idiom scope, C1-C7)'),
-    text(`  catalog dir: ${catalog}`),
-    text('  leaf files found: 19'),
-    text(''),
-    row(true, 'First-Class Function', ''),
-  ]);
-  assert.ok(lines.some((line) => line.kind === 'row' && line.label === 'patterns-catalog/command.md -> thunk-and-lazy-value#command'));
-  assert.deepEqual([failing(lines), lines.length, lines.at(-1), present], [[], 99, text('  [INFO] OO leaves checked for Functional alternative: -- 55 (expected 55)'), 19]);
+// Each OO leaf and the idiom anchor its Functional alternative line links.
+const ooLinks = [
+  'patterns-catalog/abstract-factory.md -> factory-function#abstract-factory',
+  'patterns-catalog/adapter.md -> first-class-function#adapter',
+  'patterns-catalog/bridge.md -> first-class-function#bridge',
+  'patterns-catalog/builder.md -> function-composition#builder',
+  'patterns-catalog/chain-of-responsibility.md -> function-composition#chain-of-responsibility',
+  'patterns-catalog/command.md -> thunk-and-lazy-value#command',
+  'patterns-catalog/composite.md -> discriminated-union-and-fold#composite',
+  'patterns-catalog/decorator.md -> function-composition#decorator',
+  'patterns-catalog/facade.md -> module-namespace#facade',
+  'patterns-catalog/factory-method.md -> factory-function#factory-method',
+  'patterns-catalog/flyweight.md -> memoization-and-interning#memoization-and-interning',
+  'patterns-catalog/interpreter.md -> discriminated-union-and-fold#interpreter',
+  'patterns-catalog/iterator.md -> generator#generator',
+  'patterns-catalog/mediator.md -> reducer-and-store#reducer-and-store',
+  'patterns-catalog/memento.md -> immutable-snapshot#immutable-snapshot',
+  'patterns-catalog/observer.md -> observer-callbacks#observer-callbacks',
+  'patterns-catalog/prototype.md -> structural-clone#structural-clone',
+  'patterns-catalog/proxy.md -> thunk-and-lazy-value#proxy',
+  'patterns-catalog/singleton.md -> module-namespace#singleton',
+  'patterns-catalog/state.md -> discriminated-union-and-fold#state',
+  'patterns-catalog/strategy.md -> first-class-function#strategy',
+  'patterns-catalog/template-method.md -> function-composition#template-method',
+  'patterns-catalog/visitor.md -> discriminated-union-and-fold#visitor',
+  'pattern-refactorings-catalog/chain-constructors.md -> factory-function#factory',
+  'pattern-refactorings-catalog/compose-method.md -> function-composition#composed-method',
+  'pattern-refactorings-catalog/encapsulate-classes-with-factory.md -> factory-function#factory',
+  'pattern-refactorings-catalog/encapsulate-composite-with-builder.md -> function-composition#builder',
+  'pattern-refactorings-catalog/extract-adapter.md -> first-class-function#adapter',
+  'pattern-refactorings-catalog/extract-composite.md -> discriminated-union-and-fold#composite',
+  'pattern-refactorings-catalog/extract-parameter.md -> currying-and-partial-application#currying-and-partial-application',
+  'pattern-refactorings-catalog/form-template-method.md -> function-composition#template-method',
+  'pattern-refactorings-catalog/inline-singleton.md -> module-namespace#singleton',
+  'pattern-refactorings-catalog/introduce-null-object.md -> option-and-either#option-and-either',
+  'pattern-refactorings-catalog/introduce-polymorphic-creation-with-factory-method.md -> factory-function#factory-method',
+  'pattern-refactorings-catalog/limit-instantiation-with-singleton.md -> module-namespace#singleton',
+  'pattern-refactorings-catalog/move-accumulation-to-collecting-parameter.md -> function-composition#collecting-parameter',
+  'pattern-refactorings-catalog/move-accumulation-to-visitor.md -> discriminated-union-and-fold#visitor',
+  'pattern-refactorings-catalog/move-creation-knowledge-to-factory.md -> factory-function#factory',
+  'pattern-refactorings-catalog/move-embellishment-to-decorator.md -> function-composition#decorator',
+  'pattern-refactorings-catalog/replace-conditional-dispatcher-with-command.md -> thunk-and-lazy-value#command',
+  'pattern-refactorings-catalog/replace-conditional-logic-with-strategy.md -> first-class-function#strategy',
+  'pattern-refactorings-catalog/replace-constructors-with-creation-methods.md -> factory-function#creation-method',
+  'pattern-refactorings-catalog/replace-hard-coded-notifications-with-observer.md -> observer-callbacks#observer-callbacks',
+  'pattern-refactorings-catalog/replace-implicit-language-with-interpreter.md -> discriminated-union-and-fold#interpreter',
+  'pattern-refactorings-catalog/replace-implicit-tree-with-composite.md -> discriminated-union-and-fold#composite',
+  'pattern-refactorings-catalog/replace-one-many-distinctions-with-composite.md -> discriminated-union-and-fold#composite',
+  'pattern-refactorings-catalog/replace-state-altering-conditionals-with-state.md -> discriminated-union-and-fold#state',
+  'pattern-refactorings-catalog/replace-type-code-with-class.md -> branded-type#branded-type',
+  'pattern-refactorings-catalog/unify-interfaces-with-adapter.md -> first-class-function#adapter',
+  'pattern-refactorings-catalog/unify-interfaces.md -> first-class-function#adapter',
+  'extra-patterns-catalog/collecting-parameter.md -> function-composition#collecting-parameter',
+  'extra-patterns-catalog/composed-method.md -> function-composition#composed-method',
+  'extra-patterns-catalog/creation-method.md -> factory-function#creation-method',
+  'extra-patterns-catalog/factory.md -> factory-function#factory',
+  'extra-patterns-catalog/null-object.md -> option-and-either#option-and-either',
+];
+
+const noteNames = [
+  'Change Reference to Value',
+  'Remove Setting Method',
+  'Replace Superclass with Delegate',
+  'Pull Up Method',
+  'Push Down Method',
+  'Pull Up Field',
+  'Push Down Field',
+  'Pull Up Constructor Body',
+  'Extract Superclass',
+  'Collapse Hierarchy',
+  'Remove Subclass',
+  'Move Field',
+  'Encapsulate Variable',
+  'Encapsulate Collection',
+];
+
+const c4Heading = 'C4 -- Functional alternative: line on the 55 OO leaves (23 gof + 27 kerievsky + 5 extra)';
+
+test('the checked-out catalog prints a PASS row for every idiom, OO link and note', () => {
+  const { lines, present } = checkFunctional(repo);
+  const printed = lines.map(formatLine);
+  const ooStart = printed.indexOf(c4Heading) + 1;
+
+  // The OO rows follow directory order, which differs between file systems, so they are compared sorted.
+  assert.deepEqual(
+    [...printed.slice(0, ooStart), ...printed.slice(ooStart, ooStart + ooLinks.length).sort(), ...printed.slice(ooStart + ooLinks.length)],
+    [
+      'FUN-01..04 functional-catalog completeness + per-leaf contract check (19-idiom scope, C1-C7)',
+      `  catalog dir: ${catalog}`,
+      '  leaf files found: 19',
+      '',
+      ...idiomNames.map((name) => `  [PASS] ${name}`),
+      '',
+      c4Heading,
+      ...ooLinks.map((link) => `  [PASS] ${link}`).sort(),
+      `  [PASS] ${countLabel}`,
+      '',
+      'C7 -- Fowler moot / data-modeling / light items are one-line README notes (no leaf link)',
+      ...noteNames.map((name) => `  [PASS] note: ${name}`),
+      '',
+      '  [INFO] OO leaves checked for Functional alternative: -- 55 (expected 55)',
+    ],
+  );
+  assert.equal(present, 19);
   assert.equal(
     summaryLine(present, 0),
     'SUMMARY: FUN GREEN -- 19/19 idiom leaves present with template + Correspondence + bidirectional Functional alternative + selector-mirror',
+  );
+});
+
+test('the entry prints every line and the GREEN summary, and exits 0', () => {
+  const { lines, present } = checkFunctional(repo);
+  const { status, stdout } = spawnSync(process.execPath, [join(import.meta.dirname, 'check-functional.ts')], { encoding: 'utf8' });
+
+  assert.deepEqual([status, stdout], [0, [...lines.map(formatLine), summaryLine(present, 0), ''].join('\n')]);
+});
+
+test('the entry in a repository without the references prints every line and the RED summary, and exits 1', () => {
+  const copy = entryCopy(root, 'check-functional.ts');
+  const { status, stdout } = spawnSync(process.execPath, [join(copy, ...entryParts, 'check-functional.ts')], { encoding: 'utf8' });
+
+  assert.deepEqual(
+    [status, stdout],
+    [
+      1,
+      [
+        'FUN-01..04 functional-catalog completeness + per-leaf contract check (19-idiom scope, C1-C7)',
+        `  catalog dir: ${catalog}`,
+        '  leaf files found: 0',
+        '',
+        ...idiomNames.map((name) => `  [FAIL] ${name} -- 0 leaves found`),
+        '',
+        c4Heading,
+        `  [FAIL] ${countLabel} -- found 0`,
+        '',
+        'C7 -- Fowler moot / data-modeling / light items are one-line README notes (no leaf link)',
+        ...noteNames.map((name) => `  [FAIL] note: ${name} -- no README note row`),
+        '',
+        '  [INFO] OO leaves checked for Functional alternative: -- 0 (expected 55)',
+        'SUMMARY: FUN RED -- 0/19 present, 34 check(s) FAILED (instrument-first RED baseline by design pre-content)',
+        '',
+      ].join('\n'),
+    ],
   );
 });
 

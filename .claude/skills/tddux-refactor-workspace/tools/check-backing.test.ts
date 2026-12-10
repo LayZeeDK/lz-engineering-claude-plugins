@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { checkBacking, summaryLine } from './check-backing.ts';
-import { type ReportLine, row, text } from './lib/report.ts';
+import { formatLine, type ReportLine, row } from './lib/report.ts';
 
 const repo = join(import.meta.dirname, '..', '..', '..', '..');
 const referencesParts = ['plugins', 'tddux', 'skills', 'tddux-refactor', 'references'];
@@ -49,6 +49,21 @@ function copyWith(edits: Readonly<Record<string, ((text: string) => string) | nu
   return copy;
 }
 
+const entryParts = ['.claude', 'skills', 'ws', 'tools'];
+
+// A repository holding only the entry, tools/lib and is-main.ts, so the entry finds no references.
+function entryCopy(parent: string, entry: string): string {
+  const copy = mkdtempSync(join(parent, 'entry-'));
+  const tools = join(copy, ...entryParts);
+
+  cpSync(join(import.meta.dirname, 'lib'), join(tools, 'lib'), { recursive: true });
+  cpSync(join(import.meta.dirname, entry), join(tools, entry));
+  cpSync(join(repo, 'tools', 'evals', 'is-main.ts'), join(copy, 'tools', 'evals', 'is-main.ts'));
+  writeFileSync(join(copy, 'package.json'), '{"type":"module"}\n');
+
+  return copy;
+}
+
 test('importing check-backing.ts runs no check', () => {
   const href = JSON.stringify(pathToFileURL(join(import.meta.dirname, 'check-backing.ts')).href);
   const { status, stdout } = spawnSync(
@@ -60,17 +75,72 @@ test('importing check-backing.ts runs no check', () => {
   assert.deepEqual([status, stdout], [0, 'undefined\n']);
 });
 
-test('the checked-out backing references have every topic and no scaffold phrase', () => {
+const header = [
+  'PRIN-01/02/03 principle-backing topic + shape check',
+  `  references dir: ${join(...referencesParts)}`,
+  `  plugin-wide references dir: ${join(...pluginReferencesParts)}`,
+  '',
+];
+
+test('the checked-out backing references print a PASS row for every topic and scaffold check', () => {
   const { lines, present } = checkBacking(repo);
 
-  assert.deepEqual(lines.slice(0, 4), [
-    text('PRIN-01/02/03 principle-backing topic + shape check'),
-    text(`  references dir: ${join(...referencesParts)}`),
-    text(`  plugin-wide references dir: ${join(...pluginReferencesParts)}`),
-    text(''),
+  assert.deepEqual(lines.map(formatLine), [
+    ...header,
+    '  [PASS] red-green-refactor.md: red-green-refactor cycle',
+    '  [PASS] red-green-refactor.md: the two rules',
+    '  [PASS] red-green-refactor.md: Fake It',
+    '  [PASS] red-green-refactor.md: Triangulate',
+    '  [PASS] red-green-refactor.md: Obvious Implementation',
+    '  [PASS] red-green-refactor.md: tddux-tpp seam',
+    '  [PASS] red-green-refactor.md: no scaffold phrase',
+    '  [PASS] tidying.md: structural change',
+    '  [PASS] tidying.md: behavioral change',
+    '  [PASS] tidying.md: coupling',
+    '  [PASS] tidying.md: cohesion',
+    '  [PASS] tidying.md: options',
+    '  [PASS] tidying.md: >=1 refactorings-catalog cross-link',
+    '  [PASS] tidying.md: no scaffold phrase',
+    '  [PASS] refactoring-without-tests.md: seams',
+    '  [PASS] refactoring-without-tests.md: characterization test',
+    '  [PASS] refactoring-without-tests.md: the change algorithm',
+    '  [PASS] refactoring-without-tests.md: Sprout Method/Class',
+    '  [PASS] refactoring-without-tests.md: Wrap Method/Class',
+    '  [PASS] refactoring-without-tests.md: Subclass and Override',
+    '  [PASS] refactoring-without-tests.md: Extract Interface',
+    '  [PASS] refactoring-without-tests.md: no scaffold phrase',
+    '',
   ]);
-  assert.deepEqual([failing(lines), lines.length, lines.at(-1), present], [[], 27, text(''), 3]);
+  assert.equal(present, 3);
   assert.equal(summaryLine(present, 0), 'SUMMARY: PRIN-01/02/03 backing GREEN -- 3/3 references authored with core topics');
+});
+
+test('the entry prints every line and the GREEN summary, and exits 0', () => {
+  const { lines, present } = checkBacking(repo);
+  const { status, stdout } = spawnSync(process.execPath, [join(import.meta.dirname, 'check-backing.ts')], { encoding: 'utf8' });
+
+  assert.deepEqual([status, stdout], [0, [...lines.map(formatLine), summaryLine(present, 0), ''].join('\n')]);
+});
+
+test('the entry in a repository without the references prints every line and the RED summary, and exits 1', () => {
+  const copy = entryCopy(root, 'check-backing.ts');
+  const { status, stdout } = spawnSync(process.execPath, [join(copy, ...entryParts, 'check-backing.ts')], { encoding: 'utf8' });
+
+  assert.deepEqual(
+    [status, stdout],
+    [
+      1,
+      [
+        ...header,
+        '  [FAIL] red-green-refactor.md exists -- not found',
+        '  [FAIL] tidying.md exists -- not found',
+        '  [FAIL] refactoring-without-tests.md exists -- not found',
+        '',
+        'SUMMARY: PRIN-01/02/03 backing RED -- 0/3 references present, 3 check(s) FAILED (instrument-first RED baseline by design pre-content)',
+        '',
+      ].join('\n'),
+    ],
+  );
 });
 
 test('summaryLine gives the RED line when a check failed', () => {

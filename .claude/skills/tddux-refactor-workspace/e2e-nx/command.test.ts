@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 
 import { forcingDir, mattpocockDir, pluginDir, treatmentDir, variantBDir, variantCDir } from './arms.ts';
 import type { Arm } from './arms.ts';
@@ -184,6 +186,59 @@ test('resolveClaude throws when nothing is found and PATH is unset', () => {
   assert.throws(() => resolveClaude({}, 'linux'), { message: "could not resolve a native 'claude.exe'; set CLAUDE_BIN to its full path" });
 });
 
+test('resolveClaude needs a shim on PATH before it looks for the claude.exe the shim wraps', () => {
+  const dir = tempDir();
+  const realExe = join(dir, 'node_modules', '@anthropic-ai', 'claude-code', 'bin', 'claude.exe');
+
+  mkdirSync(join(realExe, '..'), { recursive: true });
+  writeFileSync(realExe, '');
+  assert.throws(() => resolveClaude({ PATH: dir }, 'win32'), {
+    message: "could not resolve a native 'claude.exe'; set CLAUDE_BIN to its full path",
+  });
+});
+
+test('resolveClaude with PATH unset looks in the working folder', () => {
+  const dir = tempDir();
+  const before = process.cwd();
+
+  writeFileSync(join(dir, 'claude'), '');
+  process.chdir(dir);
+
+  try {
+    assert.equal(resolveClaude({}, 'linux'), 'claude');
+  } finally {
+    process.chdir(before);
+  }
+});
+
+// The values a run records come from the environment when the module loads, so a fresh process reads them.
+function loadedValues(env: NodeJS.ProcessEnv): unknown {
+  const script = [
+    `const arms = await import(${JSON.stringify(pathToFileURL(join(import.meta.dirname, 'arms.ts')).href)});`,
+    `const command = await import(${JSON.stringify(pathToFileURL(join(import.meta.dirname, 'command.ts')).href)});`,
+    'console.log(JSON.stringify([command.model, command.effort, arms.mattpocockDir]));',
+  ].join('\n');
+  const { status, stdout, stderr } = spawnSync(process.execPath, ['--input-type=module', '--eval', script], { encoding: 'utf8', env });
+
+  assert.equal(status, 0, stderr);
+
+  return JSON.parse(stdout);
+}
+
+test('E2E_MODEL, E2E_EFFORT and MATTPOCOCK_DIR replace the pinned model, effort and code-review tree', () => {
+  const env: NodeJS.ProcessEnv = { ...process.env };
+
+  ['E2E_MODEL', 'E2E_EFFORT', 'MATTPOCOCK_DIR'].forEach((key) => {
+    delete env[key];
+  });
+  assert.deepEqual(loadedValues(env), [
+    'claude-opus-5',
+    'high',
+    join(homedir(), '.claude', 'plugins', 'cache', 'mattpocock', 'mattpocock-skills', '1.2.0'),
+  ]);
+  assert.deepEqual(loadedValues({ ...env, E2E_MODEL: 'm-env', E2E_EFFORT: 'e-env', MATTPOCOCK_DIR: 'd-env' }), ['m-env', 'e-env', 'd-env']);
+});
+
 test('skillFlag names the baseline, the legacy scalars, a model-fired skill, a forced run and availability', () => {
   assert.equal(skillFlag({ arm: 'no_skill', skills_model_fired: { 'tddux-red': 1 } }), 'baseline');
   assert.equal(skillFlag({ arm: 'with_skill', used_refactor: true, used_tpp: true }), 'used: tddux-refactor+tddux-tpp');
@@ -202,4 +257,15 @@ test('skillFlag names the baseline, the legacy scalars, a model-fired skill, a f
   );
   assert.equal(skillFlag({ arm: 'with_skill', skills_available: available, skills_model_fired: {} }), 'available: tddux-red, not model-fired');
   assert.equal(skillFlag({ arm: 'with_skill', skills_available: { 'tddux-red': false } }), 'skill NOT available');
+});
+
+test('skillFlag counts one call as fired and joins several skills with +', () => {
+  const available = { 'tddux-red': true, 'tddux-tpp': true };
+
+  assert.equal(skillFlag({ arm: 'with_skill', skills_available: available, skills_model_fired: { 'tddux-red': 1 } }), 'model-fired: tddux-red');
+  assert.equal(
+    skillFlag({ arm: 'with_skill', skills_available: available, skills_model_fired: { 'tddux-red': 1, 'tddux-tpp': 3 } }),
+    'model-fired: tddux-red+tddux-tpp',
+  );
+  assert.equal(skillFlag({ arm: 'with_skill', skills_available: available, skills_model_fired: {} }), 'available: tddux-red+tddux-tpp, not model-fired');
 });

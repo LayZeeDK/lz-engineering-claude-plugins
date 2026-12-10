@@ -55,9 +55,9 @@ export function resolveClaude(env: NodeJS.ProcessEnv = process.env, platform: No
 
       return fs.existsSync(realExe) ? realExe : null;
     })
-    .find((full) => full !== null);
+    .find((full): full is string => full !== null);
 
-  if (found === undefined || found === null) {
+  if (found === undefined) {
     throw new Error("could not resolve a native 'claude.exe'; set CLAUDE_BIN to its full path");
   }
 

@@ -97,6 +97,7 @@ export function parseArgs(argv: readonly string[]): Args | ArgsError {
   }
 
   // The code-review prompt's fixed point is the synthetic empty-root SHA; without --synthetic-base there is none.
+  // Stryker disable next-line MethodExpression: every token expands to one arm or to a group with no codeReview arm, so some and every agree
   if (!syntheticBase && expandArms(arm).some((name) => arms[name].prompt === 'codeReview')) {
     return {
       error: `--arm ${arm} requires --synthetic-base (code-review needs a synthetic empty-root diff baseline as its fixed point)`,

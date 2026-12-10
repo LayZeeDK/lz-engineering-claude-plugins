@@ -179,6 +179,33 @@ test('a wrong file name, a missing ts fence and a scaffold phrase each fail', ()
   ]);
 });
 
+const contractHeading = /^## (Intent|Applicability|Consequences|Example|Related patterns)$/gm;
+
+test('a section after other text or with a longer name fails, and only a matching Applicability line needs a README row', () => {
+  const { lines } = checkExtraPatterns(
+    copyWith({
+      'factory.md': (t) => t.replace(contractHeading, 'x ## $1\n## $1s'),
+      'README.md': (t) => t.replace(/^.*\(factory\.md\).*\r?\n/m, ''),
+    }),
+  );
+
+  assert.deepEqual(failing(lines), [
+    row(false, 'Factory', 'missing: ## Intent; ## Applicability; ## Consequences; ## Example; ## Related patterns; ts fence in ## Example'),
+  ]);
+});
+
+test('extra whitespace around a section name passes, and the first Applicability line is read whole and trimmed', () => {
+  const { lines } = checkExtraPatterns(
+    copyWith({
+      'null-object.md': (t) => t.replace(contractHeading, '##  $1  ').replace(/^(##  Applicability  \n+)(\S)/m, '$1. $2'),
+      'creation-method.md': (t) => t.replace(/^(## Applicability\n+.*)$/m, '$1  '),
+      'README.md': (t) => `${t}\n| [Creation Method](creation-method.md) | listed again |\n`,
+    }),
+  );
+
+  assert.deepEqual(failing(lines), [row(false, 'Null Object', 'missing: Applicability first line not mirrored in README row')]);
+});
+
 test('a missing catalog folder fails every name', () => {
   const { lines, present } = checkExtraPatterns(mkdtempSync(join(root, 'empty-')));
 

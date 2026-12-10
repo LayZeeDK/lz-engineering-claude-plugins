@@ -23,7 +23,7 @@ import { sectionBody } from "./lib/section-body.ts";
 
 // The 5 extra patterns: non-GoF-23 patterns Kerievsky documents with pattern-grade material. Flat set (no family
 // grouping).
-const names = [
+export const names = [
   "Null Object",
   "Factory",
   "Creation Method",
@@ -81,13 +81,14 @@ const missingParts = (name: string, leaf: Leaf, readmeRows: ReadonlyMap<string, 
 
   const conseqBody = sectionBody(leaf.text, "Consequences");
 
-  if (conseqBody !== null && !conseqBody.split(/\r?\n/).some((l) => l.trim().length > 0)) {
+  if (conseqBody !== null && conseqBody.trim() === "") {
     missing.push("## Consequences empty (needs >=1 content line)");
   }
 
   scaffoldPatterns.filter((re) => re.test(leaf.text)).forEach((re) => missing.push(`scaffolding phrase ${String(re)}`));
 
-  const selector = /^##\s+Applicability\s*$\r?\n+([^\r\n]+)/m.exec(leaf.text)?.[1]?.trim() ?? "";
+  // The whitespace run before the line break also takes any blank lines, so the capture is the first non-blank line.
+  const selector = /^##\s+Applicability\s*\n([^\r\n]+)/m.exec(leaf.text)?.[1]?.trim() ?? "";
 
   if (selector !== "") {
     const rowLines = readmeRows.get(expectedSlug) ?? [];

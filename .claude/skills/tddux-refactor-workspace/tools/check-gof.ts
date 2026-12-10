@@ -67,7 +67,7 @@ const families = [
   ["Behavioral", behavioral],
 ] as const;
 
-const names: readonly string[] = [...creational, ...structural, ...behavioral];
+export const names: readonly string[] = [...creational, ...structural, ...behavioral];
 const expected = 23;
 
 // For exactly these 3 leaves, the exact Kerievsky Away back-link string must appear in the leaf body (presence
@@ -126,7 +126,7 @@ const missingParts = (name: string, leaf: Leaf, readmeRows: ReadonlyMap<string, 
 
   const conseqBody = sectionBody(leaf.text, "Consequences");
 
-  if (conseqBody !== null && !conseqBody.split(/\r?\n/).some((l) => l.trim().length > 0)) {
+  if (conseqBody !== null && conseqBody.trim() === "") {
     missing.push("## Consequences empty (needs >=1 content line)");
   }
 
@@ -142,7 +142,8 @@ const missingParts = (name: string, leaf: Leaf, readmeRows: ReadonlyMap<string, 
 
   scaffoldPatterns.filter((re) => re.test(leaf.text)).forEach((re) => missing.push(`scaffolding phrase ${String(re)}`));
 
-  const selector = /^##\s+Applicability\s*$\r?\n+([^\r\n]+)/m.exec(leaf.text)?.[1]?.trim() ?? "";
+  // The whitespace run before the line break also takes any blank lines, so the capture is the first non-blank line.
+  const selector = /^##\s+Applicability\s*\n([^\r\n]+)/m.exec(leaf.text)?.[1]?.trim() ?? "";
 
   if (selector !== "") {
     const rowLines = readmeRows.get(expectedSlug) ?? [];
@@ -192,7 +193,7 @@ export function checkGof(repoRoot: string): GofResult {
     leaf.name !== null && !canonical.has(leaf.name) ? [row(false, `unknown leaf heading: ${leaf.name}`, leaf.file)] : [],
   );
   const familyRows = families.map(([family]) =>
-    row(new RegExp(`^##\\s+.*\\b${family}\\b`, "m").test(readmeText ?? ""), `README family heading: ${family}`, ""),
+    row(readmeText !== null && new RegExp(`^##\\s+.*\\b${family}\\b`, "m").test(readmeText), `README family heading: ${family}`, ""),
   );
 
   return {

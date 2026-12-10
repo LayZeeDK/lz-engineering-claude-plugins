@@ -83,6 +83,14 @@ test('a longer closing run closes the fence', () => {
   assert.deepEqual(collectH1Lines(['```', '# inside', '`````', '# outside'].join('\n')), ['# outside']);
 });
 
+test('a closing run with trailing spaces closes the fence', () => {
+  assert.deepEqual(collectH1Lines(['```', '# inside', '```  ', '# outside'].join('\n')), ['# outside']);
+});
+
+test('a run after other text, or before a lone carriage return, opens no fence', () => {
+  assert.deepEqual(collectH1Lines(['x ```', '# one', '```\rx', '# two'].join('\n')), ['# one', '# two']);
+});
+
 test('a ## line, a # without text and a #word are no H1', () => {
   assert.deepEqual(collectH1Lines(['## Section', '#', '# ', '#word', ' # indented'].join('\n')), []);
 });
@@ -195,6 +203,21 @@ test('readLeaves keeps a heading without a tag whole and passes skipWalkthrough 
   assert.equal(readLeaves(repo, repo).length, 2);
 });
 
+test('readLeaves strips a bracketed tag only at the end of the heading', () => {
+  const repo = mkdtempSync(join(root, 'repo-'));
+
+  writeFileSync(join(repo, 'a.md'), '# A [x] B\n');
+  writeFileSync(join(repo, 'b.md'), '# B [x]yz\n');
+  writeFileSync(join(repo, 'c.md'), '#\tC [x]\n');
+
+  assert.deepEqual(
+    readLeaves(repo, repo)
+      .map((leaf) => leaf.name)
+      .toSorted(),
+    ['A [x] B', 'B [x]yz', 'C'],
+  );
+});
+
 test('each named link pattern matches its own link form and not the forms of the others', () => {
   const line = '[p](plain.md) [a](anchored.md#a-b-1) [r](./relative.md) [w](wide.md#Wide_Anchor) [n](-bad.md)';
 
@@ -225,9 +248,9 @@ test('readmeRowsBySlug maps each linked slug to every README line that links it'
 });
 
 test('headingAnchors gives the GitHub slug of each heading and numbers a repeated one', () => {
-  const text = ['# What (and why)?', '## Setup', 'text', '## Setup', '### Setup ###', '#word', '####### Seven', '  ## Indented'].join('\r\n');
+  const text = ['# What (and why)?', '## Setup', 'text', '## Setup', '### Setup ###', '#word', '####### Seven', '  ## Indented', '##  Spaced'].join('\r\n');
 
-  assert.deepEqual([...headingAnchors(text)], ['what-and-why', 'setup', 'setup-1', 'setup-2']);
+  assert.deepEqual([...headingAnchors(text)], ['what-and-why', 'setup', 'setup-1', 'setup-2', 'spaced']);
 });
 
 test('anchorsOf reads a file once, so a second call after the file is deleted still answers', () => {

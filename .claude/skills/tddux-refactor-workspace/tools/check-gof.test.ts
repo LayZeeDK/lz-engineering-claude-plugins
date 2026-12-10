@@ -223,6 +223,41 @@ test('a wrong file name, a missing ts fence and a scaffold phrase each fail', ()
   ]);
 });
 
+const contractHeading = /^## (Intent|Applicability|Consequences|Example|Related patterns)$/gm;
+
+test('a section after other text or with a longer name fails, and only a matching Applicability line needs a README row', () => {
+  const { lines } = checkGof(
+    copyWith({
+      'adapter.md': (t) => t.replace(contractHeading, 'x ## $1\n## $1s'),
+      'README.md': (t) => t.replace(/^.*\(adapter\.md\).*\r?\n/m, ''),
+    }),
+  );
+
+  assert.deepEqual(failing(lines), [
+    row(false, '[Structural] Adapter', 'missing: ## Intent; ## Applicability; ## Consequences; ## Example; ## Related patterns; ts fence in ## Example'),
+  ]);
+});
+
+test('extra whitespace around a section name passes, and the first Applicability line is read whole and trimmed', () => {
+  const { lines } = checkGof(
+    copyWith({
+      'bridge.md': (t) => t.replace(contractHeading, '##  $1  ').replace(/^(##  Applicability  \n+)(\S)/m, '$1. $2'),
+      'composite.md': (t) =>
+        t
+          .replace(/^(## Applicability\n+.*)$/m, '$1  ')
+          .replace('encapsulate-composite-with-builder.md#encapsulate-composite-with-builder', 'encapsulate-composite-with-builder.md'),
+      'iterator.md': (t) => t.replace('move-accumulation-to-visitor.md#move-accumulation-to-visitor', 'move-accumulation-to-visitor.md'),
+      'README.md': (t) => `${t}\n| [Composite](composite.md) | listed again |\n`,
+    }),
+  );
+
+  assert.deepEqual(failing(lines), [
+    row(false, '[Structural] Bridge', 'missing: Applicability first line not mirrored in README row'),
+    row(false, '[Structural] Composite', 'missing: required Away link ../pattern-refactorings-catalog/encapsulate-composite-with-builder.md#encapsulate-composite-with-builder'),
+    row(false, '[Behavioral] Iterator', 'missing: required Away link ../pattern-refactorings-catalog/move-accumulation-to-visitor.md#move-accumulation-to-visitor'),
+  ]);
+});
+
 test('a missing catalog folder fails every name and every family heading', () => {
   const { lines, present } = checkGof(mkdtempSync(join(root, 'empty-')));
 

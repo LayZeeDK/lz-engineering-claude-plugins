@@ -247,6 +247,29 @@ test('a leaf whose file name is not its slug, or whose Example has no ts/js fenc
   ]);
 });
 
+// The sections and the Use-when line only count at the start of a line, under their exact names, with a value.
+test('a section or Use-when label after other text or with a longer name fails, as does an empty Use-when line', () => {
+  const { lines } = checkCatalog(
+    copyWith({
+      'extract-variable.md': (t) =>
+        `${t.replace(/^Use when:.*\n/m, '').replace(/^## (Motivation|Mechanics|Example)$/gm, 'x ## $1\n## $1s')}x Use when: zzz\nUse when: `,
+    }),
+  );
+
+  assert.deepEqual(failing(lines), [row(false, 'Extract Variable', 'missing: Use when: line; ## Motivation; ## Mechanics; ## Example; ts/js fence in ## Example')]);
+});
+
+test('extra whitespace around a section name or a Use-when value passes, as does a second README row for a leaf', () => {
+  const { lines } = checkCatalog(
+    copyWith({
+      'inline-variable.md': (t) => t.replace(/^## (Motivation|Mechanics|Example)$/gm, '##  $1  ').replace(/^Use when: (.*)$/m, 'Use when:\t\t$1\t\t'),
+      'README.md': (t) => `${t}\n| [Inline Function](inline-function.md) | listed again |\n`,
+    }),
+  );
+
+  assert.deepEqual(failing(lines), []);
+});
+
 test('a missing catalog folder fails every name', () => {
   const { lines, present } = checkCatalog(mkdtempSync(join(root, 'empty-')));
 

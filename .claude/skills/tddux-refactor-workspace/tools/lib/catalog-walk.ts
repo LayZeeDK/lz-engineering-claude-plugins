@@ -3,11 +3,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-interface Fence {
-  readonly char: string;
-  readonly len: number;
-}
-
 // Single source of truth for fence-aware level-1 heading detection across the checker battery.
 // Returns the level-1 ATX heading lines (`# Heading`) that sit OUTSIDE fenced code blocks. Shared
 // by check-catalog / check-gof / check-kerievsky / check-extra-patterns / check-functional /
@@ -21,7 +16,9 @@ interface Fence {
 // heading. Node builtins only; no deps.
 export const collectH1Lines = (text: string): string[] => {
   const out: string[] = [];
-  let fence: Fence | null = null;
+  // The opening run of the open fence. Runs repeat one character, so a run contains the opener exactly when it uses
+  // the same character and is at least as long.
+  let fence: string | null = null;
 
   for (const line of text.split(/\r?\n/)) {
     const m = line.match(/^(`{3,}|~{3,})(.*)$/);
@@ -29,12 +26,9 @@ export const collectH1Lines = (text: string): string[] => {
     const info = m?.[2];
 
     if (run !== undefined && info !== undefined) {
-      const char = run.charAt(0);
-      const len = run.length;
-
       if (fence === null) {
-        fence = { char, len };
-      } else if (char === fence.char && len >= fence.len && info.trim() === "") {
+        fence = run;
+      } else if (run.includes(fence) && info.trim() === "") {
         fence = null;
       }
 
@@ -75,7 +69,7 @@ export function githubSlug(text: string): string {
 
 // kebab-case file name slug of a canonical name, the cross-link target of its leaf.
 export function slugFor(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
 export function referencesDir(repoRoot: string): string {
@@ -153,7 +147,7 @@ export function readLeaves(dir: string, repoRoot: string, options: LeafOptions =
       return { name: null, ...leaf };
     }
 
-    return { name: h1.replace(/^#\s+/, '').trim().replace(/\s*\[[^\]]+\]\s*$/, '').trim(), ...leaf };
+    return { name: h1.replace('#', '').replace(/\[[^\]]+\]\s*$/, '').trim(), ...leaf };
   });
 }
 
@@ -175,7 +169,7 @@ export function readmeRowsBySlug(readme: string, linkPattern: RegExp): Map<strin
     .split(/\r?\n/)
     .forEach((line) => {
       [...line.matchAll(linkPattern)].forEach((match) => {
-        const slug = match[1] ?? '';
+        const slug = String(match[1]);
 
         map.set(slug, [...(map.get(slug) ?? []), line]);
       });

@@ -126,7 +126,7 @@ test('the entry prints every line and the GREEN summary, and exits 0', () => {
 });
 
 test('the entry in a repository without the catalog prints every line and the RED summary, and exits 1', () => {
-  const copy = entryCopy(root, ['check-kerievsky.ts']);
+  const copy = entryCopy(root, ['check-kerievsky.ts', 'check-gof.ts', 'check-extra-patterns.ts']);
   const { lines, present } = checkKerievsky(copy);
   const { status, stdout } = spawnSync(process.execPath, [entryIn(copy, 'check-kerievsky.ts')], { encoding: 'utf8' });
 
@@ -256,6 +256,52 @@ test('a wrong file name, a missing section, a missing fence and a scaffold phras
     row(false, 'Extract Composite', 'missing: filename extract-composites.md != extract-composite.md'),
     row(false, 'Chain Constructors', 'missing: scaffolding phrase /\\bTODO\\b/'),
   ]);
+});
+
+// The labels and sections only count at the start of a line, under their exact names, with a value.
+test('a label or section after other text or with a longer name fails, and so do the near misses of each field', () => {
+  const { lines } = checkKerievsky(
+    copyWith({
+      'compose-method.md': (t) =>
+        `${t
+          .replace(/^Use when:.*\n/m, '')
+          .replace(/^## (Motivation|Mechanics|Example)$/gm, 'x ## $1\n## $1s')
+          .replace(/^(Direction|Pattern|Composed refactorings):/gm, 'x $1:')}x Use when: zzz\nUse when: `,
+      'move-accumulation-to-visitor.md': (t) => t.replace('Direction: Away\n', 'x Direction: Away\n').replace(/away from\s+/gi, 'away from  '),
+      'encapsulate-composite-with-builder.md': (t) => t.replace('Direction: Away\n', 'Direction:  Away\n').replace(/away from/gi, 'clear of'),
+      'replace-conditional-logic-with-strategy.md': pattern('Strategy  (To)'),
+      'move-embellishment-to-decorator.md': (t) => t.replace(/^Pattern:.*$/m, 'Pattern:Decorator (To)'),
+    }),
+  );
+
+  assert.deepEqual(failing(lines), [
+    row(false, 'Encapsulate Composite with Builder', 'missing: "away from <pattern>" callout'),
+    row(
+      false,
+      'Compose Method',
+      'missing: Use when: line; ## Motivation; ## Mechanics; ## Example; Direction: field (To|To/Towards|Towards|Away|n/a); Pattern: field; Composed refactorings cross-link',
+    ),
+    row(false, 'Replace Conditional Logic with Strategy', 'missing: Pattern "Strategy" must link to ../patterns-catalog/strategy.md#strategy'),
+    row(false, 'Move Embellishment to Decorator', 'missing: Pattern "Decorator" must link to ../patterns-catalog/decorator.md#decorator'),
+    row(false, 'Move Accumulation to Visitor', 'missing: Direction: field (To|To/Towards|Towards|Away|n/a); Direction: Away (de-patterning case)'),
+  ]);
+});
+
+test('extra whitespace around a section name, a label value or a Pattern link part passes, as does a second README row', () => {
+  const { lines } = checkKerievsky(
+    copyWith({
+      'extract-composite.md': (t) =>
+        t
+          .replace(/^## (Motivation|Mechanics)$/gm, '##  $1  ')
+          .replace(/^## Example$/m, '##  Example')
+          .replace(/^Use when: (.*)$/m, 'Use when:\t\t$1\t\t')
+          .replace(/^Direction: /m, 'Direction:  '),
+      'replace-conditional-dispatcher-with-command.md': pattern('[ Command ]( ../patterns-catalog/command.md#command )'),
+      'README.md': (t) => `${t}\n| [Compose Method](compose-method.md) | listed again |\n`,
+    }),
+  );
+
+  assert.deepEqual(failing(lines), []);
 });
 
 test('a missing catalog folder fails every name', () => {

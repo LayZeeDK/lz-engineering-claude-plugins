@@ -26,6 +26,8 @@
 import path from "node:path";
 
 import { isMain } from "../../../../tools/evals/is-main.ts";
+import { names as extraNames } from "./check-extra-patterns.ts";
+import { names as gofNames } from "./check-gof.ts";
 import {
   catalogFolders,
   githubSlug,
@@ -92,43 +94,10 @@ const away: ReadonlySet<string> = new Set([
 // to ../extra-patterns-catalog/<slug>.md#<slug>; a token in NEITHER set (the `n/a -- utility` sentinels + `Class /
 // type-safe value`) MUST NOT link into either pattern catalog (free text). Membership is EXACT-name set lookup, NEVER
 // substring -- so `Factory` (extra) maps to extra-patterns-catalog/factory.md and is never confused with `Factory
-// Method` (patterns-catalog/factory-method.md). Resolving the link target is check-crossrefs's job.
-const gof23: ReadonlySet<string> = new Set([
-  // Creational (5)
-  "Abstract Factory",
-  "Builder",
-  "Factory Method",
-  "Prototype",
-  "Singleton",
-  // Structural (7)
-  "Adapter",
-  "Bridge",
-  "Composite",
-  "Decorator",
-  "Facade",
-  "Flyweight",
-  "Proxy",
-  // Behavioral (11)
-  "Chain of Responsibility",
-  "Command",
-  "Interpreter",
-  "Iterator",
-  "Mediator",
-  "Memento",
-  "Observer",
-  "State",
-  "Strategy",
-  "Template Method",
-  "Visitor",
-]);
-
-const extra5: ReadonlySet<string> = new Set([
-  "Null Object",
-  "Factory",
-  "Creation Method",
-  "Composed Method",
-  "Collecting Parameter",
-]);
+// Method` (patterns-catalog/factory-method.md). Resolving the link target is check-crossrefs's job. The two sets are
+// the names check-gof and check-extra-patterns require leaves for.
+const gof23: ReadonlySet<string> = new Set(gofNames);
+const extra5: ReadonlySet<string> = new Set(extraNames);
 
 export interface KerievskyResult {
   // Every line printed before the SUMMARY line, in order.
@@ -148,8 +117,8 @@ const patternProblem = (leafText: string): string | null => {
   }
 
   const link = /\[([^\]]+)\]\(([^)]+)\)/.exec(value);
-  const declaredName = link === null ? (value.split(" (")[0] ?? "").trim() : (link[1] ?? "").trim();
-  const linkUrl = link === null ? null : (link[2] ?? "").trim();
+  const declaredName = link === null ? String(value.split(" (")[0]).trim() : String(link[1]).trim();
+  const linkUrl = link === null ? null : String(link[2]).trim();
 
   // File part uses the filename slug (slugFor); anchor part uses the GitHub anchor slug (githubSlug) -- the same
   // function check-crossrefs validates with, so build and validation cannot diverge.

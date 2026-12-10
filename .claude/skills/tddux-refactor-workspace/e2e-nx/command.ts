@@ -1,57 +1,12 @@
-// What a run sends: the plugin tree per arm, the claude binary, the composed prompt and its argv, and the one-line
-// trigger signal printed per run.
+// What a run sends: the claude binary, the composed prompt and its argv, and the one-line trigger signal printed
+// per run. The plugin tree, the prompt kind and the Bash permission of each arm come from the arm table.
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 
-import type { Arm } from './args.ts';
+import { arms, codeReviewCommand } from './arms.ts';
+import type { Arm } from './arms.ts';
 import { isRecord } from './suite.ts';
 import type { Mode, PromptEntry, Suite } from './suite.ts';
-
-const repoRoot = path.resolve(import.meta.dirname, '../../../..');
-
-// The plugin under test -- constant across suites.
-export const pluginDir = path.join(repoRoot, 'plugins', 'tddux');
-
-// The competitor plugin on the code_review arm. Default to the installed mattpocock cache
-// (username-agnostic via os.homedir()); MATTPOCOCK_DIR overrides if it is relocated/updated. The
-// resolved dir is recorded in each code_review meta.json for drift detection.
-export const mattpocockDir =
-  process.env['MATTPOCOCK_DIR'] ||
-  path.join(os.homedir(), '.claude', 'plugins', 'cache', 'mattpocock', 'mattpocock-skills', '1.2.0');
-export const codeReviewCommand = '/mattpocock-skills:code-review';
-
-// The TREATMENT plugin tree on the invoke_treatment arm: a generated copy of plugins/tddux
-// carrying the test-double artifact plus the one citation line that reaches it. Built on demand by
-// .claude/skills/tddux-red-workspace/treatment/build-treatment.ts, which hardcodes this same path.
-// KEEP THE TWO IN SYNC -- if they drift, the arm loads a stale or absent tree and the run silently
-// degrades into a second invoke_skill baseline.
-//
-// The build script's destination is hardcoded because the script starts with a recursive delete.
-export const treatmentDir = path.join(repoRoot, 'out', 'tddux-treatment');
-
-// The FORCING plugin tree on the invoke_forcing arm: the same generated copy of plugins/tddux,
-// but carrying an always-active enumerate-then-decide step in tddux-red's SKILL.md and NO reference
-// artifact. Built by the SAME script, which hardcodes this path too.
-//
-// invoke_treatment and invoke_forcing are TWO LEVERS against ONE baseline (invoke_skill), not two
-// spellings of one experiment: passive reference content is 0-for-5 on this repo's output axis,
-// while the single probe that ever moved it was an active forcing step. Keeping them as separate
-// arms is what makes a null on either one interpretable. The build script refuses to put taxonomy
-// content in the forcing tree, so the arms cannot silently collapse into each other.
-export const forcingDir = path.join(repoRoot, 'out', 'tddux-forcing');
-
-// The PLACEMENT variant trees on the `placement` arm group: generated copies of plugins/tddux
-// carrying the routing content in variant B (shared table PLUS inline rationale) and variant C
-// (shared table REPLACING the per-skill narrative sections). Built on demand by
-// .claude/skills/tddux-red-workspace/variants/build-variants.ts, which hardcodes these same paths.
-// KEEP THE TWO IN SYNC -- if they drift, the arm loads a stale or absent tree and the run silently
-// degrades into a second variant_a baseline, which is the failure mode that looks healthiest.
-//
-// There is deliberately NO const for variant A: the TRACKED tree IS variant A, so `variant_a`
-// reuses pluginDir, and red selfcheck-routing's arm-composition check asserts that.
-export const variantBDir = path.join(repoRoot, 'out', 'tddux-variant-b');
-export const variantCDir = path.join(repoRoot, 'out', 'tddux-variant-c');
 
 // REVIEW THIS PIN EVERY MODEL GENERATION -- it is the baseline every eval conclusion rests on.
 // The default must track the CURRENT default Claude Code model, because the point of the no_skill
@@ -109,71 +64,36 @@ export function resolveClaude(env: NodeJS.ProcessEnv = process.env, platform: No
   return found;
 }
 
-export function composePrompt(suite: Suite, promptEntry: PromptEntry, mode: Mode, arm: Arm): string {
-  if (arm === 'code_review') {
-    // A slash command with a positional fixed-point (the synthetic empty-root SHA from setup); no
-    // preamble/body. Off code-review's incremental grain by design.
-    if (!promptEntry.root_sha) {
-      throw new Error(`code_review arm needs promptEntry.root_sha (set by --synthetic-base setup) for ${promptEntry.id}`);
-    }
-
-    return `${codeReviewCommand} ${promptEntry.root_sha}`;
-  }
-
-  const body = fs.readFileSync(path.join(suite.promptsDir, promptEntry.file), 'utf8').trim();
-
-  // The three placement arms are deliberately ABSENT from the force-invoke branch below: all
-  // three carry byte-identical `description` frontmatter by construction, so auto-trigger is a
-  // shared constant across them and a natural prompt keeps the -p bytes identical arm to arm. The
-  // ONLY variable is the tree named by --plugin-dir. They fall through to the natural-prompt return.
-  if (arm === 'invoke_skill' || arm === 'invoke_treatment' || arm === 'invoke_forcing') {
-    // Force skill activation via its slash command; the preamble + body become the skill's input.
-    // (Read-only in recommend mode is still enforced by --disallowedTools, not the text.)
-    //
-    // invoke_treatment and invoke_forcing compose IDENTICALLY to invoke_skill on purpose: that makes
-    // invoke_skill the common baseline for both and isolates a single variable per arm, the content
-    // of the plugin tree named by --plugin-dir.
-    return `${suite.skillCommand} ${suite.preambles[mode]}${body}`;
-  }
-
-  return suite.preambles[mode] + body;
+function promptBody(suite: Suite, promptEntry: PromptEntry): string {
+  return fs.readFileSync(path.join(suite.promptsDir, promptEntry.file), 'utf8').trim();
 }
 
-function armPluginDir(arm: Arm): string | null {
-  switch (arm) {
-    case 'with_skill':
-    case 'invoke_skill': {
-      return pluginDir;
+export function composePrompt(suite: Suite, promptEntry: PromptEntry, mode: Mode, arm: Arm): string {
+  const kind = arms[arm].prompt;
+
+  switch (kind) {
+    case 'codeReview': {
+      // A slash command with a positional fixed-point (the synthetic empty-root SHA from setup); no
+      // preamble/body. Off code-review's incremental grain by design.
+      if (!promptEntry.root_sha) {
+        throw new Error(`${arm} arm needs promptEntry.root_sha (set by --synthetic-base setup) for ${promptEntry.id}`);
+      }
+
+      return `${codeReviewCommand} ${promptEntry.root_sha}`;
     }
 
-    case 'invoke_treatment': {
-      return treatmentDir;
+    case 'invoke': {
+      // Force skill activation via its slash command; the preamble + body become the skill's input.
+      // (Read-only in recommend mode is still enforced by --disallowedTools, not the text.)
+      return `${suite.skillCommand} ${suite.preambles[mode]}${promptBody(suite, promptEntry)}`;
     }
 
-    case 'invoke_forcing': {
-      return forcingDir;
+    case 'natural': {
+      return suite.preambles[mode] + promptBody(suite, promptEntry);
     }
 
-    case 'code_review': {
-      return mattpocockDir;
-    }
-
-    case 'variant_a': {
-      // The tracked tree IS variant A (inline only), so this arm needs no generated copy and
-      // resolves to the same dir with_skill does.
-      return pluginDir;
-    }
-
-    case 'variant_b': {
-      return variantBDir;
-    }
-
-    case 'variant_c': {
-      return variantCDir;
-    }
-
-    case 'no_skill': {
-      return null;
+    default: {
+      return kind satisfies never;
     }
   }
 }
@@ -192,20 +112,17 @@ export function buildCmd(fullPrompt: string, arm: Arm, mode: Mode): string[] {
 
   cmd.push('--permission-mode', 'bypassPermissions');
 
-  if (arm === 'code_review') {
-    // code-review runs git rev-parse/diff/log (needs Bash) and spawns sub-agents (needs the Agent
-    // spawn tool); block only the edit tools to keep it report-only. This Bash asymmetry vs the
-    // tddux-refactor arms is a tool-usage FINDING -- do NOT equalize it.
+  const spec = arms[arm];
+
+  if (spec.bashAllowed) {
     cmd.push('--disallowedTools', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit');
   } else if (mode === 'recommend') {
     // Read-only: reads never prompt, writes/shell are impossible.
     cmd.push('--disallowedTools', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit', 'Bash');
   }
 
-  const dir = armPluginDir(arm);
-
-  if (dir !== null) {
-    cmd.push('--plugin-dir', dir);
+  if (spec.pluginDir !== null) {
+    cmd.push('--plugin-dir', spec.pluginDir);
   }
 
   return cmd;

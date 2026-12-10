@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-import type { Arm, Args } from './args.ts';
+import type { Args } from './args.ts';
+import type { Arm } from './arms.ts';
 import { buildCmd, composePrompt, effort, model, skillFlag } from './command.ts';
 import type { Meta } from './command.ts';
 import { isRecord, readJson } from './suite.ts';

@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
+import { usageLine } from './args.ts';
+
 const runner = join(import.meta.dirname, 'run-e2e.ts');
 const temps: string[] = [];
 
@@ -23,13 +25,13 @@ function sentinel(): { readonly dir: string; readonly claudeBin: string } {
   return { dir, claudeBin: join(dir, 'claude-must-not-start') };
 }
 
-function scratchSuite(dir: string): string {
+function scratchSuite(dir: string, code = true): string {
   const suite = join(dir, 'suite');
 
   mkdirSync(join(suite, 'prompts'), { recursive: true });
   writeFileSync(
     join(suite, 'suite.json'),
-    JSON.stringify({ name: 'run-e2e-test', repo: dir, prompts: [{ id: 'p1', file: 'p1.md', target: 'T1', code: true }] }),
+    JSON.stringify({ name: 'run-e2e-test', repo: dir, prompts: [{ id: 'p1', file: 'p1.md', target: 'T1', code }] }),
   );
   writeFileSync(join(suite, 'targets.json'), JSON.stringify({ targets: [{ id: 'T1', file: 'target.ts' }] }));
   writeFileSync(join(suite, 'prompts', 'p1.md'), 'Look at target.ts.\n');
@@ -69,6 +71,47 @@ test('a dry run of every arm in the all group prints the plan and starts no sess
   assert.ok(!`${stdout}${stderr}`.includes('spawn error'), stdout);
   assert.ok(!`${stdout}${stderr}`.includes('ENOENT'), stderr);
   assert.equal(existsSync(join(suite, 'results')), false);
+});
+
+// No leg passes --dry-run: a line the runner wrongly accepted would go on to start the missing CLAUDE_BIN, which
+// prints `spawn error` and `ENOENT` and changes the exit code, so each exact assertion below fails.
+function runArgumentError(argv: readonly string[], code = true): { readonly status: number | null; readonly stdout: string; readonly stderr: string } {
+  const { dir, claudeBin } = sentinel();
+  const suite = scratchSuite(dir, code);
+  const { status, stdout, stderr } = spawnSync(process.execPath, [runner, '--suite', suite, ...argv], {
+    encoding: 'utf8',
+    env: childEnv(claudeBin),
+  });
+
+  assert.ok(!`${stdout}${stderr}`.includes('spawn error'), stdout);
+  assert.ok(!`${stdout}${stderr}`.includes('ENOENT'), stderr);
+  assert.equal(existsSync(join(suite, 'results')), false);
+
+  return { status, stdout, stderr };
+}
+
+test('each argument error exits 2 with its message and the usage line before any session starts', () => {
+  const cases: readonly (readonly [readonly string[], string])[] = [
+    [['--arm', 'bogus'], 'unknown arm: bogus'],
+    [['--bogus'], 'unknown arg: --bogus'],
+    [['--mode', 'write'], '--mode must be recommend|apply, got write'],
+    [['--arm', 'code_review'], '--arm code_review requires --synthetic-base (code-review needs a synthetic empty-root diff baseline as its fixed point)'],
+    [['--run', '0'], '--run/--runs indices must be positive integers, got 0'],
+    [['--mode', 'apply'], 'apply mode requires --cwd pointing at a THROWAWAY branch checkout of nx (never the pristine tree)'],
+    [['--prompt', 'p9'], 'no prompts matched: p9'],
+  ];
+
+  cases.forEach(([argv, message]) => {
+    assert.deepEqual(runArgumentError(argv), { status: 2, stdout: '', stderr: `${message}\n${usageLine()}\n` }, argv.join(' '));
+  });
+});
+
+test('apply mode with no code prompt exits 2 after naming the skipped prompts', () => {
+  assert.deepEqual(runArgumentError(['--mode', 'apply', '--cwd', 'checkout'], false), {
+    status: 2,
+    stdout: 'apply mode: skipping non-code prompts p1 (no source to apply to)\n',
+    stderr: `apply mode: no code prompts selected (p1-p4 only)\n${usageLine()}\n`,
+  });
 });
 
 test('importing the runner prints nothing and runs nothing', () => {

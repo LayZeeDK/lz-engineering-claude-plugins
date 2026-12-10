@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { argVal, armTokens, expandArms, parseArgs } from './args.ts';
+import { argVal, parseArgs, usageLine } from './args.ts';
 
 const defaults = {
   mode: 'recommend',
@@ -15,15 +15,18 @@ const defaults = {
   syntheticBase: false,
 };
 
-function errorOf(argv: readonly string[]): string {
-  try {
-    parseArgs(argv);
-  } catch (error) {
-    return error instanceof Error ? error.message : String(error);
-  }
-
-  return 'no error';
-}
+const armNames = [
+  'with_skill',
+  'no_skill',
+  'invoke_skill',
+  'invoke_treatment',
+  'invoke_forcing',
+  'code_review',
+  'variant_a',
+  'variant_b',
+  'variant_c',
+];
+const groupNames = ['both', 'all', 'd12', 'placement'];
 
 test('no arguments give the defaults', () => {
   assert.deepEqual(parseArgs([]), defaults);
@@ -66,61 +69,59 @@ test('every flag lands in its field', () => {
 });
 
 test('--runs N adds the run indices 1..N after any --run', () => {
-  assert.deepEqual(parseArgs(['--run', '4', '--runs', '3']).runs, [4, 1, 2, 3]);
-  assert.deepEqual(parseArgs(['--runs', '0']).runs, [1]);
+  assert.deepEqual(parseArgs(['--run', '4', '--runs', '3']), { ...defaults, runs: [4, 1, 2, 3] });
+  assert.deepEqual(parseArgs(['--runs', '0']), defaults);
 });
 
-test('every arm and group token parses', () => {
-  armTokens.forEach((token) => {
+test('every arm and every group parses into a valid line', () => {
+  [...armNames, ...groupNames].forEach((token) => {
     const extra = token === 'code_review' ? ['--synthetic-base'] : [];
 
-    assert.equal(parseArgs(['--arm', token, ...extra]).arm, token);
+    assert.deepEqual(parseArgs(['--arm', token, ...extra]), { ...defaults, arm: token, syntheticBase: extra.length > 0 }, token);
   });
-  assert.deepEqual(armTokens, [
-    'with_skill',
-    'no_skill',
-    'invoke_skill',
-    'invoke_treatment',
-    'invoke_forcing',
-    'code_review',
-    'both',
-    'all',
-    'd12',
-    'variant_a',
-    'variant_b',
-    'variant_c',
-    'placement',
-  ]);
 });
 
-test('a bad argument throws the message it always has', () => {
-  assert.equal(errorOf(['--bogus']), 'unknown arg: --bogus');
-  assert.equal(errorOf(['--mode', 'write']), '--mode must be recommend|apply, got write');
-  assert.equal(errorOf(['--mode']), '--mode must be recommend|apply, got undefined');
+test('the usage line names the flags, then every arm and every group in table order', () => {
   assert.equal(
-    errorOf(['--arm', 'bogus_arm']),
-    '--arm must be with_skill|no_skill|invoke_skill|invoke_treatment|invoke_forcing|code_review|both|all|d12|variant_a|variant_b|variant_c|placement, got bogus_arm',
+    usageLine(),
+    `usage: node run-e2e.ts [--suite <dir>] [--mode recommend|apply] [--arm ${[...armNames, ...groupNames].join('|')}] ` +
+      '[--prompt <id>]... [--run <n>]... [--runs <n>] [--cwd <dir>] [--synthetic-base] [--force] [--dry-run] [--report]',
   );
-  assert.equal(
-    errorOf(['--arm', 'code_review']),
-    '--arm code_review requires --synthetic-base (code-review needs a synthetic empty-root diff baseline as its fixed point)',
-  );
-  assert.equal(errorOf(['--run', '0']), '--run/--runs indices must be positive integers, got 0');
-  assert.equal(errorOf(['--run', '1', '--run', '1.5']), '--run/--runs indices must be positive integers, got 1, 1.5');
-  assert.equal(errorOf(['--run']), '--run/--runs indices must be positive integers, got NaN');
+});
+
+test('each argument error returns its message instead of throwing', () => {
+  const cases: readonly (readonly [readonly string[], string])[] = [
+    [['--bogus'], 'unknown arg: --bogus'],
+    [['--mode', 'write'], '--mode must be recommend|apply, got write'],
+    [['--mode'], '--mode must be recommend|apply, got undefined'],
+    [['--arm', 'bogus_arm'], 'unknown arm: bogus_arm'],
+    [['--arm'], 'unknown arm: undefined'],
+    // An inherited property of the table is not an arm.
+    [['--arm', 'toString'], 'unknown arm: toString'],
+    [['--arm', 'hasOwnProperty'], 'unknown arm: hasOwnProperty'],
+    [
+      ['--arm', 'code_review'],
+      '--arm code_review requires --synthetic-base (code-review needs a synthetic empty-root diff baseline as its fixed point)',
+    ],
+    [['--run', '0'], '--run/--runs indices must be positive integers, got 0'],
+    [['--run', '1', '--run', '1.5'], '--run/--runs indices must be positive integers, got 1, 1.5'],
+    [['--run'], '--run/--runs indices must be positive integers, got NaN'],
+  ];
+
+  cases.forEach(([argv, error]) => {
+    assert.deepEqual(parseArgs(argv), { error }, argv.join(' '));
+  });
+});
+
+test('an arm or group with no code-review arm needs no --synthetic-base', () => {
+  [...armNames.filter((name) => name !== 'code_review'), ...groupNames].forEach((token) => {
+    assert.equal('error' in parseArgs(['--arm', token]), false, token);
+  });
 });
 
 test('--prompt and --cwd without a value fall back to an empty name and no cwd', () => {
-  assert.deepEqual(parseArgs(['--prompt']).prompts, ['']);
-  assert.equal(parseArgs(['--cwd']).cwd, null);
-});
-
-test('the groups expand in arm order and a single arm stands for itself', () => {
-  assert.deepEqual(expandArms('both'), ['with_skill', 'no_skill']);
-  assert.deepEqual(expandArms('all'), ['with_skill', 'no_skill', 'invoke_skill']);
-  assert.deepEqual(expandArms('d12'), ['invoke_skill', 'invoke_treatment', 'invoke_forcing']);
-  assert.deepEqual(expandArms('placement'), ['variant_a', 'variant_b', 'variant_c']);
-  assert.deepEqual(expandArms('code_review'), ['code_review']);
+  assert.deepEqual(parseArgs(['--prompt']), { ...defaults, prompts: [''] });
+  assert.deepEqual(parseArgs(['--cwd']), defaults);
 });
 
 test('argVal reads the value after a flag, or the default when it is absent or empty', () => {

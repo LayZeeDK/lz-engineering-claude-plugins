@@ -30,9 +30,11 @@
 import path from 'node:path';
 
 import { isMain } from '../../../../tools/evals/is-main.ts';
-import { argVal, expandArms, parseArgs } from './args.ts';
-import type { Arm, Args } from './args.ts';
-import { buildCmd, cmdLine, composePrompt, effort, model, pluginDir, resolveClaude } from './command.ts';
+import { argVal, parseArgs, usageLine } from './args.ts';
+import type { Args } from './args.ts';
+import { expandArms, pluginDir } from './arms.ts';
+import type { Arm } from './arms.ts';
+import { buildCmd, cmdLine, composePrompt, effort, model, resolveClaude } from './command.ts';
 import { report } from './output.ts';
 import { runLoop } from './run-loop.ts';
 import { loadSuite } from './suite.ts';
@@ -76,16 +78,16 @@ function printDryRun(suite: Suite, args: Args, arms: readonly Arm[], selected: r
   console.log(`\n${selected.length * arms.length * args.runs.length} runs would execute (${args.runs.length} run(s) each; completed runs skip). Re-run without --dry-run to spend.`);
 }
 
-function selectPrompts(suite: Suite, args: Args): readonly PromptEntry[] {
+function selectPrompts(suite: Suite, args: Args): { readonly selected: readonly PromptEntry[] } | { readonly error: string } {
   const selected = args.prompts.length ? suite.prompts.filter((p) => args.prompts.includes(p.id)) : suite.prompts;
 
   if (!selected.length) {
-    throw new Error(`no prompts matched: ${args.prompts.join(', ')}`);
+    return { error: `no prompts matched: ${args.prompts.join(', ')}` };
   }
 
   // apply mode only makes sense for prompts with real source to refactor (p1-p4).
   if (args.mode !== 'apply') {
-    return selected;
+    return { selected };
   }
 
   const excluded = selected.filter((p) => !p.code).map((p) => p.id);
@@ -97,39 +99,58 @@ function selectPrompts(suite: Suite, args: Args): readonly PromptEntry[] {
   const code = selected.filter((p) => p.code);
 
   if (!code.length) {
-    throw new Error('apply mode: no code prompts selected (p1-p4 only)');
+    return { error: 'apply mode: no code prompts selected (p1-p4 only)' };
   }
 
-  return code;
+  return { selected: code };
 }
 
-export function main(argv: readonly string[]): void {
+// An argument error: the message and the usage line on stderr, exit code 2, and nothing started.
+function usageError(message: string): number {
+  process.stderr.write(`${message}\n${usageLine()}\n`);
+
+  return 2;
+}
+
+export function main(argv: readonly string[]): number {
   const suite = loadSuite(path.resolve(argVal(argv, '--suite', here)));
   const args = parseArgs(argv);
+
+  if ('error' in args) {
+    return usageError(args.error);
+  }
 
   if (args.report) {
     report(suite.resultsDir);
 
-    return;
+    return 0;
   }
 
-  const selected = selectPrompts(suite, args);
+  const selection = selectPrompts(suite, args);
+
+  if ('error' in selection) {
+    return usageError(selection.error);
+  }
+
+  const { selected } = selection;
   const arms = expandArms(args.arm);
   const cwd = args.cwd || suite.repo;
 
   if (args.mode === 'apply' && !args.cwd && !args.syntheticBase) {
-    throw new Error('apply mode requires --cwd pointing at a THROWAWAY branch checkout of nx (never the pristine tree)');
+    return usageError('apply mode requires --cwd pointing at a THROWAWAY branch checkout of nx (never the pristine tree)');
   }
 
   if (args.dryRun) {
     printDryRun(suite, args, arms, selected, cwd);
 
-    return;
+    return 0;
   }
 
   runLoop(resolveClaude(), suite, args, arms, selected, cwd);
+
+  return 0;
 }
 
 if (isMain(import.meta.main, import.meta.filename)) {
-  main(process.argv.slice(2));
+  process.exitCode = main(process.argv.slice(2));
 }

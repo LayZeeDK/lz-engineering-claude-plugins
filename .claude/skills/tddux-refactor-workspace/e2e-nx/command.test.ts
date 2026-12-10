@@ -1,26 +1,12 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 
-import type { Arm } from './args.ts';
-import {
-  buildCmd,
-  cmdLine,
-  codeReviewCommand,
-  composePrompt,
-  effort,
-  forcingDir,
-  mattpocockDir,
-  model,
-  pluginDir,
-  resolveClaude,
-  skillFlag,
-  treatmentDir,
-  variantBDir,
-  variantCDir,
-} from './command.ts';
+import { forcingDir, mattpocockDir, pluginDir, treatmentDir, variantBDir, variantCDir } from './arms.ts';
+import type { Arm } from './arms.ts';
+import { buildCmd, cmdLine, composePrompt, effort, model, resolveClaude, skillFlag } from './command.ts';
 import { defaultPreambles } from './suite.ts';
 import type { Suite } from './suite.ts';
 
@@ -86,24 +72,6 @@ function head(prompt: string): string[] {
 
 const readOnly = ['--disallowedTools', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit', 'Bash'];
 const editsOnly = ['--disallowedTools', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit'];
-
-test('the plugin trees sit at their fixed places under the repository', () => {
-  assert.deepEqual(
-    [pluginDir, treatmentDir, forcingDir, variantBDir, variantCDir],
-    [
-      join(repoRoot, 'plugins', 'tddux'),
-      join(repoRoot, 'out', 'tddux-treatment'),
-      join(repoRoot, 'out', 'tddux-forcing'),
-      join(repoRoot, 'out', 'tddux-variant-b'),
-      join(repoRoot, 'out', 'tddux-variant-c'),
-    ],
-  );
-  assert.equal(
-    mattpocockDir,
-    process.env['MATTPOCOCK_DIR'] || join(homedir(), '.claude', 'plugins', 'cache', 'mattpocock', 'mattpocock-skills', '1.2.0'),
-  );
-  assert.equal(codeReviewCommand, '/mattpocock-skills:code-review');
-});
 
 test('a natural arm sends the preamble and the trimmed body; a forcing arm prefixes the skill command', () => {
   const suite = suiteWithPrompt('\n  Look at a.ts.  \n');

@@ -75,6 +75,12 @@ also typechecks + runs the affected tests per the apply preamble (nx eslint-plug
 The workspace `npm run check` runs the runner's tests, which spend nothing and never touch a clone
 outside the repository:
 
+- `arms.test.ts`: `arms.ts` is the one place an arm is defined (its plugin tree, prompt kind and
+  whether Bash stays allowed); only `no_skill` loads no tree, every group member is an arm, and the
+  command carries exactly the arm's tree after `--plugin-dir`.
+- `run-e2e.test.ts`: every argument error (an unknown arm or flag, a bad `--mode` or `--run`,
+  `code_review` without `--synthetic-base`, apply mode without `--cwd`, no prompt matched) exits 2
+  with the message and the usage line, and no session starts.
 - `command.test.ts`: the `code_review` arm composes the code-review command with the synthetic root
   sha, loads the mattpocock tree and blocks only the edit tools; `invoke_skill` also blocks Bash and
   loads `plugins/tddux`.

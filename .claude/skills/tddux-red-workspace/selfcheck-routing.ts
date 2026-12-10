@@ -4,7 +4,7 @@
 //
 // Six numbered checks:
 //   1. Arm composition: `--arm placement` composes variant_a, variant_b and variant_c with three distinct
-//      --plugin-dir values; variant_a is the shipped plugin dir; the other two equal e2e-nx/command.ts's exported
+//      --plugin-dir values; variant_a is the shipped plugin dir; the other two equal e2e-nx/arms.ts's exported
 //      variantBDir / variantCDir, which in turn equal the builder's destinations (if they drift, an arm loads a
 //      stale or absent tree and degrades into a second variant_a, the failure that looks healthiest); every argv
 //      blocks the editing and command tools, since recommend mode must yield prose, not a diff; and each arm's argv
@@ -31,7 +31,7 @@ import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve, sep } from 'node:path';
 
-import { variantBDir, variantCDir } from '../../../.claude/skills/tddux-refactor-workspace/e2e-nx/command.ts';
+import { variantBDir, variantCDir } from '../../../.claude/skills/tddux-refactor-workspace/e2e-nx/arms.ts';
 import { isMain } from '../../../tools/evals/is-main.ts';
 import { extractDestination } from './tools/grading/extract.ts';
 import { type CorpusCase, expectedLabelFor, loadCorpus } from './tools/grading/grade.ts';

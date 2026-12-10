@@ -7,7 +7,7 @@ import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { checkCatalog, summaryLine } from './check-catalog.ts';
-import { type ReportLine, row, text } from './lib/report.ts';
+import { failureCount, formatLine, type ReportLine, row, text } from './lib/report.ts';
 
 const repo = join(import.meta.dirname, '..', '..', '..', '..');
 const catalogParts = ['plugins', 'tddux', 'skills', 'tddux-refactor', 'references', 'refactorings-catalog'];
@@ -16,8 +16,91 @@ const root = mkdtempSync(join(tmpdir(), 'tddux-refactor-check-catalog-'));
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
+// The 62 names in the order the checker reports them.
+const refactorings = [
+  'Change Function Declaration',
+  'Change Reference to Value',
+  'Change Value to Reference',
+  'Collapse Hierarchy',
+  'Combine Functions into Class',
+  'Combine Functions into Transform',
+  'Consolidate Conditional Expression',
+  'Decompose Conditional',
+  'Encapsulate Collection',
+  'Encapsulate Record',
+  'Encapsulate Variable',
+  'Extract Class',
+  'Extract Function',
+  'Extract Superclass',
+  'Extract Variable',
+  'Hide Delegate',
+  'Inline Class',
+  'Inline Function',
+  'Inline Variable',
+  'Introduce Assertion',
+  'Introduce Parameter Object',
+  'Introduce Special Case',
+  'Move Field',
+  'Move Function',
+  'Move Statements into Function',
+  'Move Statements to Callers',
+  'Parameterize Function',
+  'Preserve Whole Object',
+  'Pull Up Constructor Body',
+  'Pull Up Field',
+  'Pull Up Method',
+  'Push Down Field',
+  'Push Down Method',
+  'Remove Dead Code',
+  'Remove Flag Argument',
+  'Remove Middle Man',
+  'Remove Setting Method',
+  'Remove Subclass',
+  'Rename Field',
+  'Rename Variable',
+  'Replace Command with Function',
+  'Replace Conditional with Polymorphism',
+  'Replace Constructor with Factory Function',
+  'Replace Derived Variable with Query',
+  'Replace Function with Command',
+  'Replace Inline Code with Function Call',
+  'Replace Loop with Pipeline',
+  'Replace Nested Conditional with Guard Clauses',
+  'Replace Parameter with Query',
+  'Replace Primitive with Object',
+  'Replace Query with Parameter',
+  'Replace Subclass with Delegate',
+  'Replace Superclass with Delegate',
+  'Replace Temp with Query',
+  'Replace Type Code with Subclasses',
+  'Return Modified Value',
+  'Separate Query from Modifier',
+  'Slide Statements',
+  'Split Loop',
+  'Split Phase',
+  'Split Variable',
+  'Substitute Algorithm',
+];
+
 function failing(lines: readonly ReportLine[]): ReportLine[] {
   return lines.filter((line) => line.kind === 'row' && !line.ok);
+}
+
+// A repository holding only the named entries, tools/lib and is-main.ts, so the entries find no catalog.
+function entryCopy(parent: string, entries: readonly string[]): string {
+  const copy = mkdtempSync(join(parent, 'entry-'));
+  const tools = join(copy, '.claude', 'skills', 'ws', 'tools');
+
+  cpSync(join(import.meta.dirname, 'lib'), join(tools, 'lib'), { recursive: true });
+  entries.forEach((entry) => cpSync(join(import.meta.dirname, entry), join(tools, entry)));
+  cpSync(join(repo, 'tools', 'evals', 'is-main.ts'), join(copy, 'tools', 'evals', 'is-main.ts'));
+  writeFileSync(join(copy, 'package.json'), '{"type":"module"}\n');
+
+  return copy;
+}
+
+function entryIn(copy: string, entry: string): string {
+  return join(copy, '.claude', 'skills', 'ws', 'tools', entry);
 }
 
 // A copy of the catalog with each named file changed; returns the copy's repository root.
@@ -49,17 +132,34 @@ test('importing check-catalog.ts runs no check', () => {
   assert.deepEqual([status, stdout], [0, 'undefined\n']);
 });
 
-test('the checked-out catalog has all 62 refactorings and no failing row', () => {
+test('the checked-out catalog prints a PASS row for each of the 62 refactorings', () => {
   const { lines, present } = checkCatalog(repo);
 
-  assert.deepEqual(lines.slice(0, 4), [
-    text('FWL-01 refactorings catalog completeness + per-leaf contract check (62-scope)'),
-    text(`  catalog dir: ${join(...catalogParts)}`),
-    text('  leaf files found: 62'),
-    text(''),
+  assert.deepEqual(lines.map(formatLine), [
+    'FWL-01 refactorings catalog completeness + per-leaf contract check (62-scope)',
+    `  catalog dir: ${join(...catalogParts)}`,
+    '  leaf files found: 62',
+    '',
+    ...refactorings.map((name) => `  [PASS] ${name}`),
+    '',
   ]);
-  assert.deepEqual([failing(lines), lines.at(-1), present], [[], text(''), 62]);
+  assert.equal(present, 62);
   assert.equal(summaryLine(present, 0), 'SUMMARY: FWL-01 GREEN -- 62/62 refactorings present with contract fields + provenance');
+});
+
+test('the entry prints every line and the GREEN summary, and exits 0', () => {
+  const { lines, present } = checkCatalog(repo);
+  const { status, stdout } = spawnSync(process.execPath, [join(import.meta.dirname, 'check-catalog.ts')], { encoding: 'utf8' });
+
+  assert.deepEqual([status, stdout], [0, [...lines.map(formatLine), summaryLine(present, 0), ''].join('\n')]);
+});
+
+test('the entry in a repository without the catalog prints every line and the RED summary, and exits 1', () => {
+  const copy = entryCopy(root, ['check-catalog.ts']);
+  const { lines, present } = checkCatalog(copy);
+  const { status, stdout } = spawnSync(process.execPath, [entryIn(copy, 'check-catalog.ts')], { encoding: 'utf8' });
+
+  assert.deepEqual([status, stdout], [1, [...lines.map(formatLine), summaryLine(present, failureCount(lines)), ''].join('\n')]);
 });
 
 test('summaryLine gives the RED line when a check failed', () => {

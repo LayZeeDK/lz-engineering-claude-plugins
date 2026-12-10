@@ -7,7 +7,7 @@ import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { checkKerievsky, summaryLine } from './check-kerievsky.ts';
-import { type ReportLine, row, text } from './lib/report.ts';
+import { failureCount, formatLine, type ReportLine, row, text } from './lib/report.ts';
 
 const repo = join(import.meta.dirname, '..', '..', '..', '..');
 const catalogParts = ['plugins', 'tddux', 'skills', 'tddux-refactor', 'references', 'pattern-refactorings-catalog'];
@@ -15,8 +15,56 @@ const root = mkdtempSync(join(tmpdir(), 'tddux-refactor-check-kerievsky-'));
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
+// The 27 names in the order the checker reports them.
+const refactorings = [
+  'Replace Constructors with Creation Methods',
+  'Move Creation Knowledge to Factory',
+  'Encapsulate Classes with Factory',
+  'Introduce Polymorphic Creation with Factory Method',
+  'Encapsulate Composite with Builder',
+  'Inline Singleton',
+  'Compose Method',
+  'Replace Conditional Logic with Strategy',
+  'Move Embellishment to Decorator',
+  'Replace State-Altering Conditionals with State',
+  'Replace Implicit Tree with Composite',
+  'Replace Conditional Dispatcher with Command',
+  'Form Template Method',
+  'Extract Composite',
+  'Replace One/Many Distinctions with Composite',
+  'Replace Hard-Coded Notifications with Observer',
+  'Unify Interfaces with Adapter',
+  'Extract Adapter',
+  'Replace Implicit Language with Interpreter',
+  'Replace Type Code with Class',
+  'Limit Instantiation with Singleton',
+  'Introduce Null Object',
+  'Move Accumulation to Collecting Parameter',
+  'Move Accumulation to Visitor',
+  'Chain Constructors',
+  'Unify Interfaces',
+  'Extract Parameter',
+];
+
 function failing(lines: readonly ReportLine[]): ReportLine[] {
   return lines.filter((line) => line.kind === 'row' && !line.ok);
+}
+
+// A repository holding only the named entries, tools/lib and is-main.ts, so the entries find no catalog.
+function entryCopy(parent: string, entries: readonly string[]): string {
+  const copy = mkdtempSync(join(parent, 'entry-'));
+  const tools = join(copy, '.claude', 'skills', 'ws', 'tools');
+
+  cpSync(join(import.meta.dirname, 'lib'), join(tools, 'lib'), { recursive: true });
+  entries.forEach((entry) => cpSync(join(import.meta.dirname, entry), join(tools, entry)));
+  cpSync(join(repo, 'tools', 'evals', 'is-main.ts'), join(copy, 'tools', 'evals', 'is-main.ts'));
+  writeFileSync(join(copy, 'package.json'), '{"type":"module"}\n');
+
+  return copy;
+}
+
+function entryIn(copy: string, entry: string): string {
+  return join(copy, '.claude', 'skills', 'ws', 'tools', entry);
 }
 
 // A copy of the catalog with each named file changed; returns the copy's repository root.
@@ -52,21 +100,37 @@ test('importing check-kerievsky.ts runs no check', () => {
   assert.deepEqual([status, stdout], [0, 'undefined\n']);
 });
 
-test('the checked-out catalog has all 27 refactorings, skips the walkthroughs and has no failing row', () => {
+test('the checked-out catalog skips the walkthroughs and prints a PASS row for each of the 27 refactorings', () => {
   const { lines, present } = checkKerievsky(repo);
 
-  assert.deepEqual(lines.slice(0, 5), [
-    text('KRV-01/02/04 pattern-refactorings catalog completeness + per-leaf contract check (27-scope)'),
-    text(`  catalog dir: ${join(...catalogParts)}`),
-    text('  leaf files found: 27'),
-    text(''),
-    row(true, 'Replace Constructors with Creation Methods', ''),
+  assert.deepEqual(lines.map(formatLine), [
+    'KRV-01/02/04 pattern-refactorings catalog completeness + per-leaf contract check (27-scope)',
+    `  catalog dir: ${join(...catalogParts)}`,
+    '  leaf files found: 27',
+    '',
+    ...refactorings.map((name) => `  [PASS] ${name}`),
+    '',
   ]);
-  assert.deepEqual([failing(lines), lines.at(-1), present], [[], text(''), 27]);
+  assert.equal(present, 27);
   assert.equal(
     summaryLine(present, 0),
     'SUMMARY: KRV GREEN -- 27/27 refactorings present with contract + Direction + Pattern + Composed refactorings fields',
   );
+});
+
+test('the entry prints every line and the GREEN summary, and exits 0', () => {
+  const { lines, present } = checkKerievsky(repo);
+  const { status, stdout } = spawnSync(process.execPath, [join(import.meta.dirname, 'check-kerievsky.ts')], { encoding: 'utf8' });
+
+  assert.deepEqual([status, stdout], [0, [...lines.map(formatLine), summaryLine(present, 0), ''].join('\n')]);
+});
+
+test('the entry in a repository without the catalog prints every line and the RED summary, and exits 1', () => {
+  const copy = entryCopy(root, ['check-kerievsky.ts']);
+  const { lines, present } = checkKerievsky(copy);
+  const { status, stdout } = spawnSync(process.execPath, [entryIn(copy, 'check-kerievsky.ts')], { encoding: 'utf8' });
+
+  assert.deepEqual([status, stdout], [1, [...lines.map(formatLine), summaryLine(present, failureCount(lines)), ''].join('\n')]);
 });
 
 test('summaryLine gives the RED line when a check failed', () => {

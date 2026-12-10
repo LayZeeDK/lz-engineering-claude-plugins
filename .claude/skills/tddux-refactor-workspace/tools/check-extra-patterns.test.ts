@@ -7,7 +7,7 @@ import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { checkExtraPatterns, summaryLine } from './check-extra-patterns.ts';
-import { type ReportLine, row, text } from './lib/report.ts';
+import { failureCount, formatLine, type ReportLine, row, text } from './lib/report.ts';
 
 const repo = join(import.meta.dirname, '..', '..', '..', '..');
 const catalogParts = ['plugins', 'tddux', 'skills', 'tddux-refactor', 'references', 'extra-patterns-catalog'];
@@ -17,6 +17,23 @@ after(() => rmSync(root, { recursive: true, force: true }));
 
 function failing(lines: readonly ReportLine[]): ReportLine[] {
   return lines.filter((line) => line.kind === 'row' && !line.ok);
+}
+
+// A repository holding only the named entries, tools/lib and is-main.ts, so the entries find no catalog.
+function entryCopy(parent: string, entries: readonly string[]): string {
+  const copy = mkdtempSync(join(parent, 'entry-'));
+  const tools = join(copy, '.claude', 'skills', 'ws', 'tools');
+
+  cpSync(join(import.meta.dirname, 'lib'), join(tools, 'lib'), { recursive: true });
+  entries.forEach((entry) => cpSync(join(import.meta.dirname, entry), join(tools, entry)));
+  cpSync(join(repo, 'tools', 'evals', 'is-main.ts'), join(copy, 'tools', 'evals', 'is-main.ts'));
+  writeFileSync(join(copy, 'package.json'), '{"type":"module"}\n');
+
+  return copy;
+}
+
+function entryIn(copy: string, entry: string): string {
+  return join(copy, '.claude', 'skills', 'ws', 'tools', entry);
 }
 
 // A copy of the catalog with each named file changed; returns the copy's repository root.
@@ -51,20 +68,35 @@ test('importing check-extra-patterns.ts runs no check', () => {
 test('the checked-out extra-patterns catalog has all 5 patterns and no failing row', () => {
   const { lines, present } = checkExtraPatterns(repo);
 
-  assert.deepEqual(lines, [
-    text('XTR-01 extra-patterns catalog completeness + per-leaf contract check (5-scope)'),
-    text(`  catalog dir: ${join(...catalogParts)}`),
-    text('  leaf files found: 5'),
-    text(''),
-    row(true, 'Null Object', ''),
-    row(true, 'Factory', ''),
-    row(true, 'Creation Method', ''),
-    row(true, 'Composed Method', ''),
-    row(true, 'Collecting Parameter', ''),
-    text(''),
+  assert.deepEqual(lines.map(formatLine), [
+    'XTR-01 extra-patterns catalog completeness + per-leaf contract check (5-scope)',
+    `  catalog dir: ${join(...catalogParts)}`,
+    '  leaf files found: 5',
+    '',
+    '  [PASS] Null Object',
+    '  [PASS] Factory',
+    '  [PASS] Creation Method',
+    '  [PASS] Composed Method',
+    '  [PASS] Collecting Parameter',
+    '',
   ]);
   assert.equal(present, 5);
   assert.equal(summaryLine(present, 0), 'SUMMARY: XTR-01 GREEN -- 5/5 extra patterns present with 5-section contract');
+});
+
+test('the entry prints every line and the GREEN summary, and exits 0', () => {
+  const { lines, present } = checkExtraPatterns(repo);
+  const { status, stdout } = spawnSync(process.execPath, [join(import.meta.dirname, 'check-extra-patterns.ts')], { encoding: 'utf8' });
+
+  assert.deepEqual([status, stdout], [0, [...lines.map(formatLine), summaryLine(present, 0), ''].join('\n')]);
+});
+
+test('the entry in a repository without the catalog prints every line and the RED summary, and exits 1', () => {
+  const copy = entryCopy(root, ['check-extra-patterns.ts']);
+  const { lines, present } = checkExtraPatterns(copy);
+  const { status, stdout } = spawnSync(process.execPath, [entryIn(copy, 'check-extra-patterns.ts')], { encoding: 'utf8' });
+
+  assert.deepEqual([status, stdout], [1, [...lines.map(formatLine), summaryLine(present, failureCount(lines)), ''].join('\n')]);
 });
 
 test('summaryLine gives the RED line when a check failed', () => {

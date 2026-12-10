@@ -7,7 +7,7 @@ import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { checkGof, summaryLine } from './check-gof.ts';
-import { type ReportLine, row, text } from './lib/report.ts';
+import { failureCount, formatLine, type ReportLine, row, text } from './lib/report.ts';
 
 const repo = join(import.meta.dirname, '..', '..', '..', '..');
 const catalogParts = ['plugins', 'tddux', 'skills', 'tddux-refactor', 'references', 'patterns-catalog'];
@@ -15,8 +15,52 @@ const root = mkdtempSync(join(tmpdir(), 'tddux-refactor-check-gof-'));
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
+// The 23 row labels in the order the checker reports them.
+const patterns = [
+  '[Creational] Abstract Factory',
+  '[Creational] Builder',
+  '[Creational] Factory Method',
+  '[Creational] Prototype',
+  '[Creational] Singleton',
+  '[Structural] Adapter',
+  '[Structural] Bridge',
+  '[Structural] Composite',
+  '[Structural] Decorator',
+  '[Structural] Facade',
+  '[Structural] Flyweight',
+  '[Structural] Proxy',
+  '[Behavioral] Chain of Responsibility',
+  '[Behavioral] Command',
+  '[Behavioral] Interpreter',
+  '[Behavioral] Iterator',
+  '[Behavioral] Mediator',
+  '[Behavioral] Memento',
+  '[Behavioral] Observer',
+  '[Behavioral] State',
+  '[Behavioral] Strategy',
+  '[Behavioral] Template Method',
+  '[Behavioral] Visitor',
+];
+
 function failing(lines: readonly ReportLine[]): ReportLine[] {
   return lines.filter((line) => line.kind === 'row' && !line.ok);
+}
+
+// A repository holding only the named entries, tools/lib and is-main.ts, so the entries find no catalog.
+function entryCopy(parent: string, entries: readonly string[]): string {
+  const copy = mkdtempSync(join(parent, 'entry-'));
+  const tools = join(copy, '.claude', 'skills', 'ws', 'tools');
+
+  cpSync(join(import.meta.dirname, 'lib'), join(tools, 'lib'), { recursive: true });
+  entries.forEach((entry) => cpSync(join(import.meta.dirname, entry), join(tools, entry)));
+  cpSync(join(repo, 'tools', 'evals', 'is-main.ts'), join(copy, 'tools', 'evals', 'is-main.ts'));
+  writeFileSync(join(copy, 'package.json'), '{"type":"module"}\n');
+
+  return copy;
+}
+
+function entryIn(copy: string, entry: string): string {
+  return join(copy, '.claude', 'skills', 'ws', 'tools', entry);
 }
 
 // A copy of the catalog with each named file changed; returns the copy's repository root.
@@ -48,24 +92,37 @@ test('importing check-gof.ts runs no check', () => {
   assert.deepEqual([status, stdout], [0, 'undefined\n']);
 });
 
-test('the checked-out GoF catalog has all 23 patterns, the family headings and no failing row', () => {
+test('the checked-out GoF catalog prints a PASS row for each of the 23 patterns and each family heading', () => {
   const { lines, present } = checkGof(repo);
 
-  assert.deepEqual(lines.slice(0, 5), [
-    text('GOF-01 GoF catalog completeness + per-leaf contract check (23-scope)'),
-    text(`  catalog dir: ${join(...catalogParts)}`),
-    text('  leaf files found: 23'),
-    text(''),
-    row(true, '[Creational] Abstract Factory', ''),
+  assert.deepEqual(lines.map(formatLine), [
+    'GOF-01 GoF catalog completeness + per-leaf contract check (23-scope)',
+    `  catalog dir: ${join(...catalogParts)}`,
+    '  leaf files found: 23',
+    '',
+    ...patterns.map((label) => `  [PASS] ${label}`),
+    '  [PASS] README family heading: Creational',
+    '  [PASS] README family heading: Structural',
+    '  [PASS] README family heading: Behavioral',
+    '',
   ]);
-  assert.deepEqual(lines.slice(-4), [
-    row(true, 'README family heading: Creational', ''),
-    row(true, 'README family heading: Structural', ''),
-    row(true, 'README family heading: Behavioral', ''),
-    text(''),
-  ]);
-  assert.deepEqual([failing(lines), present], [[], 23]);
+  assert.equal(present, 23);
   assert.equal(summaryLine(present, 0), 'SUMMARY: GOF-01 GREEN -- 23/23 patterns present with 5-section contract + family index');
+});
+
+test('the entry prints every line and the GREEN summary, and exits 0', () => {
+  const { lines, present } = checkGof(repo);
+  const { status, stdout } = spawnSync(process.execPath, [join(import.meta.dirname, 'check-gof.ts')], { encoding: 'utf8' });
+
+  assert.deepEqual([status, stdout], [0, [...lines.map(formatLine), summaryLine(present, 0), ''].join('\n')]);
+});
+
+test('the entry in a repository without the catalog prints every line and the RED summary, and exits 1', () => {
+  const copy = entryCopy(root, ['check-gof.ts']);
+  const { lines, present } = checkGof(copy);
+  const { status, stdout } = spawnSync(process.execPath, [entryIn(copy, 'check-gof.ts')], { encoding: 'utf8' });
+
+  assert.deepEqual([status, stdout], [1, [...lines.map(formatLine), summaryLine(present, failureCount(lines)), ''].join('\n')]);
 });
 
 test('summaryLine gives the RED line when a check failed', () => {

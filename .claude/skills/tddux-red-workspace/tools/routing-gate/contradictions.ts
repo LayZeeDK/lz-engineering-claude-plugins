@@ -10,7 +10,6 @@ import { covers, type RoutingCase } from "../lib/routing/case-routing.ts";
 import { destinationsIn } from "../lib/routing/destinations.ts";
 import { foldedDescription, introBody } from "../lib/routing/regions.ts";
 import { skillNames } from "../lib/routing/surfaces.ts";
-import { residualMarkerRe } from "../lib/routing/vocabulary.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
 import { beckReferenceFile, flatten, type GateContext, skillFile, textOf } from "./context.ts";
 
@@ -20,12 +19,11 @@ export interface SweepRegion {
   readonly text: string | null;
 }
 
-// The sentences of a region that name a destination or declare the residual, shaped like branches.
+// The sentences of a region, shaped like branches.
 const proseBranches = (regionText: string) =>
   flatten(regionText)
-    .split(/(?<=[.!?])\s+/)
-    .map((t, i) => ({ branchId: `p${String(i + 1)}`, conditionText: t, destinations: destinationsIn(t), isResidual: residualMarkerRe.test(t) }))
-    .filter((b) => b.destinations.length > 0 || b.isResidual);
+    .split(/(?<=[.!?])\s/)
+    .map((t, i) => ({ branchId: `p${String(i + 1)}`, conditionText: t, destinations: destinationsIn(t) }));
 
 // Only the first destination is judged: prose legitimately names a second skill while routing to the first.
 export const contradictionsIn = (regionText: string, cases: readonly RoutingCase[]): string[] => {
@@ -49,7 +47,7 @@ export function sweepRegions(context: GateContext): SweepRegion[] {
       return [
         { id: `${skill} description`, text: foldedDescription(skillText) },
         { id: `${skill} intro`, text: introBody(skillText) },
-        { id: `${skill} pre-item-1`, text: body === null ? null : (body.split(/^1\.[ \t]+/m)[0] ?? "") },
+        { id: `${skill} pre-item-1`, text: body === null ? null : body.slice(0, /^1\.[ \t]/m.exec(body)?.index) },
       ];
     }),
     { id: "beck reference intro", text: introBody(textOf(context, beckReferenceFile)) },

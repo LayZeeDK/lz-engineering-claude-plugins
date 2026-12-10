@@ -17,8 +17,9 @@ export const firstHopClaimPhrases: readonly string[] = [
   "goes to the red step first",
 ];
 
+// tddux-red is a hop, and tddux-tpp is a hop after it.
 export function hopsOrderedOk(hops: readonly string[]): boolean {
-  return hops.includes("tddux-red") && hops.includes("tddux-tpp") && hops.indexOf("tddux-red") < hops.indexOf("tddux-tpp");
+  return hops.includes("tddux-red") && hops.includes("tddux-tpp", hops.indexOf("tddux-red") + 1);
 }
 
 export function introSingleAxis(context: GateContext): ReportLine[] {
@@ -47,10 +48,10 @@ export function introSingleAxis(context: GateContext): ReportLine[] {
 // first sentence that affirms tddux-red must also claim the first hop, through the negation-aware pass.
 export function introTwoHop(context: GateContext): ReportLine[] {
   const intro = introBody(textOf(context, refactorSkillFile));
-  const flat = intro === null ? "" : flatten(intro);
+  const flat = flatten(intro);
   const hops = destinationsIn(flat);
   const ordered = hopsOrderedOk(hops);
-  const redSentence = flat.split(/(?<=[.!?])\s+/).find((s) => destinationsIn(s).includes("tddux-red")) ?? "";
+  const redSentence = flat.split(/(?<=[.!?])\s/).find((s) => destinationsIn(s).includes("tddux-red"));
   const claimed = affirmedPhrasesIn(redSentence, firstHopClaimPhrases);
   const named = `hops [${hops.join(", ")}]`;
   const detail =
@@ -63,7 +64,7 @@ export function introTwoHop(context: GateContext): ReportLine[] {
           : `${named} are named in order but the sentence affirming tddux-red CLAIMS no first hop -- mention order is not a hop; expected one of [${firstHopClaimPhrases.join(" | ")}]`;
 
   return [
-    row(intro !== null && ordered && claimed.length > 0, "[cls-03] intro two-hop rule -- tddux-refactor's intro routes the first hop to tddux-red before tddux-tpp", detail),
+    row(ordered && claimed.length > 0,"[cls-03] intro two-hop rule -- tddux-refactor's intro routes the first hop to tddux-red before tddux-tpp", detail),
     text(""),
   ];
 }

@@ -124,6 +124,35 @@ test('the corpus floor row names the counts and the two pinned cases, or the rea
   );
 });
 
+test('corpusFloorReasons lists every offending case of a reason, and a lettered mode gate is no step-1 procedure', () => {
+  const step1 = routingSurfaces.filter((s) => s.kind === 'router' && s.parseMode === 'lettered');
+
+  assert.deepEqual(
+    corpusFloorReasons(
+      [
+        kase('a', 'NONE', null, [' ']),
+        kase('b', 'tddux-red', 'tddux-tpp', ['']),
+        kase('c', 'tddux-blue', 'nobody', ['y']),
+        kase('d', 'tddux-green', 'nowhere', ['z']),
+      ],
+      [...step1, { ...modeGate, id: 'lettered-gate', parseMode: 'lettered' }],
+    ),
+    [
+      'case(s) with no usable matchTokens: a, b',
+      'expected exactly 1 ordered two-hop case (D-02), found 3 [b, c, d] -- the ordered-pair arm of owns() is untested without it',
+      'expectedOwner outside [tddux-red | tddux-tpp | tddux-refactor | NONE]: c:tddux-blue, d:tddux-green',
+      'expectedSecondHop outside [tddux-red | tddux-tpp | tddux-refactor]: c:nobody, d:nowhere',
+    ],
+  );
+});
+
+test('a failing corpus floor row joins its reasons', () => {
+  assert.deepEqual(corpusFloor(buildContext({ corpusShown: '', cases: [], surfaces: [], texts: new Map() })).map(formatLine), [
+    "  [FAIL] [cls] corpus floor -- cases loaded with non-empty matchTokens, declared shape intact, over a non-empty surface list -- corpus carries zero cases; surface list is empty; expected 3 step-1 router surfaces, found 0; expected exactly 1 no-owner case (D-01's declared residual), found 0; expected exactly 1 ordered two-hop case (D-02), found 0 -- the ordered-pair arm of owns() is untested without it",
+    '',
+  ]);
+});
+
 test('the scan floor prints one row per surface, with the branch count or the reason', () => {
   const context = buildContext({ corpusShown: '', cases: [], surfaces: [router, modeGate], texts: new Map([['fixture/coach.md', pristine.replace('## Two modes', '## Moved')]]) });
 

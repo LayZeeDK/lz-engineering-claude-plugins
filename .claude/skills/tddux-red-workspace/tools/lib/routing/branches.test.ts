@@ -88,6 +88,10 @@ test("PRISTINE router parses ok", () => {
   assert.deepEqual(parseRoutingBranches(pristine, router).ok, true);
 });
 
+test('a parse that succeeds carries no failure reason', () => {
+  assert.equal(parseRoutingBranches(pristine, router).why, '');
+});
+
 test("PRISTINE router yields the four lettered branches", () => {
   assert.deepEqual(branchesOf(pristine).map((b) => b.branchId), ["1a", "1b", "1c", "1d"]);
 });

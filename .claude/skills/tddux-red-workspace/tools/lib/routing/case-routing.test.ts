@@ -146,3 +146,43 @@ test("isDeclaredResidual still requires the residual MARKER, not merely the abse
 test("isDeclaredResidual rejects a marker-bearing branch that names a destination", () => {
   assert.equal(isDeclaredResidual({ isResidual: true, destinations: ["tddux-red"], conditionText: cleanTerminal }), false);
 });
+
+test('covers skips a token of spaces only, even one the condition does not contain', () => {
+  assert.equal(covers({ conditionText: 'asking what test' }, { matchTokens: ['what test', '  '] }), true);
+});
+
+test('routesCase: a residual-marked branch that names a skill but claims nothing gets the plain no-residual message', () => {
+  assert.deepEqual(routesCase([owning, mkBranch('1e', cleanTerminal, ['tddux-red'], true)], kaseNone), {
+    ok: false,
+    why: 'no declared residual terminal on this surface',
+    via: [],
+  });
+});
+
+test('routesCase: every self-claiming residual-marked branch is named, even one with a single claim', () => {
+  assert.deepEqual(routesCase([mkBranch('1e', 'continue here', [], true), mkBranch('1f', 'handle it here', [], true)], kaseNone), {
+    ok: false,
+    why: 'residual-marked branch(es) #1e (continue here); #1f (handle it here) SELF-CLAIM the request, so this surface declares no no-owner terminal',
+    via: [],
+  });
+});
+
+test('routesCase: every captor, every contradicting branch and every owning branch is listed', () => {
+  const captorA = mkBranch('1f', 'argument parsing: tddux-refactor', ['tddux-refactor']);
+  const captorB = mkBranch('1g', 'argument parsing: tddux-tpp', ['tddux-tpp']);
+  const owningB = mkBranch('1b', 'what test: tddux-red', ['tddux-red']);
+  const contraA = mkBranch('1c', 'what test: tddux-tpp', ['tddux-tpp']);
+  const contraB = mkBranch('1d', 'what test: tddux-refactor', ['tddux-refactor']);
+
+  assert.deepEqual(
+    [routesCase([residual, captorA, captorB], kaseNone), routesCase([owning, owningB, contraA, contraB], kaseRed)],
+    [
+      { ok: false, why: 'CAPTURED by non-residual branch(es) 1f, 1g -- a no-owner case must reach the residual', via: ['1e'] },
+      {
+        ok: false,
+        why: 'branch(es) #1c -> tddux-tpp, #1d -> tddux-refactor cover this case but route it elsewhere FIRST, contradicting #1a, #1b',
+        via: ['1a', '1b'],
+      },
+    ],
+  );
+});

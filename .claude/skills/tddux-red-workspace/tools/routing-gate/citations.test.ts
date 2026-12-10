@@ -176,6 +176,58 @@ test('doing step acts: advise-only wording in the doing section fails, naming ea
   );
 });
 
+test('affirmsBehaviorChangeAsk: a negator of two words allows more than one space between them', () => {
+  assert.equal(affirmsBehaviorChangeAsk('rather  than change behavior'), false);
+});
+
+test('a citation written (step1) counts, and only the citing sentence is read', () => {
+  assert.deepEqual(
+    [
+      run(doc({ sweep: 'A sweep excludes behaviour changes (step1) -- a make-a-failing-test-pass ask to tddux-tpp.' })).slice(2, 4),
+      run(doc({ sweep: 'Sweeps leave behaviour changes (step 1) to tddux-tpp. Then tddux-refactor tidies.' }))[2],
+    ],
+    [
+      [
+        '  [PASS] [cls-03] sweep-rule citation resolves -- cites [tddux-tpp], each a step-1 behavior-change destination',
+        '  [PASS] [cls-03] sweep-rule citation PAIRS each ask with the skill step 1 routes it to -- 1 ask-to-skill pairing(s) resolve against step 1',
+      ],
+      '  [PASS] [cls-03] sweep-rule citation resolves -- cites [tddux-tpp], each a step-1 behavior-change destination',
+    ],
+  );
+});
+
+test('one behaviour-change destination is discriminating, and every unresolved citation is named', () => {
+  const oneDestination = doc({ sweep: 'Sweeps (step 1) go to tddux-red, then tddux-refactor.' }).replace(
+    'Asking to add a new behavior -> tddux-red first, then tddux-tpp.',
+    'Asking to tidy -> tddux-red.',
+  );
+
+  assert.deepEqual(run(oneDestination).slice(1, 3), [
+    '  [PASS] [cls-03] sweep-rule citation is DISCRIMINATING -- behaviour-change destinations {tddux-tpp} is a strict subset of the 3 slugs, so a wrong citation can still fail',
+    '  [FAIL] [cls-03] sweep-rule citation resolves -- cites [tddux-red, tddux-refactor], which step 1 does not route a behavior-change ask to',
+  ]);
+});
+
+test('an ask matches its branch and its citing sentence in any letter case', () => {
+  const surface = refactorStep1[0];
+
+  assert.ok(surface !== undefined);
+
+  const text = ['## Decision procedure', '', '1. Classify.', '   a. Asking to make a FAILING TEST PASS -> tddux-tpp.', '   b. Other.', ''].join('\n');
+
+  assert.deepEqual(
+    [[...askRouting(parseRoutingBranches(text, surface).branches)], askPairings(['A FAILING-TEST-PASS ask to tddux-tpp'], new Map([['failing test pass', 'tddux-tpp']]))],
+    [[['failing test pass', 'tddux-tpp']], { checked: 1, mispaired: [] }],
+  );
+});
+
+test('the anchor row names both reasons when the heading and the pointer are both missing', () => {
+  assert.equal(
+    run(doc({ anchor: 'Doing it', pointer: 'Then do it.' })).at(-2),
+    '  [FAIL] [cls-03] doing-step anchor resolves -- no "## Doing the step" heading in tddux-refactor/SKILL.md; the decision procedure\'s prose pointer does not name "Doing the step" verbatim',
+  );
+});
+
 test('the real tree passes every citation row and the doing-step row', () => {
   const result = readContext(repoRoot);
 

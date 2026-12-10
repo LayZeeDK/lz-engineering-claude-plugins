@@ -137,3 +137,13 @@ test('intro two-hop: a missing intro, reversed hops and an unclaimed first hop e
     ],
   );
 });
+
+test('intro two-hop: one claim phrase is enough, and only the sentence affirming tddux-red is read for it', () => {
+  assert.deepEqual(
+    [twoHop('An ask to add a new behavior starts in the red step with tddux-red, and then tddux-tpp.'), twoHop('This opens the red step. It goes to tddux-red then tddux-tpp.')],
+    [
+      `  [PASS] ${label} -- hops [tddux-red, tddux-tpp] claimed via "starts in the red step" -- D-02's two-hop rule (the surface the phase's BLOCKER lived on)`,
+      `  [FAIL] ${label} -- hops [tddux-red, tddux-tpp] are named in order but the sentence affirming tddux-red CLAIMS no first hop -- mention order is not a hop; expected one of [opens the red step | red step first | starts in the red step | starts with the red step | goes to the red step first]`,
+    ],
+  );
+});

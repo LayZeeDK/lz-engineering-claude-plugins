@@ -21,10 +21,10 @@ export const handoffFloor: Readonly<Record<(typeof skillNames)[number], number>>
   "tddux-refactor": 0,
 };
 
-const forwardHandoffRe = /\bhands?\s+(?:off\s+)?forward\s+to\s+(tddux-[a-z]+)/gi;
+const forwardHandoffRe = /\bhands? (?:off )?forward to (tddux-[a-z]+)/gi;
 
-// The slug each forward handoff in `text` names, in order, lowercased.
-export const forwardHandoffsIn = (text: string): string[] => [...flatten(text).matchAll(forwardHandoffRe)].map((m) => (m[1] ?? "").toLowerCase());
+// The slug each forward handoff in `text` names, in order, lowercased, read over whitespace-flattened text.
+export const forwardHandoffsIn = (text: string): string[] => [...flatten(text).matchAll(forwardHandoffRe)].map((m) => String(m[1]).toLowerCase());
 
 function handoffDetail(found: readonly string[], wrong: readonly string[], expected: string, floor: number): string {
   if (found.length < floor) {

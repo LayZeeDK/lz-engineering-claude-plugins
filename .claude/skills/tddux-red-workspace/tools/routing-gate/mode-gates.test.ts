@@ -83,6 +83,37 @@ test('the family prints the admitted cases, the reasons, or the absent heading',
   ]);
 });
 
+test('a bullet label takes any run of whitespace after its dash, and counts only at a line start', () => {
+  const coach = 'what test comes next, or whether this is a good test; step 1 classifies the ask.';
+
+  assert.deepEqual(
+    [
+      modeGateReasons(`-  Doing mode: ${coach}\n-  Explain mode: x\n`, gate, cases).reasons,
+      modeGateReasons(`Intro - Doing mode: ${coach}\n- Explain mode: x\n`, gate, cases).reasons,
+      modeGateReasons(`${doing} - Explain mode: x\n`, gate, cases).reasons,
+    ],
+    [[], ['no `- Doing mode:` bullet found in this section'], ['no `- Explain mode:` bullet found in this section, so the doing bullet runs to its end']],
+  );
+});
+
+test('the family lists every admitted case, every delegation, every case not admitted and every reason', () => {
+  const twoDelegations = '- Doing mode: asks what test comes next, or whether this is a good test; step 1 classifies the ask, and step 1 classifies the request.';
+  const context = buildContext({
+    corpusShown: '',
+    cases,
+    surfaces: [gate, { ...gate, id: 'bare', file: 'bare.md' }],
+    texts: new Map([
+      ['fixture.md', `## Two modes\n\n${twoDelegations}\n${explain}\n`],
+      ['bare.md', '## Two modes\n\n- Doing mode: asks nothing; step 1 classifies the ask.\n'],
+    ]),
+  });
+
+  assert.deepEqual(modeGates(context).map(formatLine).slice(1, 3), [
+    `  [PASS] [cls-03] mode gate admission -- fixture-modes admits tddux-red's own cases and delegates -- admits [c2, c3] and delegates via "step 1 classifies the ask", "step 1 classifies the request"`,
+    "  [FAIL] [cls-03] mode gate admission -- bare admits tddux-red's own cases and delegates -- no `- Explain mode:` bullet found in this section, so the doing bullet runs to its end; coach clause does not admit [c2, c3], which tddux-red OWNS -- the gate runs before step 1, so an ask it excludes never reaches the routing branches",
+  ]);
+});
+
 test('the real tree passes every mode gate', () => {
   const result = readContext(repoRoot);
 

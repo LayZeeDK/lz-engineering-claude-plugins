@@ -184,6 +184,39 @@ test('whole-skill and the step-1 heading region pass on the real tree', () => {
   );
 });
 
+test('the single-axis rows list every offending branch and every token of a lead-in or a section', () => {
+  const text = doc('Confirm all prior tests green and nothing failing yet.', 'Once the bar is green, tddux-red.', 'Name the step.', 'asks for a move.').replace(
+    'b. That is tddux-tpp.',
+    'b. When the suite is green, tddux-tpp.',
+  );
+  const context = fixture(text, [step1]);
+
+  assert.deepEqual(
+    [branchSingleAxis(context).map(formatLine)[1], step1LeadInAxis(context).map(formatLine)[1], wholeSection(context).map(formatLine)[1]],
+    [
+      '  [FAIL] [cls-03] single-axis -- fixture-step1 has no test-state-keyed branch -- #1a keys on [the bar is green | once the bar is green]; #1b keys on [the suite is green]',
+      '  [FAIL] [cls-03] step-1 lead-in single-axis -- fixture-step1 -- keys on [all prior tests green | nothing failing yet]',
+      '  [FAIL] [cls-03] whole-section single-axis -- fixture-step1 -- keys on [all prior tests green | nothing failing yet | the bar is green | once the bar is green | the suite is green] somewhere in the section (may be outside any parsed branch)',
+    ],
+  );
+});
+
+test('whole-skill: a section names its trimmed heading and every token, and only a whole fenced block at line starts is removed', () => {
+  const lines = wholeSkill(
+    skills(
+      '## Spaced  \n\nThe tests are green and the code has a smell.\n',
+      '## Joined\n\nthe bar is\n```\ncode\n```\ngreen\n\n## Inline\n\na ``` b\nthe tests are green\n```\n',
+      '## Closed\n\n```\ncode ``` x\nthe tests are green\n```\n\n## Tail\n\n```\ncode\n``` the tests are green\n',
+    ),
+  ).map(formatLine);
+
+  assert.deepEqual(lines.slice(1, 4), [
+    '  [FAIL] [cls-03] whole-skill single-axis -- tddux-red -- ## Spaced: [tests are green | has a smell]',
+    '  [FAIL] [cls-03] whole-skill single-axis -- tddux-tpp -- ## Joined: [the bar is green]; ## Inline: [tests are green]',
+    '  [PASS] [cls-03] whole-skill single-axis -- tddux-refactor -- no test-state token in any section body',
+  ]);
+});
+
 test('whole-section: a token wrapped across lines is caught once the section is flattened', () => {
   const text = doc('Classify the ask.', 'That is tddux-red.', 'Wait until the suite is\n   green.', 'asks for a move.');
 

@@ -184,6 +184,48 @@ test("step1Preamble returns the flattened prose between the heading and item 1, 
   );
 });
 
+test('foldedDescription drops a whitespace-only line inside the block and ends at an unindented line', () => {
+  assert.deepEqual(
+    [foldedDescription('description: >-\n  alpha\n   \n  beta\nname: x\n'), foldedDescription('description: >-\n  alpha\n\t\n  beta\n')],
+    ['alpha beta', 'alpha beta'],
+  );
+});
+
+test('introBody stops only at a ## heading at a line start, and an H1 takes one space or tab before its title', () => {
+  assert.deepEqual(
+    [introBody('# T\nsee ## not a heading\n## H\nbody\n'), introBody('#  Title\nx\n##\tH\n'), introBody('a # b\n# T\nintro\n')],
+    ['\nsee ## not a heading\n', '\nx\n', '\nintro\n'],
+  );
+});
+
+test('numberedItem reads a two-digit item and consumes every space or tab after the marker', () => {
+  assert.deepEqual(
+    [numberedItem('1. one\n10. ten\n', 10), numberedItem('1.  two spaces\n', 1), numberedItem('1.\t\ttabs\n', 1)],
+    ['ten\n', 'two spaces\n', 'tabs\n'],
+  );
+});
+
+test('letteredChunks consumes every space or tab after a letter, and one lettered sub-item is still a branch', () => {
+  assert.deepEqual(
+    [letteredChunks('1. Lead.\n   a.  alpha\n   b.\t\tbeta\n'), letteredChunks('1. Lead.\n   a. only\n')],
+    [
+      [
+        { id: '1a', text: 'alpha\n' },
+        { id: '1b', text: 'beta\n' },
+      ],
+      [{ id: '1a', text: 'only\n' }],
+    ],
+  );
+});
+
+test('step1LeadIn reads the lead-in of an item 1 with a single lettered sub-item', () => {
+  assert.equal(step1LeadIn('## P\n\n1. Lead  in.\n   a. only\n', 'P'), 'Lead in.');
+});
+
+test('step1Preamble finds item 1 after two spaces and returns null for a section with no item 1', () => {
+  assert.deepEqual([step1Preamble('## P\n\nPre.\n1.  One.\n', 'P'), step1Preamble('## P\n\nPre text.\n', 'P')], ['Pre.', null]);
+});
+
 test("letteredChunks-blind lead-in: a banned token planted there IS caught via step1LeadIn", () => {
   assert.deepEqual(
     keysOnTestState(step1LeadIn(leadInFixture.replace("Lead-in prose sits here", "Confirm all prior tests green first"), "Fixture procedure")),

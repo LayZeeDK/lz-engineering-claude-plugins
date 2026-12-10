@@ -31,15 +31,16 @@ export const bindingFloor = {
   "plugins/tddux/skills/tddux-tpp/SKILL.md": { red: 2, green: 1, refactor: 2 },
 } as const satisfies Readonly<Record<string, StepCounts>>;
 
-const bindingRe = /\b(red|green|refactor) step,?(?: is| and its sibling skill|; use| is the| belongs to| goes to)\s+(tddux-[a-z]+)/gi;
+const bindingRe = /\b(red|green|refactor) step,?(?: is| and its sibling skill|; use| is the| belongs to| goes to) (tddux-[a-z]+)/gi;
 
 // Every binding in `source`, in order, read over whitespace-flattened text so a binding wrapped across lines counts.
+// Both groups take part in every match.
 export const stepBindingsIn = (source: string): StepBinding[] =>
   [...flatten(source).matchAll(bindingRe)].map((m) => {
-    const word = (m[1] ?? "").toLowerCase();
+    const word = String(m[1]).toLowerCase();
     const step: Step = word === "red" ? "red" : word === "green" ? "green" : "refactor";
 
-    return { step, skill: (m[2] ?? "").toLowerCase() };
+    return { step, skill: String(m[2]).toLowerCase() };
   });
 
 const correct = (binding: StepBinding): boolean => stepOwner[binding.step] === binding.skill;

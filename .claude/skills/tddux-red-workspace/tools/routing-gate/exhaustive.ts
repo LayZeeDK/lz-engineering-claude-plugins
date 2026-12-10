@@ -6,10 +6,9 @@ import { type ReportLine, row, text } from "../lib/report.ts";
 import { type GateContext, parsedOf } from "./context.ts";
 import { coverageFloor } from "./floors.ts";
 
+// A passing verdict always names at least one branch: the residuals or the owning branches it found.
 const verdictDetail = (verdict: CaseVerdict, kase: RoutingCase): string =>
-  verdict.ok
-    ? `${verdict.why}${verdict.via.length ? ` via #${verdict.via.join(", #")}` : ""}`
-    : `${verdict.why}; tokens [${kase.matchTokens.join(" | ")}]`;
+  verdict.ok ? `${verdict.why} via #${verdict.via.join(", #")}` : `${verdict.why}; tokens [${kase.matchTokens.join(" | ")}]`;
 
 // One row per (step-1 surface, case) pair: a pooled list of the three near-identical procedures would let a
 // sibling's branch hide a deleted one.

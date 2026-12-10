@@ -89,6 +89,36 @@ test('an unreachable region fails', () => {
   );
 });
 
+test('an unreachable region is a FAIL row', () => {
+  assert.equal(
+    contradictions(fixture({})).map(formatLine)[1],
+    '  [FAIL] [cls-04] contradiction sweep -- tddux-red description -- region unreachable -- absent heading, absent H1, or unreadable file',
+  );
+});
+
+test('a sentence that covers a case but names no skill does not contradict it', () => {
+  assert.deepEqual(contradictionsIn('A good test is a fine thing.', cases), []);
+});
+
+test('the pre-item-1 region ends at an item 1 at a line start, after any spaces, and is the whole section without one', () => {
+  const regionOf = (procedure: string): string | null | undefined =>
+    sweepRegions(fixture({ [skillFile('tddux-red')]: `# T\n\n## Decision procedure\n\n${procedure}` }))[2]?.text;
+
+  assert.deepEqual(
+    [regionOf('Read rule 1. first.\n1.  Item one.\n'), regionOf('Only prose here.\n')],
+    ['\nRead rule 1. first.\n', '\nOnly prose here.\n'],
+  );
+});
+
+test('a region lists every contradicting sentence', () => {
+  const context = fixture({ [skillFile('tddux-red')]: '# T\n\nA good test goes to tddux-tpp. A good test goes to tddux-refactor.\n\n## Next\n' });
+
+  assert.equal(
+    contradictions(context).map(formatLine)[2],
+    '  [FAIL] [cls-04] contradiction sweep -- tddux-red intro -- #p1 covers c3 but leads with tddux-tpp (c3 is owned by tddux-red); #p2 covers c3 but leads with tddux-refactor (c3 is owned by tddux-red)',
+  );
+});
+
 test('the real tree has no contradiction in any region', () => {
   const result = readContext(repoRoot);
 

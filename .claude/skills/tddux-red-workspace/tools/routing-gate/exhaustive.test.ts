@@ -138,6 +138,34 @@ test('at-most-one fails a case two procedures claim for themselves, and a no-own
   ]);
 });
 
+test('a pass names every branch it went through, a failure every token, and a no-owner case lists every claimant', () => {
+  const twoTokenCases: readonly RoutingCase[] = [
+    { id: 'c2', expectedOwner: 'tddux-red', expectedSecondHop: null, matchTokens: ['what test', 'comes next'] },
+    { id: 'c9', expectedOwner: 'NONE', expectedSecondHop: null, matchTokens: ['argument parsing'] },
+  ];
+  const claims = (owner: string): string => `Asking about argument parsing: that is ${owner}.`;
+  const context = buildContext({
+    corpusShown: '',
+    cases: twoTokenCases,
+    surfaces: [step1('tddux-red'), step1('tddux-tpp')],
+    texts: new Map([
+      ['tddux-red.md', procedure(redBranch, 'Asking what test comes next, again: tddux-red.', claims('tddux-red'), residual)],
+      ['tddux-tpp.md', procedure(claims('tddux-tpp'), residual)],
+    ]),
+  });
+
+  assert.deepEqual(
+    [lines(context, exhaustive)[1], lines(context, exhaustive)[3], failures(lines(context, atMostOne))],
+    [
+      '  [PASS] [cls-01] exhaustive -- tddux-red-step1 routes c2 -- tddux-red via #1a, #1b',
+      '  [FAIL] [cls-01] exhaustive -- tddux-tpp-step1 routes c2 -- no branch on this surface routes it to tddux-red; tokens [what test | comes next]',
+      [
+        '  [FAIL] [cls-02] at-most-one -- c9 (no-owner case) claimed by NO step-1 procedure -- a no-owner case must be claimed by nobody, but 2 procedure(s) claim it for themselves: tddux-red-step1, tddux-tpp-step1',
+      ],
+    ],
+  );
+});
+
 test('the real red-step1 losing its own branch (a) fails exhaustive on that surface only', () => {
   const context = realContext();
   const file = 'plugins/tddux/skills/tddux-red/SKILL.md';

@@ -21,14 +21,13 @@ export const behaviorChangeAskTokens: readonly string[] = [
 // one ("without changing behavior"); an unrelated "not" earlier in a long condition does not.
 const negatedAskRe = /\b(?:without|not|never|no|preserv\w*|rather\s+than)\b[^.;:]{0,40}$/i;
 
-const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-// True when some token appears in `cond` outside a negation.
+// True when some token appears in `cond` outside a negation. The tokens hold only letters and spaces, so they go into
+// the pattern as they are.
 export const affirmsBehaviorChangeAsk = (cond: string): boolean => {
   const lowered = cond.toLowerCase();
 
   return behaviorChangeAskTokens.some((token) =>
-    [...lowered.matchAll(new RegExp(escapeRe(token), "g"))].some((m) => !negatedAskRe.test(lowered.slice(0, m.index))),
+    [...lowered.matchAll(new RegExp(token, "g"))].some((m) => !negatedAskRe.test(lowered.slice(0, m.index))),
   );
 };
 
@@ -40,7 +39,7 @@ const slugRe = /\btddux-(?:red|tpp|refactor)\b/i;
 
 // Words of an ask phrase joined by hyphens or whitespace: the sweep rule hyphenates ("make-a-failing-test-pass")
 // where step-1 conditions use spaces. Normalising hyphens globally would corrupt the slugs.
-const looseAskRe = (token: string): RegExp => new RegExp(token.split(/\s+/).join("[-\\s]+"), "i");
+const looseAskRe = (token: string): RegExp => new RegExp(token.split(" ").join("[-\\s]+"), "i");
 
 // The destinations of the step-1 branches that affirm a behaviour-change ask. The citation check can only fail while
 // this is a strict subset of the slugs, so that is a row of its own.
@@ -75,7 +74,7 @@ export const askPairings = (citing: readonly string[], routing: ReadonlyMap<stri
 
 function sweepRows(sweepBody: string, branches: readonly RoutingBranch[], destinations: ReadonlySet<string>): ReportLine[] {
   const citing = flatten(sweepBody)
-    .split(/(?<=[.!?])\s+/)
+    .split(/(?<=[.!?])\s/)
     .filter((s) => step1CitationRe.test(s));
   const cited = [...new Set(citing.flatMap((sentence) => destinationsIn(sentence)))];
   const unresolved = cited.filter((name) => !destinations.has(name));
@@ -106,7 +105,7 @@ function anchorRow(refactorText: string): ReportLine {
   const procedureBody = sectionBody(refactorText, procedureHeading);
   const reasons = [
     ...(sectionBody(refactorText, anchorHeading) === null ? [`no "## ${anchorHeading}" heading in tddux-refactor/SKILL.md`] : []),
-    ...(procedureBody !== null && flatten(procedureBody).includes(anchorHeading)
+    ...(flatten(procedureBody).includes(anchorHeading)
       ? []
       : [`the decision procedure's prose pointer does not name "${anchorHeading}" verbatim`]),
   ];
@@ -118,7 +117,7 @@ function anchorRow(refactorText: string): ReportLine {
 // advice-only wording outside it is not read.
 export function doingStepActs(context: GateContext): ReportLine[] {
   const body = sectionBody(textOf(context, refactorSkillFile), anchorHeading);
-  const advice = body === null ? [] : phrasesIn(flatten(body), adviseOnlyPhrases);
+  const advice = phrasesIn(flatten(body), adviseOnlyPhrases);
 
   return [
     text("[cls-03] doing step -- the doing section tddux-refactor's procedure points to says the step acts"),

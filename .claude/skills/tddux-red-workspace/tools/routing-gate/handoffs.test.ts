@@ -76,6 +76,13 @@ test('a handoff naming any skill but the next one fails with the label, even bes
   ]);
 });
 
+test('a skill whose every handoff names the next skill lists each one', () => {
+  assert.equal(
+    forwardHandoffs(fixture({ ...shipped, [skillFile('tddux-red')]: 'Hand off forward to tddux-tpp. Later it hands forward to tddux-tpp again.' })).map(formatLine)[1],
+    '  [PASS] [cls-01] forward handoff -- tddux-red -- hands forward to [tddux-tpp, tddux-tpp]',
+  );
+});
+
 test('the real tree passes: tddux-red hands forward to tddux-tpp', () => {
   const result = readContext(repoRoot);
 

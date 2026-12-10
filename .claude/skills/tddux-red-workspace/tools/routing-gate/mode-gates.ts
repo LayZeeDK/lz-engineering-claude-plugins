@@ -21,16 +21,19 @@ const usableCount = (kase: RoutingCase): number => kase.matchTokens.filter((t) =
 // test would score the inversion as an admission.
 const admits = (coach: string, kase: RoutingCase): boolean => affirmedPhrasesIn(coach, kase.matchTokens).length === usableCount(kase);
 
+const doingBulletRe = /^-\s+Doing mode:/m;
+const explainBulletRe = /^-\s+Explain mode:/m;
+
 // The reasons a mode gate fails, read from its doing bullet alone (from `- Doing mode:` up to `- Explain mode:`);
 // pooling the whole section would let a token in the explain bullet satisfy the admission.
 export function modeGateReasons(body: string, surface: RoutingSurface, cases: readonly RoutingCase[]): { readonly reasons: string[]; readonly delegates: string[] } {
-  const coach = flatten((body.split(/^-\s+Explain mode:/m)[0] ?? "").replace(/^-\s+Doing mode:/m, ""));
+  const coach = flatten(body.slice(0, explainBulletRe.exec(body)?.index).replace(doingBulletRe, ""));
   const ownedCases = cases.filter((k) => k.expectedOwner === surface.owner);
   const notAdmitted = ownedCases.filter((k) => !admits(coach, k)).map((k) => k.id);
   const delegates = affirmedPhrasesIn(coach, delegationPhrases);
   const reasons = [
-    ...(!/^-\s+Doing mode:/m.test(body) || coach === "" ? ["no `- Doing mode:` bullet found in this section"] : []),
-    ...(!/^-\s+Explain mode:/m.test(body) ? ["no `- Explain mode:` bullet found in this section, so the doing bullet runs to its end"] : []),
+    ...(!doingBulletRe.test(body) || coach === "" ? ["no `- Doing mode:` bullet found in this section"] : []),
+    ...(!explainBulletRe.test(body) ? ["no `- Explain mode:` bullet found in this section, so the doing bullet runs to its end"] : []),
     ...(ownedCases.length === 0 ? [`no corpus case is owned by ${surface.owner}, so this assertion would be vacuous`] : []),
     ...(notAdmitted.length > 0
       ? [

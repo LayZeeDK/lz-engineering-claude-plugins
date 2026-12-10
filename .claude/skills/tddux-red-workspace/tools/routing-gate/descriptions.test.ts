@@ -46,3 +46,10 @@ test('single-axis passes an ask-only fold, names a test-state token, and refuses
   ]);
   assert.equal(descriptionSingleAxis(fixture('', '', '')).map(formatLine)[1], '  [FAIL] [cls-03] description single-axis -- tddux-red -- no folded description block found');
 });
+
+test('single-axis names every test-state token a description carries', () => {
+  assert.equal(
+    descriptionSingleAxis(fixture(doc(`${words(200)} once the tests are green and the code has a smell`), '', '')).map(formatLine)[1],
+    '  [FAIL] [cls-03] description single-axis -- tddux-red -- keys on [tests are green | has a smell]',
+  );
+});

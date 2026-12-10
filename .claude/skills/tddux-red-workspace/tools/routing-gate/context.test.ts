@@ -81,6 +81,18 @@ test('buildContext derives the step-1 and router lists and parses every surface'
   );
 });
 
+test('a lettered mode gate is not a step-1 procedure, and a corpus that is not an object has no cases even with a cases property', () => {
+  const surface = routingSurfaces[0];
+
+  assert.ok(surface !== undefined);
+
+  const letteredGate: RoutingSurface = { ...surface, id: 'lettered-gate', kind: 'mode-gate' };
+  const context = buildContext({ corpusShown: 'c.json', cases: [], surfaces: [letteredGate], texts: new Map() });
+  const corpusFunction = Object.assign(() => undefined, { cases: [{ id: 'f1' }] });
+
+  assert.deepEqual([context.step1Surfaces, context.routerSurfaces, parseCorpus(corpusFunction)], [[], [], []]);
+});
+
 test('textOf reads an absent file as empty, parsedOf returns a declared surface parse, and throws on an undeclared one', () => {
   const surface: RoutingSurface = { id: 'extra', file: 'x.md', heading: 'H', kind: 'router', owner: 'tddux-red', parseMode: 'lettered', variantScope: 'all' };
   const texts = new Map([['x.md', '## H\n\n1. Lead.\n   a. that is tddux-red\n']]);

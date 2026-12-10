@@ -17,7 +17,11 @@ const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\
 // it: the block ends only at a line that is neither blank nor indented (the next key, or the closing `---`). A blank
 // line contributes no text, so it adds no second space to the measured length.
 export const foldedBlock = (text: string | null, key: string): string | null => {
-  const lines = (text ?? "").split("\n");
+  if (text === null) {
+    return null;
+  }
+
+  const lines = text.split("\n");
   const k = escapeRegExp(key);
   const start = lines.findIndex((l) => new RegExp(`^${k}:`).test(l));
   const first = lines[start];
@@ -35,13 +39,12 @@ export const foldedBlock = (text: string | null, key: string): string | null => 
   }
 
   const rest = lines.slice(start + 1);
-  const end = rest.findIndex((line) => line.trim() !== "" && !/^\s/.test(line));
+  const end = rest.findIndex((line) => /^\S/.test(line));
 
   return (end === -1 ? rest : rest.slice(0, end))
     .filter((line) => line.trim() !== "")
     .map((line) => line.trim())
-    .join(" ")
-    .trim();
+    .join(" ");
 };
 
 export const foldedDescription = (text: string | null): string | null => foldedBlock(text, "description");
@@ -49,9 +52,9 @@ export const foldedDescription = (text: string | null): string | null => foldedB
 // Prose between the H1 title and the first `## ` heading, or null when no H1 line is found. Every surface anchors to a
 // `## ` heading, so this region is read by its own rules.
 export const introBody = (text: string | null): string | null => {
-  const afterH1 = (text ?? "").split(/^#[ \t]+.+$/m)[1];
+  const afterH1 = text?.split(/^#[ \t].+/m)[1];
 
-  return afterH1 === undefined ? null : (afterH1.split(/^##[ \t]+/m)[0] ?? "");
+  return afterH1 === undefined ? null : afterH1.slice(0, /^##[ \t]/m.exec(afterH1)?.index);
 };
 
 // Text of top-level numbered item `n`, or null. Anchored at column zero, so an indented lettered sub-item or a nested
@@ -78,18 +81,22 @@ export const letteredChunks = (body: string): Chunk[] => {
 
   const parts = letteredSplit(item);
 
-  if (parts.length < 3) {
+  if (parts.length === 1) {
     return [{ id: "1", text: item }];
   }
 
-  return parts.flatMap((letter, i) => (i % 2 === 1 ? [{ id: `1${letter}`, text: parts[i + 1] ?? "" }] : []));
+  // The split keeps each captured letter, so every letter at an odd index has its sub-item's text right after it.
+  return parts.flatMap((letter, i) => (i % 2 === 1 ? [{ id: `1${letter}`, text: String(parts[i + 1]) }] : []));
 };
+
+// The section under `## <heading>`, or null when the text or the heading is absent.
+const sectionOf = (text: string | null, heading: string): string | null => (text === null ? null : sectionBody(text, heading));
 
 // The flattened prose of item 1 before its first lettered branch, which letteredChunks leaves out. null when the
 // heading or item 1 is absent (a failure for the caller to report); "" when item 1 has no lettered sub-items, since
 // letteredChunks then returns the whole item as one branch.
 export const step1LeadIn = (text: string | null, heading: string): string | null => {
-  const body = sectionBody(text ?? "", heading);
+  const body = sectionOf(text, heading);
 
   if (body === null) {
     return null;
@@ -103,16 +110,21 @@ export const step1LeadIn = (text: string | null, heading: string): string | null
 
   const parts = letteredSplit(item);
 
-  return parts.length < 3 ? "" : flatten(parts[0] ?? "");
+  return parts.length === 1 ? "" : flatten(String(parts[0]));
 };
 
 // The flattened prose between a section's `## ` heading and its top-level item 1, which numberedItem discards. null
 // when the heading or item 1 is absent; "" when item 1 follows the heading directly.
 export const step1Preamble = (text: string | null, heading: string): string | null => {
-  const body = sectionBody(text ?? "", heading);
-  const item1 = body === null ? -1 : body.search(/^1\.[ \t]+/m);
+  const body = sectionOf(text, heading);
 
-  return body === null || item1 === -1 ? null : flatten(body.slice(0, item1));
+  if (body === null) {
+    return null;
+  }
+
+  const item1 = body.search(/^1\.[ \t]/m);
+
+  return item1 === -1 ? null : flatten(body.slice(0, item1));
 };
 
 // The flattened section split after each `.`, `!` or `?` that whitespace follows, with ids s1, s2, ... A link target
@@ -126,5 +138,5 @@ export const sentenceChunks = (body: string): Chunk[] => {
     return [];
   }
 
-  return flat.split(/(?<=[.!?])\s+/).map((text, i) => ({ id: `s${String(i + 1)}`, text }));
+  return flat.split(/(?<=[.!?])\s/).map((text, i) => ({ id: `s${String(i + 1)}`, text }));
 };

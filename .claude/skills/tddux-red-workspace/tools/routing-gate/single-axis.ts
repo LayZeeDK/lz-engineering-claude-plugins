@@ -54,8 +54,8 @@ export function step1LeadInAxis(context: GateContext): ReportLine[] {
 
 // The prose between a step-1 heading and item 1 may not route at all: a second axis is defined by dispatching there,
 // whatever case it names. A dispatch is read as a tddux-* slug or a step name ("the refactor step"); one worded any
-// other way is not read.
-const dispatchTargetRe = /\btddux-[a-z]+|\b(?:red|green|refactor)\s+step\b/gi;
+// other way is not read. The region is whitespace-flattened, so one space separates the words.
+const dispatchTargetRe = /\btddux-[a-z]+|\b(?:red|green|refactor) step\b/gi;
 
 export function step1PreambleRoutesNowhere(context: GateContext): ReportLine[] {
   return [
@@ -87,17 +87,18 @@ export function wholeSkill(context: GateContext): ReportLine[] {
     text("[cls-03] whole-skill single-axis -- no test-state token in any section of a SKILL.md"),
     ...skillNames.map((skill) => {
       const label = `[cls-03] whole-skill single-axis -- ${skill}`;
-      const sections = textOf(context, skillFile(skill)).split(/^##[ \t]+/m).slice(1);
+      const sections = textOf(context, skillFile(skill)).split(/^##[ \t]/m).slice(1);
 
       if (sections.length === 0) {
         return row(false, label, `no "## " section found in ${skillFile(skill)}`);
       }
 
       const offenders = sections.flatMap((section) => {
-        const [heading = "", ...body] = section.split("\n");
-        const tokens = keysOnTestState(flatten(body.join("\n").replace(/^[ \t]*```[\s\S]*?^[ \t]*```[^\n]*$/gm, "")));
+        // A split always yields a first element, so heading is the section's first line.
+        const [heading, ...body] = section.split("\n");
+        const tokens = keysOnTestState(flatten(body.join("\n").replace(/^[ \t]*```[\s\S]*?^[ \t]*```[^\n]*/gm, "")));
 
-        return tokens.length === 0 ? [] : [`## ${heading.trim()}: [${tokens.join(" | ")}]`];
+        return tokens.length === 0 ? [] : [`## ${String(heading).trim()}: [${tokens.join(" | ")}]`];
       });
 
       return row(offenders.length === 0, label, offenders.length === 0 ? "no test-state token in any section body" : offenders.join("; "));

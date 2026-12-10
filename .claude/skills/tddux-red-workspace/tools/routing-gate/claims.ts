@@ -24,7 +24,7 @@ export function refactoringAskStaysWithRefactor(context: GateContext): ReportLin
       return row(
         offenders.length === 0,
         `[cls-01] refactoring ask stays with tddux-refactor -- ${surface.id}`,
-        offenders.length === 0 ? "" : offenders.join("; "),
+        offenders.join("; "),
       );
     }),
     text(""),

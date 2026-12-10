@@ -101,7 +101,7 @@ mutation runs go to CI, never to local runs. A phase may close below mutation sc
 ends with every mutation config at 100 in CI. No paid eval run without Lars's yes.
 
 - [x] **Phase 24: Guards before the port** - Checks that fail when the evasion record, a copied file, an e2e prompt or the skill list goes stale
-- [ ] **Phase 25: Red workspace port and routing gate** - Port the tddux-red workspace scripts, split its routing checkers, close or record every open evasion, pin the "pins" clause
+- [x] **Phase 25: Red workspace port and routing gate** - Port the tddux-red workspace scripts, split its routing checkers, close or record every open evasion, pin the "pins" clause
 - [ ] **Phase 26: Refactor workspace port** - Port the tddux-refactor workspace scripts with one arm table, one catalog walk and compiler-judged samples; mutation 100 in both workspaces
 - [ ] **Phase 27: Eval harness and security debt** - The deferred `tools/evals` maintainability and bug fixes plus the three low security findings, mutation 100 kept
 - [ ] **Phase 28: One source for the step-ownership paragraph** - One source or a drift guard for the paragraph repeated in five files, with any shipped `SKILL.md` change reviewed
@@ -218,7 +218,7 @@ Plans:
 | Phase | Milestone | Plans Complete | Status | Completed |
 | ----- | --------- | -------------- | ------ | --------- |
 | 24. Guards before the port | tddux@0.1.1 | 3/3 | Complete | 2026-12-09 |
-| 25. Red workspace port and routing gate | tddux@0.1.1 | 7/7 | Re-verify pending (CI) | - |
+| 25. Red workspace port and routing gate | tddux@0.1.1 | 7/7 | Complete | 2026-12-10 |
 | 26. Refactor workspace port | tddux@0.1.1 | 0/0 | Not started | - |
 | 27. Eval harness and security debt | tddux@0.1.1 | 0/0 | Not started | - |
 | 28. One source for the step-ownership paragraph | tddux@0.1.1 | 0/0 | Not started | - |

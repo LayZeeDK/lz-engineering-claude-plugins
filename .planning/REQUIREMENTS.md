@@ -21,7 +21,7 @@ ruling (STATE.md, 2026-12-09).
   `node:test` code (Lars, 2026-12-08) [D-05]
 - [ ] **PORT-03**: The e2e runner defines each eval arm in one place, and an arm the command builder does not know
   fails before any session starts, so a paid run never goes out without its plugin [G1]
-- [ ] **PORT-04**: The red-workspace checkers (`check-rgr-routing`, `check-red-references`, `routing-parse`,
+- [x] **PORT-04**: The red-workspace checkers (`check-rgr-routing`, `check-red-references`, `routing-parse`,
   `grade-routing`) are split by concern into files under 500 lines each, with no planning ids in their comments [G3]
 - [ ] **PORT-05**: The refactor-workspace catalog checkers read the catalog through one shared walk module instead of
   their own copies [G4]
@@ -39,10 +39,10 @@ ruling (STATE.md, 2026-12-09).
 
 - [x] **GATE-01**: The evasion suite fails when a recorded open evasion becomes caught, as well as when a new one
   opens, so its recorded open count cannot go stale [B3]
-- [ ] **GATE-02**: Each open routing-gate evasion (F2/OPEN-10 description ownership, F4/OPEN-12, F5 with M14b,
+- [x] **GATE-02**: Each open routing-gate evasion (F2/OPEN-10 description ownership, F4/OPEN-12, F5 with M14b,
   OPEN-8b, 8c, 8e and 8f, reviewer-B finding 1) is either caught by the gate or recorded as a ceiling the gate cannot
   reach, with the reason [quick 260804-kvh]
-- [ ] **GATE-03**: A routing eval case pins the "pins" clause of routing branch (a): it has a prompt and graders, the
+- [x] **GATE-03**: A routing eval case pins the "pins" clause of routing branch (a): it has a prompt and graders, the
   port test's case count includes it, and removing the clause from `tddux-tpp` turns the gate red [review C]
 
 ### Eval harness (HRN)
@@ -107,15 +107,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PORT-01 | Phase 26 | Pending |
 | PORT-02 | Phase 26 | Pending |
 | PORT-03 | Phase 26 | Pending |
-| PORT-04 | Phase 25 | Pending |
+| PORT-04 | Phase 25 | Complete |
 | PORT-05 | Phase 26 | Pending |
 | PORT-06 | Phase 24 | Complete |
 | PORT-07 | Phase 26 | Pending |
 | PORT-08 | Phase 24 | Complete |
 | PORT-09 | Phase 26 | Pending |
 | GATE-01 | Phase 24 | Complete |
-| GATE-02 | Phase 25 | Pending |
-| GATE-03 | Phase 25 | Pending |
+| GATE-02 | Phase 25 | Complete |
+| GATE-03 | Phase 25 | Complete |
 | HRN-01 | Phase 27 | Pending |
 | HRN-02 | Phase 27 | Pending |
 | HRN-03 | Phase 27 | Pending |

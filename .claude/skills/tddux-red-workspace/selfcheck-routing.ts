@@ -566,7 +566,8 @@ export interface DeclaredVariant {
   readonly expectedDeltas: readonly string[];
 }
 
-// Variant A first: the tracked tree is variant A and needs no generated copy.
+// Variant A first: the tracked tree is variant A and needs no generated copy. `declared` and `destOf` are the
+// generated trees check 4 measures; check 1 always compares the builder's own destinations with the driver's.
 export function main(
   print: Print,
   trees: readonly (readonly [string, string])[] = [
@@ -575,6 +576,7 @@ export function main(
     ['variant_c', variantDest('tddux-variant-c')],
   ] as const,
   declared: readonly DeclaredVariant[] = variants,
+  destOf: (outName: string) => string = variantDest,
 ): void {
   const suite = parseSuite(readJson(join(routingSuiteDir, 'suite.json'), 'the routing suite'));
   const cases = loadCorpus(corpusPath);
@@ -604,7 +606,7 @@ export function main(
         pluginUnderTest,
         variantBDir,
         variantCDir,
-        builderVariants: declared,
+        builderVariants: variants,
         variantDest,
       },
       print,
@@ -615,7 +617,7 @@ export function main(
   }
 
   checkDescriptionIdentity(trees, skillNames.map((name) => [name, skillRels[name]] as const), print);
-  checkDeltaDeclaration(declared, sourceDir, variantDest, print);
+  checkDeltaDeclaration(declared, sourceDir, destOf, print);
   checkCorpusDerivation(suite, cases, promptsDir, print);
   checkGraderAlignment(cases, print);
 

@@ -417,11 +417,13 @@ test('main proves the real suite through real dry runs, prints every check and l
   const cases = loadCorpus(join(workspace, 'tools', 'rgr-cases.json'));
   const twoHop = cases.filter((c) => c.expectedSecondHop !== null).map((c) => `${c.id}: ${c.expectedOwner} -> ${String(c.expectedSecondHop)}`);
 
+  // The shipped tree stands in for every generated tree, so check 4 measures an empty delta set.
   withTempFolder(tmp, () =>
     main(
       out.print,
       ['variant_a', 'variant_b', 'variant_c'].map((id) => [id, shipped] as const),
-      [],
+      [{ id: 'variant-x', outName: 'x', expectedDeltas: [] }],
+      () => shipped,
     ),
   );
 
@@ -438,6 +440,7 @@ test('main proves the real suite through real dry runs, prints every check and l
     ...['tddux-red', 'tddux-tpp', 'tddux-refactor'].map(
       (name) => `[crux 3] OK -- ${name} frontmatter identical across all 3 trees (${hashOf(frontmatterBlock(join(shipped, 'skills', name, 'SKILL.md'))).slice(0, 16)})`,
     ),
+    '[crux 4] OK -- variant-x delta set equals its declaration exactly (0 path(s))',
     `[crux 5] OK -- one-to-one corpus-to-prompt derivation: ${cases.length} cases, ${cases.length} prompt ids, ${cases.length} files, no orphan on either side`,
     `[crux 6] OK -- all ${cases.length} expected labels round-trip through the grader's extractor, decoys rejected`,
     `[crux 6] OK -- the single ordered two-hop (${twoHop.join(', ')}) is representable and its reverse is a DIFFERENT label`,

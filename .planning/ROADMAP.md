@@ -241,7 +241,7 @@ Plans:
 
 **Goal**: `tools/evals` takes the deferred maintainability and bug fixes, the apply suites and the template copy close two low security findings, and workspace CI installs without running install scripts, with mutation score 100 kept.
 **Depends on**: Phase 26 (the shared `isMain` source settles there before `stubs.ts` takes it; the rest needs only Phase 24)
-**Requirements**: HRN-01, HRN-02, HRN-03, HRN-04, HRN-05, SEC-01, SEC-02, SEC-03
+**Requirements**: HRN-01, HRN-02, HRN-03, HRN-04, HRN-05, HRN-06, SEC-01, SEC-02, SEC-03
 **Success Criteria** (what must be TRUE):
 
   1. `tools/evals` has the deferred maintainability changes (spawn code out of `run-set.ts`, a backend table, one `errorMessage`, `listSuites`, reuse of `git()` and `isStubBinary`, the `slimRoot` guard, `isMain` in `stubs.ts`, `for...of` style, `mutate` and `seen` kept in step), and the Evals mutation CI workflow still reports 100 for both `tools/evals` configs.
@@ -249,20 +249,22 @@ Plans:
   3. The eval CLI reads a run set recorded under the pre-rename lz-tdd suite and skill names instead of failing to find its suite.
   4. Apply suites grant the session under test only the edits and commands its task needs, in a new suite version, and the suite versions behind runs already measured keep their recorded inputs.
   5. Copying a kata template refuses a link that points outside the kata, and the workspace CI jobs install dependencies with `--ignore-scripts` and still pass.
+  6. `port-cases.ts` regenerates the committed trigger and routing suites byte for byte, Phase 23-11's boundary cases and coach flips included, and a test fails when its output and the committed suites differ.
 
 **Plans**: TBD
 
 ### Phase 28: One source for the step-ownership paragraph
 
-**Goal**: The step-ownership paragraph repeated in five files has one source or a drift guard. It is a phase of its own because it may change shipped `SKILL.md` text, which gets the instruction-file review with nothing else mixed in.
+**Goal**: The step-ownership paragraph repeated in five files has one source or a drift guard. It is a phase of its own because it may change shipped `SKILL.md` text, which gets the instruction-file review with nothing else mixed in. It also carries RED-01, the one other shipped-text change (Lars, 2026-12-10).
 **Depends on**: Phase 27 (shipped text changes come after the code phases)
-**Requirements**: SRC-02
+**Requirements**: SRC-02, RED-01
 **Success Criteria** (what must be TRUE):
 
   1. The step-ownership paragraph lives in one source (`red-green-refactor.md`), or a test fails when any of its copies in the five files differs from it.
   2. Any shipped `SKILL.md` the change touches passes the instruction-file review: the thermos bug and quality reviewers and the plugin-dev skill-reviewer.
-  3. Skill behaviour is unchanged: no skill description changes, the routing gate and the `tools/evals` shipped-text and skill-contract checks pass, and no paid eval runs without Lars's yes.
-  4. Any new guard code sits inside a mutation config, and every mutation config (`tools/evals` and both workspaces, production and test code) reads 100 in CI on the phase's last commit, so the milestone ends at 100.
+  3. Skill behaviour is unchanged apart from RED-01: no skill description changes, the routing gate and the `tools/evals` shipped-text and skill-contract checks pass, and no paid eval runs without Lars's yes.
+  4. Branch (a) of the three tddux-red step-1 tables routes the stance, test-shape and right-reason asks; the three probe asks are routing-gate corpus cases that turn the gate red when the new wording is removed, and each has a routing eval prompt (RED-01, Lars 2026-12-10).
+  5. Any new guard code sits inside a mutation config, and every mutation config (`tools/evals` and both workspaces, production and test code) reads 100 in CI on the phase's last commit, so the milestone ends at 100.
 
 **Plans**: TBD
 

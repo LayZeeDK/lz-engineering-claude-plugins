@@ -2,8 +2,9 @@
 
 **Defined:** 2026-12-09
 **Core Value:** `tddux-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next code
-transformation by TPP priority order and runs the tests. This milestone changes no skill behaviour; it makes the
-checkers and the eval harness behind the skills safe to change before the `tddux-green` milestone.
+transformation by TPP priority order and runs the tests. This milestone changes no skill behaviour except RED-01
+(Lars, 2026-12-10); it makes the checkers and the eval harness behind the skills safe to change before the
+`tddux-green` milestone.
 
 ## tddux@0.1.1 Requirements
 
@@ -55,6 +56,9 @@ ruling (STATE.md, 2026-12-09).
   of failing [F3, O1]
 - [ ] **HRN-04**: Test code parses JSON through a runtime check, never by declaring its type [F4]
 - [ ] **HRN-05**: The eval CLI reads run sets recorded under the pre-rename (lz-tdd) suite and skill names [TD-07]
+- [ ] **HRN-06**: `tools/evals/port-cases.ts` regenerates the committed trigger and routing suites exactly, including the
+  boundary cases and coach flips Phase 23-11 added by hand (3a88e3fe, 4e9b39dc), and a test fails when its output and
+  the committed suites differ (Lars, 2026-12-10: "2: OK")
 
 ### Security (SEC)
 
@@ -73,6 +77,15 @@ ruling (STATE.md, 2026-12-09).
 - [ ] **SRC-03**: The plugin README carries the install lines, and `.gitignore` comments name no retired script or
   planning id [D8, O2]
 
+### Shipped skill text (RED)
+
+- [ ] **RED-01**: Branch (a) of the three tddux-red step-1 tables routes the stance, test-shape and right-reason asks
+  the tddux-red description already promises ("How do I match how this codebase already writes its tests?", "How
+  should I structure this test?", "Does this test fail for the right reason?"); body text only, no description change;
+  the three asks are routing-gate corpus cases and routing eval prompts; the change passes the instruction-file review.
+  Any paid eval that confirms it waits for Lars's yes. Lars, 2026-12-10, "1-2: OK" to: fold it into Phase 28 as an
+  exception to the no-behaviour-change ruling [reviewer B, finding 1; was FUT-RED-ASKS]
+
 ## Future Requirements
 
 Deferred to a later tddux release. Tracked, not in this roadmap.
@@ -81,10 +94,6 @@ Deferred to a later tddux release. Tracked, not in this roadmap.
   so a split needs a paid eval rerun [D4]
 - **FUT-RED-SONNET**: The red trigger drop on Sonnet how-to cases, accepted by Lars for 0.1.0 (2026-12-08, "1: OK");
   re-measure with a paid trigger check [TD-07]
-- **FUT-RED-ASKS**: Route the stance, test-shape and right-reason asks the tddux-red description promises through
-  branch (a) of the three step-1 tables; needs SKILL.md wording, corpus cases and eval prompts under the
-  instruction-file review (measured 2026-12-09: three probe asks route nowhere on all three tables) [reviewer B,
-  finding 1]
 - **FUT-GREEN**: The `tddux-green` skill (backlog 999.5), the next milestone (Lars, 2026-12-09)
 - Backlog 999.1-999.4 and the Future Requirements in `.planning/milestones/tddux@0.1.0-REQUIREMENTS.md`
 
@@ -92,11 +101,11 @@ Deferred to a later tddux release. Tracked, not in this roadmap.
 
 | Item | Reason |
 |------|--------|
-| New or changed skill behaviour | This milestone is debt only (Lars, 2026-12-09); `tddux-green` is the next milestone |
+| New or changed skill behaviour | This milestone is debt only (Lars, 2026-12-09); `tddux-green` is the next milestone. One exception: RED-01, which makes the tddux-red body route asks its description already promises (Lars, 2026-12-10) |
 | The root `planning` link [O3] | Lars added it on purpose (41f4b26d) |
 | `run-e2e.mjs` `bypassPermissions` and full environment [S4] | Recorded only: it predates 0.1.0 and runs dev-only, Lars-approved e2e evals |
 | Sending `names-ab-23.1/RESULTS.md` to the lz-oop session [TD-04] | Done 2026-12-08: left as `.scratch/lz-tdd-names-ab-result.md` in the lz-oop repository, as Lars allowed; not a requirement |
-| Paid eval runs | None of the requirements above needs one; any that turns out to will ask Lars first |
+| Paid eval runs | Only RED-01 may need one; any paid run asks Lars first |
 
 ## Traceability
 
@@ -121,12 +130,14 @@ Which phases cover which requirements. Updated during roadmap creation.
 | HRN-03 | Phase 27 | Pending |
 | HRN-04 | Phase 27 | Pending |
 | HRN-05 | Phase 27 | Pending |
+| HRN-06 | Phase 27 | Pending |
 | SEC-01 | Phase 27 | Pending |
 | SEC-02 | Phase 27 | Pending |
 | SEC-03 | Phase 27 | Pending |
 | SRC-01 | Phase 24 | Complete |
 | SRC-02 | Phase 28 | Pending |
 | SRC-03 | Phase 26 | Pending |
+| RED-01 | Phase 28 | Pending |
 
 **Coverage:**
 - tddux@0.1.1 requirements: 23 total

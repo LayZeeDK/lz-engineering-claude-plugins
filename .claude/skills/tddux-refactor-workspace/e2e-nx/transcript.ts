@@ -71,7 +71,8 @@ function count(value: unknown): number {
 // substring probe (a Read of a path containing the name counts), so it is NOT the auto-trigger
 // measurement -- skills_model_fired is.
 export function extractResult(raw: string, trackSkills: readonly string[] = defaultTrackSkills): TranscriptResult {
-  const lines = raw.split('\n').filter((l) => l.trim());
+  // An empty or blank line fails JSON.parse below and is skipped with the other non-events.
+  const lines = raw.split('\n');
   let finalText = '';
   // Per-name hit map, keyed by each tracked skill name; the refactor/tpp back-compat scalars derive
   // from it after the scan.
@@ -117,7 +118,7 @@ export function extractResult(raw: string, trackSkills: readonly string[] = defa
 
     trackSkills.forEach((name) => {
       if (blob.includes(name.toLowerCase())) {
-        skillHits[name] = (skillHits[name] ?? 0) + 1;
+        skillHits[name] = Number(skillHits[name]) + 1;
       }
     });
 
@@ -128,7 +129,7 @@ export function extractResult(raw: string, trackSkills: readonly string[] = defa
     // a reachable second path; widen this if an arm is ever run with Bash allowed.
     if (blockName === 'Read' && !routingTableRead) {
       const readInput = isRecord(block['input']) ? block['input'] : {};
-      const readPath = String(readInput['file_path'] || readInput['path'] || '');
+      const readPath = String(readInput['file_path'] || readInput['path']);
 
       if (readPath.toLowerCase().includes(routingTableFile)) {
         routingTableRead = true;
@@ -147,7 +148,7 @@ export function extractResult(raw: string, trackSkills: readonly string[] = defa
       skillsInvoked.add(descriptor);
       trackSkills.forEach((name) => {
         if (matchesSkillName(descriptor, name)) {
-          skillsModelFired[name] = (skillsModelFired[name] ?? 0) + 1;
+          skillsModelFired[name] = Number(skillsModelFired[name]) + 1;
         }
       });
     }
@@ -159,7 +160,7 @@ export function extractResult(raw: string, trackSkills: readonly string[] = defa
     try {
       ev = JSON.parse(line);
     } catch {
-      return;
+      // not JSON: ev stays undefined and the line is skipped below
     }
 
     if (!isRecord(ev)) {

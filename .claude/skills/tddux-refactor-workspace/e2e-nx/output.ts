@@ -13,7 +13,7 @@ export function comb(n: number, r: number): number {
   }
 
   const k = Math.min(r, n - r);
-  const steps = Array.from({ length: Math.max(0, Math.ceil(k)) }, (_, i) => i);
+  const steps = Array.from({ length: Math.ceil(k) }, (_, i) => i);
   const num = steps.reduce((product, i) => product * (n - i), 1);
   const den = steps.reduce((product, i) => product * (i + 1), 1);
 
@@ -62,9 +62,12 @@ export function report(resultsRoot: string): void {
   console.log('\n=== captured runs ===');
 
   metas.forEach((m) => {
+    // Stryker disable next-line MuirProteusJsNumericLiteral: any fallback between -500 and 500 rounds to 0 seconds below
+    const elapsedMs = Number(m['elapsed_ms'] || 0);
+
     console.log(
       `${String(m['mode']).padEnd(9)} ${String(m['arm']).padEnd(10)} ${String(m['prompt_id'])} run-${String(m['run_idx'] || 1)} ${String(m['target'] || '').padEnd(3)} ` +
-        `exit ${String(m['exit_code'])}  ${String(Math.round(Number(m['elapsed_ms'] || 0) / 1000)).padStart(4)}s  ${String(m['answer_chars'])} chars  ${skillFlag(m)}`,
+        `exit ${String(m['exit_code'])}  ${String(Math.round(elapsedMs / 1000)).padStart(4)}s  ${String(m['answer_chars'])} chars  ${skillFlag(m)}`,
     );
   });
 

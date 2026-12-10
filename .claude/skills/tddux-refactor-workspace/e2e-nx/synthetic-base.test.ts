@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
 
-import { buildSyntheticBase, git } from './synthetic-base.ts';
+import { buildSyntheticBase, git, gitOk, gitSpawnOptions } from './synthetic-base.ts';
 import type { Target } from './suite.ts';
 
 // git ranks these above cwd, so an inherited value (a git hook sets them) would aim the scratch-repo calls at the
@@ -141,11 +141,77 @@ test('a target with no file, or no such target, throws before git runs', () => {
   assert.throws(() => buildSyntheticBase(entry, context(missing, [])), { message });
 });
 
-test('git with mustSucceed throws on a failing command and otherwise returns the result', () => {
+test('git returns the result of a command, failing or not, and passes extra environment variables', () => {
   const repo = scratchRepo({ 'a.ts': '' });
 
-  assert.equal(git(repo, ['rev-parse', '--is-inside-work-tree']).stdout.trim(), 'true');
+  assert.equal(git(repo, ['rev-parse', '--is-inside-work-tree']).stdout, 'true\n');
   assert.equal(git(repo, ['rev-parse', 'no-such-ref']).status, 128);
-  assert.throws(() => git(repo, ['rev-parse', 'no-such-ref'], { mustSucceed: true }), /^Error: git rev-parse no-such-ref failed \(exit 128\) in /);
-  assert.equal(git(repo, ['var', 'GIT_AUTHOR_IDENT'], { env: { GIT_AUTHOR_NAME: 'env name' } }).stdout.startsWith('env name '), true);
+  assert.equal(git(repo, ['var', 'GIT_AUTHOR_IDENT'], { GIT_AUTHOR_NAME: 'env name' }).stdout.startsWith('env name '), true);
+});
+
+test('gitOk returns the untrimmed stdout and throws naming the step, its exit and its trimmed stderr', () => {
+  const repo = scratchRepo({ 'a.ts': '' });
+  const missing = join(repo, 'never-created');
+  const stderr = String(spawnSync('git', ['rev-parse', 'no-such-ref'], { cwd: repo, encoding: 'utf8' }).stderr);
+
+  assert.equal(gitOk(repo, ['rev-parse', '--is-inside-work-tree']), 'true\n');
+  assert.equal(gitOk(repo, ['var', 'GIT_AUTHOR_IDENT'], { GIT_AUTHOR_NAME: 'env name' }).startsWith('env name '), true);
+  assert.notEqual(stderr.trim(), '');
+  assert.throws(() => gitOk(repo, ['rev-parse', 'no-such-ref']), {
+    message: `git rev-parse no-such-ref failed (exit 128) in ${repo}: ${stderr.trim()}`,
+  });
+  assert.throws(() => gitOk(missing, ['status']), { message: `git status failed (exit null) in ${missing}: ` });
+});
+
+test('every git child process gets the environment, the extra variables, a 64 MiB buffer and a hidden window', () => {
+  assert.deepEqual(gitSpawnOptions('w', { GIT_X: '1' }), {
+    cwd: 'w',
+    env: { ...process.env, GIT_X: '1' },
+    encoding: 'utf8',
+    maxBuffer: 67108864,
+    windowsHide: true,
+  });
+});
+
+test('the review commits carry their messages and the temp index is deleted', () => {
+  const repo = scratchRepo({ 'target.ts': 'export const a = 1;\n' });
+  const syn = buildSyntheticBase(entry, context(repo, [{ id: 'T1', file: 'target.ts' }]));
+
+  try {
+    assert.equal(run(repo, ['log', '-1', '--format=%B', syn.root]), 'review base: empty');
+    assert.equal(run(repo, ['log', '-1', '--format=%B', String(syn.tip)]), 'target under review');
+    assert.deepEqual(
+      readdirSync(tmpdir()).filter((name) => name.startsWith(`tddux-review-index-${process.pid}-`)),
+      [],
+    );
+  } finally {
+    syn.teardown();
+  }
+});
+
+test('a suite two folders below the git root keeps both folders in the target path and the arm cwd', () => {
+  const repo = scratchRepo({ 'a/b/t.ts': 'export const t = 1;\n' });
+
+  checkReviewBranch(repo, join(repo, 'a', 'b'), 't.ts', 'a/b/t.ts', join('a', 'b'));
+});
+
+test('teardown also removes a review worktree whose folder is already gone', () => {
+  const repo = scratchRepo({ 'target.ts': '' });
+  const syn = buildSyntheticBase(entry, context(repo, [{ id: 'T1', file: 'target.ts' }]));
+
+  rmSync(String(syn.worktree), { recursive: true, force: true });
+  syn.teardown();
+  assert.doesNotMatch(run(repo, ['worktree', 'list']), /tddux-review-wt-/);
+  assert.equal(run(repo, ['branch', '--list', 'review-*']), '');
+});
+
+test('a review branch name on the protected list is refused before any commit is made', (t) => {
+  const repo = scratchRepo({ 'target.ts': '' });
+  const branchName = `review-T1-${process.pid}-1234`;
+
+  t.mock.timers.enable({ apis: ['Date'], now: 1234 });
+  assert.throws(() => buildSyntheticBase(entry, { ...context(repo, [{ id: 'T1', file: 'target.ts' }]), protectedBranches: [branchName] }), {
+    message: `--synthetic-base refuses to build on a protected branch name '${branchName}'`,
+  });
+  assert.equal(run(repo, ['rev-list', '--all', '--count']), '1');
 });

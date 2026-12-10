@@ -3,34 +3,33 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import type { SpawnSyncReturns } from 'node:child_process';
+import type { SpawnSyncOptionsWithStringEncoding, SpawnSyncReturns } from 'node:child_process';
 
 import type { PromptEntry, Suite } from './suite.ts';
 
-export interface GitOptions {
-  readonly mustSucceed?: boolean;
-  readonly env?: Readonly<Record<string, string>>;
+// The options every git child process gets: the runner's environment plus the given variables.
+export function gitSpawnOptions(cwd: string, env: Readonly<Record<string, string>>): SpawnSyncOptionsWithStringEncoding {
+  return { cwd, env: { ...process.env, ...env }, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, windowsHide: true };
 }
 
 // Run a git command in a given working dir (the throwaway apply branch). Used by apply mode for
 // pristine reset + diff capture; runs as the runner's own child process, so it is not gated by the
 // Claude Code permission classifier.
-export function git(cwd: string, gitArgs: readonly string[], { mustSucceed = false, env }: GitOptions = {}): SpawnSyncReturns<string> {
-  const r = spawnSync('git', gitArgs, {
-    cwd,
-    env: env ? { ...process.env, ...env } : process.env,
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-    windowsHide: true,
-  });
+export function git(cwd: string, gitArgs: readonly string[], env: Readonly<Record<string, string>> = {}): SpawnSyncReturns<string> {
+  return spawnSync('git', gitArgs, gitSpawnOptions(cwd, env));
+}
 
-  // A silently-failed reset/clean leaves run k's edits in the tree so run k+1 stacks on top -- the
-  // k samples stop being independent and changed_files becomes cumulative garbage.
-  if (mustSucceed && r.status !== 0) {
-    throw new Error(`git ${gitArgs.join(' ')} failed (exit ${String(r.status)}) in ${cwd}: ${(r.stderr || '').trim()}`);
+// A git step that must succeed: its stdout, or an error naming the step. A silently-failed
+// reset/clean leaves run k's edits in the tree so run k+1 stacks on top -- the k samples stop being
+// independent and changed_files becomes cumulative garbage.
+export function gitOk(cwd: string, gitArgs: readonly string[], env: Readonly<Record<string, string>> = {}): string {
+  const r = git(cwd, gitArgs, env);
+
+  if (r.status !== 0) {
+    throw new Error(`git ${gitArgs.join(' ')} failed (exit ${String(r.status)}) in ${cwd}: ${(r.stderr ?? '').trim()}`);
   }
 
-  return r;
+  return r.stdout;
 }
 
 export interface SyntheticBase {
@@ -72,7 +71,7 @@ export function buildSyntheticBase(
 
   // The suite repo may be a subdir of the git root (kata: TypeScript/). Run every plumbing step from
   // the git root with a ROOT-relative target path; the arm cwd gets the subdir back.
-  const gitRoot = (git(repo, ['rev-parse', '--show-toplevel'], { mustSucceed: true }).stdout || '').trim();
+  const gitRoot = gitOk(repo, ['rev-parse', '--show-toplevel']).trim();
   const rel = path.relative(path.resolve(gitRoot), path.resolve(repo)).split(path.sep).join('/');
   const prefix = rel ? `${rel}/` : '';
   const rootRelPath = prefix + target.file;
@@ -85,7 +84,7 @@ export function buildSyntheticBase(
     throw new Error(`--synthetic-base refuses to build on a protected branch name '${branchName}'`);
   }
 
-  const root = (git(gitRoot, ['commit-tree', emptyTree, '-m', 'review base: empty'], { mustSucceed: true }).stdout || '').trim();
+  const root = gitOk(gitRoot, ['commit-tree', emptyTree, '-m', 'review base: empty']).trim();
 
   if (dryRun) {
     return { root, gitRoot, rootRelPath, prefix, branchName, tip: null, tree: null, armCwd: null, worktree: null, teardown: () => {} };
@@ -95,31 +94,32 @@ export function buildSyntheticBase(
   // (never touches the working tree). Scoping to one path keeps code-review reviewing the same file
   // tddux-refactor scans, not the whole repo.
   const idxFile = path.join(os.tmpdir(), `tddux-review-index-${process.pid}-${Date.now()}`);
-  const blob = (git(gitRoot, ['rev-parse', `${String(applyBase)}:${rootRelPath}`], { mustSucceed: true }).stdout || '').trim();
+  const blob = gitOk(gitRoot, ['rev-parse', `${String(applyBase)}:${rootRelPath}`]).trim();
+  // The index file does not exist yet, so update-index starts it empty.
   const idxEnv = { GIT_INDEX_FILE: idxFile };
-  git(gitRoot, ['read-tree', '--empty'], { mustSucceed: true, env: idxEnv });
-  git(gitRoot, ['update-index', '--add', '--cacheinfo', `100644,${blob},${rootRelPath}`], { mustSucceed: true, env: idxEnv });
-  const tree = (git(gitRoot, ['write-tree'], { mustSucceed: true, env: idxEnv }).stdout || '').trim();
+  gitOk(gitRoot, ['update-index', '--add', '--cacheinfo', `100644,${blob},${rootRelPath}`], idxEnv);
+  const tree = gitOk(gitRoot, ['write-tree'], idxEnv).trim();
 
+  // update-index created the index file, so only an error the OS raises can stop the delete.
   try {
-    fs.rmSync(idxFile, { force: true });
+    fs.rmSync(idxFile);
   } catch {
     // best-effort; the temp index lives outside the repo and is harmless if it lingers
   }
 
-  const tip = (git(gitRoot, ['commit-tree', tree, '-p', root, '-m', 'target under review'], { mustSucceed: true }).stdout || '').trim();
-  git(gitRoot, ['branch', branchName, tip], { mustSucceed: true });
+  const tip = gitOk(gitRoot, ['commit-tree', tree, '-p', root, '-m', 'target under review']).trim();
+  gitOk(gitRoot, ['branch', branchName, tip]);
 
   const worktree = path.join(os.tmpdir(), `tddux-review-wt-${promptEntry.target}-${process.pid}-${Date.now()}`);
-  git(gitRoot, ['worktree', 'add', worktree, branchName], { mustSucceed: true });
+  gitOk(gitRoot, ['worktree', 'add', worktree, branchName]);
 
   // The arm cwd is the worktree's copy of the suite subdir, so tddux-refactor resolves the subdir-relative
   // target the prompt names (e.g. kata app/gilded-rose.ts) and code-review diffs ROOT...HEAD there.
   const armCwd = prefix ? path.join(worktree, prefix.replace(/\/$/, '')) : worktree;
 
+  // `worktree remove --force` also drops the entry of a worktree whose folder is already gone.
   const teardown = (): void => {
     git(gitRoot, ['worktree', 'remove', '--force', worktree]);
-    git(gitRoot, ['worktree', 'prune']);
     git(gitRoot, ['branch', '-D', branchName]);
   };
 

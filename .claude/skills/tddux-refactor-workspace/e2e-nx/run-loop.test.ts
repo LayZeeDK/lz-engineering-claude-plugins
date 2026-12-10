@@ -1,15 +1,17 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import type { TestContext } from 'node:test';
+import { pathToFileURL } from 'node:url';
 
 import type { Args } from './args.ts';
 import { model } from './command.ts';
-import { runLoop, runOne } from './run-loop.ts';
-import { defaultPreambles, readJson } from './suite.ts';
+import { endSession, runLoop, runOne, seconds, spawnOptions } from './run-loop.ts';
+import type { SessionResult } from './run-loop.ts';
+import { defaultPreambles, isRecord, readJson } from './suite.ts';
 import type { Suite } from './suite.ts';
 
 ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY', 'GIT_COMMON_DIR'].forEach((key) => {
@@ -223,4 +225,201 @@ test('apply mode without an apply base refuses before anything starts', (t) => {
   assert.throws(() => runOne({ claude, suite, promptEntry: entry, arm: 'no_skill', mode: 'apply', cwd: repo, runIdx: 1, force: false }), {
     message: 'apply mode needs an apply base: set applyBase in suite.json or E2E_APPLY_BASE',
   });
+});
+
+test('apply mode refuses to spend when untracked repositories survive the reset, listing the first ten', (t) => {
+  const { suite, claude, dir } = setup({ applyBase: 'HEAD' });
+  const repo = scratchRepo(dir, 'throwaway');
+  const nested = Array.from({ length: 11 }, (_, index) => `n${String(index).padStart(2, '0')}`);
+
+  nested.forEach((name) => {
+    execFileSync('git', ['init', '--quiet', name], { cwd: repo });
+  });
+
+  const lines = logged(t);
+
+  assert.throws(() => runOne({ claude, suite, promptEntry: entry, arm: 'no_skill', mode: 'apply', cwd: repo, runIdx: 1, force: false }), {
+    message:
+      `apply mode refuses to spend in ${repo}: the tracked tree is NOT pristine after reset --hard HEAD + clean -fd -- ` +
+      `git status --porcelain reports 11 line(s):\n  ${nested
+        .slice(0, 10)
+        .map((name) => `?? ${name}/`)
+        .join('\n  ')}`,
+  });
+  assert.deepEqual(lines(), []);
+});
+
+test('apply mode captures what changed during the session and leaves the index as it was', (t) => {
+  const { suite, claude, dir } = setup({ applyBase: 'HEAD' });
+  const repo = scratchRepo(dir, 'throwaway');
+  // The session cannot start, so the edits it would make land while the runner reports the spawn error.
+  const log = t.mock.method(console, 'log', (line: unknown) => {
+    if (String(line).includes(': spawn error -- ')) {
+      writeFileSync(join(repo, 'a.ts'), 'export const a = 3;\n');
+      writeFileSync(join(repo, 'b.ts'), 'export const b = 1;\n');
+    }
+  });
+  const meta = runOne({ claude, suite, promptEntry: entry, arm: 'no_skill', mode: 'apply', cwd: repo, runIdx: 1, force: false });
+  const patch = readFileSync(join(runDir(suite, 'apply', 'no_skill'), 'diff.patch'), 'utf8');
+
+  assert.ok(String(log.mock.calls[0]?.arguments[0]).includes(`spawn error -- spawnSync ${claude} ENOENT`));
+  assert.deepEqual(meta['changed_files'], ['a.ts', 'b.ts']);
+  assert.match(patch, /^diff --git a\/a\.ts b\/a\.ts\n/);
+  assert.match(patch, /\n-export const a = 1;\n\+export const a = 3;\n/);
+  assert.match(patch, /\ndiff --git a\/b\.ts b\/b\.ts\nnew file mode 100644\n/);
+  assert.equal(execFileSync('git', ['diff', '--cached', '--name-only'], { cwd: repo, encoding: 'utf8' }), '');
+  assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: repo, encoding: 'utf8' }), ' M a.ts\n?? b.ts\n');
+});
+
+test('recommend mode captures no diff even when the suite names an apply base', (t) => {
+  const { suite, claude, dir } = setup({ applyBase: 'HEAD' });
+  const repo = scratchRepo(dir, 'throwaway');
+  const lines = logged(t);
+  const meta = runOne({ claude, suite, promptEntry: entry, arm: 'with_skill', mode: 'recommend', cwd: repo, runIdx: 1, force: false });
+
+  assert.ok(lines()[0]?.includes(`spawn error -- spawnSync ${claude} ENOENT`));
+  assert.deepEqual([meta['changed_files'], meta['pristine'], meta['skill_forced'], meta['forced_skill']], [[], null, false, null]);
+  assert.equal(existsSync(join(runDir(suite, 'recommend', 'with_skill'), 'diff.patch')), false);
+  assert.equal(typeof meta['elapsed_ms'], 'number');
+  assert.ok(Number(meta['elapsed_ms']) >= 0 && Number(meta['elapsed_ms']) < 60000, String(meta['elapsed_ms']));
+});
+
+test('a session process gets the environment without CLAUDECODE, a 128 MiB buffer, a hidden window and, in apply mode, the timeout', () => {
+  const base = { cwd: 'w', env: { KEEP: '1' }, encoding: 'utf8', maxBuffer: 134217728, windowsHide: true };
+
+  assert.deepEqual(spawnOptions('w', 'recommend', { KEEP: '1', CLAUDECODE: '1' }), base);
+  assert.deepEqual(spawnOptions('w', 'apply', { KEEP: '1', CLAUDECODE: '1' }), { ...base, timeout: 1200000 });
+});
+
+test('the apply timeout is 20 minutes unless E2E_APPLY_TIMEOUT_MS replaces it', () => {
+  const script = [
+    `const { spawnOptions } = await import(${JSON.stringify(pathToFileURL(join(import.meta.dirname, 'run-loop.ts')).href)});`,
+    "console.log(spawnOptions('w', 'apply', {}).timeout);",
+  ].join('\n');
+  const timeoutWith = (env: NodeJS.ProcessEnv): readonly unknown[] => {
+    const { status, stdout, stderr } = spawnSync(process.execPath, ['--input-type=module', '--eval', script], { encoding: 'utf8', env });
+
+    return [status, stdout, stderr];
+  };
+  const env: NodeJS.ProcessEnv = { ...process.env };
+
+  delete env['E2E_APPLY_TIMEOUT_MS'];
+  assert.deepEqual(timeoutWith(env), [0, '1200000\n', '']);
+  assert.deepEqual(timeoutWith({ ...env, E2E_APPLY_TIMEOUT_MS: '5' }), [0, '5\n', '']);
+});
+
+// endSession never starts anything itself: the kill goes through the run function the caller passes, here a recorder.
+test('a timed-out or signalled session has its process tree killed by pid; any other outcome kills nothing', () => {
+  const { dir } = setup();
+  const timedOut = Object.assign(new Error('t'), { code: 'ETIMEDOUT' });
+  const missing = Object.assign(new Error('m'), { code: 'ENOENT' });
+  const cases: readonly (readonly [string, Pick<SessionResult, 'error' | 'signal' | 'pid'>, boolean])[] = [
+    ['timeout and signal', { error: timedOut, signal: 'SIGTERM', pid: 42 }, true],
+    ['timeout alone', { error: timedOut, signal: null, pid: 42 }, true],
+    ['signal alone', { error: missing, signal: 'SIGTERM', pid: 42 }, true],
+    ['signal with a code-less error', { error: new Error('x'), signal: 'SIGTERM', pid: 42 }, true],
+    ['another error', { error: missing, signal: null, pid: 42 }, false],
+    ['a code-less error', { error: new Error('x'), signal: null, pid: 42 }, false],
+    ['no error', { signal: 'SIGTERM', pid: 42 }, false],
+    ['no pid', { error: timedOut, signal: 'SIGTERM', pid: 0 }, false],
+  ];
+
+  cases.forEach(([name, outcome, kills], index) => {
+    const calls: unknown[] = [];
+    const rawDir = join(dir, `case-${String(index)}`);
+
+    mkdirSync(rawDir);
+    endSession(rawDir, { ...outcome, stdout: '', stderr: '' }, (command, args, options) => calls.push([command, args, options]));
+    assert.deepEqual(calls, kills ? [['taskkill', ['/PID', '42', '/T', '/F'], { windowsHide: true }]] : [], name);
+  });
+  mkdirSync(join(dir, 'throws'));
+  assert.equal(
+    endSession(join(dir, 'throws'), { error: timedOut, signal: null, pid: 42, stdout: 'kept', stderr: '' }, () => {
+      throw new Error('taskkill missing');
+    }),
+    'kept',
+  );
+});
+
+test('the raw outputs hold the stream, stderr when there is any, and the spawn error stack or message', () => {
+  const { dir } = setup();
+  const withStack = new Error('with stack');
+  const withoutStack = new Error('without stack');
+  const noKill = (): never => assert.fail('nothing to kill');
+
+  delete withoutStack.stack;
+  mkdirSync(join(dir, 'a'));
+  mkdirSync(join(dir, 'b'));
+  mkdirSync(join(dir, 'c'));
+
+  assert.equal(
+    endSession(join(dir, 'a'), { stdout: '{"type":"result"}\n', stderr: 'warn\n', error: withStack, signal: null, pid: 0 }, noKill),
+    '{"type":"result"}\n',
+  );
+  assert.deepEqual(
+    ['transcript.stream.jsonl', 'stderr.log', 'spawn-error.log'].map((name) => readFileSync(join(dir, 'a', name), 'utf8')),
+    ['{"type":"result"}\n', 'warn\n', String(withStack.stack)],
+  );
+  endSession(join(dir, 'b'), { stdout: '', stderr: '', error: withoutStack, signal: null, pid: 0 }, noKill);
+  assert.equal(readFileSync(join(dir, 'b', 'spawn-error.log'), 'utf8'), 'Error: without stack');
+  assert.equal(existsSync(join(dir, 'b', 'stderr.log')), false);
+  endSession(join(dir, 'c'), { stdout: 'x', stderr: '', signal: null, pid: 7 }, noKill);
+  assert.deepEqual(readdirSync(join(dir, 'c')).sort(), ['transcript.stream.jsonl']);
+});
+
+test('a run line rounds its wall time to whole seconds', () => {
+  assert.deepEqual([seconds(0), seconds(1499), seconds(1501), seconds(61500)], ['0', '1', '2', '62']);
+});
+
+test('the with_skill summary counts with_skill runs only, and is left out when no with_skill run was made', (t) => {
+  const { suite, claude } = setup();
+  const lines = logged(t);
+  const args: Args = { mode: 'recommend', arm: 'all', prompts: [], runs: [1], dryRun: false, report: false, cwd: null, force: false, syntheticBase: false };
+
+  runLoop(claude, suite, args, ['with_skill', 'no_skill', 'invoke_skill'], suite.prompts, suite.repo);
+  runLoop(claude, setup().suite, { ...args, arm: 'no_skill' }, ['no_skill'], suite.prompts, suite.repo);
+
+  const printed = lines();
+
+  assert.equal(printed.filter((line) => line.includes(`: spawn error -- spawnSync ${claude} ENOENT`)).length, 4);
+  assert.deepEqual(
+    printed.filter((line) => line.startsWith('with_skill: ')),
+    ['with_skill: 0/1 runs model-fired a tracked skill (tddux-refactor or tddux-tpp).'],
+  );
+});
+
+test('--synthetic-base runs every cell in a review worktree per prompt and tears each one down', (t) => {
+  const { suite, claude, dir } = setup({ applyBase: 'HEAD' });
+  const repo = scratchRepo(dir, 'throwaway');
+
+  writeFileSync(join(dir, 'prompts', 'p2.md'), 'Look at a.ts again.\n');
+
+  const prompts = [entry, { ...entry, id: 'p2', file: 'p2.md' }];
+  const synSuite: Suite = { ...suite, repo, prompts, targetsById: new Map([['T1', { id: 'T1', file: 'a.ts' }]]) };
+  const lines = logged(t);
+  const args: Args = { mode: 'recommend', arm: 'code_review', prompts: [], runs: [1, 2], dryRun: false, report: false, cwd: null, force: false, syntheticBase: true };
+
+  runLoop(claude, synSuite, args, ['code_review', 'no_skill'], prompts, repo);
+
+  const metas = ['p1', 'p2'].map((id) => readJson(join(suite.resultsDir, 'recommend', 'code_review', id, 'run-2', 'meta.json')));
+  const roots = metas.map((meta) => (isRecord(meta) ? String(meta['prompt_used']).replace('/mattpocock-skills:code-review ', '') : ''));
+  const cwds = metas.map((meta) => (isRecord(meta) ? String(meta['cwd']) : ''));
+  const printed = lines();
+
+  assert.deepEqual(
+    printed.filter((line) => !line.includes(' -> exit ') && !line.includes(': spawn error -- ')),
+    [
+      'running synthetic-base cells (mode=recommend, arms=[code_review,no_skill], prompts=[p1,p2], runs=[1,2])...',
+      `  [synthetic-base] p1 (T1) ROOT=${String(roots[0]).slice(0, 10)} cwd=${String(cwds[0])}`,
+      `  [synthetic-base] p2 (T1) ROOT=${String(roots[1]).slice(0, 10)} cwd=${String(cwds[1])}`,
+      '\ndone. 8 runs captured under results/recommend/. Borrowed repo torn down (worktree + review-* branch removed).',
+      'next: read results/recommend/<arm>/<pN>/answer.md and grade against targets.json.',
+    ],
+  );
+  assert.equal(printed.filter((line) => line.includes(`: spawn error -- spawnSync ${claude} ENOENT`)).length, 8);
+  assert.match(String(roots[0]), /^[0-9a-f]{40}$/);
+  assert.match(String(cwds[0]), /tddux-review-wt-T1-/);
+  assert.equal(existsSync(String(cwds[0])), false);
+  assert.equal(execFileSync('git', ['branch', '--list', 'review-*'], { cwd: repo, encoding: 'utf8' }), '');
+  assert.doesNotMatch(execFileSync('git', ['worktree', 'list'], { cwd: repo, encoding: 'utf8' }), /tddux-review-wt-/);
 });

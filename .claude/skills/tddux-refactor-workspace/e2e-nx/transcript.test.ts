@@ -94,6 +94,60 @@ test('a stream with no result event gives empty text and zero counts', () => {
   assert.deepEqual([result.routing_table_read, result.routing_table_read_path, result.tool_calls], [false, null, { Read: 1 }]);
 });
 
+test('a stream with no result event reports every count as zero and the legacy hits as zero for untracked names', () => {
+  assert.deepEqual(extractResult(stream([toolUse('Read', { file_path: 'a.ts' })]), ['tddux-red']), {
+    finalText: '',
+    used_skills: { 'tddux-red': 0 },
+    skills_available: { 'tddux-red': false },
+    skills_model_fired: { 'tddux-red': 0 },
+    routing_table_read: false,
+    routing_table_read_path: null,
+    usedRefactor: false,
+    usedTpp: false,
+    refactorHits: 0,
+    tppHits: 0,
+    skillsInvoked: [],
+    input_tokens: 0,
+    output_tokens: 0,
+    cache_read_input_tokens: 0,
+    cache_creation_input_tokens: 0,
+    total_cost_usd: 0,
+    num_turns: 0,
+    model_usage: {},
+    tool_calls: { Read: 1 },
+  });
+});
+
+test('events after the result event leave its text and counts alone, and a reported zero stays zero', () => {
+  const result = extractResult(
+    stream([
+      { type: 'result', result: 'done', usage: { input_tokens: 0, output_tokens: 3 }, num_turns: 2 },
+      { type: 'system', subtype: 'other', result: 'late' },
+    ]),
+  );
+
+  assert.deepEqual([result.finalText, result.input_tokens, result.output_tokens, result.num_turns], ['done', 0, 3, 2]);
+});
+
+test('only tool_use blocks count toward the legacy hits, and only Read paths toward the routing table', () => {
+  const result = extractResult(
+    stream([
+      { type: 'assistant', message: { content: [{ type: 'text', text: 'use tddux-refactor', name: 'Read', input: { file_path: 'rgr-routing.md' } }] } },
+      toolUse('Edit', { file_path: 'D:/edited/rgr-routing.md' }),
+      toolUse('Read', { path: 'D:/x/rgr-routing.md' }),
+    ]),
+  );
+
+  assert.deepEqual(
+    [result.used_skills, result.routing_table_read, result.routing_table_read_path, result.tool_calls],
+    [{ 'tddux-refactor': 0, 'tddux-tpp': 0 }, true, 'D:/x/rgr-routing.md', { Edit: 1, Read: 1 }],
+  );
+});
+
+test('an init event without skill lists advertises nothing', () => {
+  assert.deepEqual(extractResult(stream([{ type: 'system', subtype: 'init' }]), ['here']).skills_available, { here: false });
+});
+
 test('lines that are not JSON objects are skipped', () => {
   const raw = ['not json', '42', 'null', '[1]', '', JSON.stringify({ type: 'result', result: 'ok', num_turns: 2 })].join('\n');
   const result = extractResult(raw);
@@ -152,6 +206,7 @@ test('matchesSkillName anchors the bare name at both ends, ignoring case', () =>
   assert.equal(matchesSkillName('tddux:tddux-red-extra', 'tddux-red'), false);
   assert.equal(matchesSkillName('pre-tddux-red', 'tddux-red'), false);
   assert.equal(matchesSkillName('axb', 'a.b'), false);
+  assert.equal(matchesSkillName('x:a.b', 'a.b'), true);
   assert.equal(matchesSkillName(null, 'null'), true);
 });
 

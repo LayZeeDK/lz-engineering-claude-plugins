@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import type { SpawnSyncOptionsWithStringEncoding, SpawnSyncReturns } from 'node:child_process';
 
 import type { Args } from './args.ts';
 import type { Arm } from './arms.ts';
@@ -10,7 +11,7 @@ import { buildCmd, composePrompt, effort, model, skillFlag } from './command.ts'
 import type { Meta } from './command.ts';
 import { isRecord, readJson } from './suite.ts';
 import type { Mode, PromptEntry, Suite } from './suite.ts';
-import { buildSyntheticBase, git } from './synthetic-base.ts';
+import { buildSyntheticBase, gitOk } from './synthetic-base.ts';
 import { countModelFired, extractResult } from './transcript.ts';
 
 // apply sessions edit + build + run tests; give them a generous ceiling so a hung suite cannot block
@@ -31,7 +32,7 @@ function resetForApply(cwd: string, suite: Suite): Pristine {
 
   // Safety: `git reset --hard` here would destroy work if cwd were on a real branch. Refuse to run
   // on a protected branch -- apply must run on a throwaway branch (see README).
-  const cur = (git(cwd, ['rev-parse', '--abbrev-ref', 'HEAD']).stdout || '').trim();
+  const cur = gitOk(cwd, ['rev-parse', '--abbrev-ref', 'HEAD']).trim();
 
   if (suite.protectedBranches.includes(cur)) {
     throw new Error(
@@ -40,27 +41,25 @@ function resetForApply(cwd: string, suite: Suite): Pristine {
     );
   }
 
-  // Safety: a `git reset --hard applyBase` silently discards any commit on HEAD that is ahead of
-  // applyBase (the applyBase..HEAD range), even on a throwaway branch. Refuse when that range is
-  // non-empty so a mis-positioned checkout cannot orphan real commits.
-  const ahead = (git(cwd, ['rev-list', `${String(applyBase)}..HEAD`]).stdout || '').trim();
-
-  if (ahead) {
-    throw new Error(
-      `apply mode refuses to reset --hard in ${cwd}: HEAD has commit(s) ahead of ${String(applyBase)} ` +
-        `(${String(applyBase)}..HEAD) that the reset would orphan. ` +
-        `Checkout a throwaway branch at or behind ${String(applyBase)} first.`,
-    );
-  }
-
   if (applyBase === undefined) {
     throw new Error('apply mode needs an apply base: set applyBase in suite.json or E2E_APPLY_BASE');
   }
 
+  // Safety: a `git reset --hard applyBase` silently discards any commit on HEAD that is ahead of
+  // applyBase (the applyBase..HEAD range), even on a throwaway branch. Refuse when that range is
+  // non-empty so a mis-positioned checkout cannot orphan real commits.
+  if (gitOk(cwd, ['rev-list', `${applyBase}..HEAD`])) {
+    throw new Error(
+      `apply mode refuses to reset --hard in ${cwd}: HEAD has commit(s) ahead of ${applyBase} ` +
+        `(${applyBase}..HEAD) that the reset would orphan. ` +
+        `Checkout a throwaway branch at or behind ${applyBase} first.`,
+    );
+  }
+
   // Pristine reset so this run starts from clean source, not a previous run's edits.
-  // mustSucceed: abort loudly rather than silently stacking edits across k runs.
-  git(cwd, ['reset', '--hard', applyBase], { mustSucceed: true });
-  git(cwd, ['clean', '-fd'], { mustSucceed: true });
+  // gitOk: abort loudly rather than silently stacking edits across k runs.
+  gitOk(cwd, ['reset', '--hard', applyBase]);
+  gitOk(cwd, ['clean', '-fd']);
 
   // RECORD the evidence, not just perform the reset. All 18 runs of the 2026-08-01 round shared one
   // throwaway tree and left no per-run pristine assertion behind, so the audit could not confirm
@@ -76,11 +75,9 @@ function resetForApply(cwd: string, suite: Suite): Pristine {
   //
   // Measured 2026-08-02: the srvx checkout at the pin reports a 0-line porcelain with node_modules/
   // and dist/ both present as ignored artifacts, so the check neither passes trivially nor misfires.
-  const pristineHead = (git(cwd, ['rev-parse', 'HEAD'], { mustSucceed: true }).stdout || '').trim();
-  const pristineBase = (git(cwd, ['rev-parse', applyBase], { mustSucceed: true }).stdout || '').trim();
-  const porcelain = (git(cwd, ['status', '--porcelain'], { mustSucceed: true }).stdout || '')
-    .split('\n')
-    .filter((l) => l.trim() !== '');
+  const pristineHead = gitOk(cwd, ['rev-parse', 'HEAD']).trim();
+  const pristineBase = gitOk(cwd, ['rev-parse', applyBase]).trim();
+  const porcelain = gitOk(cwd, ['status', '--porcelain']).split('\n').filter(Boolean);
   const pristine = { head: pristineHead, base: pristineBase, porcelain_lines: porcelain.length, ok: porcelain.length === 0 };
 
   // Fail closed, same idiom as the two refusals above: continuing past an unpristine tree spends
@@ -99,18 +96,71 @@ function resetForApply(cwd: string, suite: Suite): Pristine {
 // apply mode: capture what the agent actually changed (the key artifact), then unstage. Stages
 // everything (incl. untracked new files from Extract Class / extract-to-module) so `diff --cached`
 // captures them; new files are invisible to a plain `git diff <base>`. The next run's `reset --hard`
-// + `clean -fd` still wipes. mustSucceed on the capture: a git failure here (e.g. an index-lock race
+// + `clean -fd` still wipes. gitOk on the capture: a git failure here (e.g. an index-lock race
 // from a surviving grandchild) must throw, not silently write an empty diff.patch that the apply grade
 // would then score as "no change" -- a false-negative apply verdict.
 function captureApplyDiff(cwd: string, applyBase: string, outDir: string): string[] {
-  git(cwd, ['add', '-A'], { mustSucceed: true });
-  const diff = git(cwd, ['diff', '--cached', applyBase], { mustSucceed: true });
-  fs.writeFileSync(path.join(outDir, 'diff.patch'), diff.stdout || '');
-  const names = git(cwd, ['diff', '--cached', '--name-only', applyBase], { mustSucceed: true });
-  const changedFiles = (names.stdout || '').split('\n').map((s) => s.trim()).filter(Boolean);
-  git(cwd, ['reset'], { mustSucceed: true });
+  gitOk(cwd, ['add', '-A']);
+  fs.writeFileSync(path.join(outDir, 'diff.patch'), gitOk(cwd, ['diff', '--cached', applyBase]));
+  const changedFiles = gitOk(cwd, ['diff', '--cached', '--name-only', applyBase]).split('\n').filter(Boolean);
+  gitOk(cwd, ['reset']);
 
   return changedFiles;
+}
+
+// The options a session's process gets. CLAUDECODE is dropped from its environment so the session does not
+// take itself for a nested one; only apply sessions get the timeout.
+export function spawnOptions(cwd: string, mode: Mode, baseEnv: NodeJS.ProcessEnv): SpawnSyncOptionsWithStringEncoding {
+  const env = { ...baseEnv };
+
+  delete env['CLAUDECODE'];
+
+  return {
+    cwd,
+    env,
+    encoding: 'utf8',
+    maxBuffer: 128 * 1024 * 1024,
+    windowsHide: true,
+    ...(mode === 'apply' ? { timeout: applyTimeoutMs } : {}),
+  };
+}
+
+export type SessionResult = Pick<SpawnSyncReturns<string>, 'stdout' | 'stderr' | 'error' | 'signal' | 'pid'>;
+
+export type RunProcess = (command: string, args: readonly string[], options: { readonly windowsHide: boolean }) => unknown;
+
+// What a finished session leaves behind. spawnSync's timeout only SIGTERMs claude.exe; on Windows the
+// agent's grandchildren (node/jest/the nx daemon) survive and can keep writing during the next run's
+// git reset, racing the working tree and holding locks, so a timed-out or signalled session first has
+// its whole process tree killed by PID. Then its raw outputs go under outputs/: the stream, stderr
+// when there is any, and a spawn error's stack. Returns the stream.
+export function endSession(rawDir: string, res: SessionResult, run: RunProcess): string {
+  if (res.error && (('code' in res.error && res.error.code === 'ETIMEDOUT') || res.signal) && res.pid) {
+    try {
+      run('taskkill', ['/PID', String(res.pid), '/T', '/F'], { windowsHide: true });
+    } catch {
+      // best-effort; nothing more we can safely do here
+    }
+  }
+
+  const raw = res.stdout || '';
+
+  fs.writeFileSync(path.join(rawDir, 'transcript.stream.jsonl'), raw);
+
+  if (res.stderr) {
+    fs.writeFileSync(path.join(rawDir, 'stderr.log'), res.stderr);
+  }
+
+  if (res.error) {
+    fs.writeFileSync(path.join(rawDir, 'spawn-error.log'), String(res.error.stack || res.error));
+  }
+
+  return raw;
+}
+
+// Whole seconds of a run's wall time, as the per-run line prints them.
+export function seconds(ms: number): string {
+  return (ms / 1000).toFixed(0);
 }
 
 export interface RunCell {
@@ -154,40 +204,13 @@ export function runOne({ claude, suite, promptEntry, arm, mode, cwd, runIdx, for
   // Null outside apply mode, where there is no reset to attest to.
   const pristine = mode === 'apply' ? resetForApply(cwd, suite) : null;
 
-  const env = { ...process.env };
-  delete env['CLAUDECODE'];
-
   const started = Date.now();
-  const res = spawnSync(claude, cmd, {
-    cwd,
-    env,
-    encoding: 'utf8',
-    maxBuffer: 128 * 1024 * 1024,
-    windowsHide: true,
-    ...(mode === 'apply' ? { timeout: applyTimeoutMs } : {}),
-  });
+  const res = spawnSync(claude, cmd, spawnOptions(cwd, mode, process.env));
   const elapsedMs = Date.now() - started;
 
-  // spawnSync's timeout only SIGTERMs claude.exe; on Windows the agent's grandchildren
-  // (node/jest/the nx daemon) survive and can keep writing during the next run's git reset,
-  // racing the working tree and holding locks. Kill the whole process tree by PID on timeout.
-  if (res.error && (('code' in res.error && res.error.code === 'ETIMEDOUT') || res.signal) && res.pid) {
-    try {
-      spawnSync('taskkill', ['/PID', String(res.pid), '/T', '/F'], { windowsHide: true });
-    } catch {
-      // best-effort; nothing more we can safely do here
-    }
-  }
-
-  const raw = res.stdout || '';
-  fs.writeFileSync(path.join(rawDir, 'transcript.stream.jsonl'), raw);
-
-  if (res.stderr) {
-    fs.writeFileSync(path.join(rawDir, 'stderr.log'), res.stderr);
-  }
+  const raw = endSession(rawDir, res, spawnSync);
 
   if (res.error) {
-    fs.writeFileSync(path.join(rawDir, 'spawn-error.log'), String(res.error.stack || res.error));
     console.log(`  [${mode}/${arm}] ${promptEntry.id}: spawn error -- ${res.error.message}`);
   }
 
@@ -238,7 +261,7 @@ export function runOne({ claude, suite, promptEntry, arm, mode, cwd, runIdx, for
     // The per-run isolation record; null outside apply mode. See resetForApply for the scope limit
     // (tracked tree only -- clean -fd has no -x).
     pristine,
-    answer_chars: (transcript.finalText || '').length,
+    answer_chars: transcript.finalText.length,
     // Token/cost/tool meta. total_cost_usd + model_usage are the headline (roll up sub-agents);
     // input/output_tokens are main-context-only.
     input_tokens: transcript.input_tokens,
@@ -255,7 +278,7 @@ export function runOne({ claude, suite, promptEntry, arm, mode, cwd, runIdx, for
   const flag = skillFlag(meta);
   console.log(
     `  [${mode}/${arm}] ${promptEntry.id} run-${runIdx} (${promptEntry.target}) -> exit ${String(res.status)}, ` +
-      `${(elapsedMs / 1000).toFixed(0)}s, ${meta.answer_chars} chars, ${flag}`,
+      `${seconds(elapsedMs)}s, ${meta.answer_chars} chars, ${flag}`,
   );
 
   return meta;
@@ -279,7 +302,7 @@ export function runLoop(
     console.log(`running synthetic-base cells (mode=${args.mode}, arms=[${arms.join(',')}], prompts=[${selected.map((p) => p.id).join(',')}], runs=[${args.runs.join(',')}])...`);
 
     const metas = selected.flatMap((p) => {
-      const syn = buildSyntheticBase(p, suite, { dryRun: false });
+      const syn = buildSyntheticBase(p, suite);
       const entry = { ...p, root_sha: syn.root };
       console.log(`  [synthetic-base] ${p.id} (${p.target}) ROOT=${syn.root.slice(0, 10)} cwd=${String(syn.armCwd)}`);
 

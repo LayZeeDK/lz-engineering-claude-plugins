@@ -41,6 +41,106 @@ test('passAtK and passHatK on small known values, null when k exceeds n', () => 
   assert.deepEqual([passAtK(2, 1, 3), passHatK(2, 1, 3)], [null, null]);
 });
 
+test('comb keeps the shorter product, so a large C(n, r) stays exact', () => {
+  assert.deepEqual([comb(23, 21), comb(24, 20), comb(24, 23)], [253, 10626, 24]);
+});
+
+// Each run sits in a folder named so that the folders list in the reverse of the report's order: the report must
+// sort by mode, then arm, then prompt, then run index, a missing index counting as 0, and the reliability and pooled
+// tables must sort their own keys.
+test('the report sorts runs, prompt groups and pooled arms by their own keys, whatever order the folders list in', (t) => {
+  const results = join(tempDir(), 'results');
+  const run = (mode: string, arm: string, promptId: string, runIdx: number | null, extra: object = {}): object => ({
+    mode,
+    arm,
+    prompt_id: promptId,
+    ...(runIdx === null ? {} : { run_idx: runIdx }),
+    target: 'T',
+    exit_code: 0,
+    elapsed_ms: 1499,
+    answer_chars: 1,
+    ...extra,
+  });
+  const ordered = [
+    run('apply', 'b_arm', 'p1', 1),
+    run('recommend', 'a_arm', 'p1', 1),
+    run('recommend', 'a_arm', 'p2', 1),
+    run('recommend', 'b_arm', 'p1', 1),
+    run('recommend', 'c_arm', 'p1', 2),
+    run('recommend', 'c_arm', 'p2', 1),
+    run('recommend', 'c_arm', 'p3', 1),
+    run('recommend', 'c_arm', 'p3', 2),
+    run('recommend', 'd_arm', 'p1', -2),
+    run('recommend', 'd_arm', 'p1', null),
+    run('recommend', 'd_arm', 'p1', 0.5),
+    run('recommend', 'e_arm2', 'p1', 1),
+    run('recommend', 'e_arm', 'p1', 1),
+    run('recommend', 'f_arm', 'p1', 1, { used_refactor: true }),
+    run('recommend', 'f_arm', 'p1', 2),
+    run('recommend', 'f_arm', 'p1', 3),
+    run('recommend', 'g_arm', 'p1', 1),
+    run('recommend', 'g_arm', 'P2', 1),
+  ];
+
+  ordered.forEach((meta, index) => {
+    writeMeta(results, `run-${String(99 - index)}`, meta);
+  });
+
+  const log = t.mock.method(console, 'log', () => {});
+
+  report(results);
+
+  const tail = '   exit 0     1s  1 chars  NO tddux skill invoked';
+
+  assert.deepEqual(log.mock.calls.map((call) => String(call.arguments[0])), [
+    '\n=== captured runs ===',
+    `apply     b_arm      p1 run-1 T${tail}`,
+    `recommend a_arm      p1 run-1 T${tail}`,
+    `recommend a_arm      p2 run-1 T${tail}`,
+    `recommend b_arm      p1 run-1 T${tail}`,
+    `recommend c_arm      p1 run-2 T${tail}`,
+    `recommend c_arm      p2 run-1 T${tail}`,
+    `recommend c_arm      p3 run-1 T${tail}`,
+    `recommend c_arm      p3 run-2 T${tail}`,
+    `recommend d_arm      p1 run--2 T${tail}`,
+    `recommend d_arm      p1 run-1 T${tail}`,
+    `recommend d_arm      p1 run-0.5 T${tail}`,
+    `recommend e_arm2     p1 run-1 T${tail}`,
+    `recommend e_arm      p1 run-1 T${tail}`,
+    'recommend f_arm      p1 run-1 T   exit 0     1s  1 chars  used: tddux-refactor',
+    `recommend f_arm      p1 run-2 T${tail}`,
+    `recommend f_arm      p1 run-3 T${tail}`,
+    `recommend g_arm      p1 run-1 T${tail}`,
+    `recommend g_arm      P2 run-1 T${tail}`,
+    '\n=== skill-fire reliability (fired = any tddux skill invoked) ===',
+    'mode/arm/prompt          n  fired  pass@1  pass@3  pass^3   skills',
+    'apply/b_arm/p1           1   0/1   0.00     -       -     -',
+    'recommend/a_arm/p1       1   0/1   0.00     -       -     -',
+    'recommend/a_arm/p2       1   0/1   0.00     -       -     -',
+    'recommend/b_arm/p1       1   0/1   0.00     -       -     -',
+    'recommend/c_arm/p1       1   0/1   0.00     -       -     -',
+    'recommend/c_arm/p2       1   0/1   0.00     -       -     -',
+    'recommend/c_arm/p3       2   0/2   0.00     -       -     -',
+    'recommend/d_arm/p1       3   0/3   0.00   0.00   0.00   -',
+    'recommend/e_arm2/p1      1   0/1   0.00     -       -     -',
+    'recommend/e_arm/p1       1   0/1   0.00     -       -     -',
+    'recommend/f_arm/p1       3   1/3   0.33   1.00   0.00   tddux-refactor',
+    'recommend/g_arm/P2       1   0/1   0.00     -       -     -',
+    'recommend/g_arm/p1       1   0/1   0.00     -       -     -',
+    '\n=== overall (pooled across prompts) ===',
+    'apply/b_arm              1   0/1   pass@1 0.00',
+    'recommend/a_arm          2   0/2   pass@1 0.00',
+    'recommend/b_arm          1   0/1   pass@1 0.00',
+    'recommend/c_arm          4   0/4   pass@1 0.00',
+    'recommend/d_arm          3   0/3   pass@1 0.00',
+    'recommend/e_arm          1   0/1   pass@1 0.00',
+    'recommend/e_arm2         1   0/1   pass@1 0.00',
+    'recommend/f_arm          3   1/3   pass@1 0.33',
+    'recommend/g_arm          2   0/2   pass@1 0.00',
+    '\n18 runs captured. (Pass@k on skill-firing; grade answer quality by reading answer.md vs targets.json.)',
+  ]);
+});
+
 test('a missing results folder prints one line', (t) => {
   const log = t.mock.method(console, 'log', () => {});
 

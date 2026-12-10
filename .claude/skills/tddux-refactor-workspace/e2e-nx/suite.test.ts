@@ -141,6 +141,23 @@ test('readJson parses a file and throws on invalid JSON', () => {
   assert.throws(() => readJson(join(dir, 'bad.json')), SyntaxError);
 });
 
+test('the default preambles are the neutral tddux-refactor texts, byte for byte', () => {
+  assert.deepEqual(defaultPreambles, {
+    recommend:
+      'You are pair-programming with me. Read what I point you at and tell me how you would approach it. ' +
+      'Do NOT edit any file and do NOT run any command. Here is my question:\n\n',
+    apply:
+      'You are pair-programming with me. Read what I point you at and make the improvement in small steps. ' +
+      'After editing, typecheck the touched file(s) and run the affected tests to confirm nothing broke. ' +
+      'Leave your edits in the working tree; do not commit. Here is my question:\n\n',
+  });
+});
+
+test('a string array with one non-string item is refused', () => {
+  assert.equal(errorOf(() => parseSuite('d', { ...minimal, protectedBranches: ['main', 1] })), 'suite.json protectedBranches is not a string array');
+  assert.equal(errorOf(() => parseSuite('d', { ...minimal, trackSkills: ['tddux-red', null] })), 'suite.json trackSkills is not a string array');
+});
+
 test('isRecord takes objects only', () => {
   assert.deepEqual([isRecord({}), isRecord([]), isRecord(null), isRecord('x')], [true, false, false, false]);
 });

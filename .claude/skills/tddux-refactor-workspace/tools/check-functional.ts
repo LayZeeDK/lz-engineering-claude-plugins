@@ -23,7 +23,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { isMain } from "../../../../tools/evals/is-main.ts";
-import { collectH1Lines, githubSlug } from "./lib/catalog-walk.ts";
+import { anchoredLink, catalogFolders, githubSlug, type Leaf, leafFiles, readLeaves, readmeRowsBySlug, referencesDir } from "./lib/catalog-walk.ts";
 import { failureCount, formatLine, type ReportLine, type ReportRow, row, text } from "./lib/report.ts";
 import { scaffoldPatterns } from "./lib/scaffold-phrases.ts";
 import { sectionBody } from "./lib/section-body.ts";
@@ -64,7 +64,7 @@ const idioms: readonly IdiomSpec[] = [
 
 // The three OO catalogs whose leaves each carry a `Functional alternative:` line. Fowler takes part through the README
 // map rows only.
-const ooLeafDirs = ["patterns-catalog", "pattern-refactorings-catalog", "extra-patterns-catalog"] as const;
+const ooLeafDirs = [catalogFolders.patterns, catalogFolders.patternRefactorings, catalogFolders.extraPatterns] as const;
 
 const expectedOoLeaves = 55;
 
@@ -87,14 +87,6 @@ const noteItems = [
   "Encapsulate Collection",
 ] as const;
 
-interface Leaf {
-  // Null when the leaf does not have exactly one level-1 heading.
-  readonly name: string | null;
-  readonly file: string;
-  readonly base: string;
-  readonly text: string;
-}
-
 export interface FunctionalResult {
   // Every line printed before the SUMMARY line, in order.
   readonly lines: readonly ReportLine[];
@@ -102,86 +94,7 @@ export interface FunctionalResult {
   readonly present: number;
 }
 
-const isDir = (p: string): boolean => {
-  try {
-    return fs.statSync(p).isDirectory();
-  } catch {
-    return false;
-  }
-};
-
 const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-const walkMd = (dir: string): string[] => {
-  if (!isDir(dir)) {
-    return [];
-  }
-
-  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const full = path.join(dir, entry.name);
-
-    if (entry.isDirectory()) {
-      return walkMd(full);
-    }
-
-    return entry.isFile() && entry.name.endsWith(".md") ? [full] : [];
-  });
-};
-
-// Every idiom leaf, and a failing row for each leaf without exactly one level-1 heading. A leaf's identity is its
-// single `# <Name>` heading with a trailing `[tag]` (if any) stripped off.
-const collectLeaves = (repoRoot: string, catalog: string): { leaves: Leaf[]; rows: ReportRow[] } => {
-  const leaves = walkMd(catalog)
-    .filter((file) => path.basename(file).toLowerCase() !== "readme.md")
-    .map((file): Leaf => {
-      const content = fs.readFileSync(file, "utf8");
-      const h1s = collectH1Lines(content);
-      const h1 = h1s.length === 1 ? h1s[0] : undefined;
-      const base = path.basename(file, ".md");
-      const rel = path.relative(repoRoot, file);
-
-      if (h1 === undefined) {
-        return { name: null, file: rel, base, text: content };
-      }
-
-      return { name: h1.replace(/^#\s+/, "").trim().replace(/\s*\[[^\]]+\]\s*$/, "").trim(), file: rel, base, text: content };
-    });
-  const rows = leaves.flatMap((leaf) =>
-    leaf.name === null ? [row(false, `leaf ${leaf.base}.md has exactly one level-1 heading`, `found ${String(collectH1Lines(leaf.text).length)}`)] : [],
-  );
-
-  return { leaves, rows };
-};
-
-// The GoF, Kerievsky and extra leaves: README and any *-walkthrough.md companion skipped.
-const collectOoLeafFiles = (dir: string): string[] => {
-  if (!isDir(dir)) {
-    return [];
-  }
-
-  return fs
-    .readdirSync(dir, { withFileTypes: true })
-    .filter((entry) => {
-      const lower = entry.name.toLowerCase();
-
-      return entry.isFile() && entry.name.endsWith(".md") && lower !== "readme.md" && !lower.endsWith("-walkthrough.md");
-    })
-    .map((entry) => path.join(dir, entry.name));
-};
-
-// slug -> the README lines that link to that slug's leaf, with or without a #pattern-anchor.
-const readmeRowsBySlug = (readmeText: string): Map<string, string[]> => {
-  const map = new Map<string, string[]>();
-
-  readmeText.split(/\r?\n/).forEach((line) => {
-    [...line.matchAll(/\]\(([a-z0-9][a-z0-9-]*)\.md(?:#[a-z0-9-]+)?\)/g)].forEach((match) => {
-      const slug = match[1] ?? "";
-      map.set(slug, [...(map.get(slug) ?? []), line]);
-    });
-  });
-
-  return map;
-};
 
 // The per-pattern residual problems of a many-to-one leaf's `## When each fits` section.
 const residualProblems = (spec: IdiomSpec, leafText: string): string[] => {
@@ -346,12 +259,16 @@ const ooLeafRow = (dir: string, file: string, idiomTextBySlug: ReadonlyMap<strin
 // Reads the functional catalog and the OO leaves under repoRoot and returns every line the checker prints before its
 // SUMMARY line.
 export function checkFunctional(repoRoot: string): FunctionalResult {
-  const references = path.join(repoRoot, "plugins", "tddux", "skills", "tddux-refactor", "references");
-  const catalog = path.join(references, "functional-catalog");
+  const references = referencesDir(repoRoot);
+  const catalog = path.join(references, catalogFolders.functional);
   const readme = path.join(catalog, "README.md");
   const readmeText = fs.existsSync(readme) ? fs.readFileSync(readme, "utf8") : "";
-  const readmeRows = readmeRowsBySlug(readmeText);
-  const { leaves, rows: headingRows } = collectLeaves(repoRoot, catalog);
+  // README rows may link a leaf with a #pattern-anchor.
+  const readmeRows = readmeRowsBySlug(readme, anchoredLink);
+  const leaves = readLeaves(catalog, repoRoot);
+  const headingRows = leaves.flatMap((leaf) =>
+    leaf.name === null ? [row(false, `leaf ${leaf.base}.md has exactly one level-1 heading`, `found ${String(leaf.h1Count)}`)] : [],
+  );
   const byName = (name: string): Leaf[] => leaves.filter((leaf) => leaf.name === name);
   const idiomTextBySlug = new Map(leaves.map((leaf) => [leaf.base, leaf.text]));
   const idiomRows = idioms.map((spec): ReportRow => {
@@ -374,7 +291,9 @@ export function checkFunctional(repoRoot: string): FunctionalResult {
   const unknownRows = leaves.flatMap((leaf) =>
     leaf.name !== null && !canonical.has(leaf.name) ? [row(false, `unknown leaf heading: ${leaf.name}`, leaf.file)] : [],
   );
-  const ooRows = ooLeafDirs.flatMap((dir) => collectOoLeafFiles(path.join(references, dir)).map((file) => ooLeafRow(dir, file, idiomTextBySlug)));
+  const ooRows = ooLeafDirs.flatMap((dir) =>
+    leafFiles(path.join(references, dir), { skipWalkthrough: true }).map((file) => ooLeafRow(dir, file, idiomTextBySlug)),
+  );
   const ooChecked = ooRows.length;
   const readmeLines = readmeText.split(/\r?\n/);
   const noteRows = noteItems.map((item): ReportRow => {

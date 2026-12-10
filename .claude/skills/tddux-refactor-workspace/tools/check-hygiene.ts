@@ -60,7 +60,7 @@ export function checkHygiene(repoRoot: string): HygieneResult {
   ];
   const wideTargets = [...shippedProse, ...existing([rootReadme, rootChangelog, path.join(repoRoot, "LICENSE"), pluginManifest, marketplaceManifest])];
   const verbatimTargets = [...shippedProse, ...existing([rootReadme, rootChangelog])];
-  const rel = (p: string): string => path.relative(repoRoot, p).replaceAll("\\", "/");
+  const rel = (p: string): string => path.relative(repoRoot, p).split(path.sep).join("/");
 
   // A missing or renamed identity-bearing file would drop out of the scan, and an empty scan reads as clean.
   const missingAnchors = Object.entries({
@@ -101,8 +101,8 @@ export function checkHygiene(repoRoot: string): HygieneResult {
     ),
   );
   const verbatimHits = verbatimTargets.flatMap((file) =>
-    [...fs.readFileSync(file, "utf8").matchAll(/"([^"\n]{1,})"/g)]
-      .map((match) => (match[1] ?? "").length)
+    [...fs.readFileSync(file, "utf8").matchAll(/"[^"\n]{1,}"/g)]
+      .map((match) => match[0].length - 2)
       .filter((length) => length >= quoteThreshold)
       .map((length) => `${path.relative(repoRoot, file)}: ${String(length)} chars`),
   );
@@ -124,7 +124,7 @@ export function checkHygiene(repoRoot: string): HygieneResult {
         scopeGaps.length === 0 ? scopeTotals : `${scopeGaps.join("; ")} -- ${scopeTotals}`,
       ),
       row(nonAscii.length === 0, "ASCII-only", nonAscii.length === 0 ? `${String(wideTargets.length)} files clean` : nonAscii.join(", ")),
-      row(offending.size === 0, "no non-allowlisted emails", offending.size === 0 ? "" : [...offending].join(", ")),
+      row(offending.size === 0, "no non-allowlisted emails", [...offending].join(", ")),
       row(
         verbatimHits.length === 0,
         "no verbatim-looking quoted runs (DST-04)",

@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { checkHygiene, scopeFloor, summaryLine } from './check-hygiene.ts';
-import { type ReportLine, row, text } from './lib/report.ts';
+import { failureCount, formatLine, type ReportLine, row, text } from './lib/report.ts';
 
 const repo = join(import.meta.dirname, '..', '..', '..', '..');
 const leafParts = ['plugins', 'tddux', 'skills', 'tddux-refactor', 'references', 'refactorings-catalog', 'extract-variable.md'];
@@ -31,6 +31,29 @@ function scannedCopy(): string {
   cpSync(join(repo, '.claude-plugin', 'marketplace.json'), join(copy, '.claude-plugin', 'marketplace.json'));
 
   return copy;
+}
+
+// check-hygiene.ts reads the tree four folders above itself, so a copy at the same depth, with the modules it imports
+// beside it, checks the copy when run.
+function stageScript(copy: string): string {
+  const script = join(copy, '.claude', 'skills', 'tddux-refactor-workspace', 'tools', 'check-hygiene.ts');
+  const evals = join(copy, 'tools', 'evals');
+
+  mkdirSync(join(dirname(script), 'lib'), { recursive: true });
+  mkdirSync(evals, { recursive: true });
+  cpSync(join(import.meta.dirname, 'check-hygiene.ts'), script);
+  ['catalog-walk.ts', 'report.ts'].forEach((file) => cpSync(join(import.meta.dirname, 'lib', file), join(dirname(script), 'lib', file)));
+  cpSync(join(repo, 'tools', 'evals', 'is-main.ts'), join(evals, 'is-main.ts'));
+  writeFileSync(join(evals, 'package.json'), '{"type":"module"}\n');
+
+  return script;
+}
+
+// What a run prints for the tree at root: every line, then the SUMMARY line.
+function expectedOutput(root: string): string {
+  const { lines, counts } = checkHygiene(root);
+
+  return [...lines.map(formatLine), summaryLine(counts, failureCount(lines))].join('\n') + '\n';
 }
 
 const totals = (wide: number, verbatim: number): string => `wide ${String(wide)} / verbatim ${String(verbatim)}`;
@@ -74,6 +97,25 @@ test('the checked-out public surface is clean on every axis, and the narrower se
   );
 });
 
+test('a run prints every line and the GREEN summary for the checked-out tree and exits 0', () => {
+  const { status, stdout } = spawnSync(process.execPath, [join(import.meta.dirname, 'check-hygiene.ts')], { encoding: 'utf8' });
+
+  assert.deepEqual([status, stdout], [0, expectedOutput(repo)]);
+  assert.match(stdout, /\nSUMMARY: hygiene GREEN -- /);
+});
+
+test('a run over a copy without ATTRIBUTION.md prints the failing rows and the RED summary and exits 1', () => {
+  const copy = scannedCopy();
+  const script = stageScript(copy);
+
+  rmSync(join(copy, 'plugins', 'tddux', 'ATTRIBUTION.md'));
+
+  const { status, stdout } = spawnSync(process.execPath, [script], { encoding: 'utf8' });
+
+  assert.deepEqual([status, stdout], [1, expectedOutput(copy)]);
+  assert.match(stdout, /\nSUMMARY: hygiene RED -- 2 hard failure\(s\)\n$/);
+});
+
 test('summaryLine gives the RED line when a gate failed', () => {
   assert.equal(summaryLine({ wide: 9, verbatim: 8 }, 2), 'SUMMARY: hygiene RED -- 2 hard failure(s)');
 });
@@ -91,6 +133,19 @@ test('one non-ASCII byte in a reference leaf fails the ASCII row at its byte off
   assert.deepEqual(failing(checkHygiene(copy).lines), [row(false, 'ASCII-only', `${join(...leafParts)}@byte${String(offset)}`)]);
 });
 
+test('byte 0x7f passes the ASCII row, 0x80 fails it, and two failing files are listed in scan order', () => {
+  const copy = scannedCopy();
+  const offset = readFileSync(join(copy, ...leafParts)).length + 2;
+  const licenseOffset = readFileSync(join(copy, 'LICENSE')).length;
+
+  appendFileSync(join(copy, ...leafParts), Uint8Array.from([0x0a, 0x7f, 0x80, 0x0a]));
+  appendFileSync(join(copy, 'LICENSE'), Uint8Array.from([0xff]));
+
+  assert.deepEqual(failing(checkHygiene(copy).lines), [
+    row(false, 'ASCII-only', `${join(...leafParts)}@byte${String(offset)}, LICENSE@byte${String(licenseOffset)}`),
+  ]);
+});
+
 test('an email-shaped token other than the approved gmail fails the allowlist row; the approved one in capitals passes', () => {
   const copy = scannedCopy();
 
@@ -102,13 +157,15 @@ test('an email-shaped token other than the approved gmail fails the allowlist ro
   ]);
 });
 
-test('a quoted run of 120 characters fails the no-verbatim row, one of 119 passes, and LICENSE is not scanned for it', () => {
+test('quoted runs of 120 and 121 characters fail the no-verbatim row, one of 119 passes, and LICENSE is not scanned for it', () => {
   const copy = scannedCopy();
 
-  appendFileSync(join(copy, ...leafParts), `\n"${'x'.repeat(119)}" and "${'y'.repeat(120)}"\n`);
+  appendFileSync(join(copy, ...leafParts), `\n"${'x'.repeat(119)}" and "${'y'.repeat(120)}" and "${'w'.repeat(121)}"\n`);
   appendFileSync(join(copy, 'LICENSE'), `\n"${'z'.repeat(200)}"\n`);
 
-  assert.deepEqual(failing(checkHygiene(copy).lines), [row(false, 'no verbatim-looking quoted runs (DST-04)', `${join(...leafParts)}: 120 chars`)]);
+  assert.deepEqual(failing(checkHygiene(copy).lines), [
+    row(false, 'no verbatim-looking quoted runs (DST-04)', `${join(...leafParts)}: 120 chars, ${join(...leafParts)}: 121 chars`),
+  ]);
 });
 
 test('a missing plugin-root file fails the scan floor and the scope floor on both sets', () => {

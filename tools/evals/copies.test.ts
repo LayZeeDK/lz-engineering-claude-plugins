@@ -132,6 +132,13 @@ const groups: readonly CopyGroup[] = [
       ].join('\n'),
     probes: ['fs.statSync(p)', 'result.status === 0'],
   },
+  // Each workspace's runCopy, walked folder, labels and own legs sit outside the markers.
+  {
+    name: 'extract-samples.test.ts',
+    paths: [`${red}/extract-samples.test.ts`, `${refactor}/extract-samples.test.ts`],
+    shared: (text) => region(text, testsBegin, testsEnd),
+    probes: ['const unterminatedLine'],
+  },
   // Each workspace's own eval-file checks and skip-file names sit outside the markers.
   {
     name: 'check-evals.ts',

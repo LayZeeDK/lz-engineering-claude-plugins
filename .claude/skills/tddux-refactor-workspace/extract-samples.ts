@@ -79,30 +79,31 @@ const fenceLine = (line: string): { readonly marker: string; readonly info: stri
 const extractFences = (text: string): { readonly fences: readonly Fence[]; readonly unterminated: boolean } => {
   const lines = text.split(/\r?\n/);
   const fences: Fence[] = [];
-  let open: (Omit<Fence, "code"> & { readonly marker: string }) | null = null;
-  let body: string[] = [];
+  let open: (Omit<Fence, "code"> & { readonly marker: string; readonly body: string[] }) | null = null;
 
   for (const line of lines) {
     const fence = fenceLine(line);
 
     if (open === null) {
       if (fence !== null) {
-        const tokens = fence.info.length ? fence.info.split(/\s+/) : [];
-        open = { lang: (tokens[0] || "").toLowerCase(), rest: tokens.slice(1).map((t) => t.toLowerCase()), marker: fence.marker };
-        body = [];
+        // The info string is trimmed, so only its first token (the language) and an "ignore" token matter; an
+        // empty info string gives the empty language, which is no sample.
+        const [lang, ...rest] = fence.info.split(/\s/);
+        open = { lang: String(lang).toLowerCase(), rest: rest.map((t) => t.toLowerCase()), marker: fence.marker, body: [] };
       }
 
       continue;
     }
 
-    if (fence !== null && fence.info === "" && fence.marker.startsWith(open.marker)) {
-      fences.push({ lang: open.lang, rest: open.rest, code: body.join("\n") });
+    // A marker is a run of one character, so it contains the opening run exactly when it is that character and at
+    // least as long.
+    if (fence !== null && fence.info === "" && fence.marker.includes(open.marker)) {
+      fences.push({ lang: open.lang, rest: open.rest, code: open.body.join("\n") });
       open = null;
-      body = [];
       continue;
     }
 
-    body.push(line);
+    open.body.push(line);
   }
 
   // A fence opened but never closed (EOF with open !== null) would otherwise be
@@ -121,15 +122,11 @@ const sampleExtensions: ReadonlyMap<string, string> = new Map([
 ]);
 
 // Fresh samples dir each run so a deleted fence never leaves a stale module behind.
-if (isDir(samples)) {
-  fs.rmSync(samples, { recursive: true, force: true });
-}
-
-fs.mkdirSync(samples, { recursive: true });
+fs.rmSync(samples, { recursive: true, force: true });
+fs.mkdirSync(samples);
 
 let extracted = 0;
 let skipped = 0;
-const written: string[] = [];
 const erasable = erasableFences(repoRoot);
 
 console.log(`erasable-fences: ${erasable.fences} fence(s) compiled, ${erasable.findings.length} TS1294 finding(s)`);
@@ -184,7 +181,6 @@ for (const { dir, prefix } of catalogs) {
       // Namespace by catalog so a Kerievsky slug never overwrites a Fowler sample module.
       const outName = `${prefix}-${leaf}-${n}.${extension}`;
       fs.writeFileSync(path.join(samples, outName), code, "utf8");
-      written.push(outName);
       extracted++;
     }
   }

@@ -16,7 +16,7 @@
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, extname, join } from 'node:path';
+import { dirname, extname, join, sep } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const evalPath = join(here, 'evals', 'trigger-eval.json');
@@ -103,9 +103,7 @@ if (negatives.length < 8) {
 
 // (4) ASCII-only: no query byte may exceed 0x7F
 data.forEach((el, i) => {
-  const nonAscii = Buffer.from(el.query, 'utf8').some((b) => b > 0x7f);
-
-  if (nonAscii) {
+  if (/[^\x00-\x7f]/.test(el.query)) {
     fail(`entry ${i} query contains a non-ASCII byte (> 0x7F)`);
   }
 });
@@ -223,7 +221,8 @@ function authoredSuiteFiles(dir: string, out: string[] = []) {
 }
 
 function scanNonAscii(label: string, raw: string) {
-  const offending = Buffer.from(raw, 'utf8').findIndex((b) => b > 0x7f);
+  // Every character before the first non-ASCII one is a single UTF-8 byte, so its index is its byte offset.
+  const offending = raw.search(/[^\x00-\x7f]/);
 
   if (offending !== -1) {
     fail(`${label} contains a non-ASCII byte (> 0x7F) at offset ${offending}; committed content here is ASCII-only`);
@@ -251,7 +250,7 @@ for (const suiteDir of suiteDirs) {
   }
 
   for (const file of files) {
-    const label = file.slice(here.length + 1).split('\\').join('/');
+    const label = file.slice(here.length + 1).replaceAll(sep, '/');
     const raw = readFileSync(file, 'utf8');
     scanNonAscii(label, raw);
     scanEmails(label, raw);

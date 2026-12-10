@@ -13,7 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { isMain } from "../../../../tools/evals/is-main.ts";
-import { collectH1Lines, githubSlug } from "./lib/catalog-walk.ts";
+import { anchorsOf, catalogFolders, type Leaf, readLeaves, referencesDir, slugFor } from "./lib/catalog-walk.ts";
 import { failureCount, formatLine, type ReportLine, type ReportRow, row, text } from "./lib/report.ts";
 
 // The 24 canonical 2nd-ed Fowler bad-smell names (public facts, Ch.3).
@@ -50,80 +50,12 @@ const expected = 24;
 // are the same smells as entries in the list above and share their leaves.
 const patternDirectedSmells = ["Conditional Complexity", "Indecent Exposure", "Combinatorial Explosion", "Oddball Solution"] as const;
 
-interface Leaf {
-  // Null when the leaf does not have exactly one level-1 heading.
-  readonly name: string | null;
-  readonly base: string;
-  readonly file: string;
-  readonly text: string;
-}
-
 export interface SmellsResult {
   // Every line printed before the SUMMARY line, in order.
   readonly lines: readonly ReportLine[];
   // How many of the 24 smells have exactly one leaf.
   readonly present: number;
 }
-
-const isDir = (p: string): boolean => {
-  try {
-    return fs.statSync(p).isDirectory();
-  } catch {
-    return false;
-  }
-};
-
-const slugFor = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-
-// GitHub-flavored heading -> anchor slug (github-slugger rules; duplicates get -1, -2 ...).
-const slugsFor = (content: string): ReadonlySet<string> => {
-  const seen = new Map<string, number>();
-
-  return new Set(
-    content.split(/\r?\n/).flatMap((line) => {
-      const heading = /^#{1,6}\s+(.+?)\s*#*\s*$/.exec(line)?.[1];
-
-      if (heading === undefined) {
-        return [];
-      }
-
-      const base = githubSlug(heading);
-      const count = seen.get(base);
-
-      seen.set(base, count === undefined ? 0 : count + 1);
-
-      return [count === undefined ? base : `${base}-${String(count + 1)}`];
-    }),
-  );
-};
-
-// Every smell leaf, and a failing row for each leaf without exactly one level-1 heading.
-const collectLeaves = (repoRoot: string, smellsDir: string): { leaves: Leaf[]; rows: ReportRow[] } => {
-  const files = isDir(smellsDir)
-    ? fs
-        .readdirSync(smellsDir, { withFileTypes: true })
-        .filter((entry) => entry.isFile() && entry.name.endsWith(".md") && entry.name.toLowerCase() !== "readme.md")
-        .map((entry) => path.join(smellsDir, entry.name))
-    : [];
-  const leaves = files.map((file): Leaf => {
-    const content = fs.readFileSync(file, "utf8");
-    const base = path.basename(file, ".md");
-    const rel = path.relative(repoRoot, file);
-    const h1s = collectH1Lines(content);
-    const h1 = h1s.length === 1 ? h1s[0] : undefined;
-
-    if (h1 === undefined) {
-      return { name: null, base, file: rel, text: content };
-    }
-
-    return { name: h1.replace(/^#\s+/, "").replace(/\s*\[[^\]]+\]\s*$/, "").trim(), base, file: rel, text: content };
-  });
-  const rows = leaves.flatMap((leaf) =>
-    leaf.name === null ? [row(false, `smell leaf ${leaf.base}.md has exactly one level-1 heading`, `found ${String(collectH1Lines(leaf.text).length)}`)] : [],
-  );
-
-  return { leaves, rows };
-};
 
 // The navigation index rows: a recognize-by cue per linked smell, and a link to each of the 24 leaves.
 const indexRows = (smellsIndex: string): ReportRow[] => {
@@ -165,24 +97,13 @@ const indexRows = (smellsIndex: string): ReportRow[] => {
 
 // Reads the smell leaves and index under repoRoot and returns every line the checker prints before its SUMMARY line.
 export function checkSmells(repoRoot: string): SmellsResult {
-  const references = path.join(repoRoot, "plugins", "tddux", "skills", "tddux-refactor", "references");
-  const smellsDir = path.join(references, "smells");
-  const { leaves, rows: headingRows } = collectLeaves(repoRoot, smellsDir);
+  const references = referencesDir(repoRoot);
+  const smellsDir = path.join(references, catalogFolders.smells);
+  const leaves = readLeaves(smellsDir, repoRoot);
+  const headingRows = leaves.flatMap((leaf) =>
+    leaf.name === null ? [row(false, `smell leaf ${leaf.base}.md has exactly one level-1 heading`, `found ${String(leaf.h1Count)}`)] : [],
+  );
   const byName = (name: string): Leaf[] => leaves.filter((leaf) => leaf.name === name);
-  const anchorCache = new Map<string, ReadonlySet<string>>();
-  const anchorsOf = (file: string): ReadonlySet<string> => {
-    const cached = anchorCache.get(file);
-
-    if (cached !== undefined) {
-      return cached;
-    }
-
-    const anchors = slugsFor(fs.readFileSync(file, "utf8"));
-
-    anchorCache.set(file, anchors);
-
-    return anchors;
-  };
 
   // Every candidate link resolves against references/smells/, which also reaches ../pattern-refactorings-catalog/.
   const candidateProblems = (leaf: Leaf): { count: number; problems: string[] } => {

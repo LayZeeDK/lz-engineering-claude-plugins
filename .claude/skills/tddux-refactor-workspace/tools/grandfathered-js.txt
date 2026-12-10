@@ -2,7 +2,6 @@
 .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.mjs
 .claude/skills/tddux-refactor-workspace/e2e-nx/selfcheck-code-review.mjs
 .claude/skills/tddux-refactor-workspace/tools/check-backing.mjs
-.claude/skills/tddux-refactor-workspace/tools/check-catalog.mjs
 .claude/skills/tddux-refactor-workspace/tools/check-crossrefs.mjs
 .claude/skills/tddux-refactor-workspace/tools/check-extra-patterns.mjs
 .claude/skills/tddux-refactor-workspace/tools/check-functional.mjs

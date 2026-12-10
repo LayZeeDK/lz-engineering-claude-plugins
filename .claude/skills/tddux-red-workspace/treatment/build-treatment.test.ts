@@ -1,12 +1,25 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-import { hashTree, manifestRel, repoRoot, skillRel, smuggledTokens, sourceDir, taxonomyBodyLines, taxonomyTokens, treatmentVariants } from './build-treatment.ts';
+import {
+  buildVariant,
+  distinctArmsLine,
+  hashTree,
+  manifestRel,
+  repoRoot,
+  skillRel,
+  smuggledTokens,
+  sourceDir,
+  taxonomyBodyLines,
+  taxonomyTokens,
+  type TreatmentVariant,
+  treatmentVariants,
+} from './build-treatment.ts';
 
 const workspace = join(import.meta.dirname, '..');
 const realRepo = join(workspace, '..', '..', '..');
@@ -47,6 +60,77 @@ function copyRepo() {
   };
 }
 
+// relative path -> content of every file under dir, sorted by path.
+function files(dir: string): [string, string][] {
+  return readdirSync(dir, { recursive: true, encoding: 'utf8' })
+    .filter((rel) => statSync(join(dir, rel)).isFile())
+    .sort()
+    .map((rel) => [rel, readFileSync(join(dir, rel), 'utf8')]);
+}
+
+// The shipped lines with `inserted` placed right before the one line that starts with `anchor`.
+function insertedBefore(shipped: string, anchor: string, inserted: readonly string[]): string {
+  const lines = shipped.split('\n');
+  const at = lines.findIndex((line) => line.startsWith(anchor));
+
+  assert.notEqual(at, -1);
+
+  return [...lines.slice(0, at), ...inserted, ...lines.slice(at)].join('\n');
+}
+
+const forcingBlock = [
+  '   Also before you answer, audit the stand-in vocabulary in the request (run this on every request,',
+  '   including one that hands off to a sibling skill in the paragraph above and never reaches the',
+  '   later steps). List every word the developer used for something that stands in for something',
+  '   else -- their words, not yours, and list it even when only one such word appears. For each,',
+  '   DECIDE from the request alone whether its wording settles which side of the line that word',
+  '   names -- answer settled or unsettled, with a one-line reason quoting the wording you decided',
+  '   from. State those verdicts before the rest of your answer.',
+];
+
+// A small source tree: a SKILL.md with one anchor line, a manifest, and a file whose name holds the artifact's.
+function source(skill = 'intro\nANCHOR line\nrest\n', manifest = '{"name":"tddux"}\n'): string {
+  const dir = mkdtempSync(join(root, 'source-'));
+
+  put(join(dir, skillRel), skill);
+  put(join(dir, manifestRel), manifest);
+  put(join(dir, 'notes', 'Test-Double-Taxonomy.md'), 'notes\n');
+
+  return dir;
+}
+
+function lever(overrides: Partial<TreatmentVariant> = {}): TreatmentVariant {
+  return {
+    id: 'v',
+    outName: 'tree',
+    lever: 'L',
+    activeLever: false,
+    anchor: 'ANCHOR',
+    lines: ['NEW one', 'NEW two'],
+    marker: 'NEW one',
+    expectedDeltas: [`edited  ${skillRel}`],
+    ...overrides,
+  };
+}
+
+function build(variant: TreatmentVariant, from: string, before: ReadonlyMap<string, string> = hashTree(from)): string {
+  const repo = join(mkdtempSync(join(root, 'build-')), 'repo');
+
+  buildVariant(variant, from, before, repo);
+
+  return repo;
+}
+
+function buildFailure(variant: TreatmentVariant, from: string, before: ReadonlyMap<string, string> = hashTree(from)): string {
+  try {
+    build(variant, from, before);
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+
+  return 'built';
+}
+
 test('the paths climb four folders to the repo root', () => {
   assert.deepEqual(
     [repoRoot, sourceDir, skillRel, manifestRel],
@@ -58,6 +142,7 @@ test('smuggledTokens finds taxonomy tokens in a block, whatever their case, and 
   assert.equal(taxonomyTokens.length, 17);
   assert.deepEqual(smuggledTokens(['use a Test Stub here', 'per METZ']), ['Test Stub', 'Metz']);
   assert.deepEqual(smuggledTokens(['list the words', 'decide each']), []);
+  assert.deepEqual(smuggledTokens(['a Test St', 'ub split over two lines']), []);
 });
 
 test('taxonomyBodyLines slices the dev-time header off at the first level-2 heading and adds its own heading', () => {
@@ -78,6 +163,9 @@ test('taxonomyBodyLines fails closed on a missing artifact, no heading, a surviv
   assert.throws(() => taxonomyBodyLines(put(join(dir, 'h1.md'), '# T\n## A\nHARD RULE ON EMPTINESS\n# T\n')), {
     message: 'treatment: the artifact\'s H1 "# T" survived the header strip; a dev-time notice must never reach a SKILL.md',
   });
+  assert.throws(() => taxonomyBodyLines(put(join(dir, 'first.md'), '## A\nHARD RULE ON EMPTINESS\n')), {
+    message: 'treatment: the artifact\'s H1 "## A" survived the header strip; a dev-time notice must never reach a SKILL.md',
+  });
   assert.throws(() => taxonomyBodyLines(put(join(dir, 'marker.md'), '# T\n## A\nbody\n')), {
     message: 'treatment: the sliced block does not carry the marker "HARD RULE ON EMPTINESS", so the marker-count assertion would be vacuous',
   });
@@ -94,13 +182,111 @@ test('the passive lever carries the taxonomy and the active one carries none of 
   assert.deepEqual(smuggledTokens(forcing?.lines ?? ['Test Stub']), []);
 });
 
-test('hashTree maps every file at any depth to a hash, by path relative to the root', () => {
+test('hashTree maps every file at any depth to a hash, by path relative to the root, and skips links', () => {
   const dir = mkdtempSync(join(root, 'tree-'));
 
   put(join(dir, 'a.md'), 'a');
   put(join(dir, 'b', 'c.md'), 'c');
+  symlinkSync(join(dir, 'b'), join(dir, 'link'), 'junction');
 
-  assert.deepEqual([...hashTree(dir).keys()], ['a.md', join('b', 'c.md')]);
+  assert.deepEqual([...hashTree(dir).keys()].sort(), ['a.md', join('b', 'c.md')]);
+});
+
+test('buildVariant copies the source and inserts the lines right before the anchor line, replacing an old build', () => {
+  const from = source();
+  const repo = join(mkdtempSync(join(root, 'build-')), 'repo');
+
+  put(join(repo, 'out', 'tree', 'stale', 'old.md'), 'old\n');
+  buildVariant(lever(), from, hashTree(from), repo);
+
+  assert.deepEqual(files(join(repo, 'out', 'tree')), [
+    [manifestRel, '{"name":"tddux"}\n'],
+    [join('notes', 'Test-Double-Taxonomy.md'), 'notes\n'],
+    [skillRel, 'intro\nNEW one\nNEW two\nANCHOR line\nrest\n'],
+  ]);
+});
+
+test('buildVariant matches deltas whatever their order, and names the ones it did not expect', () => {
+  const from = source();
+  const shipped = hashTree(from);
+  const withRemoved = new Map([...shipped, ['zzz.md', 'x'], ['aaa.md', 'x']]);
+  const withoutManifest = new Map([...shipped].filter(([rel]) => rel !== manifestRel));
+
+  assert.equal(buildFailure(lever({ expectedDeltas: [`edited  ${skillRel}`, 'removed zzz.md', 'removed aaa.md'] }), from, withRemoved), 'built');
+  assert.equal(buildFailure(lever({ expectedDeltas: [`edited  ${skillRel}`, `added   ${manifestRel}`] }), from, withoutManifest), 'built');
+  assert.equal(
+    buildFailure(lever(), from, new Map([...shipped, ['zzz.md', 'x']])),
+    `v: expected exactly 1 delta(s) (edited  ${skillRel}), got 2:\n  edited  ${skillRel}\n  removed zzz.md`,
+  );
+});
+
+test('buildVariant refuses a destination outside the repo root or not directly in out/, before deleting anything', () => {
+  const base = mkdtempSync(join(root, 'guard-'));
+  const repo = join(base, 'repo');
+  const from = source();
+
+  put(join(base, 'x', 'keep.md'), 'keep\n');
+
+  assert.throws(() => buildVariant(lever({ outName: '../../x' }), from, hashTree(from), repo), {
+    message: `destination ${join(base, 'x')} is outside the repo root ${repo}; refusing to delete anything`,
+  });
+  assert.throws(() => buildVariant(lever({ outName: '..' }), from, hashTree(from), repo), {
+    message: `destination ${repo} does not end in out/..; refusing to delete anything`,
+  });
+  assert.throws(() => buildVariant(lever({ outName: 'a/../b' }), from, hashTree(from), repo), {
+    message: `destination ${join(repo, 'out', 'b')} does not end in out/a/../b; refusing to delete anything`,
+  });
+  assert.equal(readFileSync(join(base, 'x', 'keep.md'), 'utf8'), 'keep\n');
+  assert.equal(existsSync(repo), false);
+});
+
+test('buildVariant fails closed on each broken tree, naming the lever', () => {
+  const twice = 'intro\nANCHOR one\nANCHOR two\n';
+
+  assert.equal(
+    buildFailure(lever({ activeLever: true, lines: ['use a Test Stub'] }), source()),
+    'v: the inserted block carries taxonomy content ["Test Stub"]. The ACTIVE lever must tell the model to look, not hand it the table -- ' +
+      'otherwise this arm is the treatment arm in disguise and the experiment cannot tell the two levers apart.',
+  );
+
+  const noSkill = source();
+
+  rmSync(join(noSkill, skillRel));
+
+  const missing = buildFailure(lever(), noSkill);
+
+  assert.ok(missing.startsWith(`v: copied skill missing: ${root}`), missing);
+  assert.ok(missing.endsWith(join('repo', 'out', 'tree', skillRel)), missing);
+  assert.equal(
+    buildFailure(lever(), source(twice)),
+    `v: anchor count is 2, expected exactly 1, in ${skillRel}. A zero-match insertion would yield a tree whose lever is absent.`,
+  );
+
+  const noManifest = source();
+
+  rmSync(join(noManifest, manifestRel));
+
+  assert.equal(buildFailure(lever(), noManifest), `v: generated tree has no ${manifestRel}; --plugin-dir would not load it`);
+  assert.equal(
+    buildFailure(lever(), source(undefined, 'null\n')),
+    'v: generated manifest name is undefined, expected "tddux". Any other name breaks the forced slash command and the plugin-root variable, ' +
+      'turning this arm into a second baseline.',
+  );
+  assert.equal(
+    buildFailure(lever(), source('NEW one\nANCHOR\n')),
+    `v: the inserted marker occurs 2 time(s) in the generated ${skillRel}, expected exactly 1`,
+  );
+  assert.equal(
+    buildFailure(lever({ activeLever: true }), source()),
+    `v: the ACTIVE arm's tree carries a taxonomy copy ${JSON.stringify([join('notes', 'Test-Double-Taxonomy.md')])}; the two levers must stay separate`,
+  );
+});
+
+test('distinctArmsLine names the first identical pair and reports three distinct files', () => {
+  assert.equal(distinctArmsLine('t', 'f', 'b'), `[OK] all three arms carry a DISTINCT ${skillRel} (baseline, treatment, forcing pairwise different)`);
+  assert.throws(() => distinctArmsLine('x', 'x', 'b'), { message: `treatment vs forcing: the two ${skillRel} files are IDENTICAL, so those arms are not distinct` });
+  assert.throws(() => distinctArmsLine('x', 'f', 'x'), { message: `treatment vs baseline: the two ${skillRel} files are IDENTICAL, so those arms are not distinct` });
+  assert.throws(() => distinctArmsLine('t', 'x', 'x'), { message: `forcing vs baseline: the two ${skillRel} files are IDENTICAL, so those arms are not distinct` });
 });
 
 test('importing the builder builds nothing and prints nothing', () => {
@@ -113,24 +299,54 @@ test('importing the builder builds nothing and prints nothing', () => {
   assert.deepEqual([status, stdout, stderr], [0, '', '']);
 });
 
-test('the builder writes both lever trees, each with one edited SKILL.md', () => {
+test('the builder writes both lever trees, each the shipped tree with one SKILL.md edited at its anchor', () => {
   const repo = copyRepo();
+  const shippedFiles = files(repo.plugin);
+  const shippedSkill = readFileSync(join(repo.plugin, skillRel), 'utf8');
+  const artifactLines = readFileSync(artifact, 'utf8').split(/\r?\n/);
   const result = repo.run();
-  const forcing = readFileSync(join(repo.dir, 'out', 'tddux-forcing', skillRel), 'utf8');
-  const treatment = readFileSync(join(repo.dir, 'out', 'tddux-treatment', skillRel), 'utf8');
+  const expected = {
+    'tddux-forcing': insertedBefore(shippedSkill, '2. Hold the Three Laws spine. Law 1 gates entry:', forcingBlock),
+    'tddux-treatment': insertedBefore(shippedSkill, '## Reference material', [
+      '## Which side of the line a term names',
+      '',
+      ...artifactLines.slice(artifactLines.indexOf('## The three axes')),
+      '',
+    ]),
+  };
 
-  assert.deepEqual([result.status, result.stderr], [0, '']);
-  assert.deepEqual(result.stdout.split('\n').slice(0, 5), [
-    `[OK] treatment tree built at ${join('out', 'tddux-treatment')} -- lever: PASSIVE (taxonomy content, inlined into the SKILL.md body) (plugin name: tddux)`,
-    `[OK] treatment delta: edited  ${skillRel}`,
-    `[OK] forcing tree built at ${join('out', 'tddux-forcing')} -- lever: ACTIVE (always-active enumerate-then-decide step) (plugin name: tddux)`,
-    `[OK] forcing delta: edited  ${skillRel}`,
-    `[OK] all three arms carry a DISTINCT ${skillRel} (baseline, treatment, forcing pairwise different)`,
-  ]);
-  assert.match(result.stdout, /\[OK\] source tree plugins.tddux untouched: \d+ files read, 0 written\n$/);
-  assert.ok(forcing.indexOf('audit the stand-in vocabulary') < forcing.indexOf('2. Hold the Three Laws spine.'));
-  assert.ok(treatment.indexOf('## Which side of the line a term names') < treatment.indexOf('## Reference material'));
-  assert.ok(!existsSync(join(repo.dir, 'out', 'tddux-forcing', 'references', 'test-double-taxonomy.md')));
+  assert.deepEqual(result, {
+    status: 0,
+    stdout: [
+      `[OK] treatment tree built at ${join('out', 'tddux-treatment')} -- lever: PASSIVE (taxonomy content, inlined into the SKILL.md body) (plugin name: tddux)`,
+      `[OK] treatment delta: edited  ${skillRel}`,
+      `[OK] forcing tree built at ${join('out', 'tddux-forcing')} -- lever: ACTIVE (always-active enumerate-then-decide step) (plugin name: tddux)`,
+      `[OK] forcing delta: edited  ${skillRel}`,
+      `[OK] all three arms carry a DISTINCT ${skillRel} (baseline, treatment, forcing pairwise different)`,
+      `[OK] source tree ${join('plugins', 'tddux')} untouched: ${String(shippedFiles.length)} files read, 0 written`,
+      '',
+    ].join('\n'),
+    stderr: '',
+  });
+  Object.entries(expected).forEach(([outName, skill]) => {
+    assert.deepEqual(
+      files(join(repo.dir, 'out', outName)),
+      shippedFiles.map(([rel, text]) => [rel, rel === skillRel ? skill : text]),
+      outName,
+    );
+  });
+  assert.deepEqual(files(repo.plugin), shippedFiles);
+});
+
+test('an IO error ends the build with exit 2', () => {
+  const repo = copyRepo();
+
+  put(join(repo.plugin, manifestRel), '{ not json\n');
+
+  const result = repo.run();
+
+  assert.deepEqual([result.status, result.stdout], [2, '']);
+  assert.match(result.stderr, /^\[ERROR\] \S.*JSON.*\n$/);
 });
 
 test('a missing anchor fails the build with exit 1', () => {

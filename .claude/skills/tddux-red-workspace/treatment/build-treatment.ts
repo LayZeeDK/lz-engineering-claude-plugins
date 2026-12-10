@@ -173,21 +173,18 @@ export function hashTree(root: string): Map<string, string> {
   return out;
 }
 
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === 'object' && value !== null;
-}
-
-function buildVariant(variant: TreatmentVariant, before: ReadonlyMap<string, string>, root: string): void {
+// Builds one lever tree from `source` into root/out/<outName>; main passes the shipped tree and the repo root.
+export function buildVariant(variant: TreatmentVariant, source: string, before: ReadonlyMap<string, string>, root: string): void {
   // Hardcoded with no environment override, and checked before anything is deleted: the first thing done to this
   // path is a recursive delete. The runner's tree folders are fixed to the same paths.
   const dest = path.resolve(path.join(root, 'out', variant.outName));
-  const lastTwo = dest.split(path.sep).slice(-2);
 
   if (dest !== root && !dest.startsWith(root + path.sep)) {
     fail(`destination ${dest} is outside the repo root ${root}; refusing to delete anything`);
   }
 
-  if (lastTwo[0] !== 'out' || lastTwo[1] !== variant.outName) {
+  // A resolved path ends in outName only when outName is one plain folder name, which puts dest in root/out.
+  if (path.basename(dest) !== variant.outName) {
     fail(`destination ${dest} does not end in out/${variant.outName}; refusing to delete anything`);
   }
 
@@ -205,7 +202,7 @@ function buildVariant(variant: TreatmentVariant, before: ReadonlyMap<string, str
   }
 
   fs.rmSync(dest, { recursive: true, force: true });
-  fs.cpSync(sourceDir, dest, { recursive: true });
+  fs.cpSync(source, dest, { recursive: true });
 
   const skillPath = path.join(dest, skillRel);
 
@@ -215,7 +212,7 @@ function buildVariant(variant: TreatmentVariant, before: ReadonlyMap<string, str
 
   const skillLines = fs.readFileSync(skillPath, 'utf8').split(/\r?\n/);
   const anchorAt = skillLines.flatMap((line, i) => (line.includes(variant.anchor) ? [i] : []));
-  const insertAt = anchorAt.length === 1 ? anchorAt.at(0) : undefined;
+  const insertAt = anchorAt.length === 1 ? anchorAt[0] : undefined;
 
   if (insertAt === undefined) {
     fail(
@@ -232,8 +229,8 @@ function buildVariant(variant: TreatmentVariant, before: ReadonlyMap<string, str
     fail(`${variant.id}: generated tree has no ${manifestRel}; --plugin-dir would not load it`);
   }
 
-  const manifest: unknown = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  const name = isRecord(manifest) ? manifest['name'] : undefined;
+  // Object() boxes null and every other JSON primitive, and none of them has a `name`, so those read as undefined.
+  const name: unknown = Reflect.get(Object(JSON.parse(fs.readFileSync(manifestPath, 'utf8'))), 'name');
 
   if (name !== 'tddux') {
     fail(
@@ -278,21 +275,8 @@ function buildVariant(variant: TreatmentVariant, before: ReadonlyMap<string, str
   deltas.forEach((delta) => console.log(`[OK] ${variant.id} delta: ${delta}`));
 }
 
-export function main(): void {
-  const root = path.resolve(repoRoot);
-
-  if (!fs.existsSync(sourceDir)) {
-    fail(`source plugin tree missing: ${sourceDir}`);
-  }
-
-  const before = hashTree(sourceDir);
-
-  treatmentVariants(artifactSrc).forEach((variant) => buildVariant(variant, before, root));
-
-  // The two generated SKILL.md files must differ from each other and from the baseline, or two arms are one tree.
-  const treatmentSkill = fs.readFileSync(path.join(root, 'out', 'tddux-treatment', skillRel), 'utf8');
-  const forcingSkill = fs.readFileSync(path.join(root, 'out', 'tddux-forcing', skillRel), 'utf8');
-  const baselineSkill = fs.readFileSync(path.join(sourceDir, skillRel), 'utf8');
+// The two generated SKILL.md files must differ from each other and from the baseline, or two arms are one tree.
+export function distinctArmsLine(treatmentSkill: string, forcingSkill: string, baselineSkill: string): string {
   const pairs = [
     [treatmentSkill, forcingSkill, 'treatment vs forcing'],
     [treatmentSkill, baselineSkill, 'treatment vs baseline'],
@@ -305,7 +289,27 @@ export function main(): void {
     }
   });
 
-  console.log(`[OK] all three arms carry a DISTINCT ${skillRel} (baseline, treatment, forcing pairwise different)`);
+  return `[OK] all three arms carry a DISTINCT ${skillRel} (baseline, treatment, forcing pairwise different)`;
+}
+
+export function main(): void {
+  const root = path.resolve(repoRoot);
+
+  if (!fs.existsSync(sourceDir)) {
+    fail(`source plugin tree missing: ${sourceDir}`);
+  }
+
+  const before = hashTree(sourceDir);
+
+  treatmentVariants(artifactSrc).forEach((variant) => buildVariant(variant, sourceDir, before, root));
+
+  console.log(
+    distinctArmsLine(
+      fs.readFileSync(path.join(root, 'out', 'tddux-treatment', skillRel), 'utf8'),
+      fs.readFileSync(path.join(root, 'out', 'tddux-forcing', skillRel), 'utf8'),
+      fs.readFileSync(path.join(sourceDir, skillRel), 'utf8'),
+    ),
+  );
   console.log(`[OK] source tree ${path.relative(root, sourceDir)} untouched: ${before.size} files read, 0 written`);
 }
 

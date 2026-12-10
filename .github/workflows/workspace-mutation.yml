@@ -35,7 +35,11 @@ jobs:
           - workspace: tddux-red-workspace
             config: src
             shard: rest
-            mutate: '*.ts,tools/*.ts,tools/lib/*.ts,variants/*.ts,treatment/*.ts,!**/*.test.ts,!stryker*.ts,!tools/check-rgr-routing.evasions.ts'
+            mutate: '*.ts,tools/*.ts,tools/lib/*.ts,!**/*.test.ts,!stryker*.ts,!tools/check-rgr-routing.evasions.ts,!tools/check-variants.ts'
+          - workspace: tddux-red-workspace
+            config: src
+            shard: builders
+            mutate: 'variants/*.ts,treatment/*.ts,tools/check-variants.ts,!**/*.test.ts'
           - workspace: tddux-red-workspace
             config: src
             shard: references

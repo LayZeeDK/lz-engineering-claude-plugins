@@ -194,7 +194,7 @@ test('every refactor workspace source is mutated by exactly one src shard of the
     'tddux-refactor-workspace',
   );
 
-  assert.deepEqual([shards.map((s) => s.name), shardFindings(workspaceFiles(), shards)], [['rest', 'catalog', 'links'], []]);
+  assert.deepEqual([shards.map((s) => s.name), shardFindings(workspaceFiles(), shards)], [['rest', 'catalog', 'links', 'e2e'], []]);
 });
 
 test('srcShards reads the src rows of the named workspace in block and flow style, and a row without a mutate list', () => {

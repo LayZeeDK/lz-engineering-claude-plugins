@@ -81,11 +81,12 @@ test('an unterminated fence fails and names its file', (t) => {
   assert.match(result.out, unterminatedLine);
 });
 
-test('a tree without fences reports the empty-tree green line', (t) => {
+test('a tree without fences reports the empty-tree green line and leaves an empty samples folder', (t) => {
   const result = runCopy(t, { [`${docDir}/a.md`]: '# No code here\n', [`${docDir}/README.md`]: clean });
 
   assert.equal(result.code, 0, result.out);
   assert.ok(result.out.endsWith(baselineLine), result.out);
+  assert.deepEqual(readdirSync(result.samples), []);
 });
 
 test('Markdown outside the walked folders is not read, and a missing walked folder is empty', (t) => {

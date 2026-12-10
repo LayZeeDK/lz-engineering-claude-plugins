@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// Catalog compile harness. Walks BOTH the Fowler and Kerievsky catalog leaves (incl. any
+// Catalog compile harness. First compiles every TypeScript fence in plugins/**/*.md, ignore fences
+// included, with erasableSyntaxOnly and fails on any TS1294 (tools/lib/erasable-fences.ts).
+// Then walks the refactor catalog leaves (incl. any
 // *-walkthrough.md overflow companions), extracts every fenced ts, typescript, tsx, mts or cts block
 // (backtick or tilde fence) into its OWN module under samples/ (one module per fence so before/after
 // snippets that reuse the same symbol names never collide), then runs tsc --strict --noEmit with
@@ -12,6 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { erasableFences } from "./tools/lib/erasable-fences.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // tddux-refactor-workspace -> skills -> .claude -> repo root
@@ -127,6 +130,18 @@ fs.mkdirSync(samples, { recursive: true });
 let extracted = 0;
 let skipped = 0;
 const written: string[] = [];
+const erasable = erasableFences(repoRoot);
+
+console.log(`erasable-fences: ${erasable.fences} fence(s) compiled, ${erasable.findings.length} TS1294 finding(s)`);
+
+for (const finding of erasable.findings) {
+  console.log(`${finding.file}:${finding.line}: ${finding.message}`);
+}
+
+if (erasable.findings.length > 0) {
+  console.log(`SUMMARY: FWL-04 RED -- ${erasable.findings.length} shipped fence(s) use syntax Node.js type stripping cannot erase`);
+  process.exit(1);
+}
 
 for (const { dir, prefix } of catalogs) {
   for (const file of walkMd(dir)) {

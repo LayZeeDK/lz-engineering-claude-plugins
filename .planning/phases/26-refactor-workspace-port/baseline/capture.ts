@@ -104,7 +104,6 @@ const comparedSet = [
 ] as const satisfies readonly Run[];
 
 const recordSet = [
-  { id: 'check-erasable-ts', base: 'tools/check-erasable-ts', args: [] },
   { id: 'workspace-check', base: null, args: ['--run', 'check'] },
 ] as const satisfies readonly Run[];
 

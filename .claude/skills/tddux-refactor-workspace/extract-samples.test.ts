@@ -33,6 +33,9 @@ function runCopy(t: TestContext, docs: Readonly<Record<string, string>>): Run {
   symlinkSync(join(import.meta.dirname, 'node_modules'), modules, 'junction');
   cpSync(join(import.meta.dirname, 'extract-samples.ts'), join(workspace, 'extract-samples.ts'));
   cpSync(join(import.meta.dirname, 'tsconfig.json'), join(workspace, 'tsconfig.json'));
+  ['erasable-fences.ts', 'catalog-walk.ts'].forEach((name) => {
+    cpSync(join(import.meta.dirname, 'tools', 'lib', name), join(workspace, 'tools', 'lib', name));
+  });
   Object.entries(docs).forEach(([rel, text]) => {
     const file = join(root, 'plugins', 'tddux', 'skills', 'tddux-refactor', 'references', rel);
     mkdirSync(dirname(file), { recursive: true });
@@ -98,12 +101,38 @@ test('each TypeScript fence language becomes a sample with its own extension', (
   );
 });
 
-test('syntax that is not erasable turns the harness red', (t) => {
+test('syntax that is not erasable in a catalog leaf fails before any sample is extracted', (t) => {
   const result = runCopy(t, { 'refactorings-catalog/a.md': '```ts\nexport enum Color { Red }\n```\n' });
 
   assert.equal(result.code, 1, result.out);
-  assert.match(result.out, /TS1294/);
-  assert.match(result.out, /SUMMARY: FWL-04 RED -- tsc --strict --noEmit failed over 1 module\(s\)/);
+  assert.equal(
+    result.out,
+    [
+      'erasable-fences: 1 fence(s) compiled, 1 TS1294 finding(s)',
+      "plugins/tddux/skills/tddux-refactor/references/refactorings-catalog/a.md:2: This syntax is not allowed when 'erasableSyntaxOnly' is enabled.",
+      'SUMMARY: FWL-04 RED -- 1 shipped fence(s) use syntax Node.js type stripping cannot erase',
+      '',
+    ].join('\n'),
+  );
+});
+
+test('the erasable pass also reads ignore fences outside the catalogs', (t) => {
+  const result = runCopy(t, {
+    'refactorings-catalog/a.md': clean,
+    '../../tddux-tpp/references/b.md': '```ts ignore\nclass A {\n  constructor(private n: number) {}\n}\n```\n',
+  });
+
+  assert.equal(result.code, 1, result.out);
+  assert.match(result.out, /^erasable-fences: 2 fence\(s\) compiled, 1 TS1294 finding\(s\)\n/);
+  assert.match(result.out, /plugins\/tddux\/skills\/tddux-tpp\/references\/b\.md:3: /);
+  assert.doesNotMatch(result.out, /extract-samples:/);
+});
+
+test('the erasable line comes before the extract line on a clean tree', (t) => {
+  const result = runCopy(t, { 'refactorings-catalog/a.md': clean });
+
+  assert.equal(result.code, 0, result.out);
+  assert.match(result.out, /^erasable-fences: 1 fence\(s\) compiled, 0 TS1294 finding\(s\)\nextract-samples: 1 module\(s\) extracted/);
 });
 
 test('a ts fence inside a longer fence is body text, not a sample', (t) => {

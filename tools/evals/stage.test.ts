@@ -7,6 +7,7 @@ import { after, test } from 'node:test';
 
 import {
   buildCaseTarget,
+  buildPlugin,
   caseTarget,
   casesTree,
   extractTar,
@@ -300,4 +301,30 @@ test('buildCaseTarget keeps a target another process put in place first, and ret
   symlinkSync(`${root}/nowhere`, dangling, 'junction');
   assert.throws(() => buildCaseTarget(repo, dir, dangling), { syscall: 'rename' });
   assert.deepEqual(readdirSync(dir).sort(), [...before, 'dangling'].sort());
+});
+
+test('buildPlugin keeps the plugin copy another stage put in place first and removes its own', () => {
+  const repo = demoRepo('race');
+  const sha = commitAll(repo, 'demo');
+  const stageRoot = `${root}/race-out`;
+  const dir = `${stageRoot}/${sha.slice(0, 12)}`;
+  stageRef(repo, stageRoot, sha);
+  put(`${dir}/plugin/first.txt`, 'the first copy');
+
+  buildPlugin(repo, dir, sha, pluginDir(repo, sha));
+  assert.deepEqual(
+    [readFileSync(`${dir}/plugin/first.txt`, 'utf8'), existsSync(`${dir}.tmp-${String(process.pid)}`)],
+    ['the first copy', false],
+  );
+});
+
+test('buildPlugin rethrows a failed rename when no plugin copy is in place, and removes its own', () => {
+  const repo = demoRepo('race-dangling');
+  const sha = commitAll(repo, 'demo');
+  const dir = `${root}/race-dangling-out/${sha.slice(0, 12)}`;
+  mkdirSync(dir, { recursive: true });
+  symlinkSync(`${root}/nowhere`, `${dir}/plugin`, 'junction');
+
+  assert.throws(() => buildPlugin(repo, dir, sha, pluginDir(repo, sha)), { syscall: 'rename' });
+  assert.equal(existsSync(`${dir}.tmp-${String(process.pid)}`), false);
 });

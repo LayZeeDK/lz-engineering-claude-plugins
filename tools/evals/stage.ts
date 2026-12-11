@@ -185,6 +185,28 @@ export function buildCaseTarget(repo: string, dir: string, target: string): void
   }
 }
 
+// Archives the commit's plugin folder into <dir>.tmp-<pid>/plugin, then renames it to <dir>/plugin; a copy another
+// process renamed into place first is kept and this one dropped.
+export function buildPlugin(repo: string, dir: string, sha: string, folder: string): void {
+  const tmp = `${dir}.tmp-${String(process.pid)}`;
+  rmSync(tmp, { recursive: true, force: true });
+  mkdirSync(tmp, { recursive: true });
+
+  try {
+    archiveInto(repo, `${sha}:${folder}`, `${tmp}/plugin`, `${tmp}/plugin`);
+    mkdirSync(dir, { recursive: true });
+    renameSync(`${tmp}/plugin`, `${dir}/plugin`);
+  } catch (error) {
+    // Kept without comparing contents: <dir> is named by the first 12 hex of a full sha, so a copy of another commit
+    // needs a 48-bit prefix collision.
+    if (!existsSync(`${dir}/plugin`)) {
+      throw error;
+    }
+  } finally {
+    rmSync(tmp, { recursive: true });
+  }
+}
+
 export interface StagedRef {
   readonly sha: string;
   readonly pluginTree: string;
@@ -201,17 +223,7 @@ export function stageRef(repo: string, stageRoot: string, sha: string): StagedRe
   const plugin = git(repo, ['rev-parse', `${sha}:${folder}`]);
 
   if (!existsSync(`${dir}/plugin`)) {
-    const tmp = `${dir}.tmp-${String(process.pid)}`;
-    rmSync(tmp, { recursive: true, force: true });
-    mkdirSync(tmp, { recursive: true });
-
-    try {
-      archiveInto(repo, `${sha}:${folder}`, `${tmp}/plugin`, `${tmp}/plugin`);
-      mkdirSync(dir, { recursive: true });
-      renameSync(`${tmp}/plugin`, `${dir}/plugin`);
-    } finally {
-      rmSync(tmp, { recursive: true });
-    }
+    buildPlugin(repo, dir, sha, folder);
   }
 
   const cases = casesTree(repo);

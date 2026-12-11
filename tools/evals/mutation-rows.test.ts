@@ -49,33 +49,47 @@ function matrixRows(workflow: string): Row[] {
     }));
 }
 
-function rowFindings(strykerConfig: string, workflow: string, files: readonly string[]): string[] {
-  const mutated = files.filter((file) => selects(configPatterns(strykerConfig), file));
-  const rows = matrixRows(workflow);
-  const srcRows = rows.filter(({ config }) => config === 'src');
+// Each file a Stryker config mutates must be in exactly one of its rows, and no row may mutate a file it leaves out.
+function placementFindings(configText: string, configFile: string, kind: string, rows: readonly Row[], files: readonly string[]): string[] {
+  const mutated = files.filter((file) => selects(configPatterns(configText), file));
   const placement = mutated.flatMap((file) => {
-    const shards = srcRows.filter(({ mutate }) => selects(mutate, file)).map(({ shard }) => shard);
+    const shards = rows.filter(({ mutate }) => selects(mutate, file)).map(({ shard }) => shard);
 
     if (shards.length === 0) {
-      return [`${file}: in no src row`];
+      return [`${file}: in no ${kind} row`];
     }
 
-    return shards.length > 1 ? [`${file}: in src rows ${shards.join(', ')}`] : [];
+    return shards.length > 1 ? [`${file}: in ${kind} rows ${shards.join(', ')}`] : [];
   });
+  const outside = rows.flatMap(({ shard, mutate }) =>
+    files.filter((file) => selects(mutate, file) && !mutated.includes(file)).map((file) => `row ${shard}: mutates ${file}, which ${configFile} does not`),
+  );
+
+  return [...placement, ...outside];
+}
+
+function rowFindings(strykerConfig: string, testCodeConfig: string, workflow: string, files: readonly string[]): string[] {
+  const rows = matrixRows(workflow);
+  const srcRows = rows.filter(({ config }) => config === 'src');
+  const testRows = rows.filter(({ config }) => config === 'test-code');
   const lists = srcRows.flatMap(({ shard, mutate, seen }) => {
     const selected = files.filter((file) => selects(mutate, file));
 
     return [
-      ...selected.filter((file) => !mutated.includes(file)).map((file) => `row ${shard}: mutates ${file}, which stryker.config.ts does not`),
       ...selected.filter((file) => !seen.includes(file)).map((file) => `row ${shard}: seen lacks ${file}`),
       ...seen.filter((file) => !selected.includes(file)).map((file) => `row ${shard}: seen names ${file}, which the row does not mutate`),
     ];
   });
-  const testCode = rows
-    .filter(({ config, seen }) => config === 'test-code' && seen.length > 0)
+  const testCode = testRows
+    .filter(({ seen }) => seen.length > 0)
     .map(({ shard, seen }) => `row ${shard}: a test-code row sees nothing, but seen names ${seen.join(' ')}`);
 
-  return [...placement, ...lists, ...testCode];
+  return [
+    ...placementFindings(strykerConfig, 'stryker.config.ts', 'src', srcRows, files),
+    ...placementFindings(testCodeConfig, 'stryker.test-code.config.ts', 'test-code', testRows, files),
+    ...lists,
+    ...testCode,
+  ];
 }
 
 const repo = join(import.meta.dirname, '..', '..');
@@ -85,6 +99,7 @@ function read(...parts: readonly string[]): string {
 }
 
 const realConfig = read('tools', 'evals', 'stryker.config.ts');
+const realTestCodeConfig = read('tools', 'evals', 'stryker.test-code.config.ts');
 const realWorkflow = read('.github', 'workflows', 'evals-mutation.yml');
 const realFiles = readdirSync(join(repo, 'tools', 'evals'), { withFileTypes: true })
   .filter((entry) => entry.isFile() && entry.name.endsWith('.ts'))
@@ -97,12 +112,13 @@ test('the Evals mutation workflow has ten rows, src a-i and test-code t', () => 
   );
 });
 
-test('each src row mutates and sees exactly its share of the files stryker.config.ts mutates', () => {
+test('each row mutates exactly its share of the files its Stryker config mutates, and each src row sees that share', () => {
   assert.ok(realFiles.includes('run-set.ts'), realFiles.join(', '));
-  assert.deepEqual(rowFindings(realConfig, realWorkflow, realFiles), []);
+  assert.deepEqual(rowFindings(realConfig, realTestCodeConfig, realWorkflow, realFiles), []);
 });
 
 const goodConfig = "  mutate: ['*.ts', '!*.test.ts', '!stubs.ts', '!stryker*.ts'],\n  incrementalFile: 'src.json',\n";
+const goodTestCodeConfig = "  mutate: ['*.test.ts'],\n  incrementalFile: 'test-code.json',\n";
 
 const goodWorkflow = [
   '    matrix:',
@@ -141,7 +157,7 @@ test('the rows are read from flow maps and from a block row whose quoted values 
 });
 
 test('rows whose mutate and seen lists partition the mutated files have no findings', () => {
-  assert.deepEqual(rowFindings(goodConfig, goodWorkflow, goodFiles), []);
+  assert.deepEqual(rowFindings(goodConfig, goodTestCodeConfig, goodWorkflow, goodFiles), []);
 });
 
 muirTestEach([
@@ -153,11 +169,19 @@ muirTestEach([
   { change: 'a seen entry that is not an exclude pathspec', from: "seen: ':(exclude)tools/evals/a.ts'", to: "seen: 'tools/evals/a.ts'", finding: /^row a: seen names tools\/evals\/a\.ts, which the row does not mutate$/m },
   { change: 'a test-code row with a seen list', from: "seen: '' }", to: "seen: ':(exclude)tools/evals/a.test.ts' }", finding: /^row t: a test-code row sees nothing, but seen names a\.test\.ts$/m },
   { change: 'a block value broken over a line without a backslash', from: ',\\\n            !b.ts', to: ',\n            !b.ts', finding: /^b\.ts: in src rows b, i$/m },
+  { change: 'a test-code row mutating part of the test files', from: "mutate: '*.test.ts'", to: "mutate: 'b*.test.ts'", finding: /^a\.test\.ts: in no test-code row$/m },
+  {
+    change: 'two test-code rows mutating the same test file',
+    from: "        - { config: test-code, shard: t, mutate: '*.test.ts', seen: '' }",
+    to: "        - { config: test-code, shard: t, mutate: '*.test.ts', seen: '' }\n        - { config: test-code, shard: u, mutate: a.test.ts, seen: '' }",
+    finding: /^a\.test\.ts: in test-code rows t, u$/m,
+  },
+  { change: 'a test-code row mutating a file its config leaves out', from: "mutate: '*.test.ts'", to: "mutate: '*.test.ts,stubs.ts'", finding: /^row t: mutates stubs\.ts, which stryker\.test-code\.config\.ts does not$/m },
 ])('a workflow with $change is flagged', ({ from, to, finding }) => {
   const broken = goodWorkflow.replace(from, to);
 
   assert.notEqual(broken, goodWorkflow);
-  assert.match(rowFindings(goodConfig, broken, goodFiles).join('\n'), finding);
+  assert.match(rowFindings(goodConfig, goodTestCodeConfig, broken, goodFiles).join('\n'), finding);
 });
 
 muirTestEach([
@@ -167,9 +191,13 @@ muirTestEach([
   const broken = goodConfig.replace(from, to);
 
   assert.notEqual(broken, goodConfig);
-  assert.match(rowFindings(broken, goodWorkflow, goodFiles).join('\n'), finding);
+  assert.match(rowFindings(broken, goodTestCodeConfig, goodWorkflow, goodFiles).join('\n'), finding);
+});
+
+test('a test-code config that mutates stubs.ts is flagged', () => {
+  assert.deepEqual(rowFindings(goodConfig, "  mutate: ['*.test.ts', 'stubs.ts'],\n", goodWorkflow, goodFiles), ['stubs.ts: in no test-code row']);
 });
 
 test('a new root file lands in the catch-all row and must join its seen list', () => {
-  assert.deepEqual(rowFindings(goodConfig, goodWorkflow, [...goodFiles, 'f.ts']), ['row i: seen lacks f.ts']);
+  assert.deepEqual(rowFindings(goodConfig, goodTestCodeConfig, goodWorkflow, [...goodFiles, 'f.ts']), ['row i: seen lacks f.ts']);
 });

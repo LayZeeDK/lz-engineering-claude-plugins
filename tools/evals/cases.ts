@@ -284,6 +284,18 @@ export function evalsRoots(repo: string): string[] {
   return [`${repo}/evals/tddux`, `${repo}/evals/tddux-apply`];
 }
 
+// The folders holding a suite.json under each evals root that exists, roots in evalsRoots order, names sorted.
+export function listSuites(repo: string): string[] {
+  return evalsRoots(repo)
+    .filter((root) => existsSync(root))
+    .flatMap((root) => {
+      // Stryker disable next-line MethodExpression: on Linux Node.js lists a folder through libuv's scandir, which sorts the names (folders made out of name order still came back sorted in CI), and NTFS lists them in name order, so the sort changes nothing a test can see
+      const names = readdirSync(root).sort();
+
+      return names.map((name) => `${root}/${name}`).filter((dir) => existsSync(`${dir}/suite.json`));
+    });
+}
+
 export function findSuite(roots: readonly string[], name: string): Suite {
   const found = roots.map((root) => `${root}/${assertName('suite', name)}`).filter((dir) => existsSync(`${dir}/suite.json`));
 

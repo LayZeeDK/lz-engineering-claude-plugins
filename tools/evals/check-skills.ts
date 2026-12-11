@@ -13,7 +13,7 @@
 //                                                  an unknown skill name prints the usage line and exits 2
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { posix } from 'node:path';
-import { evalRepo, evalsRoots, readSuite, treeFiles, type Backend } from './cases.ts';
+import { evalRepo, listSuites, readSuite, treeFiles, type Backend } from './cases.ts';
 import { emailShaped, graderKey, publicContact } from './check-cases.ts';
 import { gradeRun, readGraders, type GraderDef } from './grade.ts';
 import { errorMessage } from './guards.ts';
@@ -233,29 +233,27 @@ function children(dir: string): string[] {
 function readLineGraders(repo: string, kinds: readonly Kind[], problems: string[]): Map<string, LineGrader[]> {
   const groups = new Map<string, Map<string, LineGrader>>();
   const names = new Set(kinds.map((kind) => `${kind}-line`));
-  const roots = kinds.length === 0 ? [] : evalsRoots(repo).filter((dir) => existsSync(dir));
+  const suites = kinds.length === 0 ? [] : listSuites(repo);
 
-  for (const root of roots) {
-    for (const name of children(root).filter((folder) => existsSync(`${root}/${folder}/suite.json`))) {
-      try {
-        const suite = readSuite(`${root}/${name}`);
+  for (const dir of suites) {
+    try {
+      const suite = readSuite(dir);
 
-        for (const caseName of children(suite.dir)) {
-          for (const def of readGraders(`${suite.dir}/${caseName}`).filter((candidate) => names.has(candidate.name))) {
-            const group = `${def.name.slice(0, -'-line'.length)} ${suite.backend}`;
-            const unique = groups.get(group) ?? new Map<string, LineGrader>();
-            const key = graderKey(def);
+      for (const caseName of children(suite.dir)) {
+        for (const def of readGraders(`${suite.dir}/${caseName}`).filter((candidate) => names.has(candidate.name))) {
+          const group = `${def.name.slice(0, -'-line'.length)} ${suite.backend}`;
+          const unique = groups.get(group) ?? new Map<string, LineGrader>();
+          const key = graderKey(def);
 
-            if (!unique.has(key)) {
-              unique.set(key, { def, source: `${suite.name}/${caseName}` });
-            }
-
-            groups.set(group, unique);
+          if (!unique.has(key)) {
+            unique.set(key, { def, source: `${suite.name}/${caseName}` });
           }
+
+          groups.set(group, unique);
         }
-      } catch (error) {
-        problems.push(shown(repo, errorMessage(error)));
       }
+    } catch (error) {
+      problems.push(shown(repo, errorMessage(error)));
     }
   }
 

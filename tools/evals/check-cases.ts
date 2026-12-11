@@ -6,7 +6,7 @@
 //
 //   node tools/evals/check-cases.ts      prints one line per problem and exits 1, or the OK line and exits 0
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { evalRepo, evalsRoots, readCaseYaml, readFrontmatter, readSuite, type Suite } from './cases.ts';
+import { evalRepo, listSuites, readCaseYaml, readFrontmatter, readSuite, type Suite } from './cases.ts';
 import { gradeRun, readGraders, type Evidence, type GraderDef } from './grade.ts';
 import { errorMessage, isRecord, readJson } from './guards.ts';
 import { isMain } from './is-main.ts';
@@ -174,19 +174,17 @@ function readSuites(repo: string, problems: string[]): Suite[] {
   const templates = templateNames(repo);
   const suites: Suite[] = [];
 
-  for (const root of evalsRoots(repo).filter((dir) => existsSync(dir))) {
-    for (const name of subfolders(root).filter((folder) => existsSync(`${root}/${folder}/suite.json`))) {
-      try {
-        const suite = readSuite(`${root}/${name}`);
+  for (const dir of listSuites(repo)) {
+    try {
+      const suite = readSuite(dir);
 
-        if (suite.backend === 'slim' && (suite.target === null || !templates.has(suite.target))) {
-          problems.push(`${shown(repo, suite.dir)}: target ${String(suite.target)} is not in templates.json`);
-        }
-
-        suites.push(suite);
-      } catch (error) {
-        problems.push(shown(repo, errorMessage(error)));
+      if (suite.backend === 'slim' && (suite.target === null || !templates.has(suite.target))) {
+        problems.push(`${shown(repo, suite.dir)}: target ${String(suite.target)} is not in templates.json`);
       }
+
+      suites.push(suite);
+    } catch (error) {
+      problems.push(shown(repo, errorMessage(error)));
     }
   }
 

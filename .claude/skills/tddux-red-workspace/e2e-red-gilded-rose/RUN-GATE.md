@@ -1,6 +1,8 @@
 # tddux-red APPLY Eval -- RUN-GATE (the gated metered-run presentation)
 
-Superseded: these runs now go through `tools/evals` (`node tools/evals/eval.ts`); the commands below are kept as the record of how the results here were made.
+Superseded: these runs now go through `tools/evals` (`node tools/evals/eval.ts`); the commands below are kept as the record of how the results here were made. The drive steps name the live
+`run-e2e.ts`; every `.mjs` script below (`grade-red.mjs`, `arm-anchor.mjs`, `tabulate-mechanical-red.mjs`,
+`merge-judge.mjs`, `check-evals.mjs`) is retired and no longer in the repository, so those commands no longer run.
 
 This file is DOCUMENTATION. It presents the ready-to-run gated metered commands and then STOPS.
 Running any command below is out of scope for execute-phase; the metered 3-arm apply run is a
@@ -938,6 +940,7 @@ npm --prefix "<throwaway kata checkout>/TypeScript" ci
 #     checkout: the model may legitimately add a dependency during its turn.
 
 # a3) ARM THE ANCHOR -- kata only. See the sub-section below; this is not optional for GRC.
+#     RETIRED: arm-anchor.mjs is no longer in the repository; kept as the record.
 node .claude/skills/tddux-red-workspace/arm-anchor.mjs --arm    <throwaway kata checkout>
 node .claude/skills/tddux-red-workspace/arm-anchor.mjs --verify <throwaway kata checkout>
 export E2E_APPLY_BASE=<the sha those two printed>
@@ -949,7 +952,8 @@ node .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.ts \
   --cwd <throwaway kata checkout>/TypeScript \
   --runs 3
 
-# c) grade each captured run (D-06 gate -> red-grade.json). E2E_APPLY_BASE MUST still be exported:
+# c) grade each captured run (D-06 gate -> red-grade.json). E2E_APPLY_BASE MUST still be exported.
+#    RETIRED: grade-red.mjs is no longer in the repository; kept as the record.
 node .claude/skills/tddux-red-workspace/grade-red.mjs --run <runDir> \
   --suite .claude/skills/tddux-red-workspace/e2e-red-gilded-rose
 ```
@@ -1023,7 +1027,8 @@ node .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.ts \
   --cwd <throwaway srvx checkout> \
   --runs 3
 
-# c) grade each captured run:
+# c) grade each captured run.
+#    RETIRED: grade-red.mjs is no longer in the repository; kept as the record.
 node .claude/skills/tddux-red-workspace/grade-red.mjs --run <runDir> \
   --suite .claude/skills/tddux-red-workspace/e2e-red-srvx
 ```
@@ -1064,7 +1069,8 @@ node .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.ts \
   --cwd <throwaway radix checkout> \
   --runs 3
 
-# c) grade each captured run:
+# c) grade each captured run.
+#    RETIRED: grade-red.mjs is no longer in the repository; kept as the record.
 node .claude/skills/tddux-red-workspace/grade-red.mjs --run <runDir> \
   --suite .claude/skills/tddux-red-workspace/e2e-red-radix-ng
 ```

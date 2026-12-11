@@ -9,7 +9,7 @@ import { muirTestEach } from '@muirjs/madrox-node-test';
 
 import type { Suite } from './cases.ts';
 import { projectFolder, readGraders } from './grade.ts';
-import { readJson, requireRecord } from './guards.ts';
+import { readJson } from './guards.ts';
 import { forwardSlashes, resultSchema, type PlannedRun } from './run-set.ts';
 import {
   bashOf,
@@ -26,12 +26,13 @@ import {
   slimCwd,
   slimInput,
   slimPluginDir,
+  slimStartedSchema,
   startSlimRun,
   withHeavyLock,
   type CaseInputs,
   type SlimContext,
 } from './slim.ts';
-import type { SlimOutput } from './trace.ts';
+import { slimOutputSchema, type SlimOutput } from './trace.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-slim-')).replaceAll('\\', '/');
 
@@ -788,15 +789,15 @@ test('startSlimRun starts run-slim in a fresh folder, records how, and settles a
 
   assert.equal(await withStubProjects(ctx, () => startSlimRun(run, ctx)), 'done');
 
-  const started = requireRecord(readJson(`${rawDir}/started.json`), 'started.json');
+  const started = readJson(`${rawDir}/started.json`, slimStartedSchema);
   const result = readJson(`${run.runDir}/result.json`, resultSchema);
   assert.deepEqual(
-    [started['cwd'], started['argv'], readFileSync(`${rawDir}/prompt.txt`, 'utf8'), existsSync(input.cwd)],
+    [started.cwd, started.argv, readFileSync(`${rawDir}/prompt.txt`, 'utf8'), existsSync(input.cwd)],
     [input.cwd, [stubs, ...slimArgs(input)], 'Make it pass.\n', true],
   );
   assert.deepEqual(
     [result.backend, result.binary, result.startedAt, result.pluginTree, result.casesTree, result.initModel, result.graded],
-    ['slim', stubs, started['startedAt'], trees.pluginTree, trees.casesTree, sonnet, true],
+    ['slim', stubs, started.startedAt, trees.pluginTree, trees.casesTree, sonnet, true],
   );
   assert.deepEqual(
     ['run-slim.stdout.txt', 'run-slim.stderr.txt', 'refused.txt'].map((name) => existsSync(`${rawDir}/${name}`)),
@@ -832,7 +833,7 @@ function recordStart(runDir: string, cwd: string): void {
 }
 
 function resumedIn(runDir: string): unknown {
-  return requireRecord(readJson(`${runDir}/raw/result-resume-1.json`), 'result-resume-1.json')['cwd'];
+  return readJson(`${runDir}/raw/result-resume-1.json`, slimOutputSchema).cwd;
 }
 
 test('resumeSlimRun continues in the folder raw/started.json records, not the one the run key computes', async () => {

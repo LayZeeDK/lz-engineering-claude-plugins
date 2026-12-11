@@ -4,10 +4,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
+import { z } from 'zod';
+
 import { projectFolder } from './grade.ts';
 import { jsonLines, readJson, requireRecord } from './guards.ts';
 import { stubPluginEval, stubRunSlim } from './stubs.ts';
-import { limitStopped, slimOutput, traceModels } from './trace.ts';
+import { limitStopped, slimOutputSchema, traceLineSchema, traceModels } from './trace.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-stubs-')).replaceAll('\\', '/');
 
@@ -35,7 +37,7 @@ test('the plugin eval stand-in writes the result JSON and a trace per arm, and l
   assert.equal(stubPluginEval(pluginArgs(dir, 'with-without'), env), 0);
   const tracePath = firstRun(dir)['tracePath'];
   assert.ok(typeof tracePath === 'string');
-  assert.deepEqual(traceModels(jsonLines(readFileSync(tracePath, 'utf8'))).init, sonnet);
+  assert.deepEqual(traceModels(jsonLines(readFileSync(tracePath, 'utf8'), traceLineSchema)).init, sonnet);
   assert.equal(typeof firstRun(dir, 'without')['tracePath'], 'string');
   assert.deepEqual(firstRun(dir)['graders'], [{ name: 'stub', passed: true, weight: 1, scored: true }]);
   assert.equal(readFileSync(`${root}/stub-happy/argv.jsonl`, 'utf8').trim(), JSON.stringify(pluginArgs(dir, 'with-without')));
@@ -67,7 +69,7 @@ test('the plugin eval stand-in honours the error, model and exit switches', () =
   );
   const modelTrace = firstRun(model.dir)['tracePath'];
   assert.ok(typeof modelTrace === 'string');
-  assert.deepEqual(traceModels(jsonLines(readFileSync(modelTrace, 'utf8'))).used, ['claude-opus-5-5']);
+  assert.deepEqual(traceModels(jsonLines(readFileSync(modelTrace, 'utf8'), traceLineSchema)).used, ['claude-opus-5-5']);
   assert.deepEqual([existsSync(`${exit.dir}/raw/plugin-eval.json`), existsSync(`${exit.dir}/raw/trace-stub-with.jsonl`)], [false, true]);
 });
 
@@ -82,21 +84,18 @@ test('the run-slim stand-in writes a transcript at start and an --out file in ru
   assert.equal(stubRunSlim(args, env), 0);
   const transcripts = readdirSync(`${projects}/${projectFolder(cwd)}`);
   assert.equal(transcripts.length, 1);
-  const out = slimOutput(readJson(`${root}/slim/result.json`));
+  const out = readJson(`${root}/slim/result.json`, slimOutputSchema);
   assert.match(String(out.session), /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
-  assert.deepEqual(
-    [out.status, `${String(out.session)}.jsonl`, Object.keys(requireRecord(out.result['modelUsage'], 'modelUsage'))],
-    [0, transcripts[0], [sonnet]],
-  );
-  assert.equal(requireRecord(readJson(`${root}/slim/result.json`), 'out')['prompt'], 'Make it pass.\n');
+  assert.deepEqual([out.status, `${String(out.session)}.jsonl`, out.result.modelUsage === undefined ? null : Object.keys(out.result.modelUsage)], [0, transcripts[0], [sonnet]]);
+  assert.equal(readJson(`${root}/slim/result.json`, z.object({ prompt: z.string() })).prompt, 'Make it pass.\n');
 
   const resumed = [...args.slice(0, 5), `${root}/slim/result-resume-1.json`, '--model', sonnet, '--resume', String(out.session)];
   assert.equal(stubRunSlim(resumed, env), 0);
-  assert.equal(slimOutput(readJson(`${root}/slim/result-resume-1.json`)).session, out.session);
+  assert.equal(readJson(`${root}/slim/result-resume-1.json`, slimOutputSchema).session, out.session);
   assert.equal(readdirSync(`${projects}/${projectFolder(cwd)}`).length, 1);
 
   assert.equal(stubRunSlim([...args.slice(0, 5), `${root}/slim/limit.json`, '--model', sonnet], { ...env, _TDDUX_INTERNAL_EVAL_STUB_ERROR: 'limit' }), 0);
-  assert.equal(limitStopped(String(slimOutput(readJson(`${root}/slim/limit.json`)).result['result'])), true);
+  assert.equal(limitStopped(String(readJson(`${root}/slim/limit.json`, slimOutputSchema).result.result)), true);
 });
 
 test('both stand-ins hang on the invocation after _TDDUX_INTERNAL_EVAL_STUB_HANG_AFTER, leaving start files only', () => {

@@ -45,6 +45,10 @@ test('jsonLines keeps one value per parseable line and skips the rest', () => {
   assert.deepEqual(jsonLines('{"a":1}\r\nnot json\n\n[2]\n'), [{ a: 1 }, [2]]);
 });
 
+test('jsonLines with a schema keeps, in order, the parsed lines that are JSON and match it', () => {
+  assert.deepEqual(jsonLines('{"a":1}\nnot json\n{"a":"x"}\n[2]\n{"a":3,"b":4}\n', z.object({ a: z.number() })), [{ a: 1 }, { a: 3 }]);
+});
+
 test('errorMessage gives an Error its message and anything else thrown its String form', () => {
   assert.deepEqual(
     [new Error('boom'), new TypeError('typed'), 'plain', 42, undefined].map((thrown) => errorMessage(thrown)),

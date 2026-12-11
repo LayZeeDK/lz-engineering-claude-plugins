@@ -78,12 +78,22 @@ export function exactObject<TShape extends z.core.$ZodLooseShape>(shape: TShape)
   });
 }
 
-export function jsonLines(text: string): unknown[] {
-  return text.split('\n').flatMap((line): unknown[] => {
+export function jsonLines(text: string): unknown[];
+export function jsonLines<T>(text: string, schema: z.ZodType<T>): T[];
+export function jsonLines<T>(text: string, schema?: z.ZodType<T>): unknown[] {
+  const values = text.split('\n').flatMap((line): unknown[] => {
     try {
       return [JSON.parse(line)];
     } catch {
       return [];
     }
   });
+
+  return schema === undefined
+    ? values
+    : values.flatMap((value) => {
+        const parsed = schema.safeParse(value);
+
+        return parsed.success ? [parsed.data] : [];
+      });
 }

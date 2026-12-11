@@ -209,6 +209,20 @@ test('traceModels reads the init line by its type and its subtype', () => {
   assert.deepEqual(traceModels(entries), { init: 'claude-sonnet-5-5', used: [], claudeCodeVersion: '2.1.327' });
 });
 
+test('traceResult reads missing fields as no session, 0 cost and turns, no error and no text, adding tokens of object modelUsage values only', () => {
+  const modelUsage = { 'claude-sonnet-5-5': usage['claude-sonnet-5-5'], 'claude-odd': 5, 'claude-empty': {} };
+
+  assert.deepEqual(traceResult([{ type: 'result', modelUsage }]), {
+    sessionId: null,
+    costUsd: 0,
+    turns: 0,
+    isError: false,
+    resultText: null,
+    tokens: { input: 10, output: 20, cacheRead: 30, cacheCreation: 40 },
+  });
+  assert.deepEqual(traceModels([{ type: 'result', modelUsage }]).used, ['claude-sonnet-5-5', 'claude-odd', 'claude-empty']);
+});
+
 test('traceResult reads an error result as an error', () => {
   assert.equal(traceResult([{ type: 'result', is_error: true }])?.isError, true);
 });
@@ -217,6 +231,13 @@ test('limitStopped counts a rate limit named in the result type, with or without
   assert.deepEqual(
     [limitStopped(null, { type: 'rate_limit_event' }), limitStopped(null, { error: 'RateLimit' }), limitStopped(null, { error: 'rate-limited' })],
     [true, true, true],
+  );
+});
+
+test('limitStopped counts a rate limit named in error_type, and reads anything but an object as naming none', () => {
+  assert.deepEqual(
+    [limitStopped(null, { error_type: 'rate_limit' }), limitStopped(null, ['rate_limit']), limitStopped(null, { error: { type: 7 } })],
+    [true, false, false],
   );
 });
 

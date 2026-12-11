@@ -7,7 +7,8 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readCaseYaml } from './cases.ts';
-import { errorMessage, isRecord, readJson } from './guards.ts';
+import { z } from 'zod';
+import { errorMessage, readJson } from './guards.ts';
 import { settleRun, stageDir, type Normalized, type PlannedRun, type RunOutcome, type Trees } from './run-set.ts';
 import { scriptOrBinary, spawnLogged, type Command } from './spawn.ts';
 import { gradeRun, projectFolder, readGraders, runEvidence, type GraderDef } from './grade.ts';
@@ -18,7 +19,7 @@ import {
   namesModel,
   outFiles,
   resultFacts,
-  slimOutput,
+  slimOutputSchema,
   usageTokens,
   type SlimOutput,
 } from './trace.ts';
@@ -83,18 +84,13 @@ export function resumeArgs(input: SlimInput, session: string): string[] {
   return [...args, '--resume', session];
 }
 
-interface Started {
-  readonly startedAt: string;
-  readonly cwd: string;
-}
+// raw/started.json, written as a slim run starts; a run reads only startedAt and cwd back.
+export const slimStartedSchema = z.object({ startedAt: z.string(), cwd: z.string(), argv: z.array(z.string()).optional().catch(undefined) });
 
-function readStarted(runDir: string): Started | null {
+function readStarted(runDir: string): z.infer<typeof slimStartedSchema> | null {
   const file = `${runDir}/raw/started.json`;
-  const value = existsSync(file) ? readJson(file) : null;
 
-  return isRecord(value) && typeof value['startedAt'] === 'string' && typeof value['cwd'] === 'string'
-    ? { startedAt: value['startedAt'], cwd: value['cwd'] }
-    : null;
+  return existsSync(file) ? readJson(file, slimStartedSchema.nullable().catch(null)) : null;
 }
 
 const transcriptName = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.jsonl$/;
@@ -104,7 +100,7 @@ const transcriptName = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-
 // that run's. Zero or two candidates give null: rerun it.
 export function sessionId(runDir: string, projectsDir: string): string | null {
   const latest = outFiles(`${runDir}/raw`).at(-1);
-  const fromOut = latest === undefined ? null : slimOutput(readJson(latest)).session;
+  const fromOut = latest === undefined ? null : readJson(latest, slimOutputSchema).session;
 
   if (fromOut !== null) {
     return fromOut;
@@ -148,9 +144,7 @@ function sum(values: readonly number[]): number {
 }
 
 function usedModels(output: SlimOutput): string[] {
-  const usage = output.result['modelUsage'];
-
-  return isRecord(usage) ? Object.keys(usage) : [];
+  return Object.keys(output.result.modelUsage ?? {});
 }
 
 export interface SlimMeta extends Trees {
@@ -170,7 +164,7 @@ export function normalizeSlim(run: PlannedRun, outs: readonly SlimOutput[], late
     return { outcome: 'limit', reason: `usage limit: ${String(text)}` };
   }
 
-  if (latest.status !== 0 || latest.result['is_error'] !== false) {
+  if (latest.status !== 0 || latest.result.is_error !== false) {
     return { outcome: 'failed', reason: `the session ended with status ${String(latest.status)} or an error result` };
   }
 
@@ -183,7 +177,7 @@ export function normalizeSlim(run: PlannedRun, outs: readonly SlimOutput[], late
   }
 
   const facts = outs.map((output) => resultFacts(output.result));
-  const tokens = outs.map((output) => usageTokens(output.result['modelUsage']));
+  const tokens = outs.map((output) => usageTokens(output.result.modelUsage));
   const started = readStarted(run.runDir);
 
   return {
@@ -248,8 +242,8 @@ export function settleSlim(
   projectsDir: string,
   graders: readonly GraderDef[],
 ): RunOutcome {
-  const outs = outFiles(`${run.runDir}/raw`).map((file) => slimOutput(readJson(file)));
-  const latest = existsSync(outFile) ? slimOutput(readJson(outFile)) : null;
+  const outs = outFiles(`${run.runDir}/raw`).map((file) => readJson(file, slimOutputSchema));
+  const latest = existsSync(outFile) ? readJson(outFile, slimOutputSchema) : null;
 
   return settleRun(run.runDir, graded(run, normalizeSlim(run, outs, latest, meta), projectsDir, graders), status);
 }

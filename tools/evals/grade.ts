@@ -8,7 +8,7 @@ import { readFrontmatter } from './cases.ts';
 import { errorMessage, jsonLines, readJson } from './guards.ts';
 import { resultArmsSchema, resultPath, verdictListSchema, type GraderVerdict, type PlannedRun } from './run-set.ts';
 import { caseTarget, git } from './stage.ts';
-import { outFiles, resultFacts, slimOutput, toolCalls, traceResult, type ToolCall } from './trace.ts';
+import { outFiles, resultFacts, slimOutputSchema, toolCalls, traceLineSchema, traceResult, type ToolCall } from './trace.ts';
 
 export interface GraderDef {
   readonly name: string;
@@ -228,7 +228,7 @@ function tookEffect(call: ToolCall): boolean {
 // new one), with their subagents, each call once; and the reply of the latest --out file. Slim suites are graded only
 // here, so they count effects; plugin-eval traces keep the CLI's count, which crosscheck compares against.
 export function runEvidence(runDir: string, projectsDir: string): Evidence {
-  const outs = outFiles(`${runDir}/raw`).map((file) => slimOutput(readJson(file)));
+  const outs = outFiles(`${runDir}/raw`).map((file) => readJson(file, slimOutputSchema));
   const sessions = [
     ...new Map(outs.flatMap((out) => (out.session === null ? [] : [[out.session, out.cwd ?? ''] as const]))),
   ];
@@ -244,7 +244,7 @@ export function runEvidence(runDir: string, projectsDir: string): Evidence {
       throw new Error(`no transcript for session ${session}`);
     }
 
-    return files.flatMap((file) => toolCalls(jsonLines(readFileSync(file, 'utf8'))));
+    return files.flatMap((file) => toolCalls(jsonLines(readFileSync(file, 'utf8'), traceLineSchema)));
   });
   const latest = outs.at(-1);
 
@@ -257,7 +257,7 @@ export function runEvidence(runDir: string, projectsDir: string): Evidence {
 // A plugin-eval trace is the session's stream-json: the same assistant and user entries, then one result entry. Its
 // text is what the CLI gives a regex grader with target: trace.
 export function traceEvidence(text: string): Evidence {
-  const entries = jsonLines(text);
+  const entries = jsonLines(text, traceLineSchema);
 
   return { calls: uniqueCalls(toolCalls(entries)), lastMessage: traceResult(entries)?.resultText ?? '', trace: text };
 }

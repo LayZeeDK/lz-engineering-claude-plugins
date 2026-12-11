@@ -5,12 +5,16 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
+import { z } from 'zod';
 import type { Ablation } from './cases.ts';
 import { isRecord, jsonLines, readJson } from './guards.ts';
 import { settleRun, type GraderVerdict, type Normalized, type PlannedRun, type RunOutcome, type Trees } from './run-set.ts';
 import { scriptOrBinary, spawnLogged, type Command } from './spawn.ts';
 import { caseTarget } from './stage.ts';
-import { limitStopped, modelRefusal, numberAt, traceModels, traceResult } from './trace.ts';
+import { limitStopped, modelRefusal, traceModels, traceResult } from './trace.ts';
+
+// A count or cost the CLI wrote; anything but a number reads as 0.
+const countOrZero = z.number().catch(0);
 
 export function claudeCommand(env: NodeJS.ProcessEnv): Command {
   return scriptOrBinary(
@@ -168,10 +172,10 @@ export function normalizePluginEval(json: unknown, traces: Traces, run: PlannedR
       claudeCodeVersion: models[0]?.claudeCodeVersion ?? null,
       binary: meta.binary,
       startedAt: meta.startedAt,
-      seconds: numberAt(json, 'durationSeconds'),
-      turns: numberAt(armRun, 'turns'),
-      costUsd: sum(sideRuns.map((side) => numberAt(side, 'costUsd'))),
-      judgeCostUsd: sum(sideRuns.map((side) => numberAt(side, 'judgeCostUsd'))),
+      seconds: countOrZero.parse(json['durationSeconds']),
+      turns: countOrZero.parse(armRun['turns']),
+      costUsd: sum(sideRuns.map((side) => countOrZero.parse(side['costUsd']))),
+      judgeCostUsd: sum(sideRuns.map((side) => countOrZero.parse(side['judgeCostUsd']))),
       tokens: {
         input: sum(facts.map((fact) => fact.tokens.input)),
         output: sum(facts.map((fact) => fact.tokens.output)),

@@ -170,7 +170,39 @@ test('the coverage floor pins the measured cases of each free router', () => {
     'red-narrative': ['c3', 'c4', 'c5', 'c6'],
     'tpp-narrative': ['c3', 'c4', 'c5', 'c6'],
     'laws-classify': ['c1', 'c3', 'c4', 'c5', 'c6', 'c10'],
-    'beck-seam': ['c1', 'c3', 'c4', 'c5', 'c6', 'c10'],
+    'beck-seam': ['c1', 'c3', 'c4', 'c5', 'c6', 'c10', 'c11', 'c12', 'c13'],
+  });
+});
+
+const seamFloor = '[cls-01] coverage floor -- beck-seam still claims its measured cases';
+const seamCases = '[c1, c3, c4, c5, c6, c10, c11, c12, c13]';
+
+[
+  { id: 'c11', words: 'already writes its tests' },
+  { id: 'c12', words: 'structure this test' },
+  { id: 'c13', words: 'fail for the right reason' },
+].forEach(({ id, words }) => {
+  test(`the beck-seam floor fails for ${id} when the seam loses that ask`, () => {
+    const real = readContext(repoRootFrom(undefined, path.dirname(import.meta.dirname)));
+
+    assert.ok(real.ok);
+
+    const file = 'plugins/tddux/references/red-green-refactor.md';
+    const text = textOf(real.context, file);
+    const edited = text.replace(new RegExp(words.split(' ').join('\\s+')), '');
+    const floorRow = (texts: ReadonlyMap<string, string>) =>
+      nonStep1Routers(buildContext({ ...real.context, texts }))
+        .map(formatLine)
+        .find((line) => line.includes('coverage floor -- beck-seam'));
+
+    assert.notEqual(edited, text);
+    assert.deepEqual(
+      [floorRow(real.context.texts), floorRow(new Map(real.context.texts).set(file, edited))],
+      [
+        `  [PASS] ${seamFloor} -- covers ${seamCases} (floor ${seamCases})`,
+        `  [FAIL] ${seamFloor} -- ask-words for [${id}] have gone MISSING from this surface, which would silently exempt them from the routing assertion below`,
+      ],
+    );
   });
 });
 
@@ -191,7 +223,7 @@ test('the beck-seam floor fails for c10 when the seam loses the pins clause', ()
   assert.deepEqual(
     [floorRow(real.context.texts), floorRow(new Map(real.context.texts).set(file, edited))],
     [
-      '  [PASS] [cls-01] coverage floor -- beck-seam still claims its measured cases -- covers [c1, c3, c4, c5, c6, c10] (floor [c1, c3, c4, c5, c6, c10])',
+      `  [PASS] ${seamFloor} -- covers ${seamCases} (floor ${seamCases})`,
       '  [FAIL] [cls-01] coverage floor -- beck-seam still claims its measured cases -- ask-words for [c10] have gone MISSING from this surface, which would silently exempt them from the routing assertion below',
     ],
   );

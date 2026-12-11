@@ -62,8 +62,47 @@ test('the real tree passes exhaustive, non-step-1 and at-most-one with one row p
 
   assert.deepEqual(
     [rendered.flatMap(failures), rendered.map((r) => r.filter((line) => line.startsWith('  [PASS]')).length)],
-    [[], [30, 34, 10]],
+    [[], [39, 37, 13]],
   );
+});
+
+// Removes the words at their first place at or after the surface's own heading, so a skill's other sections keep them.
+function withoutWords(context: GateContext, surfaceId: string, words: string): GateContext {
+  const surface = context.surfaces.find((s) => s.id === surfaceId);
+
+  assert.ok(surface !== undefined);
+
+  const text = textOf(context, surface.file);
+  const at = text.indexOf(`## ${surface.heading}`);
+  const edited = text.slice(0, at) + text.slice(at).replace(new RegExp(words.split(' ').join('\\s+')), '');
+
+  assert.ok(at >= 0);
+  assert.notEqual(edited, text);
+
+  return buildContext({ ...context, texts: new Map(context.texts).set(surface.file, edited) });
+}
+
+const asks: readonly { readonly id: string; readonly words: string }[] = [
+  { id: 'c11', words: 'already writes its tests' },
+  { id: 'c12', words: 'structure this test' },
+  { id: 'c13', words: 'fail for the right reason' },
+];
+
+['red-step1', 'tpp-step1', 'refactor-step1'].forEach((table) => {
+  asks.forEach(({ id, words }) => {
+    test(`removing the ${id} ask from ${table} fails only its exhaustive row there`, () => {
+      const context = realContext();
+      const rowOf = (rendered: readonly string[]): string | undefined => rendered.find((line) => line.includes(`exhaustive -- ${table} routes ${id} --`));
+
+      assert.deepEqual(
+        [rowOf(lines(context, exhaustive)), failures(lines(withoutWords(context, table, words), exhaustive))],
+        [
+          `  [PASS] [cls-01] exhaustive -- ${table} routes ${id} -- tddux-red via #1a`,
+          [`  [FAIL] [cls-01] exhaustive -- ${table} routes ${id} -- no branch on this surface routes it to tddux-red; tokens [${words}]`],
+        ],
+      );
+    });
+  });
 });
 
 test('exhaustive routes every case on every step-1 surface', () => {
@@ -175,6 +214,6 @@ test('the real red-step1 losing its own branch (a) fails exhaustive on that surf
   assert.notEqual(edited, text);
   assert.deepEqual(
     failures(lines(buildContext({ ...context, texts: new Map(context.texts).set(file, edited) }), exhaustive)).map((line) => line.split(' -- ')[1]),
-    ['red-step1 routes c2', 'red-step1 routes c3', 'red-step1 routes c8', 'red-step1 routes c10'],
+    ['red-step1 routes c2', 'red-step1 routes c3', 'red-step1 routes c8', 'red-step1 routes c10', 'red-step1 routes c11', 'red-step1 routes c12', 'red-step1 routes c13'],
   );
 });

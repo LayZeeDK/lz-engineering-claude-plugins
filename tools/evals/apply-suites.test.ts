@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
 import { treeFiles } from './cases.ts';
-import { isRecord, readJson } from './guards.ts';
+import { readJson, requireRecord } from './guards.ts';
 
 const applyRoot = join(import.meta.dirname, '..', '..', 'evals', 'tddux-apply').replaceAll('\\', '/');
 
@@ -63,10 +63,7 @@ function folderHash(suite: string): string {
 }
 
 function suiteJson(suite: string): Record<string, unknown> {
-  const value = readJson(`${applyRoot}/${suite}/suite.json`);
-  assert.ok(isRecord(value), `${suite}/suite.json is not a JSON object`);
-
-  return value;
+  return requireRecord(readJson(`${applyRoot}/${suite}/suite.json`), `${suite}/suite.json`);
 }
 
 // The case files of a suite as [path, bytes], each path with the case-folder prefix of `as` in place of the suite's.
@@ -83,7 +80,6 @@ muirTestEach(pinned)('the earlier suite version %s hashes to %s', (suite, sha256
 
 test('an earlier suite grants bare Edit and Write and both npm rules, and a path-scoped Write is caught too', () => {
   const earlier = suiteJson('apply-tddux-red')['allow'];
-  assert.equal(typeof earlier, 'string');
 
   assert.deepEqual(forbiddenRules(String(earlier)), ['Edit', 'Write', `${npmRule} test:*)`, `${npmRule} run:*)`]);
   assert.deepEqual(forbiddenRules('Write(app/**) Edit(app/**) Bash(npx vitest *)'), ['Write(app/**)']);

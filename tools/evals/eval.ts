@@ -396,6 +396,7 @@ if (isMain(import.meta.main, import.meta.filename)) {
       stageRoot,
       claude: claudeCommand(process.env),
       slimRoot,
+      checkout: repo,
       runSlim: runSlimCommand(process.env),
       projectsDir,
       trees,

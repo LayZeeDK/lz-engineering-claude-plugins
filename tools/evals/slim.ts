@@ -130,9 +130,9 @@ export function sessionId(runDir: string, projectsDir: string): string | null {
 }
 
 // Short, so a copied node_modules stays under the Windows path limit; below the slim root, outside the home folder and
-// this repository, so no CLAUDE.md above it loads.
-export function slimCwd(slimRoot: string, run: PlannedRun): string {
-  const key = `${run.arm}/${run.model}/${run.caseInfo.name}/run-${String(run.k)}`;
+// this repository, so no CLAUDE.md above it loads. The checkout is in the key, so two checkouts never share a folder.
+export function slimCwd(slimRoot: string, checkout: string, run: PlannedRun): string {
+  const key = `${checkout}\n${run.arm}/${run.model}/${run.caseInfo.name}/run-${String(run.k)}`;
 
   return `${slimRoot}/runs/${run.runSetName}-${createHash('sha256').update(key).digest('hex').slice(0, 12)}`;
 }
@@ -257,6 +257,8 @@ export function settleSlim(
 export interface SlimContext {
   readonly stageRoot: string;
   readonly slimRoot: string;
+  // The checkout's absolute root, in forward slashes.
+  readonly checkout: string;
   readonly runSlim: Command;
   readonly projectsDir: string;
   readonly trees: (run: PlannedRun) => Trees;
@@ -309,7 +311,7 @@ export function slimPluginDir(stageRoot: string, run: PlannedRun): string | null
 
 export function slimInput(run: PlannedRun, ctx: SlimContext): SlimInput {
   return {
-    cwd: slimCwd(ctx.slimRoot, run),
+    cwd: slimCwd(ctx.slimRoot, ctx.checkout, run),
     rawDir: `${run.runDir}/raw`,
     model: run.model,
     timeoutMinutes: run.suite.timeoutMinutes,
@@ -456,8 +458,11 @@ export async function startSlimRun(run: PlannedRun, ctx: SlimContext): Promise<R
   return settleSlim(run, `${input.rawDir}/result.json`, status, metaOf(run, ctx), ctx.projectsDir, caseInputs(run, ctx).graders);
 }
 
+// A run goes on in the folder it started in, as raw/started.json records it, so a change of key strands no run.
 export async function resumeSlimRun(run: PlannedRun, ctx: SlimContext, session: string): Promise<RunOutcome> {
-  const input = slimInput(run, ctx);
+  const computed = slimInput(run, ctx);
+  const input = { ...computed, cwd: readStarted(run.runDir)?.cwd ?? computed.cwd };
+  assertBelowRuns(ctx.slimRoot, input.cwd, 'resume in');
   const args = resumeArgs(input, session);
   const out = String(args[args.indexOf('--out') + 1]);
   writeFileSync(`${input.rawDir}/continue.txt`, 'Continue the task from where you stopped.\n');

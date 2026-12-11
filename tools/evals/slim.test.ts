@@ -161,12 +161,18 @@ test('projectFolder turns every character outside letters and digits into a dash
   assert.equal(projectFolder('D:/tmp/slim-claude-p/runs/set-abc'), 'D--tmp-slim-claude-p-runs-set-abc');
 });
 
-test('slimCwd is short, below the slim root and the same for the same run', () => {
+test('slimCwd is short, below the slim root and the same for the same run in the same checkout', () => {
   const run = plannedRun('W:/set/head/m/c/run-2');
 
-  assert.match(slimCwd('S:/slim', run), /^S:\/slim\/runs\/set-[0-9a-f]{12}$/);
-  assert.equal(slimCwd('S:/slim', run), slimCwd('S:/slim', { ...run }));
-  assert.notEqual(slimCwd('S:/slim', run), slimCwd('S:/slim', { ...run, k: 3 }));
+  assert.match(slimCwd('S:/slim', 'W:/repo', run), /^S:\/slim\/runs\/set-[0-9a-f]{12}$/);
+  assert.equal(slimCwd('S:/slim', 'W:/repo', run), slimCwd('S:/slim', 'W:/repo', { ...run }));
+  assert.notEqual(slimCwd('S:/slim', 'W:/repo', run), slimCwd('S:/slim', 'W:/repo', { ...run, k: 3 }));
+});
+
+test('slimCwd gives two checkouts running the same run two folders', () => {
+  const run = plannedRun('W:/set/head/m/c/run-2');
+
+  assert.notEqual(slimCwd('S:/slim', 'W:/repo', run), slimCwd('S:/slim', 'W:/other-repo', run));
 });
 
 test('sessionId reads the latest --out file, else the single transcript written since the run started', () => {
@@ -747,6 +753,7 @@ function stubContext(base: string, run: PlannedRun, inputs: CaseInputs | null, t
   return {
     stageRoot: `${base}/stage`,
     slimRoot: `${base}/slim`,
+    checkout: 'W:/repo',
     runSlim: { file: process.execPath, prefix: [stubs] },
     projectsDir: `${base}/projects`,
     trees: () => trees,
@@ -817,6 +824,53 @@ test('resumeSlimRun continues a stopped session from continue.txt into the next 
       requireRecord(readJson(`${run.runDir}/result.json`), 'result.json')['turns'],
     ],
     ['Continue the task from where you stopped.\n', false, [true, true, true, true], 3],
+  );
+});
+
+function recordStart(runDir: string, cwd: string): void {
+  put(`${runDir}/raw/started.json`, JSON.stringify({ startedAt: new Date().toISOString(), cwd }));
+}
+
+function resumedIn(runDir: string): unknown {
+  return requireRecord(readJson(`${runDir}/raw/result-resume-1.json`), 'result-resume-1.json')['cwd'];
+}
+
+test('resumeSlimRun continues in the folder raw/started.json records, not the one the run key computes', async () => {
+  const base = `${root}/resume-recorded`;
+  const run = plannedRun(`${base}/set/head/run-2`);
+  const ctx = stubContext(base, run, { graders: [], scaffold: null });
+  const recorded = `${ctx.slimRoot}/runs/started-here`;
+  recordStart(run.runDir, recorded);
+
+  assert.equal(await withStubProjects(ctx, () => resumeSlimRun(run, ctx, sessionA), true), 'limit');
+  assert.deepEqual([resumedIn(run.runDir), slimInput(run, ctx).cwd === recorded], [recorded, false]);
+});
+
+test('resumeSlimRun continues in the folder the run key computes when raw/started.json is missing', async () => {
+  const base = `${root}/resume-unrecorded`;
+  const run = plannedRun(`${base}/set/head/run-2`);
+  const ctx = stubContext(base, run, { graders: [], scaffold: null });
+  mkdirSync(`${run.runDir}/raw`, { recursive: true });
+
+  assert.equal(await withStubProjects(ctx, () => resumeSlimRun(run, ctx, sessionA), true), 'limit');
+  assert.equal(resumedIn(run.runDir), slimInput(run, ctx).cwd);
+});
+
+test('resumeSlimRun refuses a recorded folder outside <slim root>/runs/ and starts nothing', async () => {
+  const base = `${root}/resume-outside`;
+  const run = plannedRun(`${base}/set/head/run-2`);
+  const ctx = stubContext(base, run, { graders: [], scaffold: null });
+  const rawDir = `${run.runDir}/raw`;
+  const outside = `${ctx.slimRoot}/outside`;
+  recordStart(run.runDir, outside);
+  put(`${rawDir}/refused.txt`, 'kept');
+
+  await assert.rejects(withStubProjects(ctx, () => resumeSlimRun(run, ctx, sessionA)), {
+    message: `${outside} is not below ${forwardSlashes(ctx.slimRoot)}/runs/; refusing to resume in it`,
+  });
+  assert.deepEqual(
+    ['continue.txt', 'refused.txt', 'result-resume-1.json', 'run-slim-resume-1.stdout.txt'].map((name) => existsSync(`${rawDir}/${name}`)),
+    [false, true, false, false],
   );
 });
 

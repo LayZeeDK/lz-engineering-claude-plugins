@@ -511,7 +511,7 @@ export function buildTemplate(
 }
 
 // The harness deletes and fills only folders it made below its runs root; anything else is refused.
-export function assertBelowRuns(slimRoot: string, cwd: string, verb: 'delete' | 'fill'): void {
+export function assertBelowRuns(slimRoot: string, cwd: string, verb: 'delete' | 'fill' | 'resume in'): void {
   const runsRoot = `${forwardSlashes(slimRoot)}/runs/`;
 
   if (!forwardSlashes(cwd).startsWith(runsRoot)) {

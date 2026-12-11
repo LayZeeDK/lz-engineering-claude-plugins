@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
-import { assertName, isRecord, isStringArray, jsonLines, readJson, requireRecord } from './guards.ts';
+import { assertName, errorMessage, isRecord, isStringArray, jsonLines, readJson, requireRecord } from './guards.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-guards-'));
 
@@ -41,6 +41,13 @@ test('isRecord, requireRecord and isStringArray tell JSON objects and name lists
 
 test('jsonLines keeps one value per parseable line and skips the rest', () => {
   assert.deepEqual(jsonLines('{"a":1}\r\nnot json\n\n[2]\n'), [{ a: 1 }, [2]]);
+});
+
+test('errorMessage gives an Error its message and anything else thrown its String form', () => {
+  assert.deepEqual(
+    [new Error('boom'), new TypeError('typed'), 'plain', 42, undefined].map((thrown) => errorMessage(thrown)),
+    ['boom', 'typed', 'plain', '42', 'undefined'],
+  );
 });
 
 test('readJson names the file it cannot parse', () => {

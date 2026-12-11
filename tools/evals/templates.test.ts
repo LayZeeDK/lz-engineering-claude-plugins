@@ -189,6 +189,13 @@ test('readTemplates reads the recipes and refuses unknown keys, absolute or pare
   refuse(recipe(f.commit, { overlay: ['overlays/a', 1] }), /overlay must be a relative path of plain names/);
 });
 
+test('readTemplates reads a one-entry overlay list as a list and an overlay string as a string', () => {
+  const f = fixture('read-overlay', (commit) => ({ listed: recipe(commit, { overlay: ['overlays/a'] }), single: recipe(commit, { overlay: 'overlays/a' }) }));
+  const templates = readTemplates(f.repo);
+
+  assert.deepEqual([templates.get('listed')?.overlay, templates.get('single')?.overlay], [['overlays/a'], 'overlays/a']);
+});
+
 test('buildTemplate builds a committed copy of the kata with its toolchain, and reuses it on the next call', () => {
   const f = fixture('build', (commit) => ({ plain: recipe(commit) }));
   const calls: Calls = { installs: 0, vitest: [] };

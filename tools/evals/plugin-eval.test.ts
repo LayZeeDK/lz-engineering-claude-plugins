@@ -341,6 +341,24 @@ test('normalizePluginEval reads output that is not an object, another case, arms
   );
 });
 
+test('normalizePluginEval reads a partial flag that is not a boolean as partial, and missing counts and costs as 0', () => {
+  const { turns: _turns, costUsd: _cost, judgeCostUsd: _judge, ...uncounted } = armRun(null);
+  const { durationSeconds: _seconds, ...untimed } = armsJson([uncounted], []);
+  const normalized = normalizePluginEval(untimed, bothTraces, plannedRun('none'), meta);
+
+  assert.deepEqual(
+    [
+      verdict(armsJson([armRun(null)], [], { partial: 'no' })),
+      normalized.outcome === 'done' ? [normalized.result.seconds, normalized.result.turns, normalized.result.costUsd, normalized.result.judgeCostUsd] : normalized.reason,
+    ],
+    ['failed: the run is partial (no reason given)', [0, 0, 0, 0]],
+  );
+});
+
+test('copyTraces copies nothing for output that names no trace', () => {
+  assert.deepEqual(copyTraces(null, tmpdir()), { with: null, without: null });
+});
+
 test('a done run of one arm records the scored flag of each grader, the CLI version and that it was graded', () => {
   const normalized = normalizePluginEval(
     armsJson([{ ...armRun(null), graders: [{ name: 'a', passed: false, scored: false }, { name: 'b', passed: true }] }], []),

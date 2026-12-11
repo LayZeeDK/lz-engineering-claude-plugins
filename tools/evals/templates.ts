@@ -255,8 +255,8 @@ function proveRed(dir: string, template: Recipe, toolchain: Toolchain): void {
 
   try {
     const { status } = toolchain.vitest(dir, ['run', template.red.spec, '--reporter=json', `--outputFile=${report}`]);
-    const { numFailedTests: failed, testResults = [] } = readReport(report);
-    const broken = testResults.filter((file) => typeof file !== 'string' && file.status === 'failed' && file.assertionResults.length === 0).length;
+    const { numFailedTests: failed, testResults } = readReport(report);
+    const broken = testResults?.filter((file) => typeof file !== 'string' && file.status === 'failed' && file.assertionResults.length === 0).length ?? 0;
 
     if (status === 0 || failed < 1 || broken > 0) {
       throw new Error(`${template.red.spec} is not red on an assertion: exit ${String(status)}, ${String(failed)} failed tests, ${String(broken)} files failed without tests`);

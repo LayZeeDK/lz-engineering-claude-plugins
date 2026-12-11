@@ -57,9 +57,9 @@ export const marketplaceSchema = z.object({
 // The fields of plugins/tddux/.claude-plugin/plugin.json that the tests read.
 export const pluginManifestSchema = z.object({ name: manifestText, description: manifestText });
 
-function renamedFrom(lines: readonly string[]): readonly string[] {
+function renamedFrom(file: string, lines: readonly string[]): readonly string[] {
   try {
-    return Object.keys(parseJson(lines.join('\n'), marketplaceSchema, '.claude-plugin/marketplace.json').renames);
+    return Object.keys(parseJson(lines.join('\n'), marketplaceSchema, file).renames);
   } catch {
     // Not a JSON object, so no renames map.
     return [];
@@ -70,7 +70,7 @@ function renamedFrom(lines: readonly string[]): readonly string[] {
 function isRenamesKey({ file, rest, lines }: Hit): boolean {
   const key = /^([^"]+)"\s*:/.exec(rest)?.[1];
 
-  return file === '.claude-plugin/marketplace.json' && key !== undefined && renamedFrom(lines).includes(key);
+  return file === '.claude-plugin/marketplace.json' && key !== undefined && renamedFrom(file, lines).includes(key);
 }
 
 function isPublishedTag({ rest }: Hit): boolean {

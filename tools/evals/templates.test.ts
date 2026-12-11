@@ -181,11 +181,8 @@ test('readTemplates reads the recipes and refuses unknown keys, absolute or pare
   refuse(recipe(f.commit, { subdir: '../ts' }), /subdir must be a relative path/);
   refuse(recipe(f.commit, { clone: 'kata' }), /clone must be <org>\/<repo>/);
   refuse(recipe(f.commit.slice(0, 12)), /commit must be 40 lowercase hex digits/);
-  refuse(recipe(f.commit, { arm: { spec: 'a.spec.ts', snapshot: 's.snap' } }), /arm\.blob must be 40/);
-  refuse(recipe(f.commit, { red: { spec: 'r.spec.ts', reporter: 'json' } }), /red unknown keys reporter/);
   refuse(recipe(f.commit, { overlay: [] }), /overlay must be a relative path or a non-empty list of them/);
   refuse(recipe(f.commit, { overlay: ['overlays/a', '../x'] }), /overlay\.1 must be a relative path of plain names/);
-  refuse(recipe(f.commit, { overlay: ['overlays/a', 1] }), /overlay must be a relative path of plain names/);
 });
 
 test('readTemplates reads a one-entry overlay list as a list and an overlay string as a string', () => {
@@ -521,7 +518,7 @@ test('the committed templates.json pins six GildedRose recipes with clone-relati
   });
 });
 
-test('readTemplates refuses the old installer key, a build that is not a script name and a lockfile source outside the evals folder', () => {
+test('readTemplates refuses the old installer key, a build that is not a script name and an empty subdir', () => {
   const f = fixture('npm-read', (commit) => ({ plain: recipe(commit) }));
   const refuse = (entry: Record<string, unknown>, pattern: RegExp): void => {
     put(`${f.repo}/evals/tddux-apply/templates.json`, JSON.stringify({ bad: entry }));
@@ -530,8 +527,6 @@ test('readTemplates refuses the old installer key, a build that is not a script 
 
   refuse(recipe(f.commit, { installer: { pnpm: '11.11.0' } }), /templates\.json bad: unknown keys installer/);
   refuse(recipe(f.commit, { build: 'build && rm -rf /' }), /templates\.json bad: build must be a package script name/);
-  refuse(committedLock(f.commit, { lockfile: { path: 'package-lock.json', sha256: rootLockSha, from: '../package-lock.json' } }), /bad: lockfile\.from must be a relative path/);
-  refuse(committedLock(f.commit, { lockfile: { path: 'package-lock.json', sha256: rootLockSha, from: 'D:/lock.json' } }), /bad: lockfile\.from must be a relative path/);
   refuse(recipe(f.commit, { subdir: '' }), /subdir must be a relative path/);
 });
 
@@ -592,9 +587,6 @@ test('an npm recipe drops the pnpm files and has package scripts call npm run wh
   assert.equal(readFileSync(`${npm}/package.json`, 'utf8'), `${JSON.stringify({ name: 'kata', scripts: npmScripts, version: '1.0.0' }, null, 2)}\n`);
   assert.equal(git(npm, ['status', '--porcelain']), '');
   assert.deepEqual([existsSync(`${kept}/pnpm-lock.yaml`), readJson(`${kept}/package.json`, packageJsonSchema)['scripts']], [true, scripts]);
-
-  put(`${f.repo}/evals/tddux-apply/templates.json`, JSON.stringify({ bad: committedLock(f.commit, { npm: 'yes' }) }));
-  assert.throws(() => readTemplates(f.repo), /templates\.json bad: npm must be true/);
 });
 
 test('readTemplates names the field and the file in each refusal', () => {
@@ -630,6 +622,12 @@ test('readTemplates names the field and the file in each refusal', () => {
   bad({ build: '-build' }, ': build must be a package script name');
   bad({ build: 1 }, ': build must be a package script name');
   bad({ green: false }, ': green must be true or absent');
+  bad({ arm: { spec: 'a.spec.ts', snapshot: 's.snap' } }, ': arm.blob must be 40 lowercase hex digits');
+  bad({ red: { spec: 'r.spec.ts', reporter: 'json' } }, ': red unknown keys reporter');
+  bad({ overlay: ['overlays/a', 1] }, ': overlay must be a relative path of plain names, not ["overlays/a",1]');
+  bad({ npm: 'yes' }, ': npm must be true or absent');
+  refuse({ bad: committedLock(f.commit, { lockfile: { path: 'package-lock.json', sha256: rootLockSha, from: '../package-lock.json' } }) }, `${file} bad: lockfile.from must be a relative path of plain names, not "../package-lock.json"`);
+  refuse({ bad: committedLock(f.commit, { lockfile: { path: 'package-lock.json', sha256: rootLockSha, from: 'D:/lock.json' } }) }, `${file} bad: lockfile.from must be a relative path of plain names, not "D:/lock.json"`);
 });
 
 test('withLocalBin finds the PATH variable among others in any spelling', () => {

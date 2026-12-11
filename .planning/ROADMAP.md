@@ -241,7 +241,7 @@ Plans:
 
 **Goal**: `tools/evals` takes the deferred maintainability and bug fixes, the apply suites and the template copy close two low security findings, and workspace CI installs without running install scripts, with mutation score 100 kept.
 **Depends on**: Phase 26 (the shared `isMain` source settles there before `stubs.ts` takes it; the rest needs only Phase 24)
-**Requirements**: HRN-01, HRN-02, HRN-03, HRN-04, HRN-05, HRN-06, SEC-01, SEC-02, SEC-03
+**Requirements**: HRN-01, HRN-02, HRN-03, HRN-04, HRN-05, HRN-06, HRN-07, SEC-01, SEC-02, SEC-03
 **Success Criteria** (what must be TRUE):
 
   1. `tools/evals` has the deferred maintainability changes (spawn code out of `run-set.ts`, a backend table, one `errorMessage`, `listSuites`, reuse of `git()` and `isStubBinary`, the `slimRoot` guard, `isMain` in `stubs.ts`, `for...of` style, `mutate` and `seen` kept in step), and the Evals mutation CI workflow still reports 100 for both `tools/evals` configs.
@@ -251,7 +251,7 @@ Plans:
   5. Copying a kata template refuses a link that points outside the kata, and the workspace CI jobs install dependencies with `--ignore-scripts` and still pass.
   6. `port-cases.ts` regenerates the committed trigger and routing suites byte for byte, Phase 23-11's boundary cases and coach flips included, and a test fails when its output and the committed suites differ.
 
-**Plans:** 12 plans
+**Plans:** 13 plans
 
 Plans:
 **Wave 1**
@@ -289,6 +289,9 @@ Plans:
 
 **Wave 12** *(blocked on Wave 11 completion)*
 - [ ] 27-12-PLAN.md -- SEC-03: every CI `npm ci` runs with `--ignore-scripts`, guarded by the identity test (wave 12)
+
+**Wave 13** *(blocked on Wave 12 completion)*
+- [ ] 27-13-PLAN.md -- HRN-07: every JSON parse site in tools/evals narrows through Zod schemas (wave 13)
 
 ### Phase 28: One source for the step-ownership paragraph
 

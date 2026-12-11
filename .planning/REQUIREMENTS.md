@@ -59,6 +59,9 @@ ruling (STATE.md, 2026-12-09).
 - [ ] **HRN-06**: `tools/evals/port-cases.ts` regenerates the committed trigger and routing suites exactly, including the
   boundary cases and coach flips Phase 23-11 added by hand (3a88e3fe, 4e9b39dc), and a test fails when its output and
   the committed suites differ (Lars, 2026-12-10: "2: OK")
+- [ ] **HRN-07**: every JSON parse site in `tools/evals`, harness and test code, narrows through Zod schemas instead of
+  hand-written checks, and the hand-written checks Zod replaces are deleted (Lars, 2026-12-11: "1: I want in in a plan
+  after 27-12")
 
 ### Security (SEC)
 
@@ -131,6 +134,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | HRN-04 | Phase 27 | Pending |
 | HRN-05 | Phase 27 | Pending |
 | HRN-06 | Phase 27 | Pending |
+| HRN-07 | Phase 27 | Pending |
 | SEC-01 | Phase 27 | Pending |
 | SEC-02 | Phase 27 | Pending |
 | SEC-03 | Phase 27 | Pending |

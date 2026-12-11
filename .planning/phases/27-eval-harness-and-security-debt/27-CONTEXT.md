@@ -112,6 +112,15 @@ is needed: SEC-01 adds a suite version without running it); S4 (`bypassPermissio
   fails because it needed its install script, run that one package's script explicitly (`npm rebuild <pkg>`) in the
   job and record why; never drop the flag.
 
+### HRN-07 Zod narrowing (added 2026-12-11 by Lars's ruling)
+
+- **D-18:** Supersedes D-11's "no new dependency" for JSON narrowing. Plan 27-13, after 27-12, adds Zod to
+  `tools/evals` and moves every JSON parse site (harness and test code) onto Zod schemas, one schema per JSON shape,
+  with the parsed type inferred from the schema; the hand-written checks Zod replaces are deleted, so there is one
+  way to narrow JSON. Error messages that tests or printed output depend on stay as they are or change in a way the
+  plan names (D-05). Both Evals mutation configs return to 100 with `break: 100`, and the CI report is read for
+  CompileError mutants on rewritten lines as well as the score. Lars, 2026-12-11: "1: I want in in a plan after 27-12".
+
 ### Claude's Discretion
 
 - Module names for the split-out spawn code and the alias table; the hash length for D-09; the exact plan count and

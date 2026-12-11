@@ -6,7 +6,9 @@
 // (sha512- and its siblings followed by base64) are blanked first, so a lockfile's hashes never hit.
 // Known limit: a glued lowercase form, letters right after lz with no boundary, is not policed.
 //
-// The exceptions list below is the only place an allowed old name is declared; each entry names its rule and why.
+// The exceptions list below declares every place an old name is allowed; each entry names its rule and why. Code
+// that reads old names takes them from the alias table in names.ts beside this file, the one source file outside
+// this guard allowed to spell them.
 //
 //   node tools/evals/check-names.ts   prints one path:line:column line per old name, or path: path for a path, and
 //                                     exits 1, or the OK line and exits 0
@@ -86,7 +88,7 @@ function isHistory({ file }: Hit): boolean {
 }
 
 function isOwnFile({ file }: Hit): boolean {
-  return file === 'tools/evals/check-names.ts' || file === 'tools/evals/check-names.test.ts';
+  return ['tools/evals/check-names.ts', 'tools/evals/check-names.test.ts', 'tools/evals/names.ts'].includes(file);
 }
 
 export const exceptions: readonly Exception[] = [
@@ -96,7 +98,7 @@ export const exceptions: readonly Exception[] = [
   { name: 'readme-migration', reason: 'existing users must type the old registration to move their install', allows: isReadmeMigration },
   { name: 'external-repos', reason: 'other repositories Lars owns keep their names (Lars 2026-12-07, Q4)', allows: isExternalRepo },
   { name: 'history', reason: 'planning history and recorded eval results stay frozen (Lars, Q1 option A)', allows: isHistory },
-  { name: 'own-files', reason: 'the guard and its test spell the needles', allows: isOwnFile },
+  { name: 'own-files', reason: 'the guard and its test spell the needles, and the alias table spells the old skill names', allows: isOwnFile },
 ];
 
 // The word lz in any case, the start of a camel-case word (lzTdd, LzTdd) and a camel hump inside one (runLzRed), each

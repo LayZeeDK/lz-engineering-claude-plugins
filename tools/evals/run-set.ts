@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:f
 import { basename, dirname, relative, resolve } from 'node:path';
 import { findSuite, listCases, type CaseInfo, type Suite } from './cases.ts';
 import { assertName, errorMessage, isRecord, isStringArray, readJson } from './guards.ts';
+import { currentName, oldName } from './names.ts';
 
 export interface SuiteSelect {
   readonly suite: string;
@@ -304,12 +305,19 @@ function selected(caseInfo: CaseInfo, select: SuiteSelect): boolean {
 
 // Every cell x model x selected case x k = 1..runs; a case recheck.json lists gets its recheck count when that is more
 // (a case that passes on Sonnet and fails on Opus reruns on Opus at n=5 before it counts).
+// A run set recorded before the rename names every suite and case the old way: its suites are found under their
+// current names, and each planned run keeps the recorded spelling, which its run folder and recheck key also use.
 export function planRuns(runSet: RunSet, roots: readonly string[]): PlannedRun[] {
   const recheck = readRecheck(runSet.dir);
+  const recordedOld = runSet.cells.some(({ suites }) =>
+    suites.some(({ suite, cases = [] }) => [suite, ...cases].some((name) => currentName(name) !== name)),
+  );
+  const recorded = (name: string): string => (recordedOld ? oldName(name) : name);
   const plan = runSet.cells.flatMap((entry) =>
     entry.suites.flatMap((select) => {
-      const suite = findSuite(roots, select.suite);
-      const all = listCases(suite);
+      const found = findSuite(roots, currentName(select.suite));
+      const suite = { ...found, name: select.suite, invokeTwin: found.invokeTwin === null ? null : recorded(found.invokeTwin) };
+      const all = listCases(found).map((caseInfo) => ({ ...caseInfo, name: recorded(caseInfo.name) }));
       const unknown = (select.cases ?? []).filter((name) => !all.some((caseInfo) => caseInfo.name === name));
 
       if (unknown.length > 0) {

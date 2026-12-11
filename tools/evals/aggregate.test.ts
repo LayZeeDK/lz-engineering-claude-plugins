@@ -640,6 +640,20 @@ test('aggregate refuses stub results without allowStub and a cell whose results 
   assert.throws(() => aggregate(mixed.setDir, mixed.plan, { allowStub: false, record: [] }), /case trees/);
 });
 
+test('aggregate refuses a recorded result its plan leaves out and names it, but not a died run or a file beside a result', () => {
+  const { setDir, plan } = runSet('outside-plan', [...runs(sonnet, 'trigger-x-01', [true]), ...runs(sonnet, 'trigger-x-02', [true])]);
+  const died = `${setDir}/head/${sonnet}/trigger-x-03/run-1`;
+  mkdirSync(`${died}/raw`, { recursive: true });
+  writeFileSync(`${died}/started.json`, '{}');
+  writeFileSync(`${died}/raw/result.json`, '{}');
+  const planned = plan.filter(({ caseInfo }) => caseInfo.name === 'trigger-x-01');
+
+  assert.throws(() => aggregate(setDir, planned, { allowStub: false, record: [] }), {
+    message: `recorded results outside the plan, whose cases' tags or names changed since they ran: ${join('head', sonnet, 'trigger-x-02', 'run-1', 'result.json')}; aggregating would leave them out of every figure`,
+  });
+  assert.equal(aggregate(setDir, plan, { allowStub: false, record: [] }).rows.length, 2);
+});
+
 test('a stub binary named with backslashes is refused too', () => {
   const stubbed = runSet('stubbed-windows', [{ model: sonnet, caseName: 'trigger-x-01', verdicts: [], binary: 'W:\\tools\\evals\\stubs.ts' }]);
 

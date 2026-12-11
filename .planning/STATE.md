@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: tddux@0.1.1
 milestone_name: Debt paydown (Phases 24-28)
-current_phase: 26
-current_phase_name: Refactor workspace port
-status: planning
-stopped_at: Phase 26 context captured; research running -- next is `/gsd-plan-phase 26 --auto`
-last_updated: "2026-12-10T00:40:00.000Z"
-last_activity: 2026-12-10
-last_activity_desc: Phase 25 closed (verify, review, secure, validate, learnings)
-state_head: 3cee0625
+current_phase: 27
+current_phase_name: Eval harness and security debt
+status: discussing
+stopped_at: Phase 26 closed -- next is `/gsd-discuss-phase 27 --analyze --auto`
+last_updated: "2026-12-11T02:50:00.000Z"
+last_activity: 2026-12-11
+last_activity_desc: Phase 26 closed (18 plans, verify, review, secure, validate, learnings)
+state_head: b20b395a
 progress:
   total_phases: 5
-  completed_phases: 2
-  total_plans: 10
-  completed_plans: 10
-  percent: 40
+  completed_phases: 3
+  total_plans: 28
+  completed_plans: 28
+  percent: 60
 ---
 
 # Project State
@@ -25,18 +25,19 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-09 -- started milestone tddux@0.1.1)
 
 **Core value:** `tddux-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next code transformation by TPP priority and runs the tests; explaining the premise lives in `tddux-coach`. tddux@0.1.0 shipped `tddux-red`, `tddux-tpp` and `tddux-refactor` as skills that do their step, plus `tddux-coach`.
-**Current focus:** Phase 26 -- Refactor workspace port
+**Current focus:** Phase 27 -- Eval harness and security debt
 **Milestone:** tddux@0.1.1 (Debt paydown) -- executing (started 2026-12-09)
 
 ## Current Position
 
-Phase: 26 (next) -- Phases 24 and 25 complete; 2 of 5 phases in tddux@0.1.1 (Phases 24-28) done
-Plan: Phase 26 context captured (D-01..D-17); research running, then plan
-Status: Phase 25 closed; draft PR #5 open; Workspace mutation red by design below 100 until Phase 26 (D-06)
-Last activity: 2026-12-10 -- Phase 25 closed: 7/7 plans, code review 2 critical + 9 warnings all fixed, re-verified
-7/7 after the sandbox fix b56dfbf9 (every mutation shard reports a score, run 48436827544), security 27/27 closed,
-validation nyquist compliant, learnings extracted. Open for Lars: D-11 (reviewer-B finding 1, FUT-RED-ASKS). The tddux@0.1.0 history that sat in this section is in git at
-9ec894fe (`.planning/STATE.md`).
+Phase: 27 (next) -- Phases 24, 25 and 26 complete; 3 of 5 phases in tddux@0.1.1 (Phases 24-28) done
+Plan: Phase 27 not yet discussed (includes HRN-06, Lars 2026-12-10)
+Status: Phase 26 closed; draft PR #5 open; every Workspace mutation row at 100
+Last activity: 2026-12-11 -- Phase 26 closed: 18/18 plans; verification passed 5/5; code review 0 critical, 3
+warnings (all fixed) and 14 info (IN-09 and IN-14 fixed, the rest recorded); Workspace mutation 15/15 rows at 100,
+Evals mutation 10/10 and Evals check 8/8 on b0763b6e; security 56/56 closed; validation nyquist compliant; learnings
+extracted. Phase 25's D-11 became RED-01 in Phase 28 (Lars, 2026-12-10). The tddux@0.1.0 history that sat in this
+section is in git at 9ec894fe (`.planning/STATE.md`).
 
 ## Performance Metrics
 

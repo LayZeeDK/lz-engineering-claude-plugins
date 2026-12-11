@@ -102,7 +102,7 @@ ends with every mutation config at 100 in CI. No paid eval run without Lars's ye
 
 - [x] **Phase 24: Guards before the port** - Checks that fail when the evasion record, a copied file, an e2e prompt or the skill list goes stale
 - [x] **Phase 25: Red workspace port and routing gate** - Port the tddux-red workspace scripts, split its routing checkers, close or record every open evasion, pin the "pins" clause
-- [ ] **Phase 26: Refactor workspace port** - Port the tddux-refactor workspace scripts with one arm table, one catalog walk and compiler-judged samples; mutation 100 in both workspaces
+- [x] **Phase 26: Refactor workspace port** - Port the tddux-refactor workspace scripts with one arm table, one catalog walk and compiler-judged samples; mutation 100 in both workspaces
 - [ ] **Phase 27: Eval harness and security debt** - The deferred `tools/evals` maintainability and bug fixes plus the three low security findings, mutation 100 kept
 - [ ] **Phase 28: One source for the step-ownership paragraph** - One source or a drift guard for the paragraph repeated in five files, with any shipped `SKILL.md` change reviewed
 
@@ -184,58 +184,58 @@ Plans:
 
 Plans:
 **Wave 1**
-- [ ] 26-01-PLAN.md -- before-port captures (D-01, D-23); one isMain in tools/evals (D-14, D-22); verify-scaffold port; refactor layout guard and rest row; catalog-walk and report libraries (wave 1)
+- [x] 26-01-PLAN.md -- before-port captures (D-01, D-23); one isMain in tools/evals (D-14, D-22); verify-scaffold port; refactor layout guard and rest row; catalog-walk and report libraries (wave 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 26-02-PLAN.md -- PORT-01: catalog checkers (catalog, gof, extra-patterns, kerievsky) to TypeScript; `catalog` row (wave 2)
+- [x] 26-02-PLAN.md -- PORT-01: catalog checkers (catalog, gof, extra-patterns, kerievsky) to TypeScript; `catalog` row (wave 2)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 26-03-PLAN.md -- PORT-01: principles, backing, crossrefs, smells, hygiene and functional checkers to TypeScript; `links` row (wave 3)
+- [x] 26-03-PLAN.md -- PORT-01: principles, backing, crossrefs, smells, hygiene and functional checkers to TypeScript; `links` row (wave 3)
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 26-04-PLAN.md -- PORT-05: one catalog walk module for every checker; every checker under 500 lines (wave 4)
+- [x] 26-04-PLAN.md -- PORT-05: one catalog walk module for every checker; every checker under 500 lines (wave 4)
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 26-05-PLAN.md -- PORT-01: e2e runner ported and split by concern with dry runs byte-identical, test stubs; code-review self-check as tests; doc renames; no `.mjs` left (wave 5)
+- [x] 26-05-PLAN.md -- PORT-01: e2e runner ported and split by concern with dry runs byte-identical, test stubs; code-review self-check as tests; doc renames; no `.mjs` left (wave 5)
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 26-06-PLAN.md -- PORT-03: one arm table read by parser and builder; argument errors exit 2; empty grandfather list proven; `e2e` row (wave 6)
+- [x] 26-06-PLAN.md -- PORT-03: one arm table read by parser and builder; argument errors exit 2; empty grandfather list proven; `e2e` row (wave 6)
 
 **Wave 7** *(blocked on Wave 6 completion)*
-- [ ] 26-07-PLAN.md -- PORT-07, PORT-09, SRC-03: compiler-judged sample fences, check-erasable-ts removed, process.execPath, hygiene floor, README and .gitignore; after-port captures (wave 7)
+- [x] 26-07-PLAN.md -- PORT-07, PORT-09, SRC-03: compiler-judged sample fences, check-erasable-ts removed, process.execPath, hygiene floor, README and .gitignore; after-port captures (wave 7)
 
 **Wave 8** *(blocked on Wave 7 completion)*
-- [ ] 26-08-PLAN.md -- PORT-02: first CI push of the port; every row finishes with a score; Evals workflows green (wave 8)
+- [x] 26-08-PLAN.md -- PORT-02: first CI push of the port; every row finishes with a score; Evals workflows green (wave 8)
 
 **Wave 9** *(blocked on Wave 8 completion)*
-- [ ] 26-09-PLAN.md -- PORT-02: red `evasions` row to 100 (wave 9)
+- [x] 26-09-PLAN.md -- PORT-02: red `evasions` row to 100 (wave 9)
 
 **Wave 10** *(blocked on Wave 9 completion)*
-- [ ] 26-10-PLAN.md -- PORT-02: red `builders` row (variants, treatment, check-variants) to 100 (wave 10)
+- [x] 26-10-PLAN.md -- PORT-02: red `builders` row (variants, treatment, check-variants) to 100 (wave 10)
 
 **Wave 11** *(blocked on Wave 10 completion)*
-- [ ] 26-11-PLAN.md -- PORT-02: `shared` rows (check-evals, extract-samples) in both workspaces to 100, shared tests guarded as copies (wave 11)
+- [x] 26-11-PLAN.md -- PORT-02: `shared` rows (check-evals, extract-samples) in both workspaces to 100, shared tests guarded as copies (wave 11)
 
 **Wave 12** *(blocked on Wave 11 completion)*
-- [ ] 26-12-PLAN.md -- PORT-02: red `rest` row and the red test-code survivor (wave 12)
+- [x] 26-12-PLAN.md -- PORT-02: red `rest` row and the red test-code survivor (wave 12)
 
 **Wave 13** *(blocked on Wave 12 completion)*
-- [ ] 26-13-PLAN.md -- PORT-02: red `references` and `grading` rows to 100 (wave 13)
+- [x] 26-13-PLAN.md -- PORT-02: red `references` and `grading` rows to 100 (wave 13)
 
 **Wave 14** *(blocked on Wave 13 completion)*
-- [ ] 26-14-PLAN.md -- PORT-02: red `routing` and `gate` rows to 100 (wave 14)
+- [x] 26-14-PLAN.md -- PORT-02: red `routing` and `gate` rows to 100 (wave 14)
 
 **Wave 15** *(blocked on Wave 14 completion)*
-- [ ] 26-15-PLAN.md -- PORT-02: refactor `catalog` row to 100 (wave 15)
+- [x] 26-15-PLAN.md -- PORT-02: refactor `catalog` row to 100 (wave 15)
 
 **Wave 16** *(blocked on Wave 15 completion)*
-- [ ] 26-16-PLAN.md -- PORT-02: refactor `links` row to 100 (wave 16)
+- [x] 26-16-PLAN.md -- PORT-02: refactor `links` row to 100 (wave 16)
 
 **Wave 17** *(blocked on Wave 16 completion)*
-- [ ] 26-17-PLAN.md -- PORT-02: refactor `e2e` row to 100 with no test able to start a session (wave 17)
+- [x] 26-17-PLAN.md -- PORT-02: refactor `e2e` row to 100 with no test able to start a session (wave 17)
 
 **Wave 18** *(blocked on Wave 17 completion)*
-- [ ] 26-18-PLAN.md -- PORT-02: refactor `rest` and both `test-code` rows to 100; every row green on one final commit (wave 18)
+- [x] 26-18-PLAN.md -- PORT-02: refactor `rest` and both `test-code` rows to 100; every row green on one final commit (wave 18)
 
 ### Phase 27: Eval harness and security debt
 
@@ -276,7 +276,7 @@ Plans:
 | ----- | --------- | -------------- | ------ | --------- |
 | 24. Guards before the port | tddux@0.1.1 | 3/3 | Complete | 2026-12-09 |
 | 25. Red workspace port and routing gate | tddux@0.1.1 | 7/7 | Complete | 2026-12-10 |
-| 26. Refactor workspace port | tddux@0.1.1 | 0/0 | Not started | - |
+| 26. Refactor workspace port | tddux@0.1.1 | 18/18 | Complete | 2026-12-11 |
 | 27. Eval harness and security debt | tddux@0.1.1 | 0/0 | Not started | - |
 | 28. One source for the step-ownership paragraph | tddux@0.1.1 | 0/0 | Not started | - |
 

@@ -7,17 +7,8 @@ import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import type { Ablation } from './cases.ts';
 import { isRecord, jsonLines, readJson } from './guards.ts';
-import {
-  scriptOrBinary,
-  settleRun,
-  spawnLogged,
-  type Command,
-  type GraderVerdict,
-  type Normalized,
-  type PlannedRun,
-  type RunOutcome,
-  type Trees,
-} from './run-set.ts';
+import { settleRun, type GraderVerdict, type Normalized, type PlannedRun, type RunOutcome, type Trees } from './run-set.ts';
+import { scriptOrBinary, spawnLogged, type Command } from './spawn.ts';
 import { caseTarget } from './stage.ts';
 import { limitStopped, modelRefusal, numberAt, traceModels, traceResult } from './trace.ts';
 

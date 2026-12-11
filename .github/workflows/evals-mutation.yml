@@ -84,7 +84,8 @@ jobs:
               !cases.ts,!templates.ts,!trace.ts,!slim.ts,!grade.ts,!check-cases.ts"
             seen: ":(exclude)tools/evals/aggregate.ts :(exclude)tools/evals/check-citations.ts \
               :(exclude)tools/evals/check-names.ts :(exclude)tools/evals/check-provenance.ts :(exclude)tools/evals/check-skills.ts \
-              :(exclude)tools/evals/is-main.ts :(exclude)tools/evals/port-cases.ts :(exclude)tools/evals/shipped-text.ts"
+              :(exclude)tools/evals/is-main.ts :(exclude)tools/evals/port-cases.ts :(exclude)tools/evals/shipped-text.ts \
+              :(exclude)tools/evals/spawn.ts"
           - { config: test-code, shard: t, mutate: '*.test.ts', seen: '' }
     env:
       RUN: ${{ matrix.config }}-${{ matrix.shard }}

@@ -56,7 +56,6 @@ import {
   runAll,
   runState,
   setAside,
-  type Command,
   type PlannedRun,
   type RunOutcome,
   type RunOutcomeEntry,
@@ -75,6 +74,7 @@ import {
   type LockMode,
   type SlimContext,
 } from './slim.ts';
+import type { Command } from './spawn.ts';
 import { casesTree, git, resolveCommit, stageRef } from './stage.ts';
 import { buildTemplate } from './templates.ts';
 

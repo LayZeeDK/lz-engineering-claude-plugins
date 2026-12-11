@@ -8,17 +8,8 @@ import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readCaseYaml } from './cases.ts';
 import { errorMessage, isRecord, readJson } from './guards.ts';
-import {
-  scriptOrBinary,
-  settleRun,
-  spawnLogged,
-  stageDir,
-  type Command,
-  type Normalized,
-  type PlannedRun,
-  type RunOutcome,
-  type Trees,
-} from './run-set.ts';
+import { settleRun, stageDir, type Normalized, type PlannedRun, type RunOutcome, type Trees } from './run-set.ts';
+import { scriptOrBinary, spawnLogged, type Command } from './spawn.ts';
 import { gradeRun, projectFolder, readGraders, runEvidence, type GraderDef } from './grade.ts';
 import { assertBelowRuns, cleanEnv, copyTemplate } from './templates.ts';
 import {

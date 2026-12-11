@@ -38,9 +38,9 @@
 // scripts; default Git Bash).
 import { existsSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { basename, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { aggregate, mergeRecheck, recheckCases, renderResults } from './aggregate.ts';
+import { aggregate, isStubBinary, mergeRecheck, recheckCases, renderResults } from './aggregate.ts';
 import { evalRepo, evalsRoots } from './cases.ts';
 import { crosscheckRunSet } from './grade.ts';
 import { assertName, isRecord, readJson } from './guards.ts';
@@ -170,7 +170,7 @@ function lockMode(runSet: RunSet, runs: readonly PlannedRun[], env: NodeJS.Proce
   const paid = runs.some((run) => {
     const command = isSlim(run) ? runSlimCommand(env) : claudeCommand(env);
 
-    return basename(command.prefix[0] ?? command.file) !== 'stubs.ts';
+    return !isStubBinary(command.prefix[0] ?? command.file);
   });
 
   if (paid) {

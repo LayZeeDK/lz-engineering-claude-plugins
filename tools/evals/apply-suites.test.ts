@@ -9,6 +9,7 @@ import { z } from 'zod';
 
 import { treeFiles } from './cases.ts';
 import { readJson } from './guards.ts';
+import { git } from './stage.ts';
 
 const applyRoot = join(import.meta.dirname, '..', '..', 'evals', 'tddux-apply').replaceAll('\\', '/');
 
@@ -49,6 +50,14 @@ function forbiddenRules(allow: string): string[] {
   return (allow.match(/[^\s(]+(?:\([^)]*\))?/g) ?? [])
     .filter((rule) => rule === 'Edit' || rule === 'Write' || rule.startsWith('Write(') || rule.startsWith(npmRule));
 }
+
+// The pins below and the port-cases drift test compare bytes, so the trees must not take a checkout's core.autocrlf.
+test('every file in the byte-compared suite trees checks out with LF line endings whatever core.autocrlf says', () => {
+  // No output splits to [''], which the filter keeps, so an empty listing fails too.
+  const lines = git(join(applyRoot, '..', '..'), ['ls-files', '--eol', '--', 'evals/tddux', 'evals/tddux-apply']).split('\n');
+
+  assert.deepEqual(lines.filter((line) => !/\sattr\/text=auto eol=lf\s/.test(line)), []);
+});
 
 // Folder-relative paths, each followed by its bytes, in sorted path order.
 function folderHash(suite: string): string {

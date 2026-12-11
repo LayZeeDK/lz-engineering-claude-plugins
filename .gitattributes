@@ -1,0 +1,2 @@
+# Eval tests compare these trees byte for byte, so they keep LF whatever core.autocrlf a checkout uses.
+evals/** text=auto eol=lf

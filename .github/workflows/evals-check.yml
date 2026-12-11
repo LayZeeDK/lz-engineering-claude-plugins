@@ -5,6 +5,7 @@ on:
     paths:
       - 'tools/evals/**'
       - 'evals/**'
+      - '.gitattributes'
       - 'plugins/tddux/**'
       - '.claude-plugin/**'
       - 'README.md'
@@ -20,6 +21,7 @@ on:
     paths:
       - 'tools/evals/**'
       - 'evals/**'
+      - '.gitattributes'
       - 'plugins/tddux/**'
       - '.claude-plugin/**'
       - 'README.md'

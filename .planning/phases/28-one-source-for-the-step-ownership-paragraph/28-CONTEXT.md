@@ -36,6 +36,21 @@ run without Lars's yes on its exact run.
 - Array methods over loops (Lars 2026-10-27); Zod for JSON narrowing (D-18 of Phase 27); erasable TypeScript, tests
   beside code, `node --test`.
 
+### After research (Claude, 2026-12-11; 28-RESEARCH.md, Open Questions RESOLVED)
+
+- **D-09 (Claude):** the five files are the seam in `red-green-refactor.md` (source), the three doing `SKILL.md`
+  files (each with its step-1 table and its narrative section), and `tddux-red/references/three-laws-and-test-selection.md`
+  (`Classify first:` paragraph). tddux-coach is a pointer, not a copy; it is out of the guard. This corrects the
+  Phase Boundary above.
+- **D-10 (Claude):** the guard is a new rule `tools/routing-gate/drift.ts` with its test, run inside the routing gate,
+  holding an ask-class registry; each copy's class-to-owner map equals the source's minus that copy's pinned
+  omissions. The seam gets one sentence split (`; an ask` to `. An ask`) so the tables match the source exactly.
+- **D-11 (Claude):** RED-01 also edits tddux-red's `## Two modes` Doing-mode bullet (the mode-gate rule fails
+  without it), using the research's measured tokens. Guard first, then RED-01.
+- **D-12 (Claude):** the D-08 paid eval proposal is a forced-sibling arm (`/tddux:tddux-tpp` or
+  `/tddux:tddux-refactor` followed by each ask, graded on tddux-red firing), since the natural trigger cases cannot
+  show branch (a)'s effect; put to Lars, not run.
+
 ### SRC-02: drift guard, not one source
 
 - **D-01 (Claude):** SRC-02 is met by a drift guard, not by deleting the copies. The step-1 tables are the text each

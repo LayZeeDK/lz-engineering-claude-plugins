@@ -30,6 +30,14 @@ const runnerRules = 'Read({plugin}/**) Bash(npx vitest *) Bash(npx tsc *)';
 const versions = [
   ['apply-tddux-red-v2', 'apply-tddux-red', `Edit(test/vitest/**) ${runnerRules}`],
   ['apply-tddux-red-v2-invoke', 'apply-tddux-red-invoke', `Edit(test/vitest/**) ${runnerRules}`],
+  ['apply-tddux-red-srvx-v2', 'apply-tddux-red-srvx', `Edit(test/**) ${runnerRules}`],
+  ['apply-tddux-red-srvx-v2-invoke', 'apply-tddux-red-srvx-invoke', `Edit(test/**) ${runnerRules}`],
+  ['apply-tddux-tpp-v2', 'apply-tddux-tpp', `Edit(app/gilded-rose.ts) ${runnerRules}`],
+  ['apply-tddux-tpp-v2-invoke', 'apply-tddux-tpp-invoke', `Edit(app/gilded-rose.ts) ${runnerRules}`],
+  ['apply-tddux-tpp-prior-red-v2', 'apply-tddux-tpp-prior-red', `Edit(app/gilded-rose.ts) ${runnerRules}`],
+  ['apply-tddux-refactor-v2', 'apply-tddux-refactor', `Edit(app/**) ${runnerRules}`],
+  ['apply-tddux-refactor-v2-invoke', 'apply-tddux-refactor-invoke', `Edit(app/**) ${runnerRules}`],
+  ['apply-loop-v2', 'apply-loop', `Edit(app/**) Edit(test/**) ${runnerRules}`],
 ] as const;
 
 const npmRule = `${'Bash('}${'npm'}`;

@@ -6,8 +6,6 @@ import { basename, dirname, relative, resolve } from 'node:path';
 import { findSuite, listCases, type CaseInfo, type Suite } from './cases.ts';
 import { assertName, errorMessage, isRecord, isStringArray, readJson } from './guards.ts';
 
-export { detachedFor, killTree, spawnLogged } from './spawn.ts';
-
 export interface SuiteSelect {
   readonly suite: string;
   readonly tags?: readonly string[];

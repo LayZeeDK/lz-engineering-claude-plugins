@@ -9,11 +9,13 @@ import { after, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
+import { z } from 'zod';
 
 import { evalsRoots } from './cases.ts';
 import { projectFolder } from './grade.ts';
-import { readJson, requireRecord } from './guards.ts';
+import { jsonLines, readJson } from './guards.ts';
 import { planRuns, readRunSet, resultPath, runState, type PlannedRun } from './run-set.ts';
+import { slimStartedSchema } from './slim.ts';
 import { git } from './stage.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-dry-run-')).replaceAll('\\', '/');
@@ -139,14 +141,7 @@ function withoutHang(env: NodeJS.ProcessEnv, extra: NodeJS.ProcessEnv = {}): Nod
 }
 
 function argvLog(s: Scenario): string[][] {
-  return readFileSync(`${s.stubDir}/argv.jsonl`, 'utf8')
-    .split('\n')
-    .filter((line) => line !== '')
-    .map((line): string[] => {
-      const value: unknown = JSON.parse(line);
-
-      return Array.isArray(value) ? value.map(String) : [];
-    });
+  return jsonLines(readFileSync(`${s.stubDir}/argv.jsonl`, 'utf8'), z.array(z.string()));
 }
 
 test('killed partway, the next run starts only unfinished runs; a died run waits for rerun; raising n keeps results', async () => {
@@ -204,8 +199,8 @@ test('a slim run killed before it wrote --out resumes its own session by the tra
   const died = runs.find((run) => runState(run.runDir) === 'died');
   assert.ok(died !== undefined);
   assert.equal(existsSync(`${died.runDir}/raw/result.json`), false);
-  const cwd = requireRecord(readJson(`${died.runDir}/raw/started.json`), 'started.json')['cwd'];
-  const transcripts = readdirSync(`${s.projects}/${projectFolder(String(cwd))}`);
+  const { cwd } = readJson(`${died.runDir}/raw/started.json`, slimStartedSchema);
+  const transcripts = readdirSync(`${s.projects}/${projectFolder(cwd)}`);
   assert.equal(transcripts.length, 1);
   const session = (transcripts[0] ?? '').replace(/\.jsonl$/, '');
 

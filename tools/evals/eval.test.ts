@@ -6,11 +6,17 @@ import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
+import { z } from 'zod';
+
 import { harnessRoots } from './eval.ts';
 import { projectFolder } from './grade.ts';
-import { requireRecord, readJson } from './guards.ts';
+import { jsonLines, readJson } from './guards.ts';
 import { resultSchema } from './run-set.ts';
+import { slimStartedSchema } from './slim.ts';
 import { caseTarget, casesTree, git, pluginTree } from './stage.ts';
+
+// One line of the lock tool's call log: its argv.
+const argvSchema = z.array(z.string());
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-cli-')).replaceAll('\\', '/');
 
@@ -223,7 +229,7 @@ test('a slim run starts in a copy of its suite template, after its case scaffold
   const ran = evalCli(['run', setDir], env);
   assert.equal(ran.status, 0, ran.output);
   const runDir = `${setDir}/head/claude-sonnet-5-5/apply-01/run-1`;
-  const cwd = String(requireRecord(readJson(`${runDir}/raw/started.json`), 'started.json')['cwd']);
+  const { cwd } = readJson(`${runDir}/raw/started.json`, slimStartedSchema);
   assert.equal(readFileSync(`${cwd}/package.json`, 'utf8'), '{"name":"kata","version":"1.0.0","private":true}\n');
   assert.equal(readFileSync(`${cwd}/scaffolded.txt`, 'utf8').trim(), 'scaffolded');
   // npm ci of a lockfile without packages makes no node_modules; the lockfile itself is copied in.
@@ -280,16 +286,14 @@ test('a paid run books the heavy lock for a plugin-eval suite, not timing-sensit
   const ran = evalCli(['run', setDir, ...locked, '--lock-minutes', '7', '--lock-note', 'part 1 of 3'], env);
   assert.equal(ran.status, 0, ran.output);
   assert.equal(argvLines(stubDir), 1);
-  const calls = readFileSync(log, 'utf8').split('\n').filter((line) => line !== '').map((line): unknown => JSON.parse(line));
+  const calls = jsonLines(readFileSync(log, 'utf8'), argvSchema);
   assert.deepEqual(
-    calls.map((call) =>
-      Array.isArray(call) ? [call[0], call.includes('--timing'), call.includes('--minutes') ? call[call.indexOf('--minutes') + 1] : null] : null,
-    ),
+    calls.map((call) => [call[0], call.includes('--timing'), call.includes('--minutes') ? call[call.indexOf('--minutes') + 1] : null]),
     [['wait', false, '7'], ['acquire', false, '7'], ['release', false, null]],
   );
-  const acquired = calls[1];
-  assert.match(Array.isArray(acquired) ? String(acquired[acquired.indexOf('--task') + 1]) : '', /^tddux eval .*\(part 1 of 3\)$/);
-  assert.equal(Array.isArray(acquired) ? acquired[acquired.indexOf('--owner') + 1] : null, 'eval-test');
+  const acquired = calls[1] ?? [];
+  assert.match(String(acquired[acquired.indexOf('--task') + 1]), /^tddux eval .*\(part 1 of 3\)$/);
+  assert.equal(acquired[acquired.indexOf('--owner') + 1], 'eval-test');
   assert.deepEqual(calls[2], ['release', '--owner', 'eval-test']);
 });
 
@@ -319,15 +323,15 @@ test('a paid run of a run set that sets timing books a timing-sensitive slot', (
 
   const ran = evalCli(['run', setDir, '--heavy-lock', lock, '--lock-owner', 'eval-test', '--lock-minutes', '7'], env);
   assert.equal(ran.status, 0, ran.output);
-  const calls = readFileSync(log, 'utf8').split('\n').filter((line) => line !== '').map((line): unknown => JSON.parse(line));
+  const calls = jsonLines(readFileSync(log, 'utf8'), argvSchema);
   assert.deepEqual(
-    calls.map((call) => (Array.isArray(call) ? [call[0], call.includes('--timing')] : null)),
+    calls.map((call) => [call[0], call.includes('--timing')]),
     [['wait', false], ['acquire', true], ['release', false]],
   );
   // Without --lock-note the task ends at its own text.
-  const acquired = calls[1];
+  const acquired = calls[1] ?? [];
   assert.equal(
-    Array.isArray(acquired) ? acquired[acquired.indexOf('--task') + 1] : null,
+    acquired[acquired.indexOf('--task') + 1],
     'tddux eval paid-timing: 1 plugin eval runs, 3 at a time, then 0 slim claude -p runs, one at a time',
   );
 });
@@ -740,14 +744,13 @@ test('resume continues died slim sessions one at a time in one heavy-lock slot, 
     ['resume', s.setDir, ...runDirs, '--heavy-lock', `${base}/lock.ts`, '--lock-owner', 'eval-test', '--lock-minutes', '9', '--lock-note', 'part 1 of 1'],
     { ...s.env, _TDDUX_INTERNAL_EVAL_RUN_SLIM: oneAtATime },
   );
-  const calls = readFileSync(log, 'utf8').split('\n').filter((line) => line !== '').map((line): unknown => JSON.parse(line));
-  const acquired = calls.find((call) => Array.isArray(call) && call[0] === 'acquire');
+  const acquired = jsonLines(readFileSync(log, 'utf8'), argvSchema).find((call) => call[0] === 'acquire') ?? [];
   assert.deepEqual(
     [
       resumed.status,
       runDirs.map((runDir) => existsSync(`${s.setDir}/${runDir}/result.json`)),
       existsSync(overlap),
-      Array.isArray(acquired) ? acquired[acquired.indexOf('--task') + 1] : null,
+      acquired[acquired.indexOf('--task') + 1],
     ],
     [0, [true, true], false, 'tddux eval set: resume 2 slim claude -p runs (part 1 of 1)'],
   );

@@ -17,7 +17,7 @@ const relativeError = { error: (issue: { readonly input?: unknown }) => `must be
 // A path relative to the clone or the template: forward slashes, no drive, no `.` or `..` segment.
 const relativePath = z.string(relativeError).refine((value) => value.split('/').every((part) => segment.test(part) && part !== '.' && part !== '..'), relativeError);
 
-function hex(length: number): z.ZodString {
+function lowercaseHex(length: number): z.ZodString {
   const error = `must be ${String(length)} lowercase hex digits`;
 
   return z.string({ error }).regex(new RegExp(`^[0-9a-f]{${String(length)}}$`), { error });
@@ -30,13 +30,13 @@ const trueOrAbsent = z.literal(true, { error: 'must be true or absent' }).option
 // folder name is stable.
 export const recipeSchema = exactObject({
   clone: relativePath.refine((value) => value.split('/').length === 2, { error: 'must be <org>/<repo> below _TDDUX_INTERNAL_EVAL_CLONES' }),
-  commit: hex(40),
+  commit: lowercaseHex(40),
   // null: the repository root, so the whole commit is the template.
   subdir: relativePath.nullable(),
   // `from`: the lockfile is committed below evals/tddux-apply in this repository and copied to `path` in the checkout
   // (for a kata whose own lockfile npm cannot install). Absent: the clone holds it at `path`.
-  lockfile: exactObject({ path: relativePath, sha256: hex(64), from: relativePath.optional() }),
-  arm: exactObject({ spec: relativePath, snapshot: relativePath, blob: hex(40) }).nullable().default(null),
+  lockfile: exactObject({ path: relativePath, sha256: lowercaseHex(64), from: relativePath.optional() }),
+  arm: exactObject({ spec: relativePath, snapshot: relativePath, blob: lowercaseHex(40) }).nullable().default(null),
   // A list is copied in order, a later folder replacing an earlier one's file at the same path. A string stays a
   // string, so an existing recipe keeps its JSON and its template folder name.
   overlay: z

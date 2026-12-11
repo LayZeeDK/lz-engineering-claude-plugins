@@ -4,6 +4,10 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
+import { z } from 'zod';
+
+import { parseJson } from './guards.ts';
+import { packageJsonSchema } from './templates.ts';
 
 const repo = join(import.meta.dirname, '..', '..');
 const red = '.claude/skills/tddux-red-workspace';
@@ -214,24 +218,17 @@ interface Manifest {
   readonly json: unknown;
 }
 
-function field(value: unknown, key: string): unknown {
-  return typeof value === 'object' && value !== null ? Reflect.get(value, key) : undefined;
-}
+// The package.json fields the findings compare; a field of the wrong shape reads as absent.
+const comparedFieldsSchema = z.object({
+  engines: z.object({ node: z.unknown().optional() }).catch({}),
+  devDependencies: z.record(z.string(), z.unknown()).catch({}),
+});
 
 // Every tree runs on the same Node.js range, and a devDependency in more than one tree has one version.
 function packageFindings(manifests: readonly Manifest[]): string[] {
-  const engines = manifests.map(({ tree, json }) => ({ tree, node: field(field(json, 'engines'), 'node') }));
-  const deps = manifests.flatMap(({ json }) => {
-    const record = field(json, 'devDependencies');
-
-    return typeof record === 'object' && record !== null
-      ? Object.keys(record).map((name) => {
-          const version: unknown = Reflect.get(record, name);
-
-          return { name, version };
-        })
-      : [];
-  });
+  const parsed = manifests.map(({ tree, json }) => ({ tree, ...comparedFieldsSchema.parse(json) }));
+  const engines = parsed.map(({ tree, engines: { node } }) => ({ tree, node }));
+  const deps = parsed.flatMap(({ devDependencies }) => Object.entries(devDependencies).map(([name, version]) => ({ name, version })));
   const names = [...new Set(deps.map(({ name }) => name))];
 
   return [
@@ -246,11 +243,7 @@ function packageFindings(manifests: readonly Manifest[]): string[] {
 }
 
 test('the three package.json files share engines.node and the versions of their shared devDependencies', () => {
-  const manifests = [red, refactor, 'tools/evals'].map((tree): Manifest => {
-    const json: unknown = JSON.parse(read(`${tree}/package.json`));
-
-    return { tree, json };
-  });
+  const manifests = [red, refactor, 'tools/evals'].map((tree): Manifest => ({ tree, json: parseJson(read(`${tree}/package.json`), packageJsonSchema, `${tree}/package.json`) }));
 
   assert.deepEqual(packageFindings(manifests), []);
 });

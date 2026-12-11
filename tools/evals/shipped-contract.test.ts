@@ -6,7 +6,8 @@ import { test } from 'node:test';
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
 import { evalRepo } from './cases.ts';
-import { isRecord, requireRecord } from './guards.ts';
+import { marketplaceSchema, pluginManifestSchema } from './check-names.ts';
+import { parseJson } from './guards.ts';
 
 const repo = evalRepo(process.env);
 const skills = join(repo, 'plugins', 'tddux', 'skills');
@@ -45,30 +46,20 @@ test('the seven folded leaves are each linked from the smell route', async (t) =
   });
 });
 
-// Narrowing stays out of the test body: a mutant that throws after an assertion leaves later narrowing unreachable,
-// which the type checker reports as a compile error instead of letting the test kill it.
-function tdduxEntry(marketplace: Record<string, unknown>): unknown {
-  const plugins = marketplace['plugins'];
-
-  return Array.isArray(plugins) ? plugins.find((item: unknown) => isRecord(item) && item['name'] === 'tddux') : undefined;
-}
-
 test('docs and manifests name tddux-coach', () => {
   assert.ok(count(folded('README.md'), 'tddux-coach') >= 4);
   assert.ok(count(folded('plugins/tddux/README.md'), 'tddux-coach') >= 1);
 
   const pluginFile = 'plugins/tddux/.claude-plugin/plugin.json';
   const marketplaceFile = '.claude-plugin/marketplace.json';
-  const plugin = requireRecord(JSON.parse(folded(pluginFile)), pluginFile);
-  const entry = requireRecord(tdduxEntry(requireRecord(JSON.parse(folded(marketplaceFile)), marketplaceFile)), `${marketplaceFile} tddux plugin`);
+  const { plugins } = parseJson(folded(marketplaceFile), marketplaceSchema, marketplaceFile);
 
+  // A missing tddux entry reads as no description, so the assertion below names the file.
   [
-    { file: pluginFile, manifest: plugin },
-    { file: marketplaceFile, manifest: entry },
-  ].forEach(({ file, manifest }) => {
-    const description = manifest['description'];
-
-    assert.ok(typeof description === 'string' && description.includes('tddux-coach'), `${file} description is not a string naming tddux-coach`);
+    { file: pluginFile, description: parseJson(folded(pluginFile), pluginManifestSchema, pluginFile).description },
+    { file: marketplaceFile, description: plugins.find(({ name }) => name === 'tddux')?.description },
+  ].forEach(({ file, description }) => {
+    assert.ok(description?.includes('tddux-coach') === true, `${file} description is not a string naming tddux-coach`);
   });
 });
 

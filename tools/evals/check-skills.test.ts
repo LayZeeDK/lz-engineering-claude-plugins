@@ -761,6 +761,7 @@ test('a suite.json that does not parse is named with the parse error in its own 
   const repo = cleanRepo();
   const text = String.fromCharCode(92);
   put(`${repo}/evals/tddux/broken/suite.json`, text);
+  // The runtime's own parse error is the expected text, so this parse needs no schema.
   const error = ((): unknown => {
     try {
       JSON.parse(text);

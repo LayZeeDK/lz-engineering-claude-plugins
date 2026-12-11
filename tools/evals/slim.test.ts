@@ -6,10 +6,11 @@ import { join } from 'node:path';
 import { after, mock, test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
+import { z } from 'zod';
 
 import type { Suite } from './cases.ts';
 import { projectFolder, readGraders } from './grade.ts';
-import { readJson } from './guards.ts';
+import { jsonLines, readJson } from './guards.ts';
 import { forwardSlashes, resultSchema, type PlannedRun } from './run-set.ts';
 import {
   bashOf,
@@ -35,6 +36,9 @@ import {
 import { slimOutputSchema, type SlimOutput } from './trace.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-slim-')).replaceAll('\\', '/');
+
+// One line of a fake lock tool's call log: its argv.
+const argvSchema = z.array(z.string());
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
@@ -347,7 +351,7 @@ test('withHeavyLock waits, acquires with --timing only for a timing-sensitive sl
   const slot = ['--owner', 'owner', '--task', 'task', '--minutes', '5'];
   const pid = ['--pid', String(process.pid)];
   assert.deepEqual(
-    readFileSync(log, 'utf8').split('\n').filter((line) => line !== '').map((line): unknown => JSON.parse(line)),
+    jsonLines(readFileSync(log, 'utf8'), argvSchema),
     [
       ['wait', ...slot],
       ['acquire', ...slot, '--timing', ...pid],
@@ -623,7 +627,7 @@ muirTestEach(refusedScripts.map((script) => [script] as const))('scaffoldScript 
 });
 
 // A fake heavy-lock.ts under dir that logs its argv and answers the first acquire by running firstAcquire.
-function fakeLock(dir: string, firstAcquire: string): { readonly lock: string; readonly log: () => unknown[] } {
+function fakeLock(dir: string, firstAcquire: string): { readonly lock: string; readonly log: () => string[][] } {
   const lock = `${dir}/fake-lock.ts`;
   const logFile = `${dir}/lock.jsonl`;
   const once = `${dir}/acquired-once`;
@@ -642,7 +646,7 @@ function fakeLock(dir: string, firstAcquire: string): { readonly lock: string; r
 
   return {
     lock,
-    log: () => (existsSync(logFile) ? readFileSync(logFile, 'utf8').split('\n').filter((line) => line !== '').map((line): unknown => JSON.parse(line)) : []),
+    log: () => (existsSync(logFile) ? jsonLines(readFileSync(logFile, 'utf8'), argvSchema) : []),
   };
 }
 

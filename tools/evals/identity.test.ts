@@ -5,6 +5,9 @@ import { test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
+import { marketplaceSchema, pluginManifestSchema } from './check-names.ts';
+import { parseJson } from './guards.ts';
+
 const repo = join(import.meta.dirname, '..', '..');
 const workflowDir = join(repo, '.github', 'workflows');
 // The skill folders are the one list of skills; every other place that lists them is checked against it.
@@ -134,28 +137,17 @@ muirTestEach([
   assert.match(namesWorkflowFindings(broken).join('\n'), finding);
 });
 
-function field(value: unknown, key: string): unknown {
-  return typeof value === 'object' && value !== null ? Reflect.get(value, key) : undefined;
-}
-
 test('the marketplace carries the TDDux identity and migrates the old plugin name', () => {
-  const marketplace: unknown = JSON.parse(read('.claude-plugin', 'marketplace.json'));
-  const plugins = field(marketplace, 'plugins');
-  const renames = field(marketplace, 'renames');
+  const marketplace = parseJson(read('.claude-plugin', 'marketplace.json'), marketplaceSchema, 'marketplace.json');
 
-  assert.equal(field(marketplace, 'name'), 'tddux');
-  assert.match(String(field(marketplace, 'description')), /If it quacks like a bug\.\.\./);
-  assert.ok(Array.isArray(plugins), 'marketplace.json plugins is not an array');
+  assert.equal(marketplace.name, 'tddux');
+  assert.match(String(marketplace.description), /If it quacks like a bug\.\.\./);
   assert.deepEqual(
-    plugins.map((entry: unknown) => ({ name: field(entry, 'name'), displayName: field(entry, 'displayName'), source: field(entry, 'source') })),
+    marketplace.plugins.map(({ name, displayName, source }) => ({ name, displayName, source })),
     [{ name: 'tddux', displayName: 'TDDux', source: './plugins/tddux' }],
   );
-  assert.ok(typeof renames === 'object' && renames !== null, 'marketplace.json renames is not an object');
-  assert.deepEqual(Object.values(renames), ['tddux']);
-
-  const plugin: unknown = JSON.parse(read('plugins', 'tddux', '.claude-plugin', 'plugin.json'));
-
-  assert.equal(field(plugin, 'name'), 'tddux');
+  assert.deepEqual(Object.values(marketplace.renames), ['tddux']);
+  assert.equal(parseJson(read('plugins', 'tddux', '.claude-plugin', 'plugin.json'), pluginManifestSchema, 'plugin.json').name, 'tddux');
 });
 
 test('the README names TDDux, its install commands, its skills and the migration section', () => {

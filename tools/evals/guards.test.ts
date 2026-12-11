@@ -6,7 +6,7 @@ import { after, test } from 'node:test';
 
 import { z } from 'zod';
 
-import { assertName, errorMessage, exactObject, isRecord, isStringArray, jsonLines, parseJson, parseValue, readJson, requireRecord } from './guards.ts';
+import { assertName, errorMessage, exactObject, jsonLines, parseJson, parseValue, readJson } from './guards.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-guards-'));
 
@@ -28,25 +28,8 @@ test('assertName lets lowercase names through and stops anything that could leav
   );
 });
 
-test('isRecord, requireRecord and isStringArray tell JSON objects and name lists apart', () => {
-  assert.deepEqual(
-    [{}, [], null, 'x', 1].map((value) => isRecord(value)),
-    [true, false, false, false, false],
-  );
-  assert.deepEqual(
-    [['a'], [], ['a', 1], 'a'].map((value) => isStringArray(value)),
-    [true, true, false, false],
-  );
-  assert.deepEqual(requireRecord({ a: 1 }, 'thing'), { a: 1 });
-  assert.throws(() => requireRecord([], 'thing'), /thing is not a JSON object/);
-});
-
-test('jsonLines keeps one value per parseable line and skips the rest', () => {
-  assert.deepEqual(jsonLines('{"a":1}\r\nnot json\n\n[2]\n'), [{ a: 1 }, [2]]);
-});
-
-test('jsonLines with a schema keeps, in order, the parsed lines that are JSON and match it', () => {
-  assert.deepEqual(jsonLines('{"a":1}\nnot json\n{"a":"x"}\n[2]\n{"a":3,"b":4}\n', z.object({ a: z.number() })), [{ a: 1 }, { a: 3 }]);
+test('jsonLines keeps, in order, the parsed lines that are JSON and match the schema', () => {
+  assert.deepEqual(jsonLines('{"a":1}\r\nnot json\n\n{"a":"x"}\n[2]\n{"a":3,"b":4}\n', z.object({ a: z.number() })), [{ a: 1 }, { a: 3 }]);
 });
 
 test('errorMessage gives an Error its message and anything else thrown its String form', () => {
@@ -61,8 +44,8 @@ test('readJson names the file it cannot parse', () => {
   const bad = join(root, 'bad.json');
   writeFileSync(good, '{"a":1}');
   writeFileSync(bad, '{"a":');
-  assert.deepEqual(readJson(good), { a: 1 });
-  assert.throws(() => readJson(bad), (error: unknown) => error instanceof Error && error.message.includes(bad));
+  assert.deepEqual(readJson(good, z.json()), { a: 1 });
+  assert.throws(() => readJson(bad, z.json()), (error: unknown) => error instanceof Error && error.message.includes(bad));
 });
 
 test('parseValue gives back what the schema parses and names each failing path in order', () => {

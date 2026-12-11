@@ -4,22 +4,6 @@ import { readFileSync } from 'node:fs';
 
 import { z } from 'zod';
 
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-export function requireRecord(value: unknown, what: string): Record<string, unknown> {
-  if (!isRecord(value)) {
-    throw new Error(`${what} is not a JSON object`);
-  }
-
-  return value;
-}
-
-export function isStringArray(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every((item) => typeof item === 'string');
-}
-
 const namePattern = /^[a-z0-9][a-z0-9-]*$/;
 
 // Names become folder names under a run set, so nothing that could leave it (`..`, a slash, a drive) gets through.
@@ -63,12 +47,8 @@ export function parseJson<T>(text: string, schema: z.ZodType<T>, what: string): 
   return parseValue(jsonValue(text, what), schema, what);
 }
 
-export function readJson(path: string): unknown;
-export function readJson<T>(path: string, schema: z.ZodType<T>): T;
-export function readJson<T>(path: string, schema?: z.ZodType<T>): unknown {
-  const text = readFileSync(path, 'utf8');
-
-  return schema === undefined ? jsonValue(text, path) : parseJson(text, schema, path);
+export function readJson<T>(path: string, schema: z.ZodType<T>): T {
+  return parseJson(readFileSync(path, 'utf8'), schema, path);
 }
 
 // A strict object whose own issues read as `must be a JSON object` and `unknown keys a, b`.
@@ -78,22 +58,15 @@ export function exactObject<TShape extends z.core.$ZodLooseShape>(shape: TShape)
   });
 }
 
-export function jsonLines(text: string): unknown[];
-export function jsonLines<T>(text: string, schema: z.ZodType<T>): T[];
-export function jsonLines<T>(text: string, schema?: z.ZodType<T>): unknown[] {
-  const values = text.split('\n').flatMap((line): unknown[] => {
+// The lines of text that are JSON and match the schema, parsed, in order; every other line is dropped.
+export function jsonLines<T>(text: string, schema: z.ZodType<T>): T[] {
+  return text.split('\n').flatMap((line): T[] => {
     try {
-      return [JSON.parse(line)];
+      const parsed = schema.safeParse(JSON.parse(line));
+
+      return parsed.success ? [parsed.data] : [];
     } catch {
       return [];
     }
   });
-
-  return schema === undefined
-    ? values
-    : values.flatMap((value) => {
-        const parsed = schema.safeParse(value);
-
-        return parsed.success ? [parsed.data] : [];
-      });
 }

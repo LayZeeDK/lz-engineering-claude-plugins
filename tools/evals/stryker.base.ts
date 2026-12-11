@@ -5,6 +5,7 @@ import { availableParallelism } from 'node:os';
 import type { PartialStrykerOptions } from '@stryker-mutator/api/core';
 
 // The test files are the ones `npm run check` runs, read from its script so the two lists cannot drift.
+// JSON.parse rather than a Zod schema: the two workspace copies this file must match have no Zod.
 const check: unknown = Reflect.get(Reflect.get(JSON.parse(readFileSync(new URL('package.json', import.meta.url), 'utf8')), 'scripts') ?? {}, 'check');
 export const testFiles = typeof check === 'string' ? (check.match(/\S+\.test\.ts/g) ?? []) : [];
 

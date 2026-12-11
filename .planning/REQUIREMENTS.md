@@ -48,30 +48,30 @@ ruling (STATE.md, 2026-12-09).
 
 ### Eval harness (HRN)
 
-- [ ] **HRN-01**: `tools/evals` takes the deferred maintainability changes (spawn code out of `run-set.ts`, a backend
+- [x] **HRN-01**: `tools/evals` takes the deferred maintainability changes (spawn code out of `run-set.ts`, a backend
   table, one `errorMessage`, `listSuites`, reuse of `git()` and `isStubBinary`, the `slimRoot` guard, `isMain` in
   `stubs.ts`, `mutate` and `seen` kept in step) with mutation score 100 kept [Q1-Q7, Q9, Q12]. Q10 (`for...of`
   style) is declined: Lars's standing rule, 2026-10-27, "I prefer (always use) functional JavaScript APIs like the
   Array extension methods over loops" outside performance-critical code (Claude's call, 2026-12-11; d11c1341)
-- [ ] **HRN-02**: Two checkouts running the same run set at once write to different slim run folders [F2]
-- [ ] **HRN-03**: Staging keeps the first copy when two stages race on the same ref, as `buildCaseTarget` does, instead
+- [x] **HRN-02**: Two checkouts running the same run set at once write to different slim run folders [F2]
+- [x] **HRN-03**: Staging keeps the first copy when two stages race on the same ref, as `buildCaseTarget` does, instead
   of failing [F3, O1]
-- [ ] **HRN-04**: Test code parses JSON through a runtime check, never by declaring its type [F4]
-- [ ] **HRN-05**: The eval CLI reads run sets recorded under the pre-rename (lz-tdd) suite and skill names [TD-07]
-- [ ] **HRN-06**: `tools/evals/port-cases.ts` regenerates the committed trigger and routing suites exactly, including the
+- [x] **HRN-04**: Test code parses JSON through a runtime check, never by declaring its type [F4]
+- [x] **HRN-05**: The eval CLI reads run sets recorded under the pre-rename (lz-tdd) suite and skill names [TD-07]
+- [x] **HRN-06**: `tools/evals/port-cases.ts` regenerates the committed trigger and routing suites exactly, including the
   boundary cases and coach flips Phase 23-11 added by hand (3a88e3fe, 4e9b39dc), and a test fails when its output and
   the committed suites differ (Lars, 2026-12-10: "2: OK")
-- [ ] **HRN-07**: every JSON parse site in `tools/evals`, harness and test code, narrows through Zod schemas instead of
+- [x] **HRN-07**: every JSON parse site in `tools/evals`, harness and test code, narrows through Zod schemas instead of
   hand-written checks, and the hand-written checks Zod replaces are deleted (Lars, 2026-12-11: "1: I want in in a plan
   after 27-12"). Two exceptions keep `JSON.parse`: `stryker.base.ts`, which its drift guard keeps in step with its two workspace
   copies that have no Zod, and `check-skills.test.ts`, which parses invalid text only for the runtime's error message
 
 ### Security (SEC)
 
-- [ ] **SEC-01**: Apply suites grant a session under test only the edits and commands its task needs, in a new suite
+- [x] **SEC-01**: Apply suites grant a session under test only the edits and commands its task needs, in a new suite
   version, so runs already measured keep their recorded inputs [S1]
-- [ ] **SEC-02**: Copying a kata template refuses a link that points outside the kata [S2]
-- [ ] **SEC-03**: Workspace CI jobs install dependencies with `--ignore-scripts`, as `tools/evals` already does [S3]
+- [x] **SEC-02**: Copying a kata template refuses a link that points outside the kata [S2]
+- [x] **SEC-03**: Workspace CI jobs install dependencies with `--ignore-scripts`, as `tools/evals` already does [S3]
 
 ### One source for repeated text (SRC)
 
@@ -131,16 +131,16 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GATE-01 | Phase 24 | Complete |
 | GATE-02 | Phase 25 | Complete |
 | GATE-03 | Phase 25 | Complete |
-| HRN-01 | Phase 27 | Pending |
-| HRN-02 | Phase 27 | Pending |
-| HRN-03 | Phase 27 | Pending |
-| HRN-04 | Phase 27 | Pending |
-| HRN-05 | Phase 27 | Pending |
-| HRN-06 | Phase 27 | Pending |
-| HRN-07 | Phase 27 | Pending |
-| SEC-01 | Phase 27 | Pending |
-| SEC-02 | Phase 27 | Pending |
-| SEC-03 | Phase 27 | Pending |
+| HRN-01 | Phase 27 | Complete |
+| HRN-02 | Phase 27 | Complete |
+| HRN-03 | Phase 27 | Complete |
+| HRN-04 | Phase 27 | Complete |
+| HRN-05 | Phase 27 | Complete |
+| HRN-06 | Phase 27 | Complete |
+| HRN-07 | Phase 27 | Complete |
+| SEC-01 | Phase 27 | Complete |
+| SEC-02 | Phase 27 | Complete |
+| SEC-03 | Phase 27 | Complete |
 | SRC-01 | Phase 24 | Complete |
 | SRC-02 | Phase 28 | Pending |
 | SRC-03 | Phase 26 | Complete |

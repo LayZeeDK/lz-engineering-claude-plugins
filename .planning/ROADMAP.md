@@ -103,7 +103,7 @@ ends with every mutation config at 100 in CI. No paid eval run without Lars's ye
 - [x] **Phase 24: Guards before the port** - Checks that fail when the evasion record, a copied file, an e2e prompt or the skill list goes stale
 - [x] **Phase 25: Red workspace port and routing gate** - Port the tddux-red workspace scripts, split its routing checkers, close or record every open evasion, pin the "pins" clause
 - [x] **Phase 26: Refactor workspace port** - Port the tddux-refactor workspace scripts with one arm table, one catalog walk and compiler-judged samples; mutation 100 in both workspaces
-- [ ] **Phase 27: Eval harness and security debt** - The deferred `tools/evals` maintainability and bug fixes plus the three low security findings, mutation 100 kept
+- [x] **Phase 27: Eval harness and security debt** - The deferred `tools/evals` maintainability and bug fixes plus the three low security findings, mutation 100 kept
 - [ ] **Phase 28: One source for the step-ownership paragraph** - One source or a drift guard for the paragraph repeated in five files, with any shipped `SKILL.md` change reviewed
 
 ## Phase Details
@@ -255,43 +255,43 @@ Plans:
 
 Plans:
 **Wave 1**
-- [ ] 27-01-PLAN.md -- HRN-01: a test keeps every Evals mutation row's `mutate` and `seen` in step with the workflow; check-script spacing (wave 1)
+- [x] 27-01-PLAN.md -- HRN-01: a test keeps every Evals mutation row's `mutate` and `seen` in step with the workflow; check-script spacing (wave 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 27-02-PLAN.md -- HRN-01: one `errorMessage`, check-names reuses `gitIn`, `isStubBinary` in the lock mode, `isMain` in `stubs.ts` (wave 2; its `for...of` commit reverted in d11c1341)
+- [x] 27-02-PLAN.md -- HRN-01: one `errorMessage`, check-names reuses `gitIn`, `isStubBinary` in the lock mode, `isMain` in `stubs.ts` (wave 2; its `for...of` commit reverted in d11c1341)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 27-03-PLAN.md -- HRN-01: one `listSuites` for both checkers; a backend table in `eval.ts` (wave 3)
+- [x] 27-03-PLAN.md -- HRN-01: one `listSuites` for both checkers; a backend table in `eval.ts` (wave 3)
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 27-04-PLAN.md -- HRN-01: one runs-root guard for the slim folder delete and the template fill (wave 4)
+- [x] 27-04-PLAN.md -- HRN-01: one runs-root guard for the slim folder delete and the template fill (wave 4)
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 27-05-PLAN.md -- HRN-01: spawn code out of `run-set.ts` into `spawn.ts`, its tests beside it, mutation row updated (wave 5)
+- [x] 27-05-PLAN.md -- HRN-01: spawn code out of `run-set.ts` into `spawn.ts`, its tests beside it, mutation row updated (wave 5)
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 27-06-PLAN.md -- HRN-02, HRN-03: the slim run folder keyed by checkout with resume in the recorded folder; a lost stage race keeps the first copy (wave 6)
+- [x] 27-06-PLAN.md -- HRN-02, HRN-03: the slim run folder keyed by checkout with resume in the recorded folder; a lost stage race keeps the first copy (wave 6)
 
 **Wave 7** *(blocked on Wave 6 completion)*
-- [ ] 27-07-PLAN.md -- HRN-04: test code narrows parsed JSON through runtime checks (wave 7)
+- [x] 27-07-PLAN.md -- HRN-04: test code narrows parsed JSON through runtime checks (wave 7)
 
 **Wave 8** *(blocked on Wave 7 completion)*
-- [ ] 27-08-PLAN.md -- HRN-05: run sets recorded under the pre-rename names plan and aggregate through one alias table (wave 8)
+- [x] 27-08-PLAN.md -- HRN-05: run sets recorded under the pre-rename names plan and aggregate through one alias table (wave 8)
 
 **Wave 9** *(blocked on Wave 8 completion)*
-- [ ] 27-09-PLAN.md -- HRN-06: `port-cases.ts` regenerates the committed suites byte for byte, with a drift test (wave 9)
+- [x] 27-09-PLAN.md -- HRN-06: `port-cases.ts` regenerates the committed suites byte for byte, with a drift test (wave 9)
 
 **Wave 10** *(blocked on Wave 9 completion)*
-- [ ] 27-10-PLAN.md -- SEC-01: scoped session grants in new `-v2` apply suites; earlier versions pinned by hash (wave 10)
+- [x] 27-10-PLAN.md -- SEC-01: scoped session grants in new `-v2` apply suites; earlier versions pinned by hash (wave 10)
 
 **Wave 11** *(blocked on Wave 10 completion)*
-- [ ] 27-11-PLAN.md -- SEC-02: copying a kata template refuses a link that points outside it (wave 11)
+- [x] 27-11-PLAN.md -- SEC-02: copying a kata template refuses a link that points outside it (wave 11)
 
 **Wave 12** *(blocked on Wave 11 completion)*
-- [ ] 27-12-PLAN.md -- SEC-03: every CI `npm ci` runs with `--ignore-scripts`, guarded by the identity test (wave 12)
+- [x] 27-12-PLAN.md -- SEC-03: every CI `npm ci` runs with `--ignore-scripts`, guarded by the identity test (wave 12)
 
 **Wave 13** *(blocked on Wave 12 completion)*
-- [ ] 27-13-PLAN.md -- HRN-07: every JSON parse site in tools/evals narrows through Zod schemas (wave 13)
+- [x] 27-13-PLAN.md -- HRN-07: every JSON parse site in tools/evals narrows through Zod schemas (wave 13)
 
 ### Phase 28: One source for the step-ownership paragraph
 
@@ -317,7 +317,7 @@ Plans:
 | 24. Guards before the port | tddux@0.1.1 | 3/3 | Complete | 2026-12-09 |
 | 25. Red workspace port and routing gate | tddux@0.1.1 | 7/7 | Complete | 2026-12-10 |
 | 26. Refactor workspace port | tddux@0.1.1 | 18/18 | Complete | 2026-12-11 |
-| 27. Eval harness and security debt | tddux@0.1.1 | 0/0 | Not started | - |
+| 27. Eval harness and security debt | tddux@0.1.1 | 13/13 | Complete | 2026-12-11 |
 | 28. One source for the step-ownership paragraph | tddux@0.1.1 | 0/0 | Not started | - |
 
 ## Backlog

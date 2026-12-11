@@ -5,9 +5,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
+import { muirTestEach } from '@muirjs/madrox-node-test';
+
 import { evalRepo } from './cases.ts';
 import { git } from './stage.ts';
-import { buildTemplate, cleanEnv, copyTemplate, npmCliPath, readTemplates, templateDir, withLocalBin, type Recipe, type Toolchain } from './templates.ts';
+import { assertBelowRuns, buildTemplate, cleanEnv, copyTemplate, npmCliPath, readTemplates, templateDir, withLocalBin, type Recipe, type Toolchain } from './templates.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-templates-')).replaceAll('\\', '/');
 
@@ -391,6 +393,23 @@ test('copyTemplate copies a built template into an empty run folder below the sl
   assert.throws(() => copyTemplate(dir, `${f.slimRoot}/runs/../escape`, f.slimRoot), /is not below/);
   assert.throws(() => copyTemplate(`${f.slimRoot}/templates`, `${f.slimRoot}/runs/other`, f.slimRoot), /is not a built template/);
 });
+
+const guardRoot = `${root}/guard`;
+const verbs = ['delete', 'fill'] as const;
+
+muirTestEach(verbs.flatMap((verb) => [`${guardRoot}/runs/a`, `${guardRoot}\\runs\\a`].map((cwd) => [verb, cwd] as const)))(
+  'assertBelowRuns lets %s go ahead for %s',
+  (verb, cwd) => {
+    assert.doesNotThrow(() => assertBelowRuns(guardRoot, cwd, verb));
+  },
+);
+
+muirTestEach(verbs.flatMap((verb) => [`${guardRoot}/elsewhere/a`, `${guardRoot}/runs-x/a`, `${guardRoot}\\elsewhere\\a`].map((cwd) => [verb, cwd] as const)))(
+  'assertBelowRuns refuses to %s %s',
+  (verb, cwd) => {
+    assert.throws(() => assertBelowRuns(guardRoot, cwd, verb), { message: `${cwd} is not below ${guardRoot}/runs/; refusing to ${verb} it` });
+  },
+);
 
 test('cleanEnv keeps PATH, SystemRoot and the given HOME, and drops every other variable', () => {
   assert.deepEqual(cleanEnv({ Path: 'A', SystemRoot: 'W:/win', GH_TOKEN: 'secret', HOME: 'real' }, 'H'), {

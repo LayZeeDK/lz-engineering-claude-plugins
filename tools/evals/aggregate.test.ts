@@ -649,10 +649,12 @@ test('aggregate refuses the recorded results its plan leaves out and names them 
   writeFileSync(`${died}/started.json`, '{}');
   writeFileSync(`${died}/raw/result.json`, '{}');
   const planned = plan.filter(({ caseInfo }) => caseInfo.name === 'trigger-x-01');
+  const resultOf = (k: number): string => join('head', sonnet, 'trigger-x-02', `run-${String(k)}`, 'result.json');
+  const refusal = (names: readonly string[]): string =>
+    `recorded results outside the plan, whose cases' tags or names changed since they ran: ${names.join(', ')}; aggregating would leave them out of every figure`;
 
-  assert.throws(() => aggregate(setDir, planned, { allowStub: false, record: [] }), {
-    message: `recorded results outside the plan, whose cases' tags or names changed since they ran: ${outsideRuns.map((_, index) => join('head', sonnet, 'trigger-x-02', `run-${String(index + 1)}`, 'result.json')).join(', ')}; aggregating would leave them out of every figure`,
-  });
+  assert.throws(() => aggregate(setDir, planned, { allowStub: false, record: [] }), { message: refusal(outsideRuns.map((_, index) => resultOf(index + 1))) });
+  assert.throws(() => aggregate(setDir, plan.slice(0, -1), { allowStub: false, record: [] }), { message: refusal([resultOf(8)]) });
   assert.equal(aggregate(setDir, plan, { allowStub: false, record: [] }).rows.length, 9);
 });
 

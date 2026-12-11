@@ -318,6 +318,19 @@ test('buildPlugin keeps the plugin copy another stage put in place first and rem
   );
 });
 
+test('stageRef does not build the plugin again for a commit whose plugin is already staged', () => {
+  const repo = demoRepo('staged-once');
+  const sha = commitAll(repo, 'demo');
+  const stageRoot = `${root}/staged-once-out`;
+  const dir = `${stageRoot}/${sha.slice(0, 12)}`;
+  stageRef(repo, stageRoot, sha);
+  // A build would empty this folder, the one buildPlugin archives into.
+  put(`${dir}.tmp-${String(process.pid)}/untouched.txt`, 'left alone');
+
+  stageRef(repo, stageRoot, sha);
+  assert.equal(existsSync(`${dir}.tmp-${String(process.pid)}/untouched.txt`), true);
+});
+
 test('buildPlugin rethrows a failed rename when no plugin copy is in place, and removes its own', () => {
   const repo = demoRepo('race-dangling');
   const sha = commitAll(repo, 'demo');

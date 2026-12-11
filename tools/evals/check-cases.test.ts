@@ -528,6 +528,7 @@ test('each fixture is read with every grader field, and each way one can be wron
   fixture(`${dir}/h-trace-default.json`, { type: 'regex', pattern: '^$', target: 'trace' }, none, { ...none, trace: 'x' });
   fixture(`${dir}/i-shape.json`, { type: 'regex', pattern: 'x' }, { toolCalls: [] }, none);
   fixture(`${dir}/j-no-name.json`, { type: 'tool_used', tool: 'Write' }, writeCall('a.ts'), { toolCalls: [{ input: {} }], lastMessage: '' });
+  fixture(`${dir}/k-bad-pattern.json`, { type: 'regex', pattern: '(' }, none, none);
   fixture(`${dir}/z-dup.json`, { type: 'tool_used', tool: 'Write', inputMatch: 'a\\.test\\.ts' }, writeCall('a.test.ts'), writeCall('b.test.ts'));
   put(`${dir}/README.md`, 'not a fixture\n');
   const at = (name: string, problem: string): string => `evals/fixtures/graders/${name}.json: ${problem}`;
@@ -543,12 +544,13 @@ test('each fixture is read with every grader field, and each way one can be wron
       at('g-null-pattern', 'the fail evidence passes the grader'),
       at('i-shape', 'pass.lastMessage Invalid input: expected string, received undefined'),
       at('j-no-name', 'fail.toolCalls.0.name Invalid input: expected string, received undefined'),
+      at('k-bad-pattern', 'Invalid regular expression: /(/: Unterminated group'),
       at('z-dup', 'a second fixture for one grader definition'),
     ],
     suites: 3,
     cases: 3,
     graders: 2,
-    fixtures: 15,
+    fixtures: 16,
   });
 });
 

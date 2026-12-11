@@ -188,7 +188,7 @@ function inFile(file: string, check: () => void): void {
 export const recheckRuns = 5;
 
 // recheck.json, written by `aggregate`: {"<arm>/<model>/<case>": runs}.
-export const recheckSchema = z.record(z.string(), z.int({ error: 'must be a run count' }).min(0, { error: 'must be a run count' }), {
+export const recheckSchema = z.record(z.string(), z.int({ error: 'must be a run count' }).min(0), {
   error: 'must map <arm>/<model>/<case> to a run count',
 });
 

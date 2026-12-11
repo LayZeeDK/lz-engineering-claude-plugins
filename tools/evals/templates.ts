@@ -20,7 +20,7 @@ const relativePath = z.string(relativeError).refine((value) => value.split('/').
 function lowercaseHex(length: number): z.ZodString {
   const error = `must be ${String(length)} lowercase hex digits`;
 
-  return z.string({ error }).regex(new RegExp(`^[0-9a-f]{${String(length)}}$`), { error });
+  return z.string({ error }).regex(new RegExp(`^[0-9a-f]{${String(length)}}$`));
 }
 
 const buildError = { error: 'must be a package script name' };

@@ -131,15 +131,16 @@ export function readGraders(caseDir: string): GraderDef[] {
 
 // A case's graders as the cases tree a result records holds them: stage.ts's casesTree, `<plain root tree>+<-apply
 // root tree>`, read from the repository's objects. The case path is `<repo>/evals/<root>/<suite>/<case>`; the root may
-// have any name, and an `-apply` suffix selects the second tree. A result that records no cases tree is read from the
-// working tree.
-export function readRecordedGraders(caseDir: string, casesTree: string | null): GraderDef[] {
+// have any name, and an `-apply` suffix selects the second tree. `recorded` is the `<suite>/<case>` the result's run
+// set named, which a run set recorded under the old names spells differently from the case folder. A result that
+// records no cases tree is read from the working tree.
+export function readRecordedGraders(caseDir: string, recorded: string, casesTree: string | null): GraderDef[] {
   if (casesTree === null) {
     return readGraders(caseDir);
   }
 
   // Unanchored at the start: the greedy repository group starts the leftmost match at the first character.
-  const found = /(.+)\/evals\/([^/]+?)(-apply)?\/([^/]+\/[^/]+)$/.exec(caseDir);
+  const found = /(.+)\/evals\/([^/]+?)(-apply)?\/[^/]+\/[^/]+$/.exec(caseDir);
   const trees = casesTree.split('+');
   const tree = trees[found?.[3] === undefined ? 0 : 1];
 
@@ -152,10 +153,14 @@ export function readRecordedGraders(caseDir: string, casesTree: string | null): 
   }
 
   const repo = String(found[1]);
-  const relative = String(found[4]);
+
+  // git lists nothing for a missing path, which would read as a case with no graders.
+  if (git(repo, ['ls-tree', '--name-only', tree, '--', recorded]) === '') {
+    throw new Error(`${recorded} is not in the recorded cases tree ${tree}`);
+  }
 
   // -z: without it git quotes a non-ASCII path, which then fails the .md test.
-  return git(repo, ['ls-tree', '-z', '--name-only', tree, '--', `${relative}/graders/`])
+  return git(repo, ['ls-tree', '-z', '--name-only', tree, '--', `${recorded}/graders/`])
     .split('\0')
     .filter((path) => path.endsWith('.md'))
     .sort()

@@ -334,16 +334,18 @@ function tally(entries: readonly SideEntry[]): Map<string, Map<string, SideCount
 // A Skill grader says whether the plugin loaded, which the without side never can, so it says nothing about whether
 // the skill changes the outcome. Read once per case from the cases tree its results record, and excluded only in that
 // case.
-function skillGraders(): (dir: string, casesTree: string | null) => ReadonlySet<string> {
+function skillGraders(): (run: PlannedRun, casesTree: string | null) => ReadonlySet<string> {
   const byCase = new Map<string, ReadonlySet<string>>();
 
-  return (dir, casesTree) => {
-    const key = `${dir}\n${String(casesTree)}`;
+  return (run, casesTree) => {
+    // The recorded spelling: the planned names are the ones the run set wrote.
+    const recorded = `${run.suite.name}/${run.caseInfo.name}`;
+    const key = `${recorded}\n${String(casesTree)}`;
     // A regex grader has no tool, which String() reads as "null".
     const names =
       byCase.get(key) ??
       new Set(
-        readRecordedGraders(dir, casesTree)
+        readRecordedGraders(run.caseInfo.dir, recorded, casesTree)
           .filter((def) => String(def.tool).split('|').includes('Skill'))
           .map((def) => def.name),
       );
@@ -363,7 +365,7 @@ function withWithout(rows: readonly RunRow[]): WithWithout {
   const entry = ({ run, facts }: RunRow, verdicts: readonly GraderVerdict[]): SideEntry => ({
     model: run.model,
     verdicts,
-    excluded: skillOf(run.caseInfo.dir, facts.casesTree),
+    excluded: skillOf(run, facts.casesTree),
   });
   const inSuite = (name: string): RunRow[] => rows.filter(({ run }) => run.suite.name === name);
   const withoutOf = (name: string, arm: string): SideEntry[] =>

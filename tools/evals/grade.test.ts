@@ -142,10 +142,27 @@ test('readRecordedGraders reads the .md graders of the recorded tree in sorted o
   const casesTree = `${git(repo, ['write-tree', '--prefix=evals/tddux/'])}+none`;
 
   // A non-ASCII name is read too, as readGraders reads it from the working tree.
-  assert.deepEqual(readRecordedGraders(`${repo}/evals/tddux/s/c`, casesTree).map(({ name }) => name), [astral, late]);
-  assert.throws(() => readRecordedGraders(`${repo}/evals/tddux/s/c/graders`, casesTree), {
+  assert.deepEqual(readRecordedGraders(`${repo}/evals/tddux/s/c`, 's/c', casesTree).map(({ name }) => name), [astral, late]);
+  assert.throws(() => readRecordedGraders(`${repo}/evals/tddux/s/c/graders`, 's/c', casesTree), {
     message: `${repo}/evals/tddux/s/c/graders: cannot read its graders from the cases tree ${casesTree}`,
   });
+});
+
+test('readRecordedGraders reads the recorded case path, refuses one the recorded tree lacks, and reads a case with no graders as none', () => {
+  const repo = `${root}/recorded-path`;
+  put(`${repo}/evals/tddux/old-s/old-s-01/graders/fired.md`, '---\ntype: tool_used\ntool: Skill\n---\n');
+  put(`${repo}/evals/tddux/old-s/old-s-02/prompt.md`, 'Two.\n');
+  git(repo, ['init', '-q']);
+  git(repo, ['add', '.']);
+  const tree = git(repo, ['write-tree', '--prefix=evals/tddux/']);
+  const caseDir = `${repo}/evals/tddux/s/s-01`;
+
+  assert.deepEqual(
+    readRecordedGraders(caseDir, 'old-s/old-s-01', `${tree}+none`).map(({ name, tool }) => [name, tool]),
+    [['fired', 'Skill']],
+  );
+  assert.deepEqual(readRecordedGraders(caseDir, 'old-s/old-s-02', `${tree}+none`), []);
+  assert.throws(() => readRecordedGraders(caseDir, 's/s-01', `${tree}+none`), { message: `s/s-01 is not in the recorded cases tree ${tree}` });
 });
 
 const regexDef: GraderDef = {
@@ -627,13 +644,13 @@ muirTestEach(['old-plugin', 'new-plugin'])(
     git(repo, ['add', '.']);
     const trees = [rootName, `${rootName}-apply`].map((name) => git(repo, ['write-tree', `--prefix=evals/${name}/`]));
     const casesTree = trees.join('+');
-    const read = (caseDir: string): string[] => readRecordedGraders(caseDir, casesTree).map((def) => `${def.name}:${def.tool ?? ''}`);
+    const read = (caseDir: string): string[] => readRecordedGraders(caseDir, 's/c', casesTree).map((def) => `${def.name}:${def.tool ?? ''}`);
 
     assert.deepEqual(read(`${repo}/evals/${rootName}/s/c`), ['plain:Skill']);
     assert.deepEqual(read(`${repo}/evals/${rootName}-apply/s/c`), ['applied:Bash']);
-    assert.deepEqual(readRecordedGraders(`${repo}/evals/${rootName}-apply/s/c`, `${trees[0] ?? ''}+none`), []);
-    assert.throws(() => readRecordedGraders(`${repo}/cases/${rootName}/s/c`, casesTree), /cannot read its graders from the cases tree/);
-    assert.throws(() => readRecordedGraders(`${repo}/evals/${rootName}/s/c`, trees[0] ?? ''), /cannot read its graders from the cases tree/);
+    assert.deepEqual(readRecordedGraders(`${repo}/evals/${rootName}-apply/s/c`, 's/c', `${trees[0] ?? ''}+none`), []);
+    assert.throws(() => readRecordedGraders(`${repo}/cases/${rootName}/s/c`, 's/c', casesTree), /cannot read its graders from the cases tree/);
+    assert.throws(() => readRecordedGraders(`${repo}/evals/${rootName}/s/c`, 's/c', trees[0] ?? ''), /cannot read its graders from the cases tree/);
   },
 );
 

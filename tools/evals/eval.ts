@@ -7,6 +7,8 @@
 //   owner, both required whenever the lock is held; [--lock-minutes <1-1440>]: the lock slot to book, the part's
 //   measured estimate; and [--lock-note <text>]: appended to the slot's task, such as "part 2 of 6"
 //   node tools/evals/eval.ts aggregate <run set dir> [--allow-stub]          write RESULTS.md and recheck.json
+//   aggregate writes both files into the run set, so copy a recorded run set before aggregating it again; a run set
+//   recorded under the old suite and case names is read through the alias table in names.ts
 //   node tools/evals/eval.ts stage <ref>                                     package <ref> and the committed cases
 //   node tools/evals/eval.ts crosscheck <run set dir>                        grade plugin-eval traces with the model
 //   node tools/evals/eval.ts template <name>                                 build one slim template by hand

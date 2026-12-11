@@ -101,7 +101,7 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: tools/evals/package-lock.json
-      - run: npm ci --prefix tools/evals
+      - run: npm ci --ignore-scripts --prefix tools/evals
       # The key hashes the lockfile, configs, tsconfig, stubs, the harness files this row does not mutate, and the
       # repository files the real-tree tests read (plugin, eval, workspace corpus, README, CHANGELOG, .gitignore,
       # manifest and planning text, the two workspace stryker.base.ts files that the drift guard compares with

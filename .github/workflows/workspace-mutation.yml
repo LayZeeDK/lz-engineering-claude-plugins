@@ -102,7 +102,7 @@ jobs:
           cache-dependency-path: |
             .claude/skills/tddux-red-workspace/package-lock.json
             .claude/skills/tddux-refactor-workspace/package-lock.json
-      - run: npm ci --prefix ".claude/skills/$WORKSPACE"
+      - run: npm ci --ignore-scripts --prefix ".claude/skills/$WORKSPACE"
       - name: Run Stryker
         working-directory: .claude/skills/${{ matrix.workspace }}
         env:

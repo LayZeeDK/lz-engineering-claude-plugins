@@ -25,13 +25,18 @@ function workflowFindings(text: string): string[] {
     findings.push('top-level permissions are not exactly contents: read');
   }
 
-  for (const line of text.split('\n')) {
+  text.split('\n').forEach((line) => {
     const uses = /^\s*(?:- )?uses: (\S+)/.exec(line);
 
     if (uses && !/@[0-9a-f]{40}$/.test(uses[1] ?? '')) {
       findings.push(`action not pinned to a commit: ${uses[1]}`);
     }
-  }
+
+    // No word bound: `npm cit` and `pnpm ci` run install scripts too, and both take the flag.
+    if (line.includes('npm ci') && !line.includes('--ignore-scripts')) {
+      findings.push(`npm ci runs install scripts: ${line.trim()}`);
+    }
+  });
 
   const checkouts = text.match(/uses: actions\/checkout@/g)?.length ?? 0;
   const noCredentials = text.match(/persist-credentials: false/g)?.length ?? 0;
@@ -67,7 +72,7 @@ test('the repo has workflows to check', () => {
   assert.ok(workflows.length >= 4, workflows.join(', '));
 });
 
-muirTestEach(workflows.map((name) => ({ name })))('workflow $name has a read-only token, pinned actions and no kept credentials', ({ name }) => {
+muirTestEach(workflows.map((name) => ({ name })))('workflow $name has a read-only token, pinned actions, no kept credentials and no install scripts',({ name }) => {
   assert.deepEqual(workflowFindings(read('.github', 'workflows', name)), []);
 });
 
@@ -85,6 +90,7 @@ const goodWorkflow = [
   `      - uses: actions/checkout@${'a'.repeat(40)} # v7`,
   '        with:',
   '          persist-credentials: false',
+  '      - run: npm ci --ignore-scripts --prefix tools/evals',
   '      - run: node tools/evals/check-names.ts',
   '',
 ].join('\n');
@@ -104,6 +110,13 @@ muirTestEach([
 
   assert.notEqual(broken, goodWorkflow);
   assert.match(workflowFindings(broken).join('\n'), finding);
+});
+
+test('a workflow whose npm ci runs install scripts is flagged with the install line', () => {
+  const broken = goodWorkflow.replace(' --ignore-scripts', '');
+
+  assert.notEqual(broken, goodWorkflow);
+  assert.deepEqual(workflowFindings(broken), ['npm ci runs install scripts: - run: npm ci --prefix tools/evals']);
 });
 
 test('the name guard workflow runs the guard on every push and pull request with no paths filter', () => {

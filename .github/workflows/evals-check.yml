@@ -64,7 +64,7 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: npm
           cache-dependency-path: tools/evals/package-lock.json
-      - run: npm ci --prefix tools/evals
+      - run: npm ci --ignore-scripts --prefix tools/evals
       - run: npm --prefix tools/evals run check
 
   workspaces:
@@ -88,5 +88,5 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: .claude/skills/${{ matrix.workspace }}/package-lock.json
-      - run: npm ci --prefix ".claude/skills/$WORKSPACE"
+      - run: npm ci --ignore-scripts --prefix ".claude/skills/$WORKSPACE"
       - run: npm --prefix ".claude/skills/$WORKSPACE" run check

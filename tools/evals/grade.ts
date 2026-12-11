@@ -5,7 +5,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { readFrontmatter } from './cases.ts';
-import { isRecord, jsonLines, readJson } from './guards.ts';
+import { errorMessage, isRecord, jsonLines, readJson } from './guards.ts';
 import { resultPath, type GraderVerdict, type PlannedRun } from './run-set.ts';
 import { caseTarget, git } from './stage.ts';
 import { outFiles, resultFacts, slimOutput, toolCalls, traceResult, type ToolCall } from './trace.ts';
@@ -109,7 +109,7 @@ function parseGrader(file: string, source: string): GraderDef {
     try {
       new RegExp(String(source), flags);
     } catch (error) {
-      throw fail(`${key} is not a valid regex: ${error instanceof Error ? error.message : String(error)}`);
+      throw fail(`${key} is not a valid regex: ${errorMessage(error)}`);
     }
   };
   compile('pattern', def.pattern, def.flags);
@@ -360,7 +360,7 @@ export function crosscheckRunSet(plan: readonly PlannedRun[], stageRoot: string)
           }
         }
       } catch (error) {
-        unchecked.push({ run: run.runDir, reason: `${side}: ${error instanceof Error ? error.message : String(error)}` });
+        unchecked.push({ run: run.runDir, reason: `${side}: ${errorMessage(error)}` });
       }
     }
   }

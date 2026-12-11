@@ -16,6 +16,7 @@ import { posix } from 'node:path';
 import { evalRepo, evalsRoots, readSuite, treeFiles, type Backend } from './cases.ts';
 import { emailShaped, graderKey, publicContact } from './check-cases.ts';
 import { gradeRun, readGraders, type GraderDef } from './grade.ts';
+import { errorMessage } from './guards.ts';
 import { isMain } from './is-main.ts';
 
 export interface SkillReport {
@@ -216,10 +217,6 @@ interface LineGrader {
   readonly source: string;
 }
 
-function message(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 // A message that starts with a path in the repository, with that path relative to it, for problem lines. The rest of
 // the message stays as written: a backslash in it may be text, not a separator.
 function shown(repo: string, text: string): string {
@@ -257,7 +254,7 @@ function readLineGraders(repo: string, kinds: readonly Kind[], problems: string[
           }
         }
       } catch (error) {
-        problems.push(shown(repo, message(error)));
+        problems.push(shown(repo, errorMessage(error)));
       }
     }
   }

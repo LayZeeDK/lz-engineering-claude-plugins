@@ -5,7 +5,7 @@ import { spawn, spawnSync, type SpawnSyncOptions } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, openSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, relative, resolve } from 'node:path';
 import { findSuite, listCases, type CaseInfo, type Suite } from './cases.ts';
-import { assertName, isRecord, isStringArray, readJson } from './guards.ts';
+import { assertName, errorMessage, isRecord, isStringArray, readJson } from './guards.ts';
 
 export interface SuiteSelect {
   readonly suite: string;
@@ -261,7 +261,7 @@ function inFile<T>(file: string, read: () => T): T {
   try {
     return read();
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = errorMessage(error);
 
     throw new Error(message.startsWith(file) ? message : `${file}: ${message}`);
   }
@@ -523,7 +523,7 @@ export async function runAll(
       try {
         outcome = await start(run);
       } catch (error) {
-        console.error(`${run.runDir}: ${error instanceof Error ? error.message : String(error)}`);
+        console.error(`${run.runDir}: ${errorMessage(error)}`);
         outcome = 'failed';
       }
 

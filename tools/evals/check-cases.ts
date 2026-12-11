@@ -8,7 +8,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { evalRepo, evalsRoots, readCaseYaml, readFrontmatter, readSuite, type Suite } from './cases.ts';
 import { gradeRun, readGraders, type Evidence, type GraderDef } from './grade.ts';
-import { isRecord, readJson } from './guards.ts';
+import { errorMessage, isRecord, readJson } from './guards.ts';
 import { isMain } from './is-main.ts';
 import { git } from './stage.ts';
 
@@ -60,10 +60,6 @@ interface LintCase {
   readonly path: string;
   readonly body: string;
   readonly graders: readonly GraderDef[];
-}
-
-function message(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 // A path relative to the repository, for problem lines; text that does not start with the repository stays as it is.
@@ -141,7 +137,7 @@ function readCase(repo: string, suite: Suite, name: string, problems: string[]):
       problems.push(`${where}/prompt.md: tags must be a list`);
     }
   } catch (error) {
-    problems.push(`${where}/prompt.md: ${message(error)}`);
+    problems.push(`${where}/prompt.md: ${errorMessage(error)}`);
   }
 
   if (existsSync(`${path}/case.yaml`)) {
@@ -152,7 +148,7 @@ function readCase(repo: string, suite: Suite, name: string, problems: string[]):
         problems.push(`${where}: scaffold_script ${script} is missing from the case folder`);
       }
     } catch (error) {
-      problems.push(`${where}/case.yaml: ${message(error)}`);
+      problems.push(`${where}/case.yaml: ${errorMessage(error)}`);
     }
   }
 
@@ -161,7 +157,7 @@ function readCase(repo: string, suite: Suite, name: string, problems: string[]):
   try {
     graders = readGraders(path);
   } catch (error) {
-    problems.push(shown(repo, message(error)));
+    problems.push(shown(repo, errorMessage(error)));
   }
 
   return { suite, name, path, body, graders };
@@ -189,7 +185,7 @@ function readSuites(repo: string, problems: string[]): Suite[] {
 
         suites.push(suite);
       } catch (error) {
-        problems.push(shown(repo, message(error)));
+        problems.push(shown(repo, errorMessage(error)));
       }
     }
   }
@@ -358,7 +354,7 @@ function checkFixtures(repo: string, problems: string[]): { readonly covered: Se
         problems.push(`${where}: the fail evidence passes the grader`);
       }
     } catch (error) {
-      problems.push(`${where}: ${message(error)}`);
+      problems.push(`${where}: ${errorMessage(error)}`);
     }
   }
 

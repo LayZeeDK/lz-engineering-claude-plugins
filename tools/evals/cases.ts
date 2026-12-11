@@ -3,7 +3,7 @@
 // with the plugin.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
-import { assertName, isRecord, isStringArray, readJson } from './guards.ts';
+import { assertName, errorMessage, isRecord, isStringArray, readJson } from './guards.ts';
 
 export type FrontmatterValue = string | number | boolean | string[];
 
@@ -318,7 +318,7 @@ export function listCases(suite: Suite): CaseInfo[] {
       try {
         frontmatter = readFrontmatter(readFileSync(file, 'utf8'));
       } catch (error) {
-        throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`);
+        throw new Error(`${file}: ${errorMessage(error)}`);
       }
 
       const { tags = [] } = frontmatter.data;

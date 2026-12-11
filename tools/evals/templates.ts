@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix, win32 } from 'node:path';
-import { assertName, isRecord, readJson } from './guards.ts';
+import { assertName, errorMessage, isRecord, readJson } from './guards.ts';
 import { forwardSlashes } from './run-set.ts';
 import { archiveInto, git, gitIn } from './stage.ts';
 
@@ -498,8 +498,8 @@ export function buildTemplate(
       // Stryker disable next-line MuirProteusJsNumericLiteral: one retry or 1 ms more or less only paces the cleanup of a folder another process holds; no test can make a folder free up at a set retry
       rmSync(tmp, { recursive: true, maxRetries: 5, retryDelay: 200 });
     } catch (cleanup) {
-      const why = error instanceof Error ? error.message : String(error);
-      const left = cleanup instanceof Error ? cleanup.message : String(cleanup);
+      const why = errorMessage(error);
+      const left = errorMessage(cleanup);
 
       throw new Error(`${why}\n(${tmp} could not be removed: ${left}; delete it before the next build)`, { cause: error });
     }

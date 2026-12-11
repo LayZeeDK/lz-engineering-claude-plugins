@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readCaseYaml } from './cases.ts';
-import { isRecord, readJson } from './guards.ts';
+import { errorMessage, isRecord, readJson } from './guards.ts';
 import {
   forwardSlashes,
   scriptOrBinary,
@@ -251,7 +251,7 @@ function graded(run: PlannedRun, normalized: Normalized, projectsDir: string, gr
 
     return { outcome: 'done', result: { ...normalized.result, graded: true, arms: { with: verdicts, without: null } } };
   } catch (error) {
-    return { outcome: 'failed', reason: error instanceof Error ? error.message : String(error) };
+    return { outcome: 'failed', reason: errorMessage(error) };
   }
 }
 
@@ -462,7 +462,7 @@ export async function startSlimRun(run: PlannedRun, ctx: SlimContext): Promise<R
     try {
       runScaffold(scaffold, input.cwd, input.rawDir, process.env);
     } catch (error) {
-      return settleRun(run.runDir, { outcome: 'failed', reason: error instanceof Error ? error.message : String(error) }, null);
+      return settleRun(run.runDir, { outcome: 'failed', reason: errorMessage(error) }, null);
     }
   }
 

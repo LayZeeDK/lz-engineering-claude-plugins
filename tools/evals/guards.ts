@@ -29,13 +29,17 @@ export function assertName(kind: string, value: string, pattern: RegExp = namePa
   return value;
 }
 
+export function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
 export function readJson(path: string): unknown {
   const text = readFileSync(path, 'utf8');
 
   try {
     return JSON.parse(text);
   } catch (error) {
-    throw new Error(`${path} is not valid JSON: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`${path} is not valid JSON: ${errorMessage(error)}`);
   }
 }
 

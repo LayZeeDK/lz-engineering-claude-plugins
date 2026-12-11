@@ -101,6 +101,15 @@ test('every hedge and contrast phrase allows more than one space between its wor
   );
 });
 
+// 50,000 characters with no mark and no contrast word: each clause and sentence reader takes well under a
+// millisecond when it reads from the start of the text, and seconds when it retries from every position.
+test('a long answer with no punctuation is read in linear time', () => {
+  const started = performance.now();
+  const names = affirmed(`${'word '.repeat(10_000)}tddux-red`);
+
+  assert.deepEqual([names, performance.now() - started < 500], [['tddux-red'], true]);
+});
+
 test('a later affirmed occurrence counts at its own position', () => {
   assert.deepEqual(affirmed('Not tddux-tpp. Use tddux-red, then tddux-tpp.'), ['tddux-red', 'tddux-tpp']);
 });

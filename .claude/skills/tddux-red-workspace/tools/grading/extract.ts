@@ -29,11 +29,13 @@ function nameReAll(name: string): RegExp {
 // matches: the text past the last mark before a name, and the text up to the first mark after it.
 const neg = /\b(?:not|no|never|neither|nor|without|isn't|aren't|wasn't|weren't|doesn't|don't|didn't|cannot|n't)\b/i;
 const clauseMark = /[.,;:!?\n]/;
-const throughLastClauseMark = /[\s\S]*[.,;:!?\n]/;
-const throughLastContrast = /[\s\S]*\b(?:but|however|rather|instead|whereas|while|though|although|yet)\b/i;
+// The through-last patterns are anchored at the start: unanchored, a text with no match retries from every position
+// and takes quadratic time.
+const throughLastClauseMark = /^[\s\S]*[.,;:!?\n]/;
+const throughLastContrast = /^[\s\S]*\b(?:but|however|rather|instead|whereas|while|though|although|yet)\b/i;
 const fwdBoundary = /\b(?:and|or|but|however|rather|instead|whereas|while|though|although|yet|because|since|so|plus)\b/i;
 const sentenceMark = /[.!?\n]/;
-const throughLastSentenceMark = /[\s\S]*[.!?\n]/;
+const throughLastSentenceMark = /^[\s\S]*[.!?\n]/;
 const hedge = /\b(?:might|may|could|would)\s+(?:guess|think|assume|suppose|expect|imagine|say|be\s+tempted)\b|\bat\s+first\b|\binitially\b|\bnaively\b|\bon\s+first\s+read\b|\btempting\s+to\s+(?:say|think|guess|assume)\b/i;
 const contrastFwd = /\b(?:but|however|actually|instead|rather|whereas|yet|in\s+fact|really)\b/i;
 

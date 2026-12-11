@@ -137,6 +137,15 @@ test('every hedge and contrast phrase allows more than one space between its wor
   );
 });
 
+// 50,000 characters with no mark and no contrast word: each clause and sentence reader takes well under a
+// millisecond when it reads from the start of the text, and seconds when it retries from every position.
+test("a long answer with no punctuation is read in linear time", () => {
+  const started = performance.now();
+  const destinations = destinationsIn(`${"word ".repeat(10_000)}tddux-red`);
+
+  assert.deepEqual([destinations, performance.now() - started < 500], [["tddux-red"], true]);
+});
+
 test("firstAffirmedIndex throws on a non-global RegExp instead of looping on a negated first match", () => {
   assert.throws(() => firstAffirmedIndex("not x", /x/), { message: "firstAffirmedIndex needs a global RegExp, got /x/" });
 });

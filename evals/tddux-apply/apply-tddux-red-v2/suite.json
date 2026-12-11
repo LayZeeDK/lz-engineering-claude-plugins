@@ -1,0 +1,9 @@
+{
+  "backend": "slim",
+  "heavy": true,
+  "target": "gilded-rose-ts-armed",
+  "allow": "Edit(test/vitest/**) Read({plugin}/**) Bash(npx vitest *) Bash(npx tsc *)",
+  "timeoutMinutes": 20,
+  "skill": "tddux-red",
+  "invokeTwin": "apply-tddux-red-v2-invoke"
+}

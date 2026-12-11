@@ -232,7 +232,7 @@ test('planRuns selects the cases of an old run set by their recorded names and t
   assert.throws(() => plan(repo, setDir), { message: `set: suite ${suite} has no case ${suite}-03` });
 });
 
-test('planRuns spells the cases of a suite of no one skill the old way when its run set was recorded under the old names', () => {
+test('planRuns spells the cases of a suite of no one skill the old way when any cell, suite or case of its run set has an old name', () => {
   const { repo, setDir } = renamedRepo('renamed-advice');
   const caseNames = (): string[] => plan(repo, setDir).map((run) => run.caseInfo.name);
   writeSuites(setDir, [{ suite: 'advice-only', cases: [`advice-only-${oldTpp}`] }]);
@@ -241,6 +241,18 @@ test('planRuns spells the cases of a suite of no one skill the old way when its 
 
   writeSuites(setDir, [{ suite: `doing-${oldRed}`, cases: [`doing-${oldRed}-01`] }, { suite: 'advice-only' }]);
   assert.deepEqual(caseNames(), [`doing-${oldRed}-01`, `advice-only-${oldRed}`, `advice-only-${oldTpp}`]);
+  put(
+    `${setDir}/run-set.json`,
+    JSON.stringify({
+      cells: [
+        { arm: 'head', ref: zeros, models: { [opus]: 1 }, suites: [{ suite: 'advice-only', cases: ['advice-only-tddux-red'] }] },
+        { arm: 'base', ref: zeros, models: { [opus]: 1 }, suites: [{ suite: `doing-${oldRed}`, cases: [`doing-${oldRed}-02`] }] },
+      ],
+    }),
+  );
+  assert.throws(() => plan(repo, setDir), { message: 'set: suite advice-only has no case advice-only-tddux-red' });
+  writeSuites(setDir, [{ suite: 'advice-only', cases: ['advice-only-tddux-red', `advice-only-${oldTpp}`] }]);
+  assert.throws(() => plan(repo, setDir), { message: 'set: suite advice-only has no case advice-only-tddux-red' });
   writeSuites(setDir, [{ suite: 'doing-tddux-red', cases: ['doing-tddux-red-01'] }, { suite: 'advice-only' }]);
   assert.deepEqual(
     plan(repo, setDir).map((run) => [run.caseInfo.name, run.suite.name, run.suite.invokeTwin]),

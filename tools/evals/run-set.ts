@@ -309,9 +309,8 @@ function selected(caseInfo: CaseInfo, select: SuiteSelect): boolean {
 // current names, and each planned run keeps the recorded spelling, which its run folder and recheck key also use.
 export function planRuns(runSet: RunSet, roots: readonly string[]): PlannedRun[] {
   const recheck = readRecheck(runSet.dir);
-  const recordedOld = runSet.cells.some(({ suites }) =>
-    suites.some(({ suite, cases = [] }) => [suite, ...cases].some((name) => currentName(name) !== name)),
-  );
+  const isOld = (name: string): boolean => currentName(name) !== name;
+  const recordedOld = runSet.cells.some(({ suites }) => suites.some(({ suite, cases }) => isOld(suite) || cases?.some(isOld) === true));
   const recorded = (name: string): string => (recordedOld ? oldName(name) : name);
   const plan = runSet.cells.flatMap((entry) =>
     entry.suites.flatMap((select) => {

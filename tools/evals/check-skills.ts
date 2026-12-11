@@ -357,12 +357,11 @@ function checkDoingSkill(repo: string, spec: DoingSkill, graders: ReadonlyMap<st
     problems.push(`${path}: names "${gitUndo[0]}" outside the ban on undoing through git`);
   }
 
-  for (const [index, line] of lines.entries()) {
+  lines.forEach((line, index) => {
     if (line.split(coachSkill).some((part) => /coach/i.test(part))) {
       problems.push(`${path}:${String(index + 1)}: coach outside ${coachSkill}: ${line.trim()}`);
     }
-  }
-
+  });
   const doingStarts = sectionStarts(lines, doingHeading);
   const [doingStart] = doingStarts;
   const [procedureStart] = sectionStarts(lines, procedureHeading);
@@ -456,7 +455,7 @@ function checkCoach(repo: string, problems: string[]): void {
 
   for (const file of treeFiles(repo, `${pluginRoot}/skills/${coachSkill}`)) {
     // latin1 maps each byte to one character, so a byte above 0x7f shows as one.
-    for (const [index, line] of textLines(readFileSync(`${repo}/${file}`).toString('latin1')).entries()) {
+    textLines(readFileSync(`${repo}/${file}`).toString('latin1')).forEach((line, index) => {
       const where = `${file}:${String(index + 1)}`;
 
       if (/[^\x00-\x7f]/.test(line)) {
@@ -476,7 +475,7 @@ function checkCoach(repo: string, problems: string[]): void {
           linked.add(target);
         }
       }
-    }
+    });
   }
 
   // The coach links the doing skills' references in place rather than copying them.

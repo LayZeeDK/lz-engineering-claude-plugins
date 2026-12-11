@@ -82,25 +82,28 @@ function checkFiles(repo: string, problems: string[]): void {
 
   for (const file of listed.sort()) {
     // latin1 maps each byte to one character, so a byte above 0x7f shows as one.
-    for (const [index, line] of readFileSync(`${repo}/${file}`).toString('latin1').split('\n').entries()) {
-      const where = `${file}:${String(index + 1)}`;
+    readFileSync(`${repo}/${file}`)
+      .toString('latin1')
+      .split('\n')
+      .forEach((line, index) => {
+        const where = `${file}:${String(index + 1)}`;
 
-      if (/[^\x00-\x7f]/.test(line)) {
-        problems.push(`${where}: non-ASCII byte`);
-      }
+        if (/[^\x00-\x7f]/.test(line)) {
+          problems.push(`${where}: non-ASCII byte`);
+        }
 
-      if ([...line.matchAll(emailShaped)].some(([token]) => token !== publicContact)) {
-        problems.push(`${where}: an email-shaped token other than the public contact`);
-      }
+        if ([...line.matchAll(emailShaped)].some(([token]) => token !== publicContact)) {
+          problems.push(`${where}: an email-shaped token other than the public contact`);
+        }
 
-      const outside = [...line.matchAll(drivePath)].some(
-        ([path]) => !/^d:\/tmp\//i.test(path.replace(/[\\/]+/g, '/')),
-      );
+        const outside = [...line.matchAll(drivePath)].some(
+          ([path]) => !/^d:\/tmp\//i.test(path.replace(/[\\/]+/g, '/')),
+        );
 
-      if (outside || rootedPath.test(line)) {
-        problems.push(`${where}: absolute path outside D:/tmp/`);
-      }
-    }
+        if (outside || rootedPath.test(line)) {
+          problems.push(`${where}: absolute path outside D:/tmp/`);
+        }
+      });
   }
 }
 

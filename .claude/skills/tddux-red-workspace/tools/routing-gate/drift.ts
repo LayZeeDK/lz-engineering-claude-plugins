@@ -44,10 +44,10 @@ export const omits: Readonly<Record<string, readonly string[]>> = {
   "red-step1": [],
   "tpp-step1": [],
   "refactor-step1": [],
-  "red-narrative": ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself"],
-  "refactor-narrative": ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself"],
-  "tpp-narrative": ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "no-tests", "test-itself"],
-  "laws-classify": ["test-file-code", "no-tests"],
+  "red-narrative": ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself", "stance", "shape", "right-reason"],
+  "refactor-narrative": ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself", "stance", "shape", "right-reason"],
+  "tpp-narrative": ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "no-tests", "test-itself", "stance", "shape", "right-reason"],
+  "laws-classify": ["test-file-code", "no-tests", "stance", "shape", "right-reason"],
 };
 
 export interface ClassOwner {

@@ -4,8 +4,8 @@ import { test } from 'node:test';
 
 import { formatLine } from '../lib/report.ts';
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
-import { buildContext, type GateContext, readContext, textOf } from './context.ts';
-import { type AskClass, askClasses, askClassDrift, classOwner, omits } from './drift.ts';
+import { buildContext, type GateContext, parsedOf, readContext, textOf } from './context.ts';
+import { type AskClass, askClasses, askClassDrift, classMap, classOwner, omits } from './drift.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
 
@@ -57,19 +57,71 @@ const tpp = 'plugins/tddux/skills/tddux-tpp/SKILL.md';
 const red = 'plugins/tddux/skills/tddux-red/SKILL.md';
 const refactor = 'plugins/tddux/skills/tddux-refactor/SKILL.md';
 const laws = 'plugins/tddux/skills/tddux-red/references/three-laws-and-test-selection.md';
-const narrativeOmits = 'pins, clean-up, tidy-test-file, dedupe, just-finished, test-itself';
+const narrativeOmits = 'pins, clean-up, tidy-test-file, dedupe, just-finished, test-itself, stance, shape, right-reason';
 
 test('the real tree prints one passing ask-class drift row per guarded copy', () => {
   assert.deepEqual(lines(realContext()), [
     "[cls-05] ask-class drift -- each copy carries the seam's ask classes, minus its declared omissions",
-    '  [PASS] [cls-05] ask-class drift -- refactor-step1 matches beck-seam -- 16 ask classes, omits []',
+    '  [PASS] [cls-05] ask-class drift -- refactor-step1 matches beck-seam -- 19 ask classes, omits []',
     `  [PASS] [cls-05] ask-class drift -- refactor-narrative matches beck-seam -- 10 ask classes, omits [${narrativeOmits}]`,
-    '  [PASS] [cls-05] ask-class drift -- red-step1 matches beck-seam -- 16 ask classes, omits []',
+    '  [PASS] [cls-05] ask-class drift -- red-step1 matches beck-seam -- 19 ask classes, omits []',
     `  [PASS] [cls-05] ask-class drift -- red-narrative matches beck-seam -- 10 ask classes, omits [${narrativeOmits}]`,
-    '  [PASS] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- 16 ask classes, omits []',
-    '  [PASS] [cls-05] ask-class drift -- tpp-narrative matches beck-seam -- 9 ask classes, omits [pins, clean-up, tidy-test-file, dedupe, just-finished, no-tests, test-itself]',
-    '  [PASS] [cls-05] ask-class drift -- laws-classify matches beck-seam -- 14 ask classes, omits [test-file-code, no-tests]',
+    '  [PASS] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- 19 ask classes, omits []',
+    '  [PASS] [cls-05] ask-class drift -- tpp-narrative matches beck-seam -- 9 ask classes, omits [pins, clean-up, tidy-test-file, dedupe, just-finished, no-tests, test-itself, stance, shape, right-reason]',
+    '  [PASS] [cls-05] ask-class drift -- laws-classify matches beck-seam -- 14 ask classes, omits [test-file-code, no-tests, stance, shape, right-reason]',
     '',
+  ]);
+});
+
+test('the seam and each step-1 table route the stance, shape and right-reason asks to tddux-red at branch (a)', () => {
+  const context = realContext();
+  const owners = ['beck-seam', 'red-step1', 'tpp-step1', 'refactor-step1'].map((surfaceId) => {
+    const surface = context.routerSurfaces.find((s) => s.id === surfaceId);
+
+    assert.ok(surface !== undefined);
+
+    const parsed = parsedOf(context, surface);
+
+    assert.ok(parsed.ok);
+
+    const map = classMap(parsed.branches);
+
+    return ['stance', 'shape', 'right-reason'].map((id) => map.get(id)?.owner);
+  });
+
+  assert.deepEqual(owners, [
+    ['tddux-red', 'tddux-red', 'tddux-red'],
+    ['tddux-red', 'tddux-red', 'tddux-red'],
+    ['tddux-red', 'tddux-red', 'tddux-red'],
+    ['tddux-red', 'tddux-red', 'tddux-red'],
+  ]);
+});
+
+test('removing structure this test from the tpp step-1 table fails only the tpp-step1 row with MISSING shape', () => {
+  const context = realContext();
+  const text = textOf(context, tpp);
+  const edited = text.replace(/structure\s+this\s+test,\s+(?=whether\s+this\s+test\s+will\s+fail)/, '');
+
+  assert.notEqual(edited, text);
+  assert.deepEqual(failures(lines(withText(context, tpp, edited))), [
+    `  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- ${tpp}: MISSING shape (beck-seam #s3 -> tddux-red)`,
+  ]);
+});
+
+test('removing the three asks from the seam fails each step-1 table with EXTRA on all three', () => {
+  const context = editInSection(
+    realContext(),
+    'beck-seam',
+    /\s+how to structure this test, whether this test will fail for the right reason, how to match how the\s+codebase already writes its tests,(?=\s+whether this is a good test)/,
+    '',
+  );
+  const extras = (branchId: string): string =>
+    `EXTRA stance (#${branchId} -> tddux-red); EXTRA shape (#${branchId} -> tddux-red); EXTRA right-reason (#${branchId} -> tddux-red)`;
+
+  assert.deepEqual(failures(lines(context)), [
+    `  [FAIL] [cls-05] ask-class drift -- refactor-step1 matches beck-seam -- ${refactor}: ${extras('1a')}`,
+    `  [FAIL] [cls-05] ask-class drift -- red-step1 matches beck-seam -- ${red}: ${extras('1a')}`,
+    `  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- ${tpp}: ${extras('1a')}`,
   ]);
 });
 
@@ -375,10 +427,10 @@ test('the ask-class registry and the omission lists are pinned', () => {
         'red-step1': [],
         'tpp-step1': [],
         'refactor-step1': [],
-        'red-narrative': ['pins', 'clean-up', 'tidy-test-file', 'dedupe', 'just-finished', 'test-itself'],
-        'refactor-narrative': ['pins', 'clean-up', 'tidy-test-file', 'dedupe', 'just-finished', 'test-itself'],
-        'tpp-narrative': ['pins', 'clean-up', 'tidy-test-file', 'dedupe', 'just-finished', 'no-tests', 'test-itself'],
-        'laws-classify': ['test-file-code', 'no-tests'],
+        'red-narrative': ['pins', 'clean-up', 'tidy-test-file', 'dedupe', 'just-finished', 'test-itself', 'stance', 'shape', 'right-reason'],
+        'refactor-narrative': ['pins', 'clean-up', 'tidy-test-file', 'dedupe', 'just-finished', 'test-itself', 'stance', 'shape', 'right-reason'],
+        'tpp-narrative': ['pins', 'clean-up', 'tidy-test-file', 'dedupe', 'just-finished', 'no-tests', 'test-itself', 'stance', 'shape', 'right-reason'],
+        'laws-classify': ['test-file-code', 'no-tests', 'stance', 'shape', 'right-reason'],
       },
     ],
   );

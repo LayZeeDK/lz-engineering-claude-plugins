@@ -61,6 +61,8 @@ the skill that owns that step; tddux-red and tddux-refactor meet them here only 
 Each of the three beats above has a different owning skill, and a request belongs to the beat it ASKS
 for -- never to the beat the suite happens to be sitting in. Classify the ask, then take the first
 branch that fits. An ask about which test comes next -- what a test should assert, how to name it,
+how to structure this test, whether this test will fail for the right reason, how to match how the
+codebase already writes its tests,
 whether this is a good test, which tests to add to code that already works (each such test is a pin) --
 is the red step, and the red step is tddux-red. An ask to make a failing
 test pass, by picking and applying the next transformation by priority, is the green step, and the

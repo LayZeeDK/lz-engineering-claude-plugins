@@ -30,8 +30,9 @@ and its sibling skill tddux-refactor.
 
 - Doing mode: the request asks for a move on code -- most often what test comes next, which failing
   test to write next, how to shape or name it, whether this is a good test, which tests to add to
-  code that already works, or an ask to add a new behavior, which the red step opens first before the
-  green step takes it. Run the decision
+  code that already works, how to structure this test, whether this test will fail for the right
+  reason, how to match how the codebase already writes its tests, or an ask to add a new behavior,
+  which the red step opens first before the green step takes it. Run the decision
   procedure below; step 1 classifies the ask. When step 1 settles the ask as the red step, pick,
   write and run the next failing (red) test. When it routes the ask to the green step or the refactor
   step instead, hand the request to that sibling skill: load it and follow it. When it finds no skill in the loop owns the
@@ -168,6 +169,8 @@ reference leaf that carries the detail; do not restate a leaf's content here.
    answer rather than routed as a second hop. A request for a behavior that names both its test and
    its implementation is one ask, branch (c), and runs tddux-red's loop.
    a. Asking which test to write next -- what test comes next, what a test should assert, how to
+      structure this test, whether this test will fail for the right reason, how to match how the
+      codebase already writes its tests, how to
       name it, whether this is a good test, or which tests to add to code that already works (each
       such test is a pin): that is the red step, and the red step is tddux-red.
    b. Asking to make a failing test pass -- which minimal change turns this red test green: that

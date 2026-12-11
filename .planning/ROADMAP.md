@@ -306,7 +306,17 @@ Plans:
   4. Branch (a) of the three tddux-red step-1 tables routes the stance, test-shape and right-reason asks; the three probe asks are routing-gate corpus cases that turn the gate red when the new wording is removed, and each has a routing eval prompt (RED-01, Lars 2026-12-10).
   5. Any new guard code sits inside a mutation config, and every mutation config (`tools/evals` and both workspaces, production and test code) reads 100 in CI on the phase's last commit, so the milestone ends at 100.
 
-**Plans**: TBD
+**Plans:** 3 plans
+
+Plans:
+**Wave 1**
+- [ ] 28-01-PLAN.md -- SRC-02: an ask-class drift rule in the routing gate checks the seven routing copies against the seam source; the seam's one semicolon sentence split (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 28-02-PLAN.md -- RED-01: the three asks in branch (a) of the three step-1 tables, the seam and red's Doing bullet; corpus cases c11-c13 with removal controls; generated routing eval prompts; forced CI at 100 (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 28-03-PLAN.md -- RED-01: the paid eval proposal for Lars (not run) and the phase's no-description-change, no-paid-run evidence (wave 3)
 
 ## Progress
 
@@ -318,7 +328,7 @@ Plans:
 | 25. Red workspace port and routing gate | tddux@0.1.1 | 7/7 | Complete | 2026-12-10 |
 | 26. Refactor workspace port | tddux@0.1.1 | 18/18 | Complete | 2026-12-11 |
 | 27. Eval harness and security debt | tddux@0.1.1 | 13/13 | Complete | 2026-12-11 |
-| 28. One source for the step-ownership paragraph | tddux@0.1.1 | 0/0 | Not started | - |
+| 28. One source for the step-ownership paragraph | tddux@0.1.1 | 0/3 | Planned | - |
 
 ## Backlog
 

@@ -523,10 +523,15 @@ test('writeResult renames a finished temp file into result.json', () => {
   writeResult(runDir, result);
 
   assert.deepEqual([existsSync(`${runDir}/result.json`), existsSync(`${runDir}/result.json.tmp`)], [true, false]);
-  assert.deepEqual(JSON.parse(readFileSync(`${runDir}/result.json`, 'utf8')), result);
+  const written: unknown = JSON.parse(readFileSync(`${runDir}/result.json`, 'utf8'));
+
+  assert.deepEqual(written, result);
 
   assert.throws(() => writeResult(runDir, { ...result, costUsd: 9 }), /already has a result/);
-  assert.deepEqual(JSON.parse(readFileSync(`${runDir}/result.json`, 'utf8')), result);
+
+  const kept: unknown = JSON.parse(readFileSync(`${runDir}/result.json`, 'utf8'));
+
+  assert.deepEqual(kept, result);
 });
 
 test('setAside moves each path into the first free set-aside-<n>, keeping its place below the root', () => {

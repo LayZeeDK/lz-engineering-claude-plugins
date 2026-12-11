@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
 import { evalRepo } from './cases.ts';
+import { isRecord, requireRecord } from './guards.ts';
 
 const repo = evalRepo(process.env);
 const skills = join(repo, 'plugins', 'tddux', 'skills');
@@ -48,14 +49,26 @@ test('docs and manifests name tddux-coach', () => {
   assert.ok(count(folded('README.md'), 'tddux-coach') >= 4);
   assert.ok(count(folded('plugins/tddux/README.md'), 'tddux-coach') >= 1);
 
-  const pluginDescription = JSON.parse(folded('plugins/tddux/.claude-plugin/plugin.json')).description;
-  const entry = JSON.parse(folded('.claude-plugin/marketplace.json')).plugins.find(
-    (plugin: { name: string }) => plugin.name === 'tddux',
-  );
+  const pluginFile = 'plugins/tddux/.claude-plugin/plugin.json';
+  const marketplaceFile = '.claude-plugin/marketplace.json';
+  const plugin = requireRecord(JSON.parse(folded(pluginFile)), pluginFile);
+  const plugins = requireRecord(JSON.parse(folded(marketplaceFile)), marketplaceFile)['plugins'];
 
-  for (const description of [pluginDescription, entry.description]) {
-    assert.ok(description.includes('tddux-coach'));
-  }
+  assert.ok(Array.isArray(plugins), `${marketplaceFile} plugins is not an array`);
+
+  const entry: unknown = plugins.find((item: unknown) => isRecord(item) && item['name'] === 'tddux');
+
+  assert.ok(isRecord(entry), `${marketplaceFile} has no tddux plugin`);
+
+  [
+    { file: pluginFile, manifest: plugin },
+    { file: marketplaceFile, manifest: entry },
+  ].forEach(({ file, manifest }) => {
+    const description = manifest['description'];
+
+    assert.ok(typeof description === 'string', `${file} has no string description`);
+    assert.ok(description.includes('tddux-coach'), `${file} description does not name tddux-coach`);
+  });
 });
 
 muirTestEach(['README.md', 'plugins/tddux/README.md', 'plugins/tddux/.claude-plugin/plugin.json', '.claude-plugin/marketplace.json'])(

@@ -8,6 +8,7 @@ import { after, test } from 'node:test';
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
 import { evalRepo } from './cases.ts';
+import { requireRecord } from './guards.ts';
 import { git } from './stage.ts';
 import { assertBelowRuns, buildTemplate, cleanEnv, copyTemplate, npmCliPath, readTemplates, templateDir, withLocalBin, type Recipe, type Toolchain } from './templates.ts';
 
@@ -564,12 +565,14 @@ test('an npm recipe drops the pnpm files and has package scripts call npm run wh
   const kept = buildTemplate(f.repo, f.slimRoot, f.clones, 'kept', fakeNpmBuild({ steps: [] }));
 
   assert.deepEqual([existsSync(`${npm}/pnpm-lock.yaml`), existsSync(`${npm}/pnpm-workspace.yaml`)], [false, false]);
-  assert.deepEqual(JSON.parse(readFileSync(`${npm}/package.json`, 'utf8')), {
+  const npmManifest: unknown = JSON.parse(readFileSync(`${npm}/package.json`, 'utf8'));
+
+  assert.deepEqual(npmManifest, {
     name: 'kata',
     scripts: { lint: 'oxlint .', test: 'npm run lint && npm run typecheck && vitest run', bench: 'pnpm --expose-gc node ./b.ts' },
   });
   assert.equal(git(npm, ['status', '--porcelain']), '');
-  assert.deepEqual([existsSync(`${kept}/pnpm-lock.yaml`), JSON.parse(readFileSync(`${kept}/package.json`, 'utf8')).scripts], [true, scripts]);
+  assert.deepEqual([existsSync(`${kept}/pnpm-lock.yaml`), requireRecord(JSON.parse(readFileSync(`${kept}/package.json`, 'utf8')), 'kept package.json')['scripts']], [true, scripts]);
 
   put(`${f.repo}/evals/tddux-apply/templates.json`, JSON.stringify({ bad: committedLock(f.commit, { npm: 'yes' }) }));
   assert.throws(() => readTemplates(f.repo), /templates\.json bad npm must be true/);
@@ -692,13 +695,14 @@ test('a built template is rebuilt when its marker records another recipe, and re
   const calls: Calls = { installs: 0, vitest: [] };
   const dir = buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain(calls));
   const marker = `${dir}/.git/template.json`;
-  const written = JSON.parse(readFileSync(marker, 'utf8'));
+  const written = requireRecord(JSON.parse(readFileSync(marker, 'utf8')), 'template marker');
+  const writtenRecipe = requireRecord(written['recipe'], 'template marker recipe');
 
   writeFileSync(marker, JSON.stringify({ ...written, overlayTrees: undefined }));
   buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain(calls));
   assert.equal(calls.installs, 1);
 
-  writeFileSync(marker, JSON.stringify({ ...written, recipe: { ...written.recipe, red: { spec: 'x' } } }));
+  writeFileSync(marker, JSON.stringify({ ...written, recipe: { ...writtenRecipe, red: { spec: 'x' } } }));
   buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain(calls));
   assert.equal(calls.installs, 2);
 });
@@ -835,7 +839,9 @@ test('an npm recipe whose project has no pnpm files builds, and one whose packag
   });
   commitLockfile(plain);
   const dir = buildTemplate(plain.repo, plain.slimRoot, plain.clones, 'npm', fakeNpmBuild({ steps: [] }));
-  assert.deepEqual(JSON.parse(readFileSync(`${dir}/package.json`, 'utf8')), { name: 'kata' });
+  const kata: unknown = JSON.parse(readFileSync(`${dir}/package.json`, 'utf8'));
+
+  assert.deepEqual(kata, { name: 'kata' });
 
   const listed = fixture('npm-array', (commit) => ({ npm: committedLock(commit, { npm: true }) }), (clone) => {
     put(`${clone}/package.json`, '[]\n');

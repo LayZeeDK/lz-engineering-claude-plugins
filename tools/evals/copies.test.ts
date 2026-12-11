@@ -246,7 +246,11 @@ function packageFindings(manifests: readonly Manifest[]): string[] {
 }
 
 test('the three package.json files share engines.node and the versions of their shared devDependencies', () => {
-  const manifests = [red, refactor, 'tools/evals'].map((tree) => ({ tree, json: JSON.parse(read(`${tree}/package.json`)) }));
+  const manifests = [red, refactor, 'tools/evals'].map((tree): Manifest => {
+    const json: unknown = JSON.parse(read(`${tree}/package.json`));
+
+    return { tree, json };
+  });
 
   assert.deepEqual(packageFindings(manifests), []);
 });

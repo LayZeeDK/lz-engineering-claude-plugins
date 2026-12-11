@@ -473,11 +473,16 @@ function assertLinkInside(dir: string, root: string, link: string): void {
   if (resolved !== root && !resolved.startsWith(`${root}${sep}`)) {
     throw new Error(`${link} links to ${target}, outside the template ${dir}; refusing to copy it`);
   }
+
+  // cpSync follows links, so it would copy a folder holding the link into itself until the path is too long.
+  if (`${realpathSync.native(dirname(path))}${sep}`.startsWith(`${resolved}${sep}`)) {
+    throw new Error(`${link} links to ${target}, a folder that holds the link; refusing to copy it`);
+  }
 }
 
-// Every link in the template must resolve to the template folder or below it. The walk enters only real folders,
-// never a link, so a link loop cannot hold it up.
-export function assertLinksInside(dir: string): void {
+// Every link in the template must resolve below the template folder, outside the folders that hold it. The walk
+// enters only real folders, never a link, so a link loop cannot hold it up.
+function assertLinksInside(dir: string): void {
   const root = realpathSync.native(dir);
   const visit = (folder: string): void => {
     readdirSync(join(dir, folder), { withFileTypes: true }).forEach((entry) => {
@@ -495,8 +500,8 @@ export function assertLinksInside(dir: string): void {
 }
 
 // A real copy of every file, with links inside the template followed, so a run's node_modules goes with its run
-// folder. A link outside the template, or one that does not resolve, is refused before anything is copied, so the
-// session can reach neither the template, the clone, nor anything outside them.
+// folder. A link outside the template, to a folder that holds it, or one that does not resolve, is refused before
+// anything is copied, so the session can reach neither the template, the clone, nor anything outside them.
 export function copyTemplate(dir: string, cwd: string, slimRoot: string): void {
   assertBelowRuns(slimRoot, cwd, 'fill');
 

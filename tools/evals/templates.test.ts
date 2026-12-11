@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test, type TestContext } from 'node:test';
 
-import { muirTestEach } from '@muirjs/madrox-node-test';
+import { muirTestEach, muirTestFor } from '@muirjs/madrox-node-test';
 import { z } from 'zod';
 
 import { evalRepo } from './cases.ts';
@@ -13,7 +13,6 @@ import { errorMessage, parseValue, readJson } from './guards.ts';
 import { git } from './stage.ts';
 import {
   assertBelowRuns,
-  assertLinksInside,
   buildTemplate,
   cleanEnv,
   copyTemplate,
@@ -961,11 +960,31 @@ test('copyTemplate names an outside link by its real path, not through an inside
   }
 });
 
-test('the link walk accepts a link to the template folder itself and never enters a link, so a loop ends', (t) => {
-  const k = linkKata('loop');
+function loopMessage(k: LinkKata, link: string): string {
+  return `${link} links to ${readlinkSync(`${k.dir}/${link}`)}, a folder that holds the link; refusing to copy it`;
+}
 
-  if (linkOrSkip(t, k.dir, `${k.dir}/root`, 'junction') && linkOrSkip(t, `${k.dir}/src`, `${k.dir}/src/again`, 'junction')) {
-    assert.doesNotThrow(() => assertLinksInside(k.dir));
+muirTestFor([
+  { what: 'the template folder itself', link: 'root', target: '' },
+  { what: 'the folder it sits in', link: 'src/again', target: 'src' },
+  { what: 'a folder two levels above it', link: 'src/deep/up', target: 'src' },
+] as const)('copyTemplate refuses a link to $what, which the copy would follow without end, and copies nothing', ({ link, target }, t) => {
+  const k = linkKata(`loop-${link.replaceAll('/', '-')}`);
+
+  if (linkOrSkip(t, join(k.dir, target), `${k.dir}/${link}`, 'junction')) {
+    assert.throws(() => copyTemplate(k.dir, k.cwd, k.slimRoot), { message: loopMessage(k, link) });
+    assert.equal(existsSync(k.cwd), false);
+  }
+});
+
+test('copyTemplate copies a link to a folder beside its own whose name starts with that folder name', (t) => {
+  const k = linkKata('loop-prefix');
+  put(`${k.dir}/sr/b.txt`, 'b\n');
+
+  if (linkOrSkip(t, `${k.dir}/sr`, `${k.dir}/src/near`, 'junction')) {
+    copyTemplate(k.dir, k.cwd, k.slimRoot);
+
+    assert.equal(readFileSync(`${k.cwd}/src/near/b.txt`, 'utf8'), 'b\n');
   }
 });
 

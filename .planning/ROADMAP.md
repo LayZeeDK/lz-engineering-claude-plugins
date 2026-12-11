@@ -244,7 +244,7 @@ Plans:
 **Requirements**: HRN-01, HRN-02, HRN-03, HRN-04, HRN-05, HRN-06, HRN-07, SEC-01, SEC-02, SEC-03
 **Success Criteria** (what must be TRUE):
 
-  1. `tools/evals` has the deferred maintainability changes (spawn code out of `run-set.ts`, a backend table, one `errorMessage`, `listSuites`, reuse of `git()` and `isStubBinary`, the `slimRoot` guard, `isMain` in `stubs.ts`, `for...of` style, `mutate` and `seen` kept in step), and the Evals mutation CI workflow still reports 100 for both `tools/evals` configs.
+  1. `tools/evals` has the deferred maintainability changes (spawn code out of `run-set.ts`, a backend table, one `errorMessage`, `listSuites`, reuse of `git()` and `isStubBinary`, the `slimRoot` guard, `isMain` in `stubs.ts`, `mutate` and `seen` kept in step; `for...of` style declined under Lars's Array-methods rule), and the Evals mutation CI workflow still reports 100 for both `tools/evals` configs.
   2. Two checkouts running the same run set at once write to different slim run folders, two stages racing on the same ref keep the first copy instead of failing, and test code parses JSON through a runtime check, never by declaring its type.
   3. The eval CLI reads a run set recorded under the pre-rename lz-tdd suite and skill names instead of failing to find its suite.
   4. Apply suites grant the session under test only the edits and commands its task needs, in a new suite version, and the suite versions behind runs already measured keep their recorded inputs.
@@ -258,7 +258,7 @@ Plans:
 - [ ] 27-01-PLAN.md -- HRN-01: a test keeps every Evals mutation row's `mutate` and `seen` in step with the workflow; check-script spacing (wave 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 27-02-PLAN.md -- HRN-01: one `errorMessage`, check-names reuses `gitIn`, `isStubBinary` in the lock mode, `isMain` in `stubs.ts`, `for...of` style (wave 2)
+- [ ] 27-02-PLAN.md -- HRN-01: one `errorMessage`, check-names reuses `gitIn`, `isStubBinary` in the lock mode, `isMain` in `stubs.ts` (wave 2; its `for...of` commit reverted in d11c1341)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 27-03-PLAN.md -- HRN-01: one `listSuites` for both checkers; a backend table in `eval.ts` (wave 3)

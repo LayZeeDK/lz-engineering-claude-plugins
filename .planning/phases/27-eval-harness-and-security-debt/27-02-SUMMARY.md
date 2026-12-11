@@ -94,6 +94,10 @@ status: complete
 `gitIn`, `lockMode` asks `isStubBinary`, stubs.ts runs its entry under `isMain`, and the six `forEach` callbacks are
 `for...of` loops. Behaviour is the same apart from two stated edge cases.**
 
+**Update (orchestrator, 2026-12-11):** the `for...of` commit 0f37d2aa was reverted in d11c1341. Lars's standing rule
+(2026-10-27) prefers the Array methods over loops outside performance-critical code, so review item Q10 is declined
+and the six `forEach` calls stay. The rest of this summary describes the plan as executed before the revert.
+
 ## Performance
 
 - **Duration:** about 41 min (04:17Z to 04:58Z), roughly 25 min of it the CI round

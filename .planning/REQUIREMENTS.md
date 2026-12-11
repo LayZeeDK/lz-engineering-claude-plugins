@@ -50,7 +50,9 @@ ruling (STATE.md, 2026-12-09).
 
 - [ ] **HRN-01**: `tools/evals` takes the deferred maintainability changes (spawn code out of `run-set.ts`, a backend
   table, one `errorMessage`, `listSuites`, reuse of `git()` and `isStubBinary`, the `slimRoot` guard, `isMain` in
-  `stubs.ts`, `for...of` style, `mutate` and `seen` kept in step) with mutation score 100 kept [Q1-Q7, Q9, Q10, Q12]
+  `stubs.ts`, `mutate` and `seen` kept in step) with mutation score 100 kept [Q1-Q7, Q9, Q12]. Q10 (`for...of`
+  style) is declined: Lars's standing rule, 2026-10-27, "I prefer (always use) functional JavaScript APIs like the
+  Array extension methods over loops" outside performance-critical code (Claude's call, 2026-12-11; d11c1341)
 - [ ] **HRN-02**: Two checkouts running the same run set at once write to different slim run folders [F2]
 - [ ] **HRN-03**: Staging keeps the first copy when two stages race on the same ref, as `buildCaseTarget` does, instead
   of failing [F3, O1]
@@ -61,7 +63,7 @@ ruling (STATE.md, 2026-12-09).
   the committed suites differ (Lars, 2026-12-10: "2: OK")
 - [ ] **HRN-07**: every JSON parse site in `tools/evals`, harness and test code, narrows through Zod schemas instead of
   hand-written checks, and the hand-written checks Zod replaces are deleted (Lars, 2026-12-11: "1: I want in in a plan
-  after 27-12"). Two exceptions keep `JSON.parse`: `stryker.base.ts`, which stays byte-identical to its two workspace
+  after 27-12"). Two exceptions keep `JSON.parse`: `stryker.base.ts`, which its drift guard keeps in step with its two workspace
   copies that have no Zod, and `check-skills.test.ts`, which parses invalid text only for the runtime's error message
 
 ### Security (SEC)

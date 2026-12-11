@@ -32,17 +32,20 @@ test('spawnLogged stops a timed-out child that ignores a polite stop request', a
   assert.deepEqual([spawned.timedOut, Date.now() - started < 15_000], [true, true]);
 });
 
+// The grandchild marks its start at once and its survival 5 s later. Stopped at 2.5 s and checked 5.5 s after that, a
+// grandchild that started before the stop would have marked its survival by the check.
 test('spawnLogged stops the timed-out child together with the processes it started', async () => {
+  const started = `${root}/spawn-tree/grandchild-started`;
   const marker = `${root}/spawn-tree/grandchild-ran`;
-  const grandchild = `setTimeout(() => require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'x'), 3000)`;
+  const grandchild = `const fs = require('node:fs'); fs.writeFileSync(${JSON.stringify(started)}, 'x'); setTimeout(() => fs.writeFileSync(${JSON.stringify(marker)}, 'x'), 5000)`;
   // Detached on Windows, where Node.js would otherwise end it with its parent; claude.exe's own children need not be.
   const detached = process.platform === 'win32';
   const child = `require('node:child_process').spawn(process.execPath, ['-e', ${JSON.stringify(grandchild)}], { stdio: 'ignore', detached: ${String(detached)} }); setTimeout(() => {}, 20000);`;
 
-  await spawnLogged({ file: process.execPath, prefix: ['-e', child] }, [], `${root}/spawn-tree`, 'tree', 1000);
-  await new Promise((wait) => setTimeout(wait, 4500));
+  await spawnLogged({ file: process.execPath, prefix: ['-e', child] }, [], `${root}/spawn-tree`, 'tree', 2500);
+  await new Promise((wait) => setTimeout(wait, 5500));
 
-  assert.equal(existsSync(marker), false);
+  assert.deepEqual([existsSync(started), existsSync(marker)], [true, false]);
 });
 
 function recordedKillTree(pid: number | undefined, platform: NodeJS.Platform): { runs: unknown[]; kills: unknown[] } {

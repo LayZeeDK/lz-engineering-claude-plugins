@@ -113,11 +113,19 @@ function usageError(message: string): number {
 }
 
 export function main(argv: readonly string[]): number {
-  const suite = loadSuite(path.resolve(argVal(argv, '--suite', here)));
   const args = parseArgs(argv);
 
   if ('error' in args) {
     return usageError(args.error);
+  }
+
+  const suiteDir = path.resolve(argVal(argv, '--suite', here));
+  let suite: Suite;
+
+  try {
+    suite = loadSuite(suiteDir);
+  } catch (error) {
+    return usageError(`cannot load suite ${suiteDir}: ${String(error)}`);
   }
 
   if (args.report) {

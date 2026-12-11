@@ -70,7 +70,7 @@ test('every flag lands in its field', () => {
 
 test('--runs N adds the run indices 1..N after any --run', () => {
   assert.deepEqual(parseArgs(['--run', '4', '--runs', '3']), { ...defaults, runs: [4, 1, 2, 3] });
-  assert.deepEqual(parseArgs(['--runs', '0']), defaults);
+  assert.deepEqual(parseArgs(['--runs', '1']), defaults);
 });
 
 test('every arm and every group parses into a valid line', () => {
@@ -93,9 +93,7 @@ test('each argument error returns its message instead of throwing', () => {
   const cases: readonly (readonly [readonly string[], string])[] = [
     [['--bogus'], 'unknown arg: --bogus'],
     [['--mode', 'write'], '--mode must be recommend|apply, got write'],
-    [['--mode'], '--mode must be recommend|apply, got undefined'],
     [['--arm', 'bogus_arm'], 'unknown arm: bogus_arm'],
-    [['--arm'], 'unknown arm: undefined'],
     // An inherited property of the table is not an arm.
     [['--arm', 'toString'], 'unknown arm: toString'],
     [['--arm', 'hasOwnProperty'], 'unknown arm: hasOwnProperty'],
@@ -105,7 +103,9 @@ test('each argument error returns its message instead of throwing', () => {
     ],
     [['--run', '0'], '--run/--runs indices must be positive integers, got 0'],
     [['--run', '1', '--run', '1.5'], '--run/--runs indices must be positive integers, got 1, 1.5'],
-    [['--run'], '--run/--runs indices must be positive integers, got NaN'],
+    [['--runs', 'abc'], '--runs must be a positive integer, got abc'],
+    [['--runs', '0'], '--runs must be a positive integer, got 0'],
+    [['--runs', '2.5'], '--runs must be a positive integer, got 2.5'],
   ];
 
   cases.forEach(([argv, error]) => {
@@ -113,15 +113,19 @@ test('each argument error returns its message instead of throwing', () => {
   });
 });
 
+test('a value flag at the end, before another flag or given an empty value is an error, never a fallback', () => {
+  ['--mode', '--arm', '--prompt', '--run', '--runs', '--cwd', '--suite'].forEach((flag) => {
+    assert.deepEqual(parseArgs([flag]), { error: `${flag} needs a value` }, flag);
+    assert.deepEqual(parseArgs([flag, '--dry-run']), { error: `${flag} needs a value` }, `${flag} --dry-run`);
+    assert.deepEqual(parseArgs([flag, '']), { error: `${flag} needs a value` }, `${flag} ''`);
+  });
+  assert.deepEqual(parseArgs(['--arm', 'both', '--runs', '--dry-run']), { error: '--runs needs a value' });
+});
+
 test('an arm or group with no code-review arm needs no --synthetic-base', () => {
   [...armNames.filter((name) => name !== 'code_review'), ...groupNames].forEach((token) => {
     assert.equal('error' in parseArgs(['--arm', token]), false, token);
   });
-});
-
-test('--prompt and --cwd without a value fall back to an empty name and no cwd', () => {
-  assert.deepEqual(parseArgs(['--prompt']), { ...defaults, prompts: [''] });
-  assert.deepEqual(parseArgs(['--cwd']), defaults);
 });
 
 test('argVal reads the value after a flag, or the default when it is absent or empty', () => {

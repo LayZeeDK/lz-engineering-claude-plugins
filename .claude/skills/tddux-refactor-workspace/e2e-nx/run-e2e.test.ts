@@ -282,6 +282,9 @@ test('each argument error exits 2 with its message and the usage line before any
     [['--mode', 'write'], '--mode must be recommend|apply, got write'],
     [['--arm', 'code_review'], '--arm code_review requires --synthetic-base (code-review needs a synthetic empty-root diff baseline as its fixed point)'],
     [['--run', '0'], '--run/--runs indices must be positive integers, got 0'],
+    [['--runs', 'abc'], '--runs must be a positive integer, got abc'],
+    [['--arm', 'both', '--runs', '--dry-run'], '--runs needs a value'],
+    [['--cwd'], '--cwd needs a value'],
     [['--mode', 'apply'], 'apply mode requires --cwd pointing at a THROWAWAY branch checkout of nx (never the pristine tree)'],
     [['--prompt', 'p9'], 'no prompts matched: p9'],
     [['--prompt', 'p8', '--prompt', 'p9'], 'no prompts matched: p8, p9'],
@@ -290,6 +293,19 @@ test('each argument error exits 2 with its message and the usage line before any
   cases.forEach(([argv, message]) => {
     assert.deepEqual(runArgumentError(argv), { status: 2, stdout: '', stderr: `${message}\n${usageLine()}\n` }, argv.join(' '));
   });
+});
+
+test('a --suite folder that does not exist, or a bare --suite, exits 2 with the usage line before any session starts', () => {
+  const { dir, claudeBin } = sentinel();
+  const missing = join(dir, 'no-such-suite');
+  const result = runRunner(['--suite', missing], childEnv(dir, claudeBin));
+
+  assert.equal(result.status, 2, result.stderr);
+  assert.equal(result.stdout, '');
+  assert.ok(result.stderr.startsWith(`cannot load suite ${missing}: Error: `), result.stderr);
+  assert.ok(result.stderr.endsWith(`\n${usageLine()}\n`), result.stderr);
+  assert.ok(!result.stderr.includes('spawn error'), result.stderr);
+  assert.deepEqual(runRunner(['--suite'], childEnv(dir, claudeBin)), { status: 2, stdout: '', stderr: `--suite needs a value\n${usageLine()}\n` });
 });
 
 test('apply mode with no code prompt exits 2 after naming the skipped prompts', () => {

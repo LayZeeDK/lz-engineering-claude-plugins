@@ -28,8 +28,8 @@ export function usageLine(): string {
   );
 }
 
-// --suite <dir> selects the suite (default: the runner's own dir = the nx suite). Scanned from argv
-// before parseArgs, so the suite loads before any flag is parsed, as it always has.
+// --suite <dir> selects the suite (default: the runner's own dir = the nx suite). Read from argv after parseArgs
+// has accepted the line, so the suite loads only for a valid command.
 export function argVal(argv: readonly string[], flag: string, def: string): string {
   const i = argv.indexOf(flag);
   const value = i >= 0 ? argv[i + 1] : undefined;
@@ -41,7 +41,21 @@ function isMode(value: unknown): value is Mode {
   return value === 'recommend' || value === 'apply';
 }
 
+const valueFlags: readonly string[] = ['--mode', '--arm', '--prompt', '--run', '--runs', '--cwd', '--suite'];
+
 export function parseArgs(argv: readonly string[]): Args | ArgsError {
+  // A value flag with nothing after it, an empty value or another flag next has no value; read as one,
+  // `--runs --dry-run` would take --dry-run as the count and start paid sessions.
+  const bare = argv.find((a, i) => {
+    const next = argv[i + 1];
+
+    return valueFlags.includes(a) && (!next || next.startsWith('--'));
+  });
+
+  if (bare !== undefined) {
+    return { error: `${bare} needs a value` };
+  }
+
   let mode: string | undefined = 'recommend';
   let arm = 'with_skill';
   let dryRun = false;
@@ -68,20 +82,25 @@ export function parseArgs(argv: readonly string[]): Args | ArgsError {
     } else if (a === '--arm') {
       arm = String(argv[++i]);
     } else if (a === '--prompt') {
-      prompts.push(argv[++i] ?? '');
+      prompts.push(String(argv[++i]));
     } else if (a === '--run') {
       runs.push(Number(argv[++i]));
     } else if (a === '--runs') {
       // --runs N is shorthand for run indices 1..N
-      const n = Number(argv[++i]);
+      const value = String(argv[++i]);
+      const n = Number(value);
+
+      if (!Number.isInteger(n) || n < 1) {
+        return { error: `--runs must be a positive integer, got ${value}` };
+      }
 
       for (let k = 1; k <= n; k++) {
         runs.push(k);
       }
     } else if (a === '--cwd') {
-      cwd = argv[++i] ?? null;
+      cwd = String(argv[++i]);
     } else if (a === '--suite') {
-      // consumed before parsing via argVal; accept it here too
+      // read after parsing via argVal; accept it here too
       i++;
     } else {
       return { error: `unknown arg: ${String(a)}` };

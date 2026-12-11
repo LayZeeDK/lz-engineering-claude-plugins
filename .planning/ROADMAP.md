@@ -251,7 +251,44 @@ Plans:
   5. Copying a kata template refuses a link that points outside the kata, and the workspace CI jobs install dependencies with `--ignore-scripts` and still pass.
   6. `port-cases.ts` regenerates the committed trigger and routing suites byte for byte, Phase 23-11's boundary cases and coach flips included, and a test fails when its output and the committed suites differ.
 
-**Plans**: TBD
+**Plans:** 12 plans
+
+Plans:
+**Wave 1**
+- [ ] 27-01-PLAN.md -- HRN-01: a test keeps every Evals mutation row's `mutate` and `seen` in step with the workflow; check-script spacing (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 27-02-PLAN.md -- HRN-01: one `errorMessage`, check-names reuses `gitIn`, `isStubBinary` in the lock mode, `isMain` in `stubs.ts`, `for...of` style (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 27-03-PLAN.md -- HRN-01: one `listSuites` for both checkers; a backend table in `eval.ts` (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 27-04-PLAN.md -- HRN-01: one runs-root guard for the slim folder delete and the template fill (wave 4)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 27-05-PLAN.md -- HRN-01: spawn code out of `run-set.ts` into `spawn.ts`, its tests beside it, mutation row updated (wave 5)
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 27-06-PLAN.md -- HRN-02, HRN-03: the slim run folder keyed by checkout with resume in the recorded folder; a lost stage race keeps the first copy (wave 6)
+
+**Wave 7** *(blocked on Wave 6 completion)*
+- [ ] 27-07-PLAN.md -- HRN-04: test code narrows parsed JSON through runtime checks (wave 7)
+
+**Wave 8** *(blocked on Wave 7 completion)*
+- [ ] 27-08-PLAN.md -- HRN-05: run sets recorded under the pre-rename names plan and aggregate through one alias table (wave 8)
+
+**Wave 9** *(blocked on Wave 8 completion)*
+- [ ] 27-09-PLAN.md -- HRN-06: `port-cases.ts` regenerates the committed suites byte for byte, with a drift test (wave 9)
+
+**Wave 10** *(blocked on Wave 9 completion)*
+- [ ] 27-10-PLAN.md -- SEC-01: scoped session grants in new `-v2` apply suites; earlier versions pinned by hash (wave 10)
+
+**Wave 11** *(blocked on Wave 10 completion)*
+- [ ] 27-11-PLAN.md -- SEC-02: copying a kata template refuses a link that points outside it (wave 11)
+
+**Wave 12** *(blocked on Wave 11 completion)*
+- [ ] 27-12-PLAN.md -- SEC-03: every CI `npm ci` runs with `--ignore-scripts`, guarded by the identity test (wave 12)
 
 ### Phase 28: One source for the step-ownership paragraph
 

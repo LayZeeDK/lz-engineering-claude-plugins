@@ -10,7 +10,7 @@ import { muirTestEach } from '@muirjs/madrox-node-test';
 
 import { evalRepo } from './cases.ts';
 import { readGraders } from './grade.ts';
-import { routingCases, routingSettings, skills, triggerCases, triggerSettings, triggerSpec, writeSuite, type PortedCase } from './port-cases.ts';
+import { portedTriggerCases, routingCases, routingSettings, skills, triggerCases, triggerSettings, triggerSpec, writeSuite, type PortedCase } from './port-cases.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-port-')).replaceAll('\\', '/');
 
@@ -437,21 +437,105 @@ test('the command line writes the four suites under the repository its environme
   const fixture = recordsCopy();
   const run = generator(fixture);
   const expected = `${root}/expected-${String(count)}`;
-  const counts: string[] = [];
-
-  for (const skill of skills) {
-    const cases = triggerCases(fixture, skill);
-    writeSuite(`${expected}/trigger-${skill}`, { backend: 'plugin-eval', ablation: 'none', skill }, cases, triggerSettings);
-    counts.push(`trigger-${skill}: ${String(cases.length)} cases\n`);
-  }
-
-  const routing = routingCases(fixture);
-  writeSuite(`${expected}/routing`, { backend: 'plugin-eval', ablation: 'none', skill: null }, routing, routingSettings);
-  counts.push(`routing: ${String(routing.length)} cases\n`);
+  const counts = [...skills.map((skill) => `trigger-${skill}`), 'routing'].map(
+    (suite) => `${suite}: ${String(writeAsCommandLine(fixture, `${expected}/${suite}`, suite))} cases\n`,
+  );
 
   assert.deepEqual(run, { status: 0, stdout: counts.join(''), stderr: '' });
+  assert.equal(run.stdout.split('\n').filter((line) => /^trigger-tddux-re/.test(line)).join(', '), 'trigger-tddux-red: 41 cases, trigger-tddux-refactor: 34 cases');
   assert.deepEqual(files(`${fixture}/evals/tddux`), files(expected));
 });
+
+test('a coach flip whose query the sets no longer hold throws naming the query', () => {
+  const fixture = recordsCopy();
+  const query = 'what does Replace Conditional with Polymorphism mean, and how is it different from just tidying a switch in place?';
+  const forward = `${fixture}/.claude/skills/tddux-refactor-workspace/evals/trigger-eval.json`;
+  const kept: unknown = JSON.parse(readFileSync(forward, 'utf8'));
+  writeFileSync(forward, JSON.stringify(Array.isArray(kept) ? kept.filter((entry: unknown) => !JSON.stringify(entry).includes(query)) : kept));
+
+  assert.throws(() => portedTriggerCases(fixture, 'tddux-refactor'), { message: `the tddux-refactor sets have no query ${JSON.stringify(query)} to flip` });
+});
+
+const portedSets: ReadonlyArray<[string, number, number]> = [
+  ['tddux-red', 41, 20],
+  ['tddux-tpp', 28, 14],
+  ['tddux-refactor', 34, 15],
+];
+
+muirTestEach(portedSets)('the committed %s suite has %i cases, %i fire, and the baseline picks triggerCases gives', (skill, total, fire) => {
+  const repo = evalRepo(process.env);
+  const cases = portedTriggerCases(repo, skill);
+  const picks = (list: readonly PortedCase[]): string[] => list.filter((c) => c.tags.includes('baseline')).map((c) => c.name);
+
+  assert.deepEqual([cases.length, cases.filter((c) => c.tags.includes('fire')).length], [total, fire], skill);
+  assert.deepEqual(picks(cases), picks(triggerCases(repo, skill)), skill);
+});
+
+// Writes one suite into the folder as the command line does, and returns its case count.
+function writeAsCommandLine(repo: string, dir: string, suite: string): number {
+  if (suite === 'routing') {
+    const routing = routingCases(repo);
+    writeSuite(dir, { backend: 'plugin-eval', ablation: 'none', skill: null }, routing, routingSettings);
+
+    return routing.length;
+  }
+
+  const skill = suite.slice('trigger-'.length);
+  const cases = portedTriggerCases(repo, skill);
+  writeSuite(dir, { backend: 'plugin-eval', ablation: 'none', skill }, cases, triggerSettings);
+
+  return cases.length;
+}
+
+// The first difference between two folders: a file only one holds, else the first line of the first file whose bytes
+// differ; empty when both hold the same files with the same bytes.
+function firstDifference(generated: string, committed: string): string {
+  const ours = new Map(Object.entries(files(generated)));
+  const theirs = new Map(Object.entries(files(committed)));
+  const paths = [...new Set([...ours.keys(), ...theirs.keys()])].sort();
+  const lonely = paths.find((path) => !ours.has(path) || !theirs.has(path));
+
+  if (lonely !== undefined) {
+    return `${lonely} is only in the ${ours.has(lonely) ? 'generated' : 'committed'} suite`;
+  }
+
+  const changed = paths.find((path) => !readFileSync(`${generated}/${path}`).equals(readFileSync(`${committed}/${path}`)));
+
+  if (changed === undefined) {
+    return '';
+  }
+
+  const left = (ours.get(changed) ?? '').split('\n');
+  const right = (theirs.get(changed) ?? '').split('\n');
+  const line = Array.from({ length: Math.max(left.length, right.length) }, (_, index) => index).find((index) => left[index] !== right[index]) ?? 0;
+
+  return `${changed} line ${String(line + 1)}: generated ${JSON.stringify(left[line])}, committed ${JSON.stringify(right[line])}`;
+}
+
+test('the drift comparison names a file only one folder holds, else the first line that differs', () => {
+  const [ours, theirs] = [`${root}/compare-ours`, `${root}/compare-theirs`];
+  put(`${ours}/case/prompt.md`, 'same\nours\r\n');
+  put(`${theirs}/case/prompt.md`, 'same\nours\n');
+  const lineDiffers = firstDifference(ours, theirs);
+  put(`${theirs}/case/prompt.md`, 'same\nours\r\n');
+  const same = firstDifference(ours, theirs);
+  put(`${theirs}/case/quiet.md`, '');
+
+  assert.deepEqual(
+    [lineDiffers, same, firstDifference(ours, theirs), firstDifference(theirs, ours)],
+    ['case/prompt.md line 2: generated "ours\\r", committed "ours"', '', 'case/quiet.md is only in the committed suite', 'case/quiet.md is only in the generated suite'],
+  );
+});
+
+muirTestEach(['trigger-tddux-red', 'trigger-tddux-tpp', 'trigger-tddux-refactor', 'routing'])(
+  'the generator writes the committed %s suite byte for byte',
+  (suite) => {
+    const generated = `${root}/drift-${suite}`;
+    writeAsCommandLine(evalRepo(process.env), generated, suite);
+
+    assert.equal(firstDifference(generated, join(import.meta.dirname, '..', '..', 'evals', 'tddux', suite)), '');
+  },
+);
 
 test('the command line on a repository without .claude/skills exits 1 naming the repository, and writes nothing', () => {
   const empty = `${root}/empty`;

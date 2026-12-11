@@ -5,8 +5,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { readFrontmatter } from './cases.ts';
-import { errorMessage, isRecord, jsonLines, readJson } from './guards.ts';
-import { resultPath, type GraderVerdict, type PlannedRun } from './run-set.ts';
+import { errorMessage, jsonLines, readJson } from './guards.ts';
+import { resultArmsSchema, resultPath, verdictListSchema, type GraderVerdict, type PlannedRun } from './run-set.ts';
 import { caseTarget, git } from './stage.ts';
 import { outFiles, resultFacts, slimOutput, toolCalls, traceResult, type ToolCall } from './trace.ts';
 
@@ -289,19 +289,13 @@ function cliVerdicts(value: unknown): Map<string, boolean> | null {
     return null;
   }
 
-  if (!Array.isArray(value)) {
-    throw new Error('arm verdicts are not a list');
+  const parsed = verdictListSchema.safeParse(value);
+
+  if (!parsed.success) {
+    throw new Error(Array.isArray(value) ? 'an arm verdict has no name or passed' : 'arm verdicts are not a list');
   }
 
-  return new Map(
-    value.map((verdict) => {
-      if (!isRecord(verdict) || typeof verdict['name'] !== 'string' || typeof verdict['passed'] !== 'boolean') {
-        throw new Error('an arm verdict has no name or passed');
-      }
-
-      return [verdict['name'], verdict['passed']];
-    }),
-  );
+  return new Map(parsed.data.map(({ name, passed }) => [name, passed]));
 }
 
 // Grades every finished plugin-eval run of the plan from its copied traces with the graders of its staged case, and
@@ -313,8 +307,7 @@ export function crosscheckRunSet(plan: readonly PlannedRun[], stageRoot: string)
   const finished = plan.filter((run) => run.suite.backend === 'plugin-eval' && existsSync(resultPath(run.runDir)));
 
   for (const run of finished) {
-    const result = readJson(resultPath(run.runDir));
-    const arms = isRecord(result) && isRecord(result['arms']) ? result['arms'] : {};
+    const { casesTree: cases, arms } = readJson(resultPath(run.runDir), resultArmsSchema);
 
     for (const side of ['with', 'without'] as const) {
       try {
@@ -334,7 +327,6 @@ export function crosscheckRunSet(plan: readonly PlannedRun[], stageRoot: string)
           throw new Error('the run has no ref, so it has no staged case');
         }
 
-        const cases = isRecord(result) && typeof result['casesTree'] === 'string' ? result['casesTree'] : '';
         const target = caseTarget(stageRoot, run.ref, cases);
 
         if (!existsSync(target)) {

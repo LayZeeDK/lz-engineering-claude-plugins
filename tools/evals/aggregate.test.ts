@@ -648,12 +648,28 @@ test('a stub binary named with backslashes is refused too', () => {
 
 const validResult = {
   schemaVersion: 1,
-  binary: 'W:/bin/claude.exe',
+  backend: 'slim',
+  runSet: 'set',
+  arm: 'head',
+  ref: null,
+  pluginTree: null,
   casesTree: 'none+none',
+  suite: 'trigger-x',
+  case: 'trigger-x-01',
+  k: 1,
+  requestedModel: sonnet,
+  initModel: sonnet,
   modelsUsed: [sonnet],
+  claudeCodeVersion: null,
+  binary: 'W:/bin/claude.exe',
+  startedAt: '',
+  seconds: 10,
+  turns: 1,
   costUsd: 0.1,
   judgeCostUsd: 0.02,
-  seconds: 10,
+  tokens: { input: 0, output: 0, cacheRead: 0, cacheCreation: 0 },
+  maxTurns: false,
+  graded: true,
   arms: {
     with: [
       { name: 'a', passed: true, scored: false },
@@ -691,17 +707,17 @@ test('readResultFacts reads every fact, a verdict without scored as scored', () 
 });
 
 muirTestEach([
-  ['null', null],
-  ['schema version 2', { ...validResult, schemaVersion: 2 }],
-  ['a numeric cases tree', { ...validResult, casesTree: 5 }],
-  ['a without side that is no list', { ...validResult, arms: { ...validResult.arms, without: 'x' } }],
-  ['a null verdict', { ...validResult, arms: { ...validResult.arms, with: [null] } }],
-  ['a verdict whose name is no string', { ...validResult, arms: { ...validResult.arms, with: [{ name: 1, passed: true }] } }],
-  ['a verdict whose passed is no boolean', { ...validResult, arms: { ...validResult.arms, with: [{ name: 'a', passed: 'yes' }] } }],
-])('readResultFacts refuses %s', (_label, value) => {
+  ['null', null, 'Invalid input: expected object, received null'],
+  ['schema version 2', { ...validResult, schemaVersion: 2 }, 'schemaVersion Invalid input: expected 1'],
+  ['a numeric cases tree', { ...validResult, casesTree: 5 }, 'casesTree Invalid input: expected string, received number'],
+  ['a without side that is no list', { ...validResult, arms: { ...validResult.arms, without: 'x' } }, 'arms.without Invalid input: expected array, received string'],
+  ['a null verdict', { ...validResult, arms: { ...validResult.arms, with: [null] } }, 'arms.with.0 Invalid input: expected object, received null'],
+  ['a verdict whose name is no string', { ...validResult, arms: { ...validResult.arms, with: [{ name: 1, passed: true }] } }, 'arms.with.0.name Invalid input: expected string, received number'],
+  ['a verdict whose passed is no boolean', { ...validResult, arms: { ...validResult.arms, with: [{ name: 'a', passed: 'yes' }] } }, 'arms.with.0.passed Invalid input: expected boolean, received string'],
+])('readResultFacts refuses %s, naming the field', (_label, value, message) => {
   const file = factsFile(value);
 
-  assert.throws(() => readResultFacts(file), { message: `${file} is not a result in the harness schema` });
+  assert.throws(() => readResultFacts(file), { message: `${file}: ${message}` });
 });
 
 test('recheckCases holds Sonnet at half as passing, Opus at half as not failing, every verdict to a run, and lists only Opus', () => {

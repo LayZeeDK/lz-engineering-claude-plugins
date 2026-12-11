@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
+import { z } from 'zod';
 
 import { evalsRoots } from './cases.ts';
 import { errorMessage, readJson } from './guards.ts';
@@ -690,15 +691,11 @@ test('writeResult renames a finished temp file into result.json', () => {
   writeResult(runDir, result);
 
   assert.deepEqual([existsSync(`${runDir}/result.json`), existsSync(`${runDir}/result.json.tmp`)], [true, false]);
-  const written: unknown = JSON.parse(readFileSync(`${runDir}/result.json`, 'utf8'));
-
-  assert.deepEqual(written, result);
+  assert.deepEqual(readJson(`${runDir}/result.json`, z.json()), result);
 
   assert.throws(() => writeResult(runDir, { ...result, costUsd: 9 }), /already has a result/);
 
-  const kept: unknown = JSON.parse(readFileSync(`${runDir}/result.json`, 'utf8'));
-
-  assert.deepEqual(kept, result);
+  assert.deepEqual(readJson(`${runDir}/result.json`, z.json()), result);
 });
 
 test('setAside moves each path into the first free set-aside-<n>, keeping its place below the root', () => {

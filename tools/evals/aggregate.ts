@@ -3,8 +3,8 @@
 import { existsSync } from 'node:fs';
 import { basename } from 'node:path';
 import { readRecordedGraders } from './grade.ts';
-import { isRecord, isStringArray, readJson } from './guards.ts';
-import { recheckRuns, resultPath, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
+import { readJson } from './guards.ts';
+import { recheckRuns, resultPath, resultSchema, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
 
 export interface ResultFacts {
   readonly binary: string;
@@ -17,52 +17,10 @@ export interface ResultFacts {
   readonly without: readonly GraderVerdict[] | null;
 }
 
-function verdictList(value: unknown): GraderVerdict[] | null {
-  if (!Array.isArray(value)) {
-    return null;
-  }
-
-  const parsed = value.flatMap((entry) =>
-    isRecord(entry) && typeof entry['name'] === 'string' && typeof entry['passed'] === 'boolean'
-      ? [{ name: entry['name'], passed: entry['passed'], scored: entry['scored'] !== false }]
-      : [],
-  );
-
-  return parsed.length === value.length ? parsed : null;
-}
-
 export function readResultFacts(file: string): ResultFacts {
-  const value = readJson(file);
-  const arms = isRecord(value) ? value['arms'] : null;
-  const withVerdicts = isRecord(arms) ? verdictList(arms['with']) : null;
-  const without = isRecord(arms) ? arms['without'] : undefined;
-  const withoutVerdicts = verdictList(without);
+  const { binary, casesTree, modelsUsed, costUsd, judgeCostUsd, seconds, arms } = readJson(file, resultSchema);
 
-  if (
-    !isRecord(value) ||
-    value['schemaVersion'] !== 1 ||
-    typeof value['binary'] !== 'string' ||
-    (value['casesTree'] !== null && typeof value['casesTree'] !== 'string') ||
-    !isStringArray(value['modelsUsed']) ||
-    typeof value['costUsd'] !== 'number' ||
-    typeof value['judgeCostUsd'] !== 'number' ||
-    typeof value['seconds'] !== 'number' ||
-    withVerdicts === null ||
-    (without !== null && withoutVerdicts === null)
-  ) {
-    throw new Error(`${file} is not a result in the harness schema`);
-  }
-
-  return {
-    binary: value['binary'],
-    casesTree: value['casesTree'],
-    modelsUsed: value['modelsUsed'],
-    costUsd: value['costUsd'],
-    judgeCostUsd: value['judgeCostUsd'],
-    seconds: value['seconds'],
-    with: withVerdicts,
-    without: withoutVerdicts,
-  };
+  return { binary, casesTree, modelsUsed, costUsd, judgeCostUsd, seconds, with: arms.with, without: arms.without };
 }
 
 export interface RunRow {

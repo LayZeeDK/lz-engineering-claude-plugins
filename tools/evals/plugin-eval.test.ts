@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import type { Ablation, Suite } from './cases.ts';
 import { readJson, requireRecord } from './guards.ts';
 import { claudeCommand, copyTraces, normalizePluginEval, pluginEvalArgs, pluginEvalTarget, startPluginEvalRun, type Traces } from './plugin-eval.ts';
-import type { PlannedRun } from './run-set.ts';
+import { resultSchema, type PlannedRun } from './run-set.ts';
 import { caseTarget } from './stage.ts';
 
 const sonnet = 'claude-sonnet-5-5';
@@ -396,9 +396,9 @@ test('startPluginEvalRun runs the claude stand-in, records its argv and settles 
       }),
     ]);
 
-    const result = requireRecord(readJson(`${run.runDir}/result.json`), 'result.json');
+    const result = readJson(`${run.runDir}/result.json`, resultSchema);
     assert.deepEqual(
-      [result['backend'], result['binary'], result['startedAt'], result['pluginTree'], result['casesTree'], result['initModel'], result['arms']],
+      [result.backend, result.binary, result.startedAt, result.pluginTree, result.casesTree, result.initModel, result.arms],
       [
         'plugin-eval',
         stubs,

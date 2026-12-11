@@ -10,7 +10,7 @@ import { muirTestEach } from '@muirjs/madrox-node-test';
 import type { Suite } from './cases.ts';
 import { projectFolder, readGraders } from './grade.ts';
 import { readJson, requireRecord } from './guards.ts';
-import { forwardSlashes, type PlannedRun } from './run-set.ts';
+import { forwardSlashes, resultSchema, type PlannedRun } from './run-set.ts';
 import {
   bashOf,
   normalizeSlim,
@@ -251,9 +251,9 @@ test('a resumed run sums turns and seconds over its --out files and keeps the hi
   put(`${runDir}/raw/result-resume-1.json`, outFile(sessionA, 'Done.', [sonnet], 5000));
 
   assert.equal(settleSlim(plannedRun(runDir), `${runDir}/raw/result-resume-1.json`, 0, meta, projects, []), 'done');
-  const result = requireRecord(readJson(`${runDir}/result.json`), 'result.json');
+  const result = readJson(`${runDir}/result.json`, resultSchema);
   assert.deepEqual(
-    ['turns', 'seconds', 'costUsd', 'graded', 'backend', 'pluginTree', 'casesTree', 'binary'].map((key) => result[key]),
+    [result.turns, result.seconds, result.costUsd, result.graded, result.backend, result.pluginTree, result.casesTree, result.binary],
     [8, 8, 0.3, true, 'slim', meta.pluginTree, meta.casesTree, meta.binary],
   );
 });
@@ -277,8 +277,8 @@ test('a finished slim run is graded from its transcript with the case graders; o
   put(`${gradedDir}/raw/started.json`, JSON.stringify({ startedAt: '2026-11-25T00:00:00.000Z', cwd }));
   put(`${gradedDir}/raw/result.json`, out(sessionB));
   assert.equal(settleSlim(run(gradedDir), `${gradedDir}/raw/result.json`, 0, meta, projects, readGraders(caseDir)), 'done');
-  const result = requireRecord(readJson(`${gradedDir}/result.json`), 'result.json');
-  assert.deepEqual([result['graded'], requireRecord(result['arms'], 'arms')['with']], [
+  const result = readJson(`${gradedDir}/result.json`, resultSchema);
+  assert.deepEqual([result.graded, result.arms.with], [
     true,
     [
       { name: 'fired', passed: true, scored: true },
@@ -307,7 +307,7 @@ test('settleSlim grades with the graders it is handed, not the ones in the case 
   const snapshot = [{ name: 'said-done', type: 'regex' as const, pattern: 'Done', flags: '', tool: null, inputMatch: null, min: 1, max: null, arm: null, target: 'last_message' as const }];
 
   assert.equal(settleSlim(run, `${run.runDir}/raw/result.json`, 0, meta, projects, snapshot), 'done');
-  assert.deepEqual(requireRecord(requireRecord(readJson(`${run.runDir}/result.json`), 'result.json')['arms'], 'arms')['with'], [
+  assert.deepEqual(readJson(`${run.runDir}/result.json`, resultSchema).arms.with, [
     { name: 'said-done', passed: true, scored: true },
   ]);
 });
@@ -789,13 +789,13 @@ test('startSlimRun starts run-slim in a fresh folder, records how, and settles a
   assert.equal(await withStubProjects(ctx, () => startSlimRun(run, ctx)), 'done');
 
   const started = requireRecord(readJson(`${rawDir}/started.json`), 'started.json');
-  const result = requireRecord(readJson(`${run.runDir}/result.json`), 'result.json');
+  const result = readJson(`${run.runDir}/result.json`, resultSchema);
   assert.deepEqual(
     [started['cwd'], started['argv'], readFileSync(`${rawDir}/prompt.txt`, 'utf8'), existsSync(input.cwd)],
     [input.cwd, [stubs, ...slimArgs(input)], 'Make it pass.\n', true],
   );
   assert.deepEqual(
-    [result['backend'], result['binary'], result['startedAt'], result['pluginTree'], result['casesTree'], result['initModel'], result['graded']],
+    [result.backend, result.binary, result.startedAt, result.pluginTree, result.casesTree, result.initModel, result.graded],
     ['slim', stubs, started['startedAt'], trees.pluginTree, trees.casesTree, sonnet, true],
   );
   assert.deepEqual(
@@ -821,7 +821,7 @@ test('resumeSlimRun continues a stopped session from continue.txt into the next 
       readFileSync(`${rawDir}/continue.txt`, 'utf8'),
       existsSync(`${rawDir}/refused.txt`),
       ['result-resume-1.json', 'result-resume-2.json', 'run-slim-resume-1.stdout.txt', 'run-slim-resume-2.stdout.txt'].map((name) => existsSync(`${rawDir}/${name}`)),
-      requireRecord(readJson(`${run.runDir}/result.json`), 'result.json')['turns'],
+      readJson(`${run.runDir}/result.json`, resultSchema).turns,
     ],
     ['Continue the task from where you stopped.\n', false, [true, true, true, true], 3],
   );

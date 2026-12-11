@@ -9,6 +9,7 @@ import { after, test } from 'node:test';
 import { harnessRoots } from './eval.ts';
 import { projectFolder } from './grade.ts';
 import { requireRecord, readJson } from './guards.ts';
+import { resultSchema } from './run-set.ts';
 import { caseTarget, casesTree, git, pluginTree } from './stage.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-cli-')).replaceAll('\\', '/');
@@ -116,13 +117,12 @@ test('one plugin-eval run goes from run-set.json to result.json and RESULTS.md, 
   const first = evalCli(['run', setDir], env);
   assert.equal(first.status, 0, first.output);
   assert.match(first.output, /^eval pid \d+/);
-  const result = requireRecord(readJson(`${setDir}/head/claude-sonnet-5-5/demo-01/run-1/result.json`), 'result.json');
-  const arms = requireRecord(result['arms'], 'arms');
+  const result = readJson(`${setDir}/head/claude-sonnet-5-5/demo-01/run-1/result.json`, resultSchema);
   assert.deepEqual(
-    [result['requestedModel'], result['initModel'], arms['with']],
+    [result.requestedModel, result.initModel, result.arms.with],
     ['claude-sonnet-5-5', 'claude-sonnet-5-5', [{ name: 'stub', passed: true, scored: true }]],
   );
-  assert.deepEqual([result['pluginTree'], result['casesTree']], [pluginTree(repo, sha), casesTree(repo)]);
+  assert.deepEqual([result.pluginTree, result.casesTree], [pluginTree(repo, sha), casesTree(repo)]);
   assert.ok(existsSync(`${setDir}/head/claude-sonnet-5-5/demo-01/run-1/raw/trace-with.jsonl`));
   const target = readFileSync(`${stubDir}/argv.jsonl`, 'utf8');
   assert.ok(target.includes(caseTarget(stageRoot, sha, casesTree(repo))), target);
@@ -229,8 +229,8 @@ test('a slim run starts in a copy of its suite template, after its case scaffold
   // npm ci of a lockfile without packages makes no node_modules; the lockfile itself is copied in.
   assert.equal(readFileSync(`${cwd}/package-lock.json`, 'utf8'), lock);
   assert.equal(git(cwd, ['rev-parse', 'HEAD^{tree}']), git(clone, ['rev-parse', 'HEAD:ts']));
-  const result = requireRecord(readJson(`${runDir}/result.json`), 'result.json');
-  assert.deepEqual([result['backend'], result['graded'], result['pluginTree']], ['slim', true, pluginTree(repo, sha)]);
+  const result = readJson(`${runDir}/result.json`, resultSchema);
+  assert.deepEqual([result.backend, result.graded, result.pluginTree], ['slim', true, pluginTree(repo, sha)]);
 
   // `template` prints the folder of the template the run built, and refuses a name a folder cannot carry.
   const built = evalCli(['template', 'kata'], env);
@@ -454,8 +454,8 @@ test('a cell without a ref runs its slim suite with no plugin and stages nothing
   writeRunSet(s.setDir, null, { 'claude-sonnet-5-5': 1 }, [{ suite: 'sl' }]);
 
   const ran = evalCli(['run', s.setDir], s.env);
-  const result = requireRecord(readJson(`${s.setDir}/head/claude-sonnet-5-5/sl-01/run-1/result.json`), 'result.json');
-  assert.deepEqual([ran.status, result['pluginTree'], existsSync(`${root}/no-ref/stage`)], [0, null, false]);
+  const result = readJson(`${s.setDir}/head/claude-sonnet-5-5/sl-01/run-1/result.json`, resultSchema);
+  assert.deepEqual([ran.status, result.pluginTree, existsSync(`${root}/no-ref/stage`)], [0, null, false]);
 });
 
 test('a run that fails is named with where its reason is, without the usage-limit advice', () => {
@@ -519,9 +519,8 @@ test('aggregate adds a case that passes on Sonnet and fails on Opus to recheck.j
   writeRunSet(s.setDir, s.sha, { 'claude-sonnet-5-5': 1, 'claude-opus-5-5': 1 }, [{ suite: 'demo' }]);
   assert.equal(evalCli(['run', s.setDir], s.env).status, 0);
   const opusResult = `${s.setDir}/head/claude-opus-5-5/demo-01/run-1/result.json`;
-  const result = requireRecord(readJson(opusResult), 'result.json');
-  const arms = requireRecord(result['arms'], 'arms');
-  writeFileSync(opusResult, JSON.stringify({ ...result, arms: { ...arms, with: [{ name: 'stub', passed: false, scored: true }] } }));
+  const result = readJson(opusResult, resultSchema);
+  writeFileSync(opusResult, JSON.stringify({ ...result, arms: { ...result.arms, with: [{ name: 'stub', passed: false, scored: true }] } }));
   const first = evalCli(['aggregate', s.setDir, '--allow-stub'], s.env);
   assert.deepEqual(
     [first.status, readFileSync(`${s.setDir}/recheck.json`, 'utf8')],

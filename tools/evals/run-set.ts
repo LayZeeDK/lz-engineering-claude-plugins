@@ -82,18 +82,16 @@ export interface PlannedRun {
 
 export type RunOutcome = 'done' | 'failed' | 'limit';
 
-export interface GraderVerdict {
-  readonly name: string;
-  readonly passed: boolean;
-  readonly scored: boolean;
-}
+// A verdict without `scored`, or with any value but false, counts as scored.
+const graderVerdictSchema = z.object({ name: z.string(), passed: z.boolean(), scored: z.boolean().catch(true) }).readonly();
 
-export interface Tokens {
-  readonly input: number;
-  readonly output: number;
-  readonly cacheRead: number;
-  readonly cacheCreation: number;
-}
+export type GraderVerdict = z.infer<typeof graderVerdictSchema>;
+
+export const verdictListSchema = z.array(graderVerdictSchema).readonly();
+
+const tokensSchema = z.object({ input: z.number(), output: z.number(), cacheRead: z.number(), cacheCreation: z.number() }).readonly();
+
+export type Tokens = z.infer<typeof tokensSchema>;
 
 // The packaged plugin's tree (null for a cell without a plugin) and the committed cases' trees a run was started on.
 export interface Trees {
@@ -101,32 +99,41 @@ export interface Trees {
   readonly casesTree: string | null;
 }
 
-export interface RunResult {
-  readonly schemaVersion: 1;
-  readonly backend: 'plugin-eval' | 'slim';
-  readonly runSet: string;
-  readonly arm: string;
-  readonly ref: string | null;
-  readonly pluginTree: string | null;
-  readonly casesTree: string | null;
-  readonly suite: string;
-  readonly case: string;
-  readonly k: number;
-  readonly requestedModel: string;
-  readonly initModel: string | null;
-  readonly modelsUsed: readonly string[];
-  readonly claudeCodeVersion: string | null;
-  readonly binary: string;
-  readonly startedAt: string;
-  readonly seconds: number;
-  readonly turns: number;
-  readonly costUsd: number;
-  readonly judgeCostUsd: number;
-  readonly tokens: Tokens;
-  readonly maxTurns: boolean;
-  readonly graded: boolean;
-  readonly arms: { readonly with: readonly GraderVerdict[]; readonly without: readonly GraderVerdict[] | null };
-}
+// result.json, beside resultPath; extra keys are allowed and dropped.
+export const resultSchema = z
+  .object({
+    schemaVersion: z.literal(1),
+    backend: z.enum(['plugin-eval', 'slim']),
+    runSet: z.string(),
+    arm: z.string(),
+    ref: z.string().nullable(),
+    pluginTree: z.string().nullable(),
+    casesTree: z.string().nullable(),
+    suite: z.string(),
+    case: z.string(),
+    k: z.number(),
+    requestedModel: z.string(),
+    initModel: z.string().nullable(),
+    modelsUsed: z.array(z.string()).readonly(),
+    claudeCodeVersion: z.string().nullable(),
+    binary: z.string(),
+    startedAt: z.string(),
+    seconds: z.number(),
+    turns: z.number(),
+    costUsd: z.number(),
+    judgeCostUsd: z.number(),
+    tokens: tokensSchema,
+    maxTurns: z.boolean(),
+    graded: z.boolean(),
+    arms: z.object({ with: verdictListSchema, without: verdictListSchema.nullable() }).readonly(),
+  })
+  .readonly();
+
+export type RunResult = z.infer<typeof resultSchema>;
+
+// crosscheck's view of a result.json: each arm is read on its own, so one arm that does not parse leaves the other
+// checked, and a cases tree that is not a string reads as none.
+export const resultArmsSchema = z.object({ casesTree: z.string().catch(''), arms: z.record(z.string(), z.unknown()).catch({}) });
 
 export function forwardSlashes(path: string): string {
   return resolve(path).replaceAll('\\', '/');

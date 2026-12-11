@@ -397,16 +397,19 @@ test('copyTemplate copies a built template into an empty run folder below the sl
 const guardRoot = `${root}/guard`;
 const verbs = ['delete', 'fill'] as const;
 
-muirTestEach(verbs.flatMap((verb) => [`${guardRoot}/runs/a`, `${guardRoot}\\runs\\a`].map((cwd) => [verb, cwd] as const)))(
-  'assertBelowRuns lets %s go ahead for %s',
-  (verb, cwd) => {
-    assert.doesNotThrow(() => assertBelowRuns(guardRoot, cwd, verb));
+// Titles name only the part below the slim root: the root is a fresh temporary folder in every process.
+muirTestEach(verbs.flatMap((verb) => ['/runs/a', '\\runs\\a'].map((tail) => [verb, tail] as const)))(
+  'assertBelowRuns lets %s go ahead for <slim root>%s',
+  (verb, tail) => {
+    assert.doesNotThrow(() => assertBelowRuns(guardRoot, `${guardRoot}${tail}`, verb));
   },
 );
 
-muirTestEach(verbs.flatMap((verb) => [`${guardRoot}/elsewhere/a`, `${guardRoot}/runs-x/a`, `${guardRoot}\\elsewhere\\a`].map((cwd) => [verb, cwd] as const)))(
-  'assertBelowRuns refuses to %s %s',
-  (verb, cwd) => {
+muirTestEach(verbs.flatMap((verb) => ['/elsewhere/a', '/runs-x/a', '\\elsewhere\\a'].map((tail) => [verb, tail] as const)))(
+  'assertBelowRuns refuses to %s <slim root>%s',
+  (verb, tail) => {
+    const cwd = `${guardRoot}${tail}`;
+
     assert.throws(() => assertBelowRuns(guardRoot, cwd, verb), { message: `${cwd} is not below ${guardRoot}/runs/; refusing to ${verb} it` });
   },
 );

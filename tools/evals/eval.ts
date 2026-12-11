@@ -41,7 +41,7 @@ import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { aggregate, isStubBinary, mergeRecheck, recheckCases, renderResults } from './aggregate.ts';
-import { evalRepo, evalsRoots } from './cases.ts';
+import { evalRepo, evalsRoots, type Backend } from './cases.ts';
 import { crosscheckRunSet } from './grade.ts';
 import { assertName, isRecord, readJson } from './guards.ts';
 import { isMain } from './is-main.ts';
@@ -56,7 +56,9 @@ import {
   runAll,
   runState,
   setAside,
+  type Command,
   type PlannedRun,
+  type RunOutcome,
   type RunOutcomeEntry,
   type RunSet,
   type Trees,
@@ -86,6 +88,50 @@ function shortName(runSet: RunSet, runDir: string): string {
 
 function isSlim(run: PlannedRun): boolean {
   return run.suite.backend === 'slim';
+}
+
+interface Context extends PluginEvalContext, SlimContext {}
+
+type Start = (run: PlannedRun) => Promise<RunOutcome>;
+
+interface BackendEntry {
+  // How the lock task line names the backend's runs.
+  readonly label: string;
+  readonly command: (env: NodeJS.ProcessEnv) => Command;
+  readonly start: (run: PlannedRun, ctx: Context) => Promise<RunOutcome>;
+  readonly resume: ((run: PlannedRun, ctx: Context, session: string) => Promise<RunOutcome>) | null;
+  // Whether the backend's runs share the --concurrency workers; otherwise they go one at a time.
+  readonly sharesWorkers: boolean;
+}
+
+const backends = {
+  'plugin-eval': { label: 'plugin eval', command: claudeCommand, start: startPluginEvalRun, resume: null, sharesWorkers: true },
+  slim: { label: 'slim claude -p', command: runSlimCommand, start: startSlimRun, resume: resumeSlimRun, sharesWorkers: false },
+} satisfies Record<Backend, BackendEntry>;
+
+// The order the backends' runs start in.
+const backendOrder: readonly Backend[] = ['plugin-eval', 'slim'];
+
+function backendRuns(runs: readonly PlannedRun[], backend: Backend): PlannedRun[] {
+  return runs.filter((run) => run.suite.backend === backend);
+}
+
+// Each backend's runs in backendOrder, one backend after another, started the way `pick` gives for its entry; a
+// backend it gives null for starts none, and after a usage-limit stop no later backend starts.
+async function runByBackend(
+  runs: readonly PlannedRun[],
+  pick: (entry: BackendEntry) => { readonly start: Start; readonly workers: number } | null,
+): Promise<RunOutcomeEntry[]> {
+  return backendOrder.reduce<Promise<RunOutcomeEntry[]>>(async (earlier, backend) => {
+    const outcomes = await earlier;
+    const picked = pick(backends[backend]);
+
+    if (picked === null || outcomes.some(({ outcome }) => outcome === 'limit')) {
+      return outcomes;
+    }
+
+    return [...outcomes, ...(await runAll(backendRuns(runs, backend), picked.workers, picked.start))];
+  }, Promise.resolve([]));
 }
 
 // Only committed cases run: staging reads them from HEAD, and a case edited since would run as its old self.
@@ -134,7 +180,7 @@ function namedRuns(runSet: RunSet, plan: readonly PlannedRun[], runDirs: readonl
 function reportDied(runSet: RunSet, died: readonly PlannedRun[]): void {
   for (const run of died) {
     const name = shortName(runSet, run.runDir);
-    const resume = isSlim(run) ? `, or continue its session with: node tools/evals/eval.ts resume ${runSet.dir} ${name}` : '';
+    const resume = backends[run.suite.backend].resume === null ? '' : `, or continue its session with: node tools/evals/eval.ts resume ${runSet.dir} ${name}`;
     console.error(`died, no result: ${name}; start it over with: node tools/evals/eval.ts rerun ${runSet.dir} ${name}${resume}`);
   }
 }
@@ -163,12 +209,10 @@ function writeRecheck(runSet: RunSet, listed: Record<string, number>): void {
   }
 }
 
-interface Context extends PluginEvalContext, SlimContext {}
-
 // A paid run holds a heavy slot; it holds a timing-sensitive one only when its run set measures wall clock.
 function lockMode(runSet: RunSet, runs: readonly PlannedRun[], env: NodeJS.ProcessEnv): LockMode {
   const paid = runs.some((run) => {
-    const command = isSlim(run) ? runSlimCommand(env) : claudeCommand(env);
+    const command = backends[run.suite.backend].command(env);
 
     return !isStubBinary(command.prefix[0] ?? command.file);
   });
@@ -180,8 +224,8 @@ function lockMode(runSet: RunSet, runs: readonly PlannedRun[], env: NodeJS.Proce
   return runs.some((run) => isSlim(run) && run.suite.heavy) ? 'heavy' : 'none';
 }
 
-// Plugin-eval runs on the workers first; slim runs one at a time after them, all in one lock slot when one is needed.
-// `prepare` runs once the slot is held, so a refused slot changes nothing on disk.
+// Each backend's runs in backendOrder, on the workers or one at a time as its entry says, all in one lock slot when one
+// is needed. `prepare` runs once the slot is held, so a refused slot changes nothing on disk.
 async function startRuns(
   runSet: RunSet,
   runs: readonly PlannedRun[],
@@ -192,22 +236,21 @@ async function startRuns(
   ctx: Context,
   prepare: () => void,
 ): Promise<RunOutcomeEntry[]> {
-  const pluginRuns = runs.filter((run) => !isSlim(run));
-  const slimRuns = runs.filter(isSlim);
+  const groups = backendOrder.map((backend) => {
+    const entry = backends[backend];
+    const pace = entry.sharesWorkers ? `${String(concurrency)} at a time` : 'one at a time';
+
+    return `${String(backendRuns(runs, backend).length)} ${entry.label} runs, ${pace}`;
+  });
 
   return withHeavyLock(
     lockMode(runSet, runs, process.env),
-    `tddux eval ${runSet.name}: ${String(pluginRuns.length)} plugin eval runs, ${String(concurrency)} at a time, then ${String(slimRuns.length)} slim claude -p runs, one at a time${note}`,
+    `tddux eval ${runSet.name}: ${groups.join(', then ')}${note}`,
     minutes,
     async () => {
       prepare();
-      const first = await runAll(pluginRuns, concurrency, (run) => startPluginEvalRun(run, ctx));
 
-      if (first.some(({ outcome }) => outcome === 'limit')) {
-        return first;
-      }
-
-      return [...first, ...(await runAll(slimRuns, 1, (run) => startSlimRun(run, ctx)))];
+      return runByBackend(runs, (entry) => ({ start: (run) => entry.start(run, ctx), workers: entry.sharesWorkers ? concurrency : 1 }));
     },
     lock,
   );
@@ -336,10 +379,10 @@ if (isMain(import.meta.main, import.meta.filename)) {
       }
     }
 
-    const plugin = todo.filter((run) => !isSlim(run));
+    const unresumable = todo.filter((run) => backends[run.suite.backend].resume === null);
 
-    if (command === 'resume' && plugin.length > 0) {
-      throw new Error(`plugin eval has no resume; rerun it: ${plugin.map((run) => shortName(runSet, run.runDir)).join(', ')}`);
+    if (command === 'resume' && unresumable.length > 0) {
+      throw new Error(`plugin eval has no resume; rerun it: ${unresumable.map((run) => shortName(runSet, run.runDir)).join(', ')}`);
     }
 
     // A slim run is graded by the harness after it has paid for the session, so its graders must read now; they and the
@@ -374,8 +417,11 @@ if (isMain(import.meta.main, import.meta.filename)) {
         lockMode(runSet, todo, process.env),
         `tddux eval ${runSet.name}: resume ${String(todo.length)} slim claude -p runs${note}`,
         lockMinutes(todo),
-        // Every run here has a session: a run without one was refused above.
-        () => runAll(todo, 1, (run) => resumeSlimRun(run, ctx, String(sessions.get(run.runDir)))),
+        // Every run here has a session and a backend that resumes: any other run was refused above.
+        () =>
+          runByBackend(todo, ({ resume }) =>
+            resume === null ? null : { start: (run) => resume(run, ctx, String(sessions.get(run.runDir))), workers: 1 },
+          ),
         lockFlags,
       );
     } else if (todo.length === 0 && died.length === 0) {

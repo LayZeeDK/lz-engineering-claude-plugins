@@ -5,6 +5,7 @@ import type { RoutingBranch } from "../lib/routing/branches.ts";
 import { covers } from "../lib/routing/case-routing.ts";
 import { destinationsIn } from "../lib/routing/destinations.ts";
 import { sentenceChunks } from "../lib/routing/regions.ts";
+import type { RoutingSurface } from "../lib/routing/surfaces.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
 import { type GateContext, parsedOf } from "./context.ts";
 
@@ -92,7 +93,7 @@ export function classMap(branches: readonly OwnerBranch[]): ReadonlyMap<string, 
 }
 
 // MISSING: the seam has the class and the copy neither has nor omits it. EXTRA: the copy has a class the seam lacks
-// or one it declares it omits.
+// or one it declares it omits. OWNER: both have it and route it to different skills.
 export function driftOf(source: ReadonlyMap<string, ClassOwner>, copy: ReadonlyMap<string, ClassOwner>, omitted: readonly string[]): string[] {
   return askClasses.flatMap(({ id }) => {
     const inSource = source.get(id);
@@ -103,30 +104,68 @@ export function driftOf(source: ReadonlyMap<string, ClassOwner>, copy: ReadonlyM
       return inSource === undefined || left ? [] : [`MISSING ${id} (${sourceSurface} #${inSource.branchId} -> ${inSource.owner})`];
     }
 
-    return inSource === undefined || left ? [`EXTRA ${id} (#${inCopy.branchId} -> ${inCopy.owner})`] : [];
+    if (inSource === undefined || left) {
+      return [`EXTRA ${id} (#${inCopy.branchId} -> ${inCopy.owner})`];
+    }
+
+    return inCopy.owner === inSource.owner
+      ? []
+      : [`OWNER ${id} (#${inCopy.branchId} -> ${inCopy.owner}, ${sourceSurface} #${inSource.branchId} -> ${inSource.owner})`];
   });
 }
 
 const label = (surfaceId: string): string => `[cls-05] ask-class drift -- ${surfaceId} matches ${sourceSurface}`;
 
-export function askClassDrift(context: GateContext): ReportLine[] {
+type SourceRead = { readonly ok: true; readonly map: ReadonlyMap<string, ClassOwner> } | { readonly ok: false; readonly why: string };
+
+function readSource(context: GateContext): SourceRead {
   const source = context.routerSurfaces.find((surface) => surface.id === sourceSurface);
-  const sourceMap = source === undefined ? new Map<string, ClassOwner>() : classMap(parsedOf(context, source).branches);
+
+  if (source === undefined) {
+    return { ok: false, why: `the source surface ${sourceSurface} is not declared` };
+  }
+
+  const parsed = parsedOf(context, source);
+
+  return parsed.ok ? { ok: true, map: classMap(parsed.branches) } : { ok: false, why: `the source ${sourceSurface} does not parse: ${parsed.why}` };
+}
+
+const omitLists: ReadonlyMap<string, readonly string[]> = new Map(Object.entries(omits));
+
+// Each check that cannot run is a FAIL row with its reason, never a skip: no source to compare with, no declared
+// omission list, or a copy that does not parse.
+function copyRow(context: GateContext, source: SourceRead, surface: RoutingSurface): ReportLine {
+  const omitted = omitLists.get(surface.id);
+  const parsed = parsedOf(context, surface);
+  const fail = (why: string): ReportLine => row(false, label(surface.id), `${surface.file}: ${why}`);
+
+  if (!source.ok) {
+    return fail(source.why);
+  }
+
+  if (omitted === undefined) {
+    return fail(`no omission list is declared for ${surface.id}`);
+  }
+
+  if (!parsed.ok) {
+    return fail(parsed.why);
+  }
+
+  const copyMap = classMap(parsed.branches);
+  const findings = driftOf(source.map, copyMap, omitted);
+
+  return findings.length === 0 ? row(true, label(surface.id), `${String(copyMap.size)} ask classes, omits [${omitted.join(", ")}]`) : fail(findings.join("; "));
+}
+
+export function askClassDrift(context: GateContext): ReportLine[] {
+  const source = readSource(context);
   const copies = context.routerSurfaces.filter((surface) => surface.id !== sourceSurface);
+  const undeclared = [...omitLists.keys()].filter((id) => !copies.some((surface) => surface.id === id));
 
   return [
     text(`[cls-05] ask-class drift -- each copy carries the seam's ask classes, minus its declared omissions`),
-    ...copies.map((surface) => {
-      const omitted = omits[surface.id] ?? [];
-      const copyMap = classMap(parsedOf(context, surface).branches);
-      const findings = driftOf(sourceMap, copyMap, omitted);
-
-      return row(
-        findings.length === 0,
-        label(surface.id),
-        findings.length === 0 ? `${String(copyMap.size)} ask classes, omits [${omitted.join(", ")}]` : `${surface.file}: ${findings.join("; ")}`,
-      );
-    }),
+    ...copies.map((surface) => copyRow(context, source, surface)),
+    ...undeclared.map((id) => row(false, label(id), `the omission list for ${id} names no router copy this gate declares`)),
     text(""),
   ];
 }

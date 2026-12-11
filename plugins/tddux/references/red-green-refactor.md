@@ -70,7 +70,7 @@ tddux-tpp once that test is red. An ask to improve structure or readability with
 clean up this function, tidy this test file, de-duplicate this module -- or saying "I just finished
 making a test pass, what now?" is the refactor step, and the refactor step is tddux-refactor. A
 structure-only tidy of code that happens to live in a test file belongs to tddux-refactor as well, and so
-does a target that carries no tests (characterization tests pin its behavior first); an
+does a target that carries no tests (characterization tests pin its behavior first). An
 ask about the test itself -- what it should assert, how it reads as a test -- is the red step, and
 that step is tddux-red. Anything outside those is not a red-green-refactor-loop request and no skill in
 this loop owns it; say so plainly and answer directly.

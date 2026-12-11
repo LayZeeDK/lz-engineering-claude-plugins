@@ -45,6 +45,14 @@ test('the seven folded leaves are each linked from the smell route', async (t) =
   });
 });
 
+// Narrowing stays out of the test body: a mutant that throws after an assertion leaves later narrowing unreachable,
+// which the type checker reports as a compile error instead of letting the test kill it.
+function tdduxEntry(marketplace: Record<string, unknown>): unknown {
+  const plugins = marketplace['plugins'];
+
+  return Array.isArray(plugins) ? plugins.find((item: unknown) => isRecord(item) && item['name'] === 'tddux') : undefined;
+}
+
 test('docs and manifests name tddux-coach', () => {
   assert.ok(count(folded('README.md'), 'tddux-coach') >= 4);
   assert.ok(count(folded('plugins/tddux/README.md'), 'tddux-coach') >= 1);
@@ -52,13 +60,7 @@ test('docs and manifests name tddux-coach', () => {
   const pluginFile = 'plugins/tddux/.claude-plugin/plugin.json';
   const marketplaceFile = '.claude-plugin/marketplace.json';
   const plugin = requireRecord(JSON.parse(folded(pluginFile)), pluginFile);
-  const plugins = requireRecord(JSON.parse(folded(marketplaceFile)), marketplaceFile)['plugins'];
-
-  assert.ok(Array.isArray(plugins), `${marketplaceFile} plugins is not an array`);
-
-  const entry: unknown = plugins.find((item: unknown) => isRecord(item) && item['name'] === 'tddux');
-
-  assert.ok(isRecord(entry), `${marketplaceFile} has no tddux plugin`);
+  const entry = requireRecord(tdduxEntry(requireRecord(JSON.parse(folded(marketplaceFile)), marketplaceFile)), `${marketplaceFile} tddux plugin`);
 
   [
     { file: pluginFile, manifest: plugin },
@@ -66,8 +68,7 @@ test('docs and manifests name tddux-coach', () => {
   ].forEach(({ file, manifest }) => {
     const description = manifest['description'];
 
-    assert.ok(typeof description === 'string', `${file} has no string description`);
-    assert.ok(description.includes('tddux-coach'), `${file} description does not name tddux-coach`);
+    assert.ok(typeof description === 'string' && description.includes('tddux-coach'), `${file} description is not a string naming tddux-coach`);
   });
 });
 

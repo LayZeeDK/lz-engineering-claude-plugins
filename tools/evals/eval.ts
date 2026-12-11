@@ -45,7 +45,7 @@ import { parseArgs } from 'node:util';
 import { aggregate, isStubBinary, mergeRecheck, recheckCases, renderResults } from './aggregate.ts';
 import { evalRepo, evalsRoots, type Backend } from './cases.ts';
 import { crosscheckRunSet } from './grade.ts';
-import { assertName, isRecord, readJson } from './guards.ts';
+import { assertName, readJson } from './guards.ts';
 import { isMain } from './is-main.ts';
 import { claudeCommand, startPluginEvalRun, type PluginEvalContext } from './plugin-eval.ts';
 import {
@@ -55,6 +55,7 @@ import {
   newRuns,
   planRuns,
   readRunSet,
+  recheckSchema,
   runAll,
   runState,
   setAside,
@@ -203,8 +204,8 @@ function reportOutcomes(runSet: RunSet, outcomes: readonly RunOutcomeEntry[]): b
 
 function writeRecheck(runSet: RunSet, listed: Record<string, number>): void {
   const file = `${runSet.dir}/recheck.json`;
-  const before = existsSync(file) ? readJson(file) : {};
-  const merged = mergeRecheck(isRecord(before) ? before : {}, listed);
+  const before = existsSync(file) ? readJson(file, recheckSchema) : {};
+  const merged = mergeRecheck(before, listed);
 
   if (Object.keys(merged).length > 0) {
     writeFileSync(file, `${JSON.stringify(merged, null, 2)}\n`);

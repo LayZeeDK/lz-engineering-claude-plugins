@@ -7,36 +7,58 @@ import { basename, dirname, relative, resolve } from 'node:path';
 import { z } from 'zod';
 
 import { findSuite, listCases, type CaseInfo, type Suite } from './cases.ts';
-import { assertName, errorMessage, isRecord, isStringArray, readJson } from './guards.ts';
+import { assertName, errorMessage, exactObject, readJson } from './guards.ts';
 import { currentName, oldName } from './names.ts';
 
-export interface SuiteSelect {
-  readonly suite: string;
-  readonly tags?: readonly string[];
-  readonly cases?: readonly string[];
-}
+const namesError = { error: 'must be a list of names' };
+const names = z.array(z.string(namesError), namesError);
 
-export interface Cell {
-  readonly arm: string;
-  readonly ref: string | null;
-  readonly models: Readonly<Record<string, number>>;
-  readonly suites: readonly SuiteSelect[];
-}
+const suiteSelectSchema = exactObject({
+  suite: z.string({ error: 'must be a suite name' }),
+  tags: names.optional(),
+  cases: names.optional(),
+});
+
+export type SuiteSelect = z.infer<typeof suiteSelectSchema>;
+
+const refError = { error: 'must be a full 40-hex commit or null' };
+const runsError = { error: 'must be a positive whole number' };
+const modelsError = { error: 'must map models to runs per model' };
+const suitesError = { error: 'needs at least one suite' };
+
+const cellSchema = exactObject({
+  arm: z.string({ error: 'must be an arm name' }),
+  ref: z.string(refError).regex(/^[0-9a-f]{40}$/, refError).nullable(),
+  models: z.record(z.string(), z.int(runsError).min(1, runsError), modelsError).refine((models) => Object.keys(models).length > 0, modelsError),
+  suites: z.array(suiteSelectSchema, suitesError).min(1, suitesError),
+});
+
+export type Cell = z.infer<typeof cellSchema>;
 
 // A recorded pass rate the run set reproduces. case-fired counts a case whose grader passed in at least half its runs
 // (the old harness's "fired = rate >= 0.5"), case-quiet one whose grader passed in more than half (fired rate below
 // 0.5), and run counts each run.
-export interface RecordedCell {
-  readonly label: string;
-  readonly cell: string;
-  readonly model: string;
-  readonly suite: string;
-  readonly tags?: readonly string[];
-  readonly grader: string;
-  readonly unit: 'case-fired' | 'case-quiet' | 'run';
-  readonly passed: number;
-  readonly total: number;
-}
+const recordedCellSchema = exactObject({
+  label: z.string(),
+  cell: z.string(),
+  model: z.string(),
+  suite: z.string(),
+  tags: z.array(z.string()).optional(),
+  grader: z.string(),
+  unit: z.enum(['case-fired', 'case-quiet', 'run']),
+  passed: z.int().min(0),
+  total: z.int().min(0),
+}).refine(({ passed, total }) => passed <= total, { path: ['passed'], error: 'must not exceed total' });
+
+export type RecordedCell = z.infer<typeof recordedCellSchema>;
+
+const cellsError = { error: 'must be a non-empty list' };
+
+const runSetSchema = exactObject({
+  cells: z.array(cellSchema, cellsError).min(1, cellsError),
+  record: z.array(recordedCellSchema, { error: 'must be a list' }).default([]),
+  timing: z.boolean({ error: 'must be true or false' }).default(false),
+});
 
 export interface RunSet {
   readonly dir: string;
@@ -110,140 +132,27 @@ export function forwardSlashes(path: string): string {
   return resolve(path).replaceAll('\\', '/');
 }
 
-function selection(value: unknown, file: string): SuiteSelect {
-  if (!isRecord(value) || typeof value['suite'] !== 'string') {
-    throw new Error(`${file}: each suites entry needs a suite name`);
-  }
-
-  const { suite, tags, cases, ...rest } = value;
-
-  if (Object.keys(rest).length > 0) {
-    throw new Error(`${file}: unknown suites keys ${Object.keys(rest).join(', ')}`);
-  }
-
-  if ((tags !== undefined && !isStringArray(tags)) || (cases !== undefined && !isStringArray(cases))) {
-    throw new Error(`${file}: suite ${suite} tags and cases must be lists of names`);
-  }
-
-  return {
-    suite: assertName('suite', suite),
-    ...(tags === undefined ? {} : { tags }),
-    ...(cases === undefined ? {} : { cases: cases.map((name) => assertName('case', name)) }),
-  };
-}
-
-function cell(value: unknown, file: string): Cell {
-  if (!isRecord(value)) {
-    throw new Error(`${file}: each cell must be a JSON object`);
-  }
-
-  const { arm, ref, models, suites, ...rest } = value;
-
-  if (Object.keys(rest).length > 0) {
-    throw new Error(`${file}: unknown cell keys ${Object.keys(rest).join(', ')}`);
-  }
-
-  if (typeof arm !== 'string') {
-    throw new Error(`${file}: a cell needs an arm name`);
-  }
-
-  if (ref !== null && (typeof ref !== 'string' || !/^[0-9a-f]{40}$/.test(ref))) {
-    throw new Error(`${file}: arm ${arm} ref must be a full 40-hex commit or null`);
-  }
-
-  if (!isRecord(models) || Object.keys(models).length === 0) {
-    throw new Error(`${file}: arm ${arm} needs models with runs per model`);
-  }
-
-  const counts = Object.entries(models).map(([model, runs]): [string, number] => {
-    if (typeof runs !== 'number' || !Number.isInteger(runs) || runs < 1) {
-      throw new Error(`${file}: arm ${arm} model ${model} runs must be a positive whole number`);
-    }
-
-    return [assertName('model', model), runs];
-  });
-
-  if (!Array.isArray(suites) || suites.length === 0) {
-    throw new Error(`${file}: arm ${arm} needs at least one suite`);
-  }
-
-  return {
-    arm: assertName('arm', arm),
-    ref,
-    models: Object.fromEntries(counts),
-    suites: suites.map((entry) => selection(entry, file)),
-  };
-}
-
-function isCount(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value) && value >= 0;
-}
-
-function recordedCell(value: unknown, file: string): RecordedCell {
-  if (!isRecord(value)) {
-    throw new Error(`${file}: each record entry must be a JSON object`);
-  }
-
-  const { label, cell: arm, model, suite, tags, grader, unit, passed, total, ...rest } = value;
-
-  if (
-    Object.keys(rest).length > 0 ||
-    typeof label !== 'string' ||
-    typeof arm !== 'string' ||
-    typeof model !== 'string' ||
-    typeof suite !== 'string' ||
-    (tags !== undefined && !isStringArray(tags)) ||
-    typeof grader !== 'string' ||
-    (unit !== 'case-fired' && unit !== 'case-quiet' && unit !== 'run') ||
-    !isCount(passed) ||
-    !isCount(total) ||
-    passed > total
-  ) {
-    throw new Error(`${file}: record entry ${JSON.stringify(label)} is malformed`);
-  }
-
-  return {
-    label,
-    cell: assertName('arm', arm),
-    model: assertName('model', model),
-    suite: assertName('suite', suite),
-    ...(tags === undefined ? {} : { tags }),
-    grader,
-    unit,
-    passed,
-    total,
-  };
-}
-
 export function readRunSet(dir: string): RunSet {
   const root = forwardSlashes(dir);
   const file = `${root}/run-set.json`;
-  const value = readJson(file);
+  const { cells, record, timing } = readJson(file, runSetSchema);
 
-  if (!isRecord(value)) {
-    throw new Error(`${file} is not a JSON object`);
-  }
-
-  const { cells, record = [], timing = false, ...rest } = value;
-
-  if (!Array.isArray(record)) {
-    throw new Error(`${file}: record must be a list`);
-  }
-
-  if (typeof timing !== 'boolean') {
-    throw new Error(`${file}: timing must be true or false`);
-  }
-
-  if (Object.keys(rest).length > 0) {
-    throw new Error(`${file}: unknown keys ${Object.keys(rest).join(', ')}`);
-  }
-
-  if (!Array.isArray(cells) || cells.length === 0) {
-    throw new Error(`${file}: cells must be a non-empty list`);
-  }
-
-  const parsed = inFile(file, () => cells.map((entry) => cell(entry, file)));
-  const arms = parsed.map(({ arm }) => arm);
+  inFile(file, () => {
+    cells.forEach(({ arm, models, suites }) => {
+      Object.keys(models).forEach((model) => assertName('model', model));
+      suites.forEach(({ suite, cases }) => {
+        assertName('suite', suite);
+        cases?.forEach((name) => assertName('case', name));
+      });
+      assertName('arm', arm);
+    });
+    record.forEach(({ cell, model, suite }) => {
+      assertName('arm', cell);
+      assertName('model', model);
+      assertName('suite', suite);
+    });
+  });
+  const arms = cells.map(({ arm }) => arm);
 
   if (new Set(arms).size !== arms.length) {
     throw new Error(`${file}: two cells share an arm name`);
@@ -253,20 +162,18 @@ export function readRunSet(dir: string): RunSet {
     dir: root,
     // A run set folder is named for its phase (pilot-22.1), so it may hold dots, but never start with one.
     name: assertName('run set', basename(root), /^[a-z0-9][a-z0-9.-]*$/),
-    cells: parsed,
-    record: inFile(file, () => record.map((entry) => recordedCell(entry, file))),
+    cells,
+    record,
     timing,
   };
 }
 
 // A bad name deep in a cell still names the file it came from.
-function inFile<T>(file: string, read: () => T): T {
+function inFile(file: string, check: () => void): void {
   try {
-    return read();
+    check();
   } catch (error) {
-    const message = errorMessage(error);
-
-    throw new Error(message.startsWith(file) ? message : `${file}: ${message}`);
+    throw new Error(`${file}: ${errorMessage(error)}`);
   }
 }
 

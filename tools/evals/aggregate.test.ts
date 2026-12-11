@@ -196,7 +196,7 @@ test('a recorded cell reports the reproduced k/m and whether it lies inside the 
     ...runs(sonnet, 'trigger-x-02', [true, false], ['b']),
     ...runs(sonnet, 'trigger-x-03', [false, false], []),
   ]);
-  const recorded = (unit: RecordedCell['unit'], passed: number, total: number, tags?: readonly string[]): RecordedCell => ({
+  const recorded = (unit: RecordedCell['unit'], passed: number, total: number, tags?: RecordedCell['tags']): RecordedCell => ({
     label: `recorded ${unit}`,
     cell: 'head',
     model: sonnet,

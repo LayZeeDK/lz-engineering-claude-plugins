@@ -514,7 +514,7 @@ test('a usage-limit stop in the plugin-eval runs starts no slim run', () => {
   );
 });
 
-test('aggregate adds a case that passes on Sonnet and fails on Opus to recheck.json, keeping what it listed before', () => {
+test('aggregate adds a case that passes on Sonnet and fails on Opus to recheck.json, keeping what it listed before, and refuses a recheck.json the planner refuses', () => {
   const s = stubScenario(`${root}/recheck`);
   writeRunSet(s.setDir, s.sha, { 'claude-sonnet-5-5': 1, 'claude-opus-5-5': 1 }, [{ suite: 'demo' }]);
   assert.equal(evalCli(['run', s.setDir], s.env).status, 0);
@@ -533,6 +533,13 @@ test('aggregate adds a case that passes on Sonnet and fails on Opus to recheck.j
   assert.deepEqual(
     [aggregated.status, outputLines(aggregated.output), readFileSync(`${s.setDir}/recheck.json`, 'utf8')],
     [0, [`wrote ${s.setDir}/RESULTS.md`, ''], '{\n  "head/claude-opus-5-5/demo-00": 2,\n  "head/claude-opus-5-5/demo-01": 5\n}\n'],
+  );
+  put(`${s.setDir}/recheck.json`, '{"head/claude-opus-5-5/demo-00": "x"}\n');
+
+  const refused = evalCli(['aggregate', s.setDir, '--allow-stub'], s.env);
+  assert.deepEqual(
+    [refused.status, errorLine(refused.output), readFileSync(`${s.setDir}/recheck.json`, 'utf8')],
+    [1, `Error: ${s.setDir}/recheck.json: head/claude-opus-5-5/demo-00 must be a run count`, '{"head/claude-opus-5-5/demo-00": "x"}\n'],
   );
 });
 

@@ -4,7 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
-import { assertName, errorMessage, isRecord, isStringArray, jsonLines, readJson, requireRecord } from './guards.ts';
+import { z } from 'zod';
+
+import { assertName, errorMessage, exactObject, isRecord, isStringArray, jsonLines, parseJson, parseValue, readJson, requireRecord } from './guards.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-guards-'));
 
@@ -57,4 +59,57 @@ test('readJson names the file it cannot parse', () => {
   writeFileSync(bad, '{"a":');
   assert.deepEqual(readJson(good), { a: 1 });
   assert.throws(() => readJson(bad), (error: unknown) => error instanceof Error && error.message.includes(bad));
+});
+
+test('parseValue gives back what the schema parses and names each failing path in order', () => {
+  const schema = z.object({ a: z.number({ error: 'must be a number' }), b: z.array(z.string({ error: 'must be a name' })) });
+
+  assert.deepEqual(parseValue({ a: 1, b: ['x'], c: true }, schema, 'thing'), { a: 1, b: ['x'] });
+  assert.throws(() => parseValue({ a: 'x', b: ['y', 2] }, schema, 'thing'), { message: 'thing: a must be a number; b.1 must be a name' });
+  assert.throws(() => parseValue(1, z.string({ error: 'must be text' }), 'thing'), { message: 'thing: must be text' });
+});
+
+test('parseJson names text that is not JSON with the runtime message, then parses through the schema', () => {
+  assert.deepEqual(parseJson('{"a":[1]}', z.json(), 'thing'), { a: [1] });
+  assert.throws(() => parseJson('{"a":', z.json(), 'thing'), { message: /^thing is not valid JSON: \S/ });
+  assert.throws(() => parseJson('1', z.string({ error: 'must be text' }), 'thing'), { message: 'thing: must be text' });
+});
+
+test('readJson with a schema names the file when it is not JSON and when it does not match', () => {
+  const good = join(root, 'schema-good.json');
+  const bad = join(root, 'schema-bad.json');
+  const wrong = join(root, 'schema-wrong.json');
+  writeFileSync(good, '{"a":1}');
+  writeFileSync(bad, '{"a":');
+  writeFileSync(wrong, '{"a":"x"}');
+  const schema = z.object({ a: z.number({ error: 'must be a number' }) });
+
+  assert.deepEqual(readJson(good, schema), { a: 1 });
+  assert.throws(() => readJson(bad, schema), (error: unknown) => error instanceof Error && error.message.startsWith(`${bad} is not valid JSON: `));
+  assert.throws(() => readJson(wrong, schema), { message: `${wrong}: a must be a number` });
+});
+
+test('exactObject refuses a value that is not an object and names unknown keys, nested ones by path', () => {
+  const schema = exactObject({ a: z.array(exactObject({ b: z.number() })).optional() });
+
+  assert.deepEqual(parseValue({ a: [{ b: 1 }] }, schema, 'thing'), { a: [{ b: 1 }] });
+  assert.deepEqual(
+    [[], null, 'x', { a: [[]] }, { x: 1, y: 2 }, { a: [{ b: 1, c: 2 }] }].map((value) => {
+      try {
+        parseValue(value, schema, 'thing');
+
+        return 'passed';
+      } catch (error) {
+        return errorMessage(error);
+      }
+    }),
+    [
+      'thing: must be a JSON object',
+      'thing: must be a JSON object',
+      'thing: must be a JSON object',
+      'thing: a.0 must be a JSON object',
+      'thing: unknown keys x, y',
+      'thing: a.0 unknown keys c',
+    ],
+  );
 });

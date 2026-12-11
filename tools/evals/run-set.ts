@@ -3,6 +3,9 @@
 // result.json. Repository-only; nothing here ships with the plugin.
 import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, relative, resolve } from 'node:path';
+
+import { z } from 'zod';
+
 import { findSuite, listCases, type CaseInfo, type Suite } from './cases.ts';
 import { assertName, errorMessage, isRecord, isStringArray, readJson } from './guards.ts';
 import { currentName, oldName } from './names.ts';
@@ -271,6 +274,10 @@ function inFile<T>(file: string, read: () => T): T {
 export const recheckRuns = 5;
 
 // recheck.json, written by `aggregate`: {"<arm>/<model>/<case>": runs}.
+export const recheckSchema = z.record(z.string(), z.int({ error: 'must be a run count' }).min(0, { error: 'must be a run count' }), {
+  error: 'must map <arm>/<model>/<case> to a run count',
+});
+
 function readRecheck(runSetDir: string): Map<string, number> {
   const file = `${runSetDir}/recheck.json`;
 
@@ -278,14 +285,10 @@ function readRecheck(runSetDir: string): Map<string, number> {
     return new Map();
   }
 
-  const value = readJson(file);
-
-  if (!isRecord(value) || !Object.values(value).every((runs) => isCount(runs))) {
-    throw new Error(`${file} must map <arm>/<model>/<case> to a run count`);
-  }
+  const value = readJson(file, recheckSchema);
 
   // Each count plans that many paid runs, so a hand-raised or tampered count stops the plan.
-  const tooMany = Object.entries(value).filter(([, runs]) => typeof runs === 'number' && runs > recheckRuns);
+  const tooMany = Object.entries(value).filter(([, runs]) => runs > recheckRuns);
 
   if (tooMany.length > 0) {
     throw new Error(
@@ -293,7 +296,7 @@ function readRecheck(runSetDir: string): Map<string, number> {
     );
   }
 
-  return new Map(Object.entries(value).flatMap(([key, runs]) => (typeof runs === 'number' ? [[key, runs]] : [])));
+  return new Map(Object.entries(value));
 }
 
 function selected(caseInfo: CaseInfo, select: SuiteSelect): boolean {
@@ -371,11 +374,12 @@ function pidAlive(pid: number): boolean {
   }
 }
 
+// The `.lock` file acquireRunSetLock writes.
+export const lockSchema = z.object({ pid: z.number() });
+
 function lockedPid(file: string): number | null {
   try {
-    const held = readJson(file);
-
-    return isRecord(held) && typeof held['pid'] === 'number' ? held['pid'] : null;
+    return readJson(file, lockSchema).pid;
   } catch {
     return null;
   }

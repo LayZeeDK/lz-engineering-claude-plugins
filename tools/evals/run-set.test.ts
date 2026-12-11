@@ -8,13 +8,14 @@ import { after, test } from 'node:test';
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
 import { evalsRoots } from './cases.ts';
-import { errorMessage, readJson, requireRecord } from './guards.ts';
+import { errorMessage, readJson } from './guards.ts';
 import { renamedSkills } from './names.ts';
 import {
   acquireRunSetLock,
   defaultLockMinutes,
   diedRuns,
   forwardSlashes,
+  lockSchema,
   newRuns,
   planRuns,
   readRunSet,
@@ -378,8 +379,8 @@ function deadPid(): number {
   return spawnSync(process.execPath, ['-e', '']).pid;
 }
 
-function lockPid(dir: string): unknown {
-  return requireRecord(readJson(`${dir}/.lock`), 'the run set lock file')['pid'];
+function lockPid(dir: string): number {
+  return readJson(`${dir}/.lock`, lockSchema).pid;
 }
 
 test('acquireRunSetLock refuses while a live process holds the lock and releases it for the next', () => {
@@ -437,6 +438,21 @@ test('acquireRunSetLock passes on an error other than an existing lock and takes
 
   assert.throws(() => acquireRunSetLock(`${root}/no-such-folder`), { code: 'ENOENT' });
   assert.equal(errors.mock.callCount(), 0);
+});
+
+test('acquireRunSetLock takes over a lock whose pid is not a number or that is not JSON, as one with no pid', (t) => {
+  const dir = `${root}/lock-unreadable`;
+  const errors = t.mock.method(console, 'error', () => undefined);
+
+  [JSON.stringify({ pid: String(process.pid) }), '{"pid":'].forEach((text) => {
+    put(`${dir}/.lock`, text);
+    acquireRunSetLock(dir)();
+  });
+
+  assert.deepEqual(
+    errors.mock.calls.map((call) => call.arguments),
+    [[`stale lock in ${dir} (pid null is not running); taking it over`], [`stale lock in ${dir} (pid null is not running); taking it over`]],
+  );
 });
 
 test('a lock release leaves a lock another process has taken since', () => {
@@ -777,6 +793,29 @@ test('planRuns plans up to the recheck count for a case listed in recheck.json',
   );
 });
 
+test('planRuns takes a recheck count of 0 and refuses a recheck.json that is not a map of whole counts, naming the key', () => {
+  const { repo, setDir } = scenario('recheck-shape', { [opus]: 1 });
+  const file = `${setDir}/recheck.json`;
+  const key = `head/${opus}/demo-01`;
+  put(file, JSON.stringify({ [key]: 0 }));
+
+  assert.equal(plan(repo, setDir).length, 2);
+  assert.deepEqual(
+    [[], { [key]: -1 }, { [key]: 1.5 }].map((value) => {
+      put(file, JSON.stringify(value));
+
+      try {
+        plan(repo, setDir);
+
+        return 'planned';
+      } catch (error) {
+        return errorMessage(error);
+      }
+    }),
+    [`${file}: must map <arm>/<model>/<case> to a run count`, `${file}: ${key} must be a run count`, `${file}: ${key} must be a run count`],
+  );
+});
+
 test('planRuns refuses a recheck count above the 5 runs aggregate writes and names the file and the case', async (t) => {
   const { repo, setDir } = scenario('recheck-cap', { [sonnet]: 2, [opus]: 3 });
 
@@ -804,7 +843,7 @@ test('planRuns names every unknown case, every bad recheck entry and every reche
   put(`${setDir}/run-set.json`, JSON.stringify({ cells: [cell] }));
   put(`${setDir}/recheck.json`, JSON.stringify({ [`head/${opus}/demo-01`]: 1, [`head/${opus}/demo-02`]: 'x' }));
 
-  assert.throws(() => plan(repo, setDir), { message: `${setDir}/recheck.json must map <arm>/<model>/<case> to a run count` });
+  assert.throws(() => plan(repo, setDir), { message: `${setDir}/recheck.json: head/${opus}/demo-02 must be a run count` });
 
   put(`${setDir}/recheck.json`, JSON.stringify({ [`head/${opus}/demo-01`]: 6, [`head/${opus}/demo-02`]: 7 }));
 

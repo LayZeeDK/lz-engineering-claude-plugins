@@ -128,6 +128,11 @@ test('renames-key: the same key is a hit when the manifest does not parse, when 
   assert.deepEqual(hits({ 'other/marketplace.json': marketplace('tddux') }), ['other/marketplace.json:10:6: lz-tdd']);
 });
 
+test('renames-key: other fields of the wrong type hide no renames, and a renames map with a value that is not a name is none', () => {
+  assert.deepEqual(hits({ '.claude-plugin/marketplace.json': '{"name": 1, "plugins": 2, "renames": {"lz-tdd": "tddux"}}\n' }), []);
+  assert.deepEqual(hits({ '.claude-plugin/marketplace.json': '{"renames": {"lz-tdd": 3}}\n' }), ['.claude-plugin/marketplace.json:1:15: lz-tdd']);
+});
+
 test('renames-key: the manifest is read with its line breaks, so numbers on two lines do not join into one', () => {
   assert.deepEqual(hits({ '.claude-plugin/marketplace.json': '{"renames": {"lz-tdd": "tddux"}, "n": [1\n2]}\n' }), [
     '.claude-plugin/marketplace.json:1:15: lz-tdd',

@@ -7,11 +7,11 @@ import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { z } from 'zod';
 import type { Ablation } from './cases.ts';
-import { isRecord, jsonLines, readJson } from './guards.ts';
-import { settleRun, type GraderVerdict, type Normalized, type PlannedRun, type RunOutcome, type Trees } from './run-set.ts';
+import { jsonLines, readJson } from './guards.ts';
+import { settleRun, verdictListSchema, type Normalized, type PlannedRun, type RunOutcome, type Trees } from './run-set.ts';
 import { scriptOrBinary, spawnLogged, type Command } from './spawn.ts';
 import { caseTarget } from './stage.ts';
-import { limitStopped, modelRefusal, traceModels, traceResult } from './trace.ts';
+import { limitStopped, modelRefusal, traceLineSchema, traceModels, traceResult } from './trace.ts';
 
 // A count or cost the CLI wrote; anything but a number reads as 0.
 const countOrZero = z.number().catch(0);
@@ -58,44 +58,59 @@ function failed(reason: string): Normalized {
   return { outcome: 'failed', reason };
 }
 
-function verdicts(armRun: Record<string, unknown>): GraderVerdict[] | null {
-  const graders = armRun['graders'];
+// One arm run. Every field reads leniently, so only a run that is not an object makes its arm unreadable; the keys
+// the schema does not name stay, for limitStopped to read an error type from.
+const armRunSchema = z.looseObject({
+  error: z.unknown().optional(),
+  aborted: z.boolean().catch(false),
+  // A grader without a string name and a boolean passed leaves the run without readable graders.
+  graders: verdictListSchema.nullable().catch(null),
+  turns: countOrZero,
+  costUsd: countOrZero,
+  judgeCostUsd: countOrZero,
+  tracePath: z.string().nullable().catch(null),
+});
 
-  if (!Array.isArray(graders)) {
-    return null;
-  }
+export type ArmRun = z.infer<typeof armRunSchema>;
 
-  const parsed = graders.map((grader) =>
-    isRecord(grader) && typeof grader['name'] === 'string' && typeof grader['passed'] === 'boolean'
-      ? { name: grader['name'], passed: grader['passed'], scored: grader['scored'] !== false }
-      : null,
-  );
+// An arm's runs; absent or null is none, and anything but a list of objects reads as null.
+const armRunsSchema = z
+  .array(armRunSchema)
+  .nullish()
+  .transform((runs): ArmRun[] | null => runs ?? [])
+  .catch(null);
 
-  return parsed.every((verdict): verdict is GraderVerdict => verdict !== null) ? parsed : null;
-}
+// The `--json` output of `claude plugin eval`. A parse that fails anywhere but under cases fails the version.
+export const pluginEvalSchema = z.object({
+  schemaVersion: z.literal(1),
+  cases: z.tuple([z.object({ name: z.string().nullable().catch(null), arms: z.object({ with: armRunsSchema, without: armRunsSchema }) })]),
+  partial: z.boolean().catch(true),
+  partialReason: z.unknown().optional(),
+  durationSeconds: countOrZero,
+});
 
-function armRuns(arms: Record<string, unknown>, side: 'with' | 'without'): Record<string, unknown>[] | null {
-  const runs = arms[side] ?? [];
-
-  return Array.isArray(runs) && runs.every(isRecord) ? runs : null;
-}
+// raw/started.json, written as a plugin-eval run starts.
+export const pluginEvalStartedSchema = z.object({ startedAt: z.string(), argv: z.array(z.string()) });
 
 // Verdicts come from each arm run's graders[], never from score or passRate: under with-without the CLI leaves
 // tool_used Skill graders out of the score.
 export function normalizePluginEval(json: unknown, traces: Traces, run: PlannedRun, meta: RunMeta): Normalized {
-  if (!isRecord(json) || json['schemaVersion'] !== 1) {
-    return failed('plugin-eval.json is missing or not schemaVersion 1');
+  const parsed = pluginEvalSchema.safeParse(json);
+  const notTheCase = `plugin-eval.json does not hold exactly the case ${run.caseInfo.name}`;
+
+  if (!parsed.success) {
+    return failed(parsed.error.issues[0]?.path[0] === 'cases' ? notTheCase : 'plugin-eval.json is missing or not schemaVersion 1');
   }
 
-  const cases = json['cases'];
-  const only = Array.isArray(cases) && cases.length === 1 ? cases[0] : null;
+  const {
+    cases: [only],
+  } = parsed.data;
 
-  if (!isRecord(only) || only['name'] !== run.caseInfo.name || !isRecord(only['arms'])) {
-    return failed(`plugin-eval.json does not hold exactly the case ${run.caseInfo.name}`);
+  if (only.name !== run.caseInfo.name) {
+    return failed(notTheCase);
   }
 
-  const withRuns = armRuns(only['arms'], 'with');
-  const withoutRuns = armRuns(only['arms'], 'without');
+  const { with: withRuns, without: withoutRuns } = only.arms;
   const ablated = run.suite.ablation === 'with-without';
 
   const armRun = withRuns?.[0];
@@ -106,9 +121,7 @@ export function normalizePluginEval(json: unknown, traces: Traces, run: PlannedR
   }
 
   const sideRuns = [armRun, ...(baselineRun === undefined ? [] : [baselineRun])];
-  const errors = sideRuns.flatMap((side) => {
-    const error = side['error'];
-
+  const errors = sideRuns.flatMap(({ error }) => {
     return error === null || error === undefined ? [] : [typeof error === 'string' ? error.replace(/^exit \d+: /, '') : String(error)];
   });
   const limited = errors.find((error) => limitStopped(error)) ?? (sideRuns.some((side) => limitStopped(null, side)) ? 'rate-limit error type' : undefined);
@@ -118,8 +131,8 @@ export function normalizePluginEval(json: unknown, traces: Traces, run: PlannedR
     return { outcome: 'limit', reason: `usage limit: ${limited}` };
   }
 
-  if (json['partial'] !== false || sideRuns.some((side) => side['aborted'] === true)) {
-    return failed(`the run is partial (${String(json['partialReason'] ?? 'no reason given')})`);
+  if (parsed.data.partial || sideRuns.some((side) => side.aborted)) {
+    return failed(`the run is partial (${String(parsed.data.partialReason ?? 'no reason given')})`);
   }
 
   const otherError = errors.find((error) => !error.startsWith('Reached maximum number of turns'));
@@ -142,8 +155,8 @@ export function normalizePluginEval(json: unknown, traces: Traces, run: PlannedR
     return failed(refusal);
   }
 
-  const withVerdicts = verdicts(armRun);
-  const withoutVerdicts = baselineRun === undefined ? null : verdicts(baselineRun);
+  const withVerdicts = armRun.graders;
+  const withoutVerdicts = baselineRun?.graders ?? null;
 
   if (withVerdicts === null || (ablated && withoutVerdicts === null)) {
     return failed('an arm run has no readable graders');
@@ -172,10 +185,10 @@ export function normalizePluginEval(json: unknown, traces: Traces, run: PlannedR
       claudeCodeVersion: models[0]?.claudeCodeVersion ?? null,
       binary: meta.binary,
       startedAt: meta.startedAt,
-      seconds: countOrZero.parse(json['durationSeconds']),
-      turns: countOrZero.parse(armRun['turns']),
-      costUsd: sum(sideRuns.map((side) => countOrZero.parse(side['costUsd']))),
-      judgeCostUsd: sum(sideRuns.map((side) => countOrZero.parse(side['judgeCostUsd']))),
+      seconds: parsed.data.durationSeconds,
+      turns: armRun.turns,
+      costUsd: sum(sideRuns.map((side) => side.costUsd)),
+      judgeCostUsd: sum(sideRuns.map((side) => side.judgeCostUsd)),
       tokens: {
         input: sum(facts.map((fact) => fact.tokens.input)),
         output: sum(facts.map((fact) => fact.tokens.output)),
@@ -190,16 +203,15 @@ export function normalizePluginEval(json: unknown, traces: Traces, run: PlannedR
   };
 }
 
-function tracePathOf(json: unknown, side: 'with' | 'without'): string | null {
-  const cases = isRecord(json) ? json['cases'] : null;
-  const only = Array.isArray(cases) ? cases[0] : null;
-  const arms = isRecord(only) ? only['arms'] : null;
-  const runs = isRecord(arms) ? arms[side] : null;
-  const first = Array.isArray(runs) ? runs[0] : null;
-  const path = isRecord(first) ? first['tracePath'] : null;
-
-  return typeof path === 'string' ? path : null;
-}
+// The trace path of each arm's first run, read whatever the rest of the output holds, so a run that fails its checks
+// still has its traces copied and its sandbox removed.
+const firstTracePath = z
+  .tuple([z.object({ tracePath: z.string() })], z.unknown())
+  .transform(([first]): string | null => first.tracePath)
+  .catch(null);
+const tracePathsSchema = z.object({
+  cases: z.tuple([z.object({ arms: z.object({ with: firstTracePath, without: firstTracePath }) })], z.unknown()),
+});
 
 // Copies each arm's trace into raw/ before anything else reads it, and gives back the copies' entries. The sandbox
 // --keep-temp kept (<sandbox>/out/trace.jsonl, named claude-eval-<id>, directly inside the temp folder) goes once both
@@ -207,8 +219,9 @@ function tracePathOf(json: unknown, side: 'with' | 'without'): string | null {
 export function copyTraces(json: unknown, rawDir: string, tempRoot: string = tmpdir()): Traces {
   const realTempRoot = realpathSync.native(tempRoot);
   const sandboxes = new Set<string>();
+  const paths = tracePathsSchema.safeParse(json).data?.cases[0].arms;
   const copy = (side: 'with' | 'without'): unknown[] | null => {
-    const source = tracePathOf(json, side);
+    const source = paths?.[side] ?? null;
 
     if (source === null || !existsSync(source)) {
       return null;
@@ -227,7 +240,7 @@ export function copyTraces(json: unknown, rawDir: string, tempRoot: string = tmp
       sandboxes.add(sandbox);
     }
 
-    return jsonLines(readFileSync(target, 'utf8'));
+    return jsonLines(readFileSync(target, 'utf8'), traceLineSchema);
   };
   const traces = { with: copy('with'), without: copy('without') };
 
@@ -240,7 +253,7 @@ export function copyTraces(json: unknown, rawDir: string, tempRoot: string = tmp
 
 function readCliJson(file: string): unknown {
   try {
-    return existsSync(file) ? readJson(file) : null;
+    return existsSync(file) ? readJson(file, z.json()) : null;
   } catch {
     return null;
   }

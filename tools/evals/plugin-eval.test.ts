@@ -5,8 +5,17 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import type { Ablation, Suite } from './cases.ts';
-import { readJson, requireRecord } from './guards.ts';
-import { claudeCommand, copyTraces, normalizePluginEval, pluginEvalArgs, pluginEvalTarget, startPluginEvalRun, type Traces } from './plugin-eval.ts';
+import { readJson } from './guards.ts';
+import {
+  claudeCommand,
+  copyTraces,
+  normalizePluginEval,
+  pluginEvalArgs,
+  pluginEvalStartedSchema,
+  pluginEvalTarget,
+  startPluginEvalRun,
+  type Traces,
+} from './plugin-eval.ts';
 import { resultSchema, type PlannedRun } from './run-set.ts';
 import { caseTarget } from './stage.ts';
 
@@ -308,6 +317,30 @@ test('normalizePluginEval gives the reason for each run it refuses', () => {
   );
 });
 
+test('normalizePluginEval reads output that is not an object, another case, arms that are not an object and arm runs that are not objects', () => {
+  const ok = armRun(null);
+  const oneCase = (only: unknown): unknown => ({ ...armsJson([ok], []), cases: [only] });
+
+  assert.deepEqual(
+    [
+      verdict(null),
+      verdict(oneCase({ name: 'demo-02', arms: { with: [ok] } })),
+      verdict(oneCase({ name: 'demo-01', arms: [] })),
+      verdict(oneCase({ name: 'demo-01', arms: { with: 'x' } })),
+      verdict(oneCase({ name: 'demo-01', arms: { with: [ok], without: [7] } }), both, 'with-without'),
+      verdict(oneCase({ name: 'demo-01', arms: { with: [ok], without: null } })),
+    ],
+    [
+      'failed: plugin-eval.json is missing or not schemaVersion 1',
+      'failed: plugin-eval.json does not hold exactly the case demo-01',
+      'failed: plugin-eval.json does not hold exactly the case demo-01',
+      'failed: plugin-eval.json does not hold one run per arm',
+      'failed: plugin-eval.json does not hold one run per arm',
+      'done',
+    ],
+  );
+});
+
 test('a done run of one arm records the scored flag of each grader, the CLI version and that it was graded', () => {
   const normalized = normalizePluginEval(
     armsJson([{ ...armRun(null), graders: [{ name: 'a', passed: false, scored: false }, { name: 'b', passed: true }] }], []),
@@ -382,8 +415,8 @@ test('startPluginEvalRun runs the claude stand-in, records its argv and settles 
 
     assert.equal(await startPluginEvalRun(run, ctx), 'done');
 
-    const started = requireRecord(readJson(`${rawDir}/started.json`), 'started.json');
-    assert.deepEqual(started['argv'], [
+    const started = readJson(`${rawDir}/started.json`, pluginEvalStartedSchema);
+    assert.deepEqual(started.argv, [
       stubs,
       ...pluginEvalArgs({
         target: caseTarget(`${root}/stage`, run.ref ?? '', trees.casesTree),
@@ -402,7 +435,7 @@ test('startPluginEvalRun runs the claude stand-in, records its argv and settles 
       [
         'plugin-eval',
         stubs,
-        started['startedAt'],
+        started.startedAt,
         trees.pluginTree,
         trees.casesTree,
         sonnet,

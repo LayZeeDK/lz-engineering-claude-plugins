@@ -7,8 +7,9 @@
 //   node tools/evals/port-cases.ts      regenerates the four suites from the records
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
+import { z } from 'zod';
 import { evalRepo } from './cases.ts';
-import { isRecord, readJson } from './guards.ts';
+import { parseJson, readJson } from './guards.ts';
 import { isMain } from './is-main.ts';
 import { git } from './stage.ts';
 
@@ -79,24 +80,18 @@ export function triggerSpec(repo: string, skill: string): TriggerSpec {
   throw new Error(`no trigger sets for skill ${skill}`);
 }
 
-function parseEntries(value: unknown, file: string, canaryFile: boolean): Entry[] {
-  if (!Array.isArray(value)) {
-    throw new Error(`${file} is not a list`);
-  }
+// A trigger set: queries labelled fire or quiet; a note starting CANARY marks a canary.
+const triggerSetSchema = z.array(
+  z.object({ query: z.string(), should_trigger: z.boolean(), note: z.string().optional().catch(undefined) }),
+  { error: 'must be a list' },
+);
 
-  return value.map((item: unknown, index) => {
-    if (!isRecord(item) || typeof item['query'] !== 'string' || typeof item['should_trigger'] !== 'boolean') {
-      throw new Error(`${file} entry ${String(index)} has no query or should_trigger`);
-    }
-
-    const note = item['note'];
-
-    return {
-      query: item['query'],
-      fire: item['should_trigger'],
-      canary: canaryFile || (typeof note === 'string' && note.startsWith('CANARY')),
-    };
-  });
+function triggerEntries(text: string, what: string, canaryFile: boolean): Entry[] {
+  return parseJson(text, triggerSetSchema, what).map(({ query, should_trigger: fire, note }) => ({
+    query,
+    fire,
+    canary: canaryFile || note?.startsWith('CANARY') === true,
+  }));
 }
 
 function kindTag(file: string): string {
@@ -122,7 +117,7 @@ export function triggerCases(repo: string, skill: string, spec: TriggerSpec = tr
   const facts = new Map<string, { fire: boolean; canary: boolean; kinds: Set<string> }>();
 
   for (const file of spec.files) {
-    for (const entry of parseEntries(readJson(`${repo}/${file}`), file, basename(file).startsWith('canary'))) {
+    for (const entry of triggerEntries(readFileSync(`${repo}/${file}`, 'utf8'), file, basename(file).startsWith('canary'))) {
       const known = facts.get(entry.query);
 
       if (known === undefined) {
@@ -137,7 +132,7 @@ export function triggerCases(repo: string, skill: string, spec: TriggerSpec = tr
   }
 
   const recorded = new Set(
-    parseEntries(JSON.parse(git(repo, ['cat-file', 'blob', spec.record.blob])), `blob ${spec.record.blob}`, false)
+    triggerEntries(git(repo, ['cat-file', 'blob', spec.record.blob]), `blob ${spec.record.blob}`, false)
       .filter((entry) => !entry.canary)
       .map((entry) => entry.query),
   );
@@ -255,26 +250,30 @@ export function portedTriggerCases(repo: string, skill: string): PortedCase[] {
   return [...flipped, ...boundary];
 }
 
+// rgr-cases.json holds the case list; each case is read on its own, so a bad one is named as a case.
+const rgrCasesSchema = z.object({ cases: z.array(z.unknown()) });
+const routingCaseSchema = z.object({ id: z.string(), expectedOwner: z.string(), expectedSecondHop: z.string().nullable().catch(null) });
+
 // The e2e-rgr-routing corpus: each case's prompt file verbatim; the expected owner fires, and every skill that is
 // neither the owner nor its second hop stays quiet.
 export function routingCases(repo: string): PortedCase[] {
   const base = `${repo}/.claude/skills/tddux-red-workspace`;
-  const corpus = readJson(`${base}/tools/rgr-cases.json`);
-  const list = isRecord(corpus) ? corpus['cases'] : null;
+  const corpus = readJson(`${base}/tools/rgr-cases.json`, rgrCasesSchema.nullable().catch(null));
 
-  if (!Array.isArray(list)) {
+  if (corpus === null) {
     throw new Error('rgr-cases.json has no cases list');
   }
 
   const prompts = readdirSync(`${base}/e2e-rgr-routing/prompts`);
 
-  return list.map((item: unknown) => {
-    if (!isRecord(item) || typeof item['id'] !== 'string' || typeof item['expectedOwner'] !== 'string') {
+  return corpus.cases.map((item) => {
+    const parsed = routingCaseSchema.safeParse(item);
+
+    if (!parsed.success) {
       throw new Error('a routing case has no id or expectedOwner');
     }
 
-    const { id, expectedOwner: owner } = item;
-    const secondHop = typeof item['expectedSecondHop'] === 'string' ? item['expectedSecondHop'] : null;
+    const { id, expectedOwner: owner, expectedSecondHop: secondHop } = parsed.data;
     const file = prompts.filter((name) => name.startsWith(`${id}-`) && name.endsWith('.md'));
 
     if (file.length !== 1) {

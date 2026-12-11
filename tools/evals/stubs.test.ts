@@ -7,7 +7,8 @@ import { after, test } from 'node:test';
 import { z } from 'zod';
 
 import { projectFolder } from './grade.ts';
-import { jsonLines, readJson, requireRecord } from './guards.ts';
+import { jsonLines, readJson } from './guards.ts';
+import { pluginEvalSchema, type ArmRun } from './plugin-eval.ts';
 import { stubPluginEval, stubRunSlim } from './stubs.ts';
 import { limitStopped, slimOutputSchema, traceLineSchema, traceModels } from './trace.ts';
 
@@ -21,13 +22,14 @@ function pluginArgs(dir: string, ablation = 'none'): string[] {
   return ['plugin', 'eval', 'W:/stage/tddux', '--case', 'demo-01', '--runs', '1', '--model', sonnet, '--ablation', ablation, '--output-dir', `${dir}/raw`, '--json', `${dir}/raw/plugin-eval.json`];
 }
 
-function firstRun(dir: string, side: 'with' | 'without' = 'with'): Record<string, unknown> {
-  const json = requireRecord(readJson(`${dir}/raw/plugin-eval.json`), 'plugin-eval.json');
-  const cases = json['cases'];
-  const only = requireRecord(Array.isArray(cases) ? cases[0] : null, 'case');
-  const runs = requireRecord(only['arms'], 'arms')[side];
+function firstRun(dir: string, side: 'with' | 'without' = 'with'): ArmRun {
+  const [run] = readJson(`${dir}/raw/plugin-eval.json`, pluginEvalSchema).cases[0].arms[side] ?? [];
 
-  return requireRecord(Array.isArray(runs) ? runs[0] : null, 'run');
+  if (run === undefined) {
+    throw new Error(`${dir}/raw/plugin-eval.json has no ${side} run`);
+  }
+
+  return run;
 }
 
 test('the plugin eval stand-in writes the result JSON and a trace per arm, and logs its argv', () => {
@@ -35,11 +37,9 @@ test('the plugin eval stand-in writes the result JSON and a trace per arm, and l
   const env = { _TDDUX_INTERNAL_EVAL_STUB_DIR: `${root}/stub-happy` };
 
   assert.equal(stubPluginEval(pluginArgs(dir, 'with-without'), env), 0);
-  const tracePath = firstRun(dir)['tracePath'];
-  assert.ok(typeof tracePath === 'string');
-  assert.deepEqual(traceModels(jsonLines(readFileSync(tracePath, 'utf8'), traceLineSchema)).init, sonnet);
-  assert.equal(typeof firstRun(dir, 'without')['tracePath'], 'string');
-  assert.deepEqual(firstRun(dir)['graders'], [{ name: 'stub', passed: true, weight: 1, scored: true }]);
+  assert.deepEqual(traceModels(jsonLines(readFileSync(String(firstRun(dir).tracePath), 'utf8'), traceLineSchema)).init, sonnet);
+  assert.equal(typeof firstRun(dir, 'without').tracePath, 'string');
+  assert.deepEqual(firstRun(dir).graders, [{ name: 'stub', passed: true, scored: true }]);
   assert.equal(readFileSync(`${root}/stub-happy/argv.jsonl`, 'utf8').trim(), JSON.stringify(pluginArgs(dir, 'with-without')));
 });
 
@@ -60,16 +60,14 @@ test('the plugin eval stand-in honours the error, model and exit switches', () =
     [1, 1, 0, 0, 130],
   );
   assert.deepEqual(
-    [firstRun(limit.dir)['error'], firstRun(other.dir)['error'], firstRun(maxTurns.dir)['error']],
+    [firstRun(limit.dir).error, firstRun(other.dir).error, firstRun(maxTurns.dir).error],
     [
       "exit 1: You've hit your 5-hour limit resets 6:30am (Europe/Copenhagen)",
       'exit 1: API Error',
       'exit 1: Reached maximum number of turns (3)',
     ],
   );
-  const modelTrace = firstRun(model.dir)['tracePath'];
-  assert.ok(typeof modelTrace === 'string');
-  assert.deepEqual(traceModels(jsonLines(readFileSync(modelTrace, 'utf8'), traceLineSchema)).used, ['claude-opus-5-5']);
+  assert.deepEqual(traceModels(jsonLines(readFileSync(String(firstRun(model.dir).tracePath), 'utf8'), traceLineSchema)).used, ['claude-opus-5-5']);
   assert.deepEqual([existsSync(`${exit.dir}/raw/plugin-eval.json`), existsSync(`${exit.dir}/raw/trace-stub-with.jsonl`)], [false, true]);
 });
 

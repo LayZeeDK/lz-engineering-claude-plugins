@@ -7,9 +7,11 @@ import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
+import { z } from 'zod';
 
 import { evalRepo } from './cases.ts';
 import { readGraders } from './grade.ts';
+import { readJson } from './guards.ts';
 import { portedTriggerCases, routingCases, routingSettings, skills, triggerCases, triggerSettings, triggerSpec, writeSuite, type PortedCase } from './port-cases.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-port-')).replaceAll('\\', '/');
@@ -281,16 +283,17 @@ test('a skill without trigger sets throws naming it', () => {
 });
 
 muirTestEach([
-  ['{}', 'is not a list'],
-  ['[{"query":"a","should_trigger":true},{"query":"b"}]', 'entry 1 has no query or should_trigger'],
-  ['[5]', 'entry 0 has no query or should_trigger'],
-])('a set file holding %s throws "<file> %s"', (text, words) => {
+  ['{}', ': must be a list'],
+  ['[{"query":"a","should_trigger":true},{"query":"b"}]', ': 1.should_trigger Invalid input: expected boolean, received undefined'],
+  ['[{"query":1,"should_trigger":true}]', ': 0.query Invalid input: expected string, received number'],
+  ['[5]', ': 0 Invalid input: expected object, received number'],
+])('a set file holding %s throws "<file>%s"', (text, words) => {
   count += 1;
   const file = `sets-${String(count)}.json`;
   put(`${root}/${file}`, text);
 
   assert.throws(() => triggerCases(root, 'tddux-red', { files: [file], record: { sha: '0abc123', blob: 'f'.repeat(40) } }), {
-    message: `${file} ${words}`,
+    message: `${file}${words}`,
   });
 });
 
@@ -298,7 +301,7 @@ test('a recorded blob that holds no list throws naming the blob', () => {
   const { repo, sha } = sourceRepo(entries(5, 5, 'h'), [], []);
   const blob = spawnSync('git', ['-C', repo, 'hash-object', '-w', '--stdin'], { input: '{}', encoding: 'utf8', windowsHide: true }).stdout.trim();
 
-  assert.throws(() => triggerCases(repo, 'tddux-red', { ...spec(repo, sha), record: { sha, blob } }), { message: `blob ${blob} is not a list` });
+  assert.throws(() => triggerCases(repo, 'tddux-red', { ...spec(repo, sha), record: { sha, blob } }), { message: `blob ${blob}: must be a list` });
 });
 
 test('fewer than five non-canary fire queries throws naming the fire label', () => {
@@ -450,8 +453,7 @@ test('a coach flip whose query the sets no longer hold throws naming the query',
   const fixture = recordsCopy();
   const query = 'what does Replace Conditional with Polymorphism mean, and how is it different from just tidying a switch in place?';
   const forward = `${fixture}/.claude/skills/tddux-refactor-workspace/evals/trigger-eval.json`;
-  const kept: unknown = JSON.parse(readFileSync(forward, 'utf8'));
-  writeFileSync(forward, JSON.stringify(Array.isArray(kept) ? kept.filter((entry: unknown) => !JSON.stringify(entry).includes(query)) : kept));
+  writeFileSync(forward, JSON.stringify(readJson(forward, z.array(z.json())).filter((entry) => !JSON.stringify(entry).includes(query))));
 
   assert.throws(() => portedTriggerCases(fixture, 'tddux-refactor'), { message: `the tddux-refactor sets have no query ${JSON.stringify(query)} to flip` });
 });

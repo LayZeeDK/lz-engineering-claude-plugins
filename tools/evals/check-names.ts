@@ -13,7 +13,9 @@
 //   node tools/evals/check-names.ts   prints one path:line:column line per old name, or path: path for a path, and
 //                                     exits 1, or the OK line and exits 0
 import { lstatSync, readFileSync } from 'node:fs';
+import { z } from 'zod';
 import { evalRepo } from './cases.ts';
+import { parseJson } from './guards.ts';
 import { isMain } from './is-main.ts';
 import { gitIn } from './stage.ts';
 
@@ -41,17 +43,27 @@ interface Exception {
 }
 
 // The keys of the top-level renames map of a marketplace manifest; none when the file does not parse or renames is no map.
+const manifestText = z.string().nullable().catch(null);
+
+// The fields of .claude-plugin/marketplace.json that this check and the tests read. Each field falls back on its own,
+// so one bad field hides no other; a renames map of the wrong shape reads as none.
+export const marketplaceSchema = z.object({
+  name: manifestText,
+  description: manifestText,
+  plugins: z.array(z.object({ name: manifestText, displayName: manifestText, source: manifestText, description: manifestText })).catch([]),
+  renames: z.record(z.string(), z.string()).catch({}),
+});
+
+// The fields of plugins/tddux/.claude-plugin/plugin.json that the tests read.
+export const pluginManifestSchema = z.object({ name: manifestText, description: manifestText });
+
 function renamedFrom(lines: readonly string[]): readonly string[] {
-  let renames: unknown;
-
   try {
-    const manifest: unknown = JSON.parse(lines.join('\n'));
-    renames = typeof manifest === 'object' && manifest !== null && 'renames' in manifest ? manifest.renames : undefined;
+    return Object.keys(parseJson(lines.join('\n'), marketplaceSchema, '.claude-plugin/marketplace.json').renames);
   } catch {
-    // Not JSON, so no renames map.
+    // Not a JSON object, so no renames map.
+    return [];
   }
-
-  return Object.keys(typeof renames === 'object' && renames !== null ? renames : {});
 }
 
 // A hit that sits as a whole JSON key, "name": , and that key is one of the renames.

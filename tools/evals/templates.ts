@@ -510,14 +510,19 @@ export function buildTemplate(
   return dir;
 }
 
-// A real copy of every file, links followed, so a run's node_modules goes with its run folder and nothing the
-// session does can reach the template or the clone.
-export function copyTemplate(dir: string, cwd: string, slimRoot: string): void {
+// The harness deletes and fills only folders it made below its runs root; anything else is refused.
+export function assertBelowRuns(slimRoot: string, cwd: string, verb: 'delete' | 'fill'): void {
   const runsRoot = `${forwardSlashes(slimRoot)}/runs/`;
 
   if (!forwardSlashes(cwd).startsWith(runsRoot)) {
-    throw new Error(`${cwd} is not below ${runsRoot}; refusing to fill it`);
+    throw new Error(`${cwd} is not below ${runsRoot}; refusing to ${verb} it`);
   }
+}
+
+// A real copy of every file, links followed, so a run's node_modules goes with its run folder and nothing the
+// session does can reach the template or the clone.
+export function copyTemplate(dir: string, cwd: string, slimRoot: string): void {
+  assertBelowRuns(slimRoot, cwd, 'fill');
 
   if (existsSync(cwd) && readdirSync(cwd).length > 0) {
     throw new Error(`${cwd} is not empty; a run starts in an empty folder`);

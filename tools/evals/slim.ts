@@ -9,7 +9,6 @@ import { join } from 'node:path';
 import { readCaseYaml } from './cases.ts';
 import { errorMessage, isRecord, readJson } from './guards.ts';
 import {
-  forwardSlashes,
   scriptOrBinary,
   settleRun,
   spawnLogged,
@@ -21,7 +20,7 @@ import {
   type Trees,
 } from './run-set.ts';
 import { gradeRun, projectFolder, readGraders, runEvidence, type GraderDef } from './grade.ts';
-import { cleanEnv, copyTemplate } from './templates.ts';
+import { assertBelowRuns, cleanEnv, copyTemplate } from './templates.ts';
 import {
   limitStopped,
   modelRefusal,
@@ -147,14 +146,8 @@ export function slimCwd(slimRoot: string, run: PlannedRun): string {
   return `${slimRoot}/runs/${run.runSetName}-${createHash('sha256').update(key).digest('hex').slice(0, 12)}`;
 }
 
-// The harness made this folder; anything outside <slim root>/runs/ is refused rather than deleted.
 function freshCwd(slimRoot: string, cwd: string): void {
-  const runsRoot = `${forwardSlashes(slimRoot)}/runs/`;
-
-  if (!forwardSlashes(cwd).startsWith(runsRoot)) {
-    throw new Error(`${cwd} is not below ${runsRoot}; refusing to delete it`);
-  }
-
+  assertBelowRuns(slimRoot, cwd, 'delete');
   rmSync(cwd, { recursive: true, force: true });
   mkdirSync(cwd, { recursive: true });
 }

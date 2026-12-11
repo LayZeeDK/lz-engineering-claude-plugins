@@ -36,6 +36,8 @@ import {
 import { slimOutputSchema, type SlimOutput } from './trace.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-slim-')).replaceAll('\\', '/');
+// A result.json's verdicts as written, with no key dropped and no default filled in.
+const writtenArmsSchema = z.object({ arms: z.json() });
 
 // One line of a fake lock tool's call log: its argv.
 const argvSchema = z.array(z.string());
@@ -282,14 +284,18 @@ test('a finished slim run is graded from its transcript with the case graders; o
   put(`${gradedDir}/raw/started.json`, JSON.stringify({ startedAt: '2026-11-25T00:00:00.000Z', cwd }));
   put(`${gradedDir}/raw/result.json`, out(sessionB));
   assert.equal(settleSlim(run(gradedDir), `${gradedDir}/raw/result.json`, 0, meta, projects, readGraders(caseDir)), 'done');
-  const result = readJson(`${gradedDir}/result.json`, resultSchema);
-  assert.deepEqual([result.graded, result.arms.with], [
+  assert.deepEqual([readJson(`${gradedDir}/result.json`, resultSchema).graded, readJson(`${gradedDir}/result.json`, writtenArmsSchema)], [
     true,
-    [
-      { name: 'fired', passed: true, scored: true },
-      { name: 'green', passed: true, scored: true },
-      { name: 'ran-tests', passed: true, scored: true },
-    ],
+    {
+      arms: {
+        with: [
+          { name: 'fired', passed: true, scored: true },
+          { name: 'green', passed: true, scored: true },
+          { name: 'ran-tests', passed: true, scored: true },
+        ],
+        without: null,
+      },
+    },
   ]);
 
   const lostDir = `${root}/lost-transcript`;
@@ -312,9 +318,9 @@ test('settleSlim grades with the graders it is handed, not the ones in the case 
   const snapshot = [{ name: 'said-done', type: 'regex' as const, pattern: 'Done', flags: '', tool: null, inputMatch: null, min: 1, max: null, arm: null, target: 'last_message' as const }];
 
   assert.equal(settleSlim(run, `${run.runDir}/raw/result.json`, 0, meta, projects, snapshot), 'done');
-  assert.deepEqual(readJson(`${run.runDir}/result.json`, resultSchema).arms.with, [
-    { name: 'said-done', passed: true, scored: true },
-  ]);
+  assert.deepEqual(readJson(`${run.runDir}/result.json`, writtenArmsSchema), {
+    arms: { with: [{ name: 'said-done', passed: true, scored: true }], without: null },
+  });
 });
 
 const noLock = 'W:/no/such/heavy-lock.ts';

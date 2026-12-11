@@ -17,6 +17,8 @@ import { caseTarget, casesTree, git, pluginTree } from './stage.ts';
 
 // One line of the lock tool's call log: its argv.
 const argvSchema = z.array(z.string());
+// A result.json's verdicts as written, with no key dropped and no default filled in.
+const writtenArmsSchema = z.object({ arms: z.json() });
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-cli-')).replaceAll('\\', '/');
 
@@ -123,10 +125,11 @@ test('one plugin-eval run goes from run-set.json to result.json and RESULTS.md, 
   const first = evalCli(['run', setDir], env);
   assert.equal(first.status, 0, first.output);
   assert.match(first.output, /^eval pid \d+/);
-  const result = readJson(`${setDir}/head/claude-sonnet-5-5/demo-01/run-1/result.json`, resultSchema);
+  const resultFile = `${setDir}/head/claude-sonnet-5-5/demo-01/run-1/result.json`;
+  const result = readJson(resultFile, resultSchema);
   assert.deepEqual(
-    [result.requestedModel, result.initModel, result.arms.with],
-    ['claude-sonnet-5-5', 'claude-sonnet-5-5', [{ name: 'stub', passed: true, scored: true }]],
+    [result.requestedModel, result.initModel, readJson(resultFile, writtenArmsSchema)],
+    ['claude-sonnet-5-5', 'claude-sonnet-5-5', { arms: { with: [{ name: 'stub', passed: true, scored: true }], without: null } }],
   );
   assert.deepEqual([result.pluginTree, result.casesTree], [pluginTree(repo, sha), casesTree(repo)]);
   assert.ok(existsSync(`${setDir}/head/claude-sonnet-5-5/demo-01/run-1/raw/trace-with.jsonl`));

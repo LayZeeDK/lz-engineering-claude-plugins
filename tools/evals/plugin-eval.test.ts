@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
+import { z } from 'zod';
+
 import type { Ablation, Suite } from './cases.ts';
 import { readJson } from './guards.ts';
 import {
@@ -20,6 +22,8 @@ import { resultSchema, type PlannedRun } from './run-set.ts';
 import { caseTarget } from './stage.ts';
 
 const sonnet = 'claude-sonnet-5-5';
+// A result.json's verdicts as written, with no key dropped and no default filled in.
+const writtenArmsSchema = z.object({ arms: z.json() });
 const limitText = "exit 1: You've hit your 5-hour limit resets 6:30am (Europe/Copenhagen)";
 
 function plannedRun(ablation: Ablation): PlannedRun {
@@ -449,7 +453,7 @@ test('startPluginEvalRun runs the claude stand-in, records its argv and settles 
 
     const result = readJson(`${run.runDir}/result.json`, resultSchema);
     assert.deepEqual(
-      [result.backend, result.binary, result.startedAt, result.pluginTree, result.casesTree, result.initModel, result.arms],
+      [result.backend, result.binary, result.startedAt, result.pluginTree, result.casesTree, result.initModel, readJson(`${run.runDir}/result.json`, writtenArmsSchema)],
       [
         'plugin-eval',
         stubs,
@@ -457,7 +461,7 @@ test('startPluginEvalRun runs the claude stand-in, records its argv and settles 
         trees.pluginTree,
         trees.casesTree,
         sonnet,
-        { with: [{ name: 'stub', passed: true, scored: true }], without: [{ name: 'stub', passed: true, scored: true }] },
+        { arms: { with: [{ name: 'stub', passed: true, scored: true }], without: [{ name: 'stub', passed: true, scored: true }] } },
       ],
     );
     assert.deepEqual(

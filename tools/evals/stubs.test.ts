@@ -32,6 +32,9 @@ function firstRun(dir: string, side: 'with' | 'without' = 'with'): ArmRun {
   return run;
 }
 
+// The one with-run's graders as the stand-in wrote them, with no key dropped and no default filled in.
+const writtenGradersSchema = z.object({ cases: z.tuple([z.object({ arms: z.object({ with: z.tuple([z.object({ graders: z.json() })]) }) })]) });
+
 test('the plugin eval stand-in writes the result JSON and a trace per arm, and logs its argv', () => {
   const dir = `${root}/pe-happy`;
   const env = { _TDDUX_INTERNAL_EVAL_STUB_DIR: `${root}/stub-happy` };
@@ -39,7 +42,7 @@ test('the plugin eval stand-in writes the result JSON and a trace per arm, and l
   assert.equal(stubPluginEval(pluginArgs(dir, 'with-without'), env), 0);
   assert.deepEqual(traceModels(jsonLines(readFileSync(String(firstRun(dir).tracePath), 'utf8'), traceLineSchema)).init, sonnet);
   assert.equal(typeof firstRun(dir, 'without').tracePath, 'string');
-  assert.deepEqual(firstRun(dir).graders, [{ name: 'stub', passed: true, scored: true }]);
+  assert.deepEqual(readJson(`${dir}/raw/plugin-eval.json`, writtenGradersSchema).cases[0].arms.with[0].graders, [{ name: 'stub', passed: true, weight: 1, scored: true }]);
   assert.equal(readFileSync(`${root}/stub-happy/argv.jsonl`, 'utf8').trim(), JSON.stringify(pluginArgs(dir, 'with-without')));
 });
 

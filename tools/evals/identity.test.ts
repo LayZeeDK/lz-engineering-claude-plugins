@@ -35,9 +35,9 @@ function workflowFindings(text: string): string[] {
       findings.push(`action not pinned to a commit: ${uses[1]}`);
     }
 
-    // No word bound: `npm cit` and `pnpm ci` run install scripts too, and both take the flag.
-    if (line.includes('npm ci') && !line.includes('--ignore-scripts')) {
-      findings.push(`npm ci runs install scripts: ${line.trim()}`);
+    // npm or pnpm with any flags before the verb; each of these verbs runs install scripts unless the flag is on.
+    if (/\bp?npm\b.*\s(?:add|ci|cit|i|install|install-ci-test|install-test|it|rebuild)(?=\s|$)/.test(line) && !/--ignore-scripts(?!=false)\b/.test(line)) {
+      findings.push(`an npm install runs install scripts: ${line.trim()}`);
     }
   });
 
@@ -115,11 +115,26 @@ muirTestEach([
   assert.match(workflowFindings(broken).join('\n'), finding);
 });
 
-test('a workflow whose npm ci runs install scripts is flagged with the install line', () => {
-  const broken = goodWorkflow.replace(' --ignore-scripts', '');
+muirTestEach([
+  'npm ci --prefix tools/evals',
+  'npm ci --ignore-scripts=false --prefix tools/evals',
+  'npm --prefix tools/evals ci',
+  'npm cit --prefix tools/evals',
+  'npm install --prefix tools/evals',
+  'npm i zod',
+  'npm install-ci-test',
+  'npm add zod',
+  'npm rebuild',
+  'pnpm install',
+])('a workflow that runs %s is flagged with the install line', (command) => {
+  const broken = goodWorkflow.replace('npm ci --ignore-scripts --prefix tools/evals', command);
 
   assert.notEqual(broken, goodWorkflow);
-  assert.deepEqual(workflowFindings(broken), ['npm ci runs install scripts: - run: npm ci --prefix tools/evals']);
+  assert.deepEqual(workflowFindings(broken), [`an npm install runs install scripts: - run: ${command}`]);
+});
+
+test('an npm command that installs nothing is not flagged', () => {
+  assert.deepEqual(workflowFindings(goodWorkflow.replace('npm ci --ignore-scripts --prefix tools/evals', 'npm --prefix tools/evals run check')), []);
 });
 
 test('the name guard workflow runs the guard on every push and pull request with no paths filter', () => {

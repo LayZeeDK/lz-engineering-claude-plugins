@@ -96,6 +96,15 @@ const compilerOptions: ts.CompilerOptions = {
   target: ts.ScriptTarget.ES2022,
 };
 
+// Outside a class, a constructor parses as a call and its parameter properties raise a syntax error, not TS1294, so
+// a fence that shows one without its class compiles inside a class opened on its first line, which keeps line numbers.
+// Only such fences are wrapped: in a class body, a type assertion or an export assignment no longer raises TS1294.
+function compiledCode(code: string): string {
+  const bareConstructor = !code.includes('class ') && code.split('\n').some((line) => line.trimStart().startsWith('constructor('));
+
+  return bareConstructor ? `class Fence { ${code}\n}` : code;
+}
+
 export function erasableFences(repoRoot: string): ErasableReport {
   const located = markdownFiles(path.join(repoRoot, 'plugins'))
     .map((file) => path.relative(repoRoot, file).split(path.sep).join('/'))
@@ -111,7 +120,7 @@ export function erasableFences(repoRoot: string): ErasableReport {
 
       return entry === undefined
         ? base.getSourceFile(fileName, languageVersion, onError, shouldCreateNewSourceFile)
-        : ts.createSourceFile(fileName, entry.fence.code, languageVersion);
+        : ts.createSourceFile(fileName, compiledCode(entry.fence.code), languageVersion);
     },
   };
   const program = ts.createProgram([...sources.keys()], compilerOptions, host);

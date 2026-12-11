@@ -40,6 +40,28 @@ test('a parameter property in a tsx fence after JSX text with an apostrophe is r
   });
 });
 
+test('a parameter property in a constructor shown without its class is reported', (t) => {
+  const markdown = leaf('ts', ['// ...', '  constructor(private readonly x: number) {}', '  run() {}']);
+  const root = repoWith(t, { 'plugins/a.md': markdown });
+
+  assert.deepEqual(erasableFences(root), { fences: 1, findings: [{ file: 'plugins/a.md', line: 5, message: erasableMessage }] });
+});
+
+test('a type assertion, and an export assignment after a class with a constructor, are reported', (t) => {
+  const root = repoWith(t, {
+    'plugins/a.md': leaf('ts', ['const v = <number>w;']),
+    'plugins/b.md': leaf('ts', ['class A {', '  constructor(x: number) {}', '}', 'export = A;']),
+  });
+
+  assert.deepEqual(erasableFences(root), {
+    fences: 2,
+    findings: [
+      { file: 'plugins/a.md', line: 4, message: erasableMessage },
+      { file: 'plugins/b.md', line: 7, message: erasableMessage },
+    ],
+  });
+});
+
 test('an enum in an ignore fence is reported', (t) => {
   const root = repoWith(t, { 'plugins/a.md': leaf('ts ignore', ['enum Color { Red }']) });
 

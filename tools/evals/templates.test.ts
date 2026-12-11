@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { after, test } from 'node:test';
+import { after, test, type TestContext } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
 import { evalRepo } from './cases.ts';
-import { requireRecord } from './guards.ts';
+import { errorMessage, requireRecord } from './guards.ts';
 import { git } from './stage.ts';
-import { assertBelowRuns, buildTemplate, cleanEnv, copyTemplate, npmCliPath, readTemplates, templateDir, withLocalBin, type Recipe, type Toolchain } from './templates.ts';
+import { assertBelowRuns, assertLinksInside, buildTemplate, cleanEnv, copyTemplate, npmCliPath, readTemplates, templateDir, withLocalBin, type Recipe, type Toolchain } from './templates.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-templates-')).replaceAll('\\', '/');
 
@@ -823,7 +823,7 @@ test('copyTemplate refuses a run folder holding one entry', () => {
 test('copyTemplate copies a nested linked folder as real files', () => {
   const f = fixture('copy-links', (commit) => ({ plain: recipe(commit) }));
   const dir = buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain({ installs: 0, vitest: [] }));
-  const target = `${root}/copy-links/outside`;
+  const target = `${dir}/vendor/shared`;
   put(`${target}/shared.txt`, 'shared\n');
   mkdirSync(`${dir}/node_modules`, { recursive: true });
   symlinkSync(target, `${dir}/node_modules/linked`, 'dir');
@@ -831,6 +831,113 @@ test('copyTemplate copies a nested linked folder as real files', () => {
   copyTemplate(dir, cwd, f.slimRoot);
 
   assert.deepEqual([lstatSync(`${cwd}/node_modules/linked`).isSymbolicLink(), readFileSync(`${cwd}/node_modules/linked/shared.txt`, 'utf8')], [false, 'shared\n']);
+});
+
+interface LinkKata {
+  readonly base: string;
+  readonly slimRoot: string;
+  readonly dir: string;
+  readonly cwd: string;
+}
+
+// A template folder holding copyTemplate's marker and one file, with a not yet created run folder.
+function linkKata(name: string): LinkKata {
+  const base = `${root}/links-${name}`;
+  const slimRoot = `${base}/slim`;
+  const dir = `${slimRoot}/templates/kata`;
+  put(`${dir}/.git/template.json`, '{}\n');
+  put(`${dir}/src/a.txt`, 'a\n');
+
+  return { base, slimRoot, dir, cwd: `${slimRoot}/runs/run` };
+}
+
+// False once the test is skipped because this system refuses to create the link.
+function linkOrSkip(t: TestContext, target: string, path: string, type: 'junction' | 'file'): boolean {
+  mkdirSync(join(path, '..'), { recursive: true });
+
+  try {
+    symlinkSync(target, path, type);
+  } catch (error) {
+    if (!errorMessage(error).startsWith('EPERM:')) {
+      throw error;
+    }
+
+    t.skip(`this system refuses to create a ${type} link (EPERM)`);
+
+    return false;
+  }
+
+  return true;
+}
+
+function outsideMessage(k: LinkKata, link: string): string {
+  return `${link} links to ${readlinkSync(`${k.dir}/${link}`)}, outside the template ${k.dir}; refusing to copy it`;
+}
+
+test('copyTemplate refuses a link to a folder outside the template and copies nothing', (t) => {
+  const k = linkKata('outside');
+  put(`${k.base}/outside/secret.txt`, 'secret\n');
+
+  if (linkOrSkip(t, `${k.base}/outside`, `${k.dir}/out`, 'junction')) {
+    assert.throws(() => copyTemplate(k.dir, k.cwd, k.slimRoot), { message: outsideMessage(k, 'out') });
+    assert.equal(existsSync(k.cwd), false);
+  }
+});
+
+test('copyTemplate refuses a link to a file outside the template', (t) => {
+  const k = linkKata('outside-file');
+  put(`${k.base}/secret.txt`, 'secret\n');
+
+  if (linkOrSkip(t, `${k.base}/secret.txt`, `${k.dir}/secret.txt`, 'file')) {
+    assert.throws(() => copyTemplate(k.dir, k.cwd, k.slimRoot), { message: outsideMessage(k, 'secret.txt') });
+    assert.equal(existsSync(k.cwd), false);
+  }
+});
+
+test('copyTemplate refuses a link that does not resolve and copies nothing', (t) => {
+  const k = linkKata('dangling');
+
+  if (linkOrSkip(t, `${k.base}/nowhere`, `${k.dir}/gone`, 'junction')) {
+    const message = `gone links to ${readlinkSync(`${k.dir}/gone`)}, which does not resolve; refusing to copy it`;
+
+    assert.throws(() => copyTemplate(k.dir, k.cwd, k.slimRoot), { message });
+    assert.equal(existsSync(k.cwd), false);
+  }
+});
+
+test('copyTemplate refuses a link to a sibling folder whose name starts with the template folder name', (t) => {
+  const k = linkKata('sibling');
+  put(`${k.dir}-evil/secret.txt`, 'secret\n');
+
+  if (linkOrSkip(t, `${k.dir}-evil`, `${k.dir}/evil`, 'junction')) {
+    assert.throws(() => copyTemplate(k.dir, k.cwd, k.slimRoot), { message: outsideMessage(k, 'evil') });
+  }
+});
+
+test('copyTemplate refuses an outside link two real folders deep', (t) => {
+  const k = linkKata('deep');
+  put(`${k.base}/outside/secret.txt`, 'secret\n');
+
+  if (linkOrSkip(t, `${k.base}/outside`, `${k.dir}/src/deep/out`, 'junction')) {
+    assert.throws(() => copyTemplate(k.dir, k.cwd, k.slimRoot), { message: outsideMessage(k, 'src/deep/out') });
+  }
+});
+
+test('copyTemplate names an outside link by its real path, not through an inside link to its folder', (t) => {
+  const k = linkKata('through');
+  put(`${k.base}/outside/secret.txt`, 'secret\n');
+
+  if (linkOrSkip(t, `${k.base}/outside`, `${k.dir}/real/out`, 'junction') && linkOrSkip(t, `${k.dir}/real`, `${k.dir}/in`, 'junction')) {
+    assert.throws(() => copyTemplate(k.dir, k.cwd, k.slimRoot), { message: outsideMessage(k, 'real/out') });
+  }
+});
+
+test('the link walk accepts a link to the template folder itself and never enters a link, so a loop ends', (t) => {
+  const k = linkKata('loop');
+
+  if (linkOrSkip(t, k.dir, `${k.dir}/root`, 'junction') && linkOrSkip(t, `${k.dir}/src`, `${k.dir}/src/again`, 'junction')) {
+    assert.doesNotThrow(() => assertLinksInside(k.dir));
+  }
 });
 
 test('an npm recipe whose project has no pnpm files builds, and one whose package.json is not an object is refused', () => {

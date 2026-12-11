@@ -3,9 +3,9 @@
 // proved), committed as one git repository. Each slim run starts in a fresh copy of one. Repository-only; nothing here ships with the plugin.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, posix, win32 } from 'node:path';
+import { dirname, join, posix, sep, win32 } from 'node:path';
 import { assertName, errorMessage, isRecord, readJson } from './guards.ts';
 import { forwardSlashes } from './run-set.ts';
 import { archiveInto, git, gitIn } from './stage.ts';
@@ -519,8 +519,51 @@ export function assertBelowRuns(slimRoot: string, cwd: string, verb: 'delete' | 
   }
 }
 
-// A real copy of every file, links followed, so a run's node_modules goes with its run folder and nothing the
-// session does can reach the template or the clone.
+function realPathOf(path: string): string | null {
+  try {
+    return realpathSync.native(path);
+  } catch {
+    return null;
+  }
+}
+
+// Both sides go through realpathSync.native: plain realpathSync keeps a Windows 8.3 short path that .native expands.
+function assertLinkInside(dir: string, root: string, link: string): void {
+  const path = join(dir, link);
+  const target = readlinkSync(path);
+  const resolved = realPathOf(path);
+
+  if (resolved === null) {
+    throw new Error(`${link} links to ${target}, which does not resolve; refusing to copy it`);
+  }
+
+  if (resolved !== root && !resolved.startsWith(`${root}${sep}`)) {
+    throw new Error(`${link} links to ${target}, outside the template ${dir}; refusing to copy it`);
+  }
+}
+
+// Every link in the template must resolve to the template folder or below it. The walk enters only real folders,
+// never a link, so a link loop cannot hold it up.
+export function assertLinksInside(dir: string): void {
+  const root = realpathSync.native(dir);
+  const visit = (folder: string): void => {
+    readdirSync(join(dir, folder), { withFileTypes: true }).forEach((entry) => {
+      const relative = posix.join(folder, entry.name);
+
+      if (entry.isSymbolicLink()) {
+        assertLinkInside(dir, root, relative);
+      } else if (entry.isDirectory()) {
+        visit(relative);
+      }
+    });
+  };
+
+  visit('');
+}
+
+// A real copy of every file, with links inside the template followed, so a run's node_modules goes with its run
+// folder. A link outside the template, or one that does not resolve, is refused before anything is copied, so the
+// session can reach neither the template, the clone, nor anything outside them.
 export function copyTemplate(dir: string, cwd: string, slimRoot: string): void {
   assertBelowRuns(slimRoot, cwd, 'fill');
 
@@ -532,6 +575,7 @@ export function copyTemplate(dir: string, cwd: string, slimRoot: string): void {
     throw new Error(`${dir} is not a built template`);
   }
 
+  assertLinksInside(dir);
   cpSync(dir, cwd, {
     recursive: true,
     dereference: true,

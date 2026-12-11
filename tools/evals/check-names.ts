@@ -10,10 +10,10 @@
 //
 //   node tools/evals/check-names.ts   prints one path:line:column line per old name, or path: path for a path, and
 //                                     exits 1, or the OK line and exits 0
-import { spawnSync } from 'node:child_process';
 import { lstatSync, readFileSync } from 'node:fs';
 import { evalRepo } from './cases.ts';
 import { isMain } from './is-main.ts';
+import { gitIn } from './stage.ts';
 
 export interface NamesReport {
   readonly ok: boolean;
@@ -108,13 +108,7 @@ const needle = /(?:(?:(?<![A-Za-z0-9])|(?<=\\[A-Za-z]))(?:[lL][zZ](?![A-Za-z0-9]
 const integrity = /\bsha(?:1|256|384|512)-[A-Za-z0-9+/]+=*/g;
 
 function listed(repo: string): string[] {
-  const result = spawnSync('git', ['-C', repo, 'ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
-    encoding: 'utf8',
-    // Stryker disable next-line MuirProteusJsNumericLiteral: a factor one higher or lower moves the 256 MiB output limit by less than 1 MiB, and no file list git prints comes near it
-    maxBuffer: 256 * 1024 * 1024,
-    // Stryker disable next-line BooleanLiteral: windowsHide only hides a console window on Windows; git's status and output are the same
-    windowsHide: true,
-  });
+  const result = gitIn(repo, ['ls-files', '-z', '--cached', '--others', '--exclude-standard']);
 
   if (result.status !== 0) {
     throw new Error(`git ls-files failed in ${repo}: ${result.stderr}`);

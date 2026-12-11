@@ -5,7 +5,8 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync } from 'node:fs';
 import { win32 } from 'node:path';
-import { isRecord } from './guards.ts';
+import { suiteSchema } from './cases.ts';
+import { parseJson } from './guards.ts';
 import { stageDir } from './run-set.ts';
 
 export interface GitResult {
@@ -116,9 +117,9 @@ function committedPluginEvalSuites(repo: string): string[] {
     .split('\n')
     .filter((name) => exists(repo, `HEAD:evals/tddux/${name}/suite.json`))
     .filter((name) => {
-      const suite: unknown = JSON.parse(git(repo, ['show', `HEAD:evals/tddux/${name}/suite.json`]));
+      const path = `HEAD:evals/tddux/${name}/suite.json`;
 
-      return isRecord(suite) && suite['backend'] === 'plugin-eval';
+      return parseJson(git(repo, ['show', path]), suiteSchema.nullable().catch(null), path)?.backend === 'plugin-eval';
     });
 }
 

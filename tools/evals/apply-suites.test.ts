@@ -5,9 +5,10 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
+import { z } from 'zod';
 
 import { treeFiles } from './cases.ts';
-import { readJson, requireRecord } from './guards.ts';
+import { readJson } from './guards.ts';
 
 const applyRoot = join(import.meta.dirname, '..', '..', 'evals', 'tddux-apply').replaceAll('\\', '/');
 
@@ -62,8 +63,9 @@ function folderHash(suite: string): string {
   return hash.digest('hex');
 }
 
+// The suite.json as written, keys in file order and no defaults filled in, so it serializes back to its own bytes.
 function suiteJson(suite: string): Record<string, unknown> {
-  return requireRecord(readJson(`${applyRoot}/${suite}/suite.json`), `${suite}/suite.json`);
+  return readJson(`${applyRoot}/${suite}/suite.json`, z.record(z.string(), z.unknown()));
 }
 
 // The case files of a suite as [path, bytes], each path with the case-folder prefix of `as` in place of the suite's.

@@ -253,6 +253,14 @@ test('stageRef stages only cases with a prompt.md in committed suites whose suit
   assert.deepEqual([staged.cases, readdirSync(`${staged.target}/evals`)], [['demo-01'], ['demo-01']]);
 });
 
+test('stageRef names a committed suite.json that is not JSON by its HEAD path', () => {
+  const repo = demoRepo('broken-suite');
+  put(`${repo}/evals/tddux/broken/suite.json`, '{"backend":\n');
+  const sha = commitAll(repo, 'broken');
+
+  assert.throws(() => stageRef(repo, `${root}/broken-suite-out`, sha), { message: /^HEAD:evals\/tddux\/broken\/suite\.json is not valid JSON: \S/ });
+});
+
 test('stageRef clears copies a stopped run left behind and leaves only plugin/ and the case target', () => {
   const repo = demoRepo('leftovers');
   const sha = commitAll(repo, 'demo');

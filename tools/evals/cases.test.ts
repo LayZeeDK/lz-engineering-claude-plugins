@@ -309,7 +309,7 @@ test('readSuite reads every key, and names the file and the key of each value it
   assert.deepEqual(
     Object.keys(refused).map((name) => thrown(() => readSuite(`${root}/refused/${name}`))),
     [
-      `${file('array')} is not a JSON object`,
+      `${file('array')}: must be a JSON object`,
       `${file('keys')}: unknown keys a, b`,
       `${file('backend')}: backend must be plugin-eval or slim`,
       `${file('ablation')}: ablation must be none or with-without`,

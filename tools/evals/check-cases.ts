@@ -8,9 +8,11 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { evalRepo, listSuites, readCaseYaml, readFrontmatter, readSuite, type Suite } from './cases.ts';
 import { gradeRun, readGraders, type Evidence, type GraderDef } from './grade.ts';
-import { errorMessage, isRecord, readJson } from './guards.ts';
+import { z } from 'zod';
+import { errorMessage, exactObject, parseJson, readJson } from './guards.ts';
 import { isMain } from './is-main.ts';
 import { git } from './stage.ts';
+import { templatesSchema } from './templates.ts';
 
 // The prompt.md frontmatter keys the `claude plugin eval` loader accepts (measured 2026-11-25; an unknown key fails at
 // load time), but for model and runs: the harness passes those per run, so a case may not set them.
@@ -165,9 +167,7 @@ function readCase(repo: string, suite: Suite, name: string, problems: string[]):
 
 function templateNames(repo: string): Set<string> {
   const file = `${repo}/evals/tddux-apply/templates.json`;
-  const value = existsSync(file) ? readJson(file) : {};
-
-  return new Set(Object.keys(isRecord(value) ? value : {}));
+  return new Set(Object.keys(existsSync(file) ? readJson(file, templatesSchema.catch({})) : {}));
 }
 
 function readSuites(repo: string, problems: string[]): Suite[] {
@@ -252,69 +252,58 @@ function checkTwins(repo: string, suites: readonly Suite[], cases: readonly Lint
   }
 }
 
-const fixtureFields = new Set(['type', 'pattern', 'flags', 'tool', 'inputMatch', 'min', 'max', 'arm', 'target']);
+const wrongType = { error: 'has the wrong type' };
+const text = z.string(wrongType).nullable();
+const whole = z.int(wrongType).min(0, wrongType);
 
 // A fixture's grader is a GraderDef without its name; fields left out take readGrader's defaults.
-function fixtureGrader(value: unknown): GraderDef {
-  if (!isRecord(value)) {
-    throw new Error('grader is not a JSON object');
-  }
-
-  const unknown = Object.keys(value).filter((key) => !fixtureFields.has(key));
-
-  if (unknown.length > 0) {
-    throw new Error(`unknown grader fields ${unknown.join(', ')}`);
-  }
-
-  const {
-    type,
-    pattern = null,
-    flags = '',
-    tool = null,
-    inputMatch = null,
-    min = 1,
-    max = null,
-    arm = null,
-    target = 'last_message',
-  } = value;
-  const text = (field: unknown): field is string | null => field === null || typeof field === 'string';
-  const whole = (field: unknown): field is number => Number.isInteger(field) && Number(field) >= 0;
-
-  if (
-    (type !== 'regex' && type !== 'tool_used') ||
-    !text(pattern) ||
-    typeof flags !== 'string' ||
-    !text(tool) ||
-    !text(inputMatch) ||
-    !whole(min) ||
-    !(max === null || whole(max)) ||
-    !text(arm) ||
-    (target !== 'last_message' && target !== 'trace')
-  ) {
-    throw new Error('grader fields have the wrong type');
-  }
-
+const fixtureGraderSchema = exactObject({
+  type: z.enum(['regex', 'tool_used'], wrongType),
+  pattern: text.default(null),
+  flags: z.string(wrongType).default(''),
+  tool: text.default(null),
+  inputMatch: text.default(null),
+  min: whole.default(1),
+  max: whole.nullable().default(null),
+  arm: text.default(null),
+  target: z.enum(['last_message', 'trace'], wrongType).default('last_message'),
+}).transform((grader): GraderDef => ({
   // Stryker disable next-line StringLiteral: graderKey leaves the name out, and checkFixtures reads only passed from the verdict that carries it
-  return { name: 'fixture', type, pattern, flags, tool, inputMatch, min, max, arm, target };
-}
+  name: 'fixture',
+  ...grader,
+}));
 
-function fixtureEvidence(value: unknown, what: string): Evidence {
-  const { trace = '' } = isRecord(value) ? value : {};
+const fixtureEvidenceSchema = z
+  .object({ toolCalls: z.array(z.object({ name: z.string(), input: z.unknown().optional() })), lastMessage: z.string(), trace: z.string().default('') })
+  .transform(
+    ({ toolCalls, lastMessage, trace }): Evidence => ({
+      calls: toolCalls.map(({ name, input }, index) => ({
+        id: String(index),
+        name,
+        input: input ?? null,
+        // Stryker disable next-line BooleanLiteral: gradeRun counts a call by its name and input only, so isError and denied change no verdict
+        isError: false,
+        // Stryker disable next-line BooleanLiteral: gradeRun counts a call by its name and input only, so isError and denied change no verdict
+        denied: false,
+        exitCode: null,
+      })),
+      lastMessage,
+      trace,
+    }),
+  );
 
-  if (!isRecord(value) || !Array.isArray(value['toolCalls']) || typeof value['lastMessage'] !== 'string' || typeof trace !== 'string') {
-    throw new Error(`${what} evidence must be {"toolCalls": [...], "lastMessage": "...", "trace": "..." (optional)}`);
+// A grader fixture under evals/fixtures/graders.
+const fixtureSchema = exactObject({ grader: fixtureGraderSchema, pass: fixtureEvidenceSchema, fail: fixtureEvidenceSchema });
+
+// The fixture, or null with its problem pushed; the problem starts with where, so it names the file once.
+function readFixture(file: string, where: string, problems: string[]): z.infer<typeof fixtureSchema> | null {
+  try {
+    return parseJson(readFileSync(file, 'utf8'), fixtureSchema, where);
+  } catch (error) {
+    problems.push(errorMessage(error));
+
+    return null;
   }
-
-  const calls = value['toolCalls'].map((call: unknown, index) => {
-    if (!isRecord(call) || typeof call['name'] !== 'string') {
-      throw new Error(`${what} evidence tool call ${String(index)} has no name`);
-    }
-
-    // Stryker disable next-line BooleanLiteral: gradeRun counts a call by its name and input only, so isError and denied change no verdict
-    return { id: String(index), name: call['name'], input: call['input'] ?? null, isError: false, denied: false, exitCode: null };
-  });
-
-  return { calls, lastMessage: value['lastMessage'], trace };
 }
 
 // Grades each fixture's pass and fail evidence and gives back the grader keys the fixtures cover and the fixture count.
@@ -325,15 +314,14 @@ function checkFixtures(repo: string, problems: string[]): { readonly covered: Se
 
   for (const name of files) {
     const where = `evals/fixtures/graders/${name}`;
+    const fixture = readFixture(`${dir}/${name}`, where, problems);
+
+    if (fixture === null) {
+      continue;
+    }
 
     try {
-      const value = readJson(`${dir}/${name}`);
-
-      if (!isRecord(value)) {
-        throw new Error('not a JSON object');
-      }
-
-      const def = fixtureGrader(value['grader']);
+      const def = fixture.grader;
       const key = graderKey(def);
 
       if (covered.has(key)) {
@@ -341,8 +329,8 @@ function checkFixtures(repo: string, problems: string[]): { readonly covered: Se
       }
 
       covered.add(key);
-      const [pass] = gradeRun([def], fixtureEvidence(value['pass'], 'pass'));
-      const [fail] = gradeRun([def], fixtureEvidence(value['fail'], 'fail'));
+      const [pass] = gradeRun([def], fixture.pass);
+      const [fail] = gradeRun([def], fixture.fail);
 
       if (pass?.passed !== true) {
         problems.push(`${where}: the pass evidence fails the grader`);

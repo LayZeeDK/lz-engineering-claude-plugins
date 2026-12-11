@@ -340,8 +340,8 @@ test('case folders, fixtures and files are checked in sorted order, a case folde
     problems: [
       ...caseProblems(astral),
       ...caseProblems(late),
-      `evals/fixtures/graders/${astral}.json: not a JSON object`,
-      `evals/fixtures/graders/${late}.json: not a JSON object`,
+      `evals/fixtures/graders/${astral}.json: must be a JSON object`,
+      `evals/fixtures/graders/${late}.json: must be a JSON object`,
       `evals/${astral}.md:1: non-ASCII byte`,
       `evals/${late}.md:1: non-ASCII byte`,
     ],
@@ -519,6 +519,7 @@ test('each fixture is read with every grader field, and each way one can be wron
   fixture(`${dir}/a-all-tool.json`, { type: 'tool_used', tool: 'Write', inputMatch: 'a\\.test\\.ts', flags: '', min: 0, max: 0, arm: 'both' }, none, writeCall('a.test.ts'));
   fixture(`${dir}/b-all-regex.json`, { type: 'regex', pattern: 'red', flags: 'i', arm: 'with-only', target: 'last_message' }, said('RED'), said('blue'));
   fixture(`${dir}/c-negative.json`, { type: 'tool_used', tool: 'Write', min: -1 }, none, none);
+  put(`${dir}/d-array.json`, '[]');
   put(`${dir}/d-not-object.json`, JSON.stringify({ grader: [], pass: none, fail: none }));
   fixture(`${dir}/e-unknown.json`, { type: 'regex', pattern: 'x', weight: 1, x: 2 }, none, none);
   fixture(`${dir}/e-unknown-one.json`, { type: 'regex', pattern: 'x', weight: 1 }, none, none);
@@ -533,20 +534,21 @@ test('each fixture is read with every grader field, and each way one can be wron
 
   assert.deepEqual(lintCases(repo), {
     problems: [
-      at('c-negative', 'grader fields have the wrong type'),
-      at('d-not-object', 'grader is not a JSON object'),
-      at('e-unknown-one', 'unknown grader fields weight'),
-      at('e-unknown', 'unknown grader fields weight, x'),
-      at('f-pattern-number', 'grader fields have the wrong type'),
+      at('c-negative', 'grader.min has the wrong type'),
+      at('d-array', 'must be a JSON object'),
+      at('d-not-object', 'grader must be a JSON object'),
+      at('e-unknown-one', 'grader unknown keys weight'),
+      at('e-unknown', 'grader unknown keys weight, x'),
+      at('f-pattern-number', 'grader.pattern has the wrong type'),
       at('g-null-pattern', 'the fail evidence passes the grader'),
-      at('i-shape', 'pass evidence must be {"toolCalls": [...], "lastMessage": "...", "trace": "..." (optional)}'),
-      at('j-no-name', 'fail evidence tool call 0 has no name'),
+      at('i-shape', 'pass.lastMessage Invalid input: expected string, received undefined'),
+      at('j-no-name', 'fail.toolCalls.0.name Invalid input: expected string, received undefined'),
       at('z-dup', 'a second fixture for one grader definition'),
     ],
     suites: 3,
     cases: 3,
     graders: 2,
-    fixtures: 14,
+    fixtures: 15,
   });
 });
 

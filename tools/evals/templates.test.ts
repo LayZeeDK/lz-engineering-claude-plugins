@@ -6,11 +6,27 @@ import { join } from 'node:path';
 import { after, test, type TestContext } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
+import { z } from 'zod';
 
 import { evalRepo } from './cases.ts';
-import { errorMessage, requireRecord } from './guards.ts';
+import { errorMessage, parseValue, readJson } from './guards.ts';
 import { git } from './stage.ts';
-import { assertBelowRuns, assertLinksInside, buildTemplate, cleanEnv, copyTemplate, npmCliPath, readTemplates, templateDir, withLocalBin, type Recipe, type Toolchain } from './templates.ts';
+import {
+  assertBelowRuns,
+  assertLinksInside,
+  buildTemplate,
+  cleanEnv,
+  copyTemplate,
+  npmCliPath,
+  packageJsonSchema,
+  readTemplates,
+  recipeSchema,
+  templateDir,
+  templateMarkerSchema,
+  withLocalBin,
+  type Recipe,
+  type Toolchain,
+} from './templates.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-templates-')).replaceAll('\\', '/');
 
@@ -166,10 +182,10 @@ test('readTemplates reads the recipes and refuses unknown keys, absolute or pare
   refuse(recipe(f.commit, { subdir: '../ts' }), /subdir must be a relative path/);
   refuse(recipe(f.commit, { clone: 'kata' }), /clone must be <org>\/<repo>/);
   refuse(recipe(f.commit.slice(0, 12)), /commit must be 40 lowercase hex digits/);
-  refuse(recipe(f.commit, { arm: { spec: 'a.spec.ts', snapshot: 's.snap' } }), /arm blob must be 40/);
-  refuse(recipe(f.commit, { red: { spec: 'r.spec.ts', reporter: 'json' } }), /red: unknown keys reporter/);
+  refuse(recipe(f.commit, { arm: { spec: 'a.spec.ts', snapshot: 's.snap' } }), /arm\.blob must be 40/);
+  refuse(recipe(f.commit, { red: { spec: 'r.spec.ts', reporter: 'json' } }), /red unknown keys reporter/);
   refuse(recipe(f.commit, { overlay: [] }), /overlay must be a relative path or a non-empty list of them/);
-  refuse(recipe(f.commit, { overlay: ['overlays/a', '../x'] }), /overlay must be a relative path of plain names/);
+  refuse(recipe(f.commit, { overlay: ['overlays/a', '../x'] }), /overlay\.1 must be a relative path of plain names/);
   refuse(recipe(f.commit, { overlay: ['overlays/a', 1] }), /overlay must be a relative path of plain names/);
 });
 
@@ -371,7 +387,7 @@ test('a green recipe runs the whole vitest suite after proving red and refuses a
   assert.deepEqual(readdirSync(`${f.slimRoot}/templates`).filter((name) => name.endsWith('.json')), []);
 
   put(`${f.repo}/evals/tddux-apply/templates.json`, JSON.stringify({ bad: recipe(f.commit, { green: 'yes' }) }));
-  assert.throws(() => readTemplates(f.repo), /templates\.json bad green must be true or absent/);
+  assert.throws(() => readTemplates(f.repo), /templates\.json bad: green must be true or absent/);
 });
 
 test('copyTemplate copies a built template into an empty run folder below the slim root, and refuses anything else', () => {
@@ -507,9 +523,9 @@ test('readTemplates refuses the old installer key, a build that is not a script 
   };
 
   refuse(recipe(f.commit, { installer: { pnpm: '11.11.0' } }), /templates\.json bad: unknown keys installer/);
-  refuse(recipe(f.commit, { build: 'build && rm -rf /' }), /templates\.json bad build must be a package script name/);
-  refuse(committedLock(f.commit, { lockfile: { path: 'package-lock.json', sha256: rootLockSha, from: '../package-lock.json' } }), /bad lockfile from must be a relative path/);
-  refuse(committedLock(f.commit, { lockfile: { path: 'package-lock.json', sha256: rootLockSha, from: 'D:/lock.json' } }), /bad lockfile from must be a relative path/);
+  refuse(recipe(f.commit, { build: 'build && rm -rf /' }), /templates\.json bad: build must be a package script name/);
+  refuse(committedLock(f.commit, { lockfile: { path: 'package-lock.json', sha256: rootLockSha, from: '../package-lock.json' } }), /bad: lockfile\.from must be a relative path/);
+  refuse(committedLock(f.commit, { lockfile: { path: 'package-lock.json', sha256: rootLockSha, from: 'D:/lock.json' } }), /bad: lockfile\.from must be a relative path/);
   refuse(recipe(f.commit, { subdir: '' }), /subdir must be a relative path/);
 });
 
@@ -556,7 +572,7 @@ test('a recipe with a committed lockfile refuses a missing or changed lockfile b
 test('an npm recipe drops the pnpm files and has package scripts call npm run where they called pnpm', () => {
   const scripts = { lint: 'oxlint .', test: 'pnpm lint && pnpm typecheck && vitest run', bench: 'pnpm --expose-gc node ./b.ts' };
   const f = fixture('npm-only', (commit) => ({ npm: committedLock(commit, { npm: true }), kept: committedLock(commit) }), (clone) => {
-    put(`${clone}/package.json`, `${JSON.stringify({ name: 'kata', scripts })}\n`);
+    put(`${clone}/package.json`, `${JSON.stringify({ name: 'kata', scripts, version: '1.0.0' })}\n`);
     put(`${clone}/pnpm-lock.yaml`, 'lockfileVersion: 9.0\n');
     put(`${clone}/pnpm-workspace.yaml`, 'packages: []\n');
   });
@@ -565,17 +581,14 @@ test('an npm recipe drops the pnpm files and has package scripts call npm run wh
   const kept = buildTemplate(f.repo, f.slimRoot, f.clones, 'kept', fakeNpmBuild({ steps: [] }));
 
   assert.deepEqual([existsSync(`${npm}/pnpm-lock.yaml`), existsSync(`${npm}/pnpm-workspace.yaml`)], [false, false]);
-  const npmManifest: unknown = JSON.parse(readFileSync(`${npm}/package.json`, 'utf8'));
-
-  assert.deepEqual(npmManifest, {
-    name: 'kata',
-    scripts: { lint: 'oxlint .', test: 'npm run lint && npm run typecheck && vitest run', bench: 'pnpm --expose-gc node ./b.ts' },
-  });
+  // The written file keeps every key in its place: scripts stays between name and version.
+  const npmScripts = { lint: 'oxlint .', test: 'npm run lint && npm run typecheck && vitest run', bench: 'pnpm --expose-gc node ./b.ts' };
+  assert.equal(readFileSync(`${npm}/package.json`, 'utf8'), `${JSON.stringify({ name: 'kata', scripts: npmScripts, version: '1.0.0' }, null, 2)}\n`);
   assert.equal(git(npm, ['status', '--porcelain']), '');
-  assert.deepEqual([existsSync(`${kept}/pnpm-lock.yaml`), requireRecord(JSON.parse(readFileSync(`${kept}/package.json`, 'utf8')), 'kept package.json')['scripts']], [true, scripts]);
+  assert.deepEqual([existsSync(`${kept}/pnpm-lock.yaml`), readJson(`${kept}/package.json`, packageJsonSchema)['scripts']], [true, scripts]);
 
   put(`${f.repo}/evals/tddux-apply/templates.json`, JSON.stringify({ bad: committedLock(f.commit, { npm: 'yes' }) }));
-  assert.throws(() => readTemplates(f.repo), /templates\.json bad npm must be true/);
+  assert.throws(() => readTemplates(f.repo), /templates\.json bad: npm must be true/);
 });
 
 test('readTemplates names the field and the file in each refusal', () => {
@@ -589,20 +602,28 @@ test('readTemplates names the field and the file in each refusal', () => {
   const lockfile = { path: 'ts/package-lock.json', sha256: lockSha };
   const arm = { spec: 'a.spec.ts', snapshot: 's.snap', blob: 'b'.repeat(40) };
 
-  refuse([], `${file} is not a JSON object`);
+  refuse([], `${file}: must be a JSON object`);
   refuse({ 'a b': recipe(f.commit) }, 'template name "a b" must match /^[a-z0-9][a-z0-9-]*$/');
   bad({ extra: 1, more: 2 }, ': unknown keys extra, more');
-  bad({ lockfile: 'x' }, ' lockfile must be a JSON object');
-  bad({ lockfile: { ...lockfile, size: 1 } }, ' lockfile: unknown keys size');
-  bad({ lockfile: { ...lockfile, path: '../x' } }, ' lockfile path must be a relative path of plain names, not "../x"');
-  bad({ lockfile: { ...lockfile, sha256: 'abc' } }, ' lockfile sha256 must be 64 lowercase hex digits');
-  bad({ arm: { ...arm, extra: 1 } }, ' arm: unknown keys extra');
-  bad({ arm: { ...arm, spec: '../a' } }, ' arm spec must be a relative path of plain names, not "../a"');
-  bad({ arm: { ...arm, snapshot: '../s' } }, ' arm snapshot must be a relative path of plain names, not "../s"');
-  bad({ red: { spec: '../r' } }, ' red spec must be a relative path of plain names, not "../r"');
-  bad({ overlay: 'overlays/a b' }, ' overlay must be a relative path of plain names, not "overlays/a b"');
-  bad({ overlay: 'overlays/./a' }, ' overlay must be a relative path of plain names, not "overlays/./a"');
-  bad({ build: '-build' }, ' build must be a package script name');
+  bad({ lockfile: 'x' }, ': lockfile must be a JSON object');
+  bad({ lockfile: { ...lockfile, size: 1 } }, ': lockfile unknown keys size');
+  bad({ lockfile: { ...lockfile, path: '../x' } }, ': lockfile.path must be a relative path of plain names, not "../x"');
+  bad({ lockfile: { ...lockfile, path: 1 } }, ': lockfile.path must be a relative path of plain names, not 1');
+  bad({ lockfile: { ...lockfile, sha256: 'abc' } }, ': lockfile.sha256 must be 64 lowercase hex digits');
+  bad({ lockfile: { ...lockfile, sha256: 1 } }, ': lockfile.sha256 must be 64 lowercase hex digits');
+  bad({ arm: { ...arm, extra: 1 } }, ': arm unknown keys extra');
+  bad({ arm: { ...arm, spec: '../a' } }, ': arm.spec must be a relative path of plain names, not "../a"');
+  bad({ arm: { ...arm, snapshot: '../s' } }, ': arm.snapshot must be a relative path of plain names, not "../s"');
+  bad({ red: { spec: '../r' } }, ': red.spec must be a relative path of plain names, not "../r"');
+  bad({ overlay: 'overlays/a b' }, ': overlay must be a relative path of plain names, not "overlays/a b"');
+  bad({ overlay: 'overlays/./a' }, ': overlay must be a relative path of plain names, not "overlays/./a"');
+  bad({ overlay: ['overlays/a', '../x'] }, ': overlay.1 must be a relative path of plain names, not "../x"');
+  bad({ overlay: 1 }, ': overlay must be a relative path of plain names, not 1');
+  bad({ overlay: [] }, ': overlay must be a relative path or a non-empty list of them');
+  bad({ clone: 'kata' }, ': clone must be <org>/<repo> below _TDDUX_INTERNAL_EVAL_CLONES');
+  bad({ build: '-build' }, ': build must be a package script name');
+  bad({ build: 1 }, ': build must be a package script name');
+  bad({ green: false }, ': green must be true or absent');
 });
 
 test('withLocalBin finds the PATH variable among others in any spelling', () => {
@@ -668,7 +689,9 @@ test('proving red needs a non-zero exit, a failed test and no file that failed w
     { status: 1, report: { numFailedTests: 1, testResults: [failedTest, { status: 'failed', assertionResults: [] }] } },
     'exit 1, 1 failed tests, 1 files failed without tests',
   );
+  notRed({ status: 1, report: { numFailedTests: 1, testResults: [failedTest, { status: 'failed' }, 'oops'] } }, 'exit 1, 1 failed tests, 1 files failed without tests');
   notRed({ status: 1, report: { testResults: 'x' } }, 'exit 1, 0 failed tests, 0 files failed without tests');
+  notRed({ status: 1, report: 'x' }, 'exit 1, 0 failed tests, 0 files failed without tests');
   notRed({ status: 1 }, 'exit 1, 0 failed tests, 0 files failed without tests');
 
   const args: string[][] = [];
@@ -695,14 +718,13 @@ test('a built template is rebuilt when its marker records another recipe, and re
   const calls: Calls = { installs: 0, vitest: [] };
   const dir = buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain(calls));
   const marker = `${dir}/.git/template.json`;
-  const written = requireRecord(JSON.parse(readFileSync(marker, 'utf8')), 'template marker');
-  const writtenRecipe = requireRecord(written['recipe'], 'template marker recipe');
+  const written = readJson(marker, templateMarkerSchema);
 
   writeFileSync(marker, JSON.stringify({ ...written, overlayTrees: undefined }));
   buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain(calls));
   assert.equal(calls.installs, 1);
 
-  writeFileSync(marker, JSON.stringify({ ...written, recipe: { ...writtenRecipe, red: { spec: 'x' } } }));
+  writeFileSync(marker, JSON.stringify({ ...written, recipe: { ...parseValue(written.recipe, recipeSchema, marker), red: { spec: 'x' } } }));
   buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain(calls));
   assert.equal(calls.installs, 2);
 });
@@ -946,13 +968,11 @@ test('an npm recipe whose project has no pnpm files builds, and one whose packag
   });
   commitLockfile(plain);
   const dir = buildTemplate(plain.repo, plain.slimRoot, plain.clones, 'npm', fakeNpmBuild({ steps: [] }));
-  const kata: unknown = JSON.parse(readFileSync(`${dir}/package.json`, 'utf8'));
-
-  assert.deepEqual(kata, { name: 'kata' });
+  assert.deepEqual(readJson(`${dir}/package.json`, z.json()), { name: 'kata' });
 
   const listed = fixture('npm-array', (commit) => ({ npm: committedLock(commit, { npm: true }) }), (clone) => {
     put(`${clone}/package.json`, '[]\n');
   });
   commitLockfile(listed);
-  assert.throws(() => buildTemplate(listed.repo, listed.slimRoot, listed.clones, 'npm', fakeNpmBuild({ steps: [] })), /\.tmp-\d+\/package\.json is not a JSON object$/);
+  assert.throws(() => buildTemplate(listed.repo, listed.slimRoot, listed.clones, 'npm', fakeNpmBuild({ steps: [] })), /\.tmp-\d+\/package\.json: must be a JSON object$/);
 });

@@ -90,7 +90,7 @@ export const slimStartedSchema = z.object({ startedAt: z.string(), cwd: z.string
 function readStarted(runDir: string): z.infer<typeof slimStartedSchema> | null {
   const file = `${runDir}/raw/started.json`;
 
-  return existsSync(file) ? readJson(file, slimStartedSchema.nullable().catch(null)) : null;
+  return existsSync(file) ? readJson(file, slimStartedSchema) : null;
 }
 
 const transcriptName = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.jsonl$/;

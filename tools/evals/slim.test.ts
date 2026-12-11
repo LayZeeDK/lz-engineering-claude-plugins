@@ -861,6 +861,18 @@ test('resumeSlimRun continues in the folder the run key computes when raw/starte
   assert.equal(resumedIn(run.runDir), slimInput(run, ctx).cwd);
 });
 
+test('resumeSlimRun refuses a raw/started.json its schema refuses, naming the file, rather than resuming in the computed folder', async () => {
+  const base = `${root}/resume-corrupt`;
+  const run = plannedRun(`${base}/set/head/run-2`);
+  const ctx = stubContext(base, run, { graders: [], scaffold: null });
+  put(`${run.runDir}/raw/started.json`, JSON.stringify({ startedAt: new Date().toISOString() }));
+
+  await assert.rejects(withStubProjects(ctx, () => resumeSlimRun(run, ctx, sessionA)), {
+    message: `${run.runDir}/raw/started.json: cwd Invalid input: expected string, received undefined`,
+  });
+  assert.equal(existsSync(`${run.runDir}/raw/continue.txt`), false);
+});
+
 test('resumeSlimRun refuses a recorded folder outside <slim root>/runs/ and starts nothing', async () => {
   const base = `${root}/resume-outside`;
   const run = plannedRun(`${base}/set/head/run-2`);

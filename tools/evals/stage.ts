@@ -119,7 +119,7 @@ function committedPluginEvalSuites(repo: string): string[] {
     .filter((name) => {
       const path = `HEAD:evals/tddux/${name}/suite.json`;
 
-      return parseJson(git(repo, ['show', path]), suiteSchema.nullable().catch(null), path)?.backend === 'plugin-eval';
+      return parseJson(git(repo, ['show', path]), suiteSchema, path).backend === 'plugin-eval';
     });
 }
 

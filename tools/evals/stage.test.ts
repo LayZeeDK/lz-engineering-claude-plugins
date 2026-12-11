@@ -244,13 +244,20 @@ test('stageRef stages only cases with a prompt.md in committed suites whose suit
   put(`${repo}/evals/tddux/demo/shared/data.txt`, 'Not a case.\n');
   put(`${repo}/evals/tddux/slim/suite.json`, '{"backend":"slim"}\n');
   put(`${repo}/evals/tddux/slim/slim-01/prompt.md`, 'Slim.\n');
-  put(`${repo}/evals/tddux/odd/suite.json`, 'null\n');
-  put(`${repo}/evals/tddux/odd/odd-01/prompt.md`, 'Odd.\n');
   put(`${repo}/evals/tddux/notes/README.md`, 'No suite here.\n');
   const sha = commitAll(repo, 'suites');
 
   const staged = stageRef(repo, `${root}/suites-out`, sha);
   assert.deepEqual([staged.cases, readdirSync(`${staged.target}/evals`)], [['demo-01'], ['demo-01']]);
+});
+
+test('stageRef names a committed suite.json its schema refuses by its HEAD path, rather than leaving the suite out', () => {
+  const repo = demoRepo('odd-suite');
+  put(`${repo}/evals/tddux/odd/suite.json`, '{"backend":"plugin-eval","target":"kata"}\n');
+  put(`${repo}/evals/tddux/odd/odd-01/prompt.md`, 'Odd.\n');
+  const sha = commitAll(repo, 'odd');
+
+  assert.throws(() => stageRef(repo, `${root}/odd-suite-out`, sha), { message: 'HEAD:evals/tddux/odd/suite.json: target has the wrong type or value' });
 });
 
 test('stageRef names a committed suite.json that is not JSON by its HEAD path', () => {

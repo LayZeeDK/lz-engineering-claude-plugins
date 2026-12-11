@@ -120,6 +120,9 @@ is needed: SEC-01 adds a suite version without running it); S4 (`bypassPermissio
   way to narrow JSON. Error messages that tests or printed output depend on stay as they are or change in a way the
   plan names (D-05). Both Evals mutation configs return to 100 with `break: 100`, and the CI report is read for
   CompileError mutants on rewritten lines as well as the score. Lars, 2026-12-11: "1: I want in in a plan after 27-12".
+  Two `JSON.parse` sites stay (Claude's call, 2026-12-11): `stryker.base.ts`, byte-identical to its red and refactor
+  workspace copies, which have no Zod, and `check-skills.test.ts`, which parses invalid text only for the runtime's
+  error message.
 
 ### Claude's Discretion
 

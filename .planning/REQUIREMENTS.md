@@ -61,7 +61,8 @@ ruling (STATE.md, 2026-12-09).
   the committed suites differ (Lars, 2026-12-10: "2: OK")
 - [ ] **HRN-07**: every JSON parse site in `tools/evals`, harness and test code, narrows through Zod schemas instead of
   hand-written checks, and the hand-written checks Zod replaces are deleted (Lars, 2026-12-11: "1: I want in in a plan
-  after 27-12")
+  after 27-12"). Two exceptions keep `JSON.parse`: `stryker.base.ts`, which stays byte-identical to its two workspace
+  copies that have no Zod, and `check-skills.test.ts`, which parses invalid text only for the runtime's error message
 
 ### Security (SEC)
 

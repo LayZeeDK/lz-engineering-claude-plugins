@@ -438,13 +438,11 @@ export function setAside(root: string, paths: readonly string[]): void {
     number += 1;
   }
 
-  paths
-    .filter((path) => existsSync(path))
-    .forEach((path) => {
-      const aside = `${root}/set-aside-${String(number)}/${relative(root, path)}`;
-      mkdirSync(dirname(aside), { recursive: true });
-      renameSync(path, aside);
-    });
+  for (const path of paths.filter((candidate) => existsSync(candidate))) {
+    const aside = `${root}/set-aside-${String(number)}/${relative(root, path)}`;
+    mkdirSync(dirname(aside), { recursive: true });
+    renameSync(path, aside);
+  }
 }
 
 // A rename is atomic, so a write killed halfway never leaves a result.json that reads as done.

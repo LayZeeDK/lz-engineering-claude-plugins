@@ -112,9 +112,9 @@ export function readCaseYaml(text: string): CaseYaml {
   const values = new Map<string, string | number | boolean | string[]>();
   let inContext = false;
 
-  lines.forEach((line, index) => {
+  for (const [index, line] of lines.entries()) {
     if (line.trim() === '') {
-      return;
+      continue;
     }
 
     const top = /^(schema_version|name|tags|context):(?: (.*))?$/.exec(line);
@@ -131,7 +131,7 @@ export function readCaseYaml(text: string): CaseYaml {
     } else {
       throw new Error(`case.yaml line ${String(index + 1)} ${JSON.stringify(line)} is not a field the harness reads`);
     }
-  });
+  }
 
   const stringField = (key: string): string | null => {
     const value = values.get(key);

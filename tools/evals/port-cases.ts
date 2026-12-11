@@ -151,7 +151,9 @@ export function triggerCases(repo: string, skill: string, spec: TriggerSpec = tr
       throw new Error(`the ${skill} sets have fewer than 5 ${fire ? 'fire' : 'quiet'} queries that are not canaries`);
     }
 
-    picks.forEach(([query]) => baseline.add(query));
+    for (const [query] of picks) {
+      baseline.add(query);
+    }
   }
 
   const siblings = skills.filter((other) => other !== skill);

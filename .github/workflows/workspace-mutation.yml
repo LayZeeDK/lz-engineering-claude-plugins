@@ -8,8 +8,9 @@ on:
       # The workspace scripts read tracked plugin files: check-no-new-js.ts runs git ls-files, and
       # verify-scaffold.ts reads skill trees.
       - 'plugins/**'
-      # The workspace scripts import isMain from it.
+      # The workspace scripts import isMain from it; its package.json makes Node.js load it as an ES module.
       - 'tools/evals/is-main.ts'
+      - 'tools/evals/package.json'
       - '.github/workflows/workspace-mutation.yml'
   workflow_dispatch:
 

@@ -315,3 +315,23 @@ None.
 ## Self-Check: PASSED
 
 All ten commits are ancestors of HEAD; every modified file listed above exists; round 2 is green on 0027ed58.
+
+## Row durations (added by the orchestrator for T-27-51, read with `gh run view --json jobs`)
+
+Minutes per Evals mutation row, forced runs; the row limit is 90 minutes (evals-mutation.yml:65).
+
+| Row | 27-12, run 48795881269 | 27-13 round 2, run 48828474530 |
+|-----|------------------------|--------------------------------|
+| src a | 17 | 39 |
+| src b | 22 | 29 |
+| src c | 20 | 23 |
+| src d | 7 | 11 |
+| src e | 3 | 5 |
+| src f | 7 | 18 |
+| src g | 19 | 20 |
+| src h | 9 | 12 |
+| src i | 26 | 29 |
+| test-code t | 8 | 12 |
+
+Every row grew with the module-level schemas and every row stays well inside the limit; src a (39 min) is the one to
+watch if more schemas land in run-set.ts.

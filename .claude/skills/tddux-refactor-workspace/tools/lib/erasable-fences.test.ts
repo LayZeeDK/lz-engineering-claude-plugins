@@ -47,9 +47,9 @@ test('a parameter property in a constructor shown without its class is reported'
   assert.deepEqual(erasableFences(root), { fences: 1, findings: [{ file: 'plugins/a.md', line: 5, message: erasableMessage }] });
 });
 
-test('a type assertion, and an export assignment after a class with a constructor, are reported', (t) => {
+test('an export assignment is reported in a fence with no constructor and after a class with one', (t) => {
   const root = repoWith(t, {
-    'plugins/a.md': leaf('ts', ['const v = <number>w;']),
+    'plugins/a.md': leaf('ts', ['const v = <number>w;', 'export = v;']),
     'plugins/b.md': leaf('ts', ['class A {', '  constructor(x: number) {}', '}', 'export = A;']),
   });
 
@@ -57,6 +57,7 @@ test('a type assertion, and an export assignment after a class with a constructo
     fences: 2,
     findings: [
       { file: 'plugins/a.md', line: 4, message: erasableMessage },
+      { file: 'plugins/a.md', line: 5, message: erasableMessage },
       { file: 'plugins/b.md', line: 7, message: erasableMessage },
     ],
   });

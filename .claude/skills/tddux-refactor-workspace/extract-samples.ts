@@ -1,116 +1,32 @@
 #!/usr/bin/env node
 // Catalog compile harness. First compiles every TypeScript fence in plugins/**/*.md, ignore fences
 // included, with erasableSyntaxOnly and fails on any TS1294 (tools/lib/erasable-fences.ts).
-// Then walks the refactor catalog leaves (incl. any
-// *-walkthrough.md overflow companions), extracts every fenced ts, typescript, tsx, mts or cts block
-// (backtick or tilde fence) into its OWN module under samples/ (one module per fence so before/after
-// snippets that reuse the same symbol names never collide), then runs tsc --strict --noEmit with
-// erasableSyntaxOnly from tsconfig.json.
-// Fences whose info string carries "ignore" (e.g. ```ts ignore) are skipped and counted.
-// Node builtins only; the sole dependency is the workspace's pinned `typescript`, started through
-// process.execPath so no tsc on PATH can stand in for it. Run from anywhere:
+// Then reads the leaves of the five refactor catalogs (incl. any *-walkthrough.md overflow
+// companions), extracts every fenced ts, typescript, tsx, mts or cts block into its OWN module under
+// samples/ (one module per fence so before/after snippets that reuse the same symbol names never
+// collide), then runs tsc --strict --noEmit with erasableSyntaxOnly from tsconfig.json.
+// Fences whose info string carries "ignore" (e.g. ```ts ignore) are skipped and counted. A missing
+// catalog folder or an unterminated fence fails the run.
+// The sole dependency is the workspace's pinned `typescript`, started through process.execPath so no
+// tsc on PATH can stand in for it. Run from anywhere:
 //   node .claude/skills/tddux-refactor-workspace/extract-samples.ts
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+
+import { isMain } from "../../../tools/evals/is-main.ts";
+import { catalogFolders, fences, isDir, leafFiles, referencesDir } from "./tools/lib/catalog-walk.ts";
 import { erasableFences } from "./tools/lib/erasable-fences.ts";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-// tddux-refactor-workspace -> skills -> .claude -> repo root
-const repoRoot = path.resolve(here, "..", "..", "..");
-const references = path.join(repoRoot, "plugins", "tddux", "skills", "tddux-refactor", "references");
-// Walk ALL catalogs (fowler, kerievsky, gof, extra-patterns); namespace sample filenames by catalog
-// so a slug that coincides across catalogs cannot silently overwrite another's sample module (false
-// green -- e.g. gof factory-method vs extra factory). walkMd's .md filter also picks up *-walkthrough.md.
+// Sample file names carry their catalog's prefix, so a slug two catalogs share (gof factory-method and extra
+// factory, say) never overwrites another catalog's module.
 const catalogs = [
-  { dir: path.join(references, "refactorings-catalog"), prefix: "fowler" },
-  { dir: path.join(references, "pattern-refactorings-catalog"), prefix: "kerievsky" },
-  { dir: path.join(references, "patterns-catalog"), prefix: "gof" },
-  { dir: path.join(references, "extra-patterns-catalog"), prefix: "extra" },
-  { dir: path.join(references, "functional-catalog"), prefix: "functional" },
-];
-const samples = path.join(here, "samples");
-
-interface Fence {
-  readonly lang: string;
-  readonly rest: readonly string[];
-  readonly code: string;
-}
-
-const isDir = (p: string): boolean => {
-  try {
-    return fs.statSync(p).isDirectory();
-  } catch {
-    return false;
-  }
-};
-
-const walkMd = (dir: string): string[] => {
-  const out: string[] = [];
-
-  if (!isDir(dir)) {
-    return out;
-  }
-
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-
-    if (entry.isDirectory()) {
-      out.push(...walkMd(full));
-    } else if (entry.isFile() && entry.name.endsWith(".md")) {
-      out.push(full);
-    }
-  }
-
-  return out;
-};
-
-// CommonMark allows a fence marker to be indented up to 3 spaces (open and close alike).
-const fenceLine = (line: string): { readonly marker: string; readonly info: string } | null => {
-  const m = line.match(/^\s{0,3}(`{3,}|~{3,})(.*)$/);
-
-  return m ? { marker: String(m[1]), info: String(m[2]).trim() } : null;
-};
-
-// Split a Markdown source into its fenced code blocks. Each fence is {lang, rest, code}
-// where `lang` is the first info-string token (lowercased) and `rest` the remaining tokens.
-// A fence closes on a bare run of its own character at least as long as the one that opened it.
-const extractFences = (text: string): { readonly fences: readonly Fence[]; readonly unterminated: boolean } => {
-  const lines = text.split(/\r?\n/);
-  const fences: Fence[] = [];
-  let open: (Omit<Fence, "code"> & { readonly marker: string; readonly body: string[] }) | null = null;
-
-  for (const line of lines) {
-    const fence = fenceLine(line);
-
-    if (open === null) {
-      if (fence !== null) {
-        // The info string is trimmed, so only its first token (the language) and an "ignore" token matter; an
-        // empty info string gives the empty language, which is no sample.
-        const [lang, ...rest] = fence.info.split(/\s/);
-        open = { lang: String(lang).toLowerCase(), rest: rest.map((t) => t.toLowerCase()), marker: fence.marker, body: [] };
-      }
-
-      continue;
-    }
-
-    // A marker is a run of one character, so it contains the opening run exactly when it is that character and at
-    // least as long.
-    if (fence !== null && fence.info === "" && fence.marker.includes(open.marker)) {
-      fences.push({ lang: open.lang, rest: open.rest, code: open.body.join("\n") });
-      open = null;
-      continue;
-    }
-
-    open.body.push(line);
-  }
-
-  // A fence opened but never closed (EOF with open !== null) would otherwise be
-  // silently dropped -- shrinking compile coverage instead of failing. Surface it so the
-  // caller can fail loudly rather than let a malformed example pass as green.
-  return { fences, unterminated: open !== null };
-};
+  { folder: catalogFolders.refactorings, prefix: "fowler" },
+  { folder: catalogFolders.patternRefactorings, prefix: "kerievsky" },
+  { folder: catalogFolders.patterns, prefix: "gof" },
+  { folder: catalogFolders.extraPatterns, prefix: "extra" },
+  { folder: catalogFolders.functional, prefix: "functional" },
+] as const;
 
 // The sample file extension for each TypeScript fence language; any other language is not a sample.
 const sampleExtensions: ReadonlyMap<string, string> = new Map([
@@ -121,89 +37,113 @@ const sampleExtensions: ReadonlyMap<string, string> = new Map([
   ["cts", "cts"],
 ]);
 
-// Fresh samples dir each run so a deleted fence never leaves a stale module behind.
-fs.rmSync(samples, { recursive: true, force: true });
-fs.mkdirSync(samples);
-
-let extracted = 0;
-let skipped = 0;
-const erasable = erasableFences(repoRoot);
-
-console.log(`erasable-fences: ${erasable.fences} fence(s) compiled, ${erasable.findings.length} TS1294 finding(s)`);
-
-for (const finding of erasable.findings) {
-  console.log(`${finding.file}:${finding.line}: ${finding.message}`);
+export interface Sample {
+  // The file name under samples/.
+  readonly name: string;
+  readonly code: string;
 }
 
-if (erasable.findings.length > 0) {
-  console.log(`SUMMARY: FWL-04 RED -- ${erasable.findings.length} shipped fence(s) use syntax Node.js type stripping cannot erase`);
-  process.exit(1);
+export interface Extraction {
+  readonly samples: readonly Sample[];
+  // TypeScript fences marked ignore.
+  readonly skipped: number;
+  // A missing catalog folder or an unterminated fence; any problem fails the run.
+  readonly problems: readonly string[];
 }
 
-for (const { dir, prefix } of catalogs) {
-  for (const file of walkMd(dir)) {
-    const leaf = path.basename(file, ".md");
+// Force module scope so top-level declarations do not leak into the global namespace and collide with a sibling
+// fence's identically named symbols.
+function moduleCode(code: string): string {
+  return /^\s*(import|export)\b/m.test(code) ? code : `${code}\n\nexport {};\n`;
+}
 
-    if (leaf.toLowerCase() === "readme") {
-      continue;
-    }
+// Every sample of the catalogs under repoRoot, numbered per leaf in fence order.
+export function extractSamples(repoRoot: string): Extraction {
+  const references = referencesDir(repoRoot);
+  const missing = catalogs
+    .map(({ folder }) => path.join(references, folder))
+    .filter((dir) => !isDir(dir))
+    .map((dir) => `missing catalog folder ${path.relative(repoRoot, dir)}`);
+  const leaves = catalogs.flatMap(({ folder, prefix }) =>
+    leafFiles(path.join(references, folder)).map((file) => ({ file, prefix, fences: fences(fs.readFileSync(file, "utf8")) })),
+  );
+  const unterminated = leaves
+    .filter((leaf) => leaf.fences.some((fence) => !fence.terminated))
+    .map((leaf) => `unterminated code fence in ${path.relative(repoRoot, leaf.file)}`);
+  const typed = leaves.map((leaf) => ({
+    ...leaf,
+    typed: leaf.fences.flatMap((fence) => {
+      const extension = sampleExtensions.get(fence.language);
 
-    const { fences, unterminated } = extractFences(fs.readFileSync(file, "utf8"));
+      return extension === undefined ? [] : [{ extension, ignored: fence.info.toLowerCase().split(/\s/).includes("ignore"), code: fence.body.join("\n") }];
+    }),
+  }));
 
-    if (unterminated) {
-      console.log(`SUMMARY: FWL-04 RED -- unterminated code fence in ${path.relative(repoRoot, file)}`);
-      process.exit(1);
-    }
+  return {
+    samples: typed.flatMap(({ file, prefix, typed: leafFences }) =>
+      leafFences
+        .filter(({ ignored }) => !ignored)
+        .map(({ extension, code }, index) => ({ name: `${prefix}-${path.basename(file, ".md")}-${String(index + 1)}.${extension}`, code: moduleCode(code) })),
+    ),
+    skipped: typed.flatMap(({ typed: leafFences }) => leafFences.filter(({ ignored }) => ignored)).length,
+    problems: [...missing, ...unterminated],
+  };
+}
 
-    let n = 0;
+function main(repoRoot: string, workspace: string): number {
+  const samplesDir = path.join(workspace, "samples");
 
-    for (const f of fences) {
-      const extension = sampleExtensions.get(f.lang);
+  // Fresh samples dir each run so a deleted fence never leaves a stale module behind.
+  fs.rmSync(samplesDir, { recursive: true, force: true });
+  fs.mkdirSync(samplesDir);
 
-      if (extension === undefined) {
-        continue;
-      }
+  const erasable = erasableFences(repoRoot);
 
-      if (f.rest.includes("ignore")) {
-        skipped++;
-        continue;
-      }
+  console.log(`erasable-fences: ${erasable.fences} fence(s) compiled, ${erasable.findings.length} TS1294 finding(s)`);
+  erasable.findings.forEach((finding) => console.log(`${finding.file}:${finding.line}: ${finding.message}`));
 
-      n++;
-      let code = f.code;
+  if (erasable.findings.length > 0) {
+    console.log(`SUMMARY: FWL-04 RED -- ${erasable.findings.length} shipped fence(s) use syntax Node.js type stripping cannot erase`);
 
-      // Force module scope so top-level declarations do not leak into the global namespace
-      // and collide with a sibling fence's identically named symbols.
-      if (!/^\s*(import|export)\b/m.test(code)) {
-        code = `${code}\n\nexport {};\n`;
-      }
-
-      // Namespace by catalog so a Kerievsky slug never overwrites a Fowler sample module.
-      const outName = `${prefix}-${leaf}-${n}.${extension}`;
-      fs.writeFileSync(path.join(samples, outName), code, "utf8");
-      extracted++;
-    }
+    return 1;
   }
+
+  const { samples, skipped, problems } = extractSamples(repoRoot);
+
+  if (problems.length > 0) {
+    console.log(`SUMMARY: FWL-04 RED -- ${problems.join("; ")}`);
+
+    return 1;
+  }
+
+  samples.forEach(({ name, code }) => fs.writeFileSync(path.join(samplesDir, name), code, "utf8"));
+  console.log(`extract-samples: ${samples.length} module(s) extracted, ${skipped} fence(s) skipped (ts ignore)`);
+
+  if (samples.length === 0) {
+    // `tsc -p` errors ("No inputs were found") on an empty include set, so an empty catalog would false-RED. With
+    // nothing to compile there is nothing to fail; report GREEN.
+    console.log("SUMMARY: FWL-04 GREEN -- 0 modules to compile (empty-catalog baseline)");
+
+    return 0;
+  }
+
+  const result = spawnSync(process.execPath, [path.join(workspace, "node_modules", "typescript", "bin", "tsc"), "--strict", "--noEmit", "-p", "tsconfig.json"], {
+    cwd: workspace,
+    stdio: "inherit",
+  });
+
+  if (result.status === 0) {
+    console.log(`SUMMARY: FWL-04 GREEN -- ${samples.length} module(s) tsc --strict --noEmit clean, ${skipped} skipped`);
+
+    return 0;
+  }
+
+  console.log(`SUMMARY: FWL-04 RED -- tsc --strict --noEmit failed over ${samples.length} module(s)`);
+
+  return 1;
 }
 
-console.log(`extract-samples: ${extracted} module(s) extracted, ${skipped} fence(s) skipped (ts ignore)`);
-
-if (extracted === 0) {
-  // ponytail: `tsc -p` errors ("No inputs were found") on an empty include set, so an empty
-  // catalog would false-RED. With nothing to compile there is nothing to fail; report GREEN.
-  console.log("SUMMARY: FWL-04 GREEN -- 0 modules to compile (empty-catalog baseline)");
-  process.exit(0);
+if (isMain(import.meta.main, import.meta.filename)) {
+  // tddux-refactor-workspace -> skills -> .claude -> repo root
+  process.exitCode = main(path.resolve(import.meta.dirname, "..", "..", ".."), import.meta.dirname);
 }
-
-const result = spawnSync(process.execPath, [path.join(here, "node_modules", "typescript", "bin", "tsc"), "--strict", "--noEmit", "-p", "tsconfig.json"], {
-  cwd: here,
-  stdio: "inherit",
-});
-
-if (result.status === 0) {
-  console.log(`SUMMARY: FWL-04 GREEN -- ${extracted} module(s) tsc --strict --noEmit clean, ${skipped} skipped`);
-  process.exit(0);
-}
-
-console.log(`SUMMARY: FWL-04 RED -- tsc --strict --noEmit failed over ${extracted} module(s)`);
-process.exit(1);

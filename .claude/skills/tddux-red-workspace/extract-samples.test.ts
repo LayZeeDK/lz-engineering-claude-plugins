@@ -86,13 +86,6 @@ test('a tree without fences reports the empty-tree green line and leaves an empt
   assert.deepEqual(readdirSync(result.samples), []);
 });
 
-test('Markdown outside the walked folders is not read, and a missing walked folder is empty', (t) => {
-  const result = runCopy(t, { 'notes/b.md': broken });
-
-  assert.equal(result.code, 0, result.out);
-  assert.ok(result.out.endsWith(baselineLine), result.out);
-});
-
 test('the walk reaches a subfolder and reads only Markdown files', (t) => {
   const result = runCopy(t, { [`${docDir}/sub/b.md`]: clean, [`${docDir}/c.txt`]: broken });
 
@@ -197,6 +190,13 @@ test('an ignore fence is counted as skipped, not compiled', (t) => {
   assert.ok(result.out.endsWith(greenLine(1, 1)), result.out);
 });
 // shared tests: end
+
+test('Markdown outside the walked folders is not read, and a missing walked folder is empty', (t) => {
+  const result = runCopy(t, { 'notes/b.md': broken });
+
+  assert.equal(result.code, 0, result.out);
+  assert.ok(result.out.endsWith(baselineLine), result.out);
+});
 
 test('two fences declaring the same file name fail and name it', (t) => {
   const named = '```ts\n// sum-of.ts -- the module\nexport const one = 1;\n```\n';

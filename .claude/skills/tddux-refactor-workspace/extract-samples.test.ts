@@ -5,15 +5,35 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 
+import { extractSamples } from './extract-samples.ts';
+
+const repo = join(import.meta.dirname, '..', '..', '..');
+
 interface Run {
   readonly code: number | null;
   readonly out: string;
   readonly samples: string;
 }
 
+const catalogs = ['refactorings-catalog', 'pattern-refactorings-catalog', 'patterns-catalog', 'extra-patterns-catalog', 'functional-catalog'];
+
+// A repository root holding the five catalog folders and the given Markdown files, each path relative to references.
+function catalogRoot(parent: string, docs: Readonly<Record<string, string>>): string {
+  const references = join(parent, 'plugins', 'tddux', 'skills', 'tddux-refactor', 'references');
+
+  catalogs.forEach((catalog) => mkdirSync(join(references, catalog), { recursive: true }));
+  Object.entries(docs).forEach(([rel, text]) => {
+    const file = join(references, rel);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, text);
+  });
+
+  return parent;
+}
+
 // The script climbs three folders to the repository root, so the copy sits at the workspace depth of a temp tree,
-// beside the real tsconfig.json and a junction to the workspace's node_modules (the compiler the script starts), with
-// a tddux-refactor references folder holding the given Markdown files. setup runs on the workspace copy before the
+// beside the real tsconfig.json, is-main.ts and a junction to the workspace's node_modules (the compiler the script
+// starts), with the five catalog folders and the given Markdown files. setup runs on the workspace copy before the
 // script. The junction is unlinked before the temp tree is removed, so the removal never reaches the real node_modules.
 function runCopy(t: TestContext, docs: Readonly<Record<string, string>>, setup: (workspace: string) => void = () => {}): Run {
   const root = mkdtempSync(join(tmpdir(), 'extract-samples-'));
@@ -30,14 +50,11 @@ function runCopy(t: TestContext, docs: Readonly<Record<string, string>>, setup: 
   symlinkSync(join(import.meta.dirname, 'node_modules'), modules, 'junction');
   cpSync(join(import.meta.dirname, 'extract-samples.ts'), join(workspace, 'extract-samples.ts'));
   cpSync(join(import.meta.dirname, 'tsconfig.json'), join(workspace, 'tsconfig.json'));
+  cpSync(join(repo, 'tools', 'evals', 'is-main.ts'), join(root, 'tools', 'evals', 'is-main.ts'));
   ['erasable-fences.ts', 'catalog-walk.ts'].forEach((name) => {
     cpSync(join(import.meta.dirname, 'tools', 'lib', name), join(workspace, 'tools', 'lib', name));
   });
-  Object.entries(docs).forEach(([rel, text]) => {
-    const file = join(root, 'plugins', 'tddux', 'skills', 'tddux-refactor', 'references', rel);
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, text);
-  });
+  catalogRoot(root, docs);
   setup(workspace);
   const result = spawnSync(process.execPath, [join(workspace, 'extract-samples.ts')], { encoding: 'utf8', env: { ...process.env } });
 
@@ -87,13 +104,6 @@ test('a tree without fences reports the empty-tree green line and leaves an empt
   assert.equal(result.code, 0, result.out);
   assert.ok(result.out.endsWith(baselineLine), result.out);
   assert.deepEqual(readdirSync(result.samples), []);
-});
-
-test('Markdown outside the walked folders is not read, and a missing walked folder is empty', (t) => {
-  const result = runCopy(t, { 'notes/b.md': broken });
-
-  assert.equal(result.code, 0, result.out);
-  assert.ok(result.out.endsWith(baselineLine), result.out);
 });
 
 test('the walk reaches a subfolder and reads only Markdown files', (t) => {
@@ -201,8 +211,51 @@ test('an ignore fence is counted as skipped, not compiled', (t) => {
 });
 // shared tests: end
 
+test('Markdown outside the catalogs is not read', (t) => {
+  const result = runCopy(t, { 'notes/b.md': broken });
+
+  assert.equal(result.code, 0, result.out);
+  assert.ok(result.out.endsWith(baselineLine), result.out);
+});
+
+test('a missing catalog folder fails and names it', (t) => {
+  const result = runCopy(t, { [`${docDir}/a.md`]: clean }, (workspace) => {
+    rmSync(join(workspace, '..', '..', '..', 'plugins', 'tddux', 'skills', 'tddux-refactor', 'references', 'functional-catalog'), { recursive: true });
+  });
+
+  assert.equal(result.code, 1, result.out);
+  assert.ok(result.out.endsWith(`SUMMARY: ${label} RED -- missing catalog folder ${join('plugins', 'tddux', 'skills', 'tddux-refactor', 'references', 'functional-catalog')}\n`), result.out);
+});
+
+test('extractSamples numbers the samples of each leaf, counts ignore fences and reports every problem', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'extract-samples-core-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  catalogRoot(root, {
+    'refactorings-catalog/a.md': `\`\`\`js\nx\n\`\`\`\n\`\`\`ts IGNORE\nx\n\`\`\`\n${clean}\`\`\`tsx\nexport const two = 2;\n\`\`\`\n`,
+    'refactorings-catalog/README.md': clean,
+    'patterns-catalog/b-walkthrough.md': '```ts\nconst three = 3;\n```\n',
+    'extra-patterns-catalog/c.md': '```ts\nopen\n',
+  });
+  rmSync(join(root, 'plugins', 'tddux', 'skills', 'tddux-refactor', 'references', 'pattern-refactorings-catalog'), { recursive: true });
+
+  const references = join('plugins', 'tddux', 'skills', 'tddux-refactor', 'references');
+
+  assert.deepEqual(extractSamples(root), {
+    samples: [
+      { name: 'fowler-a-1.ts', code: 'export const one: number = 1;' },
+      { name: 'fowler-a-2.tsx', code: 'export const two = 2;' },
+      { name: 'gof-b-walkthrough-1.ts', code: 'const three = 3;\n\nexport {};\n' },
+      { name: 'extra-c-1.ts', code: 'open\n\n\nexport {};\n' },
+    ],
+    skipped: 1,
+    problems: [
+      `missing catalog folder ${join(references, 'pattern-refactorings-catalog')}`,
+      `unterminated code fence in ${join(references, 'extra-patterns-catalog', 'c.md')}`,
+    ],
+  });
+});
+
 test('the same leaf name in each catalog gives one module per catalog, named for its catalog', (t) => {
-  const catalogs = ['refactorings-catalog', 'pattern-refactorings-catalog', 'patterns-catalog', 'extra-patterns-catalog', 'functional-catalog'];
   const result = runCopy(t, Object.fromEntries(catalogs.map((catalog) => [`${catalog}/factory.md`, clean])));
 
   assert.equal(result.code, 0, result.out);

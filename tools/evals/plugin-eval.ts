@@ -86,7 +86,7 @@ const armRunSchema = z.looseObject(
   { error: oneRunPerArm },
 );
 
-export type ArmRun = z.infer<typeof armRunSchema>;
+type ArmRun = z.infer<typeof armRunSchema>;
 
 // An arm's runs; absent or null is none, and anything but a list of objects fails the parse.
 const armRunsSchema = z
@@ -113,9 +113,6 @@ export function pluginEvalSchema(caseName: string) {
     { error: notVersion1 },
   );
 }
-
-// raw/started.json, written as a plugin-eval run starts.
-export const pluginEvalStartedSchema = z.object({ startedAt: z.string(), argv: z.array(z.string()) });
 
 // Verdicts come from each arm run's graders[], never from score or passRate: under with-without the CLI leaves
 // tool_used Skill graders out of the score.

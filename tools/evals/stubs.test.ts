@@ -8,7 +8,7 @@ import { z } from 'zod';
 
 import { projectFolder } from './grade.ts';
 import { jsonLines, readJson } from './guards.ts';
-import { pluginEvalSchema, type ArmRun } from './plugin-eval.ts';
+import { pluginEvalSchema } from './plugin-eval.ts';
 import { stubPluginEval, stubRunSlim } from './stubs.ts';
 import { limitStopped, slimOutputSchema, traceLineSchema, traceModels } from './trace.ts';
 
@@ -22,7 +22,7 @@ function pluginArgs(dir: string, ablation = 'none'): string[] {
   return ['plugin', 'eval', 'W:/stage/tddux', '--case', 'demo-01', '--runs', '1', '--model', sonnet, '--ablation', ablation, '--output-dir', `${dir}/raw`, '--json', `${dir}/raw/plugin-eval.json`];
 }
 
-function firstRun(dir: string, side: 'with' | 'without' = 'with'): ArmRun {
+function firstRun(dir: string, side: 'with' | 'without' = 'with') {
   const [run] = readJson(`${dir}/raw/plugin-eval.json`, pluginEvalSchema('demo-01')).cases[0].arms[side];
 
   if (run === undefined) {

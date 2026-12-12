@@ -14,7 +14,6 @@ import {
   normalizePluginEval,
   pluginEvalArgs,
   pluginEvalSchema,
-  pluginEvalStartedSchema,
   pluginEvalTarget,
   startPluginEvalRun,
   type Traces,
@@ -25,6 +24,8 @@ import { caseTarget } from './stage.ts';
 const sonnet = 'claude-sonnet-5-5';
 // A result.json's verdicts as written, with no key dropped and no default filled in.
 const writtenArmsSchema = z.object({ arms: z.json() });
+// raw/started.json, written as a plugin-eval run starts.
+const pluginEvalStartedSchema = z.object({ startedAt: z.string(), argv: z.array(z.string()) });
 const limitText = "exit 1: You've hit your 5-hour limit resets 6:30am (Europe/Copenhagen)";
 
 function plannedRun(ablation: Ablation): PlannedRun {

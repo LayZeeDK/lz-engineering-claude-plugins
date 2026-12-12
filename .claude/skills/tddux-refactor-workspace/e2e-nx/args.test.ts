@@ -68,6 +68,15 @@ test('every flag lands in its field', () => {
   );
 });
 
+test('the last of a repeated value flag wins, and an unknown word is reported before a bad --runs count after it', () => {
+  assert.deepEqual(parseArgs(['--mode', 'apply', '--mode', 'recommend', '--cwd', 'a', '--cwd', 'b', '--arm', 'no_skill', '--arm', 'both']), {
+    ...defaults,
+    arm: 'both',
+    cwd: 'b',
+  });
+  assert.deepEqual(parseArgs(['--dry-run', 'stray', '--runs', '0']), { error: 'unknown arg: stray' });
+});
+
 test('--runs N adds the run indices 1..N after any --run', () => {
   assert.deepEqual(parseArgs(['--run', '4', '--runs', '3']), { ...defaults, runs: [4, 1, 2, 3] });
   assert.deepEqual(parseArgs(['--runs', '1']), defaults);

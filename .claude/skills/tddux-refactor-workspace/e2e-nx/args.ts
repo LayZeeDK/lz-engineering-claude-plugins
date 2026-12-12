@@ -42,6 +42,7 @@ function isMode(value: unknown): value is Mode {
 }
 
 const valueFlags: readonly string[] = ['--mode', '--arm', '--prompt', '--run', '--runs', '--cwd', '--suite'];
+const switches: readonly string[] = ['--dry-run', '--report', '--force', '--synthetic-base'];
 
 export function parseArgs(argv: readonly string[]): Args | ArgsError {
   // A value flag with nothing after it, an empty value or another flag next has no value; read as one,
@@ -56,56 +57,38 @@ export function parseArgs(argv: readonly string[]): Args | ArgsError {
     return { error: `${bare} needs a value` };
   }
 
-  let mode: string | undefined = 'recommend';
-  let arm = 'with_skill';
-  let dryRun = false;
-  let report = false;
-  let cwd: string | null = null;
-  let force = false;
-  let syntheticBase = false;
-  const prompts: string[] = [];
-  const runs: number[] = [];
-
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-
-    if (a === '--dry-run') {
-      dryRun = true;
-    } else if (a === '--report') {
-      report = true;
-    } else if (a === '--force') {
-      force = true;
-    } else if (a === '--synthetic-base') {
-      syntheticBase = true;
-    } else if (a === '--mode') {
-      mode = argv[++i];
-    } else if (a === '--arm') {
-      arm = String(argv[++i]);
-    } else if (a === '--prompt') {
-      prompts.push(String(argv[++i]));
-    } else if (a === '--run') {
-      runs.push(Number(argv[++i]));
-    } else if (a === '--runs') {
-      // --runs N is shorthand for run indices 1..N
-      const value = String(argv[++i]);
+  // Each flag with the word after it; a word that follows a value flag is that flag's value, not a flag. Every value
+  // is a word that does not start with --, so a value never reads as a value flag.
+  const tokens = argv.flatMap((flag, i) => (valueFlags.some((valueFlag) => argv[i - 1] === valueFlag) ? [] : [{ flag, value: argv[i + 1] }]));
+  // The first unknown flag or bad --runs count, in argument order. --suite is read after parsing via argVal.
+  const [firstError] = tokens.flatMap(({ flag, value }) => {
+    if (flag === '--runs') {
       const n = Number(value);
 
-      if (!Number.isInteger(n) || n < 1) {
-        return { error: `--runs must be a positive integer, got ${value}` };
-      }
-
-      for (let k = 1; k <= n; k++) {
-        runs.push(k);
-      }
-    } else if (a === '--cwd') {
-      cwd = String(argv[++i]);
-    } else if (a === '--suite') {
-      // read after parsing via argVal; accept it here too
-      i++;
-    } else {
-      return { error: `unknown arg: ${String(a)}` };
+      return Number.isInteger(n) && n >= 1 ? [] : [`--runs must be a positive integer, got ${String(value)}`];
     }
+
+    return switches.includes(flag) || valueFlags.includes(flag) ? [] : [`unknown arg: ${flag}`];
+  });
+
+  if (firstError !== undefined) {
+    return { error: firstError };
   }
+
+  const values = (flag: string): (string | undefined)[] => tokens.filter((token) => token.flag === flag).map(({ value }) => value);
+  const has = (flag: string): boolean => tokens.some((token) => token.flag === flag);
+  // The last of a repeated value flag wins.
+  const mode = values('--mode').at(-1) ?? 'recommend';
+  const arm = values('--arm').at(-1) ?? 'with_skill';
+  const syntheticBase = has('--synthetic-base');
+  // --runs N is shorthand for run indices 1..N.
+  const runs = tokens.flatMap(({ flag, value }) => {
+    if (flag === '--run') {
+      return [Number(value)];
+    }
+
+    return flag === '--runs' ? Array.from({ length: Number(value) }, (_, k) => k + 1) : [];
+  });
 
   if (!isMode(mode)) {
     return { error: `--mode must be recommend|apply, got ${String(mode)}` };
@@ -123,13 +106,19 @@ export function parseArgs(argv: readonly string[]): Args | ArgsError {
     };
   }
 
-  if (!runs.length) {
-    runs.push(1);
-  }
-
   if (runs.some((k) => !Number.isInteger(k) || k < 1)) {
     return { error: `--run/--runs indices must be positive integers, got ${runs.join(', ')}` };
   }
 
-  return { mode, arm, prompts, runs, dryRun, report, cwd, force, syntheticBase };
+  return {
+    mode,
+    arm,
+    prompts: values('--prompt').map(String),
+    runs: runs.length === 0 ? [1] : runs,
+    dryRun: has('--dry-run'),
+    report: has('--report'),
+    cwd: values('--cwd').at(-1) ?? null,
+    force: has('--force'),
+    syntheticBase,
+  };
 }

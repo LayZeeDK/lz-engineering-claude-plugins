@@ -53,14 +53,8 @@ if (isMain(import.meta.main, import.meta.filename)) {
   const grandfathered = parseGrandfatherList(readFileSync(join(here, 'grandfathered-js.txt'), 'utf8'));
   const { added, stale } = findScriptViolations(listWorkspaceFiles(repoRoot), grandfathered);
 
-  for (const path of added) {
-    console.log(`new script, port it to erasable .ts: ${path}`);
-  }
-
-  for (const path of stale) {
-    console.log(`grandfathered file is gone, remove its line: ${path}`);
-  }
-
+  added.forEach((path) => console.log(`new script, port it to erasable .ts: ${path}`));
+  stale.forEach((path) => console.log(`grandfathered file is gone, remove its line: ${path}`));
   console.log(`check-no-new-js: ${added.length} new, ${stale.length} stale`);
   process.exitCode = added.length > 0 || stale.length > 0 ? 1 : 0;
 }

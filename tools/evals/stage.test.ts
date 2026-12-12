@@ -274,7 +274,7 @@ test('stageRef clears copies a stopped run left behind and leaves only plugin/ a
   const stageRoot = `${root}/leftovers-out`;
   const dir = `${stageRoot}/${sha.slice(0, 12)}`;
   const target = caseTarget(stageRoot, sha, casesTree(repo));
-  put(`${dir}.tmp-${String(process.pid)}/plugin/stale.txt`, 'stale\n');
+  put(`${dir}/plugin.tmp-${String(process.pid)}/stale.txt`, 'stale\n');
   put(`${target}.tmp-${String(process.pid)}/stale.txt`, 'stale\n');
 
   const staged = stageRef(repo, stageRoot, sha);
@@ -328,7 +328,7 @@ test('buildPlugin keeps the plugin copy another stage put in place first and rem
 
   buildPlugin(repo, dir, sha, pluginDir(repo, sha));
   assert.deepEqual(
-    [readFileSync(`${dir}/plugin/first.txt`, 'utf8'), existsSync(`${dir}.tmp-${String(process.pid)}`)],
+    [readFileSync(`${dir}/plugin/first.txt`, 'utf8'), existsSync(`${dir}/plugin.tmp-${String(process.pid)}`)],
     ['the first copy', false],
   );
 });
@@ -340,10 +340,10 @@ test('stageRef does not build the plugin again for a commit whose plugin is alre
   const dir = `${stageRoot}/${sha.slice(0, 12)}`;
   stageRef(repo, stageRoot, sha);
   // A build would empty this folder, the one buildPlugin archives into.
-  put(`${dir}.tmp-${String(process.pid)}/untouched.txt`, 'left alone');
+  put(`${dir}/plugin.tmp-${String(process.pid)}/untouched.txt`, 'left alone');
 
   stageRef(repo, stageRoot, sha);
-  assert.equal(existsSync(`${dir}.tmp-${String(process.pid)}/untouched.txt`), true);
+  assert.equal(existsSync(`${dir}/plugin.tmp-${String(process.pid)}/untouched.txt`), true);
 });
 
 test('buildPlugin rethrows a failed rename when no plugin copy is in place, and removes its own', () => {
@@ -354,5 +354,5 @@ test('buildPlugin rethrows a failed rename when no plugin copy is in place, and 
   symlinkSync(`${root}/nowhere`, `${dir}/plugin`, 'junction');
 
   assert.throws(() => buildPlugin(repo, dir, sha, pluginDir(repo, sha)), { syscall: 'rename' });
-  assert.equal(existsSync(`${dir}.tmp-${String(process.pid)}`), false);
+  assert.equal(existsSync(`${dir}/plugin.tmp-${String(process.pid)}`), false);
 });

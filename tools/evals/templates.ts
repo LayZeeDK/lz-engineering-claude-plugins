@@ -3,13 +3,13 @@
 // proved), committed as one git repository. Each slim run starts in a fresh copy of one. Repository-only; nothing here ships with the plugin.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix, sep, win32 } from 'node:path';
 import { z } from 'zod';
-import { errorMessage, exactObject, nameSchema, parseValue, readJson } from './guards.ts';
+import { exactObject, nameSchema, parseValue, readJson } from './guards.ts';
 import { forwardSlashes } from './run-set.ts';
-import { archiveInto, git, gitIn } from './stage.ts';
+import { archiveInto, git, gitIn, publishDir } from './stage.ts';
 
 const segment = /^[A-Za-z0-9._-]+$/;
 const relativeError = { error: (issue: { readonly input?: unknown }) => `must be a relative path of plain names, not ${JSON.stringify(issue.input)}` };
@@ -381,11 +381,7 @@ export function buildTemplate(
     throw new Error(`${name}: lockfile missing: commit ${String(committedLock)}`);
   }
 
-  const tmp = `${dir}.tmp-${String(process.pid)}`;
-  rmSync(tmp, { recursive: true, force: true });
-  mkdirSync(tmp, { recursive: true });
-
-  try {
+  const fill = (tmp: string): void => {
     archiveInto(clone, subdir === null ? template.commit : `${template.commit}:${subdir}`, tmp, tmp);
     const lockfile = `${tmp}/${template.lockfile.path.slice(prefix.length)}`;
 
@@ -437,31 +433,9 @@ export function buildTemplate(
     git(tmp, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', `template ${name}`]);
     const tree = git(tmp, ['rev-parse', 'HEAD^{tree}']);
     writeFileSync(markerOf(tmp), `${JSON.stringify({ name, recipe: template, overlayTrees, tree }, null, 2)}\n`);
+  };
 
-    try {
-      renameSync(tmp, dir);
-    } catch (error) {
-      if (!sameRecipe(dir, template, overlayTrees)) {
-        throw error;
-      }
-
-      rmSync(tmp, { recursive: true });
-    }
-  } catch (error) {
-    // A crashed build can keep the folder undeletable for a while (EPERM on Windows); its error still comes first. The
-    // folder was made before the try, so it exists here.
-    try {
-      // Stryker disable next-line MuirProteusJsNumericLiteral: one retry or 1 ms more or less only paces the cleanup of a folder another process holds; no test can make a folder free up at a set retry
-      rmSync(tmp, { recursive: true, maxRetries: 5, retryDelay: 200 });
-    } catch (cleanup) {
-      const why = errorMessage(error);
-      const left = errorMessage(cleanup);
-
-      throw new Error(`${why}\n(${tmp} could not be removed: ${left}; delete it before the next build)`, { cause: error });
-    }
-
-    throw error;
-  }
+  publishDir(dir, fill, () => sameRecipe(dir, template, overlayTrees));
 
   return dir;
 }

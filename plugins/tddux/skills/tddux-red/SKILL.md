@@ -229,8 +229,7 @@ reference leaf that carries the detail.
    override is natural language; there is no flag.
 4. Structure the test and assert observable behavior. Shape it arrange-act-assert (or
    given-when-then) and assert what the code does, not how it does it, per
-   [references/test-structure-and-assertions.md](references/test-structure-and-assertions.md); do not
-   restate it.
+   [references/test-structure-and-assertions.md](references/test-structure-and-assertions.md).
 5. Confirm it fails for the right reason. The red you hand forward must have RUN and failed, and the
    failure must originate in the code under test -- not in module load, test collection, or setup. An
    AssertionError on the behavior it pins is the SHARPEST form, because it names both the expected and

@@ -50,10 +50,11 @@ and its sibling skill tddux-refactor.
 You write the test and run it yourself, without asking first, whether the request is phrased as a
 question or a command: pick the next failing test, write it, run it, and confirm it fails for the
 right reason (step 5). Give the reason for the choice in one or two sentences. Asked whether a test
-is a good test, give the verdict. A request that limits you to advice ("just suggest", "don't
-change the code") gets the recommendation with no edits. An ask to explain goes where the
-Explain-mode bullet above sends it, and teaching a person through the whole cycle while they make
-the edits goes to the tddux-coach skill.
+is a good test, give the verdict; when the test has a defect, fix that test, run it again and report
+it by the rules below. A request that limits you to advice ("just suggest", "don't change the
+code") gets the recommendation with no edits. An ask to explain goes where the Explain-mode bullet
+above sends it, and teaching a person through the whole cycle while they make the edits goes to
+the tddux-coach skill.
 
 Asked whether a test fails or will fail for the right reason, write no test of your own: run the
 test asked about alone, as the run rule below runs a new one -- a test not yet in a file is first

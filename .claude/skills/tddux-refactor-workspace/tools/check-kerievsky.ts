@@ -114,20 +114,16 @@ const patternProblem = (leafText: string): string | null => {
     return "Pattern: field";
   }
 
-  const link = /\[([^\]]+)\]\(([^)]+)\)/.exec(value);
-  const declaredName = link === null ? String(value.split(" (")[0]).trim() : String(link[1]).trim();
-  const linkUrl = link === null ? null : String(link[2]).trim();
+  const [, linkText, linkTarget] = /\[([^\]]+)\]\(([^)]+)\)/.exec(value) ?? [];
+  const [leadingToken = ""] = value.split(" (");
+  const declaredName = (linkText ?? leadingToken).trim();
+  const linkUrl = linkTarget === undefined ? null : linkTarget.trim();
+  const folder = gof23.has(declaredName) ? catalogFolders.patterns : extra5.has(declaredName) ? catalogFolders.extraPatterns : null;
 
   // File part uses the filename slug (slugFor); anchor part uses the GitHub anchor slug (githubSlug) -- the same
   // function check-crossrefs validates with, so build and validation cannot diverge.
-  if (gof23.has(declaredName)) {
-    const want = `../patterns-catalog/${slugFor(declaredName)}.md#${githubSlug(declaredName)}`;
-
-    return linkUrl === want ? null : `Pattern "${declaredName}" must link to ${want}`;
-  }
-
-  if (extra5.has(declaredName)) {
-    const want = `../extra-patterns-catalog/${slugFor(declaredName)}.md#${githubSlug(declaredName)}`;
+  if (folder !== null) {
+    const want = `../${folder}/${slugFor(declaredName)}.md#${githubSlug(declaredName)}`;
 
     return linkUrl === want ? null : `Pattern "${declaredName}" must link to ${want}`;
   }

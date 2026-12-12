@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
-import { errorMessage, isRecord, readJson } from './guards.ts';
+import { errorMessage, isRecord, readJson, readOrEmpty } from './guards.ts';
 
 const dir = mkdtempSync(join(tmpdir(), 'guards-'));
 
@@ -19,6 +19,14 @@ function thrownMessage(run: () => unknown): string {
 
   return 'nothing thrown';
 }
+
+test('readOrEmpty gives a file its text, and an unreadable path the empty string', () => {
+  const file = join(dir, 'text.md');
+
+  writeFileSync(file, 'body\n');
+
+  assert.deepEqual([readOrEmpty(file), readOrEmpty(join(dir, 'missing.md')), readOrEmpty(dir)], ['body\n', '', '']);
+});
 
 test('isRecord accepts a plain object and refuses null, an array and every primitive', () => {
   assert.deepEqual(

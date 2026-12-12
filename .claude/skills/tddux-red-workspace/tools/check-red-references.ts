@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { isMain } from "../../../../tools/evals/is-main.ts";
+import { readOrEmpty } from "./lib/guards.ts";
 import { errorReason, trackedFiles, trackedNonFiles } from "./lib/package-links.ts";
 import { failureCount, formatLine, type ReportLine, text } from "./lib/report.ts";
 import { crossSkillPointers, type CrossSkillContext } from "./red-references/cross-skill.ts";
@@ -80,14 +81,6 @@ function readTrackedSets(repoRoot: string): Pick<ShippedTreeContext, "tracked" |
     return { tracked, trackedError, nonFiles: trackedNonFiles(repoRoot), nonFilesError: null };
   } catch (error) {
     return { tracked, trackedError, nonFiles: [], nonFilesError: errorReason(error) };
-  }
-}
-
-function readOrEmpty(file: string): string {
-  try {
-    return fs.readFileSync(file, "utf8");
-  } catch {
-    return "";
   }
 }
 

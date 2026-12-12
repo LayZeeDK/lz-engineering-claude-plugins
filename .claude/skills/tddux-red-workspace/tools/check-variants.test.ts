@@ -219,13 +219,13 @@ test('checkVariants reports one problem saying the trees are stale when the stam
   });
 });
 
-test('checkVariants throws a stamp read error that is not a JSON syntax error instead of reporting bad JSON', () => {
+test('checkVariants reports a stamp it cannot read as unreadable, not as bad JSON', () => {
   const trees = variantTrees();
 
   rmSync(trees.stampFile);
   mkdirSync(trees.stampFile);
 
-  assert.throws(() => trees.check(), { code: 'EISDIR' });
+  assert.match(trees.check().problems[0] ?? '', /^variant stamp at .+ cannot be read \(EISDIR.*\); rebuild: node tools\/check-variants\.ts build$/);
 });
 
 test('checkVariants reports a layout with no variants or no skills instead of passing over nothing', () => {

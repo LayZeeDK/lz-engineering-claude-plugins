@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { type ParseResult, parseRoutingBranches } from "../lib/routing/branches.ts";
-import { readJson } from "../lib/guards.ts";
+import { readJson, readOrEmpty } from "../lib/guards.ts";
 import type { RoutingCase } from "../lib/routing/case-routing.ts";
 import { parseCorpus } from "../lib/routing/corpus.ts";
 import { type RoutingSurface, routingSurfaces } from "../lib/routing/surfaces.ts";
@@ -74,14 +74,6 @@ export function buildContext(inputs: GateInputs): GateContext {
 // root is four folders above the tools folder.
 export const repoRootFrom = (override: string | undefined, toolsDir: string): string =>
   override ? path.resolve(override) : path.resolve(toolsDir, "..", "..", "..", "..");
-
-function readOrEmpty(file: string): string {
-  try {
-    return fs.readFileSync(file, "utf8");
-  } catch {
-    return "";
-  }
-}
 
 // Every `.md` path under plugins/tddux, repository-relative and sorted; none when the folder cannot be listed.
 function pluginMarkdownFiles(repoRoot: string): string[] {

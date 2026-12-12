@@ -1,11 +1,20 @@
 // Options both Stryker configs of this workspace share. It installs no mutators, so each config installs only its
 // own: an install changes Stryker's instrumenter for the whole process.
-import { readFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
+import { join } from 'node:path';
 import type { PartialStrykerOptions } from '@stryker-mutator/api/core';
 
+import { isRecord, readJson } from './tools/lib/guards.ts';
+
 // The test files are the ones `npm run check` runs, read from its script so the two lists cannot drift.
-const check: unknown = Reflect.get(Reflect.get(JSON.parse(readFileSync(new URL('package.json', import.meta.url), 'utf8')), 'scripts') ?? {}, 'check');
+const manifest = readJson(join(import.meta.dirname, 'package.json'));
+
+if (!manifest.ok) {
+  throw new Error(`package.json cannot be ${manifest.step === 'read' ? 'read' : 'parsed'}: ${manifest.reason}`);
+}
+
+const scripts = isRecord(manifest.value) ? manifest.value['scripts'] : undefined;
+const check = isRecord(scripts) ? scripts['check'] : undefined;
 export const testFiles = typeof check === 'string' ? (check.match(/\S+\.test\.ts/g) ?? []) : [];
 
 if (testFiles.length === 0) {

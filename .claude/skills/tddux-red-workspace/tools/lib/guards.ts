@@ -1,5 +1,5 @@
-// Narrowing of untrusted values and the one JSON file read the workspace scripts share. Repository-only; nothing here
-// ships with the plugin.
+// Narrowing of untrusted values and the file reads the workspace scripts share. Repository-only; nothing here ships
+// with the plugin.
 //
 // tools/evals/guards.ts has an errorMessage too, but it imports zod, which a workspace install does not carry, so
 // importing it would break the workspace's own CI job.
@@ -18,6 +18,15 @@ export function errorMessage(error: unknown): string {
 export type JsonRead =
   | { readonly ok: true; readonly value: unknown }
   | { readonly ok: false; readonly step: 'read' | 'parse'; readonly reason: string };
+
+// The file's text, or empty when it cannot be read; for inputs whose absence a later check reports by content.
+export function readOrEmpty(file: string): string {
+  try {
+    return readFileSync(file, 'utf8');
+  } catch {
+    return '';
+  }
+}
 
 export function readJson(file: string): JsonRead {
   let raw: string;

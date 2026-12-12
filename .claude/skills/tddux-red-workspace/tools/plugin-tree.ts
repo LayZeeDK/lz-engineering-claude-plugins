@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { errorMessage } from './lib/guards.ts';
+import { errorMessage, isRecord, readJson } from './lib/guards.ts';
 
 // tools -> tddux-red-workspace -> skills -> .claude -> repo root
 export const repoRoot = path.resolve(import.meta.dirname, '../../../..');
@@ -72,8 +72,14 @@ export function pluginName(id: string, dest: string, breaks: string): string {
     fail(`${id}: generated tree has no ${manifestRel}; --plugin-dir would not load it`);
   }
 
-  // Object() boxes null and every other JSON primitive, and none of them has a `name`, so those read as undefined.
-  const name: unknown = Reflect.get(Object(JSON.parse(fs.readFileSync(manifestPath, 'utf8'))), 'name');
+  const read = readJson(manifestPath);
+
+  // An unreadable or garbled manifest is an IO error (exit 2), not a failed assert.
+  if (!read.ok) {
+    throw new Error(`${id}: generated ${manifestRel} ${read.step === 'read' ? 'cannot be read' : 'is not valid JSON'}: ${read.reason}`);
+  }
+
+  const name = isRecord(read.value) ? read.value['name'] : undefined;
 
   if (name !== 'tddux') {
     fail(`${id}: generated manifest name is ${JSON.stringify(name)}, expected "tddux". Any other name breaks ${breaks}, turning this arm into a second baseline.`);

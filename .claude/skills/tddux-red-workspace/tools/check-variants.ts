@@ -9,9 +9,9 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, join, sep } from 'node:path';
 
 import { artifactRel, skillRels, variantDest, variants } from '../variants/build-variants.ts';
-import { hashTree, sourceDir } from './plugin-tree.ts';
+import { hashFile, hashTree, sourceDir } from './plugin-tree.ts';
 import { isMain } from '../../../../tools/evals/is-main.ts';
-import { isRecord } from './lib/guards.ts';
+import { isRecord, readJson } from './lib/guards.ts';
 import { keysOnTestState } from './lib/routing/vocabulary.ts';
 
 const here = import.meta.dirname;
@@ -35,13 +35,9 @@ function treeDigest(dir: string): string {
     .join('\n');
 }
 
-function fileHash(file: string): string {
-  return createHash('sha256').update(readFileSync(file)).digest('hex');
-}
-
 export function sourceStamp(sourceDir: string, builderFile: string, artifactFile: string): string {
   return createHash('sha256')
-    .update([treeDigest(sourceDir), `builder\0${fileHash(builderFile)}`, `artifact\0${fileHash(artifactFile)}`].join('\n'))
+    .update([treeDigest(sourceDir), `builder\0${hashFile(builderFile)}`, `artifact\0${hashFile(artifactFile)}`].join('\n'))
     .digest('hex');
 }
 
@@ -86,8 +82,7 @@ export interface VariantReport {
 
 // A stamp file without a string `stamp` reads as undefined, which never equals a current stamp, so it counts as
 // stale; one without `trees` records no tree, so every tree counts as changed.
-function readStamp(stampFile: string): { stamp: string | undefined; trees: Record<string, unknown> } {
-  const parsed: unknown = JSON.parse(readFileSync(stampFile, 'utf8'));
+function stampOf(parsed: unknown): { stamp: string | undefined; trees: Record<string, unknown> } {
   const stamp = isRecord(parsed) ? parsed['stamp'] : undefined;
   const trees = isRecord(parsed) ? parsed['trees'] : undefined;
 
@@ -102,7 +97,7 @@ export function checkVariants(layout: VariantLayout): VariantReport {
   const problems: string[] = [];
   let linesChecked = 0;
 
-  let recorded: ReturnType<typeof readStamp> | undefined;
+  let recorded: ReturnType<typeof stampOf> | undefined;
 
   if (layout.variants.length === 0) {
     problems.push('no variants to check: build-variants.ts exports an empty variants list');
@@ -115,14 +110,14 @@ export function checkVariants(layout: VariantLayout): VariantReport {
   if (!existsSync(layout.stampFile)) {
     problems.push(`variant stamp is missing at ${layout.stampFile}; build the trees first: node tools/check-variants.ts build`);
   } else {
-    try {
-      recorded = readStamp(layout.stampFile);
-    } catch (error) {
-      if (!(error instanceof SyntaxError)) {
-        throw error;
-      }
+    const read = readJson(layout.stampFile);
 
+    if (read.ok) {
+      recorded = stampOf(read.value);
+    } else if (read.step === 'parse') {
       problems.push(`variant stamp at ${layout.stampFile} is not valid JSON; rebuild: node tools/check-variants.ts build`);
+    } else {
+      problems.push(`variant stamp at ${layout.stampFile} cannot be read (${read.reason}); rebuild: node tools/check-variants.ts build`);
     }
   }
 

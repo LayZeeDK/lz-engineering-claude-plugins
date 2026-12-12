@@ -23,5 +23,9 @@
     "angular-typechecker": "0.2.4",
     "typescript": "6.0.3",
     "vitest": "4.1.10"
+  },
+  "overrides": {
+    "minimatch": "11.0.12",
+    "qs": "6.17.2"
   }
 }

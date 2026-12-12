@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { isDeepStrictEqual } from 'node:util';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 import { z } from 'zod';
@@ -210,9 +211,11 @@ interface Manifest {
 const comparedFieldsSchema = z.object({
   engines: z.object({ node: z.unknown().optional() }).catch({}),
   devDependencies: z.record(z.string(), z.unknown()).catch({}),
+  overrides: z.record(z.string(), z.unknown()).catch({}),
 });
 
-// Every tree runs on the same Node.js range, and a devDependency in more than one tree has one version.
+// Every tree runs on the same Node.js range and forces the same overrides, and a devDependency in more than one tree
+// has one version.
 function packageFindings(manifests: readonly Manifest[]): string[] {
   const parsed = manifests.map(({ tree, json }) => ({ tree, ...comparedFieldsSchema.parse(json) }));
   const engines = parsed.map(({ tree, engines: { node } }) => ({ tree, node }));
@@ -223,6 +226,9 @@ function packageFindings(manifests: readonly Manifest[]): string[] {
     ...engines
       .filter(({ tree, node }) => !engines.some((other) => other.tree !== tree && other.node === node))
       .map(({ tree, node }) => `${tree} engines.node ${String(node)} matches no other tree`),
+    ...parsed
+      .filter(({ tree, overrides }) => !parsed.some((other) => other.tree !== tree && isDeepStrictEqual(other.overrides, overrides)))
+      .map(({ tree, overrides }) => `${tree} overrides ${JSON.stringify(overrides)} match no other tree`),
     ...names
       .map((name) => ({ name, versions: [...new Set(deps.filter((dep) => dep.name === name).map(({ version }) => String(version)))] }))
       .filter(({ versions }) => versions.length > 1)
@@ -230,25 +236,38 @@ function packageFindings(manifests: readonly Manifest[]): string[] {
   ];
 }
 
-test('the three package.json files share engines.node and the versions of their shared devDependencies', () => {
+test('the three package.json files share engines.node, their overrides and the versions of their shared devDependencies', () => {
   const manifests = [red, refactor, 'tools/evals'].map((tree): Manifest => ({ tree, json: parseJson(read(`${tree}/package.json`), packageJsonSchema, `${tree}/package.json`) }));
 
   assert.deepEqual(packageFindings(manifests), []);
 });
 
-function fixtureManifests({ cNode = '1', pairB = '1.0.0', onlyA = '1.0.0' } = {}): Manifest[] {
+const sharedOverrides = { x: '1.0.0', y: '1.0.0' };
+
+interface FixtureEdit {
+  readonly cNode?: string;
+  readonly pairB?: string;
+  readonly onlyA?: string;
+  // null leaves c's manifest without an overrides key.
+  readonly cOverrides?: Readonly<Record<string, string>> | null;
+}
+
+function fixtureManifests({ cNode = '1', pairB = '1.0.0', onlyA = '1.0.0', cOverrides = sharedOverrides }: FixtureEdit = {}): Manifest[] {
   return [
-    { tree: 'a', json: { engines: { node: '1' }, devDependencies: { shared: '1.0.0', pair: '1.0.0', only: onlyA } } },
-    { tree: 'b', json: { engines: { node: '1' }, devDependencies: { shared: '1.0.0', pair: pairB } } },
-    { tree: 'c', json: { engines: { node: cNode }, devDependencies: { shared: '1.0.0' } } },
+    { tree: 'a', json: { engines: { node: '1' }, devDependencies: { shared: '1.0.0', pair: '1.0.0', only: onlyA }, overrides: sharedOverrides } },
+    { tree: 'b', json: { engines: { node: '1' }, devDependencies: { shared: '1.0.0', pair: pairB }, overrides: sharedOverrides } },
+    { tree: 'c', json: { engines: { node: cNode }, devDependencies: { shared: '1.0.0' }, ...(cOverrides === null ? {} : { overrides: cOverrides }) } },
   ];
 }
 
-muirTestEach([
+muirTestEach<{ readonly change: string; readonly edit: FixtureEdit; readonly findings: readonly string[] }>([
   { change: 'no change', edit: {}, findings: [] },
   { change: 'a changed engines.node in one tree', edit: { cNode: '2' }, findings: ['c engines.node 2 matches no other tree'] },
   { change: 'a bump shared by two trees', edit: { pairB: '2.0.0' }, findings: ['devDependency pair has versions 1.0.0, 2.0.0'] },
   { change: 'a bump in one tree only', edit: { onlyA: '2.0.0' }, findings: [] },
+  { change: 'an override bumped in one tree', edit: { cOverrides: { x: '2.0.0', y: '1.0.0' } }, findings: ['c overrides {"x":"2.0.0","y":"1.0.0"} match no other tree'] },
+  { change: 'the overrides block missing in one tree', edit: { cOverrides: null }, findings: ['c overrides {} match no other tree'] },
+  { change: 'the same overrides in another key order', edit: { cOverrides: { y: '1.0.0', x: '1.0.0' } }, findings: [] },
 ])('package.json manifests with $change give the expected findings', ({ edit, findings }) => {
   assert.deepEqual(packageFindings(fixtureManifests(edit)), findings);
 });

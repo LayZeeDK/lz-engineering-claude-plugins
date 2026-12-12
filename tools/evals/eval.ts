@@ -105,12 +105,19 @@ interface BackendEntry {
   readonly resume: ((run: PlannedRun, ctx: Context, session: string) => Promise<RunOutcome>) | null;
   // Whether the backend's runs share the --concurrency workers; otherwise they go one at a time.
   readonly sharesWorkers: boolean;
+  // Whether a suite's `heavy: true` books the heavy lock for the backend's runs when no paid run already does.
+  readonly heavySuites: boolean;
 }
 
 const backends = {
-  'plugin-eval': { label: 'plugin eval', command: claudeCommand, start: startPluginEvalRun, resume: null, sharesWorkers: true },
-  slim: { label: 'slim claude -p', command: runSlimCommand, start: startSlimRun, resume: resumeSlimRun, sharesWorkers: false },
+  'plugin-eval': { label: 'plugin eval', command: claudeCommand, start: startPluginEvalRun, resume: null, sharesWorkers: true, heavySuites: false },
+  slim: { label: 'slim claude -p', command: runSlimCommand, start: startSlimRun, resume: resumeSlimRun, sharesWorkers: false, heavySuites: true },
 } satisfies Record<Backend, BackendEntry>;
+
+// How a refusal or the lock task line names the backends of some runs, each once.
+export function backendLabels(runs: readonly { readonly suite: { readonly backend: Backend } }[]): string {
+  return [...new Set(runs.map((run) => backends[run.suite.backend].label))].join(' and ');
+}
 
 // The order the backends' runs start in.
 const backendOrder: readonly Backend[] = ['plugin-eval', 'slim'];
@@ -119,21 +126,24 @@ function backendRuns(runs: readonly PlannedRun[], backend: Backend): PlannedRun[
   return runs.filter((run) => run.suite.backend === backend);
 }
 
-// Each backend's runs in backendOrder, one backend after another, started the way `pick` gives for its entry; a
-// backend it gives null for starts none, and after a usage-limit stop no later backend starts.
+// Each backend's runs in backendOrder, one backend after another, with the start `startOf` gives for its entry, on
+// `concurrency` workers when the entry shares them and one at a time otherwise. A backend with no start runs none,
+// and after a usage-limit stop no later backend starts.
 async function runByBackend(
   runs: readonly PlannedRun[],
-  pick: (entry: BackendEntry) => { readonly start: Start; readonly workers: number } | null,
+  concurrency: number,
+  startOf: (entry: BackendEntry) => Start | null,
 ): Promise<RunOutcomeEntry[]> {
   return backendOrder.reduce<Promise<RunOutcomeEntry[]>>(async (earlier, backend) => {
     const outcomes = await earlier;
-    const picked = pick(backends[backend]);
+    const entry = backends[backend];
+    const start = startOf(entry);
 
-    if (picked === null || outcomes.some(({ outcome }) => outcome === 'limit')) {
+    if (start === null || outcomes.some(({ outcome }) => outcome === 'limit')) {
       return outcomes;
     }
 
-    return [...outcomes, ...(await runAll(backendRuns(runs, backend), picked.workers, picked.start))];
+    return [...outcomes, ...(await runAll(backendRuns(runs, backend), entry.sharesWorkers ? concurrency : 1, start))];
   }, Promise.resolve([]));
 }
 
@@ -233,7 +243,7 @@ function lockMode(runSet: RunSet, runs: readonly PlannedRun[], env: NodeJS.Proce
     return runSet.timing ? 'timing' : 'heavy';
   }
 
-  return runs.some((run) => isSlim(run) && run.suite.heavy) ? 'heavy' : 'none';
+  return runs.some((run) => backends[run.suite.backend].heavySuites && run.suite.heavy) ? 'heavy' : 'none';
 }
 
 // Each backend's runs in backendOrder, on the workers or one at a time as its entry says, all in one lock slot when one
@@ -262,7 +272,7 @@ async function startRuns(
     async () => {
       prepare();
 
-      return runByBackend(runs, (entry) => ({ start: (run) => entry.start(run, ctx), workers: entry.sharesWorkers ? concurrency : 1 }));
+      return runByBackend(runs, concurrency, (entry) => (run) => entry.start(run, ctx));
     },
     lock,
   );
@@ -394,7 +404,7 @@ if (isMain(import.meta.main, import.meta.filename)) {
     const unresumable = todo.filter((run) => backends[run.suite.backend].resume === null);
 
     if (command === 'resume' && unresumable.length > 0) {
-      throw new Error(`plugin eval has no resume; rerun it: ${unresumable.map((run) => shortName(runSet, run.runDir)).join(', ')}`);
+      throw new Error(`${backendLabels(unresumable)} has no resume; rerun it: ${unresumable.map((run) => shortName(runSet, run.runDir)).join(', ')}`);
     }
 
     // A slim run is graded by the harness after it has paid for the session, so its graders must read now; they and the
@@ -428,13 +438,10 @@ if (isMain(import.meta.main, import.meta.filename)) {
 
       outcomes = await withHeavyLock(
         lockMode(runSet, todo, process.env),
-        `tddux eval ${runSet.name}: resume ${String(todo.length)} slim claude -p runs${note}`,
+        `tddux eval ${runSet.name}: resume ${String(todo.length)} ${backendLabels(todo)} runs${note}`,
         lockMinutes(todo),
         // Every run here has a session and a backend that resumes: any other run was refused above.
-        () =>
-          runByBackend(todo, ({ resume }) =>
-            resume === null ? null : { start: (run) => resume(run, ctx, String(sessions.get(run.runDir))), workers: 1 },
-          ),
+        () => runByBackend(todo, 1, ({ resume }) => (resume === null ? null : (run) => resume(run, ctx, String(sessions.get(run.runDir))))),
         lockFlags,
       );
     } else if (todo.length === 0 && died.length === 0) {

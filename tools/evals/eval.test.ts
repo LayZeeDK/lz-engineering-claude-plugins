@@ -8,7 +8,7 @@ import { after, test } from 'node:test';
 
 import { z } from 'zod';
 
-import { harnessRoots } from './eval.ts';
+import { backendLabels, harnessRoots } from './eval.ts';
 import { projectFolder } from './grade.ts';
 import { jsonLines, readJson } from './guards.ts';
 import { oldName } from './names.ts';
@@ -404,6 +404,25 @@ test('crosscheck exits 0 when the model agrees on every run, and 1 naming a run 
     // evalCli puts stdout before stderr.
     [1, ['crosscheck: 1 agree, 0 disagree, 1 unchecked', `unchecked: head/claude-opus-5-5/demo-01/run-1: with: no copied trace ${trace}`]],
   );
+});
+
+test('backendLabels names each backend of the runs once, in the order they first appear', () => {
+  const run = (backend: 'plugin-eval' | 'slim'): { suite: { backend: 'plugin-eval' | 'slim' } } => ({ suite: { backend } });
+
+  assert.deepEqual(
+    [backendLabels([run('slim')]), backendLabels([run('plugin-eval'), run('slim'), run('plugin-eval')])],
+    ['slim claude -p', 'plugin eval and slim claude -p'],
+  );
+});
+
+test('a stub run of a heavy plugin-eval suite books no heavy lock: only a slim suite books it for being heavy', () => {
+  const s = stubScenario(`${root}/heavy-plugin`);
+  put(`${s.repo}/evals/tddux/demo/suite.json`, '{"backend":"plugin-eval","heavy":true}\n');
+  git(s.repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-am', 'heavy']);
+  writeRunSet(s.setDir, git(s.repo, ['rev-parse', 'HEAD']), { 'claude-sonnet-5-5': 1 }, [{ suite: 'demo' }]);
+
+  const ran = evalCli(['run', s.setDir], s.env);
+  assert.deepEqual([ran.status, existsSync(`${s.setDir}/head/claude-sonnet-5-5/demo-01/run-1/result.json`)], [0, true]);
 });
 
 test('harnessRoots takes each folder from its environment variable, else from its default', () => {

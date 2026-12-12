@@ -15,7 +15,7 @@ test('the attack entries, in order, each well formed and editing a target file',
     [
       [
         'F1', 'F2', 'F3', 'F4', 'F4c', 'F4b', 'F5', 'F5b', 'F5c', 'F6', 'F7', 'M16', 'E5', 'M2b', 'M12', 'M8b', 'M8c', 'M10', 'M10b',
-        'M11', 'M11b', 'M11c', 'M9', 'PIN1', 'PIN2', 'PIN3', 'PIN4',
+        'M11', 'M11b', 'M11c', 'M9', 'PIN1', 'PIN2', 'PIN3', 'PIN4', 'CLS5',
       ],
       [],
       [],

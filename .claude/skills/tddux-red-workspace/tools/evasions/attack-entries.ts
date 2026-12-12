@@ -366,4 +366,19 @@ export const attackEvasions: readonly Evasion[] = [
     verdict: "caught",
     expect: "refactor-step1 routes c10",
   },
+
+  // -- closed: the ask-class registry row. An entry edits one file, so it cannot take a class out of the seam and
+  // every copy at once, the edit no drift row sees; drift.test.ts runs that edit in memory. This entry takes a class
+  // out of the seam alone, which the copies' EXTRA rows also report.
+  {
+    id: "CLS5",
+    open: "closed",
+    what: "drop an ask class from the shared seam in references/red-green-refactor.md",
+    claim: "[cls-05] ask-class registry -- the seam carries every registered class",
+    file: beck,
+    find: ", de-duplicate this module",
+    repl: "",
+    verdict: "caught",
+    expect: "ask-class registry -- beck-seam carries every registered class",
+  },
 ];

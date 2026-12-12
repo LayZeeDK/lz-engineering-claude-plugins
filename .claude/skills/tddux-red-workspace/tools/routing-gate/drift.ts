@@ -183,6 +183,22 @@ function copyRow(context: GateContext, source: SourceRead, surface: RoutingSurfa
   return findings.length === 0 ? row(true, label(surface.id), `${String(copyMap.size)} ask classes, omits [${omitted.join(", ")}]`) : fail(findings.join("; "));
 }
 
+const registryLabel = `[cls-05] ask-class registry -- ${sourceSurface} carries every registered class`;
+
+// A class that leaves the seam and every copy in one edit drifts nowhere, so the seam itself must carry every
+// registered class.
+function registryRow(source: SourceRead): ReportLine {
+  if (!source.ok) {
+    return row(false, registryLabel, source.why);
+  }
+
+  const lacking = askClasses.filter(({ id }) => !source.map.has(id)).map(({ id }) => id);
+
+  return lacking.length === 0
+    ? row(true, registryLabel, `${String(askClasses.length)} classes`)
+    : row(false, registryLabel, `${sourceSurface} lacks [${lacking.join(", ")}]`);
+}
+
 export function askClassDrift(context: GateContext): ReportLine[] {
   const source = readSource(context);
   const copies = context.routerSurfaces.filter((surface) => surface.id !== sourceSurface);
@@ -192,6 +208,7 @@ export function askClassDrift(context: GateContext): ReportLine[] {
     text(`${prefix} each copy carries the seam's ask classes, minus its declared omissions`),
     ...copies.map((surface) => copyRow(context, source, surface)),
     ...undeclared.map((id) => row(false, label(id), `the omission list for ${id} names no router copy this gate declares`)),
+    registryRow(source),
     text(""),
   ];
 }

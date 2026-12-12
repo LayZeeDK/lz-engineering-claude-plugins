@@ -22,12 +22,12 @@ function realContext() {
   return result.context;
 }
 
-test('the rule families pass on the real tree with 202 rows, the header first', () => {
+test('the rule families pass on the real tree with 203 rows, the header first', () => {
   const lines = runGate(realContext());
 
   assert.deepEqual(
     [lines.map(formatLine).filter((line) => line.startsWith('  [FAIL]')), rowLabels(lines).length, formatLine(lines[0] ?? { kind: 'text', text: '' })],
-    [[], 202, 'RGR routing gate (exhaustive + at-most-one + single-axis over a parsed routing table)'],
+    [[], 203,'RGR routing gate (exhaustive + at-most-one + single-axis over a parsed routing table)'],
   );
 });
 

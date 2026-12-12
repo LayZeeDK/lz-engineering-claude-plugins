@@ -39,7 +39,8 @@ const tpp = 'plugins/tddux/skills/tddux-tpp/SKILL.md';
 const red = 'plugins/tddux/skills/tddux-red/SKILL.md';
 const refactor = 'plugins/tddux/skills/tddux-refactor/SKILL.md';
 const laws = 'plugins/tddux/skills/tddux-red/references/three-laws-and-test-selection.md';
-const narrativeOmits = 'pins, clean-up, tidy-test-file, dedupe, just-finished, test-itself, stance, shape, right-reason';
+const registry = '[cls-05] ask-class registry -- beck-seam carries every registered class';
+const narrativeOmits ='pins, clean-up, tidy-test-file, dedupe, just-finished, test-itself, stance, shape, right-reason';
 
 test('the real tree prints one passing ask-class drift row per guarded copy', () => {
   assert.deepEqual(lines(realContext()), [
@@ -51,8 +52,18 @@ test('the real tree prints one passing ask-class drift row per guarded copy', ()
     '  [PASS] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- 19 ask classes, omits []',
     '  [PASS] [cls-05] ask-class drift -- tpp-narrative matches beck-seam -- 9 ask classes, omits [pins, clean-up, tidy-test-file, dedupe, just-finished, no-tests, test-itself, stance, shape, right-reason]',
     '  [PASS] [cls-05] ask-class drift -- laws-classify matches beck-seam -- 14 ask classes, omits [test-file-code, no-tests, stance, shape, right-reason]',
+    `  [PASS] ${registry} -- 19 classes`,
     '',
   ]);
+});
+
+test('removing an ask from the seam and every copy at once fails the registry row, though no copy drifts', () => {
+  const context = ['beck-seam', 'red-step1', 'tpp-step1', 'refactor-step1', 'laws-classify'].reduce(
+    (edited, surfaceId) => withoutWords(edited, surfaceId, [', de-duplicate this module']),
+    realContext(),
+  );
+
+  assert.deepEqual(failures(lines(context)), [`  [FAIL] ${registry} -- beck-seam lacks [dedupe]`]);
 });
 
 test('the seam and each step-1 table route the stance, shape and right-reason asks to tddux-red at branch (a)', () => {
@@ -97,6 +108,7 @@ test('removing the three asks from the seam fails each step-1 table with EXTRA o
     `  [FAIL] [cls-05] ask-class drift -- refactor-step1 matches beck-seam -- ${refactor}: ${extras('1a')}`,
     `  [FAIL] [cls-05] ask-class drift -- red-step1 matches beck-seam -- ${red}: ${extras('1a')}`,
     `  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- ${tpp}: ${extras('1a')}`,
+    `  [FAIL] ${registry} -- beck-seam lacks [stance, shape, right-reason]`,
   ]);
 });
 
@@ -370,6 +382,10 @@ test('an omission list for a surface the gate does not declare is a FAIL row of 
     "[cls-05] ask-class drift -- each copy carries the seam's ask classes, minus its declared omissions",
     '  [PASS] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- 2 ask classes, omits []',
     ...undeclared,
+    `  [FAIL] ${registry} -- beck-seam lacks [${askClasses
+      .map(({ id }) => id)
+      .filter((id) => id !== 'next-test' && id !== 'make-pass')
+      .join(', ')}]`,
     '',
   ]);
 });
@@ -405,44 +421,39 @@ test('an absent or unparsed source fails every copy row, and an unparsed copy fa
       ]),
     });
 
+  const registryRowOf = (context: GateContext): string | undefined => lines(context).find((line) => line.includes(registry));
+
   assert.deepEqual(
     [
       rowOf(contextOf([tableSurface], seam, copy), 'tpp-step1'),
       rowOf(contextOf([tableSurface, seamSurface], '', copy), 'tpp-step1'),
       rowOf(contextOf([tableSurface, seamSurface], seam, '# no table\n'), 'tpp-step1'),
+      registryRowOf(contextOf([tableSurface], seam, copy)),
+      registryRowOf(contextOf([tableSurface, seamSurface], '', copy)),
     ],
     [
       '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- copy.md: the source surface beck-seam is not declared',
       '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- copy.md: the source beck-seam does not parse: surface text is empty -- unreadable file or empty document, so heading "Seam" is unreachable',
       '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- copy.md: heading absent -- no "## Decision procedure" line in this file',
+      `  [FAIL] ${registry} -- the source surface beck-seam is not declared`,
+      `  [FAIL] ${registry} -- the source beck-seam does not parse: surface text is empty -- unreadable file or empty document, so heading "Seam" is unreachable`,
     ],
   );
 });
 
-// What the registry may not hold: a blank or repeated id, a class with no usable token, a class the seam does not
-// carry, or an omission of a class the seam does not carry.
-function registryProblems(classes: readonly AskClass[], omissions: ReadonlyMap<string, readonly string[]>, carried: ReadonlySet<string>): string[] {
+// What the registry may not hold: a blank or repeated id, a class with no usable token, or an omission of a class it
+// does not register. That the seam carries every registered class is the gate's own registry row.
+function registryProblems(classes: readonly AskClass[], omissions: ReadonlyMap<string, readonly string[]>): string[] {
   const ids = classes.map(({ id }) => id);
 
   return [
     ...ids.filter((id, i) => id === '' || ids.indexOf(id) !== i).map((id) => `blank or repeated id "${id}"`),
     ...classes.filter(({ matchTokens }) => matchTokens.length === 0 || matchTokens.some((t) => t.trim() === '')).map(({ id }) => `"${id}" has a blank token or none`),
-    ...ids.filter((id) => !carried.has(id)).map((id) => `the seam does not carry "${id}"`),
-    ...[...omissions].flatMap(([surfaceId, omitted]) => omitted.filter((id) => !carried.has(id)).map((id) => `${surfaceId} omits "${id}", which the seam does not carry`)),
+    ...[...omissions].flatMap(([surfaceId, omitted]) => omitted.filter((id) => !ids.includes(id)).map((id) => `${surfaceId} omits "${id}", which is not a registered class`)),
   ];
 }
 
-test('the ask-class registry has unique ids and usable tokens, and the seam carries every class and every omission', () => {
-  const context = realContext();
-  const seam = context.routerSurfaces.find((s) => s.id === 'beck-seam');
-
-  assert.ok(seam !== undefined);
-
-  const parsed = parsedOf(context, seam);
-
-  assert.ok(parsed.ok);
-
-  const carried = new Set(classMap(parsed.branches).keys());
+test('the ask-class registry has unique ids and usable tokens, and every omission names a registered class', () => {
   const broken: readonly AskClass[] = [
     { id: 'pins', matchTokens: ['code that already works'] },
     { id: '', matchTokens: ['test comes next'] },
@@ -451,7 +462,7 @@ test('the ask-class registry has unique ids and usable tokens, and the seam carr
   ];
 
   assert.deepEqual(
-    [registryProblems(askClasses, omits, carried), registryProblems([...askClasses, ...broken], new Map([['red-step1', ['shape', 'made-up']]]), carried)],
+    [registryProblems(askClasses, omits), registryProblems([...askClasses, ...broken], new Map([['red-step1', ['shape', 'made-up']]]))],
     [
       [],
       [
@@ -459,10 +470,7 @@ test('the ask-class registry has unique ids and usable tokens, and the seam carr
         'blank or repeated id ""',
         '"tokenless" has a blank token or none',
         '"blank" has a blank token or none',
-        'the seam does not carry ""',
-        'the seam does not carry "tokenless"',
-        'the seam does not carry "blank"',
-        'red-step1 omits "made-up", which the seam does not carry',
+        'red-step1 omits "made-up", which is not a registered class',
       ],
     ],
   );

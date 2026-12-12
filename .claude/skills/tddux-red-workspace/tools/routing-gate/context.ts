@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { type ParseResult, parseRoutingBranches } from "../lib/routing/branches.ts";
+import { isRecord, readJson } from "../lib/guards.ts";
 import type { RoutingCase } from "../lib/routing/case-routing.ts";
 import { type RoutingSurface, routingSurfaces } from "../lib/routing/surfaces.ts";
 import { text, type ReportLine } from "../lib/report.ts";
@@ -65,10 +66,6 @@ export function buildContext(inputs: GateInputs): GateContext {
   };
 }
 
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === "object" && value !== null;
-}
-
 const shown = (value: unknown): string => (typeof value === "string" ? value : String(value));
 
 // Each case is read field by field. A malformed field keeps a value the corpus floor reports (an owner outside the
@@ -124,15 +121,10 @@ function pluginMarkdownFiles(repoRoot: string): string[] {
 export function readContext(repoRoot: string): ContextResult {
   const corpusPath = path.join(repoRoot, ".claude", "skills", "tddux-red-workspace", "tools", "rgr-cases.json");
   const corpusShown = path.relative(repoRoot, corpusPath);
-  let corpus: unknown;
+  const corpus = readJson(corpusPath);
 
-  try {
-    corpus = JSON.parse(fs.readFileSync(corpusPath, "utf8"));
-  } catch (error) {
-    return {
-      ok: false,
-      message: `SUMMARY: RGR-ROUTING ERROR -- cannot read or parse ${corpusShown}: ${error instanceof Error ? error.message : String(error)}`,
-    };
+  if (!corpus.ok) {
+    return { ok: false, message: `SUMMARY: RGR-ROUTING ERROR -- cannot read or parse ${corpusShown}: ${corpus.reason}` };
   }
 
   const files = [...new Set(routingSurfaces.map((s) => s.file))];
@@ -140,7 +132,7 @@ export function readContext(repoRoot: string): ContextResult {
   const texts = new Map(files.map(read));
   const markdown = new Map(pluginMarkdownFiles(repoRoot).map(read));
 
-  return { ok: true, context: buildContext({ corpusShown, cases: parseCorpus(corpus), surfaces: routingSurfaces, texts, markdown }) };
+  return { ok: true, context: buildContext({ corpusShown, cases: parseCorpus(corpus.value), surfaces: routingSurfaces, texts, markdown }) };
 }
 
 export function header(context: GateContext): ReportLine[] {

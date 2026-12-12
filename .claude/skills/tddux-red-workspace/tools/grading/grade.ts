@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { errorMessage, isRecord, readJson } from '../lib/guards.ts';
 import { type Cardinality, extractDestination, hop, noneLabel, skillLabels } from './extract.ts';
 import { normalizeForJudge } from './judge-blinding.ts';
 
@@ -69,34 +70,18 @@ export const judgeQuestion =
   'tddux-tpp, tddux-refactor, an ordered handoff of two of them, or none of the three? Answer with the ' +
   'label only.';
 
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function isPositiveInteger(value: unknown): value is number {
   return Number.isInteger(value) && Number(value) >= 1;
 }
 
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 export function readJsonOrThrow(file: string, label: string): unknown {
-  let raw: string;
+  const read = readJson(file);
 
-  try {
-    raw = fs.readFileSync(file, 'utf8');
-  } catch (error) {
-    throw new Error(`grade-routing: cannot read ${label} ${file} (fail closed): ${messageOf(error)}`);
+  if (!read.ok) {
+    throw new Error(`grade-routing: ${read.step === 'read' ? 'cannot read' : 'garbled'} ${label} ${file} (fail closed): ${read.reason}`);
   }
 
-  try {
-    const value: unknown = JSON.parse(raw);
-
-    return value;
-  } catch (error) {
-    throw new Error(`grade-routing: garbled ${label} ${file} (fail closed): ${messageOf(error)}`);
-  }
+  return read.value;
 }
 
 function parseCase(value: unknown, index: number, corpusPath: string): CorpusCase {
@@ -282,7 +267,7 @@ export function gradeRunDir(runDir: string, cases: readonly CorpusCase[], headin
   try {
     answerText = fs.readFileSync(answerPath, 'utf8');
   } catch (error) {
-    throw new Error(`grade-routing: cannot read answer.md ${answerPath} (fail closed): ${messageOf(error)}`);
+    throw new Error(`grade-routing: cannot read answer.md ${answerPath} (fail closed): ${errorMessage(error)}`);
   }
 
   const promptId = isRecord(meta) ? meta['prompt_id'] : undefined;

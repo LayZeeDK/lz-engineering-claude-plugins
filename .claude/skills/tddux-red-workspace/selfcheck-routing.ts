@@ -37,6 +37,7 @@ import { variantBDir, variantCDir } from '../../../.claude/skills/tddux-refactor
 import { isMain } from '../../../tools/evals/is-main.ts';
 import { extractDestination } from './tools/grading/extract.ts';
 import { type CorpusCase, expectedLabelFor, loadCorpus } from './tools/grading/grade.ts';
+import { errorMessage, isRecord, readJson } from './tools/lib/guards.ts';
 import { skillNames, skillRels, sourceDir, variantDest, variants } from './variants/build-variants.ts';
 
 const here = import.meta.dirname;
@@ -68,10 +69,6 @@ export class CheckFailure extends Error {}
 
 function fail(message: string): never {
   throw new CheckFailure(message);
-}
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function isStringArray(value: unknown): value is readonly string[] {
@@ -201,21 +198,13 @@ export function frontmatterBlock(file: string): string {
 }
 
 export function readSuiteJson(file: string): unknown {
-  let raw: string;
+  const read = readJson(file);
 
-  try {
-    raw = fs.readFileSync(file, 'utf8');
-  } catch (error) {
-    fail(`cannot read the routing suite at ${file}: ${error instanceof Error ? error.message : String(error)}`);
+  if (!read.ok) {
+    fail(`${read.step === 'read' ? 'cannot read' : 'invalid JSON in'} the routing suite at ${file}: ${read.reason}`);
   }
 
-  try {
-    const value: unknown = JSON.parse(raw);
-
-    return value;
-  } catch (error) {
-    fail(`invalid JSON in the routing suite at ${file}: ${error instanceof Error ? error.message : String(error)}`);
-  }
+  return read.value;
 }
 
 export function parseSuite(value: unknown): Suite {
@@ -637,7 +626,7 @@ export function failureReport(error: unknown): readonly [string, number] {
   }
 
   // Anything else is an IO or usage error.
-  return [`selfcheck-routing: ERROR -- ${error instanceof Error ? error.message : String(error)}`, 2];
+  return [`selfcheck-routing: ERROR -- ${errorMessage(error)}`, 2];
 }
 
 if (isMain(import.meta.main, import.meta.filename)) {

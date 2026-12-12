@@ -5,6 +5,8 @@
 // entry: "caught", "open" or "ceiling" (rules 6-8). A caught entry carries `expect`, the substring
 // that must appear in a FAIL line. An open or ceiling entry carries `ceiling`, the reason the gate
 // cannot catch it.
+import { isRecord } from "../lib/guards.ts";
+
 export const verdicts = ["caught", "open", "ceiling"] as const;
 
 export interface Mutation {
@@ -33,14 +35,10 @@ export type CheckedEvasion =
   | (EvasionRecord & { readonly verdict: "caught"; readonly expect: string })
   | (EvasionRecord & { readonly verdict: "ceiling" | "open"; readonly ceiling: string });
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
 // RULE 7 -- every entry's shape is checked before any mode runs, so no mode can skip it.
 export function shapeProblems(entries: readonly unknown[]): string[] {
   return entries.flatMap((entry) => {
-    const fields: Record<string, unknown> = isRecord(entry) ? entry : {};
+    const fields: Readonly<Record<string, unknown>> = isRecord(entry) ? entry : {};
     const id = String(fields["id"]);
     const verdict = fields["verdict"];
 

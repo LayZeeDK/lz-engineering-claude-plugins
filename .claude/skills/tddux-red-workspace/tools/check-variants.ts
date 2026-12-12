@@ -10,14 +10,11 @@ import { dirname, join, sep } from 'node:path';
 
 import { artifactRel, hashTree, skillRels, sourceDir, variantDest, variants } from '../variants/build-variants.ts';
 import { isMain } from '../../../../tools/evals/is-main.ts';
+import { isRecord } from './lib/guards.ts';
 import { keysOnTestState } from './lib/routing/vocabulary.ts';
 
 const here = import.meta.dirname;
 const builderPath = join(here, '..', 'variants', 'build-variants.ts');
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
 
 // The test-state phrases in `text` (lib/routing/vocabulary.ts), the single-axis rule's banned routing conditions.
 function testStatePhrases(text: string): string[] {

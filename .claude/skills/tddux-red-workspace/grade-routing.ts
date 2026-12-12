@@ -16,6 +16,7 @@ import { isMain } from '../../../tools/evals/is-main.ts';
 import { assembleArtifact, gradeFile, preliminaryGradeFile, resolveSuiteRunDirs, writeArtifact } from './tools/grading/artifact.ts';
 import { gradeRunDir, loadCorpus } from './tools/grading/grade.ts';
 import { shippedSectionHeadings } from './tools/grading/judge-blinding.ts';
+import { errorMessage } from './tools/lib/guards.ts';
 
 const here = import.meta.dirname;
 // .claude/skills/tddux-red-workspace -> up three to the repo root.
@@ -31,10 +32,6 @@ export function argVal(argv: readonly string[], flag: string): string | null {
   const value = argv[argv.indexOf(flag) + 1];
 
   return argv.includes(flag) && value !== undefined && value !== '' && !value.startsWith('--') ? value : null;
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 export function main(argv: readonly string[]): number {
@@ -68,7 +65,7 @@ export function main(argv: readonly string[]): number {
   try {
     runDirs = resolveSuiteRunDirs(suiteDir, argv.includes('--allow-empty'));
   } catch (error) {
-    console.error(messageOf(error));
+    console.error(errorMessage(error));
 
     return 2;
   }

@@ -8,6 +8,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { errorMessage } from '../lib/guards.ts';
+
 const pluginRootRe = /\$\{[A-Z_]*PLUGIN_ROOT\}[^\s)"'`,;]*/g;
 const referencePathRe = /[^\s)"'`,;]*references[\\/][A-Za-z0-9._-]+/g;
 export const pathPlaceholder = '[reference path]';
@@ -20,10 +22,6 @@ export interface Normalized {
   readonly fired: readonly string[];
   readonly counts: { readonly referencePath: number; readonly sectionHeading: number };
   readonly changed: boolean;
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 // A heading that may have been re-wrapped by the model quoting it.
@@ -40,7 +38,7 @@ function readOrThrow(file: string, what: string): string {
   try {
     return fs.readFileSync(file, 'utf8');
   } catch (error) {
-    throw new Error(`grade-routing: cannot read ${file} for ${what} (fail closed): ${messageOf(error)}`);
+    throw new Error(`grade-routing: cannot read ${file} for ${what} (fail closed): ${errorMessage(error)}`);
   }
 }
 
@@ -54,7 +52,7 @@ export function shippedSectionHeadings(skillsDir: string, variantTable: string):
     entries = fs.readdirSync(skillsDir, { withFileTypes: true });
   } catch (error) {
     throw new Error(
-      `grade-routing: cannot list ${skillsDir} to derive the judge-blinding heading set (fail closed): ${messageOf(error)}`,
+      `grade-routing: cannot list ${skillsDir} to derive the judge-blinding heading set (fail closed): ${errorMessage(error)}`,
     );
   }
 

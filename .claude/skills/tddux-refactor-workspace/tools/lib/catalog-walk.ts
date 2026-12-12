@@ -104,8 +104,8 @@ export const collectH1Lines = (text: string): string[] => {
 export function githubSlug(text: string): string {
   return text
     .toLowerCase()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/\s+/g, "-");
+    .replace(/[^\w\s-]/g, '')
+    .replace(/\s+/g, '-');
 }
 
 // kebab-case file name slug of a canonical name, the cross-link target of its leaf.

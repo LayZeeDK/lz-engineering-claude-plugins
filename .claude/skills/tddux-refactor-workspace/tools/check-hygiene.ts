@@ -9,16 +9,16 @@
 // Two floors keep an empty scan from reading as clean: the identity-anchor scan floor and the scope floor (paths each
 // scan set must reach, and a file count it must not fall below).
 //   node .claude/skills/tddux-refactor-workspace/tools/check-hygiene.ts
-import fs from "node:fs";
-import path from "node:path";
+import fs from 'node:fs';
+import path from 'node:path';
 
-import { isMain } from "../../../../tools/evals/is-main.ts";
-import { markdownFiles } from "./lib/catalog-walk.ts";
-import { printReport } from "./lib/leaf-catalog.ts";
-import { type ReportLine, row, text } from "./lib/report.ts";
+import { isMain } from '../../../../tools/evals/is-main.ts';
+import { markdownFiles } from './lib/catalog-walk.ts';
+import { printReport } from './lib/leaf-catalog.ts';
+import { type ReportLine, row, text } from './lib/report.ts';
 
 // Only the public contact is allowed in the public repo.
-const approvedEmails: ReadonlySet<string> = new Set(["larsbrinknielsen@gmail.com"]);
+const approvedEmails: ReadonlySet<string> = new Set(['larsbrinknielsen@gmail.com']);
 const emailRe = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 // Characters inside a single "..." run that trip the no-verbatim gate.
 const quoteThreshold = 120;
@@ -40,36 +40,36 @@ const existing = (files: readonly string[]): string[] => files.filter((file) => 
 
 // Reads the public surface under repoRoot and returns every line the checker prints before its SUMMARY line.
 export function checkHygiene(repoRoot: string): HygieneResult {
-  const pluginRoot = path.join(repoRoot, "plugins", "tddux");
-  const skillDir = (name: string): string => path.join(pluginRoot, "skills", name);
-  const skillMd = path.join(skillDir("tddux-refactor"), "SKILL.md");
-  const tppSkillMd = path.join(skillDir("tddux-tpp"), "SKILL.md");
-  const tppReferences = path.join(skillDir("tddux-tpp"), "references");
-  const pluginReferences = path.join(pluginRoot, "references");
+  const pluginRoot = path.join(repoRoot, 'plugins', 'tddux');
+  const skillDir = (name: string): string => path.join(pluginRoot, 'skills', name);
+  const skillMd = path.join(skillDir('tddux-refactor'), 'SKILL.md');
+  const tppSkillMd = path.join(skillDir('tddux-tpp'), 'SKILL.md');
+  const tppReferences = path.join(skillDir('tddux-tpp'), 'references');
+  const pluginReferences = path.join(pluginRoot, 'references');
   // Files directly under plugins/tddux that take all three axes; a new one is added here only.
-  const pluginRootFiles = [path.join(pluginRoot, "README.md"), path.join(pluginRoot, "ATTRIBUTION.md")];
-  const rootReadme = path.join(repoRoot, "README.md");
-  const rootChangelog = path.join(repoRoot, "CHANGELOG.md");
-  const pluginManifest = path.join(pluginRoot, ".claude-plugin", "plugin.json");
-  const marketplaceManifest = path.join(repoRoot, ".claude-plugin", "marketplace.json");
+  const pluginRootFiles = [path.join(pluginRoot, 'README.md'), path.join(pluginRoot, 'ATTRIBUTION.md')];
+  const rootReadme = path.join(repoRoot, 'README.md');
+  const rootChangelog = path.join(repoRoot, 'CHANGELOG.md');
+  const pluginManifest = path.join(pluginRoot, '.claude-plugin', 'plugin.json');
+  const marketplaceManifest = path.join(repoRoot, '.claude-plugin', 'marketplace.json');
   // Each skill tree's SKILL.md and references, then the plugin-wide surface: the scope floor below fails loud when
   // any of these drops out.
   const shippedProse = [
-    ...["tddux-refactor", "tddux-tpp", "tddux-red"].flatMap((name) => [...existing([path.join(skillDir(name), "SKILL.md")]), ...markdownFiles(path.join(skillDir(name), "references"))]),
+    ...['tddux-refactor', 'tddux-tpp', 'tddux-red'].flatMap((name) => [...existing([path.join(skillDir(name), 'SKILL.md')]), ...markdownFiles(path.join(skillDir(name), 'references'))]),
     ...existing(pluginRootFiles),
     ...markdownFiles(pluginReferences),
   ];
-  const wideTargets = [...shippedProse, ...existing([rootReadme, rootChangelog, path.join(repoRoot, "LICENSE"), pluginManifest, marketplaceManifest])];
+  const wideTargets = [...shippedProse, ...existing([rootReadme, rootChangelog, path.join(repoRoot, 'LICENSE'), pluginManifest, marketplaceManifest])];
   const verbatimTargets = [...shippedProse, ...existing([rootReadme, rootChangelog])];
-  const rel = (p: string): string => path.relative(repoRoot, p).split(path.sep).join("/");
+  const rel = (p: string): string => path.relative(repoRoot, p).split(path.sep).join('/');
 
   // A missing or renamed identity-bearing file would drop out of the scan, and an empty scan reads as clean.
   const missingAnchors = Object.entries({
-    "SKILL.md": skillMd,
-    "plugin.json": pluginManifest,
-    "marketplace.json": marketplaceManifest,
+    'SKILL.md': skillMd,
+    'plugin.json': pluginManifest,
+    'marketplace.json': marketplaceManifest,
     ...Object.fromEntries(pluginRootFiles.map((file) => [rel(file), file])),
-    "plugins/tddux/references/red-green-refactor.md": path.join(pluginReferences, "red-green-refactor.md"),
+    'plugins/tddux/references/red-green-refactor.md': path.join(pluginReferences, 'red-green-refactor.md'),
   })
     .filter(([, p]) => !fs.existsSync(p))
     .map(([key]) => key);
@@ -79,8 +79,8 @@ export function checkHygiene(repoRoot: string): HygieneResult {
   const floorDirs = [pluginReferences, tppReferences];
   const floorFiles = [...pluginRootFiles, tppSkillMd];
   const axes = [
-    ["wide", wideTargets, scopeFloor.wide],
-    ["verbatim", verbatimTargets, scopeFloor.verbatim],
+    ['wide', wideTargets, scopeFloor.wide],
+    ['verbatim', verbatimTargets, scopeFloor.verbatim],
   ] as const;
   const scopeGaps = axes.flatMap(([axis, targets, floor]) => [
     ...floorDirs.filter((dir) => !targets.some((file) => file.startsWith(dir + path.sep))).map((dir) => `${axis}Targets reaches no file under ${rel(dir)}`),
@@ -96,13 +96,13 @@ export function checkHygiene(repoRoot: string): HygieneResult {
   });
   const offending = new Set(
     wideTargets.flatMap((file) =>
-      (fs.readFileSync(file, "utf8").match(emailRe) ?? [])
+      (fs.readFileSync(file, 'utf8').match(emailRe) ?? [])
         .filter((email) => !approvedEmails.has(email.toLowerCase()))
         .map((email) => `${email} (${path.relative(repoRoot, file)})`),
     ),
   );
   const verbatimHits = verbatimTargets.flatMap((file) =>
-    [...fs.readFileSync(file, "utf8").matchAll(/"[^"\n]{1,}"/g)]
+    [...fs.readFileSync(file, 'utf8').matchAll(/"[^"\n]{1,}"/g)]
       .map((match) => match[0].length - 2)
       .filter((length) => length >= quoteThreshold)
       .map((length) => `${path.relative(repoRoot, file)}: ${String(length)} chars`),
@@ -110,28 +110,28 @@ export function checkHygiene(repoRoot: string): HygieneResult {
 
   return {
     lines: [
-      text("Hygiene check (ASCII + work-email allowlist + no-verbatim heuristic)"),
-      text("  scope: the skill trees + the plugin-wide README/ATTRIBUTION/references + root README/CHANGELOG/LICENSE + both manifests"),
+      text('Hygiene check (ASCII + work-email allowlist + no-verbatim heuristic)'),
+      text('  scope: the skill trees + the plugin-wide README/ATTRIBUTION/references + root README/CHANGELOG/LICENSE + both manifests'),
       text(`  files: ${String(wideTargets.length)}`),
-      text(""),
+      text(''),
       row(
         missingAnchors.length === 0,
-        "scan floor -- identity-bearing anchors present (SKILL.md + both manifests + plugin-root files + plugin-wide reference)",
-        missingAnchors.length === 0 ? "" : `missing: ${missingAnchors.join(", ")}`,
+        'scan floor -- identity-bearing anchors present (SKILL.md + both manifests + plugin-root files + plugin-wide reference)',
+        missingAnchors.length === 0 ? '' : `missing: ${missingAnchors.join(', ')}`,
       ),
       row(
         scopeGaps.length === 0,
-        "[cls] hygiene scope floor -- plugin-wide references + README + ATTRIBUTION.md + tddux-tpp reached",
-        scopeGaps.length === 0 ? scopeTotals : `${scopeGaps.join("; ")} -- ${scopeTotals}`,
+        '[cls] hygiene scope floor -- plugin-wide references + README + ATTRIBUTION.md + tddux-tpp reached',
+        scopeGaps.length === 0 ? scopeTotals : `${scopeGaps.join('; ')} -- ${scopeTotals}`,
       ),
-      row(nonAscii.length === 0, "ASCII-only", nonAscii.length === 0 ? `${String(wideTargets.length)} files clean` : nonAscii.join(", ")),
-      row(offending.size === 0, "no non-allowlisted emails", [...offending].join(", ")),
+      row(nonAscii.length === 0, 'ASCII-only', nonAscii.length === 0 ? `${String(wideTargets.length)} files clean` : nonAscii.join(', ')),
+      row(offending.size === 0, 'no non-allowlisted emails', [...offending].join(', ')),
       row(
         verbatimHits.length === 0,
-        "no verbatim-looking quoted runs (DST-04)",
-        verbatimHits.length === 0 ? `${String(verbatimTargets.length)} files clean` : verbatimHits.join(", "),
+        'no verbatim-looking quoted runs (DST-04)',
+        verbatimHits.length === 0 ? `${String(verbatimTargets.length)} files clean` : verbatimHits.join(', '),
       ),
-      text(""),
+      text(''),
     ],
     counts: { wide: wideTargets.length, verbatim: verbatimTargets.length },
   };
@@ -146,7 +146,7 @@ export function summaryLine(counts: HygieneCounts, failures: number): string {
 }
 
 if (isMain(import.meta.main, import.meta.filename)) {
-  const { lines, counts } = checkHygiene(path.resolve(import.meta.dirname, "..", "..", "..", ".."));
+  const { lines, counts } = checkHygiene(path.resolve(import.meta.dirname, '..', '..', '..', '..'));
 
   process.exitCode = printReport(lines, (failures) => summaryLine(counts, failures), console.log);
 }

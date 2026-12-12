@@ -77,7 +77,7 @@ ruling (STATE.md, 2026-12-09).
 
 - [x] **SRC-01**: The list of the plugin's skills is written once; the other places (eight on 2026-12-08) are generated
   from it or checked against it by a test [TD-07]
-- [ ] **SRC-02**: The step-ownership paragraph repeated in five files has one source or a drift guard; any shipped
+- [x] **SRC-02**: The step-ownership paragraph repeated in five files has one source or a drift guard; any shipped
   `SKILL.md` it changes passes the instruction-file review (thermos bug and quality reviewers, plugin-dev
   skill-reviewer) [TD-07]
 - [x] **SRC-03**: The plugin README carries the install lines, and `.gitignore` comments name no retired script or
@@ -85,7 +85,7 @@ ruling (STATE.md, 2026-12-09).
 
 ### Shipped skill text (RED)
 
-- [ ] **RED-01**: Branch (a) of the three tddux-red step-1 tables routes the stance, test-shape and right-reason asks
+- [x] **RED-01**: Branch (a) of the three tddux-red step-1 tables routes the stance, test-shape and right-reason asks
   the tddux-red description already promises ("How do I match how this codebase already writes its tests?", "How
   should I structure this test?", "Does this test fail for the right reason?"); body text only, no description change;
   the three asks are routing-gate corpus cases and routing eval prompts; the change passes the instruction-file review.
@@ -142,9 +142,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SEC-02 | Phase 27 | Complete |
 | SEC-03 | Phase 27 | Complete |
 | SRC-01 | Phase 24 | Complete |
-| SRC-02 | Phase 28 | Pending |
+| SRC-02 | Phase 28 | Complete |
 | SRC-03 | Phase 26 | Complete |
-| RED-01 | Phase 28 | Pending |
+| RED-01 | Phase 28 | Complete (paid eval approved 2026-12-12, runs at milestone close) |
 
 **Coverage:**
 - tddux@0.1.1 requirements: 23 total

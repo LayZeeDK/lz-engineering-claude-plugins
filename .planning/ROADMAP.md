@@ -104,7 +104,7 @@ ends with every mutation config at 100 in CI. No paid eval run without Lars's ye
 - [x] **Phase 25: Red workspace port and routing gate** - Port the tddux-red workspace scripts, split its routing checkers, close or record every open evasion, pin the "pins" clause
 - [x] **Phase 26: Refactor workspace port** - Port the tddux-refactor workspace scripts with one arm table, one catalog walk and compiler-judged samples; mutation 100 in both workspaces
 - [x] **Phase 27: Eval harness and security debt** - The deferred `tools/evals` maintainability and bug fixes plus the three low security findings, mutation 100 kept
-- [ ] **Phase 28: One source for the step-ownership paragraph** - One source or a drift guard for the paragraph repeated in five files, with any shipped `SKILL.md` change reviewed
+- [x] **Phase 28: One source for the step-ownership paragraph** - One source or a drift guard for the paragraph repeated in five files, with any shipped `SKILL.md` change reviewed
 
 ## Phase Details
 
@@ -310,13 +310,13 @@ Plans:
 
 Plans:
 **Wave 1**
-- [ ] 28-01-PLAN.md -- SRC-02: an ask-class drift rule in the routing gate checks the seven routing copies against the seam source; the seam's one semicolon sentence split (wave 1)
+- [x] 28-01-PLAN.md -- SRC-02: an ask-class drift rule in the routing gate checks the seven routing copies against the seam source; the seam's one semicolon sentence split (wave 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 28-02-PLAN.md -- RED-01: the three asks in branch (a) of the three step-1 tables, the seam and red's Doing bullet; corpus cases c11-c13 with removal controls; generated routing eval prompts; forced CI at 100 (wave 2)
+- [x] 28-02-PLAN.md -- RED-01: the three asks in branch (a) of the three step-1 tables, the seam and red's Doing bullet; corpus cases c11-c13 with removal controls; generated routing eval prompts; forced CI at 100 (wave 2)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 28-03-PLAN.md -- RED-01: the paid eval proposal for Lars (not run) and the phase's no-description-change, no-paid-run evidence (wave 3)
+- [x] 28-03-PLAN.md -- RED-01: the paid eval proposal for Lars (not run) and the phase's no-description-change, no-paid-run evidence (wave 3)
 
 ## Progress
 
@@ -328,7 +328,7 @@ Plans:
 | 25. Red workspace port and routing gate | tddux@0.1.1 | 7/7 | Complete | 2026-12-10 |
 | 26. Refactor workspace port | tddux@0.1.1 | 18/18 | Complete | 2026-12-11 |
 | 27. Eval harness and security debt | tddux@0.1.1 | 13/13 | Complete | 2026-12-11 |
-| 28. One source for the step-ownership paragraph | tddux@0.1.1 | 0/3 | Planned | - |
+| 28. One source for the step-ownership paragraph | tddux@0.1.1 | 3/3 | Complete | 2026-12-12 |
 
 ## Backlog
 

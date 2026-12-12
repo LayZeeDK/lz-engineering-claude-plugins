@@ -4,18 +4,18 @@ milestone: tddux@0.1.1
 milestone_name: Debt paydown (Phases 24-28)
 current_phase: 28
 current_phase_name: One source for the step-ownership paragraph
-status: discussing
-stopped_at: Phase 27 closed -- next is `/gsd-discuss-phase 28 --analyze --auto`
-last_updated: "2026-12-11T20:00:00.000Z"
-last_activity: 2026-12-11
-last_activity_desc: Phase 27 closed (13 plans, verify, review, fixes, secure, validate, learnings)
-state_head: d38c497c
+status: milestone-close
+stopped_at: Phase 28 closed -- next is the milestone /lars-review round, then the approved RED-01 eval
+last_updated: "2026-12-12T07:00:00.000Z"
+last_activity: 2026-12-12
+last_activity_desc: Phase 28 closed (3 plans, review rounds 1-9, verify 8/8, secure, validate, learnings)
+state_head: 35a4f829
 progress:
   total_phases: 5
-  completed_phases: 4
-  total_plans: 41
-  completed_plans: 41
-  percent: 80
+  completed_phases: 5
+  total_plans: 44
+  completed_plans: 44
+  percent: 100
 ---
 
 # Project State
@@ -25,20 +25,20 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-09 -- started milestone tddux@0.1.1)
 
 **Core value:** `tddux-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next code transformation by TPP priority and runs the tests; explaining the premise lives in `tddux-coach`. tddux@0.1.0 shipped `tddux-red`, `tddux-tpp` and `tddux-refactor` as skills that do their step, plus `tddux-coach`.
-**Current focus:** Phase 28 -- One source for the step-ownership paragraph
-**Milestone:** tddux@0.1.1 (Debt paydown) -- executing (started 2026-12-09)
+**Current focus:** milestone close -- /lars-review round, then the RED-01 eval and the `-v2` grants smoke run
+**Milestone:** tddux@0.1.1 (Debt paydown) -- all phases complete (started 2026-12-09)
 
 ## Current Position
 
-Phase: 28 (next) -- Phases 24-27 complete; 4 of 5 phases in tddux@0.1.1 (Phases 24-28) done
-Plan: Phase 28 not yet discussed (SRC-02, RED-01; RED-01's paid eval needs Lars's yes on its exact run)
-Status: Phase 27 closed; draft PR #5 open; every Evals and Workspace mutation row at 100
-Last activity: 2026-12-11 -- Phase 27 closed: 13/13 plans (27-13 = Zod, Lars 2026-12-11); verification 7/7,
-human_needed only for the `-v2` grants' run-time sufficiency (paid smoke run approved by Lars 2026-12-11 "1-2: OK",
-to run at milestone close with the RED-01 eval); code review 1 critical and 9 warnings, all fixed but WR-02
-(pre-phase, carried to the milestone review round), 14 info recorded; forced Evals mutation 10/10 at 100, Evals check
-8/8; security 53/53 closed; validation nyquist compliant; learnings extracted. Q10 (`for...of`) declined under Lars's
-Array-methods rule. Phase 26 detail is in git at a356dc23 (`.planning/STATE.md`).
+Phase: 28 closed -- 5 of 5 phases in tddux@0.1.1 (Phases 24-28) complete
+Plan: milestone close; carried findings are listed in 28-INSTRUCTION-REVIEW.md (IR-11, IR-12/32, IR-13, IR-24, IR-29,
+IR-30, IR-44, IR-49, IR-52), 27-REVIEW.md (WR-02, Info), 26-REVIEW.md (IN-02, IN-06)
+Status: draft PR #5 open; every Evals and Workspace mutation row at 100 (forced runs on 4cdc1849)
+Last activity: 2026-12-12 -- Phase 28 closed: 3/3 plans; instruction review rounds 1-9 (closed); code review 0/2/6,
+all fixed; verification 8/8 human_needed (the RED-01 eval); security 16/16; validation nyquist compliant; learnings
+extracted. Lars approved the RED-01 eval on 2026-12-12 ("Approve RED-01 paid eval."): 88 sessions, about $11 to
+$19, at milestone close after the review round, with the `-v2` grants smoke run approved 2026-12-11 ("1-2: OK").
+Phase 27 detail is in git at a520e205 (`.planning/STATE.md`).
 
 ## Performance Metrics
 

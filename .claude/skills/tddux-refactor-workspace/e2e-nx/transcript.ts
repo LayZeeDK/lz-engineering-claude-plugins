@@ -45,9 +45,162 @@ export interface TranscriptResult {
   readonly tool_calls: Readonly<Record<string, number>>;
 }
 
-// A count the CLI reported, or 0 when it is missing, zero or not a number.
-function count(value: unknown): number {
-  return typeof value === 'number' ? value || 0 : 0;
+// A tool_use block as the metrics read it: its name ('' when it has none), its whole JSON in lower case for the legacy
+// probe, the Read path, and the Skill descriptor.
+interface ToolUse {
+  readonly name: string;
+  readonly blob: string;
+  readonly readPath: string | null;
+  readonly skillDescriptor: string | null;
+}
+
+interface ResultFacts {
+  readonly finalText: string;
+  readonly inputTokens: number;
+  readonly outputTokens: number;
+  readonly cacheReadInputTokens: number;
+  readonly cacheCreationInputTokens: number;
+  readonly totalCostUsd: number;
+  readonly numTurns: number;
+  readonly modelUsage: Readonly<Record<string, ModelUsage>>;
+}
+
+// One stream-json line: the names an init event advertises, the facts a result event reports, and its tool_use blocks.
+interface TranscriptEvent {
+  readonly advertised: readonly unknown[] | null;
+  readonly result: ResultFacts | null;
+  readonly toolUses: readonly ToolUse[];
+}
+
+function shapeError(lineNumber: number, problem: string): Error {
+  return new Error(`transcript line ${String(lineNumber)}: ${problem}`);
+}
+
+function parseJson(line: string): unknown {
+  try {
+    return JSON.parse(line);
+  } catch {
+    return undefined;
+  }
+}
+
+// The first value that is a non-empty string, or null.
+function firstText(values: readonly unknown[]): string | null {
+  return values.find((value): value is string => typeof value === 'string' && value !== '') ?? null;
+}
+
+function parseToolUse(block: Readonly<Record<string, unknown>>, lineNumber: number): ToolUse {
+  const name = typeof block['name'] === 'string' ? block['name'] : '';
+  const input = isRecord(block['input']) ? block['input'] : {};
+  const readPath = name === 'Read' ? firstText([input['file_path'], input['path']]) : null;
+  const skillDescriptor = name === 'Skill' ? firstText([input['command'], input['skill'], input['name']]) : null;
+
+  if (name === 'Read' && readPath === null) {
+    throw shapeError(lineNumber, 'Read tool_use has no file_path or path');
+  }
+
+  if (name === 'Skill' && skillDescriptor === null) {
+    throw shapeError(lineNumber, 'Skill tool_use has no command, skill or name');
+  }
+
+  return { name, blob: JSON.stringify(block).toLowerCase(), readPath, skillDescriptor };
+}
+
+// A count the CLI reported, or 0 when the field is absent.
+function count(value: unknown, field: string, lineNumber: number): number {
+  if (value === undefined) {
+    return 0;
+  }
+
+  if (typeof value !== 'number') {
+    throw shapeError(lineNumber, `${field} is not a number`);
+  }
+
+  return value;
+}
+
+// An object field the CLI reported, or an empty one when the field is absent.
+function record(value: unknown, field: string, lineNumber: number): Readonly<Record<string, unknown>> {
+  if (value === undefined) {
+    return {};
+  }
+
+  if (!isRecord(value)) {
+    throw shapeError(lineNumber, `${field} is not an object`);
+  }
+
+  return value;
+}
+
+function parseResult(ev: Readonly<Record<string, unknown>>, lineNumber: number): ResultFacts {
+  const result = ev['result'];
+
+  if (result !== undefined && typeof result !== 'string') {
+    throw shapeError(lineNumber, 'result is not a string');
+  }
+
+  const usage = record(ev['usage'], 'usage', lineNumber);
+  const usageCount = (key: string): number => count(usage[key], `usage.${key}`, lineNumber);
+
+  return {
+    finalText: result ?? '',
+    inputTokens: usageCount('input_tokens'),
+    outputTokens: usageCount('output_tokens'),
+    cacheReadInputTokens: usageCount('cache_read_input_tokens'),
+    cacheCreationInputTokens: usageCount('cache_creation_input_tokens'),
+    totalCostUsd: count(ev['total_cost_usd'], 'total_cost_usd', lineNumber),
+    numTurns: count(ev['num_turns'], 'num_turns', lineNumber),
+    modelUsage: Object.fromEntries(
+      Object.entries(record(ev['modelUsage'], 'modelUsage', lineNumber)).map(([model, value]): [string, ModelUsage] => {
+        const mu = record(value, `modelUsage.${model}`, lineNumber);
+        const muCount = (key: string): number => count(mu[key], `modelUsage.${model}.${key}`, lineNumber);
+
+        return [model, { input: muCount('inputTokens'), output: muCount('outputTokens'), costUSD: muCount('costUSD') }];
+      }),
+    ),
+  };
+}
+
+// Parses one line, or gives null for a line that is not a JSON object (a blank line, a log line).
+function parseEvent(line: string, lineNumber: number): TranscriptEvent | null {
+  const ev = parseJson(line);
+
+  if (!isRecord(ev)) {
+    return null;
+  }
+
+  const message = ev['message'];
+  const content = isRecord(message) ? message['content'] : undefined;
+  const blocks: readonly unknown[] = Array.isArray(content) ? content : [];
+  const skills = ev['skills'];
+  const slashCommands = ev['slash_commands'];
+
+  return {
+    // Both arrays count: a plugin skill is advertised under `skills` AND as a `slash_commands` entry, and either alone
+    // proves --plugin-dir took effect.
+    advertised:
+      ev['type'] === 'system' && ev['subtype'] === 'init'
+        ? [...(Array.isArray(skills) ? skills : []), ...(Array.isArray(slashCommands) ? slashCommands : [])]
+        : null,
+    result: ev['type'] === 'result' ? parseResult(ev, lineNumber) : null,
+    toolUses: blocks.flatMap((block) => (isRecord(block) && block['type'] === 'tool_use' ? [parseToolUse(block, lineNumber)] : [])),
+  };
+}
+
+const noResult: ResultFacts = {
+  finalText: '',
+  inputTokens: 0,
+  outputTokens: 0,
+  cacheReadInputTokens: 0,
+  cacheCreationInputTokens: 0,
+  totalCostUsd: 0,
+  numTurns: 0,
+  modelUsage: {},
+};
+
+// How many items each distinct value occurs, in order of first occurrence.
+function tally(values: readonly string[]): Record<string, number> {
+  return Object.fromEntries([...new Set(values)].map((value) => [value, values.filter((v) => v === value).length]));
 }
 
 // Pull the final assistant text and skill-usage signals out of the stream-json transcript.
@@ -71,183 +224,64 @@ function count(value: unknown): number {
 // substring probe (a Read of a path containing the name counts), so it is NOT the auto-trigger
 // measurement -- skills_model_fired is.
 export function extractResult(raw: string, trackSkills: readonly string[] = defaultTrackSkills): TranscriptResult {
-  // An empty or blank line fails JSON.parse below and is skipped with the other non-events.
-  const lines = raw.split('\n');
-  let finalText = '';
-  // Per-name hit map, keyed by each tracked skill name; the refactor/tpp back-compat scalars derive
-  // from it after the scan.
-  const skillHits: Record<string, number> = Object.fromEntries(trackSkills.map((n) => [n, 0]));
-  const skillsInvoked = new Set<string>();
-  // (a) advertised by the CLI's system/init event -- proves --plugin-dir loaded the plugin.
-  const skillsAvailable: Record<string, boolean> = Object.fromEntries(trackSkills.map((n) => [n, false]));
-  // (b) invoked by MODEL CHOICE -- a `Skill` tool_use block. The genuine auto-trigger signal.
-  const skillsModelFired: Record<string, number> = Object.fromEntries(trackSkills.map((n) => [n, 0]));
+  const events = raw.split('\n').flatMap((line, i) => {
+    const event = parseEvent(line, i + 1);
+
+    return event === null ? [] : [event];
+  });
+  const toolUses = events.flatMap(({ toolUses: blocks }) => blocks);
+  const skillDescriptors = toolUses.flatMap(({ skillDescriptor }) => (skillDescriptor === null ? [] : [skillDescriptor]));
+  const advertised = events.flatMap((event) => event.advertised ?? []);
+  const perSkill = <TValue>(value: (name: string) => TValue): Record<string, TValue> => Object.fromEntries(trackSkills.map((name) => [name, value(name)]));
+  // Per-name legacy hit map; the refactor/tpp back-compat scalars derive from it.
+  const skillHits = perSkill((name) => toolUses.filter(({ blob }) => blob.includes(name.toLowerCase())).length);
   // (d) RETRIEVED -- was the canonical shared routing table actually READ this run? A FOURTH fact,
   // kept separate from the three above for the same reason they are kept apart from each other: it
   // answers a different question. Availability says the tree loaded, model-fired says the skill ran,
   // and this says the model chose to open the lazily-read file the placement question is about. It is
   // the honesty check on variants B and C -- a high pass rate at a zero read rate means the graded
   // answer came from the inline branch list, so the number says nothing about placement.
-  let routingTableRead = false;
-  let routingTableReadPath: string | null = null;
-
+  // Scoped to the Read tool's OWN path argument, not the whole blob: a Skill call whose args merely
+  // MENTION the table, or an answer that cites it from memory, is not a read. First hit wins; the path
+  // is recorded so a later reader can see WHICH file matched rather than trusting the boolean.
+  // shortcut: Read only -- recommend mode hard-blocks Bash, so `cat` is not a reachable second path;
+  // widen this if an arm is ever run with Bash allowed.
+  const routingTableReadPath =
+    toolUses.find(({ readPath }) => readPath !== null && readPath.toLowerCase().includes(routingTableFile))?.readPath ?? null;
   // Read the CLI's OWN reported usage from the final `result` event -- do NOT recompute tokens from
   // transcript text. `total_cost_usd`/`modelUsage` roll up sub-agents (the fair cross-arm cost); the
   // top-level `usage` block is main-context-only and under-counts code_review.
-  const toolCalls = new Map<string, number>();
-  let inputTokens = 0;
-  let outputTokens = 0;
-  let cacheReadInputTokens = 0;
-  let cacheCreationInputTokens = 0;
-  let totalCostUsd = 0;
-  let numTurns = 0;
-  let modelUsage: Record<string, ModelUsage> = {};
-
-  const readBlock = (block: unknown): void => {
-    if (!isRecord(block) || block['type'] !== 'tool_use') {
-      return;
-    }
-
-    const blockName = block['name'];
-
-    if (typeof blockName === 'string' && blockName !== '') {
-      toolCalls.set(blockName, (toolCalls.get(blockName) ?? 0) + 1);
-    }
-
-    const blob = JSON.stringify(block).toLowerCase();
-
-    trackSkills.forEach((name) => {
-      if (blob.includes(name.toLowerCase())) {
-        skillHits[name] = Number(skillHits[name]) + 1;
-      }
-    });
-
-    // (d) RETRIEVAL. Scoped to the Read tool's OWN path argument, not the whole blob: a Skill call
-    // whose args merely MENTION the table, or an answer that cites it from memory, is not a read.
-    // First hit wins; the path is recorded so a later reader can see WHICH file matched rather than
-    // trusting the boolean. shortcut: Read only -- recommend mode hard-blocks Bash, so `cat` is not
-    // a reachable second path; widen this if an arm is ever run with Bash allowed.
-    if (blockName === 'Read' && !routingTableRead) {
-      const readInput = isRecord(block['input']) ? block['input'] : {};
-      const readPath = String(readInput['file_path'] || readInput['path']);
-
-      if (readPath.toLowerCase().includes(routingTableFile)) {
-        routingTableRead = true;
-        routingTableReadPath = readPath;
-      }
-    }
-
-    // (b) MODEL-FIRED. Count only the Skill call's own DESCRIPTOR, never the whole input blob:
-    // args mentioning a sibling skill ("then hand off to tddux-tpp") must not read as that sibling
-    // having fired.
-    if (blockName === 'Skill') {
-      const inp: unknown = block['input'] || {};
-      const fields = isRecord(inp) ? inp : {};
-      const descriptor = String(fields['command'] || fields['skill'] || fields['name'] || JSON.stringify(inp));
-
-      skillsInvoked.add(descriptor);
-      trackSkills.forEach((name) => {
-        if (matchesSkillName(descriptor, name)) {
-          skillsModelFired[name] = Number(skillsModelFired[name]) + 1;
-        }
-      });
-    }
-  };
-
-  lines.forEach((line) => {
-    let ev: unknown;
-
-    try {
-      ev = JSON.parse(line);
-    } catch {
-      // not JSON: ev stays undefined and the line is skipped below
-    }
-
-    if (!isRecord(ev)) {
-      return;
-    }
-
-    // (a) AVAILABILITY. The init event is the CLI's own report of what this session could reach;
-    // both arrays are scanned because a plugin skill is advertised under `skills` AND as a
-    // `slash_commands` entry, and either alone is enough to prove --plugin-dir took effect.
-    if (ev['type'] === 'system' && ev['subtype'] === 'init') {
-      const skills = ev['skills'];
-      const slashCommands = ev['slash_commands'];
-      const advertised: readonly unknown[] = [
-        ...(Array.isArray(skills) ? skills : []),
-        ...(Array.isArray(slashCommands) ? slashCommands : []),
-      ];
-
-      trackSkills.forEach((name) => {
-        if (advertised.some((entry) => matchesSkillName(entry, name))) {
-          skillsAvailable[name] = true;
-        }
-      });
-    }
-
-    if (ev['type'] === 'result') {
-      const result = ev['result'];
-
-      if (typeof result === 'string') {
-        finalText = result;
-      }
-
-      const u = isRecord(ev['usage']) ? ev['usage'] : {};
-      inputTokens = count(u['input_tokens']);
-      outputTokens = count(u['output_tokens']);
-      cacheReadInputTokens = count(u['cache_read_input_tokens']);
-      cacheCreationInputTokens = count(u['cache_creation_input_tokens']);
-      totalCostUsd = count(ev['total_cost_usd']);
-      numTurns = count(ev['num_turns']);
-
-      const reported = ev['modelUsage'];
-
-      if (isRecord(reported)) {
-        modelUsage = Object.fromEntries(
-          Object.entries(reported).map(([name, value]): [string, ModelUsage] => {
-            const mu = isRecord(value) ? value : {};
-
-            return [name, { input: count(mu['inputTokens']), output: count(mu['outputTokens']), costUSD: count(mu['costUSD']) }];
-          }),
-        );
-      }
-    }
-
-    const message = ev['message'];
-    const content = isRecord(message) ? message['content'] : undefined;
-
-    if (Array.isArray(content)) {
-      content.forEach(readBlock);
-    }
-  });
-
+  const result = events.findLast((event) => event.result !== null)?.result ?? noResult;
   // used_skills = the generic per-name hit map (any tracked skill's auto-trigger signal). The
   // refactor/tpp scalars are retained for back-compat (skillFlag/report + the tddux-refactor suites);
   // each is 0 when its name is not in trackSkills.
-  const usedSkills = { ...skillHits };
-  const refactorHits = usedSkills['tddux-refactor'] || 0;
-  const tppHits = usedSkills['tddux-tpp'] || 0;
+  const refactorHits = skillHits['tddux-refactor'] ?? 0;
+  const tppHits = skillHits['tddux-tpp'] ?? 0;
 
   return {
-    finalText,
-    used_skills: usedSkills,
-    skills_available: skillsAvailable,
-    skills_model_fired: skillsModelFired,
-    routing_table_read: routingTableRead,
+    finalText: result.finalText,
+    used_skills: skillHits,
+    // (a) advertised by the CLI's system/init event -- proves --plugin-dir loaded the plugin.
+    skills_available: perSkill((name) => advertised.some((entry) => matchesSkillName(entry, name))),
+    // (b) invoked by MODEL CHOICE -- a `Skill` tool_use block, counted by the call's own DESCRIPTOR, never the whole
+    // input blob: args mentioning a sibling skill ("then hand off to tddux-tpp") must not read as that sibling having
+    // fired.
+    skills_model_fired: perSkill((name) => skillDescriptors.filter((descriptor) => matchesSkillName(descriptor, name)).length),
+    routing_table_read: routingTableReadPath !== null,
     routing_table_read_path: routingTableReadPath,
     usedRefactor: refactorHits > 0,
     usedTpp: tppHits > 0,
     refactorHits,
     tppHits,
-    skillsInvoked: [...skillsInvoked],
-    input_tokens: inputTokens,
-    output_tokens: outputTokens,
-    cache_read_input_tokens: cacheReadInputTokens,
-    cache_creation_input_tokens: cacheCreationInputTokens,
-    total_cost_usd: totalCostUsd,
-    num_turns: numTurns,
-    model_usage: modelUsage,
-    tool_calls: Object.fromEntries(toolCalls),
+    skillsInvoked: [...new Set(skillDescriptors)],
+    input_tokens: result.inputTokens,
+    output_tokens: result.outputTokens,
+    cache_read_input_tokens: result.cacheReadInputTokens,
+    cache_creation_input_tokens: result.cacheCreationInputTokens,
+    total_cost_usd: result.totalCostUsd,
+    num_turns: result.numTurns,
+    model_usage: result.modelUsage,
+    tool_calls: tally(toolUses.flatMap(({ name }) => (name === '' ? [] : [name]))),
   };
 }
 

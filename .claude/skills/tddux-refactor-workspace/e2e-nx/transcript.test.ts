@@ -155,8 +155,8 @@ test('lines that are not JSON objects are skipped', () => {
   assert.deepEqual([result.finalText, result.num_turns], ['ok', 2]);
 });
 
-test('a result without usage, a non-string result and odd counts read as zero', () => {
-  const result = extractResult(stream([{ type: 'result', result: 7, usage: 'none', total_cost_usd: 'x', modelUsage: { m: null } }]));
+test('a result without usage or modelUsage reads its counts as zero, and a reported model without a count as zero', () => {
+  const result = extractResult(stream([{ type: 'result', modelUsage: { m: {} } }]));
 
   assert.deepEqual(
     [result.finalText, result.input_tokens, result.total_cost_usd, result.model_usage],
@@ -164,23 +164,44 @@ test('a result without usage, a non-string result and odd counts read as zero', 
   );
 });
 
-test('the Skill descriptor falls back from command to skill to name to the input itself', () => {
+// A changed CLI event shape must stop the run, not read as zero tokens, no read or no fire.
+test('a result field of another shape fails loud with its line number', () => {
+  const fails = (event: unknown, message: RegExp): void => {
+    assert.throws(() => extractResult(['not json', stream([event])].join('\n')), message);
+  };
+
+  fails({ type: 'result', result: 7 }, /^Error: transcript line 2: result is not a string$/);
+  fails({ type: 'result', usage: 'none' }, /^Error: transcript line 2: usage is not an object$/);
+  fails({ type: 'result', usage: { input_tokens: '9' } }, /^Error: transcript line 2: usage\.input_tokens is not a number$/);
+  fails({ type: 'result', total_cost_usd: 'x' }, /^Error: transcript line 2: total_cost_usd is not a number$/);
+  fails({ type: 'result', modelUsage: [] }, /^Error: transcript line 2: modelUsage is not an object$/);
+  fails({ type: 'result', modelUsage: { m: null } }, /^Error: transcript line 2: modelUsage\.m is not an object$/);
+});
+
+test('a Read without a path and a Skill without a descriptor fail loud', () => {
+  assert.throws(() => extractResult(stream([toolUse('Read', {})])), /^Error: transcript line 1: Read tool_use has no file_path or path$/);
+  assert.throws(() => extractResult(stream([toolUse('Read', { file_path: 5 })])), /^Error: transcript line 1: Read tool_use has no file_path or path$/);
+  ['bare', null, { other: 'tddux-refactor' }].forEach((input) => {
+    assert.throws(() => extractResult(stream([toolUse('Skill', input)])), /^Error: transcript line 1: Skill tool_use has no command, skill or name$/);
+  });
+});
+
+test('the Skill descriptor falls back from command to skill to name', () => {
   const skills = ['tddux-red', 'tddux-tpp', 'tddux-refactor'];
   const result = extractResult(
     stream([
       toolUse('Skill', { skill: 'tddux:tddux-red' }),
       toolUse('Skill', { name: 'tddux-tpp' }),
-      toolUse('Skill', { other: 'tddux-refactor' }),
-      toolUse('Skill', 'bare'),
-      toolUse('Skill', null),
+      toolUse('Skill', { command: '', skill: 'tddux-refactor' }),
+      toolUse('Skill', { name: 'tddux-tpp' }),
     ]),
     skills,
   );
 
-  assert.deepEqual(result.skillsInvoked, ['tddux:tddux-red', 'tddux-tpp', '{"other":"tddux-refactor"}', '"bare"', '{}']);
-  assert.deepEqual(result.skills_model_fired, { 'tddux-red': 1, 'tddux-tpp': 1, 'tddux-refactor': 1 });
-  assert.deepEqual(result.used_skills, { 'tddux-red': 1, 'tddux-tpp': 1, 'tddux-refactor': 1 });
-  assert.deepEqual(result.tool_calls, { Skill: 5 });
+  assert.deepEqual(result.skillsInvoked, ['tddux:tddux-red', 'tddux-tpp', 'tddux-refactor']);
+  assert.deepEqual(result.skills_model_fired, { 'tddux-red': 1, 'tddux-tpp': 2, 'tddux-refactor': 1 });
+  assert.deepEqual(result.used_skills, { 'tddux-red': 1, 'tddux-tpp': 2, 'tddux-refactor': 1 });
+  assert.deepEqual(result.tool_calls, { Skill: 4 });
 });
 
 test('availability needs the name in skills or slash_commands of the init event', () => {

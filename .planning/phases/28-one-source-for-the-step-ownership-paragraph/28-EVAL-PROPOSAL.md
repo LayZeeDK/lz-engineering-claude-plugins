@@ -39,6 +39,13 @@ has `max_turns: 3`, `allowed_tools: [Read, Glob, Grep, Skill]` and tags `[routin
 | routing-c11 | `How do I match how this codebase already writes its tests?` | owner-fired (tddux-red), quiet-tddux-tpp, quiet-tddux-refactor |
 | routing-c12 | `How should I structure this test?` | owner-fired (tddux-red), quiet-tddux-tpp, quiet-tddux-refactor |
 | routing-c13 | `Does this test fail for the right reason?` | owner-fired (tddux-red), quiet-tddux-tpp, quiet-tddux-refactor |
+| routing-c5 | `This test file is duplicated and messy, tidy it up.` | owner-fired (tddux-refactor), quiet-tddux-red, quiet-tddux-tpp |
+| routing-c9 | `What is the best way to structure this CLI's argument parsing?` | quiet-tddux-red, quiet-tddux-refactor, quiet-tddux-tpp |
+
+routing-c5 and routing-c9 (committed, unchanged) were added by the orchestrator after the round-1 review (IR-14): they
+are the nearest neighbours the new structure wording could pull to tddux-red, so their quiet-tddux-red graders are the
+misroute check. Totals below include them: Arm A is 5 cases, 25 Sonnet and 15 Opus runs (40); the whole run is 88
+sessions, about $11 to $18 (Arm A $3.32 to $5.20 at the section 4 per-run costs), still two parts of at most 30 min.
 
 ### Arm B, forced-sibling (proposed; not created until Lars says yes)
 
@@ -195,8 +202,9 @@ holds them.
 ## Blocked on Lars
 
 1. Run the RED-01 eval at milestone close, with the `-v2` grants smoke run: Arm A (routing-c11, routing-c12,
-   routing-c13) and Arm B (the six `routing-forced` cases above), on `claude-sonnet-5-5` (5 runs per case) and
-   `claude-opus-5-5` (3 runs per case), 72 sessions in two parts of at most 30 minutes under the heavy lock, estimated
-   at about $10 to $16, read by the rule in section 5. Claude recommends yes, without the baseline arm: Arm B is the
+   routing-c13, plus the neighbours routing-c5 and routing-c9) and Arm B (the six `routing-forced` cases above), on
+   `claude-sonnet-5-5` (5 runs per case) and `claude-opus-5-5` (3 runs per case), 88 sessions in two parts of at most
+   30 minutes under the heavy lock, estimated at about $11 to $18, read by the rule in section 5 (any quiet-tddux-red
+   grader below n/n on c5 or c9 is reported as a misroute finding). Claude recommends yes, without the baseline arm: Arm B is the
    only measure of the new branch (a) wording, and the baseline costs as much again to answer a question (the lift)
    that matters only if Arm B comes out inconclusive or failing.

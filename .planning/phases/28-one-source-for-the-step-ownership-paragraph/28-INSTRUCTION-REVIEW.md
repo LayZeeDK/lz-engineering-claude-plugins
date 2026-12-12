@@ -40,6 +40,19 @@ Three reviewers, neutral briefs, no prior findings given. Raw reports are in the
 | IR-20 | minor | "run that test and read its failure" assumes it fails; the run paragraph says "Run the new test" | "run that test alone and read its result against step 5 rather than writing a new one: where a failure starts, or, when it passes, whether it is a pin or a false green" |
 | IR-21 | cosmetic | tddux-red line 38 about 122 columns; early breaks in branch (a) and the seam | Reflow the changed lines only |
 
+## Round 3 (plugin-dev:skill-reviewer on the text after d5dfbf04)
+
+Routing of all target asks and their tidy neighbours checked correct; branch (a) copies identical.
+
+| Id | Severity | Finding | Disposition |
+|----|----------|---------|-------------|
+| IR-22 | major | The run-only right-reason verdict meets two report-line rules: "every completed step that wrote or ran a test" ends with a line, and "a verdict on a test with nothing to fix" ends with none | Fixed by Claude: the no-line list now says "a verdict on a test it did not run with nothing to fix", and the run sentence says a test you ran gets its RED or PIN line |
+| IR-23 | minor | The run-that-test sentence is uneven and does not say a false green is a defect | Fixed by Claude: "write no new test: run that test alone and read its result against step 5 -- for a failing test, whether its failure originates in the code under test; for a passing test, whether it is a pin or a false green", and "a false green included" on the fix sentence |
+| IR-24 | minor | (d)'s last sentence ("how it reads as a test -- is (a)") pulls a readability tidy back toward (a) | Recorded: the sentence predates the phase and "how it reads as a test" is a registered ask class in five copies; changing it is a routing change for the milestone round |
+| IR-25 | cosmetic | Wrapping in red-green-refactor.md lines 69-74 | Not fixed: wrapping only |
+| IR-26 | cosmetic | "whether this test fails" sits under the lead "Asking which test to write next" | Not fixed: lead-in lines are anchored |
+| IR-27 | cosmetic | The laws copy omits "(each such test is a pin)" | Not fixed: meaning unchanged |
+
 ## Recorded, not fixed in this phase
 
 | Id | Source | Finding | Why not now |

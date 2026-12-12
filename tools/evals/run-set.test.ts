@@ -189,7 +189,7 @@ function writeSuites(setDir: string, suites: readonly SuiteSelect[]): void {
   put(`${setDir}/run-set.json`, JSON.stringify({ cells: [{ arm: 'head', ref: zeros, models: { [opus]: 1 }, suites }] }));
 }
 
-test('planRuns gives a run set recorded under the old names its recorded suite, twin, case, run folder and recheck key', () => {
+test('planRuns keeps the suite and case of a run set recorded under the old names as read, and gives the recorded spelling to its run folder and recheck key', () => {
   const { repo, setDir } = renamedRepo('renamed-plan');
   const suite = `doing-${oldRed}`;
   writeSuites(setDir, [{ suite }]);
@@ -198,6 +198,7 @@ test('planRuns gives a run set recorded under the old names its recorded suite, 
   assert.deepEqual(
     plan(repo, setDir).map((run) => [
       run.runDir.slice(setDir.length + 1),
+      run.recorded,
       run.suite.name,
       run.suite.invokeTwin,
       run.caseInfo.name,
@@ -205,9 +206,9 @@ test('planRuns gives a run set recorded under the old names its recorded suite, 
       run.caseInfo.body,
     ]),
     [
-      [`head/${opus}/${suite}-01/run-1`, suite, `${suite}-invoke`, `${suite}-01`, 'evals/tddux/doing-tddux-red/doing-tddux-red-01', 'One.\n'],
-      [`head/${opus}/${suite}-02/run-1`, suite, `${suite}-invoke`, `${suite}-02`, 'evals/tddux/doing-tddux-red/doing-tddux-red-02', 'Two.\n'],
-      [`head/${opus}/${suite}-02/run-2`, suite, `${suite}-invoke`, `${suite}-02`, 'evals/tddux/doing-tddux-red/doing-tddux-red-02', 'Two.\n'],
+      [`head/${opus}/${suite}-01/run-1`, { suite, case: `${suite}-01` }, 'doing-tddux-red', 'doing-tddux-red-invoke', 'doing-tddux-red-01', 'evals/tddux/doing-tddux-red/doing-tddux-red-01', 'One.\n'],
+      [`head/${opus}/${suite}-02/run-1`, { suite, case: `${suite}-02` }, 'doing-tddux-red', 'doing-tddux-red-invoke', 'doing-tddux-red-02', 'evals/tddux/doing-tddux-red/doing-tddux-red-02', 'Two.\n'],
+      [`head/${opus}/${suite}-02/run-2`, { suite, case: `${suite}-02` }, 'doing-tddux-red', 'doing-tddux-red-invoke', 'doing-tddux-red-02', 'evals/tddux/doing-tddux-red/doing-tddux-red-02', 'Two.\n'],
     ],
   );
 });
@@ -218,25 +219,42 @@ test('planRuns selects the cases of an old run set by their recorded names and t
   writeSuites(setDir, [{ suite, cases: [`${suite}-02`] }, { suite: `${suite}-invoke`, tags: [] }]);
 
   assert.deepEqual(
-    plan(repo, setDir).map((run) => [run.caseInfo.name, run.suite.invokeTwin]),
+    plan(repo, setDir).map((run) => [run.recorded.case, run.caseInfo.name]),
     [
-      [`${suite}-02`, `${suite}-invoke`],
-      [`${suite}-invoke-01`, null],
+      [`${suite}-02`, 'doing-tddux-red-02'],
+      [`${suite}-invoke-01`, 'doing-tddux-red-invoke-01'],
     ],
   );
 
   writeSuites(setDir, [{ suite, tags: ['b'] }]);
   assert.deepEqual(
-    plan(repo, setDir).map((run) => run.caseInfo.name),
+    plan(repo, setDir).map((run) => run.recorded.case),
     [`${suite}-02`],
   );
   writeSuites(setDir, [{ suite, cases: [`${suite}-01`, `${suite}-03`] }]);
   assert.throws(() => plan(repo, setDir), { message: `set: suite ${suite} has no case ${suite}-03` });
 });
 
+test('planRuns reads a run set that names no old token as old when a run folder of one of its models has an old case name', () => {
+  const { repo, setDir } = renamedRepo('renamed-folders');
+  const recordedCases = (): string[] => plan(repo, setDir).map((run) => run.recorded.case);
+  writeSuites(setDir, [{ suite: 'advice-only' }]);
+
+  assert.deepEqual(recordedCases(), ['advice-only-tddux-red', 'advice-only-tddux-tpp']);
+
+  mkdirSync(`${setDir}/head/${opus}/advice-only-tddux-red/run-1`, { recursive: true });
+  assert.deepEqual(recordedCases(), ['advice-only-tddux-red', 'advice-only-tddux-tpp']);
+  mkdirSync(`${setDir}/head/${opus}/advice-only-${oldTpp}/run-1`, { recursive: true });
+  assert.deepEqual(recordedCases(), [`advice-only-${oldRed}`, `advice-only-${oldTpp}`]);
+  assert.deepEqual(
+    plan(repo, setDir).map((run) => run.caseInfo.name),
+    ['advice-only-tddux-red', 'advice-only-tddux-tpp'],
+  );
+});
+
 test('planRuns spells the cases of a suite of no one skill the old way when any cell, suite or case of its run set has an old name', () => {
   const { repo, setDir } = renamedRepo('renamed-advice');
-  const caseNames = (): string[] => plan(repo, setDir).map((run) => run.caseInfo.name);
+  const caseNames = (): string[] => plan(repo, setDir).map((run) => run.recorded.case);
   writeSuites(setDir, [{ suite: 'advice-only', cases: [`advice-only-${oldTpp}`] }]);
 
   assert.deepEqual(caseNames(), [`advice-only-${oldTpp}`]);
@@ -257,11 +275,11 @@ test('planRuns spells the cases of a suite of no one skill the old way when any 
   assert.throws(() => plan(repo, setDir), { message: 'set: suite advice-only has no case advice-only-tddux-red' });
   writeSuites(setDir, [{ suite: 'doing-tddux-red', cases: ['doing-tddux-red-01'] }, { suite: 'advice-only' }]);
   assert.deepEqual(
-    plan(repo, setDir).map((run) => [run.caseInfo.name, run.suite.name, run.suite.invokeTwin]),
+    plan(repo, setDir).map((run) => [run.recorded.case, run.recorded.suite, run.caseInfo.name, run.suite.name]),
     [
-      ['doing-tddux-red-01', 'doing-tddux-red', 'doing-tddux-red-invoke'],
-      ['advice-only-tddux-red', 'advice-only', null],
-      ['advice-only-tddux-tpp', 'advice-only', null],
+      ['doing-tddux-red-01', 'doing-tddux-red', 'doing-tddux-red-01', 'doing-tddux-red'],
+      ['advice-only-tddux-red', 'advice-only', 'advice-only-tddux-red', 'advice-only'],
+      ['advice-only-tddux-tpp', 'advice-only', 'advice-only-tddux-tpp', 'advice-only'],
     ],
   );
 });
@@ -737,6 +755,7 @@ const plannedStub: PlannedRun = {
     skill: null,
   },
   caseInfo: { name: 'demo-01', dir: 'W:/repo/evals/tddux/demo/demo-01', tags: [], body: '' },
+  recorded: { suite: 'demo', case: 'demo-01' },
   k: 1,
 };
 

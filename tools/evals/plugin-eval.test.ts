@@ -50,6 +50,7 @@ function plannedRun(ablation: Ablation): PlannedRun {
     model: sonnet,
     suite,
     caseInfo: { name: 'demo-01', dir: 'W:/repo/evals/tddux/demo/demo-01', tags: [], body: 'Say hello.\n' },
+    recorded: { suite: 'demo', case: 'demo-01' },
     k: 1,
   };
 }

@@ -142,7 +142,7 @@ function caseRates(rows: readonly RunRow[], passes: (row: RunRow) => boolean | n
       continue;
     }
 
-    const key = `${row.run.arm}/${row.run.model}/${row.run.caseInfo.name}`;
+    const key = `${row.run.arm}/${row.run.model}/${row.run.recorded.case}`;
     const before = rates.get(key) ?? { key, passed: 0, runs: 0 };
     rates.set(key, { key, passed: before.passed + (passed ? 1 : 0), runs: before.runs + 1 });
   }
@@ -183,7 +183,7 @@ function compare(rows: readonly RunRow[], record: RecordedCell): Comparison {
     ({ run }) =>
       run.arm === record.cell &&
       run.model === record.model &&
-      run.suite.name === record.suite &&
+      run.recorded.suite === record.suite &&
       (record.tags ?? []).every((tag) => run.caseInfo.tags.includes(tag)),
   );
   const rates = caseRates(matching, ({ facts }) => facts.with.find((verdict) => verdict.name === record.grader)?.passed ?? null);
@@ -243,10 +243,10 @@ function graderCounts(rows: readonly RunRow[]): GraderCount[] {
 
     for (const { side, verdicts } of sides) {
       for (const verdict of verdicts) {
-        const key = JSON.stringify([run.arm, run.suite.name, side, run.model, verdict.name]);
+        const key = JSON.stringify([run.arm, run.recorded.suite, side, run.model, verdict.name]);
         const before = counts.get(key) ?? {
           arm: run.arm,
-          suite: run.suite.name,
+          suite: run.recorded.suite,
           side,
           model: run.model,
           grader: verdict.name,
@@ -292,8 +292,7 @@ function skillGraders(): (run: PlannedRun, casesTree: string | null) => Readonly
   const byCase = new Map<string, ReadonlySet<string>>();
 
   return (run, casesTree) => {
-    // The recorded spelling: the planned names are the ones the run set wrote.
-    const recorded = `${run.suite.name}/${run.caseInfo.name}`;
+    const recorded = `${run.recorded.suite}/${run.recorded.case}`;
     const key = `${recorded}\n${String(casesTree)}`;
     // A regex grader has no tool, which String() reads as "null".
     const names =
@@ -314,14 +313,14 @@ function skillGraders(): (run: PlannedRun, casesTree: string | null) => Readonly
 // CLI's without arm for a with-without suite, the runs of a cell without a ref for any other suite, and an invoke
 // twin's natural suite's without side.
 function withWithout(rows: readonly RunRow[]): WithWithout {
-  const suites = unique(rows.map(({ run }) => run.suite.name));
+  const suites = unique(rows.map(({ run }) => run.recorded.suite));
   const skillOf = skillGraders();
   const entry = ({ run, facts }: RunRow, verdicts: readonly GraderVerdict[]): SideEntry => ({
     model: run.model,
     verdicts,
     excluded: skillOf(run, facts.casesTree),
   });
-  const inSuite = (name: string): RunRow[] => rows.filter(({ run }) => run.suite.name === name);
+  const inSuite = (name: string): RunRow[] => rows.filter(({ run }) => run.recorded.suite === name);
   const withoutOf = (name: string, arm: string): SideEntry[] =>
     inSuite(name).flatMap((row): SideEntry[] => {
       const { run, facts } = row;
@@ -336,7 +335,9 @@ function withWithout(rows: readonly RunRow[]): WithWithout {
   const table: WithWithoutRow[] = [];
 
   for (const suite of suites) {
-    const natural = rows.find(({ run }) => run.suite.invokeTwin === suite)?.run.suite.name;
+    // invokeTwin names the twin's current folder, so the pair is found by current names and shown by recorded ones.
+    const folder = inSuite(suite)[0]?.run.suite.name;
+    const natural = rows.find(({ run }) => run.suite.invokeTwin === folder)?.run.recorded.suite;
     const pluginArms = unique(inSuite(suite).flatMap(({ run }) => (run.ref === null ? [] : [run.arm])));
 
     for (const arm of pluginArms) {

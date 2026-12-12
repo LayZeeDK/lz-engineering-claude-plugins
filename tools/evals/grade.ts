@@ -333,7 +333,8 @@ export function crosscheckRunSet(plan: readonly PlannedRun[], stageRoot: string)
           throw new Error(`no stage holds the cases tree ${cases} the result records; stage the run's commit with those cases`);
         }
 
-        const defs = readGraders(`${target}/evals/${run.caseInfo.name}`);
+        // The stage of the commit a result records holds the case under the name the run set wrote.
+        const defs = readGraders(`${target}/evals/${run.recorded.case}`);
         const unmodelled = [...cli.keys()].filter((name) => !defs.some((def) => def.name === name));
 
         if (unmodelled.length > 0) {
@@ -347,7 +348,7 @@ export function crosscheckRunSet(plan: readonly PlannedRun[], stageRoot: string)
             agree += 1;
           } else {
             disagree.push({
-              caseName: run.caseInfo.name,
+              caseName: run.recorded.case,
               run: run.runDir,
               side,
               grader: verdict.name,

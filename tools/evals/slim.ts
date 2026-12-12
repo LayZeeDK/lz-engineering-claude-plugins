@@ -128,7 +128,7 @@ export function sessionId(runDir: string, projectsDir: string): string | null {
 // Short, so a copied node_modules stays under the Windows path limit; below the slim root, outside the home folder and
 // this repository, so no CLAUDE.md above it loads. The checkout is in the key, so two checkouts never share a folder.
 export function slimCwd(slimRoot: string, checkout: string, run: PlannedRun): string {
-  const key = `${checkout}\n${run.arm}/${run.model}/${run.caseInfo.name}/run-${String(run.k)}`;
+  const key = `${checkout}\n${run.arm}/${run.model}/${run.recorded.case}/run-${String(run.k)}`;
 
   return `${slimRoot}/runs/${run.runSetName}-${createHash('sha256').update(key).digest('hex').slice(0, 12)}`;
 }
@@ -190,8 +190,8 @@ export function normalizeSlim(run: PlannedRun, outs: readonly SlimOutput[], late
       ref: run.ref,
       pluginTree: meta.pluginTree,
       casesTree: meta.casesTree,
-      suite: run.suite.name,
-      case: run.caseInfo.name,
+      suite: run.recorded.suite,
+      case: run.recorded.case,
       k: run.k,
       requestedModel: run.model,
       initModel: ran,

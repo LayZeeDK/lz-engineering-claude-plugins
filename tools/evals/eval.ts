@@ -149,6 +149,15 @@ function refuseUncommittedCases(repo: string): void {
 // Stages every ref the runs about to start need, checks that each plugin-eval case is in its stage, and gives back
 // the trees each run's result.json records.
 function stageRuns(repo: string, runs: readonly PlannedRun[], stageRoot: string): (run: PlannedRun) => Trees {
+  // A stage holds each case under its current name, which a run set recorded under the old names does not use.
+  const renamed = runs.filter((run) => !isSlim(run) && run.recorded.case !== run.caseInfo.name);
+
+  if (renamed.length > 0) {
+    throw new Error(
+      `the run set was recorded under the old suite and case names and takes no new plugin-eval runs: ${[...new Set(renamed.map((run) => run.recorded.case))].join(', ')}`,
+    );
+  }
+
   const refs = [...new Set(runs.flatMap((run) => (run.ref === null ? [] : [run.ref])))];
   const stages = new Map(refs.map((ref) => [ref, stageRef(repo, stageRoot, resolveCommit(repo, ref))]));
   const missing = runs.filter(

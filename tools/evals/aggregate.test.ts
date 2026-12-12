@@ -59,6 +59,7 @@ function runSet(name: string, specs: readonly RunSpec[]): { setDir: string; plan
         skill: null,
       },
       caseInfo: { name: spec.caseName, dir: `W:/repo/evals/tddux/trigger-x/${spec.caseName}`, tags: spec.tags ?? [], body: '' },
+      recorded: { suite: 'trigger-x', case: spec.caseName },
       k,
     };
 
@@ -340,6 +341,7 @@ function sideRunSet(name: string, specs: readonly SideRun[]): { setDir: string; 
       model: spec.model,
       suite: spec.suite,
       caseInfo: { name: spec.caseName, dir: caseDir, tags: [], body: '' },
+      recorded: { suite: spec.suite.name, case: spec.caseName },
       k,
     };
   });

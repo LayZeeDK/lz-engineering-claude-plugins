@@ -531,6 +531,7 @@ function plannedRun(runDir: string, caseName: string): PlannedRun {
     model: 'claude-sonnet-5-5',
     suite,
     caseInfo: { name: caseName, dir: `${suite.dir}/${caseName}`, tags: [], body: 'x' },
+    recorded: { suite: suite.name, case: caseName },
     k: 1,
   };
 }

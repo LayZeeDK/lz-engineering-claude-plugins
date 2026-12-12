@@ -1,7 +1,7 @@
 // A run set: `<run set>/run-set.json` names cells (an arm, its packaged ref, models with runs per model, suites), and
 // each run gets `<run set>/<arm>/<model>/<case>/run-<k>/`. A run is done when the harness has written its
 // result.json. Repository-only; nothing here ships with the plugin.
-import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, relative, resolve } from 'node:path';
 
 import { z } from 'zod';
@@ -77,6 +77,9 @@ export interface PlannedRun {
   readonly model: string;
   readonly suite: Suite;
   readonly caseInfo: CaseInfo;
+  // The suite and case names the run set wrote: its run folder, recheck key, result.json and RESULTS.md use them. A run
+  // set recorded before the rename spells them the old way, while suite and caseInfo name the current folders.
+  readonly recorded: { readonly suite: string; readonly case: string };
   readonly k: number;
 }
 
@@ -213,49 +216,60 @@ function readRecheck(runSetDir: string): Map<string, number> {
   return new Map(Object.entries(value));
 }
 
-function selected(caseInfo: CaseInfo, select: SuiteSelect): boolean {
-  const tagged = (select.tags ?? []).every((tag) => caseInfo.tags.includes(tag));
-  const named = select.cases === undefined || select.cases.includes(caseInfo.name);
+function selected(tags: readonly string[], name: string, select: SuiteSelect): boolean {
+  const tagged = (select.tags ?? []).every((tag) => tags.includes(tag));
+  const named = select.cases === undefined || select.cases.includes(name);
 
   return tagged && named;
+}
+
+function isOld(name: string): boolean {
+  return currentName(name) !== name;
+}
+
+// A run set recorded before the rename names a suite or case the old way in run-set.json, or, when it selects only
+// suites whose names hold no skill token, has a run folder under an old case name.
+function recordedOld(runSet: RunSet): boolean {
+  const listed = runSet.cells.some(({ suites }) => suites.some(({ suite, cases }) => isOld(suite) || cases?.some(isOld) === true));
+  const modelDirs = runSet.cells.flatMap(({ arm, models }) => Object.keys(models).map((model) => `${runSet.dir}/${arm}/${model}`));
+
+  return listed || modelDirs.some((dir) => existsSync(dir) && readdirSync(dir).some(isOld));
 }
 
 // Every cell x model x selected case x k = 1..runs; a case recheck.json lists gets its recheck count when that is more
 // (a case that passes on Sonnet and fails on Opus reruns on Opus at n=5 before it counts).
 // A run set recorded before the rename names every suite and case the old way: its suites are found under their
-// current names, and each planned run keeps the recorded spelling, which its run folder and recheck key also use.
+// current names, and each planned run keeps the recorded spelling in `recorded`.
 export function planRuns(runSet: RunSet, roots: readonly string[]): PlannedRun[] {
   const recheck = readRecheck(runSet.dir);
-  const isOld = (name: string): boolean => currentName(name) !== name;
-  const recordedOld = runSet.cells.some(({ suites }) => suites.some(({ suite, cases }) => isOld(suite) || cases?.some(isOld) === true));
-  const recorded = (name: string): string => (recordedOld ? oldName(name) : name);
+  const spell = recordedOld(runSet) ? oldName : (name: string): string => name;
   const plan = runSet.cells.flatMap((entry) =>
     entry.suites.flatMap((select) => {
-      const found = findSuite(roots, currentName(select.suite));
-      const suite = { ...found, name: select.suite, invokeTwin: found.invokeTwin === null ? null : recorded(found.invokeTwin) };
-      const all = listCases(found).map((caseInfo) => ({ ...caseInfo, name: recorded(caseInfo.name) }));
-      const unknown = (select.cases ?? []).filter((name) => !all.some((caseInfo) => caseInfo.name === name));
+      const suite = findSuite(roots, currentName(select.suite));
+      const all = listCases(suite).map((caseInfo) => ({ caseInfo, recorded: { suite: select.suite, case: spell(caseInfo.name) } }));
+      const unknown = (select.cases ?? []).filter((name) => !all.some(({ recorded }) => recorded.case === name));
 
       if (unknown.length > 0) {
         throw new Error(`${runSet.name}: suite ${select.suite} has no case ${unknown.join(', ')}`);
       }
 
-      const cases = all.filter((caseInfo) => selected(caseInfo, select));
+      const cases = all.filter(({ caseInfo, recorded }) => selected(caseInfo.tags, recorded.case, select));
 
       if (cases.length === 0) {
         throw new Error(`${runSet.name}: suite ${select.suite}: the selection matches no case`);
       }
 
       return Object.entries(entry.models).flatMap(([model, runs]) =>
-        cases.flatMap((caseInfo) =>
-          Array.from({ length: Math.max(runs, recheck.get(`${entry.arm}/${model}/${caseInfo.name}`) ?? runs) }, (_, index) => ({
-            runDir: `${runSet.dir}/${entry.arm}/${model}/${caseInfo.name}/run-${String(index + 1)}`,
+        cases.flatMap(({ caseInfo, recorded }) =>
+          Array.from({ length: Math.max(runs, recheck.get(`${entry.arm}/${model}/${recorded.case}`) ?? runs) }, (_, index) => ({
+            runDir: `${runSet.dir}/${entry.arm}/${model}/${recorded.case}/run-${String(index + 1)}`,
             runSetName: runSet.name,
             arm: entry.arm,
             ref: entry.ref,
             model,
             suite,
             caseInfo,
+            recorded,
             k: index + 1,
           })),
         ),
@@ -264,15 +278,15 @@ export function planRuns(runSet: RunSet, roots: readonly string[]): PlannedRun[]
   );
   const owners = new Map<string, string>();
 
-  for (const run of plan) {
+  plan.forEach((run) => {
     const owner = owners.get(run.runDir);
 
     if (owner !== undefined) {
-      throw new Error(`two plan entries resolve to the run folder ${run.runDir} (suites ${owner} and ${run.suite.name}); a run folder is paid for once`);
+      throw new Error(`two plan entries resolve to the run folder ${run.runDir} (suites ${owner} and ${run.recorded.suite}); a run folder is paid for once`);
     }
 
-    owners.set(run.runDir, run.suite.name);
-  }
+    owners.set(run.runDir, run.recorded.suite);
+  });
 
   return plan;
 }

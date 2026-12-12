@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { harnessRoots } from './eval.ts';
 import { projectFolder } from './grade.ts';
 import { jsonLines, readJson } from './guards.ts';
+import { oldName } from './names.ts';
 import { resultSchema } from './run-set.ts';
 import { slimStartedSchema } from './slim.ts';
 import { caseTarget, casesTree, git, pluginTree } from './stage.ts';
@@ -456,6 +457,33 @@ test('run refuses plugin-eval runs of a case the stage lacks, naming each missin
   assert.deepEqual([one.status, errorLine(one.output)], [1, 'Error: not in the staged cases (commit them): demo-02']);
 });
 
+test('run refuses new plugin-eval runs of a run set recorded under the old names, naming each case once, before it stages or spawns', () => {
+  const repo = `${root}/renamed`;
+  const stubDir = `${root}/renamed-stub`;
+  const stageRoot = `${root}/renamed-stage`;
+  const setDir = `${root}/sets/renamed`;
+  demoRepo(repo);
+  put(`${repo}/evals/tddux/advice-only/suite.json`, '{"backend":"plugin-eval"}\n');
+  put(`${repo}/evals/tddux/advice-only/advice-only-tddux-red/prompt.md`, 'Red.\n');
+  git(repo, ['add', '-A']);
+  git(repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'advice']);
+  const recorded = oldName('advice-only-tddux-red');
+  writeRunSet(setDir, git(repo, ['rev-parse', 'HEAD']), { 'claude-sonnet-5-5': 2 }, [{ suite: 'advice-only' }]);
+  mkdirSync(`${setDir}/head/claude-sonnet-5-5/${recorded}`, { recursive: true });
+  const env = {
+    _TDDUX_INTERNAL_EVAL_REPO: repo,
+    _TDDUX_INTERNAL_EVAL_STAGE_ROOT: stageRoot,
+    _TDDUX_INTERNAL_EVAL_CLAUDE: join(import.meta.dirname, 'stubs.ts'),
+    _TDDUX_INTERNAL_EVAL_STUB_DIR: stubDir,
+  };
+
+  const refused = evalCli(['run', setDir], env);
+  assert.deepEqual(
+    [refused.status, errorLine(refused.output), existsSync(stageRoot), existsSync(`${stubDir}/argv.jsonl`)],
+    [1, `Error: the run set was recorded under the old suite and case names and takes no new plugin-eval runs: ${recorded}`, false, false],
+  );
+});
+
 test('a cell without a ref runs its slim suite with no plugin and stages nothing', () => {
   const s = stubScenario(`${root}/no-ref`);
   writeRunSet(s.setDir, null, { 'claude-sonnet-5-5': 1 }, [{ suite: 'sl' }]);
@@ -463,6 +491,19 @@ test('a cell without a ref runs its slim suite with no plugin and stages nothing
   const ran = evalCli(['run', s.setDir], s.env);
   const result = readJson(`${s.setDir}/head/claude-sonnet-5-5/sl-01/run-1/result.json`, resultSchema);
   assert.deepEqual([ran.status, result.pluginTree, existsSync(`${root}/no-ref/stage`)], [0, null, false]);
+});
+
+test('a slim suite of a run set recorded under the old names still runs, and its result keeps the recorded names', () => {
+  const s = stubScenario(`${root}/renamed-slim`);
+  put(`${s.repo}/evals/tddux-apply/sl/sl-tddux-red/prompt.md`, 'Apply it.\n');
+  git(s.repo, ['add', '-A']);
+  git(s.repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'renamed case']);
+  const recorded = oldName('sl-tddux-red');
+  writeRunSet(s.setDir, null, { 'claude-sonnet-5-5': 1 }, [{ suite: 'sl', cases: [recorded] }]);
+
+  const ran = evalCli(['run', s.setDir], s.env);
+  const result = readJson(`${s.setDir}/head/claude-sonnet-5-5/${recorded}/run-1/result.json`, resultSchema);
+  assert.deepEqual([ran.status, result.suite, result.case], [0, 'sl', recorded]);
 });
 
 test('a run that fails is named with where its reason is, without the usage-limit advice', () => {

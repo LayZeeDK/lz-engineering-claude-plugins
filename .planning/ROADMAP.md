@@ -105,6 +105,7 @@ ends with every mutation config at 100 in CI. No paid eval run without Lars's ye
 - [x] **Phase 26: Refactor workspace port** - Port the tddux-refactor workspace scripts with one arm table, one catalog walk and compiler-judged samples; mutation 100 in both workspaces
 - [x] **Phase 27: Eval harness and security debt** - The deferred `tools/evals` maintainability and bug fixes plus the three low security findings, mutation 100 kept
 - [x] **Phase 28: One source for the step-ownership paragraph** - One source or a drift guard for the paragraph repeated in five files, with any shipped `SKILL.md` change reviewed
+- [ ] **Phase 28.1: Dependency and code scanning alerts** - Resolve the open Dependabot and CodeQL alerts in the development tooling; record the eval-input alerts for dismissal
 
 ## Phase Details
 
@@ -320,7 +321,7 @@ Plans:
 
 ## Progress
 
-**Execution Order:** Phases execute in numeric order: 24 -> 25 -> 26 -> 27 -> 28.
+**Execution Order:** Phases execute in numeric order: 24 -> 25 -> 26 -> 27 -> 28 -> 28.1.
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 | ----- | --------- | -------------- | ------ | --------- |
@@ -329,6 +330,7 @@ Plans:
 | 26. Refactor workspace port | tddux@0.1.1 | 18/18 | Complete | 2026-12-11 |
 | 27. Eval harness and security debt | tddux@0.1.1 | 13/13 | Complete | 2026-12-11 |
 | 28. One source for the step-ownership paragraph | tddux@0.1.1 | 3/3 | Complete | 2026-12-12 |
+| 28.1. Dependency and code scanning alerts (INSERTED) | tddux@0.1.1 | 0/0 | Not started | - |
 
 ## Backlog
 
@@ -338,6 +340,32 @@ of lz-node-test's StrykerJS `node:test` runner): mutation testing of `node:test`
 `@muirjs/*` packages (the `@muirjs/siryn-node-test` runner and the mutators and table-test packages that fit the code),
 never Stryker's command runner. Lars, verbatim: "muirjs/muir has released npm packages that we should switch to" and
 "All `@muirjs/*` packages relevant to our application (script) and test code should be applied".
+
+### Phase 28.1: Dependency and code scanning alerts (INSERTED)
+
+**Goal:** Every open Dependabot and code scanning alert on tddux/tddux is fixed in the development tooling or recorded
+for dismissal with its reason, before PR #5 merges. Lars, 2026-12-12: "Audit and triage all Dependabot and Code
+scanning alerts and vulnerabilities then plan when and how to resolve all surviving alerts and findings using GSD
+Core". The audit (77 Dependabot alerts, 2 CodeQL alerts, each with a verdict) is in `28.1-ALERTS-AUDIT.md`.
+**Requirements**: SEC-04, SEC-05, SEC-06, SEC-07
+**Depends on:** Phase 28
+**Plans:** 0 plans
+
+**Success Criteria** (what must be TRUE):
+  1. `npm ls` in `tools/evals` and both workspaces shows no minimatch or qs version an open alert names, through
+     `overrides`, and the copies guard compares the `overrides` blocks (SEC-04).
+  2. The red workspace resolves nx, axios, follow-redirects, smol-toml, brace-expansion, vitest, vite, postcss,
+     source-map-js and @angular/compiler at patched versions within their parents' ranges, and RUN-GATE records the
+     compiler change (SEC-05).
+  3. CodeQL `js/bad-code-sanitization` no longer fires on the spawn test: the scripts are fixed strings and the path
+     is an argument (SEC-06).
+  4. The 25 srvx and 6 kata eval-input alerts have a recorded dismissal reason for Lars to apply in GitHub, the srvx
+     template sha256 and the apply-suite pins are unchanged, and backlog 999.6 holds the srvx re-target (SEC-07).
+  5. Every workspace `npm run check`, the tools/evals tests and both mutation workflows at 100 pass; no skill text
+     changes; no paid eval runs.
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 28.1 to break down)
 
 ### Phase 999.1: tddux@0.1.1 -- tddux-audit, tddux-review and explain-on-demand; agent-loop cost and speed (BACKLOG)
 
@@ -418,6 +446,20 @@ green that must be whole, bounding I/O loops, tie-breaks, and test-after guards;
 green kinds, not new TPP steps. Lars 2026-11-24: "All
 ledger entries about the `lz-tpp` skill not being sufficient for the green phase goes into a separate `lz-green` skill
 milestone".
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd:review-backlog when ready)
+
+### Phase 999.6: Re-target the srvx apply suites to a patched srvx (BACKLOG)
+
+**Goal:** The srvx apply-eval input no longer carries the 25 open Dependabot alerts (undici 8.4.0, cross-spawn,
+minimatch): a new srvx template at an upstream commit whose own `package.json` allows patched versions (upstream
+a961c16 has `undici ^8.12.3`), new suite versions under SEC-01's rule so recorded runs keep their inputs, and the
+GitHub alerts on the old lockfile closed. Today's pinned srvx commit 55d90b3 pins `undici` at exactly 8.4.0, so the
+old lockfile cannot be patched in place (Phase 28.1 audit, `28.1-ALERTS-AUDIT.md`). A baseline paid run on the new
+suites waits for Lars's yes.
 **Requirements:** TBD
 **Plans:** 0 plans
 

@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: tddux@0.1.1
 milestone_name: Debt paydown (Phases 24-28)
-current_phase: 28
-current_phase_name: One source for the step-ownership paragraph
-status: milestone-close
-stopped_at: Phase 28 closed -- next is the milestone /lars-review round, then the approved RED-01 eval
-last_updated: "2026-12-12T07:00:00.000Z"
+current_phase: 28.1
+current_phase_name: Dependency and code scanning alerts
+status: planning
+stopped_at: Phase 28.1 inserted from the alerts audit -- next is /gsd-discuss-phase 28.1, plan and execute, beside the milestone review round
+last_updated: "2026-12-12T09:00:00.000Z"
 last_activity: 2026-12-12
-last_activity_desc: Phase 28 closed (3 plans, review rounds 1-9, verify 8/8, secure, validate, learnings)
-state_head: 35a4f829
+last_activity_desc: Phase 28.1 inserted (SEC-04..07) from Lars's alerts audit request; backlog 999.6 added
+state_head: bad25786
 progress:
-  total_phases: 5
+  total_phases: 6
   completed_phases: 5
   total_plans: 44
   completed_plans: 44
-  percent: 100
+  percent: 83
 ---
 
 # Project State
@@ -118,6 +118,10 @@ Phase 27 detail is in git at a520e205 (`.planning/STATE.md`).
 
 ### Roadmap Evolution
 
+- Phase 28.1 inserted after Phase 28 on 2026-12-12: Dependency and code scanning alerts (URGENT). Lars, 2026-12-12:
+  "Audit and triage all Dependabot and Code scanning alerts and vulnerabilities then plan when and how to resolve all
+  surviving alerts and findings using GSD Core". Requirements SEC-04..07; audit in `28.1-ALERTS-AUDIT.md`; backlog
+  999.6 holds the srvx re-target.
 - Backlog 999.1-999.5 captured 2026-11-24 from the field triage: lz-tdd@0.0.4 (audit/review/coach skills, agent-loop cost and speed), bulk-step mode, lz-red depth, lz-refactor for test code, lz-green.
 - Phases reordered 2026-11-24 (Lars: "Move the harness before the text changes. OK"): the eval harness moved from Phase 24 to Phase 22.1, before the text changes, and takes a baseline on today's skill text; Phase 23 depends on it; Phase 24 removed.
 - Phase 23.1 inserted 2026-11-24: source-name sweep of lz-tdd plus a shipped ATTRIBUTION.md (Lars rulings, same day), measured names vs no names on the 22.1 harness.

@@ -30,6 +30,16 @@ Three reviewers, neutral briefs, no prior findings given. Raw reports are in the
 | IR-09 | quality 3 | `editInSection` in drift.test.ts duplicates `withoutWords`; c11-c13 triples typed by hand | Reuse one section-edit utility for the new tests; read the triples from the corpus `matchTokens` |
 | IR-10 | quality 6, 7 | `tokens` renamed into `matchTokens` by an adapter; `omits` Record turned into a Map; prefix string twice; `port-cases.test.ts:251` missing space | Name the field `matchTokens`; declare the Map; one prefix constant; add the space |
 
+## Round 2 (plugin-dev:skill-reviewer on the text after f637aec6), fix in this phase
+
+| Id | Severity | Finding | Fix |
+|----|----------|---------|-----|
+| IR-17 | major | "how to fit the way the codebase already writes its tests" has no new-test guard, so "rewrite this test file to match how the codebase writes its tests" (a tidy, (d)) matches (a) first | "how to fit a new test to the way the codebase already writes its tests" in all five places (token `already writes its tests` stays whole) |
+| IR-18 | minor | "the new test" alone separates a test being written from restructuring an existing one | "how to structure the test being written (arrange-act-assert or given-when-then)" |
+| IR-19 | minor | (a) says "will fail", the ask and tddux-red's Doing paragraph say "fails" | "whether this test fails or will fail for the right reason" (keeps the `fail for the right reason` token contiguous) in the four copies and the Doing bullet |
+| IR-20 | minor | "run that test and read its failure" assumes it fails; the run paragraph says "Run the new test" | "run that test alone and read its result against step 5 rather than writing a new one: where a failure starts, or, when it passes, whether it is a pin or a false green" |
+| IR-21 | cosmetic | tddux-red line 38 about 122 columns; early breaks in branch (a) and the seam | Reflow the changed lines only |
+
 ## Recorded, not fixed in this phase
 
 | Id | Source | Finding | Why not now |

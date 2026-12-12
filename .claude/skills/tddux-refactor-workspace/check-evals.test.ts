@@ -169,6 +169,15 @@ test('a non-approved email in a suite JSON file fails and names the file', (t) =
   );
 });
 
+test('a non-approved email beside the approved one still fails', (t) => {
+  const result = runFixture(t, { edit: (root) => writeText(join(root, 'e2e-probe', 'suite.json'), `{"owner": "${approved}", "other": "${foreign}"}\n`) });
+
+  assertFails(
+    result,
+    'e2e-probe/suite.json contains a disallowed email-shaped token; the only address permitted in committed eval content is the approved public contact (allowlist-inversion, AGENTS.md)',
+  );
+});
+
 ['old-results', 'pre-run-1'].forEach((dir) => {
   test(`a folder named ${dir} is swept, not skipped`, (t) => {
     const result = runFixture(t, { edit: (root) => writeText(join(root, 'e2e-probe', dir, 'x.md'), `${nonAscii}\n`) });

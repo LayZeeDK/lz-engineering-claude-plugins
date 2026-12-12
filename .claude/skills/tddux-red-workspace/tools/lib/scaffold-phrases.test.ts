@@ -7,11 +7,11 @@ function matches(text: string): boolean {
   return scaffoldPatterns.some((pattern) => pattern.test(text));
 }
 
-for (const marker of ['TODO: write this', 'shown once it exists', 'to be authored later', '## Sources (Placeholder)', 'TBD']) {
+['TODO: write this', 'shown once it exists', 'to be authored later', '## Sources (Placeholder)', 'TBD'].forEach((marker) => {
   test(`the draft marker in "${marker}" matches`, () => {
     assert.equal(matches(marker), true);
   });
-}
+});
 
 test('each pattern matches its own marker and no other', () => {
   assert.deepEqual(
@@ -28,8 +28,8 @@ test('each pattern matches its own marker and no other', () => {
   );
 });
 
-for (const text of ['the todos list renders', 'a TODOS banner', 'placeholders', 'TBDs', 'a plain sentence']) {
+['the todos list renders', 'a TODOS banner', 'placeholders', 'TBDs', 'a plain sentence'].forEach((text) => {
   test(`"${text}" holds no draft marker`, () => {
     assert.equal(matches(text), false);
   });
-}
+});

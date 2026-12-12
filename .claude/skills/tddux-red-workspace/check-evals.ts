@@ -226,15 +226,11 @@ const approvedEmail = 'larsbrinknielsen@gmail.com';
 const emailRe = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 
 function scanEmails(label: string, raw: string) {
-  const matches = raw.match(emailRe) || [];
-
-  for (const token of matches) {
-    if (token.toLowerCase() !== approvedEmail) {
-      fail(
-        `${label} contains a disallowed email-shaped token; the only address permitted in ` +
-          `committed eval content is the approved public contact (allowlist-inversion, AGENTS.md)`,
-      );
-    }
+  if ((raw.match(emailRe) || []).some((token) => token.toLowerCase() !== approvedEmail)) {
+    fail(
+      `${label} contains a disallowed email-shaped token; the only address permitted in ` +
+        `committed eval content is the approved public contact (allowlist-inversion, AGENTS.md)`,
+    );
   }
 }
 
@@ -252,22 +248,14 @@ const suiteScanExts = new Set(['.json', '.md']);
 const suiteSkipDir = /^(?:results|outputs|node_modules)|^run-/;
 const isSweptSuiteDir = (name: string) => name.startsWith('e2e-');
 
-function authoredSuiteFiles(dir: string, out: string[] = []) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+function authoredSuiteFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     if (entry.isDirectory()) {
-      if (!suiteSkipDir.test(entry.name)) {
-        authoredSuiteFiles(join(dir, entry.name), out);
-      }
-
-      continue;
+      return suiteSkipDir.test(entry.name) ? [] : authoredSuiteFiles(join(dir, entry.name));
     }
 
-    if (!suiteSkipFiles.has(entry.name) && suiteScanExts.has(extname(entry.name))) {
-      out.push(join(dir, entry.name));
-    }
-  }
-
-  return out;
+    return !suiteSkipFiles.has(entry.name) && suiteScanExts.has(extname(entry.name)) ? [join(dir, entry.name)] : [];
+  });
 }
 
 function scanNonAscii(label: string, raw: string) {
@@ -282,31 +270,30 @@ function scanNonAscii(label: string, raw: string) {
 const suiteDirs = readdirSync(here, { withFileTypes: true })
   .filter((e) => e.isDirectory() && isSweptSuiteDir(e.name))
   .map((e) => join(here, e.name));
-let suiteFileCount = 0;
 
 if (suiteDirs.length === 0) {
   fail('found no e2e-* suite dir; the hygiene sweep has nothing to cover (a SKIP is not a pass)');
 }
 
-for (const suiteDir of suiteDirs) {
+const suiteFileCount = suiteDirs.flatMap((suiteDir) => {
   const files = authoredSuiteFiles(suiteDir);
-  const suiteLabel = suiteDir.slice(here.length + 1);
 
   if (files.length === 0) {
     fail(
-      `${suiteLabel} holds no authored .json or .md file; the hygiene sweep is not reaching the ` +
+      `${suiteDir.slice(here.length + 1)} holds no authored .json or .md file; the hygiene sweep is not reaching the ` +
         'suite content it exists to cover (a SKIP is not a pass)',
     );
   }
 
-  for (const file of files) {
+  files.forEach((file) => {
     const label = file.slice(here.length + 1).replaceAll(sep, '/');
     const raw = readFileSync(file, 'utf8');
     scanNonAscii(label, raw);
     scanEmails(label, raw);
-    suiteFileCount += 1;
-  }
-}
+  });
+
+  return files;
+}).length;
 // shared e2e sweep: end
 
 // The eval files of clause (7). The first three are required inputs, all read above; evals.json is

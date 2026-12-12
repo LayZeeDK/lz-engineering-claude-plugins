@@ -23,8 +23,10 @@ test("parseCorpus reads each case field by field and names every malformed field
         { id: "c4", expectedOwner: "tddux-red", expectedSecondHop: null, matchTokens: [] },
       ],
       problems: [
+        'case "c1" has a matchTokens entry that is not a string',
         "case 1 has no string id",
         "case 1 has no string expectedOwner",
+        "case 1 has matchTokens that is not an array",
         "case 2 has no string id",
         "case 2 has no string expectedOwner",
         'case "c3" has an expectedSecondHop that is not a string',

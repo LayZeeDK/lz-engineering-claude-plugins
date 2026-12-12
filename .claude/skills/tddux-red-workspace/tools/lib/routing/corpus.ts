@@ -24,6 +24,8 @@ function parseCase(value: unknown, index: number): Corpus {
     ...(typeof id === "string" ? [] : [`case ${String(index)} has no string id`]),
     ...(typeof owner === "string" ? [] : [`case ${name} has no string expectedOwner`]),
     ...(secondHop === undefined || secondHop === null || typeof secondHop === "string" ? [] : [`case ${name} has an expectedSecondHop that is not a string`]),
+    ...(tokens === undefined || Array.isArray(tokens) ? [] : [`case ${name} has matchTokens that is not an array`]),
+    ...(Array.isArray(tokens) && tokens.some((t: unknown) => typeof t !== "string") ? [`case ${name} has a matchTokens entry that is not a string`] : []),
   ];
   const kase: RoutingCase = {
     id: shown(id),

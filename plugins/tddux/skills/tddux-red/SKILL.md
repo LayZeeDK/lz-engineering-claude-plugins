@@ -102,11 +102,11 @@ RED: applyDiscount should take ten percent off a total -- fails: AssertionError,
 RED: applyDiscount should take ten percent off a total -- fails: not run (no shell tool); expected an AssertionError on the returned total
 ```
 
-A test that passes on its first run gets no RED line. A characterization test, or a test added to
-code that already does what the test asks, is a pin: keep it and report
+A test that passes on its first run gets no RED line. A characterization test, or a test with no
+defect on code that already has the behavior it is named for, is a pin: keep it and report
 `PIN: <test name> -- passes: pins existing behavior`. Sharpen a false green (step 5) until it fails,
-or, when the code already does what was asked, keep it as a pin and pick the next test from the
-list. A test you fixed after a verdict is reported
+or, when the code already has the behavior the test is named for, keep it as a pin and pick the
+next test from the list. A test you fixed after a verdict is reported
 like a new one: a test that pins existing behavior gets its PIN line, and a test meant to drive new
 behavior gets its RED line once it fails in the code under test (while it still passes, the
 false-green rule above applies, except that a verdict picks no next test). That red goes to

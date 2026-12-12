@@ -41,31 +41,25 @@ function assertLinkInside(dir: string, root: string, link: string): void {
 // Walks the template as cpSync with dereference copies it, into linked folders too, once every link is known to
 // resolve inside it. No link may lead back to a folder the copy is already inside (by real path), whether that folder
 // holds the link or is reached through other links: cpSync would copy it into itself until the path is too long. A
-// loop is refused at the first link that closes it, so the walk ends.
+// loop is refused at the first link that closes it, so the walk ends. Every entry is resolved, links and real
+// folders alike: only a link can resolve to a folder the walk is inside, and a file resolves to no folder.
 function assertNoLinkLoop(dir: string): void {
-  const visit = (folder: string, real: string, inside: ReadonlySet<string>): void => {
+  const visit = (folder: string, inside: ReadonlySet<string>): void => {
     readdirSync(join(dir, folder), { withFileTypes: true }).forEach((entry) => {
       const relative = posix.join(folder, entry.name);
+      const resolved = realpathSync.native(join(dir, relative));
 
-      if (entry.isSymbolicLink()) {
-        const resolved = realpathSync.native(join(dir, relative));
+      if (inside.has(resolved)) {
+        throw new Error(`${relative} links to ${readlinkSync(join(dir, relative))}, a folder the copy is already inside; refusing to copy it`);
+      }
 
-        if (inside.has(resolved)) {
-          throw new Error(`${relative} links to ${readlinkSync(join(dir, relative))}, a folder the copy is already inside; refusing to copy it`);
-        }
-
-        if (statSync(resolved).isDirectory()) {
-          visit(relative, resolved, new Set([...inside, resolved]));
-        }
-      } else if (entry.isDirectory()) {
-        const child = `${real}${sep}${entry.name}`;
-        visit(relative, child, new Set([...inside, child]));
+      if (statSync(resolved).isDirectory()) {
+        visit(relative, new Set([...inside, resolved]));
       }
     });
   };
-  const root = realpathSync.native(dir);
 
-  visit('', root, new Set([root]));
+  visit('', new Set([realpathSync.native(dir)]));
 }
 
 // Every link in the template must resolve below the template folder, and none may make the copy loop. The first walk

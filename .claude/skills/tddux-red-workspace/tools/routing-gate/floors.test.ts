@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict';
-import path from 'node:path';
 import { test } from 'node:test';
 
 import { formatLine } from '../lib/report.ts';
 import { parseRoutingBranches } from '../lib/routing/branches.ts';
 import type { RoutingCase } from '../lib/routing/case-routing.ts';
 import { type RoutingSurface, routingSurfaces } from '../lib/routing/surfaces.ts';
-import { buildContext, type GateContext, readContext, repoRootFrom } from './context.ts';
-import { casesById, editSurface, withoutWords } from './context-edits.ts';
+import { buildContext, type GateContext } from './context.ts';
+import { casesById, editSurface, realGateContext, withoutWords } from './context-edits.ts';
 import { nonStep1Routers } from './exhaustive.ts';
 import { corpusFloor, corpusFloorOk, corpusFloorReasons, coverageFloor, scanFloor, scanFloorOk } from './floors.ts';
 
@@ -178,14 +177,6 @@ test('the coverage floor pins the measured cases of each free router', () => {
 const seamFloor = '[cls-01] coverage floor -- beck-seam still claims its measured cases';
 const seamCases = '[c1, c3, c4, c5, c6, c10, c11, c12, c13]';
 
-function seamContext(): GateContext {
-  const real = readContext(repoRootFrom(undefined, path.dirname(import.meta.dirname)));
-
-  assert.ok(real.ok);
-
-  return real.context;
-}
-
 const floorRow = (context: GateContext, surfaceId = 'beck-seam'): string | undefined =>
   nonStep1Routers(context)
     .map(formatLine)
@@ -194,9 +185,9 @@ const floorRow = (context: GateContext, surfaceId = 'beck-seam'): string | undef
 ['beck-seam', 'laws-classify'].forEach((surfaceId) => {
   const floor = `[cls-01] coverage floor -- ${surfaceId} still claims its measured cases`;
 
-  casesById(seamContext(), ['c11', 'c12', 'c13']).forEach(({ id, matchTokens }) => {
+  casesById(realGateContext(), ['c11', 'c12', 'c13']).forEach(({ id, matchTokens }) => {
     test(`the ${surfaceId} floor fails for ${id} when that surface loses the ask`, () => {
-      const real = seamContext();
+      const real = realGateContext();
 
       assert.deepEqual(
         [floorRow(real, surfaceId), floorRow(withoutWords(real, surfaceId, matchTokens), surfaceId)],
@@ -210,7 +201,7 @@ const floorRow = (context: GateContext, surfaceId = 'beck-seam'): string | undef
 });
 
 test('the beck-seam floor fails for c10 when the seam loses the pins clause', () => {
-  const real = seamContext();
+  const real = realGateContext();
   const edited = editSurface(real, 'beck-seam', /,\s+which\s+tests\s+to\s+add\s+to\s+code\s+that\s+already\s+works\s+\(each\s+such\s+test\s+is\s+a\s+pin\)/, '');
 
   assert.deepEqual(

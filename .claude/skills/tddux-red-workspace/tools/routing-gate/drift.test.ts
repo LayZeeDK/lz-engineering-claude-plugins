@@ -1,23 +1,12 @@
 import assert from 'node:assert/strict';
-import path from 'node:path';
 import { test } from 'node:test';
 
 import { formatLine } from '../lib/report.ts';
 import { covers } from '../lib/routing/case-routing.ts';
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
-import { buildContext, type GateContext, parsedOf, readContext } from './context.ts';
-import { editSurface, withoutWords } from './context-edits.ts';
+import { buildContext, type GateContext, parsedOf } from './context.ts';
+import { editSurface, realGateContext, withoutWords } from './context-edits.ts';
 import { type AskClass, askClasses, askClassDrift, classMap, classOwner, omits } from './drift.ts';
-
-const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
-
-function realContext(): GateContext {
-  const result = readContext(repoRoot);
-
-  assert.ok(result.ok);
-
-  return result.context;
-}
 
 function failures(rendered: readonly string[]): string[] {
   return rendered.filter((line) => line.startsWith('  [FAIL]'));
@@ -44,7 +33,7 @@ const registry = '[cls-05] ask-class registry -- beck-seam carries every registe
 const narrativeOmits ='pins, clean-up, tidy-test-file, dedupe, just-finished, test-itself, stance, shape, right-reason';
 
 test('the real tree prints one passing ask-class drift row per guarded copy', () => {
-  assert.deepEqual(lines(realContext()), [
+  assert.deepEqual(lines(realGateContext()), [
     "[cls-05] ask-class drift -- each copy carries the seam's ask classes, minus its declared omissions",
     '  [PASS] [cls-05] ask-class drift -- refactor-step1 matches beck-seam -- 19 ask classes, omits []',
     `  [PASS] [cls-05] ask-class drift -- refactor-narrative matches beck-seam -- 10 ask classes, omits [${narrativeOmits}]`,
@@ -61,14 +50,14 @@ test('the real tree prints one passing ask-class drift row per guarded copy', ()
 test('removing an ask from the seam and every copy at once fails the registry row, though no copy drifts', () => {
   const context = ['beck-seam', 'red-step1', 'tpp-step1', 'refactor-step1', 'laws-classify'].reduce(
     (edited, surfaceId) => withoutWords(edited, surfaceId, [', de-duplicate this module']),
-    realContext(),
+    realGateContext(),
   );
 
   assert.deepEqual(failures(lines(context)), [`  [FAIL] ${registry} -- beck-seam lacks [dedupe]`]);
 });
 
 test('the seam, each step-1 table and the laws paragraph route the stance, shape and right-reason asks to tddux-red', () => {
-  const context = realContext();
+  const context = realGateContext();
   const owners = ['beck-seam', 'red-step1', 'tpp-step1', 'refactor-step1', 'laws-classify'].map((surfaceId) => {
     const surface = context.routerSurfaces.find((s) => s.id === surfaceId);
 
@@ -92,8 +81,8 @@ test('removing arrange-act-assert, or the structure ask while its gloss stays, f
 
   assert.deepEqual(
     [
-      failures(lines(editSurface(realContext(), 'tpp-step1', /arrange-act-assert\s+or\s+(?=given-when-then\),\s+whether\s+this)/, ''))),
-      failures(lines(editSurface(realContext(), 'tpp-step1', /how\s+to\s+structure\s+the\s+test\s+being\s+written/, 'which assertion library to import'))),
+      failures(lines(editSurface(realGateContext(), 'tpp-step1', /arrange-act-assert\s+or\s+(?=given-when-then\),\s+whether\s+this)/, ''))),
+      failures(lines(editSurface(realGateContext(), 'tpp-step1', /how\s+to\s+structure\s+the\s+test\s+being\s+written/, 'which assertion library to import'))),
     ],
     [missingShape, missingShape],
   );
@@ -101,7 +90,7 @@ test('removing arrange-act-assert, or the structure ask while its gloss stays, f
 
 test('removing the three asks from the seam fails each step-1 table and the laws paragraph with EXTRA on all three', () => {
   const context = editSurface(
-    realContext(),
+    realGateContext(),
     'beck-seam',
     /\s+how\s+to\s+structure\s+the\s+test\s+being\s+written\s+\(arrange-act-assert\s+or\s+given-when-then\),\s+whether\s+this\s+test\s+fails\s+or\s+will\s+fail\s+for\s+the\s+right\s+reason,\s+how\s+to\s+fit\s+a\s+new\s+test\s+to\s+the\s+way\s+the\s+codebase\s+already\s+writes\s+its\s+tests,(?=\s+whether\s+this\s+is\s+a\s+good\s+test)/,
     '',
@@ -119,7 +108,7 @@ test('removing the three asks from the seam fails each step-1 table and the laws
 });
 
 test('removing de-duplicate this module from the tpp step-1 table fails only the tpp-step1 row', () => {
-  const context = editSurface(realContext(), 'tpp-step1', /,\s+de-duplicate\s+this\s+module(?=\s+--\s+or\s+saying)/, '');
+  const context = editSurface(realGateContext(), 'tpp-step1', /,\s+de-duplicate\s+this\s+module(?=\s+--\s+or\s+saying)/, '');
 
   assert.deepEqual(failures(lines(context)), [
     `  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- ${tpp}: MISSING dedupe (beck-seam #s6 -> tddux-refactor)`,
@@ -175,7 +164,7 @@ const removals: readonly { readonly surface: string; readonly askClass: string; 
 ];
 
 test('removing one carried ask class from each guarded copy fails only that copy with MISSING', () => {
-  const context = realContext();
+  const context = realGateContext();
 
   assert.deepEqual(
     removals.map(({ surface, askClass }) => failures(lines(withoutClass(context, surface, askClass)))),
@@ -185,7 +174,7 @@ test('removing one carried ask class from each guarded copy fails only that copy
 
 test('adding tidy this test file to the tpp narrative fails only the tpp-narrative row with EXTRA', () => {
   const context = editSurface(
-    realContext(),
+    realGateContext(),
     'tpp-narrative',
     /without\s+changing\s+behavior\s+--\s+including/,
     'without changing behavior, tidy this test file -- including',
@@ -279,7 +268,7 @@ const testItself: AskClass = { id: 'test-itself', matchTokens: ['how it reads as
 const lettered = (id: string, conditionText: string, destinations: readonly string[]) => ({ branchId: id, conditionText, destinations });
 
 test('a tidy ask to restructure an existing test satisfies neither the c12 case nor the shape class', () => {
-  const c12 = realContext().cases.find((kase) => kase.id === 'c12');
+  const c12 = realGateContext().cases.find((kase) => kase.id === 'c12');
   const shape = askClasses.find((askClass) => askClass.id === 'shape');
   const tidy = 'Asking to restructure this test, or to restructure the test file: that is tddux-refactor.';
 
@@ -373,7 +362,7 @@ test('the sentence holding the class decides, and the first covering branch wins
 });
 
 test('joining the seam sentence back at its semicolon fails each copy on the three classes it then routes twice', () => {
-  const context = editSurface(realContext(), 'beck-seam', /(first\))\. An(\s+ask)/, '$1; an$2');
+  const context = editSurface(realGateContext(), 'beck-seam', /(first\))\. An(\s+ask)/, '$1; an$2');
   const joined = 'beck-seam #s7 -> tddux-refactor>tddux-red';
 
   assert.deepEqual(failures(lines(context)), [

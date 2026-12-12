@@ -1,15 +1,12 @@
 import assert from 'node:assert/strict';
-import path from 'node:path';
 import { test } from 'node:test';
 
 import { formatLine } from '../lib/report.ts';
 import type { RoutingCase } from '../lib/routing/case-routing.ts';
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
-import { buildContext, type GateContext, readContext } from './context.ts';
-import { casesById, editSurface, withoutWords } from './context-edits.ts';
+import { buildContext, type GateContext } from './context.ts';
+import { casesById, editSurface, realGateContext, withoutWords } from './context-edits.ts';
 import { atMostOne, exhaustive, nonStep1Routers } from './exhaustive.ts';
-
-const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
 
 const step1 = (owner: string): RoutingSurface => ({
   id: `${owner}-step1`,
@@ -45,20 +42,12 @@ const allRouting = {
 
 const lines = (context: GateContext, family: (c: GateContext) => ReturnType<typeof exhaustive>): string[] => family(context).map(formatLine);
 
-function realContext(): GateContext {
-  const result = readContext(repoRoot);
-
-  assert.ok(result.ok);
-
-  return result.context;
-}
-
 function failures(rendered: readonly string[]): string[] {
   return rendered.filter((line) => line.startsWith('  [FAIL]'));
 }
 
 test('the real tree passes exhaustive, non-step-1 and at-most-one with one row per pair', () => {
-  const context = realContext();
+  const context = realGateContext();
   const rendered = [exhaustive, nonStep1Routers, atMostOne].map((family) => lines(context, family));
 
   assert.deepEqual(
@@ -68,9 +57,9 @@ test('the real tree passes exhaustive, non-step-1 and at-most-one with one row p
 });
 
 ['red-step1', 'tpp-step1', 'refactor-step1'].forEach((table) => {
-  casesById(realContext(), ['c11', 'c12', 'c13']).forEach(({ id, matchTokens }) => {
+  casesById(realGateContext(), ['c11', 'c12', 'c13']).forEach(({ id, matchTokens }) => {
     test(`removing the ${id} ask from ${table} fails only its exhaustive row there`, () => {
-      const context = realContext();
+      const context = realGateContext();
       const rowOf = (rendered: readonly string[]): string | undefined => rendered.find((line) => line.includes(`exhaustive -- ${table} routes ${id} --`));
       const edited = withoutWords(context, table, matchTokens);
 
@@ -186,7 +175,7 @@ test('a pass names every branch it went through, a failure every token, and a no
 });
 
 test('the real red-step1 losing its own branch (a) fails exhaustive on that surface only', () => {
-  const edited = editSurface(realContext(), 'red-step1', /^ {3}a\. Asking which test to write next[^\n]*\n(?: {6}[^\n]*\n)*/m, '');
+  const edited = editSurface(realGateContext(), 'red-step1', /^ {3}a\. Asking which test to write next[^\n]*\n(?: {6}[^\n]*\n)*/m, '');
 
   assert.deepEqual(
     failures(lines(edited, exhaustive)).map((line) => line.split(' -- ')[1]),

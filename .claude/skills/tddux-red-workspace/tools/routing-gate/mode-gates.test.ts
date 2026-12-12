@@ -1,15 +1,12 @@
 import assert from 'node:assert/strict';
-import path from 'node:path';
 import { test } from 'node:test';
 
 import { formatLine } from '../lib/report.ts';
 import type { RoutingCase } from '../lib/routing/case-routing.ts';
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
-import { buildContext, type GateContext, readContext } from './context.ts';
-import { casesById, withoutWords } from './context-edits.ts';
+import { buildContext, type GateContext } from './context.ts';
+import { casesById, realGateContext, withoutWords } from './context-edits.ts';
 import { delegationPhrases, modeGateReasons, modeGates } from './mode-gates.ts';
-
-const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
 
 const gate: RoutingSurface = {
   id: 'fixture-modes',
@@ -116,33 +113,22 @@ test('the family lists every admitted case, every delegation, every case not adm
 });
 
 test('the real tree passes every mode gate', () => {
-  const result = readContext(repoRoot);
-
-  assert.ok(result.ok);
   assert.deepEqual(
-    modeGates(result.context).map(formatLine).filter((line) => line.startsWith('  [')).map((line) => line.slice(0, 8)),
+    modeGates(realGateContext()).map(formatLine).filter((line) => line.startsWith('  [')).map((line) => line.slice(0, 8)),
     ['  [PASS]', '  [PASS]', '  [PASS]'],
   );
 });
 
 const redModes = "[cls-03] mode gate admission -- red-modes admits tddux-red's own cases and delegates";
 
-function realContext(): GateContext {
-  const result = readContext(repoRoot);
-
-  assert.ok(result.ok);
-
-  return result.context;
-}
-
 const redRow = (context: GateContext): string | undefined =>
   modeGates(context)
     .map(formatLine)
     .find((line) => line.includes(redModes));
 
-casesById(realContext(), ['c11', 'c12', 'c13']).forEach(({ id, matchTokens }) => {
+casesById(realGateContext(), ['c11', 'c12', 'c13']).forEach(({ id, matchTokens }) => {
   test(`the red-modes gate stops admitting ${id} when the doing bullet loses that ask`, () => {
-    const context = realContext();
+    const context = realGateContext();
 
     assert.deepEqual(
       [redRow(context), redRow(withoutWords(context, 'red-modes', matchTokens))],

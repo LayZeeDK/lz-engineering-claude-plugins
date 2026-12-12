@@ -1,8 +1,21 @@
 // What the gate's tests build their contexts with: the real tree, and in-memory edits of it that removal controls
 // make. The gate itself calls none of this. Repository-only; nothing here ships with the plugin.
+import path from "node:path";
+
 import type { RoutingCase } from "../lib/routing/case-routing.ts";
 import { escapeRegExp } from "../lib/routing/regions.ts";
-import { buildContext, type GateContext, type GateInputs, textOf } from "./context.ts";
+import { buildContext, type GateContext, type GateInputs, readContext, repoRootFrom, textOf } from "./context.ts";
+
+// The tracked tree, read as the gate reads it.
+export function realGateContext(): GateContext {
+  const result = readContext(repoRootFrom(undefined, path.dirname(import.meta.dirname)));
+
+  if (!result.ok) {
+    throw new Error(result.message);
+  }
+
+  return result.context;
+}
 
 // The words as a pattern that matches them literally across any run of whitespace, so a phrase wrapped over lines
 // still matches and a `?` or `(` in a word is a character, not regex syntax.

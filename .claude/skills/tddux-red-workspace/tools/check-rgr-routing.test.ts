@@ -7,24 +7,16 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { failureCount, formatLine, rowLabels } from './lib/report.ts';
-import { readContext, repoRootFrom } from './routing-gate/context.ts';
-import { editSurface } from './routing-gate/context-edits.ts';
+import { repoRootFrom } from './routing-gate/context.ts';
+import { editSurface, realGateContext } from './routing-gate/context-edits.ts';
 import { runGate, summaryLine } from './check-rgr-routing.ts';
 
 const entry = path.join(import.meta.dirname, 'check-rgr-routing.ts');
 const repoRoot = repoRootFrom(undefined, import.meta.dirname);
 const corpus = path.join('.claude', 'skills', 'tddux-red-workspace', 'tools', 'rgr-cases.json');
 
-function realContext() {
-  const result = readContext(repoRoot);
-
-  assert.ok(result.ok);
-
-  return result.context;
-}
-
 test('the rule families pass on the real tree with 206 rows, the header first', () => {
-  const lines = runGate(realContext());
+  const lines = runGate(realGateContext());
 
   assert.deepEqual(
     [lines.map(formatLine).filter((line) => line.startsWith('  [FAIL]')), rowLabels(lines).length, formatLine(lines[0] ?? { kind: 'text', text: '' })],
@@ -36,7 +28,7 @@ test('replacing the structure ask with another ask on every surface that carries
   const surfaces = ['beck-seam', 'red-step1', 'tpp-step1', 'refactor-step1', 'laws-classify', 'red-modes'];
   const context = surfaces.reduce(
     (edited, surfaceId) => editSurface(edited, surfaceId, /how\s+to\s+structure\s+the\s+test\s+being\s+written/, 'which assertion library to import'),
-    realContext(),
+    realGateContext(),
   );
 
   assert.deepEqual(
@@ -58,7 +50,7 @@ test('replacing the structure ask with another ask on every surface that carries
 });
 
 test('the summary line is GREEN with the counts, or RED with the failure count', () => {
-  const context = realContext();
+  const context = realGateContext();
 
   assert.deepEqual(
     [summaryLine(context, failureCount(runGate(context))), summaryLine(context, 2)],

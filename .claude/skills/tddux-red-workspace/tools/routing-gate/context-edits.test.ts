@@ -3,7 +3,16 @@ import { test } from 'node:test';
 
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
 import { buildContext, type GateContext, parseCorpus, textOf } from './context.ts';
-import { casesById, editSurface, withoutWords, wordsPattern } from './context-edits.ts';
+import { casesById, editSurface, realGateContext, withoutWords, wordsPattern } from './context-edits.ts';
+
+test('realGateContext reads the repository tree this workspace sits in', () => {
+  const context = realGateContext();
+
+  assert.deepEqual(
+    [context.corpusShown.split(/[\\/]/).join('/'), context.cases.length, context.texts.size, textOf(context, 'plugins/tddux/references/red-green-refactor.md').length > 0],
+    ['.claude/skills/tddux-red-workspace/tools/rgr-cases.json', 13, 5, true],
+  );
+});
 
 test('wordsPattern matches its words across any run of whitespace, and only those words', () => {
   const pattern = wordsPattern('fail for the right reason');

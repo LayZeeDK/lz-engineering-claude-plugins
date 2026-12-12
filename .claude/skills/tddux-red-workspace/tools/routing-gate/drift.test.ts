@@ -51,7 +51,7 @@ function tokenPattern(classId: string): RegExp {
 
   assert.ok(askClass !== undefined);
 
-  return new RegExp(askClass.tokens.join(' ').split(' ').join('\\s+'));
+  return new RegExp(askClass.matchTokens.join(' ').split(' ').join('\\s+'));
 }
 
 const tpp = 'plugins/tddux/skills/tddux-tpp/SKILL.md';
@@ -271,7 +271,7 @@ test('a fixture copy that routes a seam class to another skill fails with OWNER,
   );
 });
 
-const testItself: AskClass = { id: 'test-itself', tokens: ['how it reads as a test'] };
+const testItself: AskClass = { id: 'test-itself', matchTokens: ['how it reads as a test'] };
 
 const lettered = (id: string, conditionText: string, destinations: readonly string[]) => ({ branchId: id, conditionText, destinations });
 
@@ -377,7 +377,7 @@ test('joining the seam sentence back at its semicolon fails each copy on the thr
   ]);
 });
 
-const otherCopies = Object.keys(omits).filter((id) => id !== 'tpp-step1');
+const otherCopies = [...omits.keys()].filter((id) => id !== 'tpp-step1');
 
 const undeclared = otherCopies.map(
   (id) => `  [FAIL] [cls-05] ask-class drift -- ${id} matches beck-seam -- the omission list for ${id} names no router copy this gate declares`,
@@ -439,7 +439,7 @@ test('an absent or unparsed source fails every copy row, and an unparsed copy fa
 
 test('the ask-class registry and the omission lists are pinned', () => {
   assert.deepEqual(
-    [askClasses.map(({ id, tokens }) => [id, ...tokens]), omits],
+    [askClasses.map(({ id, matchTokens }) => [id, ...matchTokens]), Object.fromEntries(omits)],
     [
       [
         ['next-test', 'test comes next'],

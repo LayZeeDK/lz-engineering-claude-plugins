@@ -248,7 +248,7 @@ test('routingCases gives the thirteen corpus prompts verbatim with owner and qui
   const cases = routingCases(evalRepo(process.env));
   const byName = new Map(cases.map((c) => [c.name, c]));
 
-  assert.deepEqual([...byName.keys()], Array.from({ length: 13 },(_, i) => `routing-c${String(i + 1)}`));
+  assert.deepEqual([...byName.keys()], Array.from({ length: 13 }, (_, i) => `routing-c${String(i + 1)}`));
   assert.equal(byName.get('routing-c1')?.body, 'I just finished making a test pass. What now?\n');
   assert.deepEqual(byName.get('routing-c4')?.graders, [
     { name: 'owner-fired', skill: 'tddux-red', quiet: false },

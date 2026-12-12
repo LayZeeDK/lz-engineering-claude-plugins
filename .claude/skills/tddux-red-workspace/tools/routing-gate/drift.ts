@@ -9,46 +9,48 @@ import type { RoutingSurface } from "../lib/routing/surfaces.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
 import { type GateContext, parsedOf } from "./context.ts";
 
+// The same match-token shape as a corpus case, so `covers` reads an ask class directly.
 export interface AskClass {
   readonly id: string;
-  readonly tokens: readonly string[];
+  readonly matchTokens: readonly string[];
 }
 
 // Tokens are the seam's own words, and each is contiguous in every copy that carries the class.
 export const askClasses: readonly AskClass[] = [
-  { id: "next-test", tokens: ["test comes next"] },
-  { id: "assert", tokens: ["what a test should assert"] },
-  { id: "name", tokens: ["how to name it"] },
-  { id: "good-test", tokens: ["good test"] },
-  { id: "pins", tokens: ["code that already works"] },
-  { id: "make-pass", tokens: ["make a failing test pass"] },
-  { id: "add-behavior", tokens: ["add a new behavior"] },
-  { id: "change-behavior", tokens: ["change what working code does"] },
-  { id: "improve-structure", tokens: ["improve structure or readability without changing behavior"] },
-  { id: "clean-up", tokens: ["clean up this function"] },
-  { id: "tidy-test-file", tokens: ["tidy this test file"] },
-  { id: "dedupe", tokens: ["de-duplicate this module"] },
-  { id: "just-finished", tokens: ["just finished making a test pass"] },
-  { id: "test-file-code", tokens: ["happens to live in a test file"] },
-  { id: "no-tests", tokens: ["no tests"] },
-  { id: "test-itself", tokens: ["how it reads as a test"] },
-  { id: "stance", tokens: ["already writes its tests"] },
-  { id: "shape", tokens: ["arrange-act-assert"] },
-  { id: "right-reason", tokens: ["fail for the right reason"] },
+  { id: "next-test", matchTokens: ["test comes next"] },
+  { id: "assert", matchTokens: ["what a test should assert"] },
+  { id: "name", matchTokens: ["how to name it"] },
+  { id: "good-test", matchTokens: ["good test"] },
+  { id: "pins", matchTokens: ["code that already works"] },
+  { id: "make-pass", matchTokens: ["make a failing test pass"] },
+  { id: "add-behavior", matchTokens: ["add a new behavior"] },
+  { id: "change-behavior", matchTokens: ["change what working code does"] },
+  { id: "improve-structure", matchTokens: ["improve structure or readability without changing behavior"] },
+  { id: "clean-up", matchTokens: ["clean up this function"] },
+  { id: "tidy-test-file", matchTokens: ["tidy this test file"] },
+  { id: "dedupe", matchTokens: ["de-duplicate this module"] },
+  { id: "just-finished", matchTokens: ["just finished making a test pass"] },
+  { id: "test-file-code", matchTokens: ["happens to live in a test file"] },
+  { id: "no-tests", matchTokens: ["no tests"] },
+  { id: "test-itself", matchTokens: ["how it reads as a test"] },
+  { id: "stance", matchTokens: ["already writes its tests"] },
+  { id: "shape", matchTokens: ["arrange-act-assert"] },
+  { id: "right-reason", matchTokens: ["fail for the right reason"] },
 ];
 
 export const sourceSurface = "beck-seam";
 
-// The classes each copy leaves out of its restatement, measured on the shipped text.
-export const omits: Readonly<Record<string, readonly string[]>> = {
-  "red-step1": [],
-  "tpp-step1": [],
-  "refactor-step1": [],
-  "red-narrative": ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself", "stance", "shape", "right-reason"],
-  "refactor-narrative": ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself", "stance", "shape", "right-reason"],
-  "tpp-narrative": ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "no-tests", "test-itself", "stance", "shape", "right-reason"],
-  "laws-classify": ["test-file-code", "no-tests", "stance", "shape", "right-reason"],
-};
+// The classes each copy leaves out of its restatement, measured on the shipped text. A Map, so a surface id that is
+// an Object.prototype key cannot read a prototype member as its list.
+export const omits: ReadonlyMap<string, readonly string[]> = new Map<string, readonly string[]>([
+  ["red-step1", []],
+  ["tpp-step1", []],
+  ["refactor-step1", []],
+  ["red-narrative", ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself", "stance", "shape", "right-reason"]],
+  ["refactor-narrative", ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself", "stance", "shape", "right-reason"]],
+  ["tpp-narrative", ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "no-tests", "test-itself", "stance", "shape", "right-reason"]],
+  ["laws-classify", ["test-file-code", "no-tests", "stance", "shape", "right-reason"]],
+]);
 
 export interface ClassOwner {
   readonly branchId: string;
@@ -72,10 +74,9 @@ type OwnerBranch = Pick<RoutingBranch, "branchId" | "conditionText" | "destinati
 // a sentence that names none but says "is (x)", lettered branch 1x's skills, or a dangling reference when the surface
 // has no branch 1x; otherwise its branch's skills.
 export function classOwner(branches: readonly OwnerBranch[], askClass: AskClass): ClassRoute | null {
-  const tokens = { matchTokens: askClass.tokens };
   const hit = branches
     .flatMap((branch) => sentenceChunks(branch.conditionText).map((chunk) => ({ branch, sentence: chunk.text })))
-    .find(({ sentence }) => covers({ conditionText: sentence }, tokens));
+    .find(({ sentence }) => covers({ conditionText: sentence }, askClass));
 
   if (hit === undefined) {
     return null;
@@ -139,7 +140,9 @@ export function driftOf(source: ReadonlyMap<string, ClassRoute>, copy: ReadonlyM
   });
 }
 
-const label = (surfaceId: string): string => `[cls-05] ask-class drift -- ${surfaceId} matches ${sourceSurface}`;
+const prefix = "[cls-05] ask-class drift --";
+
+const label = (surfaceId: string): string => `${prefix} ${surfaceId} matches ${sourceSurface}`;
 
 type SourceRead = { readonly ok: true; readonly map: ReadonlyMap<string, ClassRoute> } | { readonly ok: false; readonly why: string };
 
@@ -155,12 +158,10 @@ function readSource(context: GateContext): SourceRead {
   return parsed.ok ? { ok: true, map: classMap(parsed.branches) } : { ok: false, why: `the source ${sourceSurface} does not parse: ${parsed.why}` };
 }
 
-const omitLists: ReadonlyMap<string, readonly string[]> = new Map(Object.entries(omits));
-
 // Each check that cannot run is a FAIL row with its reason, never a skip: no source to compare with, no declared
 // omission list, or a copy that does not parse.
 function copyRow(context: GateContext, source: SourceRead, surface: RoutingSurface): ReportLine {
-  const omitted = omitLists.get(surface.id);
+  const omitted = omits.get(surface.id);
   const parsed = parsedOf(context, surface);
   const fail = (why: string): ReportLine => row(false, label(surface.id), `${surface.file}: ${why}`);
 
@@ -185,10 +186,10 @@ function copyRow(context: GateContext, source: SourceRead, surface: RoutingSurfa
 export function askClassDrift(context: GateContext): ReportLine[] {
   const source = readSource(context);
   const copies = context.routerSurfaces.filter((surface) => surface.id !== sourceSurface);
-  const undeclared = [...omitLists.keys()].filter((id) => !copies.some((surface) => surface.id === id));
+  const undeclared = [...omits.keys()].filter((id) => !copies.some((surface) => surface.id === id));
 
   return [
-    text(`[cls-05] ask-class drift -- each copy carries the seam's ask classes, minus its declared omissions`),
+    text(`${prefix} each copy carries the seam's ask classes, minus its declared omissions`),
     ...copies.map((surface) => copyRow(context, source, surface)),
     ...undeclared.map((id) => row(false, label(id), `the omission list for ${id} names no router copy this gate declares`)),
     text(""),

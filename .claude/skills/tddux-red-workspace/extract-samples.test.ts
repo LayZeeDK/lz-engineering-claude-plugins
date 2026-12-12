@@ -251,6 +251,20 @@ test('extractSamples numbers the samples of each file, counts ignore fences and 
   );
 });
 
+test('extractSamples does not follow a linked folder under references', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'extract-samples-link-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  skillRoot(root, { 'references/a.md': clean });
+  mkdirSync(join(root, 'elsewhere'));
+  writeFileSync(join(root, 'elsewhere', 'b.md'), clean);
+  symlinkSync(join(root, 'elsewhere'), join(root, skillDir, 'references', 'link'), 'junction');
+
+  assert.deepEqual(
+    extractSamples(root).samples.map(({ name }) => name),
+    ['a-1.ts'],
+  );
+});
+
 test('two fences declaring the same file name fail and name it', (t) => {
   const named = '```ts\n// sum-of.ts -- the module\nexport const one = 1;\n```\n';
   const result = runCopy(t, { 'references/a.md': `${named}\n${named}` });

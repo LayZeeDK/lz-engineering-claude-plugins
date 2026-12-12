@@ -58,15 +58,20 @@ const sampleExtensions: ReadonlyMap<string, string> = new Map([
 
 const isDir = (p: string): boolean => fs.statSync(p, { throwIfNoEntry: false })?.isDirectory() === true;
 
+// A hand walk, because readdirSync with recursive: true descends into a linked folder on Windows.
+const walkMarkdown = (dir: string): readonly string[] =>
+  fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+
+    if (entry.isDirectory()) {
+      return walkMarkdown(full);
+    }
+
+    return entry.isFile() && entry.name.endsWith(".md") ? [full] : [];
+  });
+
 // Sorted so the run reads files, and names a duplicate, in the same order on every platform.
-const markdownFiles = (dir: string): readonly string[] =>
-  isDir(dir)
-    ? fs
-        .readdirSync(dir, { recursive: true, withFileTypes: true })
-        .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
-        .map((entry) => path.join(entry.parentPath, entry.name))
-        .sort()
-    : [];
+const markdownFiles = (dir: string): readonly string[] => (isDir(dir) ? [...walkMarkdown(dir)].sort() : []);
 
 // CommonMark allows a fence marker to be indented up to 3 spaces (open and close alike).
 const fenceLine = (line: string): { readonly marker: string; readonly info: string } | null => {

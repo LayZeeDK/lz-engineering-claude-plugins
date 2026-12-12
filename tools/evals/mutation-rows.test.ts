@@ -92,6 +92,45 @@ function rowFindings(strykerConfig: string, testCodeConfig: string, workflow: st
   ];
 }
 
+// A path filter or pathspec as the folder or file it names: `dir/**` and `dir/*` both cover all of `dir`, since a
+// git pathspec's `*` also crosses `/`.
+function pathRoot(entry: string): string {
+  return entry.replaceAll("'", '').replace(/\/\*\*?$/, '');
+}
+
+function pushPaths(workflow: string): string[] {
+  const block = /^ {4}paths:\n((?: {6}- .*\n)+)/m.exec(workflow)?.[1] ?? '';
+
+  return block
+    .split('\n')
+    .filter((line) => line !== '')
+    .map((line) => pathRoot(line.replace(/^\s*- /, '')));
+}
+
+function keyPathspecs(workflow: string): string[] {
+  const command = /git ls-files -s -- ([^|]*)\|/.exec(workflow)?.[1] ?? '';
+
+  return command
+    .replaceAll('\\\n', ' ')
+    .split(/\s+/)
+    .filter((entry) => entry !== '' && entry !== '$SEEN' && !entry.startsWith("':(exclude)"))
+    .map(pathRoot);
+}
+
+// The push filter must start a run for every input the cache key hashes, and the key must hash every path that
+// starts one; a path in one list only either skips runs or keeps a stale cache hit.
+function pathListFindings(workflow: string): string[] {
+  const push = pushPaths(workflow);
+  const key = keyPathspecs(workflow);
+
+  return [
+    ...(push.length === 0 ? ['no push paths'] : []),
+    ...(key.length === 0 ? ['no key pathspecs'] : []),
+    ...push.filter((path) => !key.includes(path)).map((path) => `push path ${path} is not in the cache key`),
+    ...key.filter((path) => !push.includes(path)).map((path) => `cache key path ${path} is not a push path`),
+  ];
+}
+
 const repo = join(import.meta.dirname, '..', '..');
 
 function read(...parts: readonly string[]): string {
@@ -196,6 +235,44 @@ muirTestEach([
 
 test('a test-code config that mutates stubs.ts is flagged', () => {
   assert.deepEqual(rowFindings(goodConfig, "  mutate: ['*.test.ts', 'stubs.ts'],\n", goodWorkflow, goodFiles), ['stubs.ts: in no test-code row']);
+});
+
+test('the push paths and the cache key of the Evals mutation workflow name the same inputs', () => {
+  assert.ok(pushPaths(realWorkflow).includes('tools/evals'), pushPaths(realWorkflow).join(', '));
+  assert.ok(keyPathspecs(realWorkflow).includes('.github/workflows/*.yml'), keyPathspecs(realWorkflow).join(', '));
+  assert.deepEqual(pathListFindings(realWorkflow), []);
+});
+
+const goodLists = [
+  'on:',
+  '  push:',
+  '    paths:',
+  "      - 'tools/evals/**'",
+  "      - '.claude/skills/*-workspace/evals/**'",
+  "      - 'README.md'",
+  '  workflow_dispatch:',
+  '        run: |',
+  "          inputs=$(git ls-files -s -- tools/evals '.claude/skills/*-workspace/evals/*' \\",
+  "            README.md ':(exclude)tools/evals/*.test.ts' $SEEN | sha256sum | cut -c1-16)",
+  '',
+].join('\n');
+
+test('push paths and key pathspecs that name the same inputs, in either spelling, have no findings', () => {
+  assert.deepEqual(pushPaths(goodLists), ['tools/evals', '.claude/skills/*-workspace/evals', 'README.md']);
+  assert.deepEqual(keyPathspecs(goodLists), ['tools/evals', '.claude/skills/*-workspace/evals', 'README.md']);
+  assert.deepEqual(pathListFindings(goodLists), []);
+});
+
+muirTestEach([
+  { change: 'a push path the key does not hash', from: "      - 'README.md'\n", to: "      - 'README.md'\n      - 'CHANGELOG.md'\n", finding: ['push path CHANGELOG.md is not in the cache key'] },
+  { change: 'a key path no push path covers', from: 'README.md \':(exclude)', to: 'README.md CHANGELOG.md \':(exclude)', finding: ['cache key path CHANGELOG.md is not a push path'] },
+  { change: 'no push paths', from: '    paths:', to: '    branches:', finding: ['no push paths', 'cache key path tools/evals is not a push path', 'cache key path .claude/skills/*-workspace/evals is not a push path', 'cache key path README.md is not a push path'] },
+  { change: 'no key command', from: 'git ls-files', to: 'git ls-tree', finding: ['no key pathspecs', 'push path tools/evals is not in the cache key', 'push path .claude/skills/*-workspace/evals is not in the cache key', 'push path README.md is not in the cache key'] },
+])('a workflow with $change is flagged', ({ from, to, finding }) => {
+  const broken = goodLists.replace(from, to);
+
+  assert.notEqual(broken, goodLists);
+  assert.deepEqual(pathListFindings(broken), finding);
 });
 
 test('a new root file lands in the catch-all row and must join its seen list', () => {

@@ -2,7 +2,8 @@ name: Evals mutation
 
 on:
   push:
-    # Every input the key step hashes, so a push that can change a real-tree test's outcome starts a run.
+    # Every input the key step hashes, so a push that can change a real-tree test's outcome starts a run;
+    # tools/evals/mutation-rows.test.ts fails when the two lists differ.
     paths:
       - 'tools/evals/**'
       - 'plugins/**'

@@ -252,12 +252,13 @@ export function gradeRunDir(runDir: string, cases: readonly CorpusCase[], headin
     throw new Error(`grade-routing: cannot read answer.md ${answerPath} (fail closed): ${errorMessage(error)}`);
   }
 
-  const promptId = isRecord(meta) ? meta['prompt_id'] : undefined;
+  // A malformed meta.json is reported as one before its prompt_id is looked up.
+  const { prompt_id: promptId } = checkGradeable(answerText, meta, runKeyOf(meta));
   const caseSpec = cases.find((c) => c.id === promptId);
 
   if (caseSpec === undefined) {
     throw new Error(
-      `grade-routing: run ${runDir} names case '${String(promptId)}', which is absent from the corpus ` +
+      `grade-routing: run ${runDir} names case '${promptId}', which is absent from the corpus ` +
         `(have ${cases.map((c) => c.id).join(', ')}) -- the prompts and the corpus have DIVERGED, which ` +
         'is a measurement error rather than a missing file (fail closed)',
     );

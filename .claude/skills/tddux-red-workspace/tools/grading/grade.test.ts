@@ -343,7 +343,10 @@ test('gradeRunDir grades a captured run folder and fails closed on an unreadable
       `grade-routing: run ${foreign} names case 'c99', which is absent from the corpus (have c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13) ` +
       '-- the prompts and the corpus have DIVERGED, which is a measurement error rather than a missing file (fail closed)',
   });
-  assert.throws(() => gradeRunDir(run('list', '[]', 'x'), cases, headings), { message: /names case 'undefined', which is absent/ });
+  assert.throws(() => gradeRunDir(run('list', '[]', 'x'), cases, headings), { message: 'grade-routing: undefined/undefined/run-undefined has no meta object (fail closed)' });
+  assert.throws(() => gradeRunDir(run('keyless', '{"arm":"variant_a"}', 'x'), cases, headings), {
+    message: "grade-routing: variant_a/undefined/run-undefined meta is missing a string 'prompt_id' (fail closed)",
+  });
   assert.throws(() => gradeRunDir(run('stale', meta({ routing_table_read: undefined }), 'Hand it to tddux-refactor.'), cases, headings), {
     message: /^grade-routing: variant_a\/c1\/run-1 meta has no boolean 'routing_table_read'/,
   });

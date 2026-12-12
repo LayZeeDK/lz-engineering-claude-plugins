@@ -105,6 +105,7 @@ export function normalizePluginEval(json: unknown, traces: Traces, run: PlannedR
   const notTheCase = `plugin-eval.json does not hold exactly the case ${run.caseInfo.name}`;
 
   if (!parsed.success) {
+    // Stryker disable next-line ArrayDeclaration: a failed parse always has an issue, so the default is never read
     const path = parsed.error.issues[0]?.path ?? [];
 
     // Only an arm that is not a list of runs fails below cases.0.arms; every field of a run reads leniently.

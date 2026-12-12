@@ -88,7 +88,7 @@ export function templatesFile(repo: string): string {
 
 // templates.json: template names to recipes. The root reads as names to anything, so a malformed recipe still leaves
 // every name readable.
-export const templatesSchema = z.record(z.string(), z.unknown(), { error: 'must be a JSON object' });
+export const templatesSchema = z.record(z.string(), z.unknown());
 
 // templates.json as readTemplates reads it: every name must be a template name.
 const namedTemplatesSchema = z.record(nameSchema('template'), z.unknown(), { error: 'must be a JSON object' });
@@ -248,7 +248,7 @@ const vitestFileSchema = z.union([
       status,
       tests: assertionResults.length,
     })),
-  z.unknown().transform((entry) => ({ name: String(entry), status: undefined, tests: 0 })),
+  z.unknown().transform((entry) => ({ name: String(entry), status: undefined, tests: undefined })),
 ]);
 
 // vitest's JSON report, read leniently: a missing or odd report reads as no failed test and no test results.

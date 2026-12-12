@@ -440,8 +440,9 @@ if (isMain(import.meta.main, import.meta.filename)) {
         lockMode(runSet, todo, process.env),
         `tddux eval ${runSet.name}: resume ${String(todo.length)} ${backendLabels(todo)} runs${note}`,
         lockMinutes(todo),
-        // Every run here has a session and a backend that resumes: any other run was refused above.
-        () => runByBackend(todo, 1, ({ resume }) => (resume === null ? null : (run) => resume(run, ctx, String(sessions.get(run.runDir))))),
+        // Every run here has a session and a backend that resumes: any other run was refused above. Only slim runs
+        // resume, and they run one at a time whatever the concurrency.
+        () => runByBackend(todo, concurrency, ({ resume }) => (resume === null ? null : (run) => resume(run, ctx, String(sessions.get(run.runDir))))),
         lockFlags,
       );
     } else if (todo.length === 0 && died.length === 0) {

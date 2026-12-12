@@ -12,6 +12,7 @@ import {
   casesById,
   editSurface,
   flatten,
+  type GateContext,
   header,
   parseCorpus,
   parsedOf,
@@ -228,7 +229,25 @@ test('editSurface throws when the surface is undeclared, its heading is absent, 
 
   assert.throws(() => editSurface(editable, 'missing', /x/, ''), { message: 'surface missing is not declared' });
   assert.throws(() => editSurface(headless, 'steps', /write/, ''), { message: 'skill.md: no "## Steps" heading' });
-  assert.throws(() => editSurface(editable, 'steps', /absent/, ''), { message: 'skill.md: /absent/ changes nothing at or after "## Steps"' });
+  assert.throws(() => editSurface(editable, 'steps', /absent/, ''), { message: 'skill.md: /absent/ changes nothing in "## Steps"' });
+});
+
+test('editSurface edits only inside its own section, found by its exact heading line', () => {
+  const withTexts = (text: string): GateContext => buildContext({ ...editable, texts: new Map([['skill.md', text]]) });
+  const later = withTexts('## Steps\n\nwrite it\n\n## Later\n\nrun it\n### Steps\n');
+
+  assert.deepEqual(
+    [
+      textOf(editSurface(later, 'steps', /write it/, 'write them'), 'skill.md'),
+      textOf(editSurface(withTexts('# S\n\n## Steps \t\nwrite'), 'steps', /write/, 'run'), 'skill.md'),
+      textOf(editSurface(withTexts('## Steps\nx ## y\n### z run\n## Later'), 'steps', /z run/, 'done'), 'skill.md'),
+    ],
+    ['## Steps\n\nwrite them\n\n## Later\n\nrun it\n### Steps\n', '# S\n\n## Steps \t\nrun', '## Steps\nx ## y\n### done\n## Later'],
+  );
+  assert.throws(() => editSurface(later, 'steps', /run/, ''), { message: 'skill.md: /run/ changes nothing in "## Steps"' });
+  assert.throws(() => editSurface(withTexts('### Steps\nrun\n## Steps and more\nrun\nx## Steps\n'), 'steps', /run/, ''), {
+    message: 'skill.md: no "## Steps" heading',
+  });
 });
 
 test('withoutWords removes each phrase on its own, so phrases apart in the text all go', () => {

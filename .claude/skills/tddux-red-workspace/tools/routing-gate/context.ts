@@ -73,9 +73,10 @@ export function buildContext(inputs: GateInputs): GateContext {
 // still matches and a `?` or `(` in a word is a character, not regex syntax.
 export const wordsPattern = (words: string): RegExp => new RegExp(words.trim().split(/\s+/).map(escapeRegExp).join("\\s+"));
 
-// A copy of the context with the first match of `pattern` at or after the surface's heading replaced: the in-memory
-// edit a removal control makes. It throws when the surface is undeclared, its heading is absent or nothing there
-// matches, so a control that edits nothing cannot pass.
+// A copy of the context with the first match of `pattern` in the surface's section replaced: the in-memory edit a
+// removal control makes. The section runs from its exact `## <heading>` line to the next `## ` heading, so an edit
+// cannot land in the next surface of the same file. It throws when the surface is undeclared, its heading is absent
+// or nothing in the section matches, so a control that edits nothing cannot pass.
 export function editSurface(context: GateContext, surfaceId: string, pattern: RegExp, replacement: string): GateContext {
   const surface = context.surfaces.find((s) => s.id === surfaceId);
 
@@ -84,19 +85,22 @@ export function editSurface(context: GateContext, surfaceId: string, pattern: Re
   }
 
   const before = textOf(context, surface.file);
-  const at = before.indexOf(`## ${surface.heading}`);
+  const start = before.search(new RegExp(`^## ${escapeRegExp(surface.heading)}[ \\t]*$`, "m"));
 
-  if (at < 0) {
+  if (start < 0) {
     throw new Error(`${surface.file}: no "## ${surface.heading}" heading`);
   }
 
-  const after = before.slice(0, at) + before.slice(at).replace(pattern, replacement);
+  const next = before.indexOf("\n## ", start);
+  const end = next === -1 ? before.length : next;
+  const section = before.slice(start, end);
+  const edited = section.replace(pattern, replacement);
 
-  if (after === before) {
-    throw new Error(`${surface.file}: ${String(pattern)} changes nothing at or after "## ${surface.heading}"`);
+  if (edited === section) {
+    throw new Error(`${surface.file}: ${String(pattern)} changes nothing in "## ${surface.heading}"`);
   }
 
-  return buildContext({ ...context, texts: new Map(context.texts).set(surface.file, after) });
+  return buildContext({ ...context, texts: new Map(context.texts).set(surface.file, before.slice(0, start) + edited + before.slice(end)) });
 }
 
 // The context with each phrase removed from the surface on its own, as a corpus case's match tokens need: they are

@@ -103,9 +103,9 @@ RED: applyDiscount should take ten percent off a total -- fails: not run (no she
 
 A test that passes on its first run gets no RED line. A characterization test, or a test added to
 code that already does what the test asks, is a pin: keep it and report
-`PIN: <test name> -- passes: pins existing behavior`. A test meant to drive new behavior that passes
-anyway is a false green: sharpen it until it fails, or, when the code already does what was asked,
-keep it as a pin and pick the next test from the list. A test you fixed after a verdict is reported
+`PIN: <test name> -- passes: pins existing behavior`. Sharpen a false green (step 5) until it fails,
+or, when the code already does what was asked, keep it as a pin and pick the next test from the
+list. A test you fixed after a verdict is reported
 like a new one: a test that pins existing behavior gets its PIN line, and a test meant to drive new
 behavior gets its RED line once it fails in the code under test (while it still passes, the
 false-green rule above applies, except that a verdict picks no next test). That red goes to
@@ -241,9 +241,7 @@ reference leaf that carries the detail; do not restate a leaf's content here.
    result, even when an earlier line already fails. When the request changes behavior existing tests
    already assert, change each such test's expected result to the new behavior: the edited tests are
    the red, so the green step never meets an old test asserting the replaced behavior. A test meant
-   to drive new behavior that passes anyway is a false green -- with one exception: a
-   characterization test is green by construction, because it pins existing behavior rather than
-   driving new behavior, so it is a pin and not a driver. F.I.R.S.T. is the quality baseline. Run
+   to drive new behavior that passes anyway is a false green. F.I.R.S.T. is the quality baseline. Run
    the new test alone and read where its failure originates. The red-bar mechanics are in
    [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md) and the
    F.I.R.S.T. baseline in

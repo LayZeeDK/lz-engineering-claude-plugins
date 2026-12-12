@@ -883,6 +883,14 @@ and the canary uses the target's toolchain rather than the workspace's.
   **Do not "simplify" the atc predicate into a code list, and do not let the checker default to
   anything but `tsc`** -- an unknown `typecheck.checker` THROWS precisely because guessing could
   silently reduce the differential.
+- **2026-12-12 -- atc's own toolchain moved with the dependency alert fixes.**
+  The red workspace now resolves `@angular/compiler-cli` and `@angular/compiler` 22.3.3 (was 22.0.8).
+  `nx` stays at 23.1.0: its newer releases carry an install script and pin an advised `undici`, so its
+  update waits for review. Radix grades after this date run atc on compiler 22.3.3, so the OPEN
+  fidelity residual above now compares 22.3.3 with radix's own compiler. The workspace's `overrides`
+  block forces minimatch 11, which removed `minimatch.makeRe`; nx 23.1.0 still calls it, so any nx
+  command would throw here, but nothing in this workspace runs nx and atc's CLI path loads no nx
+  module, so the break is latent.
 
 **Optional extra (metered, NOT required):** once the fan-out is approved and the first real runs are
 captured, grading one of them is a free sanity read on real model output --

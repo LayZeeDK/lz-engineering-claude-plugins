@@ -151,6 +151,17 @@ export function shardFindings(files: readonly SourceFile[], shards: readonly Sha
   return [...unlisted, ...counts];
 }
 
+// Every token of the `check` script that names a test file but is not one in the walk (a typo, a deleted file, two
+// paths run together), and every test file in the walk that the script does not run.
+export function checkScriptFindings(files: readonly SourceFile[], checkScript: string): string[] {
+  const listed = checkScript.split(/\s+/).filter((token) => token.includes('.test.ts'));
+  const tests = files.map(({ path }) => path).filter(isTest);
+  const unknown = listed.filter((token) => !tests.includes(token)).map((token) => `${token}: the check script runs no such test file`);
+  const unlisted = tests.filter((path) => !listed.includes(path)).map((path) => `${path}: a test file the check script does not run`);
+
+  return [...unknown, ...unlisted];
+}
+
 // Generated output and installed packages; the walk reads the files themselves, so it also runs in the Stryker
 // sandbox, which holds no .git folder.
 const skippedFolders = new Set(['node_modules', 'out', 'reports', 'samples']);
@@ -193,6 +204,30 @@ test('the red workspace has a test beside every source and no split-checker find
   assert.ok(files.some(({ path }) => path === 'tools/workspace-layout.test.ts'), 'the walk did not reach tools/');
   assert.deepEqual(layoutFindings(files), []);
   assert.deepEqual(mutateScopeFindings(files, readFileSync(join(root, 'stryker.config.ts'), 'utf8')), []);
+});
+
+test('the red workspace check script runs every test file and names no other', () => {
+  const pkg: unknown = JSON.parse(readFileSync(join(sourceRoot, 'package.json'), 'utf8'));
+  const scripts: unknown = typeof pkg === 'object' && pkg !== null ? Reflect.get(pkg, 'scripts') : undefined;
+  const check: unknown = typeof scripts === 'object' && scripts !== null ? Reflect.get(scripts, 'check') : undefined;
+  const root = sourceRoot;
+  const files = [...walk(root, '', false), ...walk(root, 'tools', true), ...['variants', 'treatment'].flatMap((dir) => walk(root, dir, false))];
+
+  assert.equal(typeof check, 'string');
+  assert.deepEqual(checkScriptFindings(files, String(check)), []);
+});
+
+test('a check script token that is no test file, or a test file it does not run, is a finding', () => {
+  const files = [file('a.test.ts'), file('tools/b.test.ts'), file('tools/c.test.ts'), file('tools/c.ts')];
+
+  assert.deepEqual(checkScriptFindings(files, 'tsc && node --test a.test.tstools/b.test.ts gone.test.ts && node tools/c.ts'), [
+    'a.test.tstools/b.test.ts: the check script runs no such test file',
+    'gone.test.ts: the check script runs no such test file',
+    'a.test.ts: a test file the check script does not run',
+    'tools/b.test.ts: a test file the check script does not run',
+    'tools/c.test.ts: a test file the check script does not run',
+  ]);
+  assert.deepEqual(checkScriptFindings(files, 'node --test a.test.ts tools/b.test.ts tools/c.test.ts'), []);
 });
 
 test('every red workspace source is mutated by exactly one src shard of the Workspace mutation workflow', () => {

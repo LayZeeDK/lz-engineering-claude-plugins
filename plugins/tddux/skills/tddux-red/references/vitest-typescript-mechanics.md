@@ -139,8 +139,8 @@ received Y -- is the sharpest form, because it names both what was expected and 
 not-implemented throw, or an error raised inside the test body at the point of use, is a valid but
 blunter red: it is real evidence that the behavior is missing, not a defect in the test setup. A build,
 import, module-resolution or collection failure is different in kind -- it is a prerequisite to clear
-before any red means anything. A false green, as tddux-red's step 5 defines it,
-asserts what the code already does and drives nothing out. A characterization test is never one: it
+before any red means anything. A false green is defined in tddux-red's step 5; it drives nothing out.
+A characterization test is never one: it
 pins existing behavior rather than driving new behavior, so it is a pin and is not required to go red.
 
 Only when the red originates in the code under test does the failing test become a precise target for

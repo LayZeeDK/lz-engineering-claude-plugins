@@ -82,7 +82,7 @@ failing test out: a green bar that hides a failing test says the code works when
 tddux-red's loop this stop ends the loop.
 
 Stop and report instead of acting when no test command can be found; when the new test already
-passes before any change (a false green, for the tddux-red skill); when a test that passed
+passes before any change (a false green, which the tddux-red skill owns); when a test that passed
 before is now failing after an unrelated change (a regression to diagnose, never to pass with a
 special case for its input); when a test other than the new one fails before the change (the
 paragraph above says what the stop sentence names); when two candidates in turn failed, or an undo

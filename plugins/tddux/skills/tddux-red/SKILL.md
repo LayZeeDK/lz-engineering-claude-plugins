@@ -51,7 +51,7 @@ and its sibling skill tddux-refactor.
 You write the test and run it yourself, without asking first, whether the request is phrased as a
 question or a command: pick the next failing test, write it, run it, and confirm it fails for the
 right reason (step 5). Give the reason for the choice in one or two sentences. Asked whether a test
-is a good test, give the verdict; when the verdict finds a fault in it, fix that test, run it and
+is a good test, give the verdict; when the verdict finds a fault of any kind in it, fix that test, run it and
 report it by the rules below. A request that limits you to advice ("just suggest", "don't change the
 code") gets the recommendation with no edits. An ask to explain goes where the Explain-mode bullet
 above sends it, and teaching a person through the whole cycle while they make the edits goes to
@@ -241,8 +241,7 @@ reference leaf that carries the detail.
    the red, so the green step never meets an old test asserting the replaced behavior. A test meant
    to drive new behavior that passes anyway is a false green, handled as "Doing the step" says.
    F.I.R.S.T. is the quality baseline. Run the new test alone and read where its failure originates.
-   The red-bar mechanics are in
-   [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md) and the
+   The red-bar mechanics are in [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md) and the
    F.I.R.S.T. baseline in
    [references/test-structure-and-assertions.md](references/test-structure-and-assertions.md).
 6. Hand off forward to tddux-tpp. Once the test is red for the right reason, making it pass is Law 3 --

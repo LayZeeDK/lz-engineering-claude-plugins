@@ -3,44 +3,84 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-// Single source of truth for fence-aware level-1 heading detection across the checker battery.
-// Returns the level-1 ATX heading lines (`# Heading`) that sit OUTSIDE fenced code blocks. Shared
-// by check-catalog / check-gof / check-kerievsky / check-extra-patterns / check-functional /
-// check-smells (each of which collects a leaf's single H1 to establish its identity) so the
-// fence-tracking rule can never diverge across the checkers. Drop-in for the former fence-blind
-// `lines.filter((l) => /^#\s+\S/.test(l))`.
-//
-// Fence tracking (CommonMark-ish): a fence opens on a line starting with >=3 backticks or >=3 tildes;
-// it closes on a later line with the SAME fence char, a run at least the opening length, and an empty
-// info string. Inside a fence, a column-0 `#` (a bash/yaml/toml comment) is NOT mistaken for a
-// heading. Node builtins only; no deps.
-export const collectH1Lines = (text: string): string[] => {
-  const out: string[] = [];
-  // The opening run of the open fence. Runs repeat one character, so a run contains the opener exactly when it uses
-  // the same character and is at least as long.
-  let fence: string | null = null;
+export interface Fence {
+  // The info string, trimmed.
+  readonly info: string;
+  // The first word of the info string, lowercased; empty when there is no info string.
+  readonly language: string;
+  // Zero-based line numbers of the opening delimiter and of the closing one; a fence left open closes at the line
+  // count.
+  readonly open: number;
+  readonly close: number;
+  readonly body: readonly string[];
+  readonly terminated: boolean;
+}
 
-  for (const line of text.split(/\r?\n/)) {
-    const m = line.match(/^(`{3,}|~{3,})(.*)$/);
-    const run = m?.[1];
-    const info = m?.[2];
+// A fence delimiter, after CommonMark: up to three leading spaces (a tab makes indented code), then three or more
+// backticks or tildes; a line holding a lone carriage return or a line separator is none.
+const fenceRe = /^ {0,3}(`{3,}|~{3,})(?=.*$)/;
 
-    if (run !== undefined && info !== undefined) {
-      if (fence === null) {
-        fence = run;
-      } else if (run.includes(fence) && info.trim() === "") {
-        fence = null;
+interface OpenFence {
+  readonly run: string;
+  readonly info: string;
+  readonly open: number;
+}
+
+interface FenceScan {
+  readonly closed: readonly Fence[];
+  readonly open: OpenFence | null;
+}
+
+function fenceOf(lines: readonly string[], { info, open }: OpenFence, close: number): Fence {
+  return {
+    info,
+    language: info.split(/\s/, 1).join('').toLowerCase(),
+    open,
+    close,
+    body: lines.slice(open + 1, close),
+    terminated: close < lines.length,
+  };
+}
+
+// THE fence reader of the workspace: every fenced code block of a Markdown text, in order. A backtick opener whose
+// info string holds a backtick is not a fence. A fence closes on a run of the opener's character at least as long as
+// the opener's, with nothing but whitespace after it; a fence never closed runs to the end of the text.
+export function fences(markdown: string): Fence[] {
+  const lines = markdown.split(/\r?\n/);
+  const scan = lines.reduce<FenceScan>(
+    ({ closed, open }, line, index) => {
+      const run = fenceRe.exec(line)?.[1];
+
+      if (run === undefined) {
+        return { closed, open };
       }
 
-      continue;
-    }
+      const rest = line.slice(line.indexOf(run) + run.length);
 
-    if (fence === null && /^#\s+\S/.test(line)) {
-      out.push(line);
-    }
-  }
+      if (open === null) {
+        return run.includes('`') && rest.includes('`') ? { closed, open } : { closed, open: { run, info: rest.trim(), open: index } };
+      }
 
-  return out;
+      // A run repeats one character, so it holds the opener's run exactly when it is of that character and as long.
+      return run.includes(open.run) && rest.trim() === '' ? { closed: [...closed, fenceOf(lines, open, index)], open: null } : { closed, open };
+    },
+    { closed: [], open: null },
+  );
+
+  return scan.open === null ? [...scan.closed] : [...scan.closed, fenceOf(lines, scan.open, lines.length)];
+}
+
+// The level-1 ATX heading lines (`# Heading`) outside fenced code blocks, so a `#` comment in a bash or yaml fence is
+// never read as a leaf's name. Every checker takes a leaf's single H1 from here.
+export const collectH1Lines = (text: string): string[] => {
+  const lines = text.split(/\r?\n/);
+  // The lines before each fence's opener, from the line after the fence before it.
+  const { outside, from } = fences(text).reduce<{ readonly outside: readonly string[]; readonly from: number }>(
+    (scan, { open, close }) => ({ outside: [...scan.outside, ...lines.slice(scan.from, open)], from: close + 1 }),
+    { outside: [], from: 0 },
+  );
+
+  return [...outside, ...lines.slice(from)].filter((line) => /^#\s+\S/.test(line));
 };
 
 // Single source of truth for GitHub-flavored heading -> anchor slugs across the checker

@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 
-import { markdownFiles } from './catalog-walk.ts';
+import { fences, markdownFiles } from './catalog-walk.ts';
 
 const erasableCode = 1294;
 
@@ -37,51 +37,14 @@ interface TsFence {
   readonly code: string;
 }
 
-function fenceOf(line: string): { readonly marker: string; readonly rest: string } | undefined {
-  const match = /^\s*(`{3,}|~{3,})/.exec(line);
-
-  if (match === null) {
-    return undefined;
-  }
-
-  return { marker: String(match[1]), rest: line.slice(match[0].length) };
-}
-
-// A fence opens on a run of three or more backticks or tildes at any indentation and closes on a bare run of the same
-// character at least as long; a TypeScript fence left open runs to the end of the file.
+// The TypeScript fences of a Markdown text, as catalog-walk's fence reader finds them; a fence left open runs to the
+// end of the text and is compiled too.
 export function tsFences(markdown: string): TsFence[] {
-  const fences: TsFence[] = [];
-  let open: { readonly marker: string; readonly extension: string | undefined; readonly firstLine: number; readonly body: string[] } | undefined;
+  return fences(markdown).flatMap(({ language, open, body }) => {
+    const extension = fenceExtensions.get(language);
 
-  for (const [index, line] of markdown.split(/\r?\n/).entries()) {
-    const fence = fenceOf(line);
-
-    if (open === undefined) {
-      if (fence !== undefined) {
-        const info = String(/\s*([\w+-]*)/.exec(fence.rest)?.[1]).toLowerCase();
-        open = { marker: fence.marker, extension: fenceExtensions.get(info), firstLine: index + 2, body: [] };
-      }
-
-      continue;
-    }
-
-    // Stryker disable next-line MethodExpression: both markers are runs of one character, so a run that starts with the other also ends with it
-    if (fence !== undefined && fence.marker.startsWith(open.marker) && fence.rest.trim() === '') {
-      if (open.extension !== undefined) {
-        fences.push({ extension: open.extension, firstLine: open.firstLine, code: open.body.join('\n') });
-      }
-
-      open = undefined;
-    } else {
-      open.body.push(line);
-    }
-  }
-
-  if (open?.extension !== undefined) {
-    fences.push({ extension: open.extension, firstLine: open.firstLine, code: open.body.join('\n') });
-  }
-
-  return fences;
+    return extension === undefined ? [] : [{ extension, firstLine: open + 2, code: body.join('\n') }];
+  });
 }
 
 const compilerOptions: ts.CompilerOptions = {

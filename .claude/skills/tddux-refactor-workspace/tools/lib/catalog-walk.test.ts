@@ -9,6 +9,7 @@ import {
   anchorsOf,
   catalogFolders,
   collectH1Lines,
+  fences,
   githubSlug,
   headingAnchors,
   isDir,
@@ -89,6 +90,27 @@ test('a closing run with trailing spaces closes the fence', () => {
 
 test('a run after other text, or before a lone carriage return, opens no fence', () => {
   assert.deepEqual(collectH1Lines(['x ```', '# one', '```\rx', '# two'].join('\n')), ['# one', '# two']);
+});
+
+test('a fence indented by up to three spaces hides its # lines, and the line after it is read again', () => {
+  assert.deepEqual(collectH1Lines(['# first', '   ```', '# inside', '   ```', '# outside'].join('\n')), ['# first', '# outside']);
+});
+
+test('fences gives each fence its info, language, delimiter lines and body, and marks one left open', () => {
+  const markdown = ['```TS ignore', 'a', '```', 'prose', '~~~', 'b', 'c'].join('\n');
+
+  assert.deepEqual(fences(markdown), [
+    { info: 'TS ignore', language: 'ts', open: 0, close: 2, body: ['a'], terminated: true },
+    { info: '', language: '', open: 4, close: 7, body: ['b', 'c'], terminated: false },
+  ]);
+});
+
+test('fences reads no fence from a four-space or tab indent, or from a backtick run whose info holds a backtick', () => {
+  assert.deepEqual(fences(['    ```ts', 'a', '\t```ts', 'b', '``` `x`', 'c'].join('\n')), []);
+});
+
+test('a tilde fence may carry a backtick in its info string', () => {
+  assert.deepEqual(fences(['~~~ `x`', 'a', '~~~'].join('\n')), [{ info: '`x`', language: '`x`', open: 0, close: 2, body: ['a'], terminated: true }]);
 });
 
 test('a ## line, a # without text and a #word are no H1', () => {

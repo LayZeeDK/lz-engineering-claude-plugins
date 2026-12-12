@@ -12,7 +12,8 @@ import { errorMessage, readJson } from './guards.ts';
 import { settleRun, stageDir, type Normalized, type PlannedRun, type RunOutcome, type Trees } from './run-set.ts';
 import { scriptOrBinary, spawnLogged, type Command } from './spawn.ts';
 import { gradeRun, projectFolder, readGraders, runEvidence, type GraderDef } from './grade.ts';
-import { assertBelowRuns, cleanEnv, copyTemplate } from './templates.ts';
+import { assertBelowRuns, copyTemplate } from './run-folders.ts';
+import { cleanEnv } from './templates.ts';
 import {
   limitStopped,
   modelRefusal,

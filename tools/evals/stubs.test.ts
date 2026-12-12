@@ -23,7 +23,7 @@ function pluginArgs(dir: string, ablation = 'none'): string[] {
 }
 
 function firstRun(dir: string, side: 'with' | 'without' = 'with'): ArmRun {
-  const [run] = readJson(`${dir}/raw/plugin-eval.json`, pluginEvalSchema).cases[0].arms[side] ?? [];
+  const [run] = readJson(`${dir}/raw/plugin-eval.json`, pluginEvalSchema).cases[0].arms[side];
 
   if (run === undefined) {
     throw new Error(`${dir}/raw/plugin-eval.json has no ${side} run`);

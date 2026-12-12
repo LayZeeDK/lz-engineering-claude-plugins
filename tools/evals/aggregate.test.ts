@@ -742,6 +742,7 @@ muirTestEach([
   ['a null verdict', { ...validResult, arms: { ...validResult.arms, with: [null] } }, 'arms.with.0 Invalid input: expected object, received null'],
   ['a verdict whose name is no string', { ...validResult, arms: { ...validResult.arms, with: [{ name: 1, passed: true }] } }, 'arms.with.0.name Invalid input: expected string, received number'],
   ['a verdict whose passed is no boolean', { ...validResult, arms: { ...validResult.arms, with: [{ name: 'a', passed: 'yes' }] } }, 'arms.with.0.passed Invalid input: expected boolean, received string'],
+  ['a verdict whose scored is no boolean', { ...validResult, arms: { ...validResult.arms, with: [{ name: 'a', passed: true, scored: 'yes' }] } }, 'arms.with.0.scored Invalid input: expected boolean, received string'],
 ])('readResultFacts refuses %s, naming the field', (_label, value, message) => {
   const file = factsFile(value);
 

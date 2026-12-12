@@ -85,8 +85,8 @@ export interface PlannedRun {
 
 export type RunOutcome = 'done' | 'failed' | 'limit';
 
-// A verdict without `scored`, or with any value but false, counts as scored.
-const graderVerdictSchema = z.object({ name: z.string(), passed: z.boolean(), scored: z.boolean().catch(true) }).readonly();
+// A verdict without `scored` counts as scored.
+const graderVerdictSchema = z.object({ name: z.string(), passed: z.boolean(), scored: z.boolean().default(true) }).readonly();
 
 export type GraderVerdict = z.infer<typeof graderVerdictSchema>;
 

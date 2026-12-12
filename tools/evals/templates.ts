@@ -233,14 +233,21 @@ function arm(dir: string, template: Recipe, toolchain: Toolchain): void {
   }
 }
 
-// One testResults entry of vitest's JSON report; an entry that is not an object reads as its String form.
+// One testResults entry of vitest's JSON report as the file's name, its status and its test count; an entry that is
+// not an object is named by its String form and has no status and no tests.
 const vitestFileSchema = z.union([
-  z.object({
-    name: z.string().optional().catch(undefined),
-    status: z.string().optional().catch(undefined),
-    assertionResults: z.array(z.unknown()).catch([]),
-  }),
-  z.unknown().transform(String),
+  z
+    .object({
+      name: z.string().optional().catch(undefined),
+      status: z.string().optional().catch(undefined),
+      assertionResults: z.array(z.unknown()).catch([]),
+    })
+    .transform(({ name, status, assertionResults }) => ({
+      name: name === undefined ? 'a file with no name' : forwardSlashes(name),
+      status,
+      tests: assertionResults.length,
+    })),
+  z.unknown().transform((entry) => ({ name: String(entry), status: undefined, tests: 0 })),
 ]);
 
 // vitest's JSON report, read leniently: a missing or odd report reads as no failed test and no test results.
@@ -249,7 +256,7 @@ const vitestReportSchema = z
   .catch({ numFailedTests: 0 });
 
 function readReport(report: string): z.infer<typeof vitestReportSchema> {
-  return existsSync(report) ? readJson(report, vitestReportSchema) : parseValue(null, vitestReportSchema, report);
+  return existsSync(report) ? readJson(report, vitestReportSchema) : { numFailedTests: 0 };
 }
 
 // The red spec must fail on an assertion: at least one failed test, and no failed file without tests (which is a
@@ -264,7 +271,7 @@ function proveRed(dir: string, template: Recipe, toolchain: Toolchain): void {
   try {
     const { status } = toolchain.vitest(dir, ['run', template.red.spec, '--reporter=json', `--outputFile=${report}`]);
     const { numFailedTests: failed, testResults } = readReport(report);
-    const broken = testResults?.filter((file) => typeof file !== 'string' && file.status === 'failed' && file.assertionResults.length === 0).length ?? 0;
+    const broken = testResults?.filter((file) => file.status === 'failed' && file.tests === 0).length ?? 0;
 
     if (status === 0 || failed < 1 || broken > 0) {
       throw new Error(`${template.red.spec} is not red on an assertion: exit ${String(status)}, ${String(failed)} failed tests, ${String(broken)} files failed without tests`);
@@ -292,8 +299,8 @@ function proveGreen(dir: string, name: string, template: Recipe, toolchain: Tool
 
     const red = template.red === null ? null : `/${template.red.spec}`;
     const failed = testResults
-      .filter((file) => typeof file === 'string' || file.status !== 'passed')
-      .map((file) => (typeof file === 'string' || file.name === undefined ? String(file) : forwardSlashes(file.name)))
+      .filter((file) => file.status !== 'passed')
+      .map((file) => file.name)
       .filter((file) => red === null || !file.endsWith(red));
 
     if (failed.length > 0) {

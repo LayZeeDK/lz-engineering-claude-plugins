@@ -13,6 +13,7 @@ import {
   copyTraces,
   normalizePluginEval,
   pluginEvalArgs,
+  pluginEvalSchema,
   pluginEvalStartedSchema,
   pluginEvalTarget,
   startPluginEvalRun,
@@ -318,6 +319,24 @@ test('normalizePluginEval gives the reason for each run it refuses', () => {
       'failed: an arm run has no readable graders',
       'done',
       'done',
+    ],
+  );
+});
+
+test('a CLI verdict whose scored is absent or not a boolean counts as scored, and false stays unscored', () => {
+  const graders = [
+    { name: 'absent', passed: true },
+    { name: 'text', passed: true, scored: 'yes' },
+    { name: 'unscored', passed: false, scored: false },
+  ];
+  const json = armsJson([{ ...armRun(null), graders }], []);
+
+  assert.deepEqual(
+    pluginEvalSchema.parse(json).cases[0].arms.with[0]?.graders?.map(({ name, scored }) => [name, scored]),
+    [
+      ['absent', true],
+      ['text', true],
+      ['unscored', false],
     ],
   );
 });

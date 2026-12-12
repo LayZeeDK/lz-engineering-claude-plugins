@@ -737,7 +737,7 @@ test('proving green reports a suite run that wrote no report, and lists every fa
 
   const report = { testResults: [{ status: 'failed' }, 'oops', { name: 'W:\\kata\\test\\a.spec.ts', status: 'passed' }] };
   assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'green', scripted([{ status: 1, report }], [])), {
-    message: 'green is not green: [object Object], oops failed',
+    message: 'green is not green: a file with no name, oops failed',
   });
 });
 

@@ -8,7 +8,7 @@ import { basename, dirname, join } from 'node:path';
 import { z } from 'zod';
 import type { Ablation } from './cases.ts';
 import { jsonLines, readJson } from './guards.ts';
-import { settleRun, verdictListSchema, type Normalized, type PlannedRun, type RunOutcome, type Trees } from './run-set.ts';
+import { settleRun, type Normalized, type PlannedRun, type RunOutcome, type Trees } from './run-set.ts';
 import { scriptOrBinary, spawnLogged, type Command } from './spawn.ts';
 import { caseTarget } from './stage.ts';
 import { limitStopped, modelRefusal, traceLineSchema, traceModels, traceResult } from './trace.ts';
@@ -54,6 +54,8 @@ export interface RunMeta extends Trees {
   readonly binary: string;
 }
 
+const oneRunPerArm = 'plugin-eval.json does not hold one run per arm';
+
 function failed(reason: string): Normalized {
   return { outcome: 'failed', reason };
 }
@@ -63,8 +65,13 @@ function failed(reason: string): Normalized {
 const armRunSchema = z.looseObject({
   error: z.unknown().optional(),
   aborted: z.boolean().catch(false),
-  // A grader without a string name and a boolean passed leaves the run without readable graders.
-  graders: verdictListSchema.nullable().catch(null),
+  // A grader without a string name and a boolean passed leaves the run without readable graders; one whose `scored`
+  // is absent or not a boolean counts as scored.
+  graders: z
+    .array(z.object({ name: z.string(), passed: z.boolean(), scored: z.boolean().catch(true) }).readonly())
+    .readonly()
+    .nullable()
+    .catch(null),
   turns: countOrZero,
   costUsd: countOrZero,
   judgeCostUsd: countOrZero,
@@ -73,12 +80,11 @@ const armRunSchema = z.looseObject({
 
 export type ArmRun = z.infer<typeof armRunSchema>;
 
-// An arm's runs; absent or null is none, and anything but a list of objects reads as null.
+// An arm's runs; absent or null is none, and anything but a list of objects fails the parse.
 const armRunsSchema = z
   .array(armRunSchema)
   .nullish()
-  .transform((runs): ArmRun[] | null => runs ?? [])
-  .catch(null);
+  .transform((runs): ArmRun[] => runs ?? []);
 
 // The `--json` output of `claude plugin eval`. A parse that fails anywhere but under cases fails the version.
 export const pluginEvalSchema = z.object({
@@ -99,7 +105,14 @@ export function normalizePluginEval(json: unknown, traces: Traces, run: PlannedR
   const notTheCase = `plugin-eval.json does not hold exactly the case ${run.caseInfo.name}`;
 
   if (!parsed.success) {
-    return failed(parsed.error.issues[0]?.path[0] === 'cases' ? notTheCase : 'plugin-eval.json is missing or not schemaVersion 1');
+    const path = parsed.error.issues[0]?.path ?? [];
+
+    // Only an arm that is not a list of runs fails below cases.0.arms; every field of a run reads leniently.
+    if (path.length > 3) {
+      return failed(oneRunPerArm);
+    }
+
+    return failed(path[0] === 'cases' ? notTheCase : 'plugin-eval.json is missing or not schemaVersion 1');
   }
 
   const {
@@ -113,11 +126,11 @@ export function normalizePluginEval(json: unknown, traces: Traces, run: PlannedR
   const { with: withRuns, without: withoutRuns } = only.arms;
   const ablated = run.suite.ablation === 'with-without';
 
-  const armRun = withRuns?.[0];
-  const baselineRun = withoutRuns?.[0];
+  const armRun = withRuns[0];
+  const baselineRun = withoutRuns[0];
 
-  if (armRun === undefined || withRuns?.length !== 1 || withoutRuns?.length !== (ablated ? 1 : 0)) {
-    return failed('plugin-eval.json does not hold one run per arm');
+  if (armRun === undefined || withRuns.length !== 1 || withoutRuns.length !== (ablated ? 1 : 0)) {
+    return failed(oneRunPerArm);
   }
 
   const sideRuns = [armRun, ...(baselineRun === undefined ? [] : [baselineRun])];

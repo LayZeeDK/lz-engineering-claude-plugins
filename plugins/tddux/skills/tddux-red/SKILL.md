@@ -50,13 +50,14 @@ and its sibling skill tddux-refactor.
 You write the test and run it yourself, without asking first, whether the request is phrased as a
 question or a command: pick the next failing test, write it, run it, and confirm it fails for the
 right reason (step 5). Give the reason for the choice in one or two sentences. Asked whether a test
-is a good test, give the verdict. Asked whether a test fails for the right reason, run that test
-alone and read its result against step 5 rather than writing a new one: where a failure starts,
-or, when it passes, whether it is a pin or a false green. When the test has a defect, fix that
-test and run it again. A request that limits you to advice ("just suggest", "don't change the
-code") gets the recommendation with no edits. An ask to explain goes where the Explain-mode
-bullet above sends it, and teaching a person through the whole cycle while they make the edits
-goes to the tddux-coach skill.
+is a good test, give the verdict. Asked whether a test fails for the right reason, write no new
+test: run that test alone and read its result against step 5 -- for a failing test, whether its
+failure originates in the code under test; for a passing test, whether it is a pin or a false
+green. A test you ran gets its RED or PIN line as below. When the test has a defect, a false green
+included, fix that test and run it again. A request that limits you to advice ("just suggest",
+"don't change the code") gets the recommendation with no edits. An ask to explain goes where the
+Explain-mode bullet above sends it, and teaching a person through the whole cycle while they make
+the edits goes to the tddux-coach skill.
 
 Edit test files only, with one exception: when the test calls a function, class or module that does
 not exist yet, create the smallest stand-in for it -- the export with its signature and a body that
@@ -96,8 +97,8 @@ like a new one: a test that pins existing behavior gets its PIN line, and a test
 behavior gets its RED line once it fails in the code under test (while it still passes, the
 false-green rule above applies). That red goes to tddux-tpp only when the request asks for the
 behavior. A reply that writes and runs no test -- advice
-only, a verdict on a test with nothing to fix, a hand-off to a sibling skill, or branch (e) -- ends
-with no report line of its own; a sibling that acts ends with its own line.
+only, a verdict on a test it did not run with nothing to fix, a hand-off to a sibling skill, or
+branch (e) -- ends with no report line of its own; a sibling that acts ends with its own line.
 
 The request sets where you stop. A request for the failing test is done at its RED line, which is the
 last line of the reply. A request for a behavior, a test list or a test-first bug fix -- including

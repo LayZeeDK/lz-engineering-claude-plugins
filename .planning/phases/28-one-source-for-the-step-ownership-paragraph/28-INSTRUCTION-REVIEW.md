@@ -53,6 +53,20 @@ Routing of all target asks and their tidy neighbours checked correct; branch (a)
 | IR-26 | cosmetic | "whether this test fails" sits under the lead "Asking which test to write next" | Not fixed: lead-in lines are anchored |
 | IR-27 | cosmetic | The laws copy omits "(each such test is a pin)" | Not fixed: meaning unchanged |
 
+## Round 4 (plugin-dev:skill-reviewer on Claude's IR-22/IR-23 edit)
+
+Verdict: nothing above minor; the two paragraphs and the RED, PIN, false-green and fixed-after-verdict rules agree.
+
+| Id | Severity | Finding | Disposition |
+|----|----------|---------|-------------|
+| IR-28 | minor | The report-line sentence came before the fix sentence, inviting a line after the first run of a defective test | Fixed by Claude: the fix sentence comes first; the test ends with its RED or PIN line "from its last run" |
+| IR-29 | minor | An advice-only right-reason ask that finds a false green has no stated line | Recorded: edge case, not a contradiction; milestone round |
+| IR-30 | minor | A wrong-reason failure that cannot be cleared from the test file has no stop route | Recorded: outside RED-01's intent; milestone round |
+| IR-31 | cosmetic | Short leftover lines at 80, 83, 99 | Not fixed: those short lines sit before anchored lines |
+
+The review loop stops here: round 4 found nothing above minor, and the remaining items are edge cases outside the
+phase.
+
 ## Recorded, not fixed in this phase
 
 | Id | Source | Finding | Why not now |

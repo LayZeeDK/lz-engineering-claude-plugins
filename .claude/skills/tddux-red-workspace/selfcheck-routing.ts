@@ -38,7 +38,8 @@ import { isMain } from '../../../tools/evals/is-main.ts';
 import { extractDestination } from './tools/grading/extract.ts';
 import { type CorpusCase, expectedLabelFor, loadCorpus } from './tools/grading/grade.ts';
 import { errorMessage, isRecord, readJson } from './tools/lib/guards.ts';
-import { skillNames, skillRels, sourceDir, variantDest, variants } from './variants/build-variants.ts';
+import { sourceDir } from './tools/plugin-tree.ts';
+import { skillNames, skillRels, variantDest, variants } from './variants/build-variants.ts';
 
 const here = import.meta.dirname;
 // tddux-red-workspace -> skills -> .claude -> repo root

@@ -23,16 +23,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { isMain } from '../../../../tools/evals/is-main.ts';
+import { declaredDeltas, fail, freshCopy, hashFile, hashTree, pluginName, repoRoot, runBuilder, sourceDir, untouchedLine } from '../tools/plugin-tree.ts';
 
 const here = import.meta.dirname;
-// variants -> tddux-red-workspace -> skills -> .claude -> repo root
-export const repoRoot = path.resolve(here, '../../../..');
-export const sourceDir = path.join(repoRoot, 'plugins', 'tddux');
-
 const artifactName = 'rgr-routing.md';
 const artifactSrc = path.join(here, artifactName);
 export const artifactRel = path.join('references', artifactName);
-export const manifestRel = path.join('.claude-plugin', 'plugin.json');
 
 // The three shipped skills, in a fixed order so every report reads the same way twice.
 export const skillNames = ['tddux-red', 'tddux-tpp', 'tddux-refactor'] as const;
@@ -206,37 +202,6 @@ export const variants: readonly Variant[] = [
     expectedDeltas,
   },
 ];
-
-// An assert failure. Thrown, so an importer is never ended by a builder function; the entry prints it and exits 1.
-export class BuildFailure extends Error {}
-
-function fail(message: string): never {
-  throw new BuildFailure(message);
-}
-
-function hashFile(file: string): string {
-  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-}
-
-// relative path -> content hash, for every file at any depth.
-export function hashTree(root: string): Map<string, string> {
-  const out = new Map<string, string>();
-  const walk = (dir: string): void => {
-    fs.readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
-      const full = path.join(dir, entry.name);
-
-      if (entry.isDirectory()) {
-        walk(full);
-      } else if (entry.isFile()) {
-        out.set(path.relative(root, full), hashFile(full));
-      }
-    });
-  };
-
-  walk(root);
-
-  return out;
-}
 
 // sha256 of the leading YAML frontmatter block, delimiters included: a body edit is invisible to it and a
 // description edit is not.
@@ -420,78 +385,19 @@ function applyTransform(variant: Variant, transform: Transform, dest: string): v
 
 // Builds one variant tree from `source` into root/out/<outName>; main passes the shipped tree and the repo root.
 export function buildVariant(variant: Variant, source: string, before: ReadonlyMap<string, string>, root: string): void {
-  // Asserted before anything is deleted.
-  const dest = path.resolve(path.join(root, 'out', variant.outName));
+  const dest = freshCopy(source, root, variant.outName);
 
-  if (dest !== root && !dest.startsWith(root + path.sep)) {
-    fail(`destination ${dest} is outside the repo root ${root}; refusing to delete anything`);
-  }
-
-  // A resolved path ends in outName only when outName is one plain folder name, which puts dest in root/out.
-  if (path.basename(dest) !== variant.outName) {
-    fail(`destination ${dest} does not end in out/${variant.outName}; refusing to delete anything`);
-  }
-
-  fs.rmSync(dest, { recursive: true, force: true });
-  fs.cpSync(source, dest, { recursive: true });
   variant.transforms.forEach((transform) => applyTransform(variant, transform, dest));
 
-  const manifestPath = path.join(dest, manifestRel);
-
-  if (!fs.existsSync(manifestPath)) {
-    fail(`${variant.id}: generated tree has no ${manifestRel}; --plugin-dir would not load it`);
-  }
-
-  // Object() boxes null and every other JSON primitive, and none of them has a `name`, so those read as undefined.
-  const name: unknown = Reflect.get(Object(JSON.parse(fs.readFileSync(manifestPath, 'utf8'))), 'name');
-
-  if (name !== 'tddux') {
-    fail(
-      `${variant.id}: generated manifest name is ${JSON.stringify(name)}, expected "tddux". Any other name ` +
-        'breaks the plugin-root variable and the skill namespace, turning this arm into a second baseline.',
-    );
-  }
-
-  const after = hashTree(dest);
-  const deltas = [
-    ...[...after].flatMap(([rel, hash]) => {
-      if (!before.has(rel)) {
-        return [`added   ${rel}`];
-      }
-
-      return before.get(rel) === hash ? [] : [`edited  ${rel}`];
-    }),
-    ...[...before.keys()].filter((rel) => !after.has(rel)).map((rel) => `removed ${rel}`),
-  ];
-  const expected = [...variant.expectedDeltas].sort();
-  const sorted = [...deltas].sort();
-
-  if (sorted.join('|') !== expected.join('|')) {
-    fail(`${variant.id}: expected exactly ${expected.length} delta(s) (${expected.join(', ')}), got ${deltas.length}:\n  ` + deltas.join('\n  '));
-  }
+  const name = pluginName(variant.id, dest, 'the plugin-root variable and the skill namespace');
+  const { deltas } = declaredDeltas(variant.id, dest, before, variant.expectedDeltas);
 
   console.log(`[OK] ${variant.id} tree built at ${path.relative(root, dest)} -- lever: ${variant.lever} (plugin name: ${name})`);
-  sorted.forEach((delta) => console.log(`[OK] ${variant.id} delta: ${delta}`));
+  deltas.forEach((delta) => console.log(`[OK] ${variant.id} delta: ${delta}`));
 }
 
 // An arm id and the root of its plugin tree.
 export type Tree = readonly [string, string];
-
-// The shipped tree is the baseline arm and the transform input: a mutated source would corrupt every comparison.
-export function untouchedLine(source: string, before: ReadonlyMap<string, string>, root: string): string {
-  const afterSource = hashTree(source);
-  const moved = [...before.keys()].filter((rel) => afterSource.get(rel) !== before.get(rel));
-  const appeared = [...afterSource.keys()].filter((rel) => !before.has(rel));
-
-  if (moved.length > 0 || appeared.length > 0) {
-    fail(
-      `the shipped tree was MUTATED by the build: ${moved.length} changed/removed, ${appeared.length} added:\n  ` +
-        [...moved, ...appeared].join('\n  '),
-    );
-  }
-
-  return `[OK] source tree ${path.relative(root, source)} UNTOUCHED: ${before.size} files hashed before and after, all identical`;
-}
 
 // Per SKILL.md, so a variant that changed one file cannot hide behind another file's difference.
 export function distinctLine(trees: readonly Tree[]): string {
@@ -587,15 +493,5 @@ export function main(): void {
 }
 
 if (isMain(import.meta.main, import.meta.filename)) {
-  try {
-    main();
-  } catch (error) {
-    if (error instanceof BuildFailure) {
-      console.error(`[FAIL] ${error.message}`);
-      process.exitCode = 1;
-    } else {
-      console.error(`[ERROR] ${error instanceof Error ? error.message : String(error)}`);
-      process.exitCode = 2;
-    }
-  }
+  runBuilder(main);
 }

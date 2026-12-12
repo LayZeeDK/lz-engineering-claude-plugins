@@ -8,7 +8,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
 
-import { artifactRel, hashTree, skillRels, sourceDir, variantDest, variants } from '../variants/build-variants.ts';
+import { artifactRel, skillRels, variantDest, variants } from '../variants/build-variants.ts';
+import { hashTree, sourceDir } from './plugin-tree.ts';
 import { isMain } from '../../../../tools/evals/is-main.ts';
 import { isRecord } from './lib/guards.ts';
 import { keysOnTestState } from './lib/routing/vocabulary.ts';

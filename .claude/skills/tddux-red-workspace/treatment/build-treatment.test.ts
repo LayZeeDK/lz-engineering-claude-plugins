@@ -1,20 +1,17 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
+import { hashTree, manifestRel } from '../tools/plugin-tree.ts';
 import {
   buildVariant,
   distinctArmsLine,
-  hashTree,
-  manifestRel,
-  repoRoot,
   skillRel,
   smuggledTokens,
-  sourceDir,
   taxonomyBodyLines,
   taxonomyTokens,
   type TreatmentVariant,
@@ -44,6 +41,8 @@ function copyRepo() {
 
   cpSync(join(workspace, 'treatment', 'build-treatment.ts'), script);
   cpSync(artifact, join(copyWorkspace, 'treatment', 'test-double-taxonomy.md'));
+  cpSync(join(workspace, 'tools', 'plugin-tree.ts'), join(copyWorkspace, 'tools', 'plugin-tree.ts'));
+  cpSync(join(workspace, 'tools', 'lib', 'guards.ts'), join(copyWorkspace, 'tools', 'lib', 'guards.ts'));
   cpSync(join(realRepo, 'tools', 'evals', 'is-main.ts'), join(dir, 'tools', 'evals', 'is-main.ts'));
   writeFileSync(join(dir, 'tools', 'evals', 'package.json'), '{"type":"module"}\n');
   cpSync(join(realRepo, 'plugins', 'tddux'), join(dir, 'plugins', 'tddux'), { recursive: true });
@@ -131,11 +130,8 @@ function buildFailure(variant: TreatmentVariant, from: string, before: ReadonlyM
   return 'built';
 }
 
-test('the paths climb four folders to the repo root', () => {
-  assert.deepEqual(
-    [repoRoot, sourceDir, skillRel, manifestRel],
-    [resolve(realRepo), join(resolve(realRepo), 'plugins', 'tddux'), join('skills', 'tddux-red', 'SKILL.md'), join('.claude-plugin', 'plugin.json')],
-  );
+test('the edited skill is tddux-red', () => {
+  assert.equal(skillRel, join('skills', 'tddux-red', 'SKILL.md'));
 });
 
 test('smuggledTokens finds taxonomy tokens in a block, whatever their case, and nothing in a clean one', () => {
@@ -180,16 +176,6 @@ test('the passive lever carries the taxonomy and the active one carries none of 
   );
   assert.notDeepEqual(smuggledTokens(treatment?.lines ?? []), []);
   assert.deepEqual(smuggledTokens(forcing?.lines ?? ['Test Stub']), []);
-});
-
-test('hashTree maps every file at any depth to a hash, by path relative to the root, and skips links', () => {
-  const dir = mkdtempSync(join(root, 'tree-'));
-
-  put(join(dir, 'a.md'), 'a');
-  put(join(dir, 'b', 'c.md'), 'c');
-  symlinkSync(join(dir, 'b'), join(dir, 'link'), 'junction');
-
-  assert.deepEqual([...hashTree(dir).keys()].sort(), ['a.md', join('b', 'c.md')]);
 });
 
 test('buildVariant copies the source and inserts the lines right before the anchor line, replacing an old build', () => {
@@ -323,7 +309,7 @@ test('the builder writes both lever trees, each the shipped tree with one SKILL.
       `[OK] forcing tree built at ${join('out', 'tddux-forcing')} -- lever: ACTIVE (always-active enumerate-then-decide step) (plugin name: tddux)`,
       `[OK] forcing delta: edited  ${skillRel}`,
       `[OK] all three arms carry a DISTINCT ${skillRel} (baseline, treatment, forcing pairwise different)`,
-      `[OK] source tree ${join('plugins', 'tddux')} untouched: ${String(shippedFiles.length)} files read, 0 written`,
+      `[OK] source tree ${join('plugins', 'tddux')} UNTOUCHED: ${String(shippedFiles.length)} files hashed before and after, all identical`,
       '',
     ].join('\n'),
     stderr: '',

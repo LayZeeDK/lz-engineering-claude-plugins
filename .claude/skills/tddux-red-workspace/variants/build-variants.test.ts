@@ -1,31 +1,26 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
+import { BuildFailure, hashTree, manifestRel } from '../tools/plugin-tree.ts';
 import {
   artifactRel,
-  BuildFailure,
   buildVariant,
   distinctLine,
   expectedDeltas,
   frontmatterHash,
   frontmatterLines,
-  hashTree,
-  manifestRel,
-  repoRoot,
   sharedTableLine,
   skillNames,
   skillRels,
-  sourceDir,
   stagingLine,
   type Transform,
   type Tree,
-  untouchedLine,
   type Variant,
   variantDest,
   variants,
@@ -48,7 +43,7 @@ function put(file: string, text: string): string {
   return file;
 }
 
-// A repo copy at the depth the builder climbs: the builder, its routing table and the module it imports, plus the real
+// A repo copy at the depth the builder climbs: the builder, its routing table and the modules it imports, plus the real
 // shipped plugin tree.
 function copyRepo() {
   const dir = mkdtempSync(join(root, 'repo-'));
@@ -57,6 +52,8 @@ function copyRepo() {
 
   cpSync(join(workspace, 'variants', 'build-variants.ts'), script);
   cpSync(join(workspace, 'variants', 'rgr-routing.md'), join(copyWorkspace, 'variants', 'rgr-routing.md'));
+  cpSync(join(workspace, 'tools', 'plugin-tree.ts'), join(copyWorkspace, 'tools', 'plugin-tree.ts'));
+  cpSync(join(workspace, 'tools', 'lib', 'guards.ts'), join(copyWorkspace, 'tools', 'lib', 'guards.ts'));
   cpSync(join(realRepo, 'tools', 'evals', 'is-main.ts'), join(dir, 'tools', 'evals', 'is-main.ts'));
   writeFileSync(join(dir, 'tools', 'evals', 'package.json'), '{"type":"module"}\n');
   cpSync(join(realRepo, 'plugins', 'tddux'), join(dir, 'plugins', 'tddux'), { recursive: true });
@@ -226,11 +223,8 @@ function skillTree(texts: readonly [string, string, string], table?: string): st
   return dir;
 }
 
-test('the paths climb four folders to the repo root, and a destination sits under out/', () => {
-  assert.equal(repoRoot, resolve(realRepo));
-  assert.equal(sourceDir, join(resolve(realRepo), 'plugins', 'tddux'));
-  assert.equal(variantDest('tddux-variant-b'), join(resolve(realRepo), 'out', 'tddux-variant-b'));
-  assert.deepEqual([artifactRel, manifestRel], [join('references', 'rgr-routing.md'), join('.claude-plugin', 'plugin.json')]);
+test('a destination sits under out/ at the repo root, and the artifact under references/', () => {
+  assert.deepEqual([variantDest('tddux-variant-b'), artifactRel], [join(resolve(realRepo), 'out', 'tddux-variant-b'), join('references', 'rgr-routing.md')]);
 });
 
 test('the declared deltas, skills and variants', () => {
@@ -272,23 +266,6 @@ test('frontmatterHash hashes the leading frontmatter block only and refuses a fi
     message: `${open}: no leading '---' frontmatter delimiter, so the description block cannot be extracted`,
   });
   assert.throws(() => frontmatterHash(unclosed), (error: unknown) => error instanceof BuildFailure && error.message.endsWith("is never closed by a second '---', so the description block cannot be extracted"));
-});
-
-test('hashTree maps every file at any depth to its sha256, by path relative to the root', () => {
-  const dir = mkdtempSync(join(root, 'tree-'));
-
-  put(join(dir, 'a.md'), 'a');
-  put(join(dir, 'b', 'c', 'd.md'), 'd');
-  mkdirSync(join(dir, 'empty'));
-  symlinkSync(join(dir, 'b'), join(dir, 'link'), 'junction');
-
-  assert.deepEqual(
-    hashTree(dir),
-    new Map([
-      ['a.md', sha256('a')],
-      [join('b', 'c', 'd.md'), sha256('d')],
-    ]),
-  );
 });
 
 test('importing the builder builds nothing and prints nothing', () => {
@@ -491,30 +468,6 @@ test('buildVariant fails closed on a missing manifest or a manifest without the 
   assert.equal(
     attempt(variant([]), source(undefined, 'null\n')).outcome,
     'v: generated manifest name is undefined, expected "tddux". Any other name breaks the plugin-root variable and the skill namespace, turning this arm into a second baseline.',
-  );
-});
-
-test('untouchedLine reports the hashed source, and every changed, removed or added file', () => {
-  const from = source();
-  const parent = dirname(from);
-
-  put(join(from, 'new.md'), 'new\n');
-
-  const shipped = hashTree(from);
-  const mutated = (before: ReadonlyMap<string, string>) => {
-    try {
-      return untouchedLine(from, before, parent);
-    } catch (error) {
-      return error instanceof BuildFailure ? error.message : String(error);
-    }
-  };
-
-  assert.equal(mutated(shipped), `[OK] source tree ${basename(from)} UNTOUCHED: 3 files hashed before and after, all identical`);
-  assert.equal(mutated(new Map([...shipped, ['a.md', 'x']])), 'the shipped tree was MUTATED by the build: 1 changed/removed, 0 added:\n  a.md');
-  assert.equal(mutated(new Map([...shipped].filter(([rel]) => rel !== 'new.md'))), 'the shipped tree was MUTATED by the build: 0 changed/removed, 1 added:\n  new.md');
-  assert.equal(
-    mutated(new Map([['gone.md', 'x'], ['a.md', 'x'], [manifestRel, shipped.get(manifestRel) ?? '']])),
-    'the shipped tree was MUTATED by the build: 2 changed/removed, 1 added:\n  gone.md\n  a.md\n  new.md',
   );
 });
 

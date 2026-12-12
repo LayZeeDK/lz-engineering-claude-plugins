@@ -337,8 +337,6 @@ test('checkVariants reports a variant tree that is missing the routing table', (
   assert.match(problems[0] ?? '', /v1.*references\/table\.md.*missing/);
 });
 
-const realBuilder = pathToFileURL(join(import.meta.dirname, '..', 'variants', 'build-variants.ts')).href;
-
 // What the stand-in builder writes into each variant tree when it runs: one added line per SKILL.md.
 const writeTrees = [
   'for (const variant of variants) {',
@@ -355,8 +353,6 @@ const writeTrees = [
 // does when run as the entry.
 function standInBuilder(dir: string, build: string): string {
   const values = {
-    hashTree: 'realHashTree',
-    sourceDir: JSON.stringify(join(dir, 'source')),
     variants: "[{ id: 'v1', outName: 'one' }, { id: 'v2', outName: 'two' }]",
     skillRels: "{ a: 'skills/a/SKILL.md' }",
     artifactRel: "'references/table.md'",
@@ -366,7 +362,6 @@ function standInBuilder(dir: string, build: string): string {
   return [
     "import { mkdirSync, writeFileSync } from 'node:fs';",
     "import { dirname, join } from 'node:path';",
-    `import { hashTree as realHashTree } from ${JSON.stringify(realBuilder)};`,
     ...Object.entries(values).map(([name, value]) => `export const ${name} = ${value};`),
     'if (import.meta.main) {',
     build,
@@ -383,11 +378,12 @@ function copyTree(options: { build?: string } = {}) {
 
   cpSync(join(import.meta.dirname, 'lib'), join(workspace, 'tools', 'lib'), { recursive: true });
   cpSync(join(import.meta.dirname, 'check-variants.ts'), script);
+  cpSync(join(import.meta.dirname, 'plugin-tree.ts'), join(workspace, 'tools', 'plugin-tree.ts'));
   cpSync(join(import.meta.dirname, '..', '..', '..', '..', 'tools', 'evals', 'is-main.ts'), join(dir, 'tools', 'evals', 'is-main.ts'));
   put(join(dir, 'tools', 'evals', 'package.json'), '{"type":"module"}\n');
   put(join(workspace, 'variants', 'build-variants.ts'), standInBuilder(dir, options.build ?? writeTrees));
   put(join(workspace, 'variants', 'rgr-routing.md'), '# table\n');
-  put(join(dir, 'source', 'skills', 'a', 'SKILL.md'), 'shared\nold a\n');
+  put(join(dir, 'plugins', 'tddux', 'skills', 'a', 'SKILL.md'), 'shared\nold a\n');
 
   return {
     dir,
@@ -457,7 +453,7 @@ test('the command line prints the stale line and exits 1 when the source changes
   const copy = copyTree();
 
   copy.run('build');
-  put(join(copy.dir, 'source', 'skills', 'a', 'SKILL.md'), 'shared\nold A\n');
+  put(join(copy.dir, 'plugins', 'tddux', 'skills', 'a', 'SKILL.md'), 'shared\nold A\n');
 
   const { status, stdout } = copy.run();
 

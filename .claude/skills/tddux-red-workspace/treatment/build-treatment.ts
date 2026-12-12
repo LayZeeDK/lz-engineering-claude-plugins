@@ -19,21 +19,16 @@
 //   node .claude/skills/tddux-red-workspace/treatment/build-treatment.ts
 //
 // Exit: 0 on success, 1 on an assert failure, 2 on an IO error.
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
 import { isMain } from '../../../../tools/evals/is-main.ts';
+import { declaredDeltas, fail, freshCopy, hashTree, pluginName, repoRoot, runBuilder, sourceDir, untouchedLine } from '../tools/plugin-tree.ts';
 
 const here = import.meta.dirname;
-// treatment -> tddux-red-workspace -> skills -> .claude -> repo root
-export const repoRoot = path.resolve(here, '../../../..');
-export const sourceDir = path.join(repoRoot, 'plugins', 'tddux');
-
 const artifactName = 'test-double-taxonomy.md';
 const artifactSrc = path.join(here, artifactName);
 export const skillRel = path.join('skills', 'tddux-red', 'SKILL.md');
-export const manifestRel = path.join('.claude-plugin', 'plugin.json');
 
 // The passive lever is inlined rather than cited: when the artifact shipped in references/ and was cited from the
 // reference list, zero of six runs opened it, so the dose was zero and the arm measured retrieval. It goes right
@@ -79,13 +74,6 @@ export interface TreatmentVariant {
   readonly lines: readonly string[];
   readonly marker: string;
   readonly expectedDeltas: readonly string[];
-}
-
-// An assert failure. Thrown, so an importer is never ended by a builder function; the entry prints it and exits 1.
-export class BuildFailure extends Error {}
-
-function fail(message: string): never {
-  throw new BuildFailure(message);
 }
 
 // The artifact body with its dev-time header (an H1 and two workspace notes that would tell a model under test it is
@@ -149,45 +137,8 @@ export function smuggledTokens(lines: readonly string[]): string[] {
   return taxonomyTokens.filter((token) => block.includes(token.toLowerCase()));
 }
 
-function hashFile(file: string): string {
-  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-}
-
-// relative path -> content hash, for every file at any depth.
-export function hashTree(root: string): Map<string, string> {
-  const out = new Map<string, string>();
-  const walk = (dir: string): void => {
-    fs.readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
-      const full = path.join(dir, entry.name);
-
-      if (entry.isDirectory()) {
-        walk(full);
-      } else if (entry.isFile()) {
-        out.set(path.relative(root, full), hashFile(full));
-      }
-    });
-  };
-
-  walk(root);
-
-  return out;
-}
-
 // Builds one lever tree from `source` into root/out/<outName>; main passes the shipped tree and the repo root.
 export function buildVariant(variant: TreatmentVariant, source: string, before: ReadonlyMap<string, string>, root: string): void {
-  // Hardcoded with no environment override, and checked before anything is deleted: the first thing done to this
-  // path is a recursive delete. The runner's tree folders are fixed to the same paths.
-  const dest = path.resolve(path.join(root, 'out', variant.outName));
-
-  if (dest !== root && !dest.startsWith(root + path.sep)) {
-    fail(`destination ${dest} is outside the repo root ${root}; refusing to delete anything`);
-  }
-
-  // A resolved path ends in outName only when outName is one plain folder name, which puts dest in root/out.
-  if (path.basename(dest) !== variant.outName) {
-    fail(`destination ${dest} does not end in out/${variant.outName}; refusing to delete anything`);
-  }
-
   // Only the passive lever may carry taxonomy content; otherwise the active arm is the treatment arm in disguise.
   if (variant.activeLever) {
     const smuggled = smuggledTokens(variant.lines);
@@ -201,9 +152,7 @@ export function buildVariant(variant: TreatmentVariant, source: string, before: 
     }
   }
 
-  fs.rmSync(dest, { recursive: true, force: true });
-  fs.cpSync(source, dest, { recursive: true });
-
+  const dest = freshCopy(source, root, variant.outName);
   const skillPath = path.join(dest, skillRel);
 
   if (!fs.existsSync(skillPath)) {
@@ -223,44 +172,14 @@ export function buildVariant(variant: TreatmentVariant, source: string, before: 
 
   fs.writeFileSync(skillPath, [...skillLines.slice(0, insertAt), ...variant.lines, ...skillLines.slice(insertAt)].join('\n'));
 
-  const manifestPath = path.join(dest, manifestRel);
-
-  if (!fs.existsSync(manifestPath)) {
-    fail(`${variant.id}: generated tree has no ${manifestRel}; --plugin-dir would not load it`);
-  }
-
-  // Object() boxes null and every other JSON primitive, and none of them has a `name`, so those read as undefined.
-  const name: unknown = Reflect.get(Object(JSON.parse(fs.readFileSync(manifestPath, 'utf8'))), 'name');
-
-  if (name !== 'tddux') {
-    fail(
-      `${variant.id}: generated manifest name is ${JSON.stringify(name)}, expected "tddux". Any other name ` +
-        'breaks the forced slash command and the plugin-root variable, turning this arm into a second baseline.',
-    );
-  }
-
+  const name = pluginName(variant.id, dest, 'the forced slash command and the plugin-root variable');
   const markerCount = fs.readFileSync(skillPath, 'utf8').split(variant.marker).length - 1;
 
   if (markerCount !== 1) {
     fail(`${variant.id}: the inserted marker occurs ${markerCount} time(s) in the generated ${skillRel}, expected exactly 1`);
   }
 
-  const after = hashTree(dest);
-  const deltas = [
-    ...[...after].flatMap(([rel, hash]) => {
-      if (!before.has(rel)) {
-        return [`added   ${rel}`];
-      }
-
-      return before.get(rel) === hash ? [] : [`edited  ${rel}`];
-    }),
-    ...[...before.keys()].filter((rel) => !after.has(rel)).map((rel) => `removed ${rel}`),
-  ];
-  const expected = [...variant.expectedDeltas].sort();
-
-  if ([...deltas].sort().join('|') !== expected.join('|')) {
-    fail(`${variant.id}: expected exactly ${expected.length} delta(s) (${expected.join(', ')}), got ${deltas.length}:\n  ` + deltas.join('\n  '));
-  }
+  const { after, deltas } = declaredDeltas(variant.id, dest, before, variant.expectedDeltas);
 
   // The active arm carries no copy of the artifact under any name; stated directly rather than read off the deltas.
   if (variant.activeLever) {
@@ -310,19 +229,9 @@ export function main(): void {
       fs.readFileSync(path.join(sourceDir, skillRel), 'utf8'),
     ),
   );
-  console.log(`[OK] source tree ${path.relative(root, sourceDir)} untouched: ${before.size} files read, 0 written`);
+  console.log(untouchedLine(sourceDir, before, root));
 }
 
 if (isMain(import.meta.main, import.meta.filename)) {
-  try {
-    main();
-  } catch (error) {
-    if (error instanceof BuildFailure) {
-      console.error(`[FAIL] ${error.message}`);
-      process.exitCode = 1;
-    } else {
-      console.error(`[ERROR] ${error instanceof Error ? error.message : String(error)}`);
-      process.exitCode = 2;
-    }
-  }
+  runBuilder(main);
 }

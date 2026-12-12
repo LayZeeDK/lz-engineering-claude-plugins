@@ -1,0 +1,42 @@
+---
+phase: 28-one-source-for-the-step-ownership-paragraph
+reviewed: 2026-12-12
+range: f3796b70..1776d1ed
+round: 1
+reviewers:
+  - plugin-dev:skill-reviewer
+  - thermos:thermo-nuclear-reviewer
+  - thermos:thermo-nuclear-code-quality-reviewer
+status: fixes_pending
+---
+
+# Phase 28 instruction-file review (D-07), round 1
+
+Three reviewers, neutral briefs, no prior findings given. Raw reports are in the session scratchpad
+(p28-review-skill.md, p28-thermos-bug.md, p28-thermos-quality.md). No blocker; no High finding. Triage is Claude's.
+
+## Fix in this phase
+
+| Id | Source | Finding | Fix |
+|----|--------|---------|-----|
+| IR-01 | skill 1, bug L2 | "how to structure this test" in branch (a) can capture "restructure this test" (a test tidy, branch (d)); (a) is first-match, and `structure this test` is a substring of `restructure this test` | Narrow the clause to the test being written, in the description's own terms (arrange-act-assert or given-when-then), with a token that is not a substring of a tidy ask; update the c12 corpus token, the drift class token and the removal controls together |
+| IR-02 | quality 5, skill 3 | In the three step-1 tables the new clauses sit before "how to name it", so "it" reads as the codebase's tests; the order also differs from the seam | Use the seam's order (new clauses after "how to name it") in all three tables |
+| IR-03 | bug L1 | "Does this test fail for the right reason?" reaches tddux-red, but the doing text never says to run the named test and read its red bar; read literally, the skill writes a new test | Extend the "asked whether a test is a good test, give the verdict" sentence to cover whether it fails for the right reason (run it, read the failure) |
+| IR-04 | quality 5, bug cosmetic | tddux-red's Doing bullet says both "how to shape or name it" and the new structure clause | Merge into one clause |
+| IR-05 | skill 4, quality 5 | "how to match how the codebase already writes its tests" doubles "how" | "how to fit the way the codebase already writes its tests" (token `already writes its tests` stays whole) |
+| IR-06 | skill 5, quality 5 | Short leftover lines in all four copies | Reflow the inserted lines only; step-1 lead-in lines and evasion anchors stay byte-identical |
+| IR-07 | quality 4 | `drift.ts:74-80`: an unknown "is (x)" letter gives owner `''` silently; nested ternary | Report an unknown back-reference as a FAIL row; early returns |
+| IR-08 | quality 2 | `drift.test.ts:401-437` copies `askClasses` and `omits` verbatim | Replace with invariants: unique ids, every omitted id is a known class the seam carries |
+| IR-09 | quality 3 | `editInSection` in drift.test.ts duplicates `withoutWords`; c11-c13 triples typed by hand | Reuse one section-edit utility for the new tests; read the triples from the corpus `matchTokens` |
+| IR-10 | quality 6, 7 | `tokens` renamed into `matchTokens` by an adapter; `omits` Record turned into a Map; prefix string twice; `port-cases.test.ts:251` missing space | Name the field `matchTokens`; declare the Map; one prefix constant; add the space |
+
+## Recorded, not fixed in this phase
+
+| Id | Source | Finding | Why not now |
+|----|--------|---------|-------------|
+| IR-11 | quality 1 | Two registries for one concept (drift ask classes vs corpus cases) and two per-surface tables with opposite meaning (drift `omits` vs `floors.ts` `coverageFloor`) | A real one-truth point, but merging them rewrites the floors and exhaustive gates that predate this phase; carried to the milestone /lars-review round with this price: one registry on `RoutingSurface`, coverage floor derived as registry minus omits |
+| IR-12 | skill 2 | The narrative sections step 1 points to still list only the old asks | By design (D-10; 28-RESEARCH Open Question 9): the narratives are subset copies with pinned omissions; widening them is narrative parity, out of scope; carried to the milestone round |
+| IR-13 | bug L3 | The ask-class registry is closed: an ask added to the seam but not to the registry is never reported; substring tokens can match an unrelated sentence | Loud, not silent, on today's tree; the IR-11 merge removes the closed list |
+| IR-14 | bug L2 | c9 ("structure this CLI's argument parsing") is one word from the new clause | Only a metered run can show a misroute; c5 and c9 join Arm A of the RED-01 eval proposal |
+| IR-15 | skill 6 | Branch (a)'s lead-in "Asking which test to write next" no longer covers its list | Pre-existing (already true of "how to name it"); lead-in lines are anchored by build-variants.ts |
+| IR-16 | quality 6 | `owner` uses `''` for "routes nowhere"; single-token arrays; short tokens | Low; IR-07 makes the unknown-letter case loud |

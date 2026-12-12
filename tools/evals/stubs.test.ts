@@ -4,10 +4,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
+import { z } from 'zod';
+
 import { projectFolder } from './grade.ts';
-import { jsonLines, readJson, requireRecord } from './guards.ts';
+import { jsonLines, readJson } from './guards.ts';
+import { pluginEvalSchema } from './plugin-eval.ts';
 import { stubPluginEval, stubRunSlim } from './stubs.ts';
-import { limitStopped, slimOutput, traceModels } from './trace.ts';
+import { limitStopped, slimOutputSchema, traceLineSchema, traceModels } from './trace.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-stubs-')).replaceAll('\\', '/');
 
@@ -19,25 +22,27 @@ function pluginArgs(dir: string, ablation = 'none'): string[] {
   return ['plugin', 'eval', 'W:/stage/tddux', '--case', 'demo-01', '--runs', '1', '--model', sonnet, '--ablation', ablation, '--output-dir', `${dir}/raw`, '--json', `${dir}/raw/plugin-eval.json`];
 }
 
-function firstRun(dir: string, side: 'with' | 'without' = 'with'): Record<string, unknown> {
-  const json = requireRecord(readJson(`${dir}/raw/plugin-eval.json`), 'plugin-eval.json');
-  const cases = json['cases'];
-  const only = requireRecord(Array.isArray(cases) ? cases[0] : null, 'case');
-  const runs = requireRecord(only['arms'], 'arms')[side];
+function firstRun(dir: string, side: 'with' | 'without' = 'with') {
+  const [run] = readJson(`${dir}/raw/plugin-eval.json`, pluginEvalSchema('demo-01')).cases[0].arms[side];
 
-  return requireRecord(Array.isArray(runs) ? runs[0] : null, 'run');
+  if (run === undefined) {
+    throw new Error(`${dir}/raw/plugin-eval.json has no ${side} run`);
+  }
+
+  return run;
 }
+
+// The one with-run's graders as the stand-in wrote them, with no key dropped and no default filled in.
+const writtenGradersSchema = z.object({ cases: z.tuple([z.object({ arms: z.object({ with: z.tuple([z.object({ graders: z.json() })]) }) })]) });
 
 test('the plugin eval stand-in writes the result JSON and a trace per arm, and logs its argv', () => {
   const dir = `${root}/pe-happy`;
   const env = { _TDDUX_INTERNAL_EVAL_STUB_DIR: `${root}/stub-happy` };
 
   assert.equal(stubPluginEval(pluginArgs(dir, 'with-without'), env), 0);
-  const tracePath = firstRun(dir)['tracePath'];
-  assert.ok(typeof tracePath === 'string');
-  assert.deepEqual(traceModels(jsonLines(readFileSync(tracePath, 'utf8'))).init, sonnet);
-  assert.equal(typeof firstRun(dir, 'without')['tracePath'], 'string');
-  assert.deepEqual(firstRun(dir)['graders'], [{ name: 'stub', passed: true, weight: 1, scored: true }]);
+  assert.deepEqual(traceModels(jsonLines(readFileSync(String(firstRun(dir).tracePath), 'utf8'), traceLineSchema)).init, sonnet);
+  assert.equal(typeof firstRun(dir, 'without').tracePath, 'string');
+  assert.deepEqual(readJson(`${dir}/raw/plugin-eval.json`, writtenGradersSchema).cases[0].arms.with[0].graders, [{ name: 'stub', passed: true, weight: 1, scored: true }]);
   assert.equal(readFileSync(`${root}/stub-happy/argv.jsonl`, 'utf8').trim(), JSON.stringify(pluginArgs(dir, 'with-without')));
 });
 
@@ -58,16 +63,14 @@ test('the plugin eval stand-in honours the error, model and exit switches', () =
     [1, 1, 0, 0, 130],
   );
   assert.deepEqual(
-    [firstRun(limit.dir)['error'], firstRun(other.dir)['error'], firstRun(maxTurns.dir)['error']],
+    [firstRun(limit.dir).error, firstRun(other.dir).error, firstRun(maxTurns.dir).error],
     [
       "exit 1: You've hit your 5-hour limit resets 6:30am (Europe/Copenhagen)",
       'exit 1: API Error',
       'exit 1: Reached maximum number of turns (3)',
     ],
   );
-  const modelTrace = firstRun(model.dir)['tracePath'];
-  assert.ok(typeof modelTrace === 'string');
-  assert.deepEqual(traceModels(jsonLines(readFileSync(modelTrace, 'utf8'))).used, ['claude-opus-5-5']);
+  assert.deepEqual(traceModels(jsonLines(readFileSync(String(firstRun(model.dir).tracePath), 'utf8'), traceLineSchema)).used, ['claude-opus-5-5']);
   assert.deepEqual([existsSync(`${exit.dir}/raw/plugin-eval.json`), existsSync(`${exit.dir}/raw/trace-stub-with.jsonl`)], [false, true]);
 });
 
@@ -82,21 +85,18 @@ test('the run-slim stand-in writes a transcript at start and an --out file in ru
   assert.equal(stubRunSlim(args, env), 0);
   const transcripts = readdirSync(`${projects}/${projectFolder(cwd)}`);
   assert.equal(transcripts.length, 1);
-  const out = slimOutput(readJson(`${root}/slim/result.json`));
+  const out = readJson(`${root}/slim/result.json`, slimOutputSchema);
   assert.match(String(out.session), /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
-  assert.deepEqual(
-    [out.status, `${String(out.session)}.jsonl`, Object.keys(requireRecord(out.result['modelUsage'], 'modelUsage'))],
-    [0, transcripts[0], [sonnet]],
-  );
-  assert.equal(requireRecord(readJson(`${root}/slim/result.json`), 'out')['prompt'], 'Make it pass.\n');
+  assert.deepEqual([out.status, `${String(out.session)}.jsonl`, out.result.modelUsage === undefined ? null : Object.keys(out.result.modelUsage)], [0, transcripts[0], [sonnet]]);
+  assert.equal(readJson(`${root}/slim/result.json`, z.object({ prompt: z.string() })).prompt, 'Make it pass.\n');
 
   const resumed = [...args.slice(0, 5), `${root}/slim/result-resume-1.json`, '--model', sonnet, '--resume', String(out.session)];
   assert.equal(stubRunSlim(resumed, env), 0);
-  assert.equal(slimOutput(readJson(`${root}/slim/result-resume-1.json`)).session, out.session);
+  assert.equal(readJson(`${root}/slim/result-resume-1.json`, slimOutputSchema).session, out.session);
   assert.equal(readdirSync(`${projects}/${projectFolder(cwd)}`).length, 1);
 
   assert.equal(stubRunSlim([...args.slice(0, 5), `${root}/slim/limit.json`, '--model', sonnet], { ...env, _TDDUX_INTERNAL_EVAL_STUB_ERROR: 'limit' }), 0);
-  assert.equal(limitStopped(String(slimOutput(readJson(`${root}/slim/limit.json`)).result['result'])), true);
+  assert.equal(limitStopped(String(readJson(`${root}/slim/limit.json`, slimOutputSchema).result.result)), true);
 });
 
 test('both stand-ins hang on the invocation after _TDDUX_INTERNAL_EVAL_STUB_HANG_AFTER, leaving start files only', () => {

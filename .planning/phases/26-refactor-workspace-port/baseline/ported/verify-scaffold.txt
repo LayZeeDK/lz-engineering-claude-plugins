@@ -1,0 +1,17 @@
+tddux-refactor Wave-0 scaffold check
+  skill dir: plugins\tddux\skills\tddux-refactor
+
+  [PASS] SC1 SKILL.md exists
+  [PASS] SC1 name === tddux-refactor
+  [PASS] SC1 description present and non-empty
+  [PASS] SC1 dual-mode by omission (disable-model-invocation + user-invocable ABSENT)
+  [PASS] SC3 description length <= 1536 -- 1510 chars
+  [PASS] SC2 SKILL.md line count < 500 -- 315 lines (target ~90-150)
+  [PASS] SC2 at least 5 distinct references/ pointers -- 11 found
+  [PASS] SC2 every references/ pointer resolves on disk -- 11 resolved
+  [PASS] SC4 catalog subdirs exist (references/refactorings-catalog + references/pattern-refactorings-catalog)
+  [PASS] SC3 description has should-be-used + Do-not-use + tddux-tpp seam -- should-be-used=true do-not-use=true tddux-tpp=true
+  [PASS] ASCII-only (SKILL.md + references/*.md) -- 177 files clean
+
+SUMMARY: all checks PASSED -- scaffold is GREEN (SC1-SC4)
+exit: 0

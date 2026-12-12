@@ -2,22 +2,41 @@ name: Evals mutation
 
 on:
   push:
-    # Every input the key step hashes, so a push that can change a real-tree test's outcome starts a run.
+    # Every input the key step hashes, so a push that can change a real-tree test's outcome starts a run;
+    # tools/evals/mutation-rows.test.ts fails when the two lists differ.
     paths:
       - 'tools/evals/**'
       - 'plugins/**'
       - 'evals/**'
       - 'README.md'
+      - 'CHANGELOG.md'
+      - '.gitignore'
       - '.claude-plugin/**'
       - '.planning/PROJECT.md'
       - '.planning/REQUIREMENTS.md'
       - '.planning/milestones/*-REQUIREMENTS.md'
       - '.claude/skills/*-workspace/evals/**'
-      - '.claude/skills/tddux-red-workspace/tools/rgr-cases.json'
+      - '.claude/skills/tddux-red-workspace/tools/**'
       - '.claude/skills/tddux-red-workspace/e2e-rgr-routing/prompts/**'
       - '.claude/skills/tddux-red-workspace/stryker.base.ts'
       - '.claude/skills/tddux-refactor-workspace/stryker.base.ts'
-      - '.github/workflows/evals-mutation.yml'
+      - '.claude/skills/tddux-refactor-workspace/tools/lib/scaffold-phrases.ts'
+      - '.claude/skills/tddux-refactor-workspace/tools/lib/scaffold-phrases.test.ts'
+      - '.claude/skills/tddux-refactor-workspace/tools/lib/section-body.ts'
+      - '.claude/skills/tddux-refactor-workspace/tools/lib/section-body.test.ts'
+      - '.claude/skills/tddux-refactor-workspace/tools/workspace-layout.test.ts'
+      - '.claude/skills/tddux-refactor-workspace/tools/lib/report.ts'
+      - '.claude/skills/tddux-refactor-workspace/tools/lib/report.test.ts'
+      - '.claude/skills/*-workspace/extract-samples.ts'
+      - '.claude/skills/*-workspace/check-evals.ts'
+      - '.claude/skills/*-workspace/check-evals.test.ts'
+      - '.claude/skills/*-workspace/extract-samples.test.ts'
+      - '.claude/skills/*-workspace/tsconfig.json'
+      - '.claude/skills/*-workspace/tsconfig.tools.json'
+      - '.claude/skills/*-workspace/stryker.config.ts'
+      - '.claude/skills/*-workspace/stryker.test-code.config.ts'
+      - '.claude/skills/*-workspace/package.json'
+      - '.github/workflows/*.yml'
   workflow_dispatch:
     inputs:
       force:
@@ -66,7 +85,8 @@ jobs:
               !cases.ts,!templates.ts,!trace.ts,!slim.ts,!grade.ts,!check-cases.ts"
             seen: ":(exclude)tools/evals/aggregate.ts :(exclude)tools/evals/check-citations.ts \
               :(exclude)tools/evals/check-names.ts :(exclude)tools/evals/check-provenance.ts :(exclude)tools/evals/check-skills.ts \
-              :(exclude)tools/evals/port-cases.ts :(exclude)tools/evals/shipped-text.ts"
+              :(exclude)tools/evals/is-main.ts :(exclude)tools/evals/names.ts :(exclude)tools/evals/port-cases.ts \
+              :(exclude)tools/evals/run-folders.ts :(exclude)tools/evals/shipped-text.ts :(exclude)tools/evals/spawn.ts"
           - { config: test-code, shard: t, mutate: '*.test.ts', seen: '' }
     env:
       RUN: ${{ matrix.config }}-${{ matrix.shard }}
@@ -82,10 +102,12 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: tools/evals/package-lock.json
-      - run: npm ci --prefix tools/evals
+      - run: npm ci --ignore-scripts --prefix tools/evals
       # The key hashes the lockfile, configs, tsconfig, stubs, the harness files this row does not mutate, and the
-      # repository files the real-tree tests read (plugin, eval, workspace corpus, README, manifest and planning text,
-      # and the two workspace stryker.base.ts files that the drift guard compares with tools/evals/stryker.base.ts).
+      # repository files the real-tree tests read (plugin, eval, workspace corpus, README, CHANGELOG, .gitignore,
+      # manifest and planning text, the two workspace stryker.base.ts files that the drift guard compares with
+      # tools/evals/stryker.base.ts, the workspace copies that the copies drift guard compares with each other and
+      # with tools/evals, and the workflow files that identity.test.ts checks).
       # Test files are left out: Stryker sees the code inside each test, but not test-file code outside every test
       # (module-level fixtures and tables), so a push run can keep a stale status there; the dispatch gate runs
       # --force and trusts no cache.
@@ -95,10 +117,22 @@ jobs:
           SEEN: ${{ matrix.seen }}
           NODE_VERSION: ${{ steps.node.outputs.node-version }}
         run: |
-          inputs=$(git ls-files -s -- tools/evals plugins evals README.md .claude-plugin .planning/PROJECT.md \
+          inputs=$(git ls-files -s -- tools/evals plugins evals README.md CHANGELOG.md .gitignore .claude-plugin .planning/PROJECT.md \
             .planning/REQUIREMENTS.md '.planning/milestones/*-REQUIREMENTS.md' '.claude/skills/*-workspace/evals/*' \
-            .claude/skills/tddux-red-workspace/tools/rgr-cases.json .claude/skills/tddux-red-workspace/e2e-rgr-routing/prompts \
+            .claude/skills/tddux-red-workspace/tools .claude/skills/tddux-red-workspace/e2e-rgr-routing/prompts \
             .claude/skills/tddux-red-workspace/stryker.base.ts .claude/skills/tddux-refactor-workspace/stryker.base.ts \
+            .claude/skills/tddux-refactor-workspace/tools/lib/scaffold-phrases.ts \
+            .claude/skills/tddux-refactor-workspace/tools/lib/scaffold-phrases.test.ts \
+            .claude/skills/tddux-refactor-workspace/tools/lib/section-body.ts \
+            .claude/skills/tddux-refactor-workspace/tools/lib/section-body.test.ts \
+            .claude/skills/tddux-refactor-workspace/tools/workspace-layout.test.ts \
+            .claude/skills/tddux-refactor-workspace/tools/lib/report.ts \
+            .claude/skills/tddux-refactor-workspace/tools/lib/report.test.ts \
+            '.claude/skills/*-workspace/extract-samples.ts' '.claude/skills/*-workspace/check-evals.ts' \
+            '.claude/skills/*-workspace/check-evals.test.ts' '.claude/skills/*-workspace/extract-samples.test.ts' \
+            '.claude/skills/*-workspace/tsconfig.json' '.claude/skills/*-workspace/tsconfig.tools.json' \
+            '.claude/skills/*-workspace/stryker.config.ts' '.claude/skills/*-workspace/stryker.test-code.config.ts' \
+            '.claude/skills/*-workspace/package.json' '.github/workflows/*.yml' \
             ':(exclude)tools/evals/*.test.ts' $SEEN | sha256sum | cut -c1-16)
           echo "prefix=stryker-inc-$RUN-node-$NODE_VERSION-$inputs-" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

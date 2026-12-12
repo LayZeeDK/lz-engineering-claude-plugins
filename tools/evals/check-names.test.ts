@@ -6,7 +6,10 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { muirTestEach } from '@muirjs/madrox-node-test';
+
 import { exceptions, lintNames } from './check-names.ts';
+import { currentName, oldName, renamedSkills } from './names.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'evals-check-names-')).replaceAll('\\', '/');
 
@@ -123,6 +126,11 @@ test('renames-key: the same key is a hit when the manifest does not parse, when 
   assert.deepEqual(hits({ '.claude-plugin/marketplace.json': `{"renames": "x", ${key}}\n` }), ['.claude-plugin/marketplace.json:1:19: lz-tdd']);
   assert.deepEqual(hits({ '.claude-plugin/marketplace.json': `{"renames": null, ${key}}\n` }), ['.claude-plugin/marketplace.json:1:20: lz-tdd']);
   assert.deepEqual(hits({ 'other/marketplace.json': marketplace('tddux') }), ['other/marketplace.json:10:6: lz-tdd']);
+});
+
+test('renames-key: other fields of the wrong type hide no renames, and a renames map with a value that is not a name is none', () => {
+  assert.deepEqual(hits({ '.claude-plugin/marketplace.json': '{"name": 1, "plugins": 2, "renames": {"lz-tdd": "tddux"}}\n' }), []);
+  assert.deepEqual(hits({ '.claude-plugin/marketplace.json': '{"renames": {"lz-tdd": 3}}\n' }), ['.claude-plugin/marketplace.json:1:15: lz-tdd']);
 });
 
 test('renames-key: the manifest is read with its line breaks, so numbers on two lines do not join into one', () => {
@@ -253,6 +261,51 @@ test('own-files: the guard and its test are not scanned', () => {
 
 test('own-files: a third file in tools/evals is scanned', () => {
   assert.deepEqual(hits({ 'tools/evals/check-other.ts': 'lz-red\n' }), ['tools/evals/check-other.ts:1:1: lz-red']);
+});
+
+test('own-files: the alias table in tools/evals/names.ts is not scanned; a sibling path holding the same text is', () => {
+  assert.deepEqual(
+    hits({ 'tools/evals/names.ts': 'lz-red\n', 'tools/evals/names.test.ts': 'lz-red\n', 'tools/names.ts': 'lz-red\n', 'tools/evals/names.tsx': 'lz-red\n' }),
+    ['tools/evals/names.test.ts:1:1: lz-red', 'tools/evals/names.tsx:1:1: lz-red', 'tools/names.ts:1:1: lz-red'],
+  );
+});
+
+test('the alias table maps the three step skills and the coach to their tddux names', () => {
+  assert.deepEqual(renamedSkills, { 'lz-red': 'tddux-red', 'lz-tpp': 'tddux-tpp', 'lz-refactor': 'tddux-refactor', 'lz-tdd-coach': 'tddux-coach' });
+});
+
+muirTestEach([
+  ['trigger-lz-red', 'trigger-tddux-red'],
+  ['trigger-lz-tpp-14', 'trigger-tddux-tpp-14'],
+  ['trigger-lz-refactor', 'trigger-tddux-refactor'],
+  ['trigger-lz-refactor-ws', 'trigger-tddux-refactor-ws'],
+  ['apply-lz-red-srvx-invoke', 'apply-tddux-red-srvx-invoke'],
+  ['advice-only-lz-tpp', 'advice-only-tddux-tpp'],
+  ['lz-tdd-coach', 'tddux-coach'],
+  ['lz-red-lz-tpp-lz-refactor', 'tddux-red-tddux-tpp-tddux-refactor'],
+])('currentName maps %s to %s and oldName maps it back; each leaves the other spelling alone', (old, current) => {
+  assert.deepEqual([currentName(old), oldName(current), currentName(current), oldName(old)], [current, old, current, old]);
+});
+
+muirTestEach([
+  ['routing'],
+  ['harness-probes'],
+  ['advice-only'],
+  ['apply-loop'],
+  ['xlz-red'],
+  ['lz-redx'],
+  ['trigger-lz-reds-01'],
+  ['lz-tdd'],
+  ['lz-tdd-coachx'],
+])('currentName and oldName leave %s as it is: no whole skill token in it', (name) => {
+  assert.deepEqual([currentName(name), oldName(name)], [name, name]);
+});
+
+test('oldName replaces only whole tddux skill tokens', () => {
+  assert.deepEqual(
+    ['xtddux-red', 'tddux-redx', 'tddux-coach-01', 'apply-tddux-red-srvx-invoke'].map((name) => oldName(name)),
+    ['xtddux-red', 'tddux-redx', 'lz-tdd-coach-01', 'apply-lz-red-srvx-invoke'],
+  );
 });
 
 test('each exception names its rule once, in kebab case, and says why in words', () => {

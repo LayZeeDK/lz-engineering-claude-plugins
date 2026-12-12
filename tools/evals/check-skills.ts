@@ -13,10 +13,11 @@
 //                                                  an unknown skill name prints the usage line and exits 2
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { posix } from 'node:path';
-import { evalRepo, evalsRoots, readSuite, treeFiles, type Backend } from './cases.ts';
+import { evalRepo, listSuites, readSuite, treeFiles, type Backend } from './cases.ts';
 import { emailShaped, graderKey, publicContact } from './check-cases.ts';
 import { gradeRun, readGraders, type GraderDef } from './grade.ts';
-import { isMain } from './guards.ts';
+import { errorMessage } from './guards.ts';
+import { isMain } from './is-main.ts';
 
 export interface SkillReport {
   readonly problems: readonly string[];
@@ -34,7 +35,7 @@ const coachSkill = 'tddux-coach';
 const pluginRoot = 'plugins/tddux';
 // The skill listing truncates a description past this many characters.
 const descriptionCap = 1536;
-// A double-quoted run this long reads as a verbatim quote, which the public repo keeps out (check-hygiene.mjs's limit).
+// A double-quoted run this long reads as a verbatim quote, which the public repo keeps out (check-hygiene.ts's limit).
 const quoteLimit = 120;
 // Phrases with which the doing skills told the agent to advise and leave the edit and the test run to the developer.
 // Matched lower-case after folding every whitespace run to one space.
@@ -216,10 +217,6 @@ interface LineGrader {
   readonly source: string;
 }
 
-function message(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 // A message that starts with a path in the repository, with that path relative to it, for problem lines. The rest of
 // the message stays as written: a backslash in it may be text, not a separator.
 function shown(repo: string, text: string): string {
@@ -236,15 +233,16 @@ function children(dir: string): string[] {
 function readLineGraders(repo: string, kinds: readonly Kind[], problems: string[]): Map<string, LineGrader[]> {
   const groups = new Map<string, Map<string, LineGrader>>();
   const names = new Set(kinds.map((kind) => `${kind}-line`));
-  const roots = kinds.length === 0 ? [] : evalsRoots(repo).filter((dir) => existsSync(dir));
+  const suites = kinds.length === 0 ? [] : listSuites(repo);
 
-  for (const root of roots) {
-    for (const name of children(root).filter((folder) => existsSync(`${root}/${folder}/suite.json`))) {
-      try {
-        const suite = readSuite(`${root}/${name}`);
+  suites.forEach((dir) => {
+    try {
+      const suite = readSuite(dir);
 
-        for (const caseName of children(suite.dir)) {
-          for (const def of readGraders(`${suite.dir}/${caseName}`).filter((candidate) => names.has(candidate.name))) {
+      children(suite.dir).forEach((caseName) => {
+        readGraders(`${suite.dir}/${caseName}`)
+          .filter((candidate) => names.has(candidate.name))
+          .forEach((def) => {
             const group = `${def.name.slice(0, -'-line'.length)} ${suite.backend}`;
             const unique = groups.get(group) ?? new Map<string, LineGrader>();
             const key = graderKey(def);
@@ -254,13 +252,12 @@ function readLineGraders(repo: string, kinds: readonly Kind[], problems: string[
             }
 
             groups.set(group, unique);
-          }
-        }
-      } catch (error) {
-        problems.push(shown(repo, message(error)));
-      }
+          });
+      });
+    } catch (error) {
+      problems.push(shown(repo, errorMessage(error)));
     }
-  }
+  });
 
   return new Map([...groups].map(([group, unique]) => [group, [...unique.values()]]));
 }

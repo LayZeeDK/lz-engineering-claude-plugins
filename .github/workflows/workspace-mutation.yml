@@ -6,8 +6,11 @@ on:
       - '.claude/skills/tddux-red-workspace/**'
       - '.claude/skills/tddux-refactor-workspace/**'
       # The workspace scripts read tracked plugin files: check-no-new-js.ts runs git ls-files, and
-      # verify-scaffold.mjs reads skill trees.
+      # verify-scaffold.ts reads skill trees.
       - 'plugins/**'
+      # The workspace scripts import isMain from it; its package.json makes Node.js load it as an ES module.
+      - 'tools/evals/is-main.ts'
+      - 'tools/evals/package.json'
       - '.github/workflows/workspace-mutation.yml'
   workflow_dispatch:
 
@@ -20,15 +23,70 @@ concurrency:
 
 jobs:
   mutation:
-    name: Mutation testing (${{ matrix.workspace }} ${{ matrix.config }})
+    name: Mutation testing (${{ matrix.workspace }} ${{ matrix.config }} ${{ matrix.shard }})
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # Static mutants in data tables run every test file, so a row can take longer than its mutant count suggests.
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        # Every run is a full run: the workspaces hold about 1100 mutants in total, so no incremental cache.
-        workspace: [tddux-red-workspace, tddux-refactor-workspace]
-        config: [src, test-code]
+        # Every run is a full run, so no incremental cache. An empty `mutate` runs the config's own list.
+        # Each src row of either workspace mutates the files its `mutate` names, subfolders of tools/ get their own row as they appear, and a rest row's single-level patterns never reach a subfolder. Each workspace's tools/workspace-layout.test.ts fails when one of its sources is in no row or in two.
+        include:
+          - workspace: tddux-red-workspace
+            config: src
+            shard: rest
+            mutate: '*.ts,tools/*.ts,tools/lib/*.ts,!**/*.test.ts,!stryker*.ts,!tools/check-rgr-routing.evasions.ts,!tools/check-variants.ts,!check-evals.ts,!extract-samples.ts'
+          - workspace: tddux-red-workspace
+            config: src
+            shard: shared
+            mutate: 'check-evals.ts,extract-samples.ts'
+          - workspace: tddux-red-workspace
+            config: src
+            shard: builders
+            mutate: 'variants/*.ts,treatment/*.ts,tools/check-variants.ts,!**/*.test.ts'
+          - workspace: tddux-red-workspace
+            config: src
+            shard: references
+            mutate: 'tools/red-references/*.ts,!**/*.test.ts'
+          - workspace: tddux-red-workspace
+            config: src
+            shard: routing
+            mutate: 'tools/lib/routing/*.ts,!**/*.test.ts'
+          - workspace: tddux-red-workspace
+            config: src
+            shard: gate
+            mutate: 'tools/routing-gate/*.ts,!**/*.test.ts'
+          - workspace: tddux-red-workspace
+            config: src
+            shard: evasions
+            mutate: 'tools/check-rgr-routing.evasions.ts,tools/evasions/*.ts,!**/*.test.ts'
+          - workspace: tddux-red-workspace
+            config: src
+            shard: grading
+            mutate: 'tools/grading/*.ts,!**/*.test.ts'
+          - { workspace: tddux-red-workspace, config: test-code, shard: all, mutate: '' }
+          - workspace: tddux-refactor-workspace
+            config: src
+            shard: rest
+            mutate: '*.ts,tools/*.ts,tools/lib/*.ts,!**/*.test.ts,!stryker*.ts,!tools/check-catalog.ts,!tools/check-gof.ts,!tools/check-extra-patterns.ts,!tools/check-kerievsky.ts,!tools/lib/catalog-walk.ts,!tools/check-functional.ts,!tools/check-smells.ts,!tools/check-crossrefs.ts,!tools/check-principles.ts,!tools/check-backing.ts,!check-evals.ts,!extract-samples.ts'
+          - workspace: tddux-refactor-workspace
+            config: src
+            shard: shared
+            mutate: 'check-evals.ts,extract-samples.ts'
+          - workspace: tddux-refactor-workspace
+            config: src
+            shard: catalog
+            mutate: 'tools/check-catalog.ts,tools/check-gof.ts,tools/check-extra-patterns.ts,tools/check-kerievsky.ts,tools/lib/catalog-walk.ts'
+          - workspace: tddux-refactor-workspace
+            config: src
+            shard: links
+            mutate: 'tools/check-functional.ts,tools/check-smells.ts,tools/check-crossrefs.ts,tools/check-principles.ts,tools/check-backing.ts'
+          - workspace: tddux-refactor-workspace
+            config: src
+            shard: e2e
+            mutate: 'e2e-nx/*.ts,!**/*.test.ts'
+          - { workspace: tddux-refactor-workspace, config: test-code, shard: all, mutate: '' }
     env:
       WORKSPACE: ${{ matrix.workspace }}
     steps:
@@ -44,13 +102,14 @@ jobs:
           cache-dependency-path: |
             .claude/skills/tddux-red-workspace/package-lock.json
             .claude/skills/tddux-refactor-workspace/package-lock.json
-      - run: npm ci --prefix ".claude/skills/$WORKSPACE"
+      - run: npm ci --ignore-scripts --prefix ".claude/skills/$WORKSPACE"
       - name: Run Stryker
         working-directory: .claude/skills/${{ matrix.workspace }}
         env:
           CONFIG: ${{ matrix.config == 'src' && 'stryker.config.ts' || 'stryker.test-code.config.ts' }}
+          MUTATE: ${{ matrix.mutate }}
         run: >-
-          npx --no stryker run "$CONFIG" --concurrency 4
+          npx --no stryker run "$CONFIG" ${MUTATE:+--mutate "$MUTATE"} --concurrency 4
           --reporters clear-text,progress-append-only,html,json --dryRunTimeoutMinutes 20
       # A run whose mutate patterns match no file scores NaN and passes any break.
       - name: Fail a run without mutants
@@ -61,7 +120,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: mutation-report-${{ matrix.workspace }}-${{ matrix.config }}
+          name: mutation-report-${{ matrix.workspace }}-${{ matrix.config }}-${{ matrix.shard }}
           path: |
             .claude/skills/${{ matrix.workspace }}/reports/mutation/${{ matrix.config }}.html
             .claude/skills/${{ matrix.workspace }}/reports/mutation/${{ matrix.config }}.json

@@ -139,15 +139,14 @@ received Y -- is the sharpest form, because it names both what was expected and 
 not-implemented throw, or an error raised inside the test body at the point of use, is a valid but
 blunter red: it is real evidence that the behavior is missing, not a defect in the test setup. A build,
 import, module-resolution or collection failure is different in kind -- it is a prerequisite to clear
-before any red means anything. A test that passes the instant it is written while driving new behavior
-is a false green: it asserts what the code already does and drives nothing out. The one exception is
-the characterization test, which is green by construction because it pins existing behavior rather than
-driving new behavior; it is a pin, not a driver, and it is not required to go red.
+before any red means anything. A false green is defined in tddux-red's step 5; it drives nothing out.
+A characterization test is never one: it
+pins existing behavior rather than driving new behavior, so it is a pin and is not required to go red.
 
 Only when the red originates in the code under test does the failing test become a precise target for
 the green step, which is tddux-tpp's job. This procedure step is the gate between choosing the test and
 handing it off: a red that ran and failed in the code under test passes forward; a collection or build
-failure is cleared first, and a false green sends you back to sharpen the test.
+failure is cleared first, and a false green never passes forward.
 
 The skill runs the new test alone and reads the failure itself: which red it is and why -- where the
 failure originated, and whether it is the sharpest form or a blunter one. It never edits the test to

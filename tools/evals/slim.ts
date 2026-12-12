@@ -7,28 +7,20 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readCaseYaml } from './cases.ts';
-import { isRecord, readJson } from './guards.ts';
-import {
-  forwardSlashes,
-  scriptOrBinary,
-  settleRun,
-  spawnLogged,
-  stageDir,
-  type Command,
-  type Normalized,
-  type PlannedRun,
-  type RunOutcome,
-  type Trees,
-} from './run-set.ts';
+import { z } from 'zod';
+import { errorMessage, readJson } from './guards.ts';
+import { runFolder, settleRun, stageDir, type Normalized, type PlannedRun, type RunOutcome, type Trees } from './run-set.ts';
+import { scriptOrBinary, spawnLogged, type Command } from './spawn.ts';
 import { gradeRun, projectFolder, readGraders, runEvidence, type GraderDef } from './grade.ts';
-import { cleanEnv, copyTemplate } from './templates.ts';
+import { assertBelowRuns, copyTemplate } from './run-folders.ts';
+import { cleanEnv } from './templates.ts';
 import {
   limitStopped,
   modelRefusal,
   namesModel,
   outFiles,
-  resultFacts,
-  slimOutput,
+  slimOutputSchema,
+  toTraceResult,
   usageTokens,
   type SlimOutput,
 } from './trace.ts';
@@ -93,18 +85,13 @@ export function resumeArgs(input: SlimInput, session: string): string[] {
   return [...args, '--resume', session];
 }
 
-interface Started {
-  readonly startedAt: string;
-  readonly cwd: string;
-}
+// raw/started.json, written as a slim run starts; a run reads only startedAt and cwd back.
+export const slimStartedSchema = z.object({ startedAt: z.string(), cwd: z.string() });
 
-function readStarted(runDir: string): Started | null {
+function readStarted(runDir: string): z.infer<typeof slimStartedSchema> | null {
   const file = `${runDir}/raw/started.json`;
-  const value = existsSync(file) ? readJson(file) : null;
 
-  return isRecord(value) && typeof value['startedAt'] === 'string' && typeof value['cwd'] === 'string'
-    ? { startedAt: value['startedAt'], cwd: value['cwd'] }
-    : null;
+  return existsSync(file) ? readJson(file, slimStartedSchema) : null;
 }
 
 const transcriptName = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.jsonl$/;
@@ -114,7 +101,7 @@ const transcriptName = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-
 // that run's. Zero or two candidates give null: rerun it.
 export function sessionId(runDir: string, projectsDir: string): string | null {
   const latest = outFiles(`${runDir}/raw`).at(-1);
-  const fromOut = latest === undefined ? null : slimOutput(readJson(latest)).session;
+  const fromOut = latest === undefined ? null : readJson(latest, slimOutputSchema).session;
 
   if (fromOut !== null) {
     return fromOut;
@@ -140,21 +127,15 @@ export function sessionId(runDir: string, projectsDir: string): string | null {
 }
 
 // Short, so a copied node_modules stays under the Windows path limit; below the slim root, outside the home folder and
-// this repository, so no CLAUDE.md above it loads.
-export function slimCwd(slimRoot: string, run: PlannedRun): string {
-  const key = `${run.arm}/${run.model}/${run.caseInfo.name}/run-${String(run.k)}`;
+// this repository, so no CLAUDE.md above it loads. The checkout is in the key, so two checkouts never share a folder.
+export function slimCwd(slimRoot: string, checkout: string, run: PlannedRun): string {
+  const key = `${checkout}\n${runFolder(run.arm, run.model, run.recorded.case, run.k)}`;
 
   return `${slimRoot}/runs/${run.runSetName}-${createHash('sha256').update(key).digest('hex').slice(0, 12)}`;
 }
 
-// The harness made this folder; anything outside <slim root>/runs/ is refused rather than deleted.
 function freshCwd(slimRoot: string, cwd: string): void {
-  const runsRoot = `${forwardSlashes(slimRoot)}/runs/`;
-
-  if (!forwardSlashes(cwd).startsWith(runsRoot)) {
-    throw new Error(`${cwd} is not below ${runsRoot}; refusing to delete it`);
-  }
-
+  assertBelowRuns(slimRoot, cwd, 'delete');
   rmSync(cwd, { recursive: true, force: true });
   mkdirSync(cwd, { recursive: true });
 }
@@ -164,9 +145,7 @@ function sum(values: readonly number[]): number {
 }
 
 function usedModels(output: SlimOutput): string[] {
-  const usage = output.result['modelUsage'];
-
-  return isRecord(usage) ? Object.keys(usage) : [];
+  return Object.keys(output.result.modelUsage ?? {});
 }
 
 export interface SlimMeta extends Trees {
@@ -179,14 +158,14 @@ export function normalizeSlim(run: PlannedRun, outs: readonly SlimOutput[], late
     return { outcome: 'failed', reason: 'run-slim wrote no --out file' };
   }
 
-  const text = resultFacts(latest.result).resultText;
+  const text = toTraceResult(latest.result).resultText;
 
   // A session the usage limit ended exits 0; its result text decides.
   if (limitStopped(text, latest.result)) {
     return { outcome: 'limit', reason: `usage limit: ${String(text)}` };
   }
 
-  if (latest.status !== 0 || latest.result['is_error'] !== false) {
+  if (latest.status !== 0 || latest.result.is_error !== false) {
     return { outcome: 'failed', reason: `the session ended with status ${String(latest.status)} or an error result` };
   }
 
@@ -198,8 +177,8 @@ export function normalizeSlim(run: PlannedRun, outs: readonly SlimOutput[], late
     return { outcome: 'failed', reason: refusal };
   }
 
-  const facts = outs.map((output) => resultFacts(output.result));
-  const tokens = outs.map((output) => usageTokens(output.result['modelUsage']));
+  const facts = outs.map((output) => toTraceResult(output.result));
+  const tokens = outs.map((output) => usageTokens(output.result.modelUsage));
   const started = readStarted(run.runDir);
 
   return {
@@ -212,8 +191,8 @@ export function normalizeSlim(run: PlannedRun, outs: readonly SlimOutput[], late
       ref: run.ref,
       pluginTree: meta.pluginTree,
       casesTree: meta.casesTree,
-      suite: run.suite.name,
-      case: run.caseInfo.name,
+      suite: run.recorded.suite,
+      case: run.recorded.case,
       k: run.k,
       requestedModel: run.model,
       initModel: ran,
@@ -251,7 +230,7 @@ function graded(run: PlannedRun, normalized: Normalized, projectsDir: string, gr
 
     return { outcome: 'done', result: { ...normalized.result, graded: true, arms: { with: verdicts, without: null } } };
   } catch (error) {
-    return { outcome: 'failed', reason: error instanceof Error ? error.message : String(error) };
+    return { outcome: 'failed', reason: errorMessage(error) };
   }
 }
 
@@ -264,8 +243,8 @@ export function settleSlim(
   projectsDir: string,
   graders: readonly GraderDef[],
 ): RunOutcome {
-  const outs = outFiles(`${run.runDir}/raw`).map((file) => slimOutput(readJson(file)));
-  const latest = existsSync(outFile) ? slimOutput(readJson(outFile)) : null;
+  const outs = outFiles(`${run.runDir}/raw`).map((file) => readJson(file, slimOutputSchema));
+  const latest = existsSync(outFile) ? readJson(outFile, slimOutputSchema) : null;
 
   return settleRun(run.runDir, graded(run, normalizeSlim(run, outs, latest, meta), projectsDir, graders), status);
 }
@@ -273,6 +252,8 @@ export function settleSlim(
 export interface SlimContext {
   readonly stageRoot: string;
   readonly slimRoot: string;
+  // The checkout's absolute root, in forward slashes.
+  readonly checkout: string;
   readonly runSlim: Command;
   readonly projectsDir: string;
   readonly trees: (run: PlannedRun) => Trees;
@@ -325,7 +306,7 @@ export function slimPluginDir(stageRoot: string, run: PlannedRun): string | null
 
 export function slimInput(run: PlannedRun, ctx: SlimContext): SlimInput {
   return {
-    cwd: slimCwd(ctx.slimRoot, run),
+    cwd: slimCwd(ctx.slimRoot, ctx.checkout, run),
     rawDir: `${run.runDir}/raw`,
     model: run.model,
     timeoutMinutes: run.suite.timeoutMinutes,
@@ -462,7 +443,7 @@ export async function startSlimRun(run: PlannedRun, ctx: SlimContext): Promise<R
     try {
       runScaffold(scaffold, input.cwd, input.rawDir, process.env);
     } catch (error) {
-      return settleRun(run.runDir, { outcome: 'failed', reason: error instanceof Error ? error.message : String(error) }, null);
+      return settleRun(run.runDir, { outcome: 'failed', reason: errorMessage(error) }, null);
     }
   }
 
@@ -472,8 +453,11 @@ export async function startSlimRun(run: PlannedRun, ctx: SlimContext): Promise<R
   return settleSlim(run, `${input.rawDir}/result.json`, status, metaOf(run, ctx), ctx.projectsDir, caseInputs(run, ctx).graders);
 }
 
+// A run goes on in the folder it started in, as raw/started.json records it, so a change of key strands no run.
 export async function resumeSlimRun(run: PlannedRun, ctx: SlimContext, session: string): Promise<RunOutcome> {
-  const input = slimInput(run, ctx);
+  const computed = slimInput(run, ctx);
+  const input = { ...computed, cwd: readStarted(run.runDir)?.cwd ?? computed.cwd };
+  assertBelowRuns(ctx.slimRoot, input.cwd, 'resume in');
   const args = resumeArgs(input, session);
   const out = String(args[args.indexOf('--out') + 1]);
   writeFileSync(`${input.rawDir}/continue.txt`, 'Continue the task from where you stopped.\n');

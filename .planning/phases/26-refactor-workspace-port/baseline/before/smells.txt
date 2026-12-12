@@ -1,0 +1,37 @@
+FWL-02 smell taxonomy check (smell-leaf model)
+  smells dir: plugins\tddux\skills\tddux-refactor\references\smells
+  smell leaves found: 28
+
+  [PASS] Mysterious Name
+  [PASS] Duplicated Code
+  [PASS] Long Function
+  [PASS] Long Parameter List
+  [PASS] Global Data
+  [PASS] Mutable Data
+  [PASS] Divergent Change
+  [PASS] Shotgun Surgery
+  [PASS] Feature Envy
+  [PASS] Data Clumps
+  [PASS] Primitive Obsession
+  [PASS] Repeated Switches
+  [PASS] Loops
+  [PASS] Lazy Element
+  [PASS] Speculative Generality
+  [PASS] Temporary Field
+  [PASS] Message Chains
+  [PASS] Middle Man
+  [PASS] Insider Trading
+  [PASS] Large Class
+  [PASS] Alternative Classes with Different Interfaces
+  [PASS] Data Class
+  [PASS] Refused Bequest
+  [PASS] Comments
+  [PASS] pattern-directed smell Conditional Complexity
+  [PASS] pattern-directed smell Indecent Exposure
+  [PASS] pattern-directed smell Combinatorial Explosion
+  [PASS] pattern-directed smell Oddball Solution
+  [PASS] smells.md carries a recognize-by cue per linked smell (co-occurrence)
+  [PASS] smells.md links all 24 smell leaves
+
+SUMMARY: FWL-02 GREEN -- 24/24 smell leaves with contract + navigation index
+exit: 0

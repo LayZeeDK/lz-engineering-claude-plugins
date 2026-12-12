@@ -141,18 +141,21 @@ what it does. Its two siblings own the neighboring steps -- tddux-tpp the green 
 (changing behavior so that a failing test passes), tddux-red the red step (deciding and writing the
 next failing test). Classify the request by what the developer is asking for, before acting, and
 take the first branch that fits. An ask about which test comes next, what a test should assert, how
-to name it, or whether it is a good test is the red step: hand off to tddux-red. An ask to make a
-failing test pass is the green step: hand off to tddux-tpp. An ask to add a new behavior, or to change
-what working code does, opens the red step first: hand off to tddux-red, then on to tddux-tpp once that
-test is red. An ask to improve structure or readability without changing behavior -- including a
-tidy of code that happens to live in a test file, and including a target with no tests -- is the
-refactor step, and that is tddux-refactor. Anything outside those is not a red-green-refactor-loop
-request and no skill in this loop owns it; say so plainly and answer directly.
+to name it, how to structure the test being written (arrange-act-assert or given-when-then), whether
+this test fails or will fail for the right reason, how to fit a new test to the way the codebase
+already writes its tests, or whether it is a good test is the red step: hand off to tddux-red. An
+ask to make a failing test pass is the green step: hand off to tddux-tpp. An ask to add a new
+behavior, or to change what working code does, opens the red step first: hand off to tddux-red, then
+on to tddux-tpp once that test is red. An ask to improve structure or readability without changing
+behavior -- including a tidy of code that happens to live in a test file, and including a target
+with no tests -- is the refactor step, and that is tddux-refactor. Anything outside those is not a
+red-green-refactor-loop request and no skill in this loop owns it; say so plainly and answer
+directly.
 
 ## Decision procedure
 
 1. Classify the request by what the developer is asking for, never by the state of the suite. See
-   "Refactoring vs the red step (tddux-red) and the green step (tddux-tpp)" above; do not restate it.
+   "Refactoring vs the red step (tddux-red) and the green step (tddux-tpp)" above.
    Take the FIRST branch that matches:
    A developer's own report of where they are in the loop is context for the ask, not a condition
    to route on, so classify from what they are asking for next. A request carrying more than one
@@ -161,8 +164,11 @@ request and no skill in this loop owns it; say so plainly and answer directly.
    inside tddux-red's loop, after its GREEN line, is branch (d), whatever the loop's original request
    asked for.
    a. Asking which test to write next -- what test comes next, what a test should assert, how to
-      name it, whether this is a good test, or which tests to add to code that already works (each
-      such test is a pin): that is the red step, and the red step is tddux-red.
+      name it, how to structure the test being written (arrange-act-assert or given-when-then),
+      whether this test fails or will fail for the right reason, how to fit a new test to the way
+      the codebase already writes its tests, whether this is a good test, or which tests to add to
+      code that already works (each such test is a pin): that is the red step, and the red step
+      is tddux-red.
    b. Asking to make a failing test pass -- which minimal change turns this red test green: that
       is the green step, and the green step is tddux-tpp.
    c. Asking to add a new behavior, or to change what working code does: hand off to tddux-red
@@ -173,7 +179,8 @@ request and no skill in this loop owns it; say so plainly and answer directly.
       a test pass, what now?": that is the refactor step, and the refactor step is tddux-refactor. A
       structure-only tidy of code that happens to live in a test file belongs here, and so does a
       target that carries no tests (step 5 pins its behavior with characterization tests first).
-      An ask about the test itself -- what it should assert, how it reads as a test -- is (a).
+      An ask about the test itself -- what it should assert, whether it reads well as a test --
+      is (a).
    e. None of (a) through (d): this is not a red-green-refactor-loop request and no skill in this
       loop owns it. Say so plainly, answer the question directly, and claim nothing.
 2. Recognize the smell. Scan the recognize-by cues in

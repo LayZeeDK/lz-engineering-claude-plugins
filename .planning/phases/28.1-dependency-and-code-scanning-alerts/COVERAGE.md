@@ -1,0 +1,1 @@
+No external API integration: the phase updates development dependencies, rewrites one test and records alert dismissals; its only API use is read-only `gh api` GET requests that list GitHub alerts for the record, and nothing it ships calls an external API.

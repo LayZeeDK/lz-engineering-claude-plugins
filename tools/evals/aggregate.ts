@@ -1,10 +1,10 @@
 // Counts the graders' verdicts over a run set's result.json files and renders RESULTS.md, which names suites, cases,
 // graders and numbers only, never a path. Repository-only; nothing here ships with the plugin.
-import { existsSync } from 'node:fs';
-import { basename } from 'node:path';
+import { existsSync, readdirSync } from 'node:fs';
+import { basename, relative, sep } from 'node:path';
 import { readRecordedGraders } from './grade.ts';
-import { isRecord, isStringArray, readJson } from './guards.ts';
-import { recheckRuns, resultPath, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
+import { readJson } from './guards.ts';
+import { recheckRuns, resultPath, resultSchema, runResultPattern, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
 
 export interface ResultFacts {
   readonly binary: string;
@@ -17,52 +17,10 @@ export interface ResultFacts {
   readonly without: readonly GraderVerdict[] | null;
 }
 
-function verdictList(value: unknown): GraderVerdict[] | null {
-  if (!Array.isArray(value)) {
-    return null;
-  }
-
-  const parsed = value.flatMap((entry) =>
-    isRecord(entry) && typeof entry['name'] === 'string' && typeof entry['passed'] === 'boolean'
-      ? [{ name: entry['name'], passed: entry['passed'], scored: entry['scored'] !== false }]
-      : [],
-  );
-
-  return parsed.length === value.length ? parsed : null;
-}
-
 export function readResultFacts(file: string): ResultFacts {
-  const value = readJson(file);
-  const arms = isRecord(value) ? value['arms'] : null;
-  const withVerdicts = isRecord(arms) ? verdictList(arms['with']) : null;
-  const without = isRecord(arms) ? arms['without'] : undefined;
-  const withoutVerdicts = verdictList(without);
+  const { binary, casesTree, modelsUsed, costUsd, judgeCostUsd, seconds, arms } = readJson(file, resultSchema);
 
-  if (
-    !isRecord(value) ||
-    value['schemaVersion'] !== 1 ||
-    typeof value['binary'] !== 'string' ||
-    (value['casesTree'] !== null && typeof value['casesTree'] !== 'string') ||
-    !isStringArray(value['modelsUsed']) ||
-    typeof value['costUsd'] !== 'number' ||
-    typeof value['judgeCostUsd'] !== 'number' ||
-    typeof value['seconds'] !== 'number' ||
-    withVerdicts === null ||
-    (without !== null && withoutVerdicts === null)
-  ) {
-    throw new Error(`${file} is not a result in the harness schema`);
-  }
-
-  return {
-    binary: value['binary'],
-    casesTree: value['casesTree'],
-    modelsUsed: value['modelsUsed'],
-    costUsd: value['costUsd'],
-    judgeCostUsd: value['judgeCostUsd'],
-    seconds: value['seconds'],
-    with: withVerdicts,
-    without: withoutVerdicts,
-  };
+  return { binary, casesTree, modelsUsed, costUsd, judgeCostUsd, seconds, with: arms.with, without: arms.without };
 }
 
 export interface RunRow {
@@ -184,7 +142,7 @@ function caseRates(rows: readonly RunRow[], passes: (row: RunRow) => boolean | n
       continue;
     }
 
-    const key = `${row.run.arm}/${row.run.model}/${row.run.caseInfo.name}`;
+    const key = `${row.run.arm}/${row.run.model}/${row.run.recorded.case}`;
     const before = rates.get(key) ?? { key, passed: 0, runs: 0 };
     rates.set(key, { key, passed: before.passed + (passed ? 1 : 0), runs: before.runs + 1 });
   }
@@ -214,12 +172,8 @@ export function recheckCases(summary: Summary): Record<string, number> {
 
 // recheck.json only grows: a case once listed keeps its extra runs in the plan, so their results stay counted, and a
 // count is never lowered. planRuns refuses a count above recheckRuns, so a hand-raised one stops the next run.
-export function mergeRecheck(before: Readonly<Record<string, unknown>>, listed: Readonly<Record<string, number>>): Record<string, unknown> {
-  const grown = Object.entries(listed).map(([key, runs]) => {
-    const earlier = before[key];
-
-    return [key, typeof earlier === 'number' ? Math.max(earlier, runs) : runs] as const;
-  });
+export function mergeRecheck(before: Readonly<Record<string, number>>, listed: Readonly<Record<string, number>>): Record<string, number> {
+  const grown = Object.entries(listed).map(([key, runs]) => [key, Math.max(before[key] ?? runs, runs)] as const);
 
   return { ...before, ...Object.fromEntries(grown) };
 }
@@ -229,7 +183,7 @@ function compare(rows: readonly RunRow[], record: RecordedCell): Comparison {
     ({ run }) =>
       run.arm === record.cell &&
       run.model === record.model &&
-      run.suite.name === record.suite &&
+      run.recorded.suite === record.suite &&
       (record.tags ?? []).every((tag) => run.caseInfo.tags.includes(tag)),
   );
   const rates = caseRates(matching, ({ facts }) => facts.with.find((verdict) => verdict.name === record.grader)?.passed ?? null);
@@ -289,10 +243,10 @@ function graderCounts(rows: readonly RunRow[]): GraderCount[] {
 
     for (const { side, verdicts } of sides) {
       for (const verdict of verdicts) {
-        const key = JSON.stringify([run.arm, run.suite.name, side, run.model, verdict.name]);
+        const key = JSON.stringify([run.arm, run.recorded.suite, side, run.model, verdict.name]);
         const before = counts.get(key) ?? {
           arm: run.arm,
-          suite: run.suite.name,
+          suite: run.recorded.suite,
           side,
           model: run.model,
           grader: verdict.name,
@@ -334,16 +288,17 @@ function tally(entries: readonly SideEntry[]): Map<string, Map<string, SideCount
 // A Skill grader says whether the plugin loaded, which the without side never can, so it says nothing about whether
 // the skill changes the outcome. Read once per case from the cases tree its results record, and excluded only in that
 // case.
-function skillGraders(): (dir: string, casesTree: string | null) => ReadonlySet<string> {
+function skillGraders(): (run: PlannedRun, casesTree: string | null) => ReadonlySet<string> {
   const byCase = new Map<string, ReadonlySet<string>>();
 
-  return (dir, casesTree) => {
-    const key = `${dir}\n${String(casesTree)}`;
+  return (run, casesTree) => {
+    const recorded = `${run.recorded.suite}/${run.recorded.case}`;
+    const key = `${recorded}\n${String(casesTree)}`;
     // A regex grader has no tool, which String() reads as "null".
     const names =
       byCase.get(key) ??
       new Set(
-        readRecordedGraders(dir, casesTree)
+        readRecordedGraders(run.caseInfo.dir, recorded, casesTree)
           .filter((def) => String(def.tool).split('|').includes('Skill'))
           .map((def) => def.name),
       );
@@ -358,14 +313,14 @@ function skillGraders(): (dir: string, casesTree: string | null) => ReadonlySet<
 // CLI's without arm for a with-without suite, the runs of a cell without a ref for any other suite, and an invoke
 // twin's natural suite's without side.
 function withWithout(rows: readonly RunRow[]): WithWithout {
-  const suites = unique(rows.map(({ run }) => run.suite.name));
+  const suites = unique(rows.map(({ run }) => run.recorded.suite));
   const skillOf = skillGraders();
   const entry = ({ run, facts }: RunRow, verdicts: readonly GraderVerdict[]): SideEntry => ({
     model: run.model,
     verdicts,
-    excluded: skillOf(run.caseInfo.dir, facts.casesTree),
+    excluded: skillOf(run, facts.casesTree),
   });
-  const inSuite = (name: string): RunRow[] => rows.filter(({ run }) => run.suite.name === name);
+  const inSuite = (name: string): RunRow[] => rows.filter(({ run }) => run.recorded.suite === name);
   const withoutOf = (name: string, arm: string): SideEntry[] =>
     inSuite(name).flatMap((row): SideEntry[] => {
       const { run, facts } = row;
@@ -380,7 +335,9 @@ function withWithout(rows: readonly RunRow[]): WithWithout {
   const table: WithWithoutRow[] = [];
 
   for (const suite of suites) {
-    const natural = rows.find(({ run }) => run.suite.invokeTwin === suite)?.run.suite.name;
+    // invokeTwin names the twin's current folder, so the pair is found by current names and shown by recorded ones.
+    const folder = inSuite(suite)[0]?.run.suite.name;
+    const natural = rows.find(({ run }) => run.suite.invokeTwin === folder)?.run.recorded.suite;
     const pluginArms = unique(inSuite(suite).flatMap(({ run }) => (run.ref === null ? [] : [run.arm])));
 
     for (const arm of pluginArms) {
@@ -441,6 +398,19 @@ function sideRows(
 }
 
 export function aggregate(runSetDir: string, plan: readonly PlannedRun[], options: AggregateOptions): Summary {
+  const below = (path: string): string => path.replaceAll(sep, '/');
+  const planned = new Set(plan.map((run) => below(relative(runSetDir, resultPath(run.runDir)))));
+  const outside = readdirSync(runSetDir, { recursive: true, encoding: 'utf8' })
+    .map(below)
+    .filter((path) => runResultPattern.test(path) && !planned.has(path))
+    .toSorted();
+
+  if (outside.length > 0) {
+    throw new Error(
+      `recorded results the plan no longer names, since the cases' tags or names, or the run set's cells, models, run counts or recheck.json changed after they ran: ${outside.join(', ')}; aggregating would leave them out of every figure`,
+    );
+  }
+
   const rows = plan
     .filter((run) => existsSync(resultPath(run.runDir)))
     .map((run) => ({ run, facts: readResultFacts(resultPath(run.runDir)) }));

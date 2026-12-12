@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { limitStopped, modelRefusal, namesModel, outFiles, slimOutput, toolCalls, traceModels, traceResult } from './trace.ts';
+import { limitStopped, modelRefusal, namesModel, outFiles, slimOutputSchema, toolCalls, traceModels, traceResult } from './trace.ts';
 
 const usage = {
   'claude-sonnet-5-5': { inputTokens: 10, outputTokens: 20, cacheReadInputTokens: 30, cacheCreationInputTokens: 40 },
@@ -170,7 +170,7 @@ test('limitStopped tells a session the usage limit ended from one that reported 
   );
 });
 
-test('slimOutput reads the run-slim --out file, whose stdout is one result object', () => {
+test('slimOutputSchema reads the run-slim --out file, whose stdout is one result object', () => {
   const out = {
     cwd: 'S:/cwd',
     args: [],
@@ -181,21 +181,21 @@ test('slimOutput reads the run-slim --out file, whose stdout is one result objec
     stderr: '',
   };
 
-  assert.deepEqual(slimOutput(out), {
+  assert.deepEqual(slimOutputSchema.parse(out), {
     cwd: 'S:/cwd',
     status: 0,
     ms: 1500,
     result: { type: 'result', session_id: 'abc', result: 'ok', modelUsage: usage },
     session: 'abc',
   });
-  assert.deepEqual(slimOutput({ status: null, stdout: '' }), { cwd: null, status: null, ms: 0, result: {}, session: null });
-  assert.deepEqual(slimOutput('not an object'), { cwd: null, status: null, ms: 0, result: {}, session: null });
+  assert.deepEqual(slimOutputSchema.parse({ status: null, stdout: '' }), { cwd: null, status: null, ms: 0, result: {}, session: null });
+  assert.deepEqual(slimOutputSchema.parse('not an object'), { cwd: null, status: null, ms: 0, result: {}, session: null });
 });
 
-test('slimOutput names the last session id any stdout line carries', () => {
+test('slimOutputSchema names the last session id any stdout line carries', () => {
   const stdout = ['{"type":"result","session_id":"a"}', '{"type":"system","session_id":"b"}', '{"type":"other"}'].join('\n');
 
-  assert.deepEqual(slimOutput({ stdout }), { cwd: null, status: null, ms: 0, result: { type: 'result', session_id: 'a' }, session: 'b' });
+  assert.deepEqual(slimOutputSchema.parse({ stdout }), { cwd: null, status: null, ms: 0, result: { type: 'result', session_id: 'a' }, session: 'b' });
 });
 
 test('traceModels reads the init line by its type and its subtype', () => {
@@ -209,6 +209,20 @@ test('traceModels reads the init line by its type and its subtype', () => {
   assert.deepEqual(traceModels(entries), { init: 'claude-sonnet-5-5', used: [], claudeCodeVersion: '2.1.327' });
 });
 
+test('traceResult reads missing fields as no session, 0 cost and turns, no error and no text, adding tokens of object modelUsage values only', () => {
+  const modelUsage = { 'claude-sonnet-5-5': usage['claude-sonnet-5-5'], 'claude-odd': 5, 'claude-empty': {} };
+
+  assert.deepEqual(traceResult([{ type: 'result', modelUsage }]), {
+    sessionId: null,
+    costUsd: 0,
+    turns: 0,
+    isError: false,
+    resultText: null,
+    tokens: { input: 10, output: 20, cacheRead: 30, cacheCreation: 40 },
+  });
+  assert.deepEqual(traceModels([{ type: 'result', modelUsage }]).used, ['claude-sonnet-5-5', 'claude-odd', 'claude-empty']);
+});
+
 test('traceResult reads an error result as an error', () => {
   assert.equal(traceResult([{ type: 'result', is_error: true }])?.isError, true);
 });
@@ -217,6 +231,13 @@ test('limitStopped counts a rate limit named in the result type, with or without
   assert.deepEqual(
     [limitStopped(null, { type: 'rate_limit_event' }), limitStopped(null, { error: 'RateLimit' }), limitStopped(null, { error: 'rate-limited' })],
     [true, true, true],
+  );
+});
+
+test('limitStopped counts a rate limit named in error_type, and reads anything but an object as naming none', () => {
+  assert.deepEqual(
+    [limitStopped(null, { error_type: 'rate_limit' }), limitStopped(null, ['rate_limit']), limitStopped(null, { error: { type: 7 } })],
+    [true, false, false],
   );
 });
 
@@ -247,6 +268,12 @@ test('toolCalls skips blocks that are not objects and pairs a call only with a t
   ];
 
   assert.deepEqual(toolCalls(entries), [{ id: 't1', name: 'Read', input: {}, isError: true, denied: false, exitCode: null }]);
+});
+
+test('toolCalls refuses a tool_use without a string name instead of counting a call named "undefined"', () => {
+  const entries = [{ type: 'assistant', message: { content: [{ type: 'tool_use', id: 't1', input: {} }] } }];
+
+  assert.throws(() => toolCalls(entries), { message: 'a tool_use part: name must be a string' });
 });
 
 // A tool_result's content and error flag, then the denied flag and exit code the call gets.

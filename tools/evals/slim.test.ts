@@ -6,11 +6,12 @@ import { join } from 'node:path';
 import { after, mock, test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
+import { z } from 'zod';
 
 import type { Suite } from './cases.ts';
 import { projectFolder, readGraders } from './grade.ts';
-import { readJson, requireRecord } from './guards.ts';
-import { forwardSlashes, type PlannedRun } from './run-set.ts';
+import { jsonLines, readJson } from './guards.ts';
+import { forwardSlashes, resultSchema, type PlannedRun } from './run-set.ts';
 import {
   bashOf,
   normalizeSlim,
@@ -26,14 +27,20 @@ import {
   slimCwd,
   slimInput,
   slimPluginDir,
+  slimStartedSchema,
   startSlimRun,
   withHeavyLock,
   type CaseInputs,
   type SlimContext,
 } from './slim.ts';
-import type { SlimOutput } from './trace.ts';
+import { slimOutputSchema, type SlimOutput } from './trace.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-slim-')).replaceAll('\\', '/');
+// A result.json's verdicts as written, with no key dropped and no default filled in.
+const writtenArmsSchema = z.object({ arms: z.json() });
+
+// One line of a fake lock tool's call log: its argv.
+const argvSchema = z.array(z.string());
 
 after(() => rmSync(root, { recursive: true, force: true }));
 
@@ -70,6 +77,7 @@ function plannedRun(runDir: string, heavy = false): PlannedRun {
     model: sonnet,
     suite,
     caseInfo: { name: 'apply-01', dir: 'W:/repo/evals/tddux-apply/apply/apply-01', tags: [], body: 'Make it pass.\n' },
+    recorded: { suite: 'apply', case: 'apply-01' },
     k: 2,
   };
 }
@@ -161,12 +169,18 @@ test('projectFolder turns every character outside letters and digits into a dash
   assert.equal(projectFolder('D:/tmp/slim-claude-p/runs/set-abc'), 'D--tmp-slim-claude-p-runs-set-abc');
 });
 
-test('slimCwd is short, below the slim root and the same for the same run', () => {
+test('slimCwd is short, below the slim root and the same for the same run in the same checkout', () => {
   const run = plannedRun('W:/set/head/m/c/run-2');
 
-  assert.match(slimCwd('S:/slim', run), /^S:\/slim\/runs\/set-[0-9a-f]{12}$/);
-  assert.equal(slimCwd('S:/slim', run), slimCwd('S:/slim', { ...run }));
-  assert.notEqual(slimCwd('S:/slim', run), slimCwd('S:/slim', { ...run, k: 3 }));
+  assert.match(slimCwd('S:/slim', 'W:/repo', run), /^S:\/slim\/runs\/set-[0-9a-f]{12}$/);
+  assert.equal(slimCwd('S:/slim', 'W:/repo', run), slimCwd('S:/slim', 'W:/repo', { ...run }));
+  assert.notEqual(slimCwd('S:/slim', 'W:/repo', run), slimCwd('S:/slim', 'W:/repo', { ...run, k: 3 }));
+});
+
+test('slimCwd gives two checkouts running the same run two folders', () => {
+  const run = plannedRun('W:/set/head/m/c/run-2');
+
+  assert.notEqual(slimCwd('S:/slim', 'W:/repo', run), slimCwd('S:/slim', 'W:/other-repo', run));
 });
 
 test('sessionId reads the latest --out file, else the single transcript written since the run started', () => {
@@ -245,9 +259,9 @@ test('a resumed run sums turns and seconds over its --out files and keeps the hi
   put(`${runDir}/raw/result-resume-1.json`, outFile(sessionA, 'Done.', [sonnet], 5000));
 
   assert.equal(settleSlim(plannedRun(runDir), `${runDir}/raw/result-resume-1.json`, 0, meta, projects, []), 'done');
-  const result = requireRecord(readJson(`${runDir}/result.json`), 'result.json');
+  const result = readJson(`${runDir}/result.json`, resultSchema);
   assert.deepEqual(
-    ['turns', 'seconds', 'costUsd', 'graded', 'backend', 'pluginTree', 'casesTree', 'binary'].map((key) => result[key]),
+    [result.turns, result.seconds, result.costUsd, result.graded, result.backend, result.pluginTree, result.casesTree, result.binary],
     [8, 8, 0.3, true, 'slim', meta.pluginTree, meta.casesTree, meta.binary],
   );
 });
@@ -271,14 +285,18 @@ test('a finished slim run is graded from its transcript with the case graders; o
   put(`${gradedDir}/raw/started.json`, JSON.stringify({ startedAt: '2026-11-25T00:00:00.000Z', cwd }));
   put(`${gradedDir}/raw/result.json`, out(sessionB));
   assert.equal(settleSlim(run(gradedDir), `${gradedDir}/raw/result.json`, 0, meta, projects, readGraders(caseDir)), 'done');
-  const result = requireRecord(readJson(`${gradedDir}/result.json`), 'result.json');
-  assert.deepEqual([result['graded'], requireRecord(result['arms'], 'arms')['with']], [
+  assert.deepEqual([readJson(`${gradedDir}/result.json`, resultSchema).graded, readJson(`${gradedDir}/result.json`, writtenArmsSchema)], [
     true,
-    [
-      { name: 'fired', passed: true, scored: true },
-      { name: 'green', passed: true, scored: true },
-      { name: 'ran-tests', passed: true, scored: true },
-    ],
+    {
+      arms: {
+        with: [
+          { name: 'fired', passed: true, scored: true },
+          { name: 'green', passed: true, scored: true },
+          { name: 'ran-tests', passed: true, scored: true },
+        ],
+        without: null,
+      },
+    },
   ]);
 
   const lostDir = `${root}/lost-transcript`;
@@ -301,9 +319,9 @@ test('settleSlim grades with the graders it is handed, not the ones in the case 
   const snapshot = [{ name: 'said-done', type: 'regex' as const, pattern: 'Done', flags: '', tool: null, inputMatch: null, min: 1, max: null, arm: null, target: 'last_message' as const }];
 
   assert.equal(settleSlim(run, `${run.runDir}/raw/result.json`, 0, meta, projects, snapshot), 'done');
-  assert.deepEqual(requireRecord(requireRecord(readJson(`${run.runDir}/result.json`), 'result.json')['arms'], 'arms')['with'], [
-    { name: 'said-done', passed: true, scored: true },
-  ]);
+  assert.deepEqual(readJson(`${run.runDir}/result.json`, writtenArmsSchema), {
+    arms: { with: [{ name: 'said-done', passed: true, scored: true }], without: null },
+  });
 });
 
 const noLock = 'W:/no/such/heavy-lock.ts';
@@ -340,7 +358,7 @@ test('withHeavyLock waits, acquires with --timing only for a timing-sensitive sl
   const slot = ['--owner', 'owner', '--task', 'task', '--minutes', '5'];
   const pid = ['--pid', String(process.pid)];
   assert.deepEqual(
-    readFileSync(log, 'utf8').split('\n').filter((line) => line !== '').map((line): unknown => JSON.parse(line)),
+    jsonLines(readFileSync(log, 'utf8'), argvSchema),
     [
       ['wait', ...slot],
       ['acquire', ...slot, '--timing', ...pid],
@@ -616,7 +634,7 @@ muirTestEach(refusedScripts.map((script) => [script] as const))('scaffoldScript 
 });
 
 // A fake heavy-lock.ts under dir that logs its argv and answers the first acquire by running firstAcquire.
-function fakeLock(dir: string, firstAcquire: string): { readonly lock: string; readonly log: () => unknown[] } {
+function fakeLock(dir: string, firstAcquire: string): { readonly lock: string; readonly log: () => string[][] } {
   const lock = `${dir}/fake-lock.ts`;
   const logFile = `${dir}/lock.jsonl`;
   const once = `${dir}/acquired-once`;
@@ -635,7 +653,7 @@ function fakeLock(dir: string, firstAcquire: string): { readonly lock: string; r
 
   return {
     lock,
-    log: () => (existsSync(logFile) ? readFileSync(logFile, 'utf8').split('\n').filter((line) => line !== '').map((line): unknown => JSON.parse(line)) : []),
+    log: () => (existsSync(logFile) ? jsonLines(readFileSync(logFile, 'utf8'), argvSchema) : []),
   };
 }
 
@@ -747,6 +765,7 @@ function stubContext(base: string, run: PlannedRun, inputs: CaseInputs | null, t
   return {
     stageRoot: `${base}/stage`,
     slimRoot: `${base}/slim`,
+    checkout: 'W:/repo',
     runSlim: { file: process.execPath, prefix: [stubs] },
     projectsDir: `${base}/projects`,
     trees: () => trees,
@@ -781,15 +800,15 @@ test('startSlimRun starts run-slim in a fresh folder, records how, and settles a
 
   assert.equal(await withStubProjects(ctx, () => startSlimRun(run, ctx)), 'done');
 
-  const started = requireRecord(readJson(`${rawDir}/started.json`), 'started.json');
-  const result = requireRecord(readJson(`${run.runDir}/result.json`), 'result.json');
+  const started = readJson(`${rawDir}/started.json`, slimStartedSchema.extend({ argv: z.array(z.string()) }));
+  const result = readJson(`${run.runDir}/result.json`, resultSchema);
   assert.deepEqual(
-    [started['cwd'], started['argv'], readFileSync(`${rawDir}/prompt.txt`, 'utf8'), existsSync(input.cwd)],
+    [started.cwd, started.argv, readFileSync(`${rawDir}/prompt.txt`, 'utf8'), existsSync(input.cwd)],
     [input.cwd, [stubs, ...slimArgs(input)], 'Make it pass.\n', true],
   );
   assert.deepEqual(
-    [result['backend'], result['binary'], result['startedAt'], result['pluginTree'], result['casesTree'], result['initModel'], result['graded']],
-    ['slim', stubs, started['startedAt'], trees.pluginTree, trees.casesTree, sonnet, true],
+    [result.backend, result.binary, result.startedAt, result.pluginTree, result.casesTree, result.initModel, result.graded],
+    ['slim', stubs, started.startedAt, trees.pluginTree, trees.casesTree, sonnet, true],
   );
   assert.deepEqual(
     ['run-slim.stdout.txt', 'run-slim.stderr.txt', 'refused.txt'].map((name) => existsSync(`${rawDir}/${name}`)),
@@ -814,9 +833,68 @@ test('resumeSlimRun continues a stopped session from continue.txt into the next 
       readFileSync(`${rawDir}/continue.txt`, 'utf8'),
       existsSync(`${rawDir}/refused.txt`),
       ['result-resume-1.json', 'result-resume-2.json', 'run-slim-resume-1.stdout.txt', 'run-slim-resume-2.stdout.txt'].map((name) => existsSync(`${rawDir}/${name}`)),
-      requireRecord(readJson(`${run.runDir}/result.json`), 'result.json')['turns'],
+      readJson(`${run.runDir}/result.json`, resultSchema).turns,
     ],
     ['Continue the task from where you stopped.\n', false, [true, true, true, true], 3],
+  );
+});
+
+function recordStart(runDir: string, cwd: string): void {
+  put(`${runDir}/raw/started.json`, JSON.stringify({ startedAt: new Date().toISOString(), cwd }));
+}
+
+function resumedIn(runDir: string): unknown {
+  return readJson(`${runDir}/raw/result-resume-1.json`, slimOutputSchema).cwd;
+}
+
+test('resumeSlimRun continues in the folder raw/started.json records, not the one the run key computes', async () => {
+  const base = `${root}/resume-recorded`;
+  const run = plannedRun(`${base}/set/head/run-2`);
+  const ctx = stubContext(base, run, { graders: [], scaffold: null });
+  const recorded = `${ctx.slimRoot}/runs/started-here`;
+  recordStart(run.runDir, recorded);
+
+  assert.equal(await withStubProjects(ctx, () => resumeSlimRun(run, ctx, sessionA), true), 'limit');
+  assert.deepEqual([resumedIn(run.runDir), slimInput(run, ctx).cwd === recorded], [recorded, false]);
+});
+
+test('resumeSlimRun continues in the folder the run key computes when raw/started.json is missing', async () => {
+  const base = `${root}/resume-unrecorded`;
+  const run = plannedRun(`${base}/set/head/run-2`);
+  const ctx = stubContext(base, run, { graders: [], scaffold: null });
+  mkdirSync(`${run.runDir}/raw`, { recursive: true });
+
+  assert.equal(await withStubProjects(ctx, () => resumeSlimRun(run, ctx, sessionA), true), 'limit');
+  assert.equal(resumedIn(run.runDir), slimInput(run, ctx).cwd);
+});
+
+test('resumeSlimRun refuses a raw/started.json its schema refuses, naming the file, rather than resuming in the computed folder', async () => {
+  const base = `${root}/resume-corrupt`;
+  const run = plannedRun(`${base}/set/head/run-2`);
+  const ctx = stubContext(base, run, { graders: [], scaffold: null });
+  put(`${run.runDir}/raw/started.json`, JSON.stringify({ startedAt: new Date().toISOString() }));
+
+  await assert.rejects(withStubProjects(ctx, () => resumeSlimRun(run, ctx, sessionA)), {
+    message: `${run.runDir}/raw/started.json: cwd Invalid input: expected string, received undefined`,
+  });
+  assert.equal(existsSync(`${run.runDir}/raw/continue.txt`), false);
+});
+
+test('resumeSlimRun refuses a recorded folder outside <slim root>/runs/ and starts nothing', async () => {
+  const base = `${root}/resume-outside`;
+  const run = plannedRun(`${base}/set/head/run-2`);
+  const ctx = stubContext(base, run, { graders: [], scaffold: null });
+  const rawDir = `${run.runDir}/raw`;
+  const outside = `${ctx.slimRoot}/outside`;
+  recordStart(run.runDir, outside);
+  put(`${rawDir}/refused.txt`, 'kept');
+
+  await assert.rejects(withStubProjects(ctx, () => resumeSlimRun(run, ctx, sessionA)), {
+    message: `${outside} is not below ${forwardSlashes(ctx.slimRoot)}/runs/; refusing to resume in it`,
+  });
+  assert.deepEqual(
+    ['continue.txt', 'refused.txt', 'result-resume-1.json', 'run-slim-resume-1.stdout.txt'].map((name) => existsSync(`${rawDir}/${name}`)),
+    [false, true, false, false],
   );
 });
 

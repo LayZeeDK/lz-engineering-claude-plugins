@@ -7,10 +7,12 @@ import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
+import { z } from 'zod';
 
 import { evalRepo } from './cases.ts';
 import { readGraders } from './grade.ts';
-import { routingCases, routingSettings, skills, triggerCases, triggerSettings, triggerSpec, writeSuite, type PortedCase } from './port-cases.ts';
+import { readJson } from './guards.ts';
+import { portedTriggerCases, routingCases, routingSettings, skills, triggerCases, triggerSettings, triggerSpec, writeSuite, type PortedCase } from './port-cases.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-port-')).replaceAll('\\', '/');
 
@@ -242,11 +244,11 @@ muirTestEach(realSets)(
   },
 );
 
-test('routingCases gives the nine corpus prompts verbatim with owner and quiet graders', () => {
+test('routingCases gives the thirteen corpus prompts verbatim with owner and quiet graders', () => {
   const cases = routingCases(evalRepo(process.env));
   const byName = new Map(cases.map((c) => [c.name, c]));
 
-  assert.deepEqual([...byName.keys()], Array.from({ length: 9 }, (_, i) => `routing-c${String(i + 1)}`));
+  assert.deepEqual([...byName.keys()], Array.from({ length: 13 }, (_, i) => `routing-c${String(i + 1)}`));
   assert.equal(byName.get('routing-c1')?.body, 'I just finished making a test pass. What now?\n');
   assert.deepEqual(byName.get('routing-c4')?.graders, [
     { name: 'owner-fired', skill: 'tddux-red', quiet: false },
@@ -281,16 +283,17 @@ test('a skill without trigger sets throws naming it', () => {
 });
 
 muirTestEach([
-  ['{}', 'is not a list'],
-  ['[{"query":"a","should_trigger":true},{"query":"b"}]', 'entry 1 has no query or should_trigger'],
-  ['[5]', 'entry 0 has no query or should_trigger'],
-])('a set file holding %s throws "<file> %s"', (text, words) => {
+  ['{}', ': must be a list'],
+  ['[{"query":"a","should_trigger":true},{"query":"b"}]', ': 1.should_trigger Invalid input: expected boolean, received undefined'],
+  ['[{"query":1,"should_trigger":true}]', ': 0.query Invalid input: expected string, received number'],
+  ['[5]', ': 0 Invalid input: expected object, received number'],
+])('a set file holding %s throws "<file>%s"', (text, words) => {
   count += 1;
   const file = `sets-${String(count)}.json`;
   put(`${root}/${file}`, text);
 
   assert.throws(() => triggerCases(root, 'tddux-red', { files: [file], record: { sha: '0abc123', blob: 'f'.repeat(40) } }), {
-    message: `${file} ${words}`,
+    message: `${file}${words}`,
   });
 });
 
@@ -298,7 +301,7 @@ test('a recorded blob that holds no list throws naming the blob', () => {
   const { repo, sha } = sourceRepo(entries(5, 5, 'h'), [], []);
   const blob = spawnSync('git', ['-C', repo, 'hash-object', '-w', '--stdin'], { input: '{}', encoding: 'utf8', windowsHide: true }).stdout.trim();
 
-  assert.throws(() => triggerCases(repo, 'tddux-red', { ...spec(repo, sha), record: { sha, blob } }), { message: `blob ${blob} is not a list` });
+  assert.throws(() => triggerCases(repo, 'tddux-red', { ...spec(repo, sha), record: { sha, blob } }), { message: `blob ${blob}: must be a list` });
 });
 
 test('fewer than five non-canary fire queries throws naming the fire label', () => {
@@ -355,9 +358,10 @@ test('routingCases tags the owner in lower case and the second hop, and reads th
       cases: [
         { id: 'c1', expectedOwner: 'NONE' },
         { id: 'c2', expectedOwner: 'tddux-red', expectedSecondHop: 'tddux-tpp' },
+        { id: 'c3', expectedOwner: 'NONE', expectedSecondHop: '' },
       ],
     },
-    { 'c1-one.md': 'a\r\nb\r\n', 'c1-one.txt': 'decoy\n', 'c10-other.md': 'decoy\n', 'c2-two.md': 'x\n' },
+    { 'c1-one.md': 'a\r\nb\r\n', 'c1-one.txt': 'decoy\n', 'c10-other.md': 'decoy\n', 'c2-two.md': 'x\n', 'c3-three.md': 'y\n' },
   );
   const quiet = (skill: string): { name: string; skill: string; quiet: boolean } => ({ name: `quiet-${skill}`, skill, quiet: true });
 
@@ -369,6 +373,7 @@ test('routingCases tags the owner in lower case and the second hop, and reads th
       body: 'x\n',
       graders: [{ name: 'owner-fired', skill: 'tddux-red', quiet: false }, quiet('tddux-refactor')],
     },
+    { name: 'routing-c3', tags: ['routing', 'owner-none'], body: 'y\n', graders: [quiet('tddux-red'), quiet('tddux-tpp'), quiet('tddux-refactor')] },
   ]);
 });
 
@@ -378,6 +383,7 @@ muirTestEach([
   [{ cases: [{ expectedOwner: 'NONE' }] }, 'a routing case has no id or expectedOwner'],
   [{ cases: [{ id: 'c1' }] }, 'a routing case has no id or expectedOwner'],
   [{ cases: [5] }, 'a routing case has no id or expectedOwner'],
+  [{ cases: [{ id: 'c5', expectedOwner: 'NONE', expectedSecondHop: 5 }] }, 'a routing case has an expectedSecondHop that is not a string'],
   [{ cases: [{ id: 'c3', expectedOwner: 'NONE' }] }, 'routing case c3: expected one prompt file, found 0'],
   [{ cases: [{ id: 'c4', expectedOwner: 'NONE' }] }, 'routing case c4: expected one prompt file, found 2'],
 ])('a routing corpus %j throws %j', (corpus, message) => {
@@ -437,21 +443,104 @@ test('the command line writes the four suites under the repository its environme
   const fixture = recordsCopy();
   const run = generator(fixture);
   const expected = `${root}/expected-${String(count)}`;
-  const counts: string[] = [];
-
-  for (const skill of skills) {
-    const cases = triggerCases(fixture, skill);
-    writeSuite(`${expected}/trigger-${skill}`, { backend: 'plugin-eval', ablation: 'none', skill }, cases, triggerSettings);
-    counts.push(`trigger-${skill}: ${String(cases.length)} cases\n`);
-  }
-
-  const routing = routingCases(fixture);
-  writeSuite(`${expected}/routing`, { backend: 'plugin-eval', ablation: 'none', skill: null }, routing, routingSettings);
-  counts.push(`routing: ${String(routing.length)} cases\n`);
+  const counts = [...skills.map((skill) => `trigger-${skill}`), 'routing'].map(
+    (suite) => `${suite}: ${String(writeAsCommandLine(fixture, `${expected}/${suite}`, suite))} cases\n`,
+  );
 
   assert.deepEqual(run, { status: 0, stdout: counts.join(''), stderr: '' });
+  assert.equal(run.stdout.split('\n').filter((line) => /^trigger-tddux-re/.test(line)).join(', '), 'trigger-tddux-red: 41 cases, trigger-tddux-refactor: 34 cases');
   assert.deepEqual(files(`${fixture}/evals/tddux`), files(expected));
 });
+
+test('a coach flip whose query the sets no longer hold throws naming the query', () => {
+  const fixture = recordsCopy();
+  const query = 'what does Replace Conditional with Polymorphism mean, and how is it different from just tidying a switch in place?';
+  const forward = `${fixture}/.claude/skills/tddux-refactor-workspace/evals/trigger-eval.json`;
+  writeFileSync(forward, JSON.stringify(readJson(forward, z.array(z.json())).filter((entry) => !JSON.stringify(entry).includes(query))));
+
+  assert.throws(() => portedTriggerCases(fixture, 'tddux-refactor'), { message: `the tddux-refactor sets have no query ${JSON.stringify(query)} to flip` });
+});
+
+const portedSets: ReadonlyArray<[string, number, number]> = [
+  ['tddux-red', 41, 20],
+  ['tddux-tpp', 28, 14],
+  ['tddux-refactor', 34, 15],
+];
+
+muirTestEach(portedSets)('the committed %s suite has %i cases, %i fire, and the baseline picks triggerCases gives', (skill, total, fire) => {
+  const repo = evalRepo(process.env);
+  const cases = portedTriggerCases(repo, skill);
+  const picks = (list: readonly PortedCase[]): string[] => list.filter((c) => c.tags.includes('baseline')).map((c) => c.name);
+
+  assert.deepEqual([cases.length, cases.filter((c) => c.tags.includes('fire')).length], [total, fire], skill);
+  assert.deepEqual(picks(cases), picks(triggerCases(repo, skill)), skill);
+});
+
+// Writes one suite into the folder as the command line does, and returns its case count.
+function writeAsCommandLine(repo: string, dir: string, suite: string): number {
+  if (suite === 'routing') {
+    const routing = routingCases(repo);
+    writeSuite(dir, { backend: 'plugin-eval', ablation: 'none', skill: null }, routing, routingSettings);
+
+    return routing.length;
+  }
+
+  const skill = suite.slice('trigger-'.length);
+  const cases = portedTriggerCases(repo, skill);
+  writeSuite(dir, { backend: 'plugin-eval', ablation: 'none', skill }, cases, triggerSettings);
+
+  return cases.length;
+}
+
+// The first difference between two folders: a file only one holds, else the first line of the first file whose bytes
+// differ; empty when both hold the same files with the same bytes.
+function firstDifference(generated: string, committed: string): string {
+  const ours = new Map(Object.entries(files(generated)));
+  const theirs = new Map(Object.entries(files(committed)));
+  const paths = [...new Set([...ours.keys(), ...theirs.keys()])].sort();
+  const lonely = paths.find((path) => !ours.has(path) || !theirs.has(path));
+
+  if (lonely !== undefined) {
+    return `${lonely} is only in the ${ours.has(lonely) ? 'generated' : 'committed'} suite`;
+  }
+
+  const changed = paths.find((path) => !readFileSync(`${generated}/${path}`).equals(readFileSync(`${committed}/${path}`)));
+
+  if (changed === undefined) {
+    return '';
+  }
+
+  const left = (ours.get(changed) ?? '').split('\n');
+  const right = (theirs.get(changed) ?? '').split('\n');
+  const line = Array.from({ length: Math.max(left.length, right.length) }, (_, index) => index).find((index) => left[index] !== right[index]) ?? 0;
+
+  return `${changed} line ${String(line + 1)}: generated ${JSON.stringify(left[line])}, committed ${JSON.stringify(right[line])}`;
+}
+
+test('the drift comparison names a file only one folder holds, else the first line that differs', () => {
+  const [ours, theirs] = [`${root}/compare-ours`, `${root}/compare-theirs`];
+  put(`${ours}/case/prompt.md`, 'same\nours\r\n');
+  put(`${theirs}/case/prompt.md`, 'same\nours\n');
+  const lineDiffers = firstDifference(ours, theirs);
+  put(`${theirs}/case/prompt.md`, 'same\nours\r\n');
+  const same = firstDifference(ours, theirs);
+  put(`${theirs}/case/quiet.md`, '');
+
+  assert.deepEqual(
+    [lineDiffers, same, firstDifference(ours, theirs), firstDifference(theirs, ours)],
+    ['case/prompt.md line 2: generated "ours\\r", committed "ours"', '', 'case/quiet.md is only in the committed suite', 'case/quiet.md is only in the generated suite'],
+  );
+});
+
+muirTestEach(['trigger-tddux-red', 'trigger-tddux-tpp', 'trigger-tddux-refactor', 'routing'])(
+  'the generator writes the committed %s suite byte for byte',
+  (suite) => {
+    const generated = `${root}/drift-${suite}`;
+    writeAsCommandLine(evalRepo(process.env), generated, suite);
+
+    assert.equal(firstDifference(generated, join(import.meta.dirname, '..', '..', 'evals', 'tddux', suite)), '');
+  },
+);
 
 test('the command line on a repository without .claude/skills exits 1 naming the repository, and writes nothing', () => {
   const empty = `${root}/empty`;

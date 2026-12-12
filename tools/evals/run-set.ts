@@ -1,39 +1,63 @@
 // A run set: `<run set>/run-set.json` names cells (an arm, its packaged ref, models with runs per model, suites), and
 // each run gets `<run set>/<arm>/<model>/<case>/run-<k>/`. A run is done when the harness has written its
 // result.json. Repository-only; nothing here ships with the plugin.
-import { spawn, spawnSync, type SpawnSyncOptions } from 'node:child_process';
-import { closeSync, existsSync, mkdirSync, openSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, relative, resolve } from 'node:path';
+
+import { z } from 'zod';
+
 import { findSuite, listCases, type CaseInfo, type Suite } from './cases.ts';
-import { assertName, isRecord, isStringArray, readJson } from './guards.ts';
+import { assertName, errorMessage, exactObject, nameSchema, readJson } from './guards.ts';
+import { currentName, oldName } from './names.ts';
 
-export interface SuiteSelect {
-  readonly suite: string;
-  readonly tags?: readonly string[];
-  readonly cases?: readonly string[];
-}
+const namesError = { error: 'must be a list of names' };
 
-export interface Cell {
-  readonly arm: string;
-  readonly ref: string | null;
-  readonly models: Readonly<Record<string, number>>;
-  readonly suites: readonly SuiteSelect[];
-}
+const suiteSelectSchema = exactObject({
+  suite: nameSchema('suite'),
+  tags: z.array(z.string(namesError), namesError).optional(),
+  cases: z.array(nameSchema('case'), namesError).optional(),
+});
+
+export type SuiteSelect = z.infer<typeof suiteSelectSchema>;
+
+const refError = { error: 'must be a full 40-hex commit or null' };
+const runsError = { error: 'must be a positive whole number' };
+const modelsError = { error: 'must map models to runs per model' };
+const suitesError = { error: 'needs at least one suite' };
+
+const cellSchema = exactObject({
+  arm: nameSchema('arm'),
+  ref: z.string(refError).regex(/^[0-9a-f]{40}$/, refError).nullable(),
+  models: z.record(nameSchema('model'), z.int(runsError).min(1, runsError), modelsError).refine((models) => Object.keys(models).length > 0, modelsError),
+  suites: z.array(suiteSelectSchema, suitesError).min(1, suitesError),
+});
+
+export type Cell = z.infer<typeof cellSchema>;
 
 // A recorded pass rate the run set reproduces. case-fired counts a case whose grader passed in at least half its runs
 // (the old harness's "fired = rate >= 0.5"), case-quiet one whose grader passed in more than half (fired rate below
 // 0.5), and run counts each run.
-export interface RecordedCell {
-  readonly label: string;
-  readonly cell: string;
-  readonly model: string;
-  readonly suite: string;
-  readonly tags?: readonly string[];
-  readonly grader: string;
-  readonly unit: 'case-fired' | 'case-quiet' | 'run';
-  readonly passed: number;
-  readonly total: number;
-}
+const recordedCellSchema = exactObject({
+  label: z.string(),
+  cell: nameSchema('arm'),
+  model: nameSchema('model'),
+  suite: nameSchema('suite'),
+  tags: z.array(z.string()).optional(),
+  grader: z.string(),
+  unit: z.enum(['case-fired', 'case-quiet', 'run']),
+  passed: z.int().min(0),
+  total: z.int().min(0),
+}).refine(({ passed, total }) => passed <= total, { path: ['passed'], error: 'must not exceed total' });
+
+export type RecordedCell = z.infer<typeof recordedCellSchema>;
+
+const cellsError = { error: 'must be a non-empty list' };
+
+const runSetSchema = exactObject({
+  cells: z.array(cellSchema, cellsError).min(1, cellsError),
+  record: z.array(recordedCellSchema, { error: 'must be a list' }).default([]),
+  timing: z.boolean({ error: 'must be true or false' }).default(false),
+});
 
 export interface RunSet {
   readonly dir: string;
@@ -52,23 +76,24 @@ export interface PlannedRun {
   readonly model: string;
   readonly suite: Suite;
   readonly caseInfo: CaseInfo;
+  // The suite and case names the run set wrote: its run folder, recheck key, result.json and RESULTS.md use them. A run
+  // set recorded before the rename spells them the old way, while suite and caseInfo name the current folders.
+  readonly recorded: { readonly suite: string; readonly case: string };
   readonly k: number;
 }
 
 export type RunOutcome = 'done' | 'failed' | 'limit';
 
-export interface GraderVerdict {
-  readonly name: string;
-  readonly passed: boolean;
-  readonly scored: boolean;
-}
+// A verdict without `scored` counts as scored.
+const graderVerdictSchema = z.object({ name: z.string(), passed: z.boolean(), scored: z.boolean().default(true) }).readonly();
 
-export interface Tokens {
-  readonly input: number;
-  readonly output: number;
-  readonly cacheRead: number;
-  readonly cacheCreation: number;
-}
+export type GraderVerdict = z.infer<typeof graderVerdictSchema>;
+
+export const verdictListSchema = z.array(graderVerdictSchema).readonly();
+
+const tokensSchema = z.object({ input: z.number(), output: z.number(), cacheRead: z.number(), cacheCreation: z.number() }).readonly();
+
+export type Tokens = z.infer<typeof tokensSchema>;
 
 // The packaged plugin's tree (null for a cell without a plugin) and the committed cases' trees a run was started on.
 export interface Trees {
@@ -76,171 +101,51 @@ export interface Trees {
   readonly casesTree: string | null;
 }
 
-export interface RunResult {
-  readonly schemaVersion: 1;
-  readonly backend: 'plugin-eval' | 'slim';
-  readonly runSet: string;
-  readonly arm: string;
-  readonly ref: string | null;
-  readonly pluginTree: string | null;
-  readonly casesTree: string | null;
-  readonly suite: string;
-  readonly case: string;
-  readonly k: number;
-  readonly requestedModel: string;
-  readonly initModel: string | null;
-  readonly modelsUsed: readonly string[];
-  readonly claudeCodeVersion: string | null;
-  readonly binary: string;
-  readonly startedAt: string;
-  readonly seconds: number;
-  readonly turns: number;
-  readonly costUsd: number;
-  readonly judgeCostUsd: number;
-  readonly tokens: Tokens;
-  readonly maxTurns: boolean;
-  readonly graded: boolean;
-  readonly arms: { readonly with: readonly GraderVerdict[]; readonly without: readonly GraderVerdict[] | null };
-}
+// result.json, beside resultPath; extra keys are allowed and dropped.
+export const resultSchema = z
+  .object({
+    schemaVersion: z.literal(1),
+    backend: z.enum(['plugin-eval', 'slim']),
+    runSet: z.string(),
+    arm: z.string(),
+    ref: z.string().nullable(),
+    pluginTree: z.string().nullable(),
+    casesTree: z.string().nullable(),
+    suite: z.string(),
+    case: z.string(),
+    k: z.number(),
+    requestedModel: z.string(),
+    initModel: z.string().nullable(),
+    modelsUsed: z.array(z.string()).readonly(),
+    claudeCodeVersion: z.string().nullable(),
+    binary: z.string(),
+    startedAt: z.string(),
+    seconds: z.number(),
+    turns: z.number(),
+    costUsd: z.number(),
+    judgeCostUsd: z.number(),
+    tokens: tokensSchema,
+    maxTurns: z.boolean(),
+    graded: z.boolean(),
+    arms: z.object({ with: verdictListSchema, without: verdictListSchema.nullable() }).readonly(),
+  })
+  .readonly();
+
+export type RunResult = z.infer<typeof resultSchema>;
+
+// crosscheck's view of a result.json: each arm is read on its own, so one arm that does not parse leaves the other
+// checked.
+export const resultArmsSchema = z.object({ casesTree: z.string().nullable(), arms: z.record(z.string(), z.unknown()) });
 
 export function forwardSlashes(path: string): string {
   return resolve(path).replaceAll('\\', '/');
 }
 
-function selection(value: unknown, file: string): SuiteSelect {
-  if (!isRecord(value) || typeof value['suite'] !== 'string') {
-    throw new Error(`${file}: each suites entry needs a suite name`);
-  }
-
-  const { suite, tags, cases, ...rest } = value;
-
-  if (Object.keys(rest).length > 0) {
-    throw new Error(`${file}: unknown suites keys ${Object.keys(rest).join(', ')}`);
-  }
-
-  if ((tags !== undefined && !isStringArray(tags)) || (cases !== undefined && !isStringArray(cases))) {
-    throw new Error(`${file}: suite ${suite} tags and cases must be lists of names`);
-  }
-
-  return {
-    suite: assertName('suite', suite),
-    ...(tags === undefined ? {} : { tags }),
-    ...(cases === undefined ? {} : { cases: cases.map((name) => assertName('case', name)) }),
-  };
-}
-
-function cell(value: unknown, file: string): Cell {
-  if (!isRecord(value)) {
-    throw new Error(`${file}: each cell must be a JSON object`);
-  }
-
-  const { arm, ref, models, suites, ...rest } = value;
-
-  if (Object.keys(rest).length > 0) {
-    throw new Error(`${file}: unknown cell keys ${Object.keys(rest).join(', ')}`);
-  }
-
-  if (typeof arm !== 'string') {
-    throw new Error(`${file}: a cell needs an arm name`);
-  }
-
-  if (ref !== null && (typeof ref !== 'string' || !/^[0-9a-f]{40}$/.test(ref))) {
-    throw new Error(`${file}: arm ${arm} ref must be a full 40-hex commit or null`);
-  }
-
-  if (!isRecord(models) || Object.keys(models).length === 0) {
-    throw new Error(`${file}: arm ${arm} needs models with runs per model`);
-  }
-
-  const counts = Object.entries(models).map(([model, runs]): [string, number] => {
-    if (typeof runs !== 'number' || !Number.isInteger(runs) || runs < 1) {
-      throw new Error(`${file}: arm ${arm} model ${model} runs must be a positive whole number`);
-    }
-
-    return [assertName('model', model), runs];
-  });
-
-  if (!Array.isArray(suites) || suites.length === 0) {
-    throw new Error(`${file}: arm ${arm} needs at least one suite`);
-  }
-
-  return {
-    arm: assertName('arm', arm),
-    ref,
-    models: Object.fromEntries(counts),
-    suites: suites.map((entry) => selection(entry, file)),
-  };
-}
-
-function isCount(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value) && value >= 0;
-}
-
-function recordedCell(value: unknown, file: string): RecordedCell {
-  if (!isRecord(value)) {
-    throw new Error(`${file}: each record entry must be a JSON object`);
-  }
-
-  const { label, cell: arm, model, suite, tags, grader, unit, passed, total, ...rest } = value;
-
-  if (
-    Object.keys(rest).length > 0 ||
-    typeof label !== 'string' ||
-    typeof arm !== 'string' ||
-    typeof model !== 'string' ||
-    typeof suite !== 'string' ||
-    (tags !== undefined && !isStringArray(tags)) ||
-    typeof grader !== 'string' ||
-    (unit !== 'case-fired' && unit !== 'case-quiet' && unit !== 'run') ||
-    !isCount(passed) ||
-    !isCount(total) ||
-    passed > total
-  ) {
-    throw new Error(`${file}: record entry ${JSON.stringify(label)} is malformed`);
-  }
-
-  return {
-    label,
-    cell: assertName('arm', arm),
-    model: assertName('model', model),
-    suite: assertName('suite', suite),
-    ...(tags === undefined ? {} : { tags }),
-    grader,
-    unit,
-    passed,
-    total,
-  };
-}
-
 export function readRunSet(dir: string): RunSet {
   const root = forwardSlashes(dir);
   const file = `${root}/run-set.json`;
-  const value = readJson(file);
-
-  if (!isRecord(value)) {
-    throw new Error(`${file} is not a JSON object`);
-  }
-
-  const { cells, record = [], timing = false, ...rest } = value;
-
-  if (!Array.isArray(record)) {
-    throw new Error(`${file}: record must be a list`);
-  }
-
-  if (typeof timing !== 'boolean') {
-    throw new Error(`${file}: timing must be true or false`);
-  }
-
-  if (Object.keys(rest).length > 0) {
-    throw new Error(`${file}: unknown keys ${Object.keys(rest).join(', ')}`);
-  }
-
-  if (!Array.isArray(cells) || cells.length === 0) {
-    throw new Error(`${file}: cells must be a non-empty list`);
-  }
-
-  const parsed = inFile(file, () => cells.map((entry) => cell(entry, file)));
-  const arms = parsed.map(({ arm }) => arm);
+  const { cells, record, timing } = readJson(file, runSetSchema);
+  const arms = cells.map(({ arm }) => arm);
 
   if (new Set(arms).size !== arms.length) {
     throw new Error(`${file}: two cells share an arm name`);
@@ -250,27 +155,20 @@ export function readRunSet(dir: string): RunSet {
     dir: root,
     // A run set folder is named for its phase (pilot-22.1), so it may hold dots, but never start with one.
     name: assertName('run set', basename(root), /^[a-z0-9][a-z0-9.-]*$/),
-    cells: parsed,
-    record: inFile(file, () => record.map((entry) => recordedCell(entry, file))),
+    cells,
+    record,
     timing,
   };
-}
-
-// A bad name deep in a cell still names the file it came from.
-function inFile<T>(file: string, read: () => T): T {
-  try {
-    return read();
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-
-    throw new Error(message.startsWith(file) ? message : `${file}: ${message}`);
-  }
 }
 
 // The run count `aggregate` lists a case at in recheck.json, and the most that file may hold.
 export const recheckRuns = 5;
 
 // recheck.json, written by `aggregate`: {"<arm>/<model>/<case>": runs}.
+export const recheckSchema = z.record(z.string(), z.int({ error: 'must be a run count' }).min(0), {
+  error: 'must map <arm>/<model>/<case> to a run count',
+});
+
 function readRecheck(runSetDir: string): Map<string, number> {
   const file = `${runSetDir}/recheck.json`;
 
@@ -278,14 +176,10 @@ function readRecheck(runSetDir: string): Map<string, number> {
     return new Map();
   }
 
-  const value = readJson(file);
-
-  if (!isRecord(value) || !Object.values(value).every((runs) => isCount(runs))) {
-    throw new Error(`${file} must map <arm>/<model>/<case> to a run count`);
-  }
+  const value = readJson(file, recheckSchema);
 
   // Each count plans that many paid runs, so a hand-raised or tampered count stops the plan.
-  const tooMany = Object.entries(value).filter(([, runs]) => typeof runs === 'number' && runs > recheckRuns);
+  const tooMany = Object.entries(value).filter(([, runs]) => runs > recheckRuns);
 
   if (tooMany.length > 0) {
     throw new Error(
@@ -293,46 +187,63 @@ function readRecheck(runSetDir: string): Map<string, number> {
     );
   }
 
-  return new Map(Object.entries(value).flatMap(([key, runs]) => (typeof runs === 'number' ? [[key, runs]] : [])));
+  return new Map(Object.entries(value));
 }
 
-function selected(caseInfo: CaseInfo, select: SuiteSelect): boolean {
-  const tagged = (select.tags ?? []).every((tag) => caseInfo.tags.includes(tag));
-  const named = select.cases === undefined || select.cases.includes(caseInfo.name);
+function selected(tags: readonly string[], name: string, select: SuiteSelect): boolean {
+  const tagged = (select.tags ?? []).every((tag) => tags.includes(tag));
+  const named = select.cases === undefined || select.cases.includes(name);
 
   return tagged && named;
 }
 
+function isOld(name: string): boolean {
+  return currentName(name) !== name;
+}
+
+// A run set recorded before the rename names a suite or case the old way in run-set.json, or, when it selects only
+// suites whose names hold no skill token, has a run folder under an old case name.
+function recordedOld(runSet: RunSet): boolean {
+  const listed = runSet.cells.some(({ suites }) => suites.some(({ suite, cases }) => isOld(suite) || cases?.some(isOld) === true));
+  const modelDirs = runSet.cells.flatMap(({ arm, models }) => Object.keys(models).map((model) => `${runSet.dir}/${arm}/${model}`));
+
+  return listed || modelDirs.some((dir) => existsSync(dir) && readdirSync(dir).some(isOld));
+}
+
 // Every cell x model x selected case x k = 1..runs; a case recheck.json lists gets its recheck count when that is more
 // (a case that passes on Sonnet and fails on Opus reruns on Opus at n=5 before it counts).
+// A run set recorded before the rename names every suite and case the old way: its suites are found under their
+// current names, and each planned run keeps the recorded spelling in `recorded`.
 export function planRuns(runSet: RunSet, roots: readonly string[]): PlannedRun[] {
   const recheck = readRecheck(runSet.dir);
+  const spell = recordedOld(runSet) ? oldName : (name: string): string => name;
   const plan = runSet.cells.flatMap((entry) =>
     entry.suites.flatMap((select) => {
-      const suite = findSuite(roots, select.suite);
-      const all = listCases(suite);
-      const unknown = (select.cases ?? []).filter((name) => !all.some((caseInfo) => caseInfo.name === name));
+      const suite = findSuite(roots, currentName(select.suite));
+      const all = listCases(suite).map((caseInfo) => ({ caseInfo, recorded: { suite: select.suite, case: spell(caseInfo.name) } }));
+      const unknown = (select.cases ?? []).filter((name) => !all.some(({ recorded }) => recorded.case === name));
 
       if (unknown.length > 0) {
         throw new Error(`${runSet.name}: suite ${select.suite} has no case ${unknown.join(', ')}`);
       }
 
-      const cases = all.filter((caseInfo) => selected(caseInfo, select));
+      const cases = all.filter(({ caseInfo, recorded }) => selected(caseInfo.tags, recorded.case, select));
 
       if (cases.length === 0) {
         throw new Error(`${runSet.name}: suite ${select.suite}: the selection matches no case`);
       }
 
       return Object.entries(entry.models).flatMap(([model, runs]) =>
-        cases.flatMap((caseInfo) =>
-          Array.from({ length: Math.max(runs, recheck.get(`${entry.arm}/${model}/${caseInfo.name}`) ?? runs) }, (_, index) => ({
-            runDir: `${runSet.dir}/${entry.arm}/${model}/${caseInfo.name}/run-${String(index + 1)}`,
+        cases.flatMap(({ caseInfo, recorded }) =>
+          Array.from({ length: Math.max(runs, recheck.get(`${entry.arm}/${model}/${recorded.case}`) ?? runs) }, (_, index) => ({
+            runDir: `${runSet.dir}/${runFolder(entry.arm, model, recorded.case, index + 1)}`,
             runSetName: runSet.name,
             arm: entry.arm,
             ref: entry.ref,
             model,
             suite,
             caseInfo,
+            recorded,
             k: index + 1,
           })),
         ),
@@ -341,15 +252,15 @@ export function planRuns(runSet: RunSet, roots: readonly string[]): PlannedRun[]
   );
   const owners = new Map<string, string>();
 
-  for (const run of plan) {
+  plan.forEach((run) => {
     const owner = owners.get(run.runDir);
 
     if (owner !== undefined) {
-      throw new Error(`two plan entries resolve to the run folder ${run.runDir} (suites ${owner} and ${run.suite.name}); a run folder is paid for once`);
+      throw new Error(`two plan entries resolve to the run folder ${run.runDir} (suites ${owner} and ${run.recorded.suite}); a run folder is paid for once`);
     }
 
-    owners.set(run.runDir, run.suite.name);
-  }
+    owners.set(run.runDir, run.recorded.suite);
+  });
 
   return plan;
 }
@@ -365,11 +276,12 @@ function pidAlive(pid: number): boolean {
   }
 }
 
+// The `.lock` file acquireRunSetLock writes.
+export const lockSchema = z.object({ pid: z.number() });
+
 function lockedPid(file: string): number | null {
   try {
-    const held = readJson(file);
-
-    return isRecord(held) && typeof held['pid'] === 'number' ? held['pid'] : null;
+    return readJson(file, lockSchema).pid;
   } catch {
     return null;
   }
@@ -410,6 +322,14 @@ export function acquireRunSetLock(dir: string): () => void {
 export function resultPath(runDir: string): string {
   return `${runDir}/result.json`;
 }
+
+// Where planRuns puts a run below its run set.
+export function runFolder(arm: string, model: string, caseName: string, k: number): string {
+  return `${arm}/${model}/${caseName}/run-${String(k)}`;
+}
+
+// A run's result.json below its run set, as runFolder lays it out; a deeper one is a run's raw file or a set-aside run.
+export const runResultPattern = /^[^/]+\/[^/]+\/[^/]+\/run-[0-9]+\/result\.json$/;
 
 // The backend makes raw/ right before it spawns, so raw/ without a result is a run that died.
 export function runState(runDir: string): 'done' | 'died' | 'new' {
@@ -482,16 +402,6 @@ export function stageDir(stageRoot: string, ref: string): string {
   return `${stageRoot}/${ref.slice(0, 12)}`;
 }
 
-export interface Command {
-  readonly file: string;
-  readonly prefix: readonly string[];
-}
-
-// A .ts stand-in (the dry-run stubs) runs under this Node.js; anything else is the program itself.
-export function scriptOrBinary(path: string): Command {
-  return path.endsWith('.ts') ? { file: process.execPath, prefix: [path] } : { file: path, prefix: [] };
-}
-
 // The lock slot a part books without a measured estimate: each run's timeout plus 2 minutes, with plugin-eval runs
 // sharing `concurrency` workers and slim runs one after another.
 export function defaultLockMinutes(runs: readonly PlannedRun[], concurrency: number): number {
@@ -523,7 +433,7 @@ export async function runAll(
       try {
         outcome = await start(run);
       } catch (error) {
-        console.error(`${run.runDir}: ${error instanceof Error ? error.message : String(error)}`);
+        console.error(`${run.runDir}: ${errorMessage(error)}`);
         outcome = 'failed';
       }
 
@@ -534,78 +444,4 @@ export async function runAll(
   await Promise.all(Array.from({ length: Math.min(concurrency, runs.length) }, worker));
 
   return outcomes;
-}
-
-// spawnSync's overloads return Buffer or string output by encoding; killTree reads neither, so any one overload fits.
-type RunSync = (command: string, args: readonly string[], options: SpawnSyncOptions) => unknown;
-
-export function killTree(
-  pid: number | undefined,
-  platform: NodeJS.Platform = process.platform,
-  run: RunSync = spawnSync,
-  kill: typeof process.kill = process.kill,
-): void {
-  if (pid === undefined) {
-    return;
-  }
-
-  if (platform === 'win32') {
-    run('taskkill', ['/PID', String(pid), '/T', '/F'], { windowsHide: true });
-  } else {
-    kill(-pid, 'SIGKILL');
-  }
-}
-
-export function detachedFor(timeoutMs: number | undefined, platform: NodeJS.Platform): boolean {
-  return timeoutMs !== undefined && platform !== 'win32';
-}
-
-export interface Spawned {
-  readonly status: number | null;
-  readonly timedOut: boolean;
-}
-
-// The child's output goes to files in raw/, so a run's evidence stays with the run and the console stays readable. A
-// child still running after timeoutMs is stopped and reported as timed out.
-export function spawnLogged(command: Command, args: readonly string[], rawDir: string, log: string, timeoutMs?: number): Promise<Spawned> {
-  mkdirSync(rawDir, { recursive: true });
-  const stdout = openSync(`${rawDir}/${log}.stdout.txt`, 'w');
-  const stderr = openSync(`${rawDir}/${log}.stderr.txt`, 'w');
-
-  return new Promise((done) => {
-    // With a timeout, its own process group off Windows, so the timeout can stop the processes it started too.
-    const child = spawn(command.file, [...command.prefix, ...args], {
-      stdio: ['ignore', stdout, stderr],
-      // Stryker disable next-line BooleanLiteral: windowsHide only keeps a console window from showing on Windows; no output, status or file changes
-      windowsHide: true,
-      detached: detachedFor(timeoutMs, process.platform),
-    });
-    let finished = false;
-    let timedOut = false;
-    const timer = timeoutMs === undefined
-      ? undefined
-      : setTimeout(() => {
-          timedOut = true;
-          killTree(child.pid);
-        }, timeoutMs);
-    // A spawn error is followed by close, and the files may be closed once only.
-    const finish = (status: number | null): void => {
-      if (finished) {
-        return;
-      }
-
-      finished = true;
-      clearTimeout(timer);
-      closeSync(stdout);
-      closeSync(stderr);
-      done({ status, timedOut });
-    };
-    // Stryker disable next-line MuirProteusNodeListenerOnce: a child emits error again only when child.kill or child.send fails, and this code calls neither (killTree stops it by pid)
-    child.on('error', (error) => {
-      writeFileSync(`${rawDir}/${log}.spawn-error.txt`, `${error.message}\n`);
-      finish(null);
-    });
-    // Stryker disable next-line MuirProteusNodeEventName: the child's stdio are files, not pipes, so close follows exit at once with the same status, and a spawn error settles through the error listener
-    child.on('close', (status) => finish(status));
-  });
 }

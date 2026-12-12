@@ -1,409 +1,44 @@
 ---
 gsd_state_version: "1.0"
-milestone: tddux@0.1.0
-milestone_name: tddux-red Skill (RED phase) (Phases 15-23.2.1)
-current_phase: 23.2.1
-current_phase_name: Mutation score 100 for every milestone mutation config, measured in CI
-status: shipped
-stopped_at: tddux@0.1.0 shipped and archived; planning the next milestone (tddux@0.1.1)
-last_updated: "2026-12-09T12:00:00.000Z"
-last_activity: 2026-12-09
-last_activity_desc: Milestone tddux@0.1.0 completed and archived
-state_head: 1e7b19af
+milestone: tddux@0.1.1
+milestone_name: Debt paydown (Phases 24-28)
+current_phase: 28.1
+current_phase_name: Dependency and code scanning alerts
+status: executing
+stopped_at: Phase 28.1 plans 01-04 executed and pushed (84f2d4a1; nx forced to 24.1.1, npm audit 0 in all three trees) -- waiting on forced mutation runs 48990307810 and 48990310755, then CI done-check, verify, code review, secure, validate, learnings
+last_updated: "2026-12-12T09:00:00.000Z"
+last_activity: 2026-12-12
+last_activity_desc: Phase 28.1 inserted (SEC-04..07) from Lars's alerts audit request; backlog 999.6 added
+state_head: bad25786
 progress:
-  total_phases: 16
-  completed_phases: 16
-  total_plans: 105
-  completed_plans: 105
-  percent: 100
+  total_phases: 6
+  completed_phases: 5
+  total_plans: 44
+  completed_plans: 44
+  percent: 83
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-09 -- after the tddux@0.1.0 milestone)
+See: .planning/PROJECT.md (updated 2026-12-09 -- started milestone tddux@0.1.1)
 
-**Core value:** `tddux-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next code transformation by TPP priority and runs the tests; explaining the premise lives in `tddux-coach`. lz-tdd@0.0.2 added `tddux-refactor` (refactor step); tddux@0.1.0 adds `tddux-red` (red step) to complete the loop.
-**Current focus:** Planning the next milestone (tddux@0.1.1); start it with `/gsd-new-milestone`
-**Milestone:** tddux@0.1.0 (tddux-red Skill, RED phase) -- SHIPPED 2026-12-09 (started 2026-07-18)
+**Core value:** `tddux-tpp` makes the failing test pass during red-green-refactor TDD: it applies the next code transformation by TPP priority and runs the tests; explaining the premise lives in `tddux-coach`. tddux@0.1.0 shipped `tddux-red`, `tddux-tpp` and `tddux-refactor` as skills that do their step, plus `tddux-coach`.
+**Current focus:** milestone close -- /lars-review round, then the RED-01 eval and the `-v2` grants smoke run
+**Milestone:** tddux@0.1.1 (Debt paydown) -- all phases complete (started 2026-12-09)
 
 ## Current Position
 
-**LATEST (2026-12-09, milestone close).** tddux@0.1.0 shipped: PR #3 merged to `main` (1e7b19af), the repository
-moved to `tddux/tddux`, tag `tddux@0.1.0` and its GitHub Release published after `main` CI passed. Milestone archived
-to `.planning/milestones/tddux@0.1.0-{ROADMAP,REQUIREMENTS,MILESTONE-AUDIT,MILESTONE-REVIEW}.md` and the phase
-directories to `.planning/milestones/tddux@0.1.0-phases/`, by hand like lz-tdd@0.0.2, because `gsd-tools query
-milestone.complete` rejects `@` in a milestone label. 13 open artifacts acknowledged at close (Deferred Items below).
-The entries below are the milestone's history.
-
-**LATEST (2026-08-04, quick-260804-kvh, commits febb9a1 + dcb56c5).** Two instrument items closed
-against the owner's pick, both proven by the arbiter rather than asserted. (1) The evasion suite
-printed all twelve non-caught entries as "evading by design", which was true of THREE; it now
-separates unclosable CEILING from OPEN work and RATCHETS the open count, so drift in either
-direction exits 1 and the battery can no longer read green over unaccounted work. Deliberately not
-hard-red on open work -- F2 sits behind an unapproved metered round. (2) F3/OPEN-11 closed: the
-parser stopped dropping self-claiming router sentences and a paired `[cls-01] no self-claiming
-branch` assertion judges what survives; an out-of-tree ABLATION proved the assertion load-bearing
-rather than decorative. **THE FINDING THAT MATTERS IS A RETRACTION.** The previous handoff stated
-F3 and F6 shared one root cause and prescribed one change for both. Measuring the two mutations
-BEFORE touching the filter showed F6's recorded mechanism ("affirms no destination and is filtered
-out") is FALSE -- the sentence affirms both sibling slugs and IS kept; the sweep stays silent only
-because the one case it covers leads with that case's own owner while the NEXT clause revokes the
-handoff. Executing the stated plan verbatim would have closed F3, declared F6 closed beside it on
-the author's reading, and recorded a live blind spot as shut. F6 is refiled into F2's family
-(removes correct routing rather than adding wrong routing), and the coverage-floor candidate was
-measured against it and does NOT catch it. The standing lesson now extends one level out: a handoff
-written by a previous session is the author's reading too, so measure the PREMISE, not just the fix.
-
-
-Phase: 23.2.1 (Mutation score 100 for every milestone mutation config, measured in CI) -- COMPLETE 2026-12-08
-(verified 9/9 twice, code review fixed CR-01 and WR-01..05, security threats_open 0, validation nyquist-compliant,
-learnings extracted). Earlier phase 23.2: code review fixed, security 55/55, validation nyquist-compliant, learnings extracted). Next: the milestone close
-(audit, mutation 100% in CI, /lars-review round, final CI, PR #3 update). 13 plans in 5 waves (c6f05d40..): history
-readers, muir Stryker switch, shipped-text carry-ins, name guard + marketplace spike, when_to_use removal (wave 1); madrox table
-tests, workspace mutation (wave 2); mechanical rename (wave 3); identity text + guard in CI, live planning docs,
-trigger-check prep (wave 4); paid trigger check, core set, cap 35 USD under Lars's "1-3: OK" (wave 5). Deferred to
-0.1.1 (was 0.0.4): 23.1.1 WR-01, WR-03, WR-04, IN-02, deferred-items D2-D5 and D7; 23.1.2 IN-06, IN-07; 23.2 red trigger drop on
-Sonnet how-to cases (16/25 before the rename, 14/25 after; caused by the 23.1 coach description; Lars 2026-12-08 "1: OK":
-accept for 0.0.3, decide in 0.1.1 whether how-to prompts belong to tddux-coach and relabel or retune).
-
-Previous: 23.1.2 -- Reference-reading lift for lz-tdd skills: 4 plans. COMPLETED 2026-12-07 (verify 7/7, review
-0C/1W/7I with WR-01 fixed, security 23/23, validation nyquist-compliant, 15 learnings). Rerun: O1
-under a cap raised to 20 USD (Lars 2026-12-06 "1-2: OK", 2026-12-07 "1: A"), spend 18.13 USD; outcome GOAL MET after the
-re-grade under Lars's 2026-12-07 ran-tests ruling ("1: OK": npx jest counts on the kata, 89cde6e7), HARM under the
-graders the runs recorded.
-
-Previous: 23.1.1 -- Sonnet trigger lift for lz-refactor and lz-tdd-coach: 11 plans (9 plus 2 gap-closure). COMPLETED
-2026-12-06: verification passed 8/8, MH-7 and MH-8 by Lars's overrides (a070a05e, re-run after the review fixes);
-code review 4 fixed, 7 left open with reasons (d5622a52); security verified, threats_open 0, AR-01 (4c471789);
-validation nyquist-compliant (a576967c); learnings 24 items (1627c8f7). Carried work in the phase's
-deferred-items.md. Eval spend 36.12 of 45 USD. Execution limits (Lars 2026-12-04, verbatim): "Comply with
-/lars-shared-machine. You may delegate heavy work to CI" and "Lower your agent cap to 2 to prevent hitting the 5h
-usage limit to soon because you and other sessions run evals".
-
-Previous: 23.1 -- Source-name sweep of lz-tdd: 8 plans in 6 waves, planned 2026-11-30; all 8 merged by 2026-12-03 (plan
-08's names A/B e538a5ca). COMPLETED 2026-12-03: verification 45/47 with both human items answered (2e429d08), code
-review fixed WR-01..04 (051682d1), security 23/23 closed (1f0e704a), validation nyquist-compliant (1fcd5fb0), learnings
-extracted (23.1-LEARNINGS.md). Estimate recalibration skipped by Lars's 2026-12-01 ruling to leave
-estimation-calibration.json as it is. Next: 23.1.1 (Sonnet trigger lift, paid run approved at a cap of
-about 31 USD), then 23.1.2 (reference-reading lift, inserted 2026-12-03 on Lars's verbatim "1: OK"; free transcript
-analysis first, paid rerun gated on his cap), then 23.2 (TDDux identity).
-
-Previous phase: 23 (agent-as-developer-conversion-of-lz-red-lz-tpp-and-lz-refact) -- 12 of 12 plans merged, completed
-2026-12-01: verification passed 23/23 with three items deferred to 23.1.1 by Lars's override (b4f8613), code review
-fixed (23-REVIEW.md), security verified with threats_open 0 (81a8389), validation nyquist-compliant (776ed55),
-learnings extracted (3d661ab).
-
-Previous phase: 22.1 (eval-harness-on-claude-plugin-eval-and-slim-claude-p) -- 9 of 9 plans merged, completed
-2026-11-28: verification pass 5 passed 13/13 (8192aa6), code review fixed (REVIEW.md), security verified with
-threats_open 0 (2ca0123), validation nyquist-compliant (b28befd), learnings extracted (fe98585). Mutation score
-77.43; 100 owed at milestone end (Pending Todos).
-Earlier phase: 22 (three-way-classifier-correctness-lz-refactor-lz-red) -- 8 of 8 plans executed and merged;
-`gsd-verifier` passed 8/8. HALTED at the blocking-human gate; PR #3 stays held (D-24).
-Plan: 13 of 13 merged (01-13); all post-execution gates passed
-**THE ROUND THAT MATTERED:** the acceptance review BLOCKED the first close. `lz-refactor/SKILL.md`'s
-intro paragraph still routed behavior changes straight to `lz-tpp`, omitting the two-hop its own
-frontmatter, narrative and branch (c) all state -- the exact dead end ROADMAP SC1 names, surviving in
-the first prose a model reads. Found independently by an UNPRIMED reviewer and a contract-scoped one.
-`check-rgr-routing.mjs` was GREEN throughout and is structurally blind to it: every parsed surface is
-anchored to a `## ` heading and that paragraph sits above the first one. Closed by 22-08.
-**THE PLAN-CHECKER EARNED ITS KEEP:** it found TWO BLOCKERS IN THE GAP PLAN before any code was
-touched -- a placement instruction that would have broken `build-variants.mjs`'s byte-exact
-`C_POINTER` anchor and taken the D-11 precondition RED, and an acceptance criterion that already
-passed at HEAD pre-edit because its phrase is line-wrapped. The replacement criterion is
-demonstrably discriminating: 4 banned tokens at the pre-edit commit, 0 now.
-**OPEN, NOT A GAP:** the a-through-e router is replicated in four files while the three
-`description` fields were never brought level with it, so corpus case c1 reaches its owner only
-because `lz-tpp` mis-loads on "test pass" and hands off. Ruled OMISSION not contradiction, so SC5
-holds. Cheapest to close BEFORE the owed EVL-01 round, which would otherwise need a second run.
-**THE INSTRUMENT-FIRST BET PAID OFF AND IS MEASURED:** `check-rgr-routing.mjs` went 20 FAIL / 34
-PASS at the wave-1 RED baseline to 2 FAIL / 52 PASS after wave 2, and the two survivors are exactly
-22-04's targets (`beck-seam` scan floor; `laws-classify` bare catch-all). All nine corpus cases now
-have exactly one owner, c6 is not regressed, and descriptions sit at lz-red 1439 / lz-tpp 840 /
-lz-refactor 1369 against the 1536 cap.
-Status: All phases complete
-Artifacts:
-22-CONTEXT.md + 22-DISCUSSION-LOG.md (d0a8b03), 22-RESEARCH.md (de101bf), 22-VALIDATION.md +
-context amendments (17173c2), 22-PATTERNS.md (3bf4d3b), 7 plans (2dcc1af) + targeted revision
-(4a0e084). Plan-checker: first pass 0 BLOCKER / 3 WARNING, all three closed by the revision,
-scoped re-check returned VERIFICATION PASSED with no regression. Requirements coverage 5/5
-(CLS-01..CLS-05, authored into REQUIREMENTS.md by 22-02 T3); decision coverage 26/26.
-**RESEARCH CHANGED THE SHAPE:** there are SIX classifier surfaces, not three -- the three SKILL.md
-routers plus `lz-red/references/three-laws-and-test-selection.md` (its own three-way classify with
-the same catch-all, read by coach step 2) and `plugins/lz-tdd/references/beck-tdd-by-example.md`
-(two-way, skill-relative, test-state-keyed -- and the very file D-08 names as the shared-table
-precedent). Also measured: `check-hygiene.mjs` reaches NEITHER `plugins/lz-tdd/README.md` nor
-`plugins/lz-tdd/references/`, so D-19's hygiene re-run would be VACUOUS exactly where variants B/C
-write; and it has no file-count assertion to widen -- one must be authored. The new eval suite is
-`e2e-rgr-routing`, not `e2e-red-*`, because `selfcheck-red.mjs` crux 2 bans state-claim tokens in
-prompts while this corpus must carry them by design. Only 3 of the reviewer's "eight traced
-requests" survive verbatim, so the 9-case corpus is labelled RECONSTRUCTED.
-Prior status: Phase 22 discussed 2026-08-03; 22-CONTEXT.md + 22-DISCUSSION-LOG.md
-committed at d0a8b03 with the ROADMAP amendment. **Four decisions were ESCALATED to the owner rather
-than auto-locked** (the `--auto` trap-quadrant rule: high impact plus not-high confidence): (1) the
-routing content's PLACEMENT is decided EMPIRICALLY by a 3-arm A/B eval (inline / shared table plus
-inline rationale / shared table replacing the narrative sections), not by argument; (2) that A/B is
-FOLDED INTO Phase 22 -- author 3 variants, measure, ship the winner -- which extends the PR #3 hold
-by the full cycle; (3) pre-registered null tiebreak is variant C (shared table replacing the
-narrative sections), chosen for a future `/lz-tdd` entrypoint skill, with the disclosed risk that it
-moves the EVL-02-measured classify-first rationale behind a lazy read; (4) `description` frontmatter
-IS in scope, so the EVL-01 reciprocal trigger round is now MANDATORY and `/reload-plugins` must
-follow. Correction issued and accepted during discussion: a TRIGGER eval cannot discriminate the
-three placement arms (byte-identical descriptions by construction) -- the instrument is an
-EVL-02-style body/behavior eval with `--plugin-dir` arm toggling. Scope is all THREE shipped skills,
-not the two in the phase title. TWO metered rounds remain HALT-gated on explicit owner approval.
-Next: `/gsd-plan-phase 22` (dispatched by the `--chain` auto-advance).
-Prior status: Milestone lz-tdd@0.0.3 SHIPPED -- PR #3 open against main
-(https://github.com/LayZeeDK/lz-engineering-claude-plugins/pull/3). Phase 21 COMPLETE.
-Verification `passed` 8/8 on the third gsd-verifier pass, UAT 14/14, SECURITY threats_open 0,
-nyquist compliant. **Milestone lz-tdd@0.0.3 now stands at 8 of 9 phases: Phase 22 (three-way
-classifier correctness) was ADDED 2026-08-03 and PR #3 is deliberately HELD for it.** The ship
-preflight cleared and the PR is mergeable, but the milestone goal is "completing the RGR loop"
-and the unprimed reviewer on quick 260803-53q showed the loop's own classifier is not exhaustive
--- the canonical post-green request falls through lz-refactor and lz-red's catch-all takes it.
-Pre-existing since lz-tdd@0.0.2, not a 0.0.3 regression, and the owner chose to fix the classifier
-as a unit rather than take the available two-line patch. Next: `/gsd-plan-phase 22`.
-Lars rulings, 2026-12-01, answering Claude's numbered questions (verbatim "1: What are the options? 2: OK 3: Lose
-it. 4: OK 5: OK"):
-- 2 "OK" on "Reset .planning/estimation-calibration.json? Recommend leave + note": the file stays as it is. Note: its
-  factor 0.5 was clamped from Phase 23 token fields that likely do not compare (output-only versus total), so treat
-  estimates calibrated by it with caution until a phase with comparable fields recalibrates it.
-- 3 "Lose it." on "Keep `clean-code` in plugin.json keywords, although it is also a credited book title?": dropped.
-- 4 "OK" on "Keep the catalog's `[web-only]` marker (legend reworded)": kept.
-- 5 "OK" on "Keep plan 02's neutral path names (refactorings-catalog/, pattern-refactorings-catalog/,
-  patterns-catalog/, red-green-refactor.md, tidying.md)": kept.
-- 1 "What are the options?" on the plan 08 names A/B option and USD cap: asked back. Lars then asked, verbatim, "1:
-  Can we isolate a more apples-to-apples names (reused) vs. no-names run?" and "...leaving renaming changes, triggers,
-  and so on to separate runs after deciding on names vs. no-names?". Claude found the names ref d1e342f and the
-  no-names tree differ in 25 plugin commits over 196 files (path renames, field labels, the type-level red rule as
-  well as names), that all four skill descriptions are byte-identical in both, so trigger suites cannot see names, and
-  that neither reverting the name commits on HEAD nor cherry-picking the other commits onto d1e342f applies cleanly.
-  Claude recommended: build a names-restored tree (HEAD's plugin text with only names, citations and Sources lines put
-  back, by hand merge in a worktree), have a neutral reviewer confirm its diff against HEAD touches only those lines,
-  then run both trees the same day, interleaved per lock part, on the suites that read past the description: apply
-  core (srvx pair, apply-lz-red pair, apply-lz-tpp trio, apply-lz-refactor pair) plus the six doing suites, 21.74 USD
-  a tree, 43.48 both, 47.83 with 10%, cap 51 USD; triggers, renames and the rest go to separate runs later.
-  Lars, 2026-12-01, verbatim: "1: OK". Plan 08's Task 1 run set (option C, 65b928d0) is superseded by this design.
-Last activity: 2026-12-09 -- Commit ad6f7308 reworded to "docs(23.2.1): complete the phase and move to the milestone
-  close" and the branch force-pushed (Lars: "Reword and force-push"); the hashes quoted below are from before the
-  rewrite, mapped to the new ones in .planning/tddux@0.1.0-MILESTONE-REVIEW.md, "Commit hashes after the 2026-12-09
-  reword". Earlier: Lars's rulings applied: milestone renumbered tddux@0.1.0 (c8752553), next milestone
-  tddux@0.1.1 (9a9d24d4), D-04 OK, D-05 (.mjs scripts to the quality bar) deferred to a milestone after the repo
-  transfer, D-06 Muir extended + experimental mutators on in all three src configs (d1c4406c; 12 new mutants, 11
-  detected, 1 equivalent ListenerOnce disabled with its reason) and feedback in .planning/upstream-filings/
-  muirjs-muir.md (30df9d80). CI on d1c4406c+30df9d80: Evals check, Names check, Evals mutation 10/10 and Workspace
-  mutation 4/4 at break 100. Merge of PR #3 waits on Lars.
-  Earlier the same day: Milestone /lars-review round over c2b187d3...37d24cbe done: /thermos on harness+CI and
-  workspaces, shipped-docs review, eval-case review, /open-code-review:delegate-review, scoped re-reviews of every
-  late fix; /security-audit:security-audit (3 low, deferred) and /security-review (no findings). Fixes: CI trigger
-  paths (a1157e0f), routing-table pins clause (a2b46a2b, 3f390aab), sample compile gate (0723ab44, 1aef0bb2),
-  docs (14eee9cd, 5963a23d). The Evals check had been red since 6aa8ad6f (plan 08 merge; merges read only mutation
-  runs): fixed aff5e993 (Windows x64 SystemRoot abort, Node.js 22 unref'd timer) and 37d24cbe (Windows folder-hold
-  race). CI on 37d24cbe: Evals check push + pull_request green, Evals mutation 10/10 at break 100; workspaces 4/4 at
-  100 on aff5e993. Deferred items with price: 0.1.1 (review record). PR #3 body and title updated. Merge waits on Lars.
-  Earlier: 2026-12-08 -- Phase 23.2.1 complete: verification passed 9/9 (re-run after the review fixes, 00878012),
-  code review (1 critical, 5 warnings) fixed in 08ae0b58 with runs 48173260612 and 48173268369 at 0 live,
-  SECURITY threats_open 0 (2086eb62), VALIDATION nyquist-compliant (7cae3236), LEARNINGS 24 items (67a3b46f).
-  Next: milestone close (/lars-review round, final CI, PR #3 update; merge waits for Lars).
-  Earlier: plan 13 merged (646e5415; break 100 in the three stryker.base.ts files,
-  four per-config overrides dropped, workflow push paths cover every key input; final runs on 9d7aa1bb: Evals mutation
-  48162364423 10/10 jobs at break 100, Workspace mutation 48162370231 4/4; all 14 reports 0 live). All 13 plans merged.
-  Earlier: plan 12 merged (27e38fab; D-13 option-c per Lars "1. D-13: OK": killTree
-  and detachedFor take the platform, redundant held-folder test deleted; run 48150244372, head 3c250ecd: every file of
-  rows a-i and t at 0 live; no disable added; check 796 pass under the shared lock). Plan 13 next.
-  Earlier: plan 11 merged (61512036; check-skills, port-cases, aggregate,
-  shipped-text; run 48128261529, head b86f8af4; 11 disables; D-10 fix 8be06392). Plans 12 (waits on D-13) and 13 left.
-  Earlier: plan 09 merged (9417ed8c; templates, grade, check-cases; run 48123713362,
-  head b3f91d15; 9 disables; D-10 fix c5898290). Only templates.test.ts:583 live (plan 12, D-13). Open for code review:
-  copyTemplate keeps nested links on Linux (its "links followed" comment holds on Windows only). Plan 11 running.
-  Earlier: plans 07 (8e6ab864; slim.ts and trace.ts, run 48100166832, head 8633d7e9,
-  4 disables) and 10 (f48fa379; three checkers, run 48101818073, head b3ef2149, 16 disables incl. 12 version guards,
-  D-10 fix a8fabdc3) merged at 0 live. Plans 09 and 11 running.
-  Earlier: plan 08 merged (6aa8ad6f): stage.ts and cases.ts at 0 live in proof run
-48083551410 (head 1a1f9672); 3 one-mutator disables in stage.ts. Plans 07 and 10 running.
-Before that: Phase 23.2.1 plans 05 (e92b22ef: verify-scaffold.mjs at 0 live, refactor src break
-100) and 06 (ef72250c: run-set and plugin-eval spawn code mutated; run-set.ts keeps 10 Windows-only live mutants for
-plan 12, pending D-13) merged. Plans 07 and 08 running.
-Before that: Phase 23.2.1 plans 01-04 merged (eba92585): both workspace test-code rows and the
-red src row gate at break 100; eval.ts, guards.ts, check-no-new-js.ts and check-erasable-ts.ts at 0 live; plan 02
-go/no-go GO (child-process tests see the active mutant).
-Before that: Phase 23.2.1 planned: 13 plans in 7 waves, decision coverage 14/14, plan check 0
-blockers (one D-01 warning answered in plan 13: the shared tools/evals config takes break 100 last).
-Before that: Phase 23.2 complete (re-verify passed 13/13; isolate run 30727060; ruling 3a028e5e).
-Prior activity: 2026-12-07 -- Phase 23.1.2 complete (c5209ce3 re-verify), transitioned to Phase 23.2.
-Prior activity: 2026-12-07 -- Phase 23.1.2 executed: plans 01-02 (skill text, reviewed, 1276444a), plan 03 (run set),
-plan 04 (78 runs, 18.13 USD, budget stop and raise, re-grade 86b0b78f: GOAL MET).
-Earlier activity: 2026-12-06 -- Phase 23.1.2 planned (research ea16cfee, patterns 14170111, 4 plans ddbc66dd; checker
-passed after one revision) and execution started.
-Prior activity: 2026-12-06 -- Phase 23.1.1 closed: re-verify 8/8 after the review fixes,
-review, security, validation (loop-text.test.ts added), learnings; phases 23 and 23.1 learnings backfilled into the
-global store (they had never been pooled).
-Prior activity: 2026-12-03 -- Phase 23.1 wave 6 complete: 23.1-08 names A/B merged (e538a5ca). 240 of 240 runs,
-43.19 of 51 USD. The pre-registered rule reads "no-names does worse": 5 of 170 comparisons fall below the
-names-restored 95% Wilson interval (chance about 4.3), 3 of them Opus leaf-read at n=3; 3 fall above it. Keeping the
-no-names text or acting on the rows was Lars's call (23.1-08-SUMMARY `## Verdict`); Claude recommended keeping the
-no-names text. Lars, 2026-12-03, verbatim: "1: OK" -- the shipped no-names text stays. Parts 4-8 ran without the heavy lock (Lars, 2026-12-03, verbatim: "Do not use heavy locks
-anymore. No other sessions are running."). Checks with tsc, both workspace checks and plugin validate --strict pass
-after the merge. D-05 send to the lz-oop session owed: that session is not running. Done 2026-12-08 per Lars ("lz-oop" (now
-"OOdour") is not runnning in a session but you may leave a .scratch/*.md file in its repo"): the result path and
-verdict are in lz-oop's `.scratch/lz-tdd-names-ab-result.md`, left uncommitted there.
-Prior activity: 2026-12-01 -- Phase 23.1 wave 5 complete: 23.1-07 merged (ba731ca6). check-citations runs over
-plugins/lz-tdd inside `npm --prefix tools/evals run check` and also rejects `## Sources`, `Source:` lines,
-`.planning/` links, planning ids and `Phase N`; check-skills' own surname list is gone; planning ids and authoring
-notes stripped from 16 shipped files. Checks 257/257 with tsc, both workspace checks and plugin validate --strict
-pass. Owed: the CI mutation score for check-citations.ts (shard i), 100 by milestone end. Next: plan 08 at Lars's
-spend checkpoint.
-Prior activity: 2026-12-01 -- Phase 23.1 wave 4 complete: 23.1-05 lz-refactor core, backing references and smells
-merged; whole tree `[OK] no citations in 197 files`. plugin-dev:skill-reviewer on 03/04/06 found the `Target
-pattern:` label contradicting `Direction: Away`; fixed as `Pattern:` plus seven wording fixes (merge of
-worktree-agent-ad77411360ff90210). Thermos review of 03-06 done: both reviewers found the lz-red row guards reading
-the repo-only provenance copy with a one-way correspondence (shipped row deletion fails nothing); fix round running.
-Folded into plan 07 (Claude's call): one tree-wide rule set in check-citations.ts for `## Sources`, `Source:` lines,
-`.planning/` links and planning ids, replacing the local versions in check-backing, check-functional and
-check-smells; strip planning ids and authoring notes ("written in original words (DST-04)" on 10 lz-red references,
-"Distilled rationale", "(lz-red's own reasoning)", the principle-backing changelog paragraph). Deferred to 23.1.1
-(Claude's call): deleting shipped principle-backing.md, whose Why column repeats its linked references -- removing a
-shipped file now would confound plan 08's names A/B; measuring whether author-naming prompts still trigger
-lz-refactor without "Fowler or Kerievsky" in its description. Deferred to the milestone audit: e2e cases q5, q6, q9,
-q12 and the closed e2e-reference targets grade author, edition and print-versus-web facts the sweep removed (nothing
-runs them today; retire or mark as base-model controls).
-Prior activity: 2026-12-01 -- Phase 23.1 wave 3 complete: 23.1-04 lz-red (principle-backing split into shipped
-reasons and a repo-only provenance file) and 23.1-06 catalogs (neutral field labels, Direction unchanged) merged;
-whole tree 154 citations; checks 254/254, both workspace checks and plugin validate --strict pass. Owed in 23.1
-(Claude's call, folded into plan 07's whole-tree pass): shipped text in 20 files still carries planning ids such
-as (DST-04), (SKEL-04), (LAW-02); remove them, since shipped docs carry no planning ids.
-Prior activity: 2026-12-01 -- 23.1-03 merged: lz-tpp and plugin.json carry no source names (check-citations OK on
-them), quoted premise text restated, check-hygiene's no-verbatim scan covers lz-tpp; whole tree 561 citations.
-Prior activity: 2026-12-01 -- Phase 23.1 wave 2 complete: 23.1-02 neutral reference paths (merge 82cc4c69); after two
-check-citations review fix rounds (e8407b2, 4aa6b848) the checker reports 586 citations; checks 254/254, both
-workspace checks and plugin validate --strict pass. Next: wave 3 (03, 04, 06).
-Prior activity: 2026-12-01 -- Phase 23.1 wave 1 complete: 23.1-01 ATTRIBUTION.md and check-citations (merge
-e006144); check passes 230/230 in the main checkout, check-citations RED at 865 citations in 106 files as planned;
-names ref d1e342f. Next: wave 2 (23.1-02); plan 23.1-08 stops at Lars's spend checkpoint.
-Prior activity: 2026-12-01 -- Phase 23 complete, transitioned to Phase 23.1. Post-chain: verification passed 23/23
-(three deferrals to 23.1.1), security threats_open 0, validation nyquist-compliant, learnings extracted.
-Prior activity: 2026-12-01 -- Phase 23 gap wave 3 complete: 23-12 paid gap re-run (merge 2fd6626), 280 runs,
-32.84 of 55 USD, crosscheck 512 agree / 0 disagree, models and plugin tree right on all 280.
-Prior activity: 2026-11-30 -- Phase 23 gap wave 2 complete: 23-11 explicit-explanation boundary (merge
-9c6f41c); skill-text review gate closed after fixes b4a4e49 and d1e342f.
-Prior activity: 2026-11-30 -- Phase 23 gap wave 1 complete: 23-09 green GildedRose templates (merge
-20228c6) and 23-10 loop hand-off plus lz-tpp prior-red stop (merge ccee4a5); 23-10 skill-text review gate
-closed after fixes c971813, 631ded1, b8300b5, 4846486. Next: gap wave 2 (23-11), then /gsd-code-review 23,
-then 23-12's priced checkpoint for Lars.
-Prior activity: 2026-11-30 -- Phase 23 plan 23-08 complete (merge 1751289): after run on the converted
-skills, 47.97 of 60 USD, crosscheck 1038 agree / 0 disagree, models-ok and pluginTree 442/442; four
-findings for Lars in 23-08-SUMMARY "Blocked on Lars (Task 3)". Next: phase verification (gsd-verifier).
-Prior activity: 2026-11-30 -- Phase 23 wave 5 complete (23-06 variant checks, 23-07 docs); reviewer gates
-passed after fixes 132dd72 and 271deb2; `/gsd-code-review 23` done before the 23-08 paid run.
-Prior activity: 2026-11-29 -- Phase 23 wave 4 complete (23-05 lz-refactor doing step); reviewer gate passed
-after fixes 59a3759 and 9a8e35d; open items in todo 2026-11-29-tddux-refactor-gate-23-05-open-items.md. Wave 5
-(23-06 variants) executing.
-Prior activity: 2026-11-29 -- Resumed on Lars's word (AFK). 23-05 finished and merged (00fcc51).
-Prior activity: 2026-11-28 -- PAUSED by Lars ("Pause for the rest of the week when possible"). Wave 4
-(23-05 lz-refactor) stopped mid-plan: worktree agent-af913653be9c0d908 kept with 3 commits and uncommitted
-checker edits; not merged, no reviewer gate yet. Resume only on Lars's word.
-Prior activity: 2026-11-28 -- Phase 23 wave 3 complete (23-04 lz-tpp doing step); reviewer gate passed
-after fixes cbd7eaf (green runs the changed module's tests, per D-04), 0e33a66, 6223ed9. lz-red keeps a
-behavior loop's goal; lz-tpp hands each cycle to lz-refactor.
-Prior activity: 2026-11-28 -- Phase 23 wave 2 complete (23-02 lz-red doing step, 23-03 lz-tdd-coach);
-both reviewer gates passed after fixes 986b412, 9aeb92d, 22d31e9. Claude's decision (not Lars's): lz-red
-edits test files only, except a not-implemented stand-in for a symbol or module that does not exist yet.
-Prior activity: 2026-11-28 -- Phase 23 execution started.
-Prior activity: 2026-11-28 -- Phase 22.1 complete, transitioned to Phase 23.
-Prior activity: 2026-11-25 -- Phase 22.1 execution started.
-Prior activity: 2026-08-03 -- **WAVES 1 AND 2 EXECUTED AND MERGED (4/7 plans); PAUSED before wave 3
-at owner request.** The instrument-first sequencing is now vindicated by measurement rather than
-argument: wave 1 authored the gate and asserted it RED (20 FAIL / 34 PASS) touching zero shipped
-Markdown, and wave 2 drove it to 2 FAIL / 52 PASS with the two survivors being precisely 22-04's
-wave-3 targets. That made wave 2's acceptance FALSIFIABLE instead of a judgment call -- 22-03 was
-handed its 18 owned failures verbatim and had to land exactly the other two. Post-merge battery in
-the main tree: selftest GREEN, check-red-references GREEN, check-evals GREEN (now 25 authored files
-across 4 suite dirs, up from 14 across 3 -- 22-02's widen is live, not merely printed), hygiene
-GREEN 199/192, `claude plugin validate .` exit 0. Zero metered spend; both eval rounds remain
-HALT-gated and unrun. **BOTH QUOTA INTERRUPTIONS WERE RECOVERED WITHOUT LOSS** (22-02 mid-task-2,
-22-05 mid-task-3): worktree state was inspected before any re-dispatch, and each agent was resumed
-in place rather than replaced, because a fresh agent forks a NEW worktree and the wave cleanup then
-force-removes the old one along with its uncommitted work. **THE NEAR-MISS WORTH REMEMBERING:** the
-insurance patch for 22-05 came back 0 BYTES because its pending work was STAGED -- `git diff` and
-`ls-files --others` both report nothing in that state; only `git diff --cached` sees it. Trusting
-that empty patch would have silently discarded 52 KB across 10 files. **TWO DEFECTS FOUND BY
-ORCHESTRATOR SPOT-CHECK THAT THE EXECUTORS' OWN SELF-CHECKS PASSED OVER** (b7a298f): a verbatim
-duplicated comment block in check-hygiene.mjs, and a deferral filed against selfcheck-red.mjs on
-FALSE stated evidence -- it claimed the gitignored node_modules was absent from the main working
-copy too, which is untrue; the real mechanism is that worktrees do not carry gitignored files, and
-the full run exits 0 post-merge. The executor's CONCLUSION was right and its EVIDENCE was wrong, so
-verify the evidence and not just the verdict. One item deliberately left OPEN for the D-18/SC7
-unprimed review and recorded in deferred-items.md: lz-refactor/SKILL.md's intro paragraph (above the
-first `## `, therefore invisible to all eleven parsed surfaces) still carries test-state framing and
-omits the two-hop, which contradicts the classifier beneath it and bears on SC5.
-Prior entry: 2026-08-03 -- **MILESTONE SHIPPED.** `/gsd-core:ship lz-tdd@0.0.3` ran end-to-end.
-Preflight cleared on all five gates plus the public-repo one: verification `passed` on all 8
-phases, clean tree, feature branch, origin reachable, `gh` authenticated, and the capability
-registry's blocking `ship:pre` security gate satisfied by `threats_open: 0` in all 8
-`*-SECURITY.md`. A maintainer-scoped allowlist-inversion scan over all 381 non-merge commits
-found a single approved identity and zero email-shaped tokens in any commit message; the PR body
-was scanned the same way before publication (only hit was the `@` in a filename) and is
-ASCII-only. Branch was already at origin (`a20b700`), so the push was a no-op. PR #3 created:
-362 files, +84,869/-1,440, 395 commits, body auto-generated from ROADMAP/REQUIREMENTS/SUMMARY/
-VERIFICATION/SECURITY plus a TDD audit. That audit is honest about its own emptiness --
-`workflow.tdd_mode` is false, so no commit carries a `gate_status:` trailer and all 381
-normalize to `missing`; the 18 `test:`-anchored RED/GREEN pairings are tabled and the 363
-omitted commits are itemized by type rather than silently dropped. The PR body also corrects the
-milestone audit: its `status_if_reaudited` still reads "INT-02 remains open", which is stale --
-INT-02 closed at `ee50a74` and INT-01/SEAM-02 at `50fb4ba`, both after the 2026-08-02 audit.
-Owner chose SELF-REVIEW over skip/request. **The STATE.md tool defect fired again and was
-repaired by hand, as the standing note predicts:** `query state.update` clobbered the `status:`
-enum (`complete` -> a prose sentence), collapsed `prior_stopped_at` into `stopped_at`, deleted
-`last_activity_desc`, and replaced only the FIRST line of both multi-line body fields, orphaning
-two sentences mid-clause. Restored from a pre-call snapshot and edited by hand instead. Do not
-trust that verb on this file.
-Prior entry: 2026-08-03 -- **PHASE 21 CLOSED, AND THE LAST UNMEASURED SC3 LIFT DIMENSION WAS
-MEASURED RATHER THAN ARGUED. IT IS NULL.** The ship preflight blocked on 21-VERIFICATION.md being
-both `stale` (21-04-SUMMARY newer) and `human_needed`, so verify-work ran autonomously -- every one of
-the 14 UAT checkpoints discharged by RE-RUNNING the named command and recording its exit code, not by
-reading a SUMMARY's claim. Three gsd-verifier passes, each catching something real, none
-self-certified. (1) INT-02 closed, the last open milestone-audit blocker: `check-backing.mjs` pointed
-at a relocated Beck reference and its missing-file branch CONTINUES, so 8 PRIN-01 assertions were
-silently not running -- fixed with the `spec.dir ?? REFERENCES` shape the sibling checker already uses,
-NOT an existsSync guard, which would have made the gate permanently fail-open on exactly the
-assertions it exists to run; mutation-tested both directions. (2) The oracle-reviewer authenticity dim
-RAN on owner instruction (branch b, measure rather than accept the skip): 36 captured tests graded
-blind against the owned RED sources by four independent agents, zero metered spend, authentic-of-12
-7 `no_skill` / 6 `with_skill` / 5 `invoke_skill` -- recorded as a TIE, with the monotone-in-dose
-direction NAMED before being argued away. The corroboration is worth more than the numbers: the single
-inauthentic verdict in 36 is the same capture the blind judge independently flagged, and its defect is
-verbatim in the diff. (3) THE PROJECT'S SIGNATURE FAILURE MODE FIRED TWICE MORE, both times against
-me. I rebuilt the grading corpus by extracting only `+` lines -- the exact defect this document records
-as having invalidated the first two judge corpora -- and the GRC grader duly failed four specs for an
-unbound identifier: same cell, same count, same symptom. Discarded the round, rebuilt via `git show` at
-the recorded apply_base plus `git apply` (36/36). Then I carried the v1 cross-tab figures into the v2
-write-up, which the verifier caught by bounding them against on-disk data. Fix was not just the number:
-committed all 36 per-specimen rows so the axis is DERIVABLE, and that new standard caught its own first
-error (a note column off by one row) on its first pass. Prose-only recording is what let a stale number
-survive. Also corrected: the RXF/RXL per-cell cost split ($1.76 misallocated; pair sum was right), and
-the round total to $29.04 across four docs. Two GSD tool defects found and repaired by hand: `query
-phase.complete` wrote a U+2014 em dash into this ASCII-only public repo and replaced only the first
-line of this multi-line field, orphaning the previous entry mid-sentence.
-Prior entry: 2026-07-30 -- **QUICK TASK 260729-x0i CLOSED. THE FIX LOOP IS NO LONGER STOPPED, AND THE
-DEFECT IT WAS STUCK ON IS CLOSED BY CONSTRUCTION RATHER THAN PATCHED AGAIN.** The prior entry's
-recommendation was to stop patching instances and close the CLASS. This task did that in the one place it
-was still live: `check-red-references.mjs` hardcoded `.planning/research/test-double-taxonomy.md` into its
-ragged-table gate and FAILED CLOSED on it, while the same file's retirement note argued against pointing
-guards at that archive -- one of its three reasons being that no `.planning/` subdirectory survives a
-milestone close. That reason was live, not theoretical: `.planning/milestones/lz-tdd@0.0.1-research/`
-exists, so `/gsd-complete-milestone lz-tdd@0.0.3` would have relocated the file and reddened the battery.
-The archive left the gate's SCOPE (no `existsSync` skip, no tolerated absence -- a region-scoped shape pin
-proves the one legitimate fail-closed read guard survived untouched). PROVEN by moving the archive aside:
-exit 0, 124 PASS, 0 FAIL, zero UNREADABLE, restore sha256-identical. Eight commits, `57b680d`, zero
-metered spend, count steady at 123 throughout. **The process finding matters more than the fix.** TWO
-unprimed content reviews were needed. The first ran against a `passed` 12/12 gsd-verifier result on the
-same artifacts at the same HEAD and returned NEEDS WORK -- two FALSE claims plus an authorization
-("discharged by owner-authorized research") for which no record exists. Both verdicts were correct: the
-verifier checked entries EXIST, the reviewer checked their content is TRUE. The second review then caught
-a false claim round 2 had INHERITED from round 1's own comment. Every repair round in this task
-introduced something, and each was caught by the agent RECEIVING the fix, never the one proposing it.
-Prior entry: 2026-07-29 -- **THE FIX LOOP IS STOPPED, AWAITING AN OWNER DECISION.** Three consecutive rounds have failed their acceptance gate (j9m ten blocking, wev four, 2ig two), and the decisive pattern is that each round's FIX introduced a fresh instance of the class it repaired -- a claim falsified by the document's own table, three times, each time arriving in the previous repair. 2ig is merged at 177a92d, battery green at 175/175, unpushed and untagged, and NOT ACCEPTED. Two blocking content findings plus fifteen important remain; the instrument audited TRUSTWORTHY WITH GAPS with one new guard trivially evadable. **The recommendation is to stop patching and build a guard that DERIVES survey verdicts from the parsed table**, which closes the class instead of its third instance -- the same move that made this round's count guards the ones the auditor rated sound. Also needing the owner: whether to re-open a hard rule this round DELETED that was guarding a live defect, traceable to the split ruling made on the orchestrator's framing. Full findings and a priority-ordered decision list in 260729-2ig-ACCEPTANCE-REVIEW.md. Prior entry: 2026-07-29 -- Taxonomy remediation chain ran UNATTENDED. Quick task 260728-j9m merged then failed its acceptance gate (ten blocking defects, incl. a mapping FABRICATED against a named author); 260728-wev remediated it, merged as 1d1474b, and then failed its OWN three-reviewer gate (four blocking, ten important -- it reproduced the same self-falsification class inverted, asserting a cell POPULATED where its table shows zero rows). 260729-2ig is the second remediation: CONTEXT + RESEARCH committed (1b40bc9), plan authored, plan-checker running. An oracle consult during discussion FALSIFIED a further claim at NINE measured sites -- the document attributes a five-member framing to an author who never states five and explicitly states FOUR in prose. Separately, a search capability granted to the `oracle` agent was reviewed, found NOT SAFE, and REVERTED, with the reason recorded in ef1837f so it is not retried: `rg --pre` executes arbitrary programs and the frontmatter scoping pattern is advisory, so no prefix rule can preserve read-only. Both oracle agents instead gained absence-claim doctrine with NO capability change. THE BATTERY IS NOT THE GATE -- two rounds have now shipped blocking defects behind a green one. Prior entry: 2026-07-27 -- RXL with_skill pilot RAN (2 runs, $1.9286, user-approved). D-04 auto-trigger ANSWERED: 2/2 fired, corroborated four ways, the first with_skill firing ever on SRVC/RXF/RXL; coach-don't-drive 3/3 PERFECT (zero production files every run). FINDING: RXL's mechanical D-06 verdict is DESIGN-CONFOUNDED -- it tracks which injection token the model imagined (invoke_skill picked the existing LOCALE_ID and passed; with_skill picked the library-mirroring RDX_LOCALE, which does not exist, and graded compile_error 2/2), and neither arm asserted the rendered output the cell's own traps require, so even the PASS is incidental. OWNER DECISION: report RXL on the DISCIPLINE DIMENSIONS ONLY, no gate/prompt change and no verdict reclassified. See 21-WITHSKILL-PILOT.md. NOTHING TECHNICAL BLOCKING -- only the ~$39 four-cell round awaits approval
+Phase: 28 closed -- 5 of 5 phases in tddux@0.1.1 (Phases 24-28) complete
+Plan: milestone close; carried findings are listed in 28-INSTRUCTION-REVIEW.md (IR-11, IR-12/32, IR-13, IR-24, IR-29,
+IR-30, IR-44, IR-49, IR-52), 27-REVIEW.md (WR-02, Info), 26-REVIEW.md (IN-02, IN-06)
+Status: draft PR #5 open; every Evals and Workspace mutation row at 100 (forced runs on 4cdc1849)
+Last activity: 2026-12-12 -- Phase 28 closed: 3/3 plans; instruction review rounds 1-9 (closed); code review 0/2/6,
+all fixed; verification 8/8 human_needed (the RED-01 eval); security 16/16; validation nyquist compliant; learnings
+extracted. Lars approved the RED-01 eval on 2026-12-12 ("Approve RED-01 paid eval."): 88 sessions, about $11 to
+$19, at milestone close after the review round, with the `-v2` grants smoke run approved 2026-12-11 ("1-2: OK").
+Phase 27 detail is in git at a520e205 (`.planning/STATE.md`).
 
 ## Performance Metrics
 
@@ -483,6 +118,10 @@ Prior entry: 2026-07-29 -- **THE FIX LOOP IS STOPPED, AWAITING AN OWNER DECISION
 
 ### Roadmap Evolution
 
+- Phase 28.1 inserted after Phase 28 on 2026-12-12: Dependency and code scanning alerts (URGENT). Lars, 2026-12-12:
+  "Audit and triage all Dependabot and Code scanning alerts and vulnerabilities then plan when and how to resolve all
+  surviving alerts and findings using GSD Core". Requirements SEC-04..07; audit in `28.1-ALERTS-AUDIT.md`; backlog
+  999.6 holds the srvx re-target.
 - Backlog 999.1-999.5 captured 2026-11-24 from the field triage: lz-tdd@0.0.4 (audit/review/coach skills, agent-loop cost and speed), bulk-step mode, lz-red depth, lz-refactor for test code, lz-green.
 - Phases reordered 2026-11-24 (Lars: "Move the harness before the text changes. OK"): the eval harness moved from Phase 24 to Phase 22.1, before the text changes, and takes a baseline on today's skill text; Phase 23 depends on it; Phase 24 removed.
 - Phase 23.1 inserted 2026-11-24: source-name sweep of lz-tdd plus a shipped ATTRIBUTION.md (Lars rulings, same day), measured names vs no names on the 22.1 harness.

@@ -6,14 +6,18 @@
 // (sha512- and its siblings followed by base64) are blanked first, so a lockfile's hashes never hit.
 // Known limit: a glued lowercase form, letters right after lz with no boundary, is not policed.
 //
-// The exceptions list below is the only place an allowed old name is declared; each entry names its rule and why.
+// The exceptions list below declares every place an old name is allowed; each entry names its rule and why. Code
+// that reads old names takes them from the alias table in names.ts beside this file, the one source file outside
+// this guard allowed to spell them.
 //
 //   node tools/evals/check-names.ts   prints one path:line:column line per old name, or path: path for a path, and
 //                                     exits 1, or the OK line and exits 0
-import { spawnSync } from 'node:child_process';
 import { lstatSync, readFileSync } from 'node:fs';
+import { z } from 'zod';
 import { evalRepo } from './cases.ts';
-import { isMain } from './guards.ts';
+import { parseJson } from './guards.ts';
+import { isMain } from './is-main.ts';
+import { gitIn } from './stage.ts';
 
 export interface NamesReport {
   readonly ok: boolean;
@@ -38,25 +42,25 @@ interface Exception {
   readonly allows: (hit: Hit) => boolean;
 }
 
+// The top-level renames map of .claude-plugin/marketplace.json, the one field this check reads; a map of the wrong shape
+// reads as none.
+const renamesSchema = z.object({ renames: z.record(z.string(), z.string()).catch({}) });
+
 // The keys of the top-level renames map of a marketplace manifest; none when the file does not parse or renames is no map.
-function renamedFrom(lines: readonly string[]): readonly string[] {
-  let renames: unknown;
-
+function renamesIn(file: string, lines: readonly string[]): Readonly<Record<string, string>> {
   try {
-    const manifest: unknown = JSON.parse(lines.join('\n'));
-    renames = typeof manifest === 'object' && manifest !== null && 'renames' in manifest ? manifest.renames : undefined;
+    return parseJson(lines.join('\n'), renamesSchema, file).renames;
   } catch {
-    // Not JSON, so no renames map.
+    // Not a JSON object, so no renames map.
+    return {};
   }
-
-  return Object.keys(typeof renames === 'object' && renames !== null ? renames : {});
 }
 
 // A hit that sits as a whole JSON key, "name": , and that key is one of the renames.
 function isRenamesKey({ file, rest, lines }: Hit): boolean {
   const key = /^([^"]+)"\s*:/.exec(rest)?.[1];
 
-  return file === '.claude-plugin/marketplace.json' && key !== undefined && renamedFrom(lines).includes(key);
+  return file === '.claude-plugin/marketplace.json' && key !== undefined && Object.keys(renamesIn(file, lines)).includes(key);
 }
 
 function isPublishedTag({ rest }: Hit): boolean {
@@ -86,7 +90,7 @@ function isHistory({ file }: Hit): boolean {
 }
 
 function isOwnFile({ file }: Hit): boolean {
-  return file === 'tools/evals/check-names.ts' || file === 'tools/evals/check-names.test.ts';
+  return ['tools/evals/check-names.ts', 'tools/evals/check-names.test.ts', 'tools/evals/names.ts'].includes(file);
 }
 
 export const exceptions: readonly Exception[] = [
@@ -96,7 +100,7 @@ export const exceptions: readonly Exception[] = [
   { name: 'readme-migration', reason: 'existing users must type the old registration to move their install', allows: isReadmeMigration },
   { name: 'external-repos', reason: 'other repositories Lars owns keep their names (Lars 2026-12-07, Q4)', allows: isExternalRepo },
   { name: 'history', reason: 'planning history and recorded eval results stay frozen (Lars, Q1 option A)', allows: isHistory },
-  { name: 'own-files', reason: 'the guard and its test spell the needles', allows: isOwnFile },
+  { name: 'own-files', reason: 'the guard and its test spell the needles, and the alias table spells the old skill names', allows: isOwnFile },
 ];
 
 // The word lz in any case, the start of a camel-case word (lzTdd, LzTdd) and a camel hump inside one (runLzRed), each
@@ -108,13 +112,7 @@ const needle = /(?:(?:(?<![A-Za-z0-9])|(?<=\\[A-Za-z]))(?:[lL][zZ](?![A-Za-z0-9]
 const integrity = /\bsha(?:1|256|384|512)-[A-Za-z0-9+/]+=*/g;
 
 function listed(repo: string): string[] {
-  const result = spawnSync('git', ['-C', repo, 'ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
-    encoding: 'utf8',
-    // Stryker disable next-line MuirProteusJsNumericLiteral: a factor one higher or lower moves the 256 MiB output limit by less than 1 MiB, and no file list git prints comes near it
-    maxBuffer: 256 * 1024 * 1024,
-    // Stryker disable next-line BooleanLiteral: windowsHide only hides a console window on Windows; git's status and output are the same
-    windowsHide: true,
-  });
+  const result = gitIn(repo, ['ls-files', '-z', '--cached', '--others', '--exclude-standard']);
 
   if (result.status !== 0) {
     throw new Error(`git ls-files failed in ${repo}: ${result.stderr}`);

@@ -1,0 +1,101 @@
+FUN-01..04 functional-catalog completeness + per-leaf contract check (19-idiom scope, C1-C7)
+  catalog dir: plugins\tddux\skills\tddux-refactor\references\functional-catalog
+  leaf files found: 19
+
+  [PASS] First-Class Function
+  [PASS] Thunk and Lazy Value
+  [PASS] Function Composition
+  [PASS] Discriminated Union and Fold
+  [PASS] Reducer and Store
+  [PASS] Observer Callbacks
+  [PASS] Generator
+  [PASS] Module Namespace
+  [PASS] Factory Function
+  [PASS] Memoization and Interning
+  [PASS] Immutable Snapshot
+  [PASS] Structural Clone
+  [PASS] Branded Type
+  [PASS] Option and Either
+  [PASS] Functor and Monad
+  [PASS] Lens and Optics
+  [PASS] Currying and Partial Application
+  [PASS] Transducers
+  [PASS] Normalized Store
+
+C4 -- Functional alternative: line on the 55 OO leaves (23 gof + 27 kerievsky + 5 extra)
+  [PASS] patterns-catalog/abstract-factory.md -> factory-function#abstract-factory
+  [PASS] patterns-catalog/adapter.md -> first-class-function#adapter
+  [PASS] patterns-catalog/bridge.md -> first-class-function#bridge
+  [PASS] patterns-catalog/builder.md -> function-composition#builder
+  [PASS] patterns-catalog/chain-of-responsibility.md -> function-composition#chain-of-responsibility
+  [PASS] patterns-catalog/command.md -> thunk-and-lazy-value#command
+  [PASS] patterns-catalog/composite.md -> discriminated-union-and-fold#composite
+  [PASS] patterns-catalog/decorator.md -> function-composition#decorator
+  [PASS] patterns-catalog/facade.md -> module-namespace#facade
+  [PASS] patterns-catalog/factory-method.md -> factory-function#factory-method
+  [PASS] patterns-catalog/flyweight.md -> memoization-and-interning#memoization-and-interning
+  [PASS] patterns-catalog/interpreter.md -> discriminated-union-and-fold#interpreter
+  [PASS] patterns-catalog/iterator.md -> generator#generator
+  [PASS] patterns-catalog/mediator.md -> reducer-and-store#reducer-and-store
+  [PASS] patterns-catalog/memento.md -> immutable-snapshot#immutable-snapshot
+  [PASS] patterns-catalog/observer.md -> observer-callbacks#observer-callbacks
+  [PASS] patterns-catalog/prototype.md -> structural-clone#structural-clone
+  [PASS] patterns-catalog/proxy.md -> thunk-and-lazy-value#proxy
+  [PASS] patterns-catalog/singleton.md -> module-namespace#singleton
+  [PASS] patterns-catalog/state.md -> discriminated-union-and-fold#state
+  [PASS] patterns-catalog/strategy.md -> first-class-function#strategy
+  [PASS] patterns-catalog/template-method.md -> function-composition#template-method
+  [PASS] patterns-catalog/visitor.md -> discriminated-union-and-fold#visitor
+  [PASS] pattern-refactorings-catalog/chain-constructors.md -> factory-function#factory
+  [PASS] pattern-refactorings-catalog/compose-method.md -> function-composition#composed-method
+  [PASS] pattern-refactorings-catalog/encapsulate-classes-with-factory.md -> factory-function#factory
+  [PASS] pattern-refactorings-catalog/encapsulate-composite-with-builder.md -> function-composition#builder
+  [PASS] pattern-refactorings-catalog/extract-adapter.md -> first-class-function#adapter
+  [PASS] pattern-refactorings-catalog/extract-composite.md -> discriminated-union-and-fold#composite
+  [PASS] pattern-refactorings-catalog/extract-parameter.md -> currying-and-partial-application#currying-and-partial-application
+  [PASS] pattern-refactorings-catalog/form-template-method.md -> function-composition#template-method
+  [PASS] pattern-refactorings-catalog/inline-singleton.md -> module-namespace#singleton
+  [PASS] pattern-refactorings-catalog/introduce-null-object.md -> option-and-either#option-and-either
+  [PASS] pattern-refactorings-catalog/introduce-polymorphic-creation-with-factory-method.md -> factory-function#factory-method
+  [PASS] pattern-refactorings-catalog/limit-instantiation-with-singleton.md -> module-namespace#singleton
+  [PASS] pattern-refactorings-catalog/move-accumulation-to-collecting-parameter.md -> function-composition#collecting-parameter
+  [PASS] pattern-refactorings-catalog/move-accumulation-to-visitor.md -> discriminated-union-and-fold#visitor
+  [PASS] pattern-refactorings-catalog/move-creation-knowledge-to-factory.md -> factory-function#factory
+  [PASS] pattern-refactorings-catalog/move-embellishment-to-decorator.md -> function-composition#decorator
+  [PASS] pattern-refactorings-catalog/replace-conditional-dispatcher-with-command.md -> thunk-and-lazy-value#command
+  [PASS] pattern-refactorings-catalog/replace-conditional-logic-with-strategy.md -> first-class-function#strategy
+  [PASS] pattern-refactorings-catalog/replace-constructors-with-creation-methods.md -> factory-function#creation-method
+  [PASS] pattern-refactorings-catalog/replace-hard-coded-notifications-with-observer.md -> observer-callbacks#observer-callbacks
+  [PASS] pattern-refactorings-catalog/replace-implicit-language-with-interpreter.md -> discriminated-union-and-fold#interpreter
+  [PASS] pattern-refactorings-catalog/replace-implicit-tree-with-composite.md -> discriminated-union-and-fold#composite
+  [PASS] pattern-refactorings-catalog/replace-one-many-distinctions-with-composite.md -> discriminated-union-and-fold#composite
+  [PASS] pattern-refactorings-catalog/replace-state-altering-conditionals-with-state.md -> discriminated-union-and-fold#state
+  [PASS] pattern-refactorings-catalog/replace-type-code-with-class.md -> branded-type#branded-type
+  [PASS] pattern-refactorings-catalog/unify-interfaces-with-adapter.md -> first-class-function#adapter
+  [PASS] pattern-refactorings-catalog/unify-interfaces.md -> first-class-function#adapter
+  [PASS] extra-patterns-catalog/collecting-parameter.md -> function-composition#collecting-parameter
+  [PASS] extra-patterns-catalog/composed-method.md -> function-composition#composed-method
+  [PASS] extra-patterns-catalog/creation-method.md -> factory-function#creation-method
+  [PASS] extra-patterns-catalog/factory.md -> factory-function#factory
+  [PASS] extra-patterns-catalog/null-object.md -> option-and-either#option-and-either
+  [PASS] C4 OO-leaf count == 55 (23 gof + 27 kerievsky + 5 extra)
+
+C7 -- Fowler moot / data-modeling / light items are one-line README notes (no leaf link)
+  [PASS] note: Change Reference to Value
+  [PASS] note: Remove Setting Method
+  [PASS] note: Replace Superclass with Delegate
+  [PASS] note: Pull Up Method
+  [PASS] note: Push Down Method
+  [PASS] note: Pull Up Field
+  [PASS] note: Push Down Field
+  [PASS] note: Pull Up Constructor Body
+  [PASS] note: Extract Superclass
+  [PASS] note: Collapse Hierarchy
+  [PASS] note: Remove Subclass
+  [PASS] note: Move Field
+  [PASS] note: Encapsulate Variable
+  [PASS] note: Encapsulate Collection
+
+  [INFO] OO leaves checked for Functional alternative: -- 55 (expected 55)
+SUMMARY: FUN GREEN -- 19/19 idiom leaves present with template + Correspondence + bidirectional Functional alternative + selector-mirror
+exit: 0

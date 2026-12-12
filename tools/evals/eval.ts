@@ -7,6 +7,8 @@
 //   owner, both required whenever the lock is held; [--lock-minutes <1-1440>]: the lock slot to book, the part's
 //   measured estimate; and [--lock-note <text>]: appended to the slot's task, such as "part 2 of 6"
 //   node tools/evals/eval.ts aggregate <run set dir> [--allow-stub]          write RESULTS.md and recheck.json
+//   aggregate writes both files into the run set, so copy a recorded run set before aggregating it again; a run set
+//   recorded under the old suite and case names is read through the alias table in names.ts
 //   node tools/evals/eval.ts stage <ref>                                     package <ref> and the committed cases
 //   node tools/evals/eval.ts crosscheck <run set dir>                        grade plugin-eval traces with the model
 //   node tools/evals/eval.ts template <name>                                 build one slim template by hand
@@ -38,12 +40,13 @@
 // scripts; default Git Bash).
 import { existsSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { basename, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { aggregate, mergeRecheck, recheckCases, renderResults } from './aggregate.ts';
-import { evalRepo, evalsRoots } from './cases.ts';
+import { aggregate, isStubBinary, mergeRecheck, recheckCases, renderResults } from './aggregate.ts';
+import { evalRepo, evalsRoots, type Backend } from './cases.ts';
 import { crosscheckRunSet } from './grade.ts';
-import { assertName, isMain, isRecord, readJson } from './guards.ts';
+import { assertName, readJson } from './guards.ts';
+import { isMain } from './is-main.ts';
 import { claudeCommand, startPluginEvalRun, type PluginEvalContext } from './plugin-eval.ts';
 import {
   acquireRunSetLock,
@@ -52,10 +55,12 @@ import {
   newRuns,
   planRuns,
   readRunSet,
+  recheckSchema,
   runAll,
   runState,
   setAside,
   type PlannedRun,
+  type RunOutcome,
   type RunOutcomeEntry,
   type RunSet,
   type Trees,
@@ -72,6 +77,7 @@ import {
   type LockMode,
   type SlimContext,
 } from './slim.ts';
+import type { Command } from './spawn.ts';
 import { casesTree, git, resolveCommit, stageRef } from './stage.ts';
 import { buildTemplate } from './templates.ts';
 
@@ -83,8 +89,84 @@ function shortName(runSet: RunSet, runDir: string): string {
   return runDir.slice(runSet.dir.length + 1);
 }
 
-function isSlim(run: PlannedRun): boolean {
-  return run.suite.backend === 'slim';
+interface Context extends PluginEvalContext, SlimContext {}
+
+type Start = (run: PlannedRun) => Promise<RunOutcome>;
+
+interface BackendEntry {
+  // How the lock task line names the backend's runs.
+  readonly label: string;
+  readonly command: (env: NodeJS.ProcessEnv) => Command;
+  readonly start: (run: PlannedRun, ctx: Context) => Promise<RunOutcome>;
+  readonly resume: ((run: PlannedRun, ctx: Context, session: string) => Promise<RunOutcome>) | null;
+  // Whether the backend's runs share the --concurrency workers; otherwise they go one at a time.
+  readonly sharesWorkers: boolean;
+  // Whether a suite's `heavy: true` books the heavy lock for the backend's runs when no paid run already does.
+  readonly heavySuites: boolean;
+  // Whether a run reads its case from its ref's stage, which holds each case under its current name only.
+  readonly runsFromStage: boolean;
+  // Whether the harness grades the backend's runs, so their graders and scaffold script are read before any starts.
+  readonly gradedByHarness: boolean;
+  // Whether a fresh run starts in a copy of its suite's target template.
+  readonly startsInTemplate: boolean;
+}
+
+const backends = {
+  'plugin-eval': {
+    label: 'plugin eval',
+    command: claudeCommand,
+    start: startPluginEvalRun,
+    resume: null,
+    sharesWorkers: true,
+    heavySuites: false,
+    runsFromStage: true,
+    gradedByHarness: false,
+    startsInTemplate: false,
+  },
+  slim: {
+    label: 'slim claude -p',
+    command: runSlimCommand,
+    start: startSlimRun,
+    resume: resumeSlimRun,
+    sharesWorkers: false,
+    heavySuites: true,
+    runsFromStage: false,
+    gradedByHarness: true,
+    startsInTemplate: true,
+  },
+} satisfies Record<Backend, BackendEntry>;
+
+// How a refusal or the lock task line names the backends of some runs, each once.
+export function backendLabels(runs: readonly { readonly suite: { readonly backend: Backend } }[]): string {
+  return [...new Set(runs.map((run) => backends[run.suite.backend].label))].join(' and ');
+}
+
+// The order the backends' runs start in.
+const backendOrder: readonly Backend[] = ['plugin-eval', 'slim'];
+
+function backendRuns(runs: readonly PlannedRun[], backend: Backend): PlannedRun[] {
+  return runs.filter((run) => run.suite.backend === backend);
+}
+
+// Each backend's runs in backendOrder, one backend after another, with the start `startOf` gives for its entry, on
+// `concurrency` workers when the entry shares them and one at a time otherwise. A backend with no start runs none,
+// and after a usage-limit stop no later backend starts.
+async function runByBackend(
+  runs: readonly PlannedRun[],
+  concurrency: number,
+  startOf: (entry: BackendEntry) => Start | null,
+): Promise<RunOutcomeEntry[]> {
+  return backendOrder.reduce<Promise<RunOutcomeEntry[]>>(async (earlier, backend) => {
+    const outcomes = await earlier;
+    const entry = backends[backend];
+    const start = startOf(entry);
+
+    if (start === null || outcomes.some(({ outcome }) => outcome === 'limit')) {
+      return outcomes;
+    }
+
+    return [...outcomes, ...(await runAll(backendRuns(runs, backend), entry.sharesWorkers ? concurrency : 1, start))];
+  }, Promise.resolve([]));
 }
 
 // Only committed cases run: staging reads them from HEAD, and a case edited since would run as its old self.
@@ -99,11 +181,21 @@ function refuseUncommittedCases(repo: string): void {
 // Stages every ref the runs about to start need, checks that each plugin-eval case is in its stage, and gives back
 // the trees each run's result.json records.
 function stageRuns(repo: string, runs: readonly PlannedRun[], stageRoot: string): (run: PlannedRun) => Trees {
+  const fromStage = runs.filter((run) => backends[run.suite.backend].runsFromStage);
+  // A stage holds each case under its current name, which a run set recorded under the old names does not use.
+  const renamed = fromStage.filter((run) => run.recorded.case !== run.caseInfo.name);
+
+  if (renamed.length > 0) {
+    throw new Error(
+      `the run set was recorded under the old suite and case names and takes no new plugin-eval runs: ${[...new Set(renamed.map((run) => run.recorded.case))].join(', ')}`,
+    );
+  }
+
   const refs = [...new Set(runs.flatMap((run) => (run.ref === null ? [] : [run.ref])))];
   const stages = new Map(refs.map((ref) => [ref, stageRef(repo, stageRoot, resolveCommit(repo, ref))]));
-  const missing = runs.filter(
+  const missing = fromStage.filter(
     // Every ref of these runs was staged just above, so stages.get finds it.
-    (run) => !isSlim(run) && run.ref !== null && stages.get(run.ref)?.cases.includes(run.caseInfo.name) !== true,
+    (run) => run.ref !== null && stages.get(run.ref)?.cases.includes(run.caseInfo.name) !== true,
   );
 
   if (missing.length > 0) {
@@ -133,7 +225,7 @@ function namedRuns(runSet: RunSet, plan: readonly PlannedRun[], runDirs: readonl
 function reportDied(runSet: RunSet, died: readonly PlannedRun[]): void {
   for (const run of died) {
     const name = shortName(runSet, run.runDir);
-    const resume = isSlim(run) ? `, or continue its session with: node tools/evals/eval.ts resume ${runSet.dir} ${name}` : '';
+    const resume = backends[run.suite.backend].resume === null ? '' : `, or continue its session with: node tools/evals/eval.ts resume ${runSet.dir} ${name}`;
     console.error(`died, no result: ${name}; start it over with: node tools/evals/eval.ts rerun ${runSet.dir} ${name}${resume}`);
   }
 }
@@ -154,33 +246,31 @@ function reportOutcomes(runSet: RunSet, outcomes: readonly RunOutcomeEntry[]): b
 
 function writeRecheck(runSet: RunSet, listed: Record<string, number>): void {
   const file = `${runSet.dir}/recheck.json`;
-  const before = existsSync(file) ? readJson(file) : {};
-  const merged = mergeRecheck(isRecord(before) ? before : {}, listed);
+  const before = existsSync(file) ? readJson(file, recheckSchema) : {};
+  const merged = mergeRecheck(before, listed);
 
   if (Object.keys(merged).length > 0) {
     writeFileSync(file, `${JSON.stringify(merged, null, 2)}\n`);
   }
 }
 
-interface Context extends PluginEvalContext, SlimContext {}
-
 // A paid run holds a heavy slot; it holds a timing-sensitive one only when its run set measures wall clock.
 function lockMode(runSet: RunSet, runs: readonly PlannedRun[], env: NodeJS.ProcessEnv): LockMode {
   const paid = runs.some((run) => {
-    const command = isSlim(run) ? runSlimCommand(env) : claudeCommand(env);
+    const command = backends[run.suite.backend].command(env);
 
-    return basename(command.prefix[0] ?? command.file) !== 'stubs.ts';
+    return !isStubBinary(command.prefix[0] ?? command.file);
   });
 
   if (paid) {
     return runSet.timing ? 'timing' : 'heavy';
   }
 
-  return runs.some((run) => isSlim(run) && run.suite.heavy) ? 'heavy' : 'none';
+  return runs.some((run) => backends[run.suite.backend].heavySuites && run.suite.heavy) ? 'heavy' : 'none';
 }
 
-// Plugin-eval runs on the workers first; slim runs one at a time after them, all in one lock slot when one is needed.
-// `prepare` runs once the slot is held, so a refused slot changes nothing on disk.
+// Each backend's runs in backendOrder, on the workers or one at a time as its entry says, all in one lock slot when one
+// is needed. `prepare` runs once the slot is held, so a refused slot changes nothing on disk.
 async function startRuns(
   runSet: RunSet,
   runs: readonly PlannedRun[],
@@ -191,22 +281,21 @@ async function startRuns(
   ctx: Context,
   prepare: () => void,
 ): Promise<RunOutcomeEntry[]> {
-  const pluginRuns = runs.filter((run) => !isSlim(run));
-  const slimRuns = runs.filter(isSlim);
+  const groups = backendOrder.map((backend) => {
+    const entry = backends[backend];
+    const pace = entry.sharesWorkers ? `${String(concurrency)} at a time` : 'one at a time';
+
+    return `${String(backendRuns(runs, backend).length)} ${entry.label} runs, ${pace}`;
+  });
 
   return withHeavyLock(
     lockMode(runSet, runs, process.env),
-    `tddux eval ${runSet.name}: ${String(pluginRuns.length)} plugin eval runs, ${String(concurrency)} at a time, then ${String(slimRuns.length)} slim claude -p runs, one at a time${note}`,
+    `tddux eval ${runSet.name}: ${groups.join(', then ')}${note}`,
     minutes,
     async () => {
       prepare();
-      const first = await runAll(pluginRuns, concurrency, (run) => startPluginEvalRun(run, ctx));
 
-      if (first.some(({ outcome }) => outcome === 'limit')) {
-        return first;
-      }
-
-      return [...first, ...(await runAll(slimRuns, 1, (run) => startSlimRun(run, ctx)))];
+      return runByBackend(runs, concurrency, (entry) => (run) => entry.start(run, ctx));
     },
     lock,
   );
@@ -335,23 +424,26 @@ if (isMain(import.meta.main, import.meta.filename)) {
       }
     }
 
-    const plugin = todo.filter((run) => !isSlim(run));
+    const unresumable = todo.filter((run) => backends[run.suite.backend].resume === null);
 
-    if (command === 'resume' && plugin.length > 0) {
-      throw new Error(`plugin eval has no resume; rerun it: ${plugin.map((run) => shortName(runSet, run.runDir)).join(', ')}`);
+    if (command === 'resume' && unresumable.length > 0) {
+      throw new Error(`${backendLabels(unresumable)} has no resume; rerun it: ${unresumable.map((run) => shortName(runSet, run.runDir)).join(', ')}`);
     }
 
-    // A slim run is graded by the harness after it has paid for the session, so its graders must read now; they and the
+    // A run the harness grades is graded after it has paid for the session, so its graders must read now; they and the
     // scaffold script are kept from here on, so a case edited while the runs go on changes none of them.
-    const cases = new Map([...new Set(todo.filter(isSlim).map((run) => run.caseInfo.dir))].map((dir) => [dir, readCaseInputs(dir)]));
+    const graded = todo.filter((run) => backends[run.suite.backend].gradedByHarness);
+    const cases = new Map([...new Set(graded.map((run) => run.caseInfo.dir))].map((dir) => [dir, readCaseInputs(dir)]));
     const trees = stageRuns(repo, todo, stageRoot);
     // A resumed session goes on in the folder it has; only a fresh start copies a template.
-    const targets = command === 'resume' ? [] : todo.flatMap((run) => (isSlim(run) && run.suite.target !== null ? [run.suite.target] : []));
+    const targets =
+      command === 'resume' ? [] : todo.flatMap((run) => (backends[run.suite.backend].startsInTemplate && run.suite.target !== null ? [run.suite.target] : []));
     const templates = new Map([...new Set(targets)].map((name) => [name, buildTemplate(repo, slimRoot, clonesRoot, name)]));
     const ctx: Context = {
       stageRoot,
       claude: claudeCommand(process.env),
       slimRoot,
+      checkout: repo,
       runSlim: runSlimCommand(process.env),
       projectsDir,
       trees,
@@ -371,10 +463,11 @@ if (isMain(import.meta.main, import.meta.filename)) {
 
       outcomes = await withHeavyLock(
         lockMode(runSet, todo, process.env),
-        `tddux eval ${runSet.name}: resume ${String(todo.length)} slim claude -p runs${note}`,
+        `tddux eval ${runSet.name}: resume ${String(todo.length)} ${backendLabels(todo)} runs${note}`,
         lockMinutes(todo),
-        // Every run here has a session: a run without one was refused above.
-        () => runAll(todo, 1, (run) => resumeSlimRun(run, ctx, String(sessions.get(run.runDir)))),
+        // Every run here has a session and a backend that resumes: any other run was refused above. Only slim runs
+        // resume, and they run one at a time whatever the concurrency.
+        () => runByBackend(todo, concurrency, ({ resume }) => (resume === null ? null : (run) => resume(run, ctx, String(sessions.get(run.runDir))))),
         lockFlags,
       );
     } else if (todo.length === 0 && died.length === 0) {

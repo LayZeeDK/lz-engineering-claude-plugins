@@ -6,10 +6,20 @@ import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
-import { harnessRoots } from './eval.ts';
+import { z } from 'zod';
+
+import { backendLabels, harnessRoots } from './eval.ts';
 import { projectFolder } from './grade.ts';
-import { requireRecord, readJson } from './guards.ts';
+import { jsonLines, readJson } from './guards.ts';
+import { oldName } from './names.ts';
+import { resultSchema } from './run-set.ts';
+import { slimStartedSchema } from './slim.ts';
 import { caseTarget, casesTree, git, pluginTree } from './stage.ts';
+
+// One line of the lock tool's call log: its argv.
+const argvSchema = z.array(z.string());
+// A result.json's verdicts as written, with no key dropped and no default filled in.
+const writtenArmsSchema = z.object({ arms: z.json() });
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-cli-')).replaceAll('\\', '/');
 
@@ -116,13 +126,13 @@ test('one plugin-eval run goes from run-set.json to result.json and RESULTS.md, 
   const first = evalCli(['run', setDir], env);
   assert.equal(first.status, 0, first.output);
   assert.match(first.output, /^eval pid \d+/);
-  const result = requireRecord(readJson(`${setDir}/head/claude-sonnet-5-5/demo-01/run-1/result.json`), 'result.json');
-  const arms = requireRecord(result['arms'], 'arms');
+  const resultFile = `${setDir}/head/claude-sonnet-5-5/demo-01/run-1/result.json`;
+  const result = readJson(resultFile, resultSchema);
   assert.deepEqual(
-    [result['requestedModel'], result['initModel'], arms['with']],
-    ['claude-sonnet-5-5', 'claude-sonnet-5-5', [{ name: 'stub', passed: true, scored: true }]],
+    [result.requestedModel, result.initModel, readJson(resultFile, writtenArmsSchema)],
+    ['claude-sonnet-5-5', 'claude-sonnet-5-5', { arms: { with: [{ name: 'stub', passed: true, scored: true }], without: null } }],
   );
-  assert.deepEqual([result['pluginTree'], result['casesTree']], [pluginTree(repo, sha), casesTree(repo)]);
+  assert.deepEqual([result.pluginTree, result.casesTree], [pluginTree(repo, sha), casesTree(repo)]);
   assert.ok(existsSync(`${setDir}/head/claude-sonnet-5-5/demo-01/run-1/raw/trace-with.jsonl`));
   const target = readFileSync(`${stubDir}/argv.jsonl`, 'utf8');
   assert.ok(target.includes(caseTarget(stageRoot, sha, casesTree(repo))), target);
@@ -223,14 +233,14 @@ test('a slim run starts in a copy of its suite template, after its case scaffold
   const ran = evalCli(['run', setDir], env);
   assert.equal(ran.status, 0, ran.output);
   const runDir = `${setDir}/head/claude-sonnet-5-5/apply-01/run-1`;
-  const cwd = String(requireRecord(readJson(`${runDir}/raw/started.json`), 'started.json')['cwd']);
+  const { cwd } = readJson(`${runDir}/raw/started.json`, slimStartedSchema);
   assert.equal(readFileSync(`${cwd}/package.json`, 'utf8'), '{"name":"kata","version":"1.0.0","private":true}\n');
   assert.equal(readFileSync(`${cwd}/scaffolded.txt`, 'utf8').trim(), 'scaffolded');
   // npm ci of a lockfile without packages makes no node_modules; the lockfile itself is copied in.
   assert.equal(readFileSync(`${cwd}/package-lock.json`, 'utf8'), lock);
   assert.equal(git(cwd, ['rev-parse', 'HEAD^{tree}']), git(clone, ['rev-parse', 'HEAD:ts']));
-  const result = requireRecord(readJson(`${runDir}/result.json`), 'result.json');
-  assert.deepEqual([result['backend'], result['graded'], result['pluginTree']], ['slim', true, pluginTree(repo, sha)]);
+  const result = readJson(`${runDir}/result.json`, resultSchema);
+  assert.deepEqual([result.backend, result.graded, result.pluginTree], ['slim', true, pluginTree(repo, sha)]);
 
   // `template` prints the folder of the template the run built, and refuses a name a folder cannot carry.
   const built = evalCli(['template', 'kata'], env);
@@ -280,16 +290,14 @@ test('a paid run books the heavy lock for a plugin-eval suite, not timing-sensit
   const ran = evalCli(['run', setDir, ...locked, '--lock-minutes', '7', '--lock-note', 'part 1 of 3'], env);
   assert.equal(ran.status, 0, ran.output);
   assert.equal(argvLines(stubDir), 1);
-  const calls = readFileSync(log, 'utf8').split('\n').filter((line) => line !== '').map((line): unknown => JSON.parse(line));
+  const calls = jsonLines(readFileSync(log, 'utf8'), argvSchema);
   assert.deepEqual(
-    calls.map((call) =>
-      Array.isArray(call) ? [call[0], call.includes('--timing'), call.includes('--minutes') ? call[call.indexOf('--minutes') + 1] : null] : null,
-    ),
+    calls.map((call) => [call[0], call.includes('--timing'), call.includes('--minutes') ? call[call.indexOf('--minutes') + 1] : null]),
     [['wait', false, '7'], ['acquire', false, '7'], ['release', false, null]],
   );
-  const acquired = calls[1];
-  assert.match(Array.isArray(acquired) ? String(acquired[acquired.indexOf('--task') + 1]) : '', /^tddux eval .*\(part 1 of 3\)$/);
-  assert.equal(Array.isArray(acquired) ? acquired[acquired.indexOf('--owner') + 1] : null, 'eval-test');
+  const acquired = calls[1] ?? [];
+  assert.match(String(acquired[acquired.indexOf('--task') + 1]), /^tddux eval .*\(part 1 of 3\)$/);
+  assert.equal(acquired[acquired.indexOf('--owner') + 1], 'eval-test');
   assert.deepEqual(calls[2], ['release', '--owner', 'eval-test']);
 });
 
@@ -319,15 +327,15 @@ test('a paid run of a run set that sets timing books a timing-sensitive slot', (
 
   const ran = evalCli(['run', setDir, '--heavy-lock', lock, '--lock-owner', 'eval-test', '--lock-minutes', '7'], env);
   assert.equal(ran.status, 0, ran.output);
-  const calls = readFileSync(log, 'utf8').split('\n').filter((line) => line !== '').map((line): unknown => JSON.parse(line));
+  const calls = jsonLines(readFileSync(log, 'utf8'), argvSchema);
   assert.deepEqual(
-    calls.map((call) => (Array.isArray(call) ? [call[0], call.includes('--timing')] : null)),
+    calls.map((call) => [call[0], call.includes('--timing')]),
     [['wait', false], ['acquire', true], ['release', false]],
   );
   // Without --lock-note the task ends at its own text.
-  const acquired = calls[1];
+  const acquired = calls[1] ?? [];
   assert.equal(
-    Array.isArray(acquired) ? acquired[acquired.indexOf('--task') + 1] : null,
+    acquired[acquired.indexOf('--task') + 1],
     'tddux eval paid-timing: 1 plugin eval runs, 3 at a time, then 0 slim claude -p runs, one at a time',
   );
 });
@@ -398,6 +406,25 @@ test('crosscheck exits 0 when the model agrees on every run, and 1 naming a run 
   );
 });
 
+test('backendLabels names each backend of the runs once, in the order they first appear', () => {
+  const run = (backend: 'plugin-eval' | 'slim'): { suite: { backend: 'plugin-eval' | 'slim' } } => ({ suite: { backend } });
+
+  assert.deepEqual(
+    [backendLabels([run('slim')]), backendLabels([run('plugin-eval'), run('slim'), run('plugin-eval')])],
+    ['slim claude -p', 'plugin eval and slim claude -p'],
+  );
+});
+
+test('a stub run of a heavy plugin-eval suite books no heavy lock: only a slim suite books it for being heavy', () => {
+  const s = stubScenario(`${root}/heavy-plugin`);
+  put(`${s.repo}/evals/tddux/demo/suite.json`, '{"backend":"plugin-eval","heavy":true}\n');
+  git(s.repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-am', 'heavy']);
+  writeRunSet(s.setDir, git(s.repo, ['rev-parse', 'HEAD']), { 'claude-sonnet-5-5': 1 }, [{ suite: 'demo' }]);
+
+  const ran = evalCli(['run', s.setDir], s.env);
+  assert.deepEqual([ran.status, existsSync(`${s.setDir}/head/claude-sonnet-5-5/demo-01/run-1/result.json`)], [0, true]);
+});
+
 test('harnessRoots takes each folder from its environment variable, else from its default', () => {
   const set = {
     _TDDUX_INTERNAL_EVAL_STAGE_ROOT: 'stage',
@@ -449,13 +476,64 @@ test('run refuses plugin-eval runs of a case the stage lacks, naming each missin
   assert.deepEqual([one.status, errorLine(one.output)], [1, 'Error: not in the staged cases (commit them): demo-02']);
 });
 
+test('run refuses new plugin-eval runs of a run set recorded under the old names, naming each case once, before it stages or spawns', () => {
+  const repo = `${root}/renamed`;
+  const stubDir = `${root}/renamed-stub`;
+  const stageRoot = `${root}/renamed-stage`;
+  const setDir = `${root}/sets/renamed`;
+  demoRepo(repo);
+  put(`${repo}/evals/tddux/advice-only/suite.json`, '{"backend":"plugin-eval"}\n');
+  put(`${repo}/evals/tddux/advice-only/advice-only-tddux-red/prompt.md`, 'Red.\n');
+  put(`${repo}/evals/tddux/advice-only/advice-only-tddux-tpp/prompt.md`, 'Tpp.\n');
+  git(repo, ['add', '-A']);
+  git(repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'advice']);
+  const recorded = oldName('advice-only-tddux-red');
+  const recordedTpp = oldName('advice-only-tddux-tpp');
+  writeRunSet(setDir, git(repo, ['rev-parse', 'HEAD']), { 'claude-sonnet-5-5': 2 }, [{ suite: 'advice-only' }]);
+  mkdirSync(`${setDir}/head/claude-sonnet-5-5/${recorded}`, { recursive: true });
+  const env = {
+    _TDDUX_INTERNAL_EVAL_REPO: repo,
+    _TDDUX_INTERNAL_EVAL_STAGE_ROOT: stageRoot,
+    _TDDUX_INTERNAL_EVAL_CLAUDE: join(import.meta.dirname, 'stubs.ts'),
+    _TDDUX_INTERNAL_EVAL_STUB_DIR: stubDir,
+  };
+
+  const refused = evalCli(['run', setDir], env);
+  assert.deepEqual(
+    [refused.status, errorLine(refused.output), existsSync(stageRoot), existsSync(`${stubDir}/argv.jsonl`)],
+    [1, `Error: the run set was recorded under the old suite and case names and takes no new plugin-eval runs: ${recorded}, ${recordedTpp}`, false, false],
+  );
+
+  // One run of one case is refused too.
+  const oneDir = `${root}/sets/renamed-one`;
+  writeRunSet(oneDir, git(repo, ['rev-parse', 'HEAD']), { 'claude-sonnet-5-5': 1 }, [{ suite: 'advice-only', cases: [recorded] }]);
+  const one = evalCli(['run', oneDir], env);
+  assert.deepEqual(
+    [one.status, errorLine(one.output), existsSync(stageRoot)],
+    [1, `Error: the run set was recorded under the old suite and case names and takes no new plugin-eval runs: ${recorded}`, false],
+  );
+});
+
 test('a cell without a ref runs its slim suite with no plugin and stages nothing', () => {
   const s = stubScenario(`${root}/no-ref`);
   writeRunSet(s.setDir, null, { 'claude-sonnet-5-5': 1 }, [{ suite: 'sl' }]);
 
   const ran = evalCli(['run', s.setDir], s.env);
-  const result = requireRecord(readJson(`${s.setDir}/head/claude-sonnet-5-5/sl-01/run-1/result.json`), 'result.json');
-  assert.deepEqual([ran.status, result['pluginTree'], existsSync(`${root}/no-ref/stage`)], [0, null, false]);
+  const result = readJson(`${s.setDir}/head/claude-sonnet-5-5/sl-01/run-1/result.json`, resultSchema);
+  assert.deepEqual([ran.status, result.pluginTree, existsSync(`${root}/no-ref/stage`)], [0, null, false]);
+});
+
+test('a slim suite of a run set recorded under the old names still runs, and its result keeps the recorded names', () => {
+  const s = stubScenario(`${root}/renamed-slim`);
+  put(`${s.repo}/evals/tddux-apply/sl/sl-tddux-red/prompt.md`, 'Apply it.\n');
+  git(s.repo, ['add', '-A']);
+  git(s.repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'renamed case']);
+  const recorded = oldName('sl-tddux-red');
+  writeRunSet(s.setDir, null, { 'claude-sonnet-5-5': 1 }, [{ suite: 'sl', cases: [recorded] }]);
+
+  const ran = evalCli(['run', s.setDir], s.env);
+  const result = readJson(`${s.setDir}/head/claude-sonnet-5-5/${recorded}/run-1/result.json`, resultSchema);
+  assert.deepEqual([ran.status, result.suite, result.case], [0, 'sl', recorded]);
 });
 
 test('a run that fails is named with where its reason is, without the usage-limit advice', () => {
@@ -514,14 +592,13 @@ test('a usage-limit stop in the plugin-eval runs starts no slim run', () => {
   );
 });
 
-test('aggregate adds a case that passes on Sonnet and fails on Opus to recheck.json, keeping what it listed before', () => {
+test('aggregate adds a case that passes on Sonnet and fails on Opus to recheck.json, keeping what it listed before, and refuses a recheck.json the planner refuses', () => {
   const s = stubScenario(`${root}/recheck`);
   writeRunSet(s.setDir, s.sha, { 'claude-sonnet-5-5': 1, 'claude-opus-5-5': 1 }, [{ suite: 'demo' }]);
   assert.equal(evalCli(['run', s.setDir], s.env).status, 0);
   const opusResult = `${s.setDir}/head/claude-opus-5-5/demo-01/run-1/result.json`;
-  const result = requireRecord(readJson(opusResult), 'result.json');
-  const arms = requireRecord(result['arms'], 'arms');
-  writeFileSync(opusResult, JSON.stringify({ ...result, arms: { ...arms, with: [{ name: 'stub', passed: false, scored: true }] } }));
+  const result = readJson(opusResult, resultSchema);
+  writeFileSync(opusResult, JSON.stringify({ ...result, arms: { ...result.arms, with: [{ name: 'stub', passed: false, scored: true }] } }));
   const first = evalCli(['aggregate', s.setDir, '--allow-stub'], s.env);
   assert.deepEqual(
     [first.status, readFileSync(`${s.setDir}/recheck.json`, 'utf8')],
@@ -533,6 +610,13 @@ test('aggregate adds a case that passes on Sonnet and fails on Opus to recheck.j
   assert.deepEqual(
     [aggregated.status, outputLines(aggregated.output), readFileSync(`${s.setDir}/recheck.json`, 'utf8')],
     [0, [`wrote ${s.setDir}/RESULTS.md`, ''], '{\n  "head/claude-opus-5-5/demo-00": 2,\n  "head/claude-opus-5-5/demo-01": 5\n}\n'],
+  );
+  put(`${s.setDir}/recheck.json`, '{"head/claude-opus-5-5/demo-00": "x"}\n');
+
+  const refused = evalCli(['aggregate', s.setDir, '--allow-stub'], s.env);
+  assert.deepEqual(
+    [refused.status, errorLine(refused.output), readFileSync(`${s.setDir}/recheck.json`, 'utf8')],
+    [1, `Error: ${s.setDir}/recheck.json: head/claude-opus-5-5/demo-00 must be a run count`, '{"head/claude-opus-5-5/demo-00": "x"}\n'],
   );
 });
 
@@ -734,14 +818,13 @@ test('resume continues died slim sessions one at a time in one heavy-lock slot, 
     ['resume', s.setDir, ...runDirs, '--heavy-lock', `${base}/lock.ts`, '--lock-owner', 'eval-test', '--lock-minutes', '9', '--lock-note', 'part 1 of 1'],
     { ...s.env, _TDDUX_INTERNAL_EVAL_RUN_SLIM: oneAtATime },
   );
-  const calls = readFileSync(log, 'utf8').split('\n').filter((line) => line !== '').map((line): unknown => JSON.parse(line));
-  const acquired = calls.find((call) => Array.isArray(call) && call[0] === 'acquire');
+  const acquired = jsonLines(readFileSync(log, 'utf8'), argvSchema).find((call) => call[0] === 'acquire') ?? [];
   assert.deepEqual(
     [
       resumed.status,
       runDirs.map((runDir) => existsSync(`${s.setDir}/${runDir}/result.json`)),
       existsSync(overlap),
-      Array.isArray(acquired) ? acquired[acquired.indexOf('--task') + 1] : null,
+      acquired[acquired.indexOf('--task') + 1],
     ],
     [0, [true, true], false, 'tddux eval set: resume 2 slim claude -p runs (part 1 of 1)'],
   );

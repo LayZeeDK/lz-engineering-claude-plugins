@@ -6,27 +6,30 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
+import { z } from 'zod';
 
-import { readJson, requireRecord } from './guards.ts';
+import { evalsRoots } from './cases.ts';
+import { errorMessage, readJson } from './guards.ts';
+import { renamedSkills } from './names.ts';
 import {
   acquireRunSetLock,
   defaultLockMinutes,
-  detachedFor,
   diedRuns,
   forwardSlashes,
-  killTree,
+  lockSchema,
   newRuns,
   planRuns,
   readRunSet,
   resultPath,
   runAll,
+  runResultPattern,
   runState,
   setAside,
-  spawnLogged,
   writeResult,
   type PlannedRun,
   type RunOutcome,
   type RunResult,
+  type SuiteSelect,
 } from './run-set.ts';
 import { git } from './stage.ts';
 
@@ -142,6 +145,18 @@ test('planRuns expands cell x model x selected case x run into run folders, filt
   );
 });
 
+test('runResultPattern matches the result.json of every planned run below its run set, and not a raw file or a set-aside run', () => {
+  const { repo, setDir } = scenario('pattern', { [sonnet]: 2 });
+  const results = plan(repo, setDir).map((run) => resultPath(run.runDir).slice(setDir.length + 1));
+
+  assert.deepEqual(
+    results.map((path) => runResultPattern.test(path)),
+    results.map(() => true),
+  );
+  assert.equal(runResultPattern.test(`head/${sonnet}/demo-01/run-1/raw/result.json`), false);
+  assert.equal(runResultPattern.test(`set-aside-1/head/${sonnet}/demo-01/run-1/result.json`), false);
+});
+
 test('planRuns refuses a selection that names a case the suite does not have', () => {
   const { repo, setDir, ref } = scenario('unknown-case', { [opus]: 1 });
   put(
@@ -157,6 +172,177 @@ test('planRuns refuses a selection that matches no case, such as a misspelt tag'
   put(`${setDir}/run-set.json`, JSON.stringify({ cells: [{ arm: 'head', ref, models: { [opus]: 1 }, suites: [{ suite: 'demo', tags: ['bb'] }] }] }));
 
   assert.throws(() => plan(repo, setDir), /suite demo: the selection matches no case/);
+});
+
+// A tddux skill's name before the rename, read from the alias table so no test spells it.
+function oldSkill(current: string): string {
+  return String(Object.entries(renamedSkills).find(([, name]) => name === current)?.[0]);
+}
+
+const oldRed = oldSkill('tddux-red');
+const oldTpp = oldSkill('tddux-tpp');
+
+// Suites under their current names: a skill suite with an invoke twin, and a suite of no one skill whose cases carry
+// skill names.
+function renamedRepo(name: string): { repo: string; setDir: string } {
+  const repo = `${root}/${name}/repo`;
+  put(`${repo}/evals/tddux/doing-tddux-red/suite.json`, '{"backend":"plugin-eval","invokeTwin":"doing-tddux-red-invoke"}');
+  put(`${repo}/evals/tddux/doing-tddux-red/doing-tddux-red-01/prompt.md`, '---\ntags: [a]\n---\nOne.\n');
+  put(`${repo}/evals/tddux/doing-tddux-red/doing-tddux-red-02/prompt.md`, '---\ntags: [a, b]\n---\nTwo.\n');
+  put(`${repo}/evals/tddux/doing-tddux-red-invoke/suite.json`, '{"backend":"plugin-eval"}');
+  put(`${repo}/evals/tddux/doing-tddux-red-invoke/doing-tddux-red-invoke-01/prompt.md`, 'One.\n');
+  put(`${repo}/evals/tddux/advice-only/suite.json`, '{"backend":"plugin-eval"}');
+  put(`${repo}/evals/tddux/advice-only/advice-only-tddux-red/prompt.md`, 'Red.\n');
+  put(`${repo}/evals/tddux/advice-only/advice-only-tddux-tpp/prompt.md`, 'Tpp.\n');
+
+  return { repo, setDir: `${root}/${name}/set` };
+}
+
+function writeSuites(setDir: string, suites: readonly SuiteSelect[]): void {
+  put(`${setDir}/run-set.json`, JSON.stringify({ cells: [{ arm: 'head', ref: zeros, models: { [opus]: 1 }, suites }] }));
+}
+
+test('planRuns keeps the suite and case of a run set recorded under the old names as read, and gives the recorded spelling to its run folder and recheck key', () => {
+  const { repo, setDir } = renamedRepo('renamed-plan');
+  const suite = `doing-${oldRed}`;
+  writeSuites(setDir, [{ suite }]);
+  put(`${setDir}/recheck.json`, JSON.stringify({ [`head/${opus}/${suite}-02`]: 2 }));
+
+  assert.deepEqual(
+    plan(repo, setDir).map((run) => [
+      run.runDir.slice(setDir.length + 1),
+      run.recorded,
+      run.suite.name,
+      run.suite.invokeTwin,
+      run.caseInfo.name,
+      run.caseInfo.dir.slice(repo.length + 1),
+      run.caseInfo.body,
+    ]),
+    [
+      [`head/${opus}/${suite}-01/run-1`, { suite, case: `${suite}-01` }, 'doing-tddux-red', 'doing-tddux-red-invoke', 'doing-tddux-red-01', 'evals/tddux/doing-tddux-red/doing-tddux-red-01', 'One.\n'],
+      [`head/${opus}/${suite}-02/run-1`, { suite, case: `${suite}-02` }, 'doing-tddux-red', 'doing-tddux-red-invoke', 'doing-tddux-red-02', 'evals/tddux/doing-tddux-red/doing-tddux-red-02', 'Two.\n'],
+      [`head/${opus}/${suite}-02/run-2`, { suite, case: `${suite}-02` }, 'doing-tddux-red', 'doing-tddux-red-invoke', 'doing-tddux-red-02', 'evals/tddux/doing-tddux-red/doing-tddux-red-02', 'Two.\n'],
+    ],
+  );
+});
+
+test('planRuns selects the cases of an old run set by their recorded names and tags, and refuses an unknown one', () => {
+  const { repo, setDir } = renamedRepo('renamed-select');
+  const suite = `doing-${oldRed}`;
+  writeSuites(setDir, [{ suite, cases: [`${suite}-02`] }, { suite: `${suite}-invoke`, tags: [] }]);
+
+  assert.deepEqual(
+    plan(repo, setDir).map((run) => [run.recorded.case, run.caseInfo.name]),
+    [
+      [`${suite}-02`, 'doing-tddux-red-02'],
+      [`${suite}-invoke-01`, 'doing-tddux-red-invoke-01'],
+    ],
+  );
+
+  writeSuites(setDir, [{ suite, tags: ['b'] }]);
+  assert.deepEqual(
+    plan(repo, setDir).map((run) => run.recorded.case),
+    [`${suite}-02`],
+  );
+  writeSuites(setDir, [{ suite, cases: [`${suite}-01`, `${suite}-03`] }]);
+  assert.throws(() => plan(repo, setDir), { message: `set: suite ${suite} has no case ${suite}-03` });
+});
+
+test('planRuns reads a run set that names no old token as old when a run folder of one of its models has an old case name', () => {
+  const { repo, setDir } = renamedRepo('renamed-folders');
+  const recordedCases = (): string[] => plan(repo, setDir).map((run) => run.recorded.case);
+  writeSuites(setDir, [{ suite: 'advice-only' }]);
+
+  assert.deepEqual(recordedCases(), ['advice-only-tddux-red', 'advice-only-tddux-tpp']);
+
+  mkdirSync(`${setDir}/head/${opus}/advice-only-tddux-red/run-1`, { recursive: true });
+  assert.deepEqual(recordedCases(), ['advice-only-tddux-red', 'advice-only-tddux-tpp']);
+  mkdirSync(`${setDir}/head/${opus}/advice-only-${oldTpp}/run-1`, { recursive: true });
+  assert.deepEqual(recordedCases(), [`advice-only-${oldRed}`, `advice-only-${oldTpp}`]);
+  assert.deepEqual(
+    plan(repo, setDir).map((run) => run.caseInfo.name),
+    ['advice-only-tddux-red', 'advice-only-tddux-tpp'],
+  );
+});
+
+test('planRuns reads a run set as old when one model has an old run folder and another model has no folder yet', () => {
+  const { repo, setDir } = renamedRepo('renamed-one-model');
+  put(`${setDir}/run-set.json`, JSON.stringify({ cells: [{ arm: 'head', ref: zeros, models: { [opus]: 1, [sonnet]: 1 }, suites: [{ suite: 'advice-only' }] }] }));
+  mkdirSync(`${setDir}/head/${opus}/advice-only-${oldTpp}/run-1`, { recursive: true });
+
+  assert.deepEqual(
+    plan(repo, setDir).map((run) => run.recorded.case),
+    [`advice-only-${oldRed}`, `advice-only-${oldTpp}`, `advice-only-${oldRed}`, `advice-only-${oldTpp}`],
+  );
+});
+
+test('planRuns spells the cases of a suite of no one skill the old way when any cell, suite or case of its run set has an old name', () => {
+  const { repo, setDir } = renamedRepo('renamed-advice');
+  const caseNames = (): string[] => plan(repo, setDir).map((run) => run.recorded.case);
+  writeSuites(setDir, [{ suite: 'advice-only', cases: [`advice-only-${oldTpp}`] }]);
+
+  assert.deepEqual(caseNames(), [`advice-only-${oldTpp}`]);
+
+  writeSuites(setDir, [{ suite: `doing-${oldRed}`, cases: [`doing-${oldRed}-01`] }, { suite: 'advice-only' }]);
+  assert.deepEqual(caseNames(), [`doing-${oldRed}-01`, `advice-only-${oldRed}`, `advice-only-${oldTpp}`]);
+  put(
+    `${setDir}/run-set.json`,
+    JSON.stringify({
+      cells: [
+        { arm: 'head', ref: zeros, models: { [opus]: 1 }, suites: [{ suite: 'advice-only', cases: ['advice-only-tddux-red'] }] },
+        { arm: 'base', ref: zeros, models: { [opus]: 1 }, suites: [{ suite: `doing-${oldRed}`, cases: [`doing-${oldRed}-02`] }] },
+      ],
+    }),
+  );
+  assert.throws(() => plan(repo, setDir), { message: 'set: suite advice-only has no case advice-only-tddux-red' });
+  writeSuites(setDir, [{ suite: 'advice-only', cases: ['advice-only-tddux-red', `advice-only-${oldTpp}`] }]);
+  assert.throws(() => plan(repo, setDir), { message: 'set: suite advice-only has no case advice-only-tddux-red' });
+  writeSuites(setDir, [{ suite: 'doing-tddux-red', cases: ['doing-tddux-red-01'] }, { suite: 'advice-only' }]);
+  assert.deepEqual(
+    plan(repo, setDir).map((run) => [run.recorded.case, run.recorded.suite, run.caseInfo.name, run.suite.name]),
+    [
+      ['doing-tddux-red-01', 'doing-tddux-red', 'doing-tddux-red-01', 'doing-tddux-red'],
+      ['advice-only-tddux-red', 'advice-only', 'advice-only-tddux-red', 'advice-only'],
+      ['advice-only-tddux-tpp', 'advice-only', 'advice-only-tddux-tpp', 'advice-only'],
+    ],
+  );
+});
+
+test('planRuns refuses a run set that names one suite under its old and its current name, since both plan one run folder', () => {
+  const { repo, setDir } = renamedRepo('renamed-twice');
+  writeSuites(setDir, [{ suite: `doing-${oldRed}` }, { suite: 'doing-tddux-red' }]);
+
+  assert.throws(() => plan(repo, setDir), {
+    message: `two plan entries resolve to the run folder ${setDir}/head/${opus}/doing-${oldRed}-01/run-1 (suites doing-${oldRed} and doing-tddux-red); a run folder is paid for once`,
+  });
+});
+
+// The error planning a committed run set throws, or null when it plans.
+function planError(repo: string, dir: string): string | null {
+  try {
+    planRuns(readRunSet(dir), evalsRoots(repo));
+
+    return null;
+  } catch (error) {
+    return errorMessage(error);
+  }
+}
+
+test('every committed run set plans, through the alias table where it was recorded under the old names, except tpp-turns-22.1', () => {
+  const repo = join(import.meta.dirname, '..', '..').replaceAll('\\', '/');
+  const results = `${repo}/evals/results`;
+  const failed = readdirSync(results)
+    .filter((name) => existsSync(`${results}/${name}/run-set.json`))
+    .flatMap((name) => {
+      const error = planError(repo, `${results}/${name}`);
+
+      return error === null ? [] : [{ name, error }];
+    });
+
+  assert.deepEqual(
+    failed.map(({ name, error }) => [name, /^suite trigger-\S+-turns10: expected one folder with a suite\.json under .*, found 0$/.test(error)]),
+    [['tpp-turns-22.1', true]],
+  );
 });
 
 test('defaultLockMinutes books plugin-eval runs by their concurrency and slim runs one after another', () => {
@@ -203,122 +389,6 @@ test('rerun sets its runs aside only once the lock is held, so a refused acquire
   assert.deepEqual([existsSync(`${setDir}/set-aside-1`), existsSync(`${runDir}/raw`)], [false, true]);
 });
 
-test('spawnLogged stops a child that outlives its timeout and reports that it timed out', async () => {
-  const started = Date.now();
-  const spawned = await spawnLogged({ file: process.execPath, prefix: ['-e', 'setTimeout(() => {}, 20000)'] }, [], `${root}/spawn-timeout`, 'hang', 500);
-
-  assert.deepEqual([spawned.timedOut, Date.now() - started < 15_000], [true, true]);
-});
-
-test('spawnLogged stops a timed-out child that ignores a polite stop request', async () => {
-  const started = Date.now();
-  const spawned = await spawnLogged(
-    { file: process.execPath, prefix: ['-e', "process.on('SIGTERM', () => undefined); setTimeout(() => {}, 20000)"] },
-    [],
-    `${root}/spawn-sigterm`,
-    'stubborn',
-    500,
-  );
-
-  assert.deepEqual([spawned.timedOut, Date.now() - started < 15_000], [true, true]);
-});
-
-test('spawnLogged stops the timed-out child together with the processes it started', async () => {
-  const marker = `${root}/spawn-tree/grandchild-ran`;
-  const grandchild = `setTimeout(() => require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'x'), 3000)`;
-  // Detached on Windows, where Node.js would otherwise end it with its parent; claude.exe's own children need not be.
-  const detached = process.platform === 'win32';
-  const child = `require('node:child_process').spawn(process.execPath, ['-e', ${JSON.stringify(grandchild)}], { stdio: 'ignore', detached: ${String(detached)} }); setTimeout(() => {}, 20000);`;
-
-  await spawnLogged({ file: process.execPath, prefix: ['-e', child] }, [], `${root}/spawn-tree`, 'tree', 1000);
-  await new Promise((wait) => setTimeout(wait, 4500));
-
-  assert.equal(existsSync(marker), false);
-});
-
-function recordedKillTree(pid: number | undefined, platform: NodeJS.Platform): { runs: unknown[]; kills: unknown[] } {
-  const runs: unknown[] = [];
-  const kills: unknown[] = [];
-  killTree(
-    pid,
-    platform,
-    (command, args, options) => runs.push([command, args, options]),
-    (target, signal) => {
-      kills.push([target, signal]);
-
-      return true;
-    },
-  );
-
-  return { runs, kills };
-}
-
-test('killTree stops the process tree with taskkill on Windows', () => {
-  assert.deepEqual(recordedKillTree(4242, 'win32'), { runs: [['taskkill', ['/PID', '4242', '/T', '/F'], { windowsHide: true }]], kills: [] });
-});
-
-test('killTree stops the process group with SIGKILL off Windows', () => {
-  assert.deepEqual(recordedKillTree(4242, 'linux'), { runs: [], kills: [[-4242, 'SIGKILL']] });
-});
-
-test('killTree does nothing for a child that never started', () => {
-  assert.deepEqual([recordedKillTree(undefined, 'win32'), recordedKillTree(undefined, 'linux')], [{ runs: [], kills: [] }, { runs: [], kills: [] }]);
-});
-
-test('detachedFor gives a child its own process group only with a timeout and off Windows', async (t) => {
-  const table: [number | undefined, NodeJS.Platform, boolean][] = [
-    [500, 'linux', true],
-    [undefined, 'linux', false],
-    [500, 'win32', false],
-    [undefined, 'win32', false],
-  ];
-
-  await muirTestEach(table)('timeout %j on %s is %j', { parent: t }, (timeoutMs, platform, detached) => {
-    assert.equal(detachedFor(timeoutMs, platform), detached);
-  });
-});
-
-// Prints whether the child leads its own process group (Linux reads it from /proc), then its stderr line.
-const groupProbe = [
-  "const fs = require('node:fs');",
-  "const stat = '/proc/self/stat';",
-  "console.log(fs.existsSync(stat) ? String(fs.readFileSync(stat, 'utf8').split(') ')[1].split(' ')[2] === String(process.pid)) : 'no /proc');",
-  "console.error('to stderr');",
-].join(' ');
-
-test('spawnLogged logs the child output to files in a new raw folder and gives its own group only to a child with a timeout', async () => {
-  const rawDir = `${root}/spawn-logs/deep/raw`;
-  const command = { file: process.execPath, prefix: ['-e', groupProbe] };
-  const plain = await spawnLogged(command, [], rawDir, 'plain');
-  const timed = await spawnLogged(command, [], rawDir, 'timed', 20_000);
-  const own = process.platform === 'win32' ? ['no /proc\n', 'no /proc\n'] : ['false\n', 'true\n'];
-
-  assert.deepEqual(
-    [plain, timed, readFileSync(`${rawDir}/plain.stdout.txt`, 'utf8'), readFileSync(`${rawDir}/timed.stdout.txt`, 'utf8'), readFileSync(`${rawDir}/plain.stderr.txt`, 'utf8')],
-    [{ status: 0, timedOut: false }, { status: 0, timedOut: false }, own[0], own[1], 'to stderr\n'],
-  );
-});
-
-test('spawnLogged settles once with no status when the program cannot start, and writes the spawn error to a file', async () => {
-  const rawDir = `${root}/spawn-error/raw`;
-  const missing = `${root}/spawn-error/no-such-program`;
-  const spawned = await spawnLogged({ file: missing, prefix: [] }, [], rawDir, 'missing', 20_000);
-  await new Promise((wait) => setImmediate(wait));
-
-  assert.deepEqual([spawned, readFileSync(`${rawDir}/missing.spawn-error.txt`, 'utf8')], [{ status: null, timedOut: false }, `spawn ${missing} ENOENT\n`]);
-});
-
-test('spawnLogged closes the log files it opened', async () => {
-  const fds = '/proc/self/fd';
-  const open = (): number => (existsSync(fds) ? readdirSync(fds).length : 0);
-  const command = { file: process.execPath, prefix: ['-e', ''] };
-  await spawnLogged(command, [], `${root}/spawn-fds/raw`, 'warm');
-  const before = open();
-  await spawnLogged(command, [], `${root}/spawn-fds/raw`, 'counted');
-
-  assert.equal(open(), before);
-});
-
 test('a plugin-eval run still going at twice its suite timeout is stopped and counted as failed, never done', () => {
   const { repo, setDir, env } = scenario('pe-timeout', { [opus]: 1 });
   put(`${repo}/evals/tddux/demo/suite.json`, '{"backend":"plugin-eval","timeoutMinutes":0.02}');
@@ -352,8 +422,8 @@ function deadPid(): number {
   return spawnSync(process.execPath, ['-e', '']).pid;
 }
 
-function lockPid(dir: string): unknown {
-  return requireRecord(readJson(`${dir}/.lock`), 'the run set lock file')['pid'];
+function lockPid(dir: string): number {
+  return readJson(`${dir}/.lock`, lockSchema).pid;
 }
 
 test('acquireRunSetLock refuses while a live process holds the lock and releases it for the next', () => {
@@ -411,6 +481,21 @@ test('acquireRunSetLock passes on an error other than an existing lock and takes
 
   assert.throws(() => acquireRunSetLock(`${root}/no-such-folder`), { code: 'ENOENT' });
   assert.equal(errors.mock.callCount(), 0);
+});
+
+test('acquireRunSetLock takes over a lock whose pid is not a number or that is not JSON, as one with no pid', (t) => {
+  const dir = `${root}/lock-unreadable`;
+  const errors = t.mock.method(console, 'error', () => undefined);
+
+  [JSON.stringify({ pid: String(process.pid) }), '{"pid":'].forEach((text) => {
+    put(`${dir}/.lock`, text);
+    acquireRunSetLock(dir)();
+  });
+
+  assert.deepEqual(
+    errors.mock.calls.map((call) => call.arguments),
+    [[`stale lock in ${dir} (pid null is not running); taking it over`], [`stale lock in ${dir} (pid null is not running); taking it over`]],
+  );
 });
 
 test('a lock release leaves a lock another process has taken since', () => {
@@ -542,41 +627,48 @@ const names = '/^[a-z0-9][a-z0-9-]*$/';
 
 test('readRunSet names the file and what is wrong with each part of run-set.json it refuses', async (t) => {
   const table: [unknown, string][] = [
-    [[], 'is not a JSON object'],
+    [[], 'must be a JSON object'],
+    [{}, 'cells must be a non-empty list'],
     [{ cells: [cellOk], record: {} }, 'record must be a list'],
     [{ cells: [cellOk], timing: 'yes' }, 'timing must be true or false'],
     [{ cells: [cellOk], other: 1, more: 2 }, 'unknown keys other, more'],
     [{ cells: [cellOk], other: 1 }, 'unknown keys other'],
     [{ cells: [] }, 'cells must be a non-empty list'],
-    [{ cells: ['x'] }, 'each cell must be a JSON object'],
-    [{ cells: [{ ...cellOk, extra: 1, more: 2 }] }, 'unknown cell keys extra, more'],
-    [{ cells: [{ ...cellOk, arm: 1 }] }, 'a cell needs an arm name'],
-    [{ cells: [{ ...cellOk, arm: '../x' }] }, `arm name "../x" must match ${names}`],
-    [{ cells: [{ ...cellOk, ref: `x${zeros}` }] }, 'arm head ref must be a full 40-hex commit or null'],
-    [{ cells: [{ ...cellOk, ref: `${zeros}x` }] }, 'arm head ref must be a full 40-hex commit or null'],
-    [{ cells: [{ ...cellOk, ref: 5 }] }, 'arm head ref must be a full 40-hex commit or null'],
-    [{ cells: [{ ...cellOk, models: {} }] }, 'arm head needs models with runs per model'],
-    [{ cells: [{ ...cellOk, models: { [sonnet]: 0 } }] }, `arm head model ${sonnet} runs must be a positive whole number`],
-    [{ cells: [{ ...cellOk, models: { Sonnet: 1 } }] }, `model name "Sonnet" must match ${names}`],
-    [{ cells: [{ ...cellOk, suites: [] }] }, 'arm head needs at least one suite'],
-    [{ cells: [{ ...cellOk, suites: ['demo'] }] }, 'each suites entry needs a suite name'],
-    [{ cells: [{ ...cellOk, suites: [{ suite: 'demo', extra: 1, more: 2 }] }] }, 'unknown suites keys extra, more'],
-    [{ cells: [{ ...cellOk, suites: [{ suite: 'demo', extra: 1 }] }] }, 'unknown suites keys extra'],
-    [{ cells: [{ ...cellOk, extra: 1 }] }, 'unknown cell keys extra'],
-    [{ cells: [{ ...cellOk, suites: [{ suite: 'demo', tags: [1] }] }] }, 'suite demo tags and cases must be lists of names'],
-    [{ cells: [{ ...cellOk, suites: [{ suite: 'demo', cases: 'demo-01' }] }] }, 'suite demo tags and cases must be lists of names'],
-    [{ cells: [{ ...cellOk, suites: [{ suite: '../s' }] }] }, `suite name "../s" must match ${names}`],
-    [{ cells: [{ ...cellOk, suites: [{ suite: 'demo', cases: ['../c'] }] }] }, `case name "../c" must match ${names}`],
-    [{ cells: [cellOk], record: ['x'] }, 'each record entry must be a JSON object'],
-    [{ cells: [cellOk], record: [{ ...recordOk, extra: 1 }] }, 'record entry "lbl" is malformed'],
-    [{ cells: [cellOk], record: [{ ...recordOk, tags: [1] }] }, 'record entry "lbl" is malformed'],
-    [{ cells: [cellOk], record: [{ ...recordOk, unit: 'case' }] }, 'record entry "lbl" is malformed'],
-    [{ cells: [cellOk], record: [{ ...recordOk, passed: -1 }] }, 'record entry "lbl" is malformed'],
-    [{ cells: [cellOk], record: [{ ...recordOk, passed: '1' }] }, 'record entry "lbl" is malformed'],
-    [{ cells: [cellOk], record: [{ ...recordOk, passed: 3 }] }, 'record entry "lbl" is malformed'],
-    [{ cells: [cellOk], record: [{ ...recordOk, cell: '../x' }] }, `arm name "../x" must match ${names}`],
-    [{ cells: [cellOk], record: [{ ...recordOk, model: 'Opus' }] }, `model name "Opus" must match ${names}`],
-    [{ cells: [cellOk], record: [{ ...recordOk, suite: '../s' }] }, `suite name "../s" must match ${names}`],
+    [{ cells: ['x'] }, 'cells.0 must be a JSON object'],
+    [{ cells: [{ ...cellOk, extra: 1, more: 2 }] }, 'cells.0 unknown keys extra, more'],
+    [{ cells: [{ ...cellOk, arm: 1 }] }, 'cells.0.arm must be a string'],
+    [{ cells: [{ ...cellOk, arm: '../x' }] }, `cells.0.arm arm name "../x" must match ${names}`],
+    [{ cells: [{ ...cellOk, ref: `x${zeros}` }] }, 'cells.0.ref must be a full 40-hex commit or null'],
+    [{ cells: [{ ...cellOk, ref: `${zeros}x` }] }, 'cells.0.ref must be a full 40-hex commit or null'],
+    [{ cells: [{ ...cellOk, ref: 5 }] }, 'cells.0.ref must be a full 40-hex commit or null'],
+    [{ cells: [{ ...cellOk, models: {} }] }, 'cells.0.models must map models to runs per model'],
+    [{ cells: [{ ...cellOk, models: [] }] }, 'cells.0.models must map models to runs per model'],
+    [{ cells: [{ ...cellOk, models: { [sonnet]: 0 } }] }, `cells.0.models.${sonnet} must be a positive whole number`],
+    [{ cells: [{ ...cellOk, models: { [sonnet]: 1.5 } }] }, `cells.0.models.${sonnet} must be a positive whole number`],
+    [{ cells: [{ ...cellOk, models: { Sonnet: 1 } }] }, `cells.0.models.Sonnet model name "Sonnet" must match ${names}`],
+    [{ cells: [{ ...cellOk, suites: [] }] }, 'cells.0.suites needs at least one suite'],
+    [{ cells: [{ ...cellOk, suites: 'demo' }] }, 'cells.0.suites needs at least one suite'],
+    [{ cells: [{ ...cellOk, suites: ['demo'] }] }, 'cells.0.suites.0 must be a JSON object'],
+    [{ cells: [{ ...cellOk, suites: [{ suite: 1, tags: [1] }] }] }, 'cells.0.suites.0.suite must be a string; cells.0.suites.0.tags.0 must be a list of names'],
+    [{ cells: [{ ...cellOk, suites: [{ suite: 'demo', extra: 1, more: 2 }] }] }, 'cells.0.suites.0 unknown keys extra, more'],
+    [{ cells: [{ ...cellOk, suites: [{ suite: 'demo', extra: 1 }] }] }, 'cells.0.suites.0 unknown keys extra'],
+    [{ cells: [{ ...cellOk, extra: 1 }] }, 'cells.0 unknown keys extra'],
+    [{ cells: [{ ...cellOk, suites: [{ suite: 'demo', tags: [1] }] }] }, 'cells.0.suites.0.tags.0 must be a list of names'],
+    [{ cells: [{ ...cellOk, suites: [{ suite: 'demo', cases: 'demo-01' }] }] }, 'cells.0.suites.0.cases must be a list of names'],
+    [{ cells: [{ ...cellOk, suites: [{ suite: 'demo', cases: [1] }] }] }, 'cells.0.suites.0.cases.0 must be a string'],
+    [{ cells: [{ ...cellOk, suites: [{ suite: '../s' }] }] }, `cells.0.suites.0.suite suite name "../s" must match ${names}`],
+    [{ cells: [{ ...cellOk, suites: [{ suite: 'demo', cases: ['../c'] }] }] }, `cells.0.suites.0.cases.0 case name "../c" must match ${names}`],
+    [{ cells: [cellOk], record: ['x'] }, 'record.0 must be a JSON object'],
+    [{ cells: [cellOk], record: [{ ...recordOk, extra: 1 }] }, 'record.0 unknown keys extra'],
+    [{ cells: [cellOk], record: [{ ...recordOk, tags: [1] }] }, 'record.0.tags.0 Invalid input: expected string, received number'],
+    [{ cells: [cellOk], record: [{ ...recordOk, unit: 'case' }] }, 'record.0.unit Invalid option: expected one of "case-fired"|"case-quiet"|"run"'],
+    [{ cells: [cellOk], record: [{ ...recordOk, passed: -1 }] }, 'record.0.passed Too small: expected number to be >=0'],
+    [{ cells: [cellOk], record: [{ ...recordOk, passed: 0, total: -1 }] }, 'record.0.total Too small: expected number to be >=0; record.0.passed must not exceed total'],
+    [{ cells: [cellOk], record: [{ ...recordOk, passed: '1' }] }, 'record.0.passed Invalid input: expected number, received string'],
+    [{ cells: [cellOk], record: [{ ...recordOk, passed: 3 }] }, 'record.0.passed must not exceed total'],
+    [{ cells: [cellOk], record: [{ ...recordOk, cell: '../x' }] }, `record.0.cell arm name "../x" must match ${names}`],
+    [{ cells: [cellOk], record: [{ ...recordOk, model: 'Opus' }] }, `record.0.model model name "Opus" must match ${names}`],
+    [{ cells: [cellOk], record: [{ ...recordOk, suite: '../s' }] }, `record.0.suite suite name "../s" must match ${names}`],
   ];
 
   await muirTestEach(table)('refuses %j', { parent: t }, (value, message) => {
@@ -642,10 +734,11 @@ test('writeResult renames a finished temp file into result.json', () => {
   writeResult(runDir, result);
 
   assert.deepEqual([existsSync(`${runDir}/result.json`), existsSync(`${runDir}/result.json.tmp`)], [true, false]);
-  assert.deepEqual(JSON.parse(readFileSync(`${runDir}/result.json`, 'utf8')), result);
+  assert.deepEqual(readJson(`${runDir}/result.json`, z.json()), result);
 
   assert.throws(() => writeResult(runDir, { ...result, costUsd: 9 }), /already has a result/);
-  assert.deepEqual(JSON.parse(readFileSync(`${runDir}/result.json`, 'utf8')), result);
+
+  assert.deepEqual(readJson(`${runDir}/result.json`, z.json()), result);
 });
 
 test('setAside moves each path into the first free set-aside-<n>, keeping its place below the root', () => {
@@ -687,6 +780,7 @@ const plannedStub: PlannedRun = {
     skill: null,
   },
   caseInfo: { name: 'demo-01', dir: 'W:/repo/evals/tddux/demo/demo-01', tags: [], body: '' },
+  recorded: { suite: 'demo', case: 'demo-01' },
   k: 1,
 };
 
@@ -746,6 +840,29 @@ test('planRuns plans up to the recheck count for a case listed in recheck.json',
   );
 });
 
+test('planRuns takes a recheck count of 0 and refuses a recheck.json that is not a map of whole counts, naming the key', () => {
+  const { repo, setDir } = scenario('recheck-shape', { [opus]: 1 });
+  const file = `${setDir}/recheck.json`;
+  const key = `head/${opus}/demo-01`;
+  put(file, JSON.stringify({ [key]: 0 }));
+
+  assert.equal(plan(repo, setDir).length, 2);
+  assert.deepEqual(
+    [[], { [key]: -1 }, { [key]: 1.5 }].map((value) => {
+      put(file, JSON.stringify(value));
+
+      try {
+        plan(repo, setDir);
+
+        return 'planned';
+      } catch (error) {
+        return errorMessage(error);
+      }
+    }),
+    [`${file}: must map <arm>/<model>/<case> to a run count`, `${file}: ${key} must be a run count`, `${file}: ${key} must be a run count`],
+  );
+});
+
 test('planRuns refuses a recheck count above the 5 runs aggregate writes and names the file and the case', async (t) => {
   const { repo, setDir } = scenario('recheck-cap', { [sonnet]: 2, [opus]: 3 });
 
@@ -773,7 +890,7 @@ test('planRuns names every unknown case, every bad recheck entry and every reche
   put(`${setDir}/run-set.json`, JSON.stringify({ cells: [cell] }));
   put(`${setDir}/recheck.json`, JSON.stringify({ [`head/${opus}/demo-01`]: 1, [`head/${opus}/demo-02`]: 'x' }));
 
-  assert.throws(() => plan(repo, setDir), { message: `${setDir}/recheck.json must map <arm>/<model>/<case> to a run count` });
+  assert.throws(() => plan(repo, setDir), { message: `${setDir}/recheck.json: head/${opus}/demo-02 must be a run count` });
 
   put(`${setDir}/recheck.json`, JSON.stringify({ [`head/${opus}/demo-01`]: 6, [`head/${opus}/demo-02`]: 7 }));
 

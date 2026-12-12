@@ -1,0 +1,8 @@
+provenance-honesty self-test (D-05 book-cited-as-owned parser)
+
+  [PASS] clean table -- book cited but Unowned -> no violations
+  [PASS] violating table -- book cited AND tagged Owned -> caught
+  [PASS] empty text -> no violations, no crash
+
+SUMMARY: provenance-honesty self-test GREEN -- 3/3 assertions pass
+exit: 0

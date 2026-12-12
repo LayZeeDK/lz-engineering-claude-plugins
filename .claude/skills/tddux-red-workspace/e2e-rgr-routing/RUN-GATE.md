@@ -21,7 +21,7 @@ label (D-12), never house vocabulary.
 | `variant_c` | `out/tddux-variant-c` (generated) | shared routing table REPLACING the three per-skill narrative sections; the lettered branch lists stay inline. |
 
 Variant A needs no generated copy because the tracked tree IS variant A (D-24). That is also what
-makes it the composition anchor that `selfcheck-routing.mjs`'s arm-composition check asserts.
+makes it the composition anchor that `selfcheck-routing.ts`'s arm-composition check asserts.
 
 ---
 
@@ -64,10 +64,10 @@ Until approval, the phase is BUILD-complete and HALTED, and the held pull reques
    ```
    node tools/check-variants.ts build
    node tools/check-variants.ts
-   node selfcheck-routing.mjs
+   node selfcheck-routing.ts
    ```
 
-   `check-variants.ts build` runs `variants/build-variants.mjs` and records a stamp of the source tree,
+   `check-variants.ts build` runs `variants/build-variants.ts` and records a stamp of the source tree,
    the builder and `variants/rgr-routing.md`; `check-variants.ts` fails when that stamp is missing or
    no longer matches, when a built tree was edited after the build, and when any line a variant adds
    keys on test state. A missing or stale stamp blocks the run: rebuild, never launch an arm over
@@ -81,8 +81,8 @@ Until approval, the phase is BUILD-complete and HALTED, and the held pull reques
    are not identical across the arms, the A/B is measuring triggering rather than placement and its
    result is void (D-11).
 
-3. **The read-rate instrumentation is present.** Confirm `run-e2e.mjs` records `routing_table_read`
-   and `routing_table_read_path` on every run's `meta.json`, and that `grade-routing.mjs` carries the
+3. **The read-rate instrumentation is present.** Confirm `run-e2e.ts` records `routing_table_read`
+   and `routing_table_read_path` on every run's `meta.json`, and that `grade-routing.ts` carries the
    fact into each grade. The grader FAILS CLOSED on a meta without a boolean `routing_table_read`, so
    a capture that predates the instrumentation cannot be silently graded -- but confirm it before
    spending rather than discovering it at grade time.
@@ -122,7 +122,7 @@ invoking process's cwd, so every documented invocation assumes the repo root (pa
 override).
 
 ```
-node .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.mjs \
+node .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.ts \
   --suite .claude/skills/tddux-red-workspace/e2e-rgr-routing \
   --mode recommend \
   --arm placement \
@@ -148,7 +148,7 @@ Captures land under `e2e-rgr-routing/results/recommend/<arm>/<case-id>/run-N/ans
 ### Then, per captured run -- the destination grader
 
 ```
-node .claude/skills/tddux-red-workspace/grade-routing.mjs \
+node .claude/skills/tddux-red-workspace/grade-routing.ts \
   --suite .claude/skills/tddux-red-workspace/e2e-rgr-routing
 ```
 
@@ -325,10 +325,9 @@ no captured runs under any of 3 RED suite(s) -- nothing to tabulate (run the gat
 Two independent causes, both in the tabulator's main path:
 
 1. `discoverSuiteDirs()` filters on `e2e-red-` as a directory-name prefix. This suite is deliberately
-   named `e2e-rgr-routing`, OUTSIDE that namespace, because `selfcheck-red.mjs` (since retired)
-   auto-discovered `e2e-red-*` siblings and its crux 2 banned thirteen state-claim tokens in
-   prompts -- while this corpus MUST carry test-state facts by design (D-03 exists precisely because routing has to IGNORE
-   them). The name is correct; the discovery filter simply does not reach it.
+   named `e2e-rgr-routing`, OUTSIDE that namespace, because the `e2e-red-*` suites ban
+   state-claim tokens in prompts -- while this corpus MUST carry test-state facts by design (D-03 exists precisely
+   because routing has to IGNORE them). The name is correct; the discovery filter simply does not reach it.
 2. `walkAllSuites()` walks `results/apply` only. This suite is recommend-only and writes to
    `results/recommend`.
 
@@ -431,7 +430,7 @@ to `tddux-tpp` and `tddux-tpp` declined it. No eval set currently asks whether `
 mirrored dual-writes.** Both are currently NOTHING-FAILING-YET in the other sense too -- nothing fails
 today because nothing measures it, which is the least visible kind of gap.
 
-Note that `check-evals.mjs` ENFORCES the mirrors: it asserts the reciprocal set is byte-consistent
+Note that `check-evals.ts` ENFORCES the mirrors: it asserts the reciprocal set is byte-consistent
 with the positives and all-false. A one-sided edit -- adding a positive without its mirrored
 reciprocal entry -- is caught by the lint at zero spend rather than surviving to a metered round. Add
 both sides, then run the lint before spending anything.
@@ -447,20 +446,20 @@ verdict.
 ```
 npm --prefix .claude/skills/tddux-red-workspace run check
 npm --prefix .claude/skills/tddux-refactor-workspace run check
-node .claude/skills/tddux-red-workspace/extract-samples.mjs
-node .claude/skills/tddux-red-workspace/check-evals.mjs
-node .claude/skills/tddux-red-workspace/variants/build-variants.mjs
-node .claude/skills/tddux-red-workspace/selfcheck-routing.mjs
-node .claude/skills/tddux-red-workspace/grade-routing.mjs --selfcheck
-node .claude/skills/tddux-red-workspace/grade-red.mjs --selfcheck
-node .claude/skills/tddux-red-workspace/tabulate-mechanical-red.mjs --selfcheck
-node .claude/skills/tddux-red-workspace/merge-judge.mjs --selfcheck
+node .claude/skills/tddux-red-workspace/extract-samples.ts
+node .claude/skills/tddux-red-workspace/check-evals.ts
+node .claude/skills/tddux-red-workspace/variants/build-variants.ts
+node .claude/skills/tddux-red-workspace/selfcheck-routing.ts
 claude plugin validate .
 claude plugin validate . --strict
 ```
 
-`selfcheck-red.mjs`, which used to sit beside this battery, was retired in 70db6a1 (Phase 22.1); do not
-look for it. Its routing-arm checks live on in `selfcheck-routing.mjs`.
+The destination grader's checks are node:test files (`grade-routing.test.ts` and `tools/grading/*.test.ts`) that the
+red workspace check above runs; the grader has no self-check flag of its own.
+
+The routing-arm checks run in `selfcheck-routing.ts`. `grade-red.mjs`, `tabulate-mechanical-red.mjs`
+and `merge-judge.mjs` were retired with the old eval runners in 70db6a1, f814630 and 076e05b; they have no
+self-check to run.
 
 A fresh git worktree does not carry gitignored files, so `node_modules` is absent there. Restore it
 from the tracked, pinned lockfile before running anything that needs a compiler:
@@ -481,7 +480,7 @@ That adds no package. It restores a committed dependency set.
 
 2. **Then, BEFORE the numbers are recorded as findings, at least one from-scratch UNBIASED reviewer
    audits three things:**
-   - the grader SOURCE (`grade-routing.mjs`, including the affirmation test and the normalization
+   - the grader SOURCE (`grade-routing.ts` and `tools/grading/`, including the affirmation test and the normalization
      pass),
    - a SAMPLE of normalized judge inputs (does the normalization actually blind, and did it strip
      anything load-bearing),

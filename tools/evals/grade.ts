@@ -5,10 +5,11 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { readFrontmatter } from './cases.ts';
-import { isRecord, jsonLines, readJson } from './guards.ts';
-import { resultPath, type GraderVerdict, type PlannedRun } from './run-set.ts';
+import { z } from 'zod';
+import { errorMessage, exactObject, jsonLines, parseValue, readJson } from './guards.ts';
+import { resultArmsSchema, resultPath, verdictListSchema, type GraderVerdict, type PlannedRun } from './run-set.ts';
 import { caseTarget, git } from './stage.ts';
-import { outFiles, resultFacts, slimOutput, toolCalls, traceResult, type ToolCall } from './trace.ts';
+import { outFiles, slimOutputSchema, toolCalls, toTraceResult, traceLineSchema, traceResult, type ToolCall } from './trace.ts';
 
 export interface GraderDef {
   readonly name: string;
@@ -39,6 +40,37 @@ export function readGrader(file: string): GraderDef {
   return parseGrader(file, readFileSync(file, 'utf8'));
 }
 
+const mustBeText = { error: 'must be a string' };
+const text = z.string(mustBeText).nullable();
+const wholeNumber = { error: 'must be a whole number of at least 0' };
+const whole = z.int(wholeNumber).min(0, wholeNumber);
+
+// A grader definition without its name, as readGrader and the check-cases fixtures read it: field types, the defaults
+// of fields left out, and the rules without which no run could pass or fail it.
+export const graderFieldsSchema = exactObject({
+  type: z.enum(['regex', 'tool_used'], { error: (issue) => `${String(issue.input)} is not one the harness models (regex, tool_used)` }),
+  pattern: text.default(null),
+  flags: z.string(mustBeText).default(''),
+  tool: text.default(null),
+  inputMatch: text.default(null),
+  min: whole.default(1),
+  max: whole.nullable().default(null),
+  arm: text.default(null),
+  target: z.enum(['last_message', 'trace'], { error: (issue) => `${String(issue.input)} is not one the harness models (last_message, trace)` }).default('last_message'),
+}).superRefine((fields, ctx) => {
+  if (fields.type === 'regex' && fields.pattern === null) {
+    ctx.addIssue({ code: 'custom', path: ['pattern'], message: 'is required for a regex grader' });
+  }
+
+  if (fields.type === 'tool_used' && fields.tool === null) {
+    ctx.addIssue({ code: 'custom', path: ['tool'], message: 'is required for a tool_used grader' });
+  }
+
+  if (fields.max !== null && fields.min > fields.max) {
+    ctx.addIssue({ code: 'custom', path: ['min'], message: `${String(fields.min)} is above max ${String(fields.max)}, so no run can pass` });
+  }
+});
+
 function parseGrader(file: string, source: string): GraderDef {
   const fail = (what: string): Error => new Error(`${file}: ${what}`);
   const { data } = readFrontmatter(source);
@@ -54,54 +86,8 @@ function parseGrader(file: string, source: string): GraderDef {
     throw fail(`unknown grader keys ${unknown.join(', ')}`);
   }
 
-  const text = (key: string): string | null => {
-    const value = data[key];
-
-    if (value !== undefined && typeof value !== 'string') {
-      throw fail(`${key} must be a string`);
-    }
-
-    return value ?? null;
-  };
-  const count = (key: string): number | null => {
-    const value = data[key];
-
-    if (value !== undefined && (typeof value !== 'number' || value < 0)) {
-      throw fail(`${key} must be a whole number of at least 0`);
-    }
-
-    return value ?? null;
-  };
-  const target = text('target') ?? 'last_message';
-
-  if (target !== 'last_message' && target !== 'trace') {
-    throw fail(`target ${target} is not one the harness models (last_message, trace)`);
-  }
-
-  const def: GraderDef = {
-    name: basename(file, '.md'),
-    type,
-    pattern: text('pattern'),
-    flags: text('flags') ?? '',
-    tool: text('tool'),
-    inputMatch: text('input_match'),
-    min: count('min') ?? 1,
-    max: count('max'),
-    arm: text('arm'),
-    target,
-  };
-
-  if (type === 'regex' && def.pattern === null) {
-    throw fail('a regex grader needs a pattern');
-  }
-
-  if (type === 'tool_used' && def.tool === null) {
-    throw fail('a tool_used grader needs a tool');
-  }
-
-  if (def.max !== null && def.min > def.max) {
-    throw fail(`min ${String(def.min)} is above max ${String(def.max)}, so no run can pass`);
-  }
+  const { input_match: inputMatch, ...fields } = data;
+  const def: GraderDef = { name: basename(file, '.md'), ...parseValue({ ...fields, inputMatch }, graderFieldsSchema, file) };
 
   // Compiled here, before any session is paid for, so a bad pattern never fails a finished run. An absent pattern
   // compiles as /null/, which is as valid as no pattern.
@@ -109,7 +95,7 @@ function parseGrader(file: string, source: string): GraderDef {
     try {
       new RegExp(String(source), flags);
     } catch (error) {
-      throw fail(`${key} is not a valid regex: ${error instanceof Error ? error.message : String(error)}`);
+      throw fail(`${key} is not a valid regex: ${errorMessage(error)}`);
     }
   };
   compile('pattern', def.pattern, def.flags);
@@ -131,15 +117,16 @@ export function readGraders(caseDir: string): GraderDef[] {
 
 // A case's graders as the cases tree a result records holds them: stage.ts's casesTree, `<plain root tree>+<-apply
 // root tree>`, read from the repository's objects. The case path is `<repo>/evals/<root>/<suite>/<case>`; the root may
-// have any name, and an `-apply` suffix selects the second tree. A result that records no cases tree is read from the
-// working tree.
-export function readRecordedGraders(caseDir: string, casesTree: string | null): GraderDef[] {
+// have any name, and an `-apply` suffix selects the second tree. `recorded` is the `<suite>/<case>` the result's run
+// set named, which a run set recorded under the old names spells differently from the case folder. A result that
+// records no cases tree is read from the working tree.
+export function readRecordedGraders(caseDir: string, recorded: string, casesTree: string | null): GraderDef[] {
   if (casesTree === null) {
     return readGraders(caseDir);
   }
 
   // Unanchored at the start: the greedy repository group starts the leftmost match at the first character.
-  const found = /(.+)\/evals\/([^/]+?)(-apply)?\/([^/]+\/[^/]+)$/.exec(caseDir);
+  const found = /(.+)\/evals\/([^/]+?)(-apply)?\/[^/]+\/[^/]+$/.exec(caseDir);
   const trees = casesTree.split('+');
   const tree = trees[found?.[3] === undefined ? 0 : 1];
 
@@ -152,10 +139,14 @@ export function readRecordedGraders(caseDir: string, casesTree: string | null): 
   }
 
   const repo = String(found[1]);
-  const relative = String(found[4]);
+
+  // git lists nothing for a missing path, which would read as a case with no graders.
+  if (git(repo, ['ls-tree', '--name-only', tree, '--', recorded]) === '') {
+    throw new Error(`${recorded} is not in the recorded cases tree ${tree}`);
+  }
 
   // -z: without it git quotes a non-ASCII path, which then fails the .md test.
-  return git(repo, ['ls-tree', '-z', '--name-only', tree, '--', `${relative}/graders/`])
+  return git(repo, ['ls-tree', '-z', '--name-only', tree, '--', `${recorded}/graders/`])
     .split('\0')
     .filter((path) => path.endsWith('.md'))
     .sort()
@@ -223,7 +214,7 @@ function tookEffect(call: ToolCall): boolean {
 // new one), with their subagents, each call once; and the reply of the latest --out file. Slim suites are graded only
 // here, so they count effects; plugin-eval traces keep the CLI's count, which crosscheck compares against.
 export function runEvidence(runDir: string, projectsDir: string): Evidence {
-  const outs = outFiles(`${runDir}/raw`).map((file) => slimOutput(readJson(file)));
+  const outs = outFiles(`${runDir}/raw`).map((file) => readJson(file, slimOutputSchema));
   const sessions = [
     ...new Map(outs.flatMap((out) => (out.session === null ? [] : [[out.session, out.cwd ?? ''] as const]))),
   ];
@@ -239,20 +230,20 @@ export function runEvidence(runDir: string, projectsDir: string): Evidence {
       throw new Error(`no transcript for session ${session}`);
     }
 
-    return files.flatMap((file) => toolCalls(jsonLines(readFileSync(file, 'utf8'))));
+    return files.flatMap((file) => toolCalls(jsonLines(readFileSync(file, 'utf8'), traceLineSchema)));
   });
   const latest = outs.at(-1);
 
   return {
     calls: uniqueCalls(calls).filter(tookEffect),
-    lastMessage: (latest === undefined ? null : resultFacts(latest.result).resultText) ?? '',
+    lastMessage: (latest === undefined ? null : toTraceResult(latest.result).resultText) ?? '',
   };
 }
 
 // A plugin-eval trace is the session's stream-json: the same assistant and user entries, then one result entry. Its
 // text is what the CLI gives a regex grader with target: trace.
 export function traceEvidence(text: string): Evidence {
-  const entries = jsonLines(text);
+  const entries = jsonLines(text, traceLineSchema);
 
   return { calls: uniqueCalls(toolCalls(entries)), lastMessage: traceResult(entries)?.resultText ?? '', trace: text };
 }
@@ -284,19 +275,21 @@ function cliVerdicts(value: unknown): Map<string, boolean> | null {
     return null;
   }
 
-  if (!Array.isArray(value)) {
-    throw new Error('arm verdicts are not a list');
+  const parsed = verdictListSchema.safeParse(value);
+
+  if (!parsed.success) {
+    throw new Error(Array.isArray(value) ? 'an arm verdict has no name or passed' : 'arm verdicts are not a list');
   }
 
-  return new Map(
-    value.map((verdict) => {
-      if (!isRecord(verdict) || typeof verdict['name'] !== 'string' || typeof verdict['passed'] !== 'boolean') {
-        throw new Error('an arm verdict has no name or passed');
-      }
+  return new Map(parsed.data.map(({ name, passed }) => [name, passed]));
+}
 
-      return [verdict['name'], verdict['passed']];
-    }),
-  );
+function resultArms(runDir: string): z.infer<typeof resultArmsSchema> | Error {
+  try {
+    return readJson(resultPath(runDir), resultArmsSchema);
+  } catch (error) {
+    return new Error(errorMessage(error));
+  }
 }
 
 // Grades every finished plugin-eval run of the plan from its copied traces with the graders of its staged case, and
@@ -308,11 +301,16 @@ export function crosscheckRunSet(plan: readonly PlannedRun[], stageRoot: string)
   const finished = plan.filter((run) => run.suite.backend === 'plugin-eval' && existsSync(resultPath(run.runDir)));
 
   for (const run of finished) {
-    const result = readJson(resultPath(run.runDir));
-    const arms = isRecord(result) && isRecord(result['arms']) ? result['arms'] : {};
+    const result = resultArms(run.runDir);
 
     for (const side of ['with', 'without'] as const) {
       try {
+        // A result.json that does not parse leaves each side unchecked with the reason.
+        if (result instanceof Error) {
+          throw result;
+        }
+
+        const { casesTree: cases, arms } = result;
         const cli = cliVerdicts(arms[side] ?? null);
 
         if (cli === null || cli.size === 0) {
@@ -329,14 +327,18 @@ export function crosscheckRunSet(plan: readonly PlannedRun[], stageRoot: string)
           throw new Error('the run has no ref, so it has no staged case');
         }
 
-        const cases = isRecord(result) && typeof result['casesTree'] === 'string' ? result['casesTree'] : '';
+        if (cases === null) {
+          throw new Error('the result records no cases tree, so it has no staged case');
+        }
+
         const target = caseTarget(stageRoot, run.ref, cases);
 
         if (!existsSync(target)) {
           throw new Error(`no stage holds the cases tree ${cases} the result records; stage the run's commit with those cases`);
         }
 
-        const defs = readGraders(`${target}/evals/${run.caseInfo.name}`);
+        // The stage of the commit a result records holds the case under the name the run set wrote.
+        const defs = readGraders(`${target}/evals/${run.recorded.case}`);
         const unmodelled = [...cli.keys()].filter((name) => !defs.some((def) => def.name === name));
 
         if (unmodelled.length > 0) {
@@ -350,7 +352,7 @@ export function crosscheckRunSet(plan: readonly PlannedRun[], stageRoot: string)
             agree += 1;
           } else {
             disagree.push({
-              caseName: run.caseInfo.name,
+              caseName: run.recorded.case,
               run: run.runDir,
               side,
               grader: verdict.name,
@@ -360,7 +362,7 @@ export function crosscheckRunSet(plan: readonly PlannedRun[], stageRoot: string)
           }
         }
       } catch (error) {
-        unchecked.push({ run: run.runDir, reason: `${side}: ${error instanceof Error ? error.message : String(error)}` });
+        unchecked.push({ run: run.runDir, reason: `${side}: ${errorMessage(error)}` });
       }
     }
   }

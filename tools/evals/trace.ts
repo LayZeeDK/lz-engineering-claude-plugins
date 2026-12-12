@@ -2,25 +2,36 @@
 // run-slim `--out` file. The model that ran, its cost and its tokens come from here, never from a field the harness
 // or the eval command echoes back. Repository-only; nothing here ships with the plugin.
 import { existsSync, readdirSync } from 'node:fs';
-import { isRecord, jsonLines } from './guards.ts';
+import { z } from 'zod';
+import { jsonLines, matching, parseValue } from './guards.ts';
 import type { Tokens } from './run-set.ts';
 
-function entryOf(entries: readonly unknown[], type: string, subtype: string): Record<string, unknown> | null {
-  const found = entries.find((entry) => isRecord(entry) && entry['type'] === type && entry['subtype'] === subtype);
+// One stream-json line: a JSON object. Each reader below picks the lines of its kind out of a list of them.
+export const traceLineSchema = z.record(z.string(), z.unknown());
 
-  return isRecord(found) ? found : null;
-}
+const initSchema = z.object({
+  type: z.literal('system'),
+  subtype: z.literal('init'),
+  model: z.string().nullable().catch(null),
+  claude_code_version: z.string().nullable().catch(null),
+});
 
-function lastResult(entries: readonly unknown[]): Record<string, unknown> | null {
-  const found = entries.filter((entry) => isRecord(entry) && entry['type'] === 'result').at(-1);
+// A result line as the CLI wrote it; a field of the wrong type reads as absent.
+const resultLineSchema = z.looseObject({
+  type: z.literal('result'),
+  session_id: z.string().optional().catch(undefined),
+  total_cost_usd: z.number().optional().catch(undefined),
+  num_turns: z.number().optional().catch(undefined),
+  is_error: z.boolean().optional().catch(undefined),
+  result: z.string().optional().catch(undefined),
+  modelUsage: z.record(z.string(), z.unknown()).optional().catch(undefined),
+});
 
-  return isRecord(found) ? found : null;
-}
+// The last result line, or no fields at all when the session printed none.
+export type ResultLine = Partial<z.infer<typeof resultLineSchema>>;
 
-export function numberAt(record: Record<string, unknown>, key: string): number {
-  const value = record[key];
-
-  return typeof value === 'number' ? value : 0;
+function lastResult(entries: readonly unknown[]): ResultLine | null {
+  return matching(entries, resultLineSchema).at(-1) ?? null;
 }
 
 export interface TraceModels {
@@ -31,19 +42,28 @@ export interface TraceModels {
 
 // The init line's model and every modelUsage key of the last result line.
 export function traceModels(entries: readonly unknown[]): TraceModels {
-  const init = entryOf(entries, 'system', 'init');
-  const usage = lastResult(entries)?.['modelUsage'];
+  const [init] = matching(entries, initSchema);
 
   return {
-    init: typeof init?.['model'] === 'string' ? init['model'] : null,
-    used: isRecord(usage) ? Object.keys(usage) : [],
-    claudeCodeVersion: typeof init?.['claude_code_version'] === 'string' ? init['claude_code_version'] : null,
+    init: init?.model ?? null,
+    used: Object.keys(lastResult(entries)?.modelUsage ?? {}),
+    claudeCodeVersion: init?.claude_code_version ?? null,
   };
 }
 
-export function usageTokens(usage: unknown): Tokens {
-  const perModel = isRecord(usage) ? Object.values(usage).filter(isRecord) : [];
-  const sum = (key: string): number => perModel.reduce((total, model) => total + numberAt(model, key), 0);
+const tokenCount = z.number().catch(0);
+
+// One modelUsage value; a value that is not an object adds no tokens.
+const modelTokensSchema = z.object({
+  inputTokens: tokenCount,
+  outputTokens: tokenCount,
+  cacheReadInputTokens: tokenCount,
+  cacheCreationInputTokens: tokenCount,
+});
+
+export function usageTokens(usage: ResultLine['modelUsage']): Tokens {
+  const perModel = matching(Object.values(usage ?? {}), modelTokensSchema);
+  const sum = (key: keyof z.infer<typeof modelTokensSchema>): number => perModel.reduce((total, model) => total + model[key], 0);
 
   return {
     input: sum('inputTokens'),
@@ -62,14 +82,14 @@ export interface TraceResult {
   readonly tokens: Tokens;
 }
 
-export function resultFacts(result: Record<string, unknown>): TraceResult {
+export function toTraceResult(result: ResultLine): TraceResult {
   return {
-    sessionId: typeof result['session_id'] === 'string' ? result['session_id'] : null,
-    costUsd: numberAt(result, 'total_cost_usd'),
-    turns: numberAt(result, 'num_turns'),
-    isError: result['is_error'] === true,
-    resultText: typeof result['result'] === 'string' ? result['result'] : null,
-    tokens: usageTokens(result['modelUsage']),
+    sessionId: result.session_id ?? null,
+    costUsd: result.total_cost_usd ?? 0,
+    turns: result.num_turns ?? 0,
+    isError: result.is_error === true,
+    resultText: result.result ?? null,
+    tokens: usageTokens(result.modelUsage),
   };
 }
 
@@ -77,7 +97,7 @@ export function resultFacts(result: Record<string, unknown>): TraceResult {
 export function traceResult(entries: readonly unknown[]): TraceResult | null {
   const result = lastResult(entries);
 
-  return result === null ? null : resultFacts(result);
+  return result === null ? null : toTraceResult(result);
 }
 
 // A usage limit ends a session at once with status 0 and is_error false; only its result text says so.
@@ -88,46 +108,55 @@ export function limitStopped(text: string | null, result?: unknown): boolean {
   return (text !== null && limitText.test(text)) || namesRateLimit(result);
 }
 
+const kindText = z.string().optional().catch(undefined);
+
+// Every place a result or a side run can name its error kind; anything else reads as no kind.
+const errorKindsSchema = z
+  .object({
+    type: kindText,
+    subtype: kindText,
+    error_type: kindText,
+    error: z.union([z.string(), z.object({ type: kindText })]).optional().catch(undefined),
+  })
+  .catch({});
+
 function namesRateLimit(result: unknown): boolean {
-  if (!isRecord(result)) {
-    return false;
-  }
+  const { type, subtype, error_type: errorType, error } = errorKindsSchema.parse(result);
+  const kinds = [type, subtype, errorType, typeof error === 'string' ? error : error?.type];
 
-  const error = result['error'];
-  const kinds = [result['type'], result['subtype'], result['error_type'], error, isRecord(error) ? error['type'] : undefined];
-
-  return kinds.some((kind) => typeof kind === 'string' && /rate[_ -]?limit/i.test(kind));
+  return kinds.some((kind) => kind !== undefined && /rate[_ -]?limit/i.test(kind));
 }
 
 export interface SlimOutput {
   readonly cwd: string | null;
   readonly status: number | null;
   readonly ms: number;
-  // The session's last result object, or an empty record when the session printed none (it timed out or crashed).
-  readonly result: Readonly<Record<string, unknown>>;
+  // The session's last result line, or no fields when the session printed none (it timed out or crashed).
+  readonly result: ResultLine;
   readonly session: string | null;
 }
 
-// The run-slim `--out` file: {cwd, args, prompt, status, ms, stdout, stderr}, stdout being the session's
-// `--output-format json` result object.
-export function slimOutput(raw: unknown): SlimOutput {
-  const output = isRecord(raw) ? raw : {};
-  const { cwd, status, ms, stdout } = output;
-  // Stryker disable next-line ArrayDeclaration: jsonLines drops a line that is not JSON, so a fallback list of strings reads as no entries, as the empty one does
-  const entries = typeof stdout === 'string' ? jsonLines(stdout) : [];
-  const result = lastResult(entries);
-  const sessions = entries.flatMap((entry) =>
-    isRecord(entry) && typeof entry['session_id'] === 'string' ? [entry['session_id']] : [],
-  );
+const sessionLineSchema = z.object({ session_id: z.string() });
 
-  return {
-    cwd: typeof cwd === 'string' ? cwd : null,
-    status: typeof status === 'number' ? status : null,
-    ms: typeof ms === 'number' ? ms : 0,
-    result: result ?? {},
-    session: sessions.at(-1) ?? null,
-  };
-}
+// The run-slim `--out` file: {cwd, args, prompt, status, ms, stdout, stderr}, stdout being the session's
+// `--output-format json` result object. Read leniently: a file that is not an object reads as every fallback.
+export const slimOutputSchema = z
+  .record(z.string(), z.unknown())
+  .catch({})
+  .pipe(
+    z.object({
+      cwd: z.string().nullable().catch(null),
+      status: z.number().nullable().catch(null),
+      ms: z.number().catch(0),
+      stdout: z.string().optional().catch(undefined),
+    }),
+  )
+  .transform(({ cwd, status, ms, stdout }): SlimOutput => {
+    // Stryker disable next-line ArrayDeclaration: jsonLines drops a line that is not JSON, so a fallback list of strings reads as no entries, as the empty one does
+    const entries = stdout === undefined ? [] : jsonLines(stdout, traceLineSchema);
+
+    return { cwd, status, ms, result: lastResult(entries) ?? {}, session: matching(entries, sessionLineSchema).at(-1)?.session_id ?? null };
+  });
 
 // A slim run's --out files in order: result.json, then result-resume-1.json, -2 and so on.
 export function outFiles(rawDir: string): string[] {
@@ -151,23 +180,30 @@ export interface ToolCall {
   readonly exitCode: number | null;
 }
 
-interface Block {
-  readonly block: Readonly<Record<string, unknown>>;
-  readonly entry: Readonly<Record<string, unknown>>;
+// The conversation's own entries; others, such as an api-request-blob, repeat its messages.
+const conversationSchema = z.object({
+  type: z.enum(['assistant', 'user']),
+  message: z.object({ content: z.array(z.unknown()) }),
+  permissionDecision: z.object({ decision: z.string().optional().catch(undefined) }).optional().catch(undefined),
+});
+
+const toolUsePartSchema = z.looseObject({ type: z.literal('tool_use') });
+const toolUseSchema = z.object({ id: z.unknown().optional(), name: z.string({ error: 'must be a string' }), input: z.unknown().optional() });
+
+const toolResultSchema = z.object({
+  type: z.literal('tool_result'),
+  tool_use_id: z.unknown().optional(),
+  is_error: z.boolean().catch(false),
+  content: z.unknown().optional(),
+});
+
+interface Part {
+  readonly part: unknown;
+  readonly entry: z.infer<typeof conversationSchema>;
 }
 
-// The conversation's own entries; others, such as an api-request-blob, repeat its messages.
-const conversation = new Set<unknown>(['assistant', 'user']);
-
-function blocks(entries: readonly unknown[]): Block[] {
-  return entries.flatMap((entry) => {
-    const message = isRecord(entry) ? entry['message'] : undefined;
-    const content = isRecord(message) ? message['content'] : undefined;
-
-    return isRecord(entry) && conversation.has(entry['type']) && Array.isArray(content)
-      ? content.filter(isRecord).map((block) => ({ block, entry }))
-      : [];
-  });
+function parts(entries: readonly unknown[]): Part[] {
+  return matching(entries, conversationSchema).flatMap((entry) => entry.message.content.map((part) => ({ part, entry })));
 }
 
 // Claude Code 2.1.327 records a refused call only as an error tool_result with this text, in plugin-eval traces
@@ -175,6 +211,8 @@ function blocks(entries: readonly unknown[]): Block[] {
 function refusal(content: unknown): boolean {
   return /^Permission to use \S+ .*has been denied/.test(resultText(content));
 }
+
+const textPartSchema = z.object({ text: z.string() });
 
 // Both callers match patterns anchored at the start that cannot cross a newline, so only the first line counts, and
 // content that is not text (null, a number, an object as JSON gives it) reads as a line neither pattern matches.
@@ -184,11 +222,11 @@ function resultText(content: unknown): string {
   }
 
   return content
-    .map((part) =>
-      isRecord(part) && typeof part['text'] === 'string'
-        ? part['text']
-        : // Stryker disable next-line StringLiteral: the text standing in for a part without text matches neither pattern, and no match can cross the newline after it
-          '',
+    .map(
+      (part) =>
+        textPartSchema.safeParse(part).data?.text ??
+        // Stryker disable next-line StringLiteral: the text standing in for a part without text matches neither pattern, and no match can cross the newline after it
+        '',
     )
     .join('\n');
 }
@@ -200,28 +238,33 @@ function exitCode(isError: boolean, content: unknown): number | null {
 }
 
 export function toolCalls(entries: readonly unknown[]): ToolCall[] {
-  const all = blocks(entries);
+  const all = parts(entries);
   const results = new Map(
-    all.filter(({ block }) => block['type'] === 'tool_result').map((found) => [found.block['tool_use_id'], found]),
+    all.flatMap(({ part, entry }) => {
+      const parsed = toolResultSchema.safeParse(part);
+
+      return parsed.success ? [[parsed.data.tool_use_id, { result: parsed.data, entry }] as const] : [];
+    }),
   );
 
-  return all
-    .filter(({ block }) => block['type'] === 'tool_use')
-    .map(({ block }) => {
-      const found = results.get(block['id']);
-      const decision = found?.entry['permissionDecision'];
-      const isError = found?.block['is_error'] === true;
-      const content = found?.block['content'];
+  return matching(
+    all.map(({ part }) => part),
+    toolUsePartSchema,
+  ).map((part) => {
+    const use = parseValue(part, toolUseSchema, 'a tool_use part');
+    const found = results.get(use.id);
+    const isError = found?.result.is_error === true;
+    const content = found?.result.content;
 
-      return {
-        id: String(block['id']),
-        name: String(block['name']),
-        input: block['input'],
-        isError,
-        denied: (isRecord(decision) && decision['decision'] === 'reject') || (isError && refusal(content)),
-        exitCode: exitCode(isError, content),
-      };
-    });
+    return {
+      id: String(use.id),
+      name: use.name,
+      input: use.input,
+      isError,
+      denied: found?.entry.permissionDecision?.decision === 'reject' || (isError && refusal(content)),
+      exitCode: exitCode(isError, content),
+    };
+  });
 }
 
 // The requested alias or its dated id (`<model>-20251001`) names the same model.

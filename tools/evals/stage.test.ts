@@ -7,6 +7,7 @@ import { after, test } from 'node:test';
 
 import {
   buildCaseTarget,
+  buildPlugin,
   caseTarget,
   casesTree,
   extractTar,
@@ -243,13 +244,28 @@ test('stageRef stages only cases with a prompt.md in committed suites whose suit
   put(`${repo}/evals/tddux/demo/shared/data.txt`, 'Not a case.\n');
   put(`${repo}/evals/tddux/slim/suite.json`, '{"backend":"slim"}\n');
   put(`${repo}/evals/tddux/slim/slim-01/prompt.md`, 'Slim.\n');
-  put(`${repo}/evals/tddux/odd/suite.json`, 'null\n');
-  put(`${repo}/evals/tddux/odd/odd-01/prompt.md`, 'Odd.\n');
   put(`${repo}/evals/tddux/notes/README.md`, 'No suite here.\n');
   const sha = commitAll(repo, 'suites');
 
   const staged = stageRef(repo, `${root}/suites-out`, sha);
   assert.deepEqual([staged.cases, readdirSync(`${staged.target}/evals`)], [['demo-01'], ['demo-01']]);
+});
+
+test('stageRef names a committed suite.json its schema refuses by its HEAD path, rather than leaving the suite out', () => {
+  const repo = demoRepo('odd-suite');
+  put(`${repo}/evals/tddux/odd/suite.json`, '{"backend":"plugin-eval","target":"kata"}\n');
+  put(`${repo}/evals/tddux/odd/odd-01/prompt.md`, 'Odd.\n');
+  const sha = commitAll(repo, 'odd');
+
+  assert.throws(() => stageRef(repo, `${root}/odd-suite-out`, sha), { message: 'HEAD:evals/tddux/odd/suite.json: target has the wrong type or value' });
+});
+
+test('stageRef names a committed suite.json that is not JSON by its HEAD path', () => {
+  const repo = demoRepo('broken-suite');
+  put(`${repo}/evals/tddux/broken/suite.json`, '{"backend":\n');
+  const sha = commitAll(repo, 'broken');
+
+  assert.throws(() => stageRef(repo, `${root}/broken-suite-out`, sha), { message: /^HEAD:evals\/tddux\/broken\/suite\.json is not valid JSON: \S/ });
 });
 
 test('stageRef clears copies a stopped run left behind and leaves only plugin/ and the case target', () => {
@@ -258,7 +274,7 @@ test('stageRef clears copies a stopped run left behind and leaves only plugin/ a
   const stageRoot = `${root}/leftovers-out`;
   const dir = `${stageRoot}/${sha.slice(0, 12)}`;
   const target = caseTarget(stageRoot, sha, casesTree(repo));
-  put(`${dir}.tmp-${String(process.pid)}/plugin/stale.txt`, 'stale\n');
+  put(`${dir}/plugin.tmp-${String(process.pid)}/stale.txt`, 'stale\n');
   put(`${target}.tmp-${String(process.pid)}/stale.txt`, 'stale\n');
 
   const staged = stageRef(repo, stageRoot, sha);
@@ -300,4 +316,43 @@ test('buildCaseTarget keeps a target another process put in place first, and ret
   symlinkSync(`${root}/nowhere`, dangling, 'junction');
   assert.throws(() => buildCaseTarget(repo, dir, dangling), { syscall: 'rename' });
   assert.deepEqual(readdirSync(dir).sort(), [...before, 'dangling'].sort());
+});
+
+test('buildPlugin keeps the plugin copy another stage put in place first and removes its own', () => {
+  const repo = demoRepo('race');
+  const sha = commitAll(repo, 'demo');
+  const stageRoot = `${root}/race-out`;
+  const dir = `${stageRoot}/${sha.slice(0, 12)}`;
+  stageRef(repo, stageRoot, sha);
+  put(`${dir}/plugin/first.txt`, 'the first copy');
+
+  buildPlugin(repo, dir, sha, pluginDir(repo, sha));
+  assert.deepEqual(
+    [readFileSync(`${dir}/plugin/first.txt`, 'utf8'), existsSync(`${dir}/plugin.tmp-${String(process.pid)}`)],
+    ['the first copy', false],
+  );
+});
+
+test('stageRef does not build the plugin again for a commit whose plugin is already staged', () => {
+  const repo = demoRepo('staged-once');
+  const sha = commitAll(repo, 'demo');
+  const stageRoot = `${root}/staged-once-out`;
+  const dir = `${stageRoot}/${sha.slice(0, 12)}`;
+  stageRef(repo, stageRoot, sha);
+  // A build would empty this folder, the one buildPlugin archives into.
+  put(`${dir}/plugin.tmp-${String(process.pid)}/untouched.txt`, 'left alone');
+
+  stageRef(repo, stageRoot, sha);
+  assert.equal(existsSync(`${dir}/plugin.tmp-${String(process.pid)}/untouched.txt`), true);
+});
+
+test('buildPlugin rethrows a failed rename when no plugin copy is in place, and removes its own', () => {
+  const repo = demoRepo('race-dangling');
+  const sha = commitAll(repo, 'demo');
+  const dir = `${root}/race-dangling-out/${sha.slice(0, 12)}`;
+  mkdirSync(dir, { recursive: true });
+  symlinkSync(`${root}/nowhere`, `${dir}/plugin`, 'junction');
+
+  assert.throws(() => buildPlugin(repo, dir, sha, pluginDir(repo, sha)), { syscall: 'rename' });
+  assert.equal(existsSync(`${dir}/plugin.tmp-${String(process.pid)}`), false);
 });

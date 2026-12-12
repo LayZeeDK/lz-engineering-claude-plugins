@@ -9,7 +9,7 @@
 import { readFileSync } from 'node:fs';
 import { posix, win32 } from 'node:path';
 import { evalRepo } from './cases.ts';
-import { isMain } from './guards.ts';
+import { isMain } from './is-main.ts';
 import { located, matches, pluginRoot, scannedFiles } from './shipped-text.ts';
 
 export interface CitationReport {

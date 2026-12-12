@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 
-import { evalRepo, evalsRoots, findSuite, listCases, readCaseYaml, readFrontmatter, readSuite, treeFiles } from './cases.ts';
+import { evalRepo, evalsRoots, findSuite, listCases, listSuites, readCaseYaml, readFrontmatter, readSuite, treeFiles } from './cases.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-cases-')).replaceAll('\\', '/');
 
@@ -124,6 +124,32 @@ test('findSuite finds one suite by name and throws on none or two', () => {
   assert.equal(findSuite(roots, 'only').name, 'only');
   assert.throws(() => findSuite(roots, 'missing'), /found 0/);
   assert.throws(() => findSuite(roots, 'twice'), /found 2/);
+});
+
+test('listSuites gives the suite folders of each evals root that exists, the plain root first, names sorted', () => {
+  const both = `${root}/ls-both`;
+  put(`${both}/evals/tddux-apply/kata/suite.json`, '{"backend":"slim"}');
+  put(`${both}/evals/tddux/zeta/suite.json`, '{"backend":"plugin-eval"}');
+  put(`${both}/evals/tddux/alpha/suite.json`, '{"backend":"plugin-eval"}');
+  put(`${both}/evals/tddux/no-suite/demo-01/prompt.md`, 'Stray.\n');
+  put(`${both}/evals/tddux/notes.md`, 'Not a folder.\n');
+
+  assert.deepEqual(listSuites(both), [
+    `${both}/evals/tddux/alpha`,
+    `${both}/evals/tddux/zeta`,
+    `${both}/evals/tddux-apply/kata`,
+  ]);
+
+  const plainOnly = `${root}/ls-plain`;
+  put(`${plainOnly}/evals/tddux/alpha/suite.json`, '{"backend":"plugin-eval"}');
+
+  assert.deepEqual(listSuites(plainOnly), [`${plainOnly}/evals/tddux/alpha`]);
+
+  const applyOnly = `${root}/ls-apply`;
+  put(`${applyOnly}/evals/tddux-apply/kata/suite.json`, '{"backend":"slim"}');
+
+  assert.deepEqual(listSuites(applyOnly), [`${applyOnly}/evals/tddux-apply/kata`]);
+  assert.deepEqual(listSuites(`${root}/ls-none`), []);
 });
 
 test('listCases lists case folders with prompt.md, with their tags, and refuses a name without the suite prefix', () => {
@@ -283,7 +309,7 @@ test('readSuite reads every key, and names the file and the key of each value it
   assert.deepEqual(
     Object.keys(refused).map((name) => thrown(() => readSuite(`${root}/refused/${name}`))),
     [
-      `${file('array')} is not a JSON object`,
+      `${file('array')}: must be a JSON object`,
       `${file('keys')}: unknown keys a, b`,
       `${file('backend')}: backend must be plugin-eval or slim`,
       `${file('ablation')}: ablation must be none or with-without`,
@@ -293,9 +319,9 @@ test('readSuite reads every key, and names the file and the key of each value it
       `${file('allow')}: allow has the wrong type or value`,
       `${file('timeout')}: timeoutMinutes has the wrong type or value`,
       `${file('twin')}: invokeTwin has the wrong type or value`,
-      `${file('target')}: target has the wrong type or value`,
-      `${file('skill')}: skill has the wrong type or value`,
-      'skill name "Bad" must match /^[a-z0-9][a-z0-9-]*$/',
+      `${file('target')}: target must be a string`,
+      `${file('skill')}: skill must be a string`,
+      `${file('skill-name')}: skill skill name "Bad" must match /^[a-z0-9][a-z0-9-]*$/`,
       'suite name "Bad" must match /^[a-z0-9][a-z0-9-]*$/',
     ],
   );

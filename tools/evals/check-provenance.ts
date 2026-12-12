@@ -6,7 +6,7 @@
 //                                          and exits 1, or the OK line and exits 0
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { evalRepo } from './cases.ts';
-import { isMain } from './guards.ts';
+import { isMain } from './is-main.ts';
 import { type Hit, located, matches, pluginRoot, scannedFiles } from './shipped-text.ts';
 
 export interface ProvenanceReport {

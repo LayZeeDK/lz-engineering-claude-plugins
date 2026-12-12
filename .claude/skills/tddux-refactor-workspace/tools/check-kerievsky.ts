@@ -1,0 +1,197 @@
+// Completeness and per-leaf contract checker for the Kerievsky pattern-directed refactorings catalog. The catalog is
+// one leaf file per refactoring under pattern-refactorings-catalog/<slug>.md (README.md is the index and
+// *-walkthrough.md files are overflow companions, not leaves). Repository-only; nothing here ships with the plugin.
+// Asserts:
+//   - each of the 27 canonical Kerievsky names is the level-1 heading of exactly one leaf, with no duplicate and no
+//     unknown or misspelled heading;
+//   - each leaf file name is the kebab-case slug of its heading name (the cross-link target);
+//   - each leaf carries the Fowler contract fields: a one-line `Use when:` selector, `## Motivation`, `## Mechanics`
+//     and `## Example` sections, with a ts/js fence inside `## Example` (the shared lib/fowler-contract.ts);
+//   - plus the three Kerievsky field labels, in step with the leaf template:
+//       Direction:              value in {To, To/Towards, Towards, Away, n/a}, the vocabulary of the book's
+//                               Refactoring Directions table (`To/Towards` for the both-listed refactorings, `n/a`
+//                               for the table-absent utilities);
+//       Pattern:                a GoF-23 name links to ../patterns-catalog/<slug>.md#<slug>; an extra-5 name links to
+//                               ../extra-patterns-catalog/<slug>.md#<slug>; a token in neither set (n/a -- utility,
+//                               Class / type-safe value) stays free text. Exact-name set lookup, never substring
+//                               (Factory vs Factory Method);
+//       Composed refactorings:  at least one link matching ../refactorings-catalog/<slug>.md#<slug> (presence only;
+//                               check-crossrefs resolves links);
+//   - the 3 de-patterning cases (Inline Singleton, Move Accumulation to Visitor, Encapsulate Composite with Builder)
+//     carry Direction: Away and an "away from <pattern>" callout in the leaf body;
+//   - no draft-scaffolding phrase is left in a leaf;
+//   - each leaf's `Use when:` line appears verbatim in its README index row.
+// check-hygiene guards against verbatim GoF/Kerievsky text and non-ASCII bytes.
+//   node .claude/skills/tddux-refactor-workspace/tools/check-kerievsky.ts
+import path from "node:path";
+
+import { isMain } from "../../../../tools/evals/is-main.ts";
+import { names as extraNames } from "./check-extra-patterns.ts";
+import { names as gofNames } from "./check-gof.ts";
+import {
+  catalogFolders,
+  githubSlug,
+  readLeaves,
+  readmeRowsBySlug,
+  referencesDir,
+  relativeOrAnchoredLink,
+  slugFor,
+} from "./lib/catalog-walk.ts";
+import { fowlerContractMissing } from "./lib/fowler-contract.ts";
+import { checkLeafCatalog, printReport } from "./lib/leaf-catalog.ts";
+import { type ReportLine, text } from "./lib/report.ts";
+
+// The 27 canonical Kerievsky pattern-directed refactoring names (public facts, industriallogic.com
+// catalog), grouped by the book's six catalog chapters. Chapter counts: 6 + 6 + 7 + 3 + 2 + 3 = 27.
+// A name change here moves in step with the authored leaf H1 slugs.
+const names = [
+  // Ch.6 Creation (6)
+  "Replace Constructors with Creation Methods",
+  "Move Creation Knowledge to Factory",
+  "Encapsulate Classes with Factory",
+  "Introduce Polymorphic Creation with Factory Method",
+  "Encapsulate Composite with Builder",
+  "Inline Singleton",
+  // Ch.7 Simplification (6)
+  "Compose Method",
+  "Replace Conditional Logic with Strategy",
+  "Move Embellishment to Decorator",
+  "Replace State-Altering Conditionals with State",
+  "Replace Implicit Tree with Composite",
+  "Replace Conditional Dispatcher with Command",
+  // Ch.8 Generalization (7)
+  "Form Template Method",
+  "Extract Composite",
+  "Replace One/Many Distinctions with Composite",
+  "Replace Hard-Coded Notifications with Observer",
+  "Unify Interfaces with Adapter",
+  "Extract Adapter",
+  "Replace Implicit Language with Interpreter",
+  // Ch.9 Protection (3)
+  "Replace Type Code with Class",
+  "Limit Instantiation with Singleton",
+  "Introduce Null Object",
+  // Ch.10 Accumulation (2)
+  "Move Accumulation to Collecting Parameter",
+  "Move Accumulation to Visitor",
+  // Ch.11 Utilities (3)
+  "Chain Constructors",
+  "Unify Interfaces",
+  "Extract Parameter",
+] as const;
+
+// The 3 named de-patterning cases: present AND flagged Direction: Away + an "away from <pattern>" callout in the
+// body.
+const away: ReadonlySet<string> = new Set([
+  "Inline Singleton",
+  "Move Accumulation to Visitor",
+  "Encapsulate Composite with Builder",
+]);
+
+// The Pattern: field gate. A GoF-23 name MUST link to ../patterns-catalog/<slug>.md#<slug>; an extra-5 name MUST link
+// to ../extra-patterns-catalog/<slug>.md#<slug>; a token in NEITHER set (the `n/a -- utility` sentinels + `Class /
+// type-safe value`) MUST NOT link into either pattern catalog (free text). Membership is EXACT-name set lookup, NEVER
+// substring -- so `Factory` (extra) maps to extra-patterns-catalog/factory.md and is never confused with `Factory
+// Method` (patterns-catalog/factory-method.md). Resolving the link target is check-crossrefs's job. The two sets are
+// the names check-gof and check-extra-patterns require leaves for.
+const gof23: ReadonlySet<string> = new Set(gofNames);
+const extra5: ReadonlySet<string> = new Set(extraNames);
+
+export interface KerievskyResult {
+  // Every line printed before the SUMMARY line, in order.
+  readonly lines: readonly ReportLine[];
+  // How many canonical names have exactly one leaf.
+  readonly present: number;
+}
+
+// What is wrong with the leaf's `Pattern:` line, or null when it is right. If the line carries a Markdown link, the
+// declared name is the link text and the link URL is validated; else the declared name is the leading token before
+// ` (` (the parenthetical qualifier, if any).
+const patternProblem = (leafText: string): string | null => {
+  const value = /^Pattern:\s*(.+?)\s*$/m.exec(leafText)?.[1];
+
+  if (value === undefined) {
+    return "Pattern: field";
+  }
+
+  const [, linkText, linkTarget] = /\[([^\]]+)\]\(([^)]+)\)/.exec(value) ?? [];
+  const [leadingToken = ""] = value.split(" (");
+  const declaredName = (linkText ?? leadingToken).trim();
+  const linkUrl = linkTarget === undefined ? null : linkTarget.trim();
+  const folder = gof23.has(declaredName) ? catalogFolders.patterns : extra5.has(declaredName) ? catalogFolders.extraPatterns : null;
+
+  // File part uses the filename slug (slugFor); anchor part uses the GitHub anchor slug (githubSlug) -- the same
+  // function check-crossrefs validates with, so build and validation cannot diverge.
+  if (folder !== null) {
+    const want = `../${folder}/${slugFor(declaredName)}.md#${githubSlug(declaredName)}`;
+
+    return linkUrl === want ? null : `Pattern "${declaredName}" must link to ${want}`;
+  }
+
+  // A token naming no real pattern (n/a -- utility, Class / type-safe value) MUST stay free text.
+  if (linkUrl !== null && /\.\.\/(?:patterns-catalog|extra-patterns-catalog)\//.test(linkUrl)) {
+    return `Pattern free-text token "${declaredName}" must not link into a pattern catalog`;
+  }
+
+  return null;
+};
+
+// What a leaf's Kerievsky fields lack: Direction, Pattern, Composed refactorings, and the de-patterning flags.
+const kerievskyFieldProblems = (name: string, leafText: string): string[] => {
+  const pattern = patternProblem(leafText);
+  const isAway = away.has(name);
+
+  return [
+    // A leading-token match accepts `To`, the compound `To/Towards` (routes as To), `Towards`, `Away` and the `n/a`
+    // sentinel. The coach keys only on `Away`.
+    ...(/^Direction:\s*(To|Towards|Away|n\/a)\b/m.test(leafText) ? [] : ["Direction: field (To|To/Towards|Towards|Away|n/a)"]),
+    ...(pattern === null ? [] : [pattern]),
+    // Presence of at least one cross-link to a refactorings-catalog leaf H1 anchor; check-crossrefs resolves it.
+    ...(/^Composed refactorings:.*\]\(\.\.\/refactorings-catalog\/[a-z0-9-]+\.md#[a-z0-9-]+\)/m.test(leafText)
+      ? []
+      : ["Composed refactorings cross-link"]),
+    ...(isAway && !/^Direction:\s*Away\b/m.test(leafText) ? ["Direction: Away (de-patterning case)"] : []),
+    ...(isAway && !/away from\s+\S/i.test(leafText) ? ['"away from <pattern>" callout'] : []),
+  ];
+};
+
+// Reads the catalog under repoRoot and returns every line the checker prints before its SUMMARY line.
+export function checkKerievsky(repoRoot: string): KerievskyResult {
+  const catalog = path.join(referencesDir(repoRoot), catalogFolders.patternRefactorings);
+  const leaves = readLeaves(catalog, repoRoot, { skipWalkthrough: true });
+  // README rows may link with a leading `./` or a trailing `#anchor`.
+  const readmeRows = readmeRowsBySlug(path.join(catalog, "README.md"), relativeOrAnchoredLink);
+  const { headingRows, entryRows, unknownRows, present } = checkLeafCatalog(
+    leaves,
+    names.map((name) => ({ name })),
+    ({ name }, leaf) => fowlerContractMissing(name, leaf, readmeRows, kerievskyFieldProblems(name, leaf.text)),
+  );
+
+  return {
+    lines: [
+      ...headingRows,
+      text("KRV-01/02/04 pattern-refactorings catalog completeness + per-leaf contract check (27-scope)"),
+      text(`  catalog dir: ${path.relative(repoRoot, catalog)}`),
+      text(`  leaf files found: ${String(leaves.length)}`),
+      text(""),
+      ...entryRows,
+      ...unknownRows,
+      text(""),
+    ],
+    present,
+  };
+}
+
+export function summaryLine(present: number, failures: number): string {
+  if (failures === 0) {
+    return `SUMMARY: KRV GREEN -- ${String(present)}/${String(names.length)} refactorings present with contract + Direction + Pattern + Composed refactorings fields`;
+  }
+
+  return `SUMMARY: KRV RED -- ${String(present)}/${String(names.length)} present, ${String(failures)} check(s) FAILED`;
+}
+
+if (isMain(import.meta.main, import.meta.filename)) {
+  const { lines, present } = checkKerievsky(path.resolve(import.meta.dirname, "..", "..", "..", ".."));
+
+  process.exitCode = printReport(lines, (failures) => summaryLine(present, failures), console.log);
+}

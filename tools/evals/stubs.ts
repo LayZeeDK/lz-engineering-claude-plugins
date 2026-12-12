@@ -14,6 +14,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
 import { projectFolder } from './grade.ts';
+import { isMain } from './is-main.ts';
 
 const limitText = "You've hit your 5-hour limit resets 6:30am (Europe/Copenhagen)";
 
@@ -230,12 +231,7 @@ export function stubRunSlim(args: readonly string[], env: NodeJS.ProcessEnv): St
 }
 
 // Stryker disable all: command-line entry; stubs.test.ts calls the stand-ins in-process
-// Below Node.js 22.18.0 import.meta.main is undefined, which would skip the stand-in and exit 0.
-if (typeof import.meta.main !== 'boolean') {
-  throw new Error('stubs.ts needs Node.js >= 22.18.0 (import.meta.main)');
-}
-
-if (import.meta.main) {
+if (isMain(import.meta.main, import.meta.filename)) {
   const args = process.argv.slice(2);
   const exit = args[0] === 'plugin' ? stubPluginEval(args, process.env) : stubRunSlim(args, process.env);
 

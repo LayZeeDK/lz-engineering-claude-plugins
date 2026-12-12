@@ -1,0 +1,14 @@
+DRY RUN -- nothing will be spent.
+suite    : capture-scratch (<scratch>\suite)
+claude   : <scratch>/claude-capture-stub
+repo cwd : <scratch>/repo
+plugin   : <repo>\plugins\tddux
+model    : claude-opus-5   effort: high
+mode     : recommend   arms: code_review   prompts: p1   runs: 1
+
+--- recommend/code_review/p1 (T1) ---
+cmd: claude -p "/mattpocock-skills:code-review 3bd932f73594dd54df76d04a1a..." --output-format stream-json --verbose --strict-mcp-config --mcp-config {"mcpServers":{}} --setting-sources project --model claude-opus-5 --effort high --permission-mode bypassPermissions --disallowedTools Edit Write MultiEdit NotebookEdit --plugin-dir mattpocock-capture-dir
+argv: ["claude","-p","/mattpocock-skills:code-review 3bd932f73594dd54df76d04a1a9d376ca42eb8a6","--output-format","stream-json","--verbose","--strict-mcp-config","--mcp-config","{\"mcpServers\":{}}","--setting-sources","project","--model","claude-opus-5","--effort","high","--permission-mode","bypassPermissions","--disallowedTools","Edit","Write","MultiEdit","NotebookEdit","--plugin-dir","mattpocock-capture-dir"]
+
+1 runs would execute (1 run(s) each; completed runs skip). Re-run without --dry-run to spend.
+exit: 0

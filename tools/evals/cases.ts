@@ -3,7 +3,8 @@
 // with the plugin.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
-import { assertName, isRecord, isStringArray, readJson } from './guards.ts';
+import { z } from 'zod';
+import { assertName, errorMessage, exactObject, nameSchema, parseJson, readJson } from './guards.ts';
 
 export type FrontmatterValue = string | number | boolean | string[];
 
@@ -23,11 +24,7 @@ function unquote(raw: string, line: string): string {
 
   if (raw.startsWith('"')) {
     try {
-      const parsed: unknown = JSON.parse(raw);
-
-      if (typeof parsed === 'string') {
-        return parsed;
-      }
+      return parseJson(raw, z.string(), line);
     } catch {
       // falls through to the error below
     }
@@ -144,7 +141,7 @@ export function readCaseYaml(text: string): CaseYaml {
   };
   const tags = values.get('tags') ?? [];
 
-  if (!isStringArray(tags)) {
+  if (!Array.isArray(tags)) {
     throw new Error('case.yaml tags must be a flow list');
   }
 
@@ -176,85 +173,28 @@ export interface Suite {
   readonly skill: string | null;
 }
 
-const suiteKeys = new Set([
-  'backend',
-  'ablation',
-  'allowTools',
-  'scaffold',
-  'heavy',
-  'allow',
-  'timeoutMinutes',
-  'invokeTwin',
-  'target',
-  'skill',
-]);
+const wrongValue = { error: 'has the wrong type or value' };
+const toolNames = { error: 'must be a list of tool names' };
 
-function suiteField(file: string, key: string, valid: boolean): asserts valid {
-  if (!valid) {
-    throw new Error(`${file}: ${key} has the wrong type or value`);
-  }
-}
+// suite.json; a target needs the slim backend.
+export const suiteSchema = exactObject({
+  backend: z.enum(['plugin-eval', 'slim'], { error: 'must be plugin-eval or slim' }),
+  ablation: z.enum(['none', 'with-without'], { error: 'must be none or with-without' }).default('none'),
+  allowTools: z.array(z.string(toolNames), toolNames).default([]),
+  scaffold: z.boolean(wrongValue).default(false),
+  heavy: z.boolean(wrongValue).default(false),
+  allow: z.string(wrongValue).nullable().default(null),
+  timeoutMinutes: z.number(wrongValue).positive(wrongValue).default(15),
+  invokeTwin: z.string(wrongValue).nullable().default(null),
+  target: nameSchema('template').nullable().default(null),
+  skill: nameSchema('skill').nullable().default(null),
+}).refine(({ backend, target }) => target === null || backend === 'slim', { path: ['target'], error: 'has the wrong type or value' });
 
 export function readSuite(dir: string): Suite {
-  const file = `${dir}/suite.json`;
-  const value = readJson(file);
-
-  if (!isRecord(value)) {
-    throw new Error(`${file} is not a JSON object`);
-  }
-
-  const unknown = Object.keys(value).filter((key) => !suiteKeys.has(key));
-
-  if (unknown.length > 0) {
-    throw new Error(`${file}: unknown keys ${unknown.join(', ')}`);
-  }
-
-  const {
-    backend,
-    ablation = 'none',
-    allowTools = [],
-    scaffold = false,
-    heavy = false,
-    allow = null,
-    timeoutMinutes = 15,
-    invokeTwin = null,
-    target = null,
-    skill = null,
-  } = value;
-
-  if (backend !== 'plugin-eval' && backend !== 'slim') {
-    throw new Error(`${file}: backend must be plugin-eval or slim`);
-  }
-
-  if (ablation !== 'none' && ablation !== 'with-without') {
-    throw new Error(`${file}: ablation must be none or with-without`);
-  }
-
-  if (!isStringArray(allowTools)) {
-    throw new Error(`${file}: allowTools must be a list of tool names`);
-  }
-
-  suiteField(file, 'scaffold', typeof scaffold === 'boolean');
-  suiteField(file, 'heavy', typeof heavy === 'boolean');
-  suiteField(file, 'allow', allow === null || typeof allow === 'string');
-  suiteField(file, 'timeoutMinutes', typeof timeoutMinutes === 'number' && timeoutMinutes > 0);
-  suiteField(file, 'invokeTwin', invokeTwin === null || typeof invokeTwin === 'string');
-  suiteField(file, 'target', target === null || (typeof target === 'string' && backend === 'slim'));
-  suiteField(file, 'skill', skill === null || typeof skill === 'string');
-
   return {
     name: assertName('suite', basename(dir)),
     dir,
-    backend,
-    ablation,
-    allowTools,
-    scaffold,
-    heavy,
-    allow,
-    timeoutMinutes,
-    invokeTwin,
-    target: typeof target === 'string' ? assertName('template', target) : null,
-    skill: typeof skill === 'string' ? assertName('skill', skill) : null,
+    ...readJson(`${dir}/suite.json`, suiteSchema),
   };
 }
 
@@ -282,6 +222,18 @@ export function treeFiles(repo: string, tree: string): string[] {
 
 export function evalsRoots(repo: string): string[] {
   return [`${repo}/evals/tddux`, `${repo}/evals/tddux-apply`];
+}
+
+// The folders holding a suite.json under each evals root that exists, roots in evalsRoots order, names sorted.
+export function listSuites(repo: string): string[] {
+  return evalsRoots(repo)
+    .filter((root) => existsSync(root))
+    .flatMap((root) => {
+      // Stryker disable next-line MethodExpression: on Linux Node.js lists a folder through libuv's scandir, which sorts the names (folders made out of name order still came back sorted in CI), and NTFS lists them in name order, so the sort changes nothing a test can see
+      const names = readdirSync(root).sort();
+
+      return names.map((name) => `${root}/${name}`).filter((dir) => existsSync(`${dir}/suite.json`));
+    });
 }
 
 export function findSuite(roots: readonly string[], name: string): Suite {
@@ -318,12 +270,12 @@ export function listCases(suite: Suite): CaseInfo[] {
       try {
         frontmatter = readFrontmatter(readFileSync(file, 'utf8'));
       } catch (error) {
-        throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`);
+        throw new Error(`${file}: ${errorMessage(error)}`);
       }
 
       const { tags = [] } = frontmatter.data;
 
-      if (!isStringArray(tags)) {
+      if (!Array.isArray(tags)) {
         throw new Error(`${file}: tags must be a list`);
       }
 

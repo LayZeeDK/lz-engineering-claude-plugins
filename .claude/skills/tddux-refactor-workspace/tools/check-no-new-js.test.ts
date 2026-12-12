@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
@@ -162,7 +162,8 @@ function copyCommandLine(grandfathered: string, files: readonly string[]): strin
   }
 
   cpSync(join(import.meta.dirname, 'check-no-new-js.ts'), copy);
-  cpSync(join(import.meta.dirname, 'is-main.ts'), join(dirname(copy), 'is-main.ts'));
+  cpSync(join(import.meta.dirname, '..', '..', '..', '..', 'tools', 'evals', 'is-main.ts'), join(repo, 'tools', 'evals', 'is-main.ts'));
+  writeFileSync(join(repo, 'tools', 'evals', 'package.json'), '{"type":"module"}\n');
 
   return copy;
 }
@@ -198,6 +199,28 @@ test('the command line fails on a grandfathered file that is gone and names it',
     status: 1,
     stdout: `grandfathered file is gone, remove its line: ${gone}\ncheck-no-new-js: 0 new, 1 stale\n`,
   });
+});
+
+// The checked-out list, read through the repository path so a Stryker sandbox copy is never the one measured.
+function checkedInList(): string {
+  return readFileSync(join(import.meta.dirname, '..', '..', '..', '..', tools, 'grandfathered-js.txt'), 'utf8');
+}
+
+test('the checked-in grandfather list holds its comment line and no entry', () => {
+  const text = checkedInList();
+
+  assert.equal(text.split(/\r?\n/)[0]?.startsWith('# '), true, text);
+  assert.deepEqual(parseGrandfatherList(text), []);
+});
+
+test('with the checked-in list, a new .mjs fails the command line and a repository without one passes', () => {
+  const added = `${workspace}/new.mjs`;
+
+  assert.deepEqual(runCommandLine(checkedInList(), [added]), {
+    status: 1,
+    stdout: `new script, port it to erasable .ts: ${added}\ncheck-no-new-js: 1 new, 0 stale\n`,
+  });
+  assert.deepEqual(runCommandLine(checkedInList(), [`${workspace}/kept.ts`]), { status: 0, stdout: 'check-no-new-js: 0 new, 0 stale\n' });
 });
 
 test('importing the command line without running it as the entry prints nothing and exits 0', () => {

@@ -1,0 +1,14 @@
+FWL-03 Fowler Ch.2 principles topic check
+  principles file: plugins\tddux\skills\tddux-refactor\references\principles.md
+
+  [PASS] definition of refactoring
+  [PASS] two hats
+  [PASS] rule of three
+  [PASS] preparatory refactoring
+  [PASS] comprehension refactoring
+  [PASS] litter-pickup refactoring
+  [PASS] performance
+  [PASS] YAGNI
+
+SUMMARY: FWL-03 GREEN -- 8/8 Ch.2 topics present
+exit: 0

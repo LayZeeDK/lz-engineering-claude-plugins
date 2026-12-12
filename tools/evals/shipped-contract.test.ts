@@ -5,7 +5,13 @@ import { test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
+import { z } from 'zod';
+
 import { evalRepo } from './cases.ts';
+import { parseJson } from './guards.ts';
+
+const marketplaceSchema = z.object({ plugins: z.array(z.object({ name: z.string(), description: z.string() })) });
+const pluginManifestSchema = z.object({ description: z.string() });
 
 const repo = evalRepo(process.env);
 const skills = join(repo, 'plugins', 'tddux', 'skills');
@@ -48,14 +54,17 @@ test('docs and manifests name tddux-coach', () => {
   assert.ok(count(folded('README.md'), 'tddux-coach') >= 4);
   assert.ok(count(folded('plugins/tddux/README.md'), 'tddux-coach') >= 1);
 
-  const pluginDescription = JSON.parse(folded('plugins/tddux/.claude-plugin/plugin.json')).description;
-  const entry = JSON.parse(folded('.claude-plugin/marketplace.json')).plugins.find(
-    (plugin: { name: string }) => plugin.name === 'tddux',
-  );
+  const pluginFile = 'plugins/tddux/.claude-plugin/plugin.json';
+  const marketplaceFile = '.claude-plugin/marketplace.json';
+  const { plugins } = parseJson(folded(marketplaceFile), marketplaceSchema, marketplaceFile);
 
-  for (const description of [pluginDescription, entry.description]) {
-    assert.ok(description.includes('tddux-coach'));
-  }
+  // A missing tddux entry reads as no description, so the assertion below names the file.
+  [
+    { file: pluginFile, description: parseJson(folded(pluginFile), pluginManifestSchema, pluginFile).description },
+    { file: marketplaceFile, description: plugins.find(({ name }) => name === 'tddux')?.description },
+  ].forEach(({ file, description }) => {
+    assert.ok(description?.includes('tddux-coach') === true, `${file} description does not name tddux-coach`);
+  });
 });
 
 muirTestEach(['README.md', 'plugins/tddux/README.md', 'plugins/tddux/.claude-plugin/plugin.json', '.claude-plugin/marketplace.json'])(

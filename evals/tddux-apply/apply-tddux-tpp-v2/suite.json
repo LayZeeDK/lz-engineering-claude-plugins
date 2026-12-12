@@ -1,0 +1,9 @@
+{
+  "backend": "slim",
+  "heavy": true,
+  "target": "gilded-rose-ts-conjured-red-green",
+  "allow": "Edit(app/gilded-rose.ts) Read({plugin}/**) Bash(npx vitest *) Bash(npx tsc *)",
+  "timeoutMinutes": 20,
+  "skill": "tddux-tpp",
+  "invokeTwin": "apply-tddux-tpp-v2-invoke"
+}

@@ -7,7 +7,7 @@ import { after, test } from 'node:test';
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
 import { aggregate, mergeRecheck, overlaps, readResultFacts, recheckCases, renderResults, wilson, type GraderCount, type Summary } from './aggregate.ts';
-import type { Suite } from './cases.ts';
+import { type Suite } from './cases.ts';
 import { writeResult, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
 import { git } from './stage.ts';
 
@@ -58,6 +58,7 @@ function runSet(name: string, specs: readonly RunSpec[]): { setDir: string; plan
         skill: null,
       },
       caseInfo: { name: spec.caseName, dir: `W:/repo/evals/tddux/trigger-x/${spec.caseName}`, tags: spec.tags ?? [], body: '' },
+      recorded: { suite: 'trigger-x', case: spec.caseName },
       k,
     };
 
@@ -195,7 +196,7 @@ test('a recorded cell reports the reproduced k/m and whether it lies inside the 
     ...runs(sonnet, 'trigger-x-02', [true, false], ['b']),
     ...runs(sonnet, 'trigger-x-03', [false, false], []),
   ]);
-  const recorded = (unit: RecordedCell['unit'], passed: number, total: number, tags?: readonly string[]): RecordedCell => ({
+  const recorded = (unit: RecordedCell['unit'], passed: number, total: number, tags?: RecordedCell['tags']): RecordedCell => ({
     label: `recorded ${unit}`,
     cell: 'head',
     model: sonnet,
@@ -339,6 +340,7 @@ function sideRunSet(name: string, specs: readonly SideRun[]): { setDir: string; 
       model: spec.model,
       suite: spec.suite,
       caseInfo: { name: spec.caseName, dir: caseDir, tags: [], body: '' },
+      recorded: { suite: spec.suite.name, case: spec.caseName },
       k,
     };
   });
@@ -396,6 +398,20 @@ test('a with-without suite and its invoke twin get with and without rows, Wilson
   assert.match(section, /^\| doing-x-invoke \| head \| claude-sonnet-5-5 \| wrote-test \| 3\/5 \| 0\/5 \| 0\.60 \| \[0\.231, 0\.882\] \| \[0\.000, 0\.434\] \| yes \|$/m);
   assert.doesNotMatch(section, /skill-fired/);
   assert.equal(text.indexOf('## With and without') > text.lastIndexOf('## Arm head'), true);
+});
+
+test('an invoke twin with a single run still takes its without side from its natural suite', () => {
+  const doing = suiteOf('doing-y', 'plugin-eval', 'with-without', 'doing-y-invoke');
+  const twin = suiteOf('doing-y-invoke', 'plugin-eval', 'none');
+  const { setDir, plan } = sideRunSet('single-twin', [
+    { arm: 'head', ref: sha, model: sonnet, suite: doing, caseName: 'doing-y-01', with: [['wrote-test', true]], without: [['wrote-test', false]] },
+    { arm: 'head', ref: sha, model: sonnet, suite: twin, caseName: 'doing-y-invoke-01', with: [['wrote-test', true]] },
+  ]);
+
+  assert.deepEqual(aggregate(setDir, plan, { allowStub: false, record: [] }).withWithout.verdicts, [
+    { suite: 'doing-y', arm: 'head', verdict: 'does not discriminate' },
+    { suite: 'doing-y-invoke', arm: 'head', verdict: 'does not discriminate' },
+  ]);
 });
 
 test('a slim suite takes its without side from the cell without a ref', () => {
@@ -556,6 +572,32 @@ test('aggregate refuses stub results without allowStub and a cell whose results 
   assert.throws(() => aggregate(mixed.setDir, mixed.plan, { allowStub: false, record: [] }), /case trees/);
 });
 
+// Ten results, so directory order (hash order on ext4) all but never matches the sorted order by chance, and one run
+// number has two digits.
+test('aggregate refuses the recorded results its plan leaves out and names them in order, but not a died run, a set-aside run or a file beside a result', () => {
+  const outsideRuns = Array.from({ length: 10 }, () => true);
+  const { setDir, plan } = runSet('outside-plan', [...runs(sonnet, 'trigger-x-01', [true]), ...runs(sonnet, 'trigger-x-02', outsideRuns)]);
+  const died = `${setDir}/head/${sonnet}/trigger-x-03/run-1`;
+  mkdirSync(`${died}/raw`, { recursive: true });
+  writeFileSync(`${died}/started.json`, '{}');
+  writeFileSync(`${died}/raw/result.json`, '{}');
+  writeFileSync(`${died}/result.json.tmp`, '{}');
+  mkdirSync(`${setDir}/head/${sonnet}/trigger-x-03/raw`, { recursive: true });
+  writeFileSync(`${setDir}/head/${sonnet}/trigger-x-03/raw/result.json`, '{}');
+  mkdirSync(`${setDir}/set-aside-1/head/${sonnet}/trigger-x-03/run-1`, { recursive: true });
+  writeFileSync(`${setDir}/set-aside-1/head/${sonnet}/trigger-x-03/run-1/result.json`, '{}');
+  const planned = plan.filter(({ caseInfo }) => caseInfo.name === 'trigger-x-01');
+  const resultOf = (k: number): string => `head/${sonnet}/trigger-x-02/run-${String(k)}/result.json`;
+  const refusal = (names: readonly string[]): string =>
+    `recorded results the plan no longer names, since the cases' tags or names, or the run set's cells, models, run counts or recheck.json changed after they ran: ${names.join(', ')}; aggregating would leave them out of every figure`;
+
+  assert.throws(() => aggregate(setDir, planned, { allowStub: false, record: [] }), {
+    message: refusal(outsideRuns.map((_, index) => resultOf(index + 1)).toSorted()),
+  });
+  assert.throws(() => aggregate(setDir, plan.slice(0, -1), { allowStub: false, record: [] }), { message: refusal([resultOf(10)]) });
+  assert.equal(aggregate(setDir, plan, { allowStub: false, record: [] }).rows.length, 11);
+});
+
 test('a stub binary named with backslashes is refused too', () => {
   const stubbed = runSet('stubbed-windows', [{ model: sonnet, caseName: 'trigger-x-01', verdicts: [], binary: 'W:\\tools\\evals\\stubs.ts' }]);
 
@@ -564,12 +606,28 @@ test('a stub binary named with backslashes is refused too', () => {
 
 const validResult = {
   schemaVersion: 1,
-  binary: 'W:/bin/claude.exe',
+  backend: 'slim',
+  runSet: 'set',
+  arm: 'head',
+  ref: null,
+  pluginTree: null,
   casesTree: 'none+none',
+  suite: 'trigger-x',
+  case: 'trigger-x-01',
+  k: 1,
+  requestedModel: sonnet,
+  initModel: sonnet,
   modelsUsed: [sonnet],
+  claudeCodeVersion: null,
+  binary: 'W:/bin/claude.exe',
+  startedAt: '',
+  seconds: 10,
+  turns: 1,
   costUsd: 0.1,
   judgeCostUsd: 0.02,
-  seconds: 10,
+  tokens: { input: 0, output: 0, cacheRead: 0, cacheCreation: 0 },
+  maxTurns: false,
+  graded: true,
   arms: {
     with: [
       { name: 'a', passed: true, scored: false },
@@ -607,17 +665,18 @@ test('readResultFacts reads every fact, a verdict without scored as scored', () 
 });
 
 muirTestEach([
-  ['null', null],
-  ['schema version 2', { ...validResult, schemaVersion: 2 }],
-  ['a numeric cases tree', { ...validResult, casesTree: 5 }],
-  ['a without side that is no list', { ...validResult, arms: { ...validResult.arms, without: 'x' } }],
-  ['a null verdict', { ...validResult, arms: { ...validResult.arms, with: [null] } }],
-  ['a verdict whose name is no string', { ...validResult, arms: { ...validResult.arms, with: [{ name: 1, passed: true }] } }],
-  ['a verdict whose passed is no boolean', { ...validResult, arms: { ...validResult.arms, with: [{ name: 'a', passed: 'yes' }] } }],
-])('readResultFacts refuses %s', (_label, value) => {
+  ['null', null, 'Invalid input: expected object, received null'],
+  ['schema version 2', { ...validResult, schemaVersion: 2 }, 'schemaVersion Invalid input: expected 1'],
+  ['a numeric cases tree', { ...validResult, casesTree: 5 }, 'casesTree Invalid input: expected string, received number'],
+  ['a without side that is no list', { ...validResult, arms: { ...validResult.arms, without: 'x' } }, 'arms.without Invalid input: expected array, received string'],
+  ['a null verdict', { ...validResult, arms: { ...validResult.arms, with: [null] } }, 'arms.with.0 Invalid input: expected object, received null'],
+  ['a verdict whose name is no string', { ...validResult, arms: { ...validResult.arms, with: [{ name: 1, passed: true }] } }, 'arms.with.0.name Invalid input: expected string, received number'],
+  ['a verdict whose passed is no boolean', { ...validResult, arms: { ...validResult.arms, with: [{ name: 'a', passed: 'yes' }] } }, 'arms.with.0.passed Invalid input: expected boolean, received string'],
+  ['a verdict whose scored is no boolean', { ...validResult, arms: { ...validResult.arms, with: [{ name: 'a', passed: true, scored: 'yes' }] } }, 'arms.with.0.scored Invalid input: expected boolean, received string'],
+])('readResultFacts refuses %s, naming the field', (_label, value, message) => {
   const file = factsFile(value);
 
-  assert.throws(() => readResultFacts(file), { message: `${file} is not a result in the harness schema` });
+  assert.throws(() => readResultFacts(file), { message: `${file}: ${message}` });
 });
 
 test('recheckCases holds Sonnet at half as passing, Opus at half as not failing, every verdict to a run, and lists only Opus', () => {

@@ -70,7 +70,7 @@ The runner is REUSED, not forked. Invoke the nx suite's runner with `--suite` po
 
 ```
 # Dry run -- compose prompts + print the run count, spend nothing:
-node ../e2e-nx/run-e2e.mjs --suite ../e2e-reference --mode recommend --arm all --runs 3 --dry-run
+node ../e2e-nx/run-e2e.ts --suite ../e2e-reference --mode recommend --arm all --runs 3 --dry-run
 
 # Grade the collected answers deterministically (no spend):
 node ../grade-reference.mjs --selfcheck

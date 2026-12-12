@@ -1,6 +1,9 @@
 # tddux-red APPLY Eval -- RUN-GATE (the gated metered-run presentation)
 
-Superseded: these runs now go through `tools/evals` (`node tools/evals/eval.ts`); the commands below are kept as the record of how the results here were made.
+Superseded: these runs now go through `tools/evals` (`node tools/evals/eval.ts`); the commands below are kept as the record of how the results here were made. The drive steps name the live
+`run-e2e.ts`; the `.mjs` scripts below (`grade-red.mjs`, `arm-anchor.mjs`, `tabulate-mechanical-red.mjs`,
+`merge-judge.mjs`) are retired and no longer in the repository, so those commands no longer run. The eval-set lint
+was ported, not retired: `check-evals.ts` runs as the last step of the workspace's `npm run check`.
 
 This file is DOCUMENTATION. It presents the ready-to-run gated metered commands and then STOPS.
 Running any command below is out of scope for execute-phase; the metered 3-arm apply run is a
@@ -43,14 +46,10 @@ node .claude/skills/tddux-red-workspace/grade-red.mjs --selfcheck               
                                                                              # discrimination vs the pre-fix rule
 node .claude/skills/tddux-red-workspace/tabulate-mechanical-red.mjs --selfcheck # mechanical + Pass@k/Pass^k
 node .claude/skills/tddux-red-workspace/merge-judge.mjs --selfcheck             # judge merge + fail-closed verify
-node .claude/skills/tddux-red-workspace/selfcheck-red.mjs                       # composition/parity/worktree/classifier/nx
-                                                                             # + crux 4, the trigger detector (fixtures)
-                                                                             # + crux 7, the Step 2 target-toolchain canary
-                                                                             # + cruxes 8/9, the write-path containment
-node .claude/skills/tddux-red-workspace/check-evals.mjs                         # eval-set shape + ASCII/email hygiene
+node .claude/skills/tddux-red-workspace/check-evals.ts                          # eval-set shape + ASCII/email hygiene
 ```
 
-`selfcheck-red.mjs` now takes **~6.5-7 minutes** and the radix suite is why. MEASURED 2026-07-26 on
+The self-check battery, retired since, took **~6.5-7 minutes**, and the radix suite was why. MEASURED 2026-07-26 on
 the same machine in the same session, in three stages: **114.9 s immediately BEFORE the radix suite
 was wired, then 232.1 s and 262.9 s once its first two canaries existed, then 404.5 s after the atc
 switch added two MORE radix canaries.** The first jump (+117 to +148 s) was the two radix toolchain
@@ -309,11 +308,8 @@ residual list in Step 2), so the next round measures what it claims to.
 ## Step 2 -- REQUIRED zero-spend canary before the full fan-out
 
 **This canary is a REQUIRED gate step; run it BEFORE committing to the full k=3 x 4-cell spend.
-It costs NOTHING, so there is no reason to skip it.**
-
-```
-node .claude/skills/tddux-red-workspace/selfcheck-red.mjs      # run in the BACKGROUND; ~6.5-7 min (404.5 s measured)
-```
+It costs NOTHING, so there is no reason to skip it.** The script that ran it has been retired; what
+follows records what the battery covered.
 
 The battery now covers **ELEVEN fabricated runDirs across three suites** -- five GRC, two srvx, FOUR
 radix -- and each is the discriminating check for a specific mechanism:
@@ -436,8 +432,8 @@ produced test's failure, and returned `genuinely_red` / `pass: true`.
 
 Crux 4 no longer SKIPs either. It used to need a real transcript, which is gitignored, so the
 trigger detector was never exercised offline -- and that is how the pilot's blind spot survived the
-whole battery. It now runs off two committed, hand-authored fixtures under `fixtures/transcripts/`
-(a slash-command shape with no `Skill` tool_use, and a genuine model-choice `Skill` call) and
+whole battery. It then ran off two committed, hand-authored fixtures under `fixtures/transcripts/`,
+removed with the battery (a slash-command shape with no `Skill` tool_use, and a genuine model-choice `Skill` call) and
 asserts the detector agrees on availability while differing on model-fired.
 
 Crux 8 is pure and offline and never SKIPs: it pins the steering and write exploits measured on
@@ -524,8 +520,7 @@ and the canary uses the target's toolchain rather than the workspace's.
   it. What contains it is structural rather than a scan: since 2026-07-25 the grading worktree's
   `node_modules` is a per-grade DISPOSABLE COPY, not a junction into the kata, so those writes land
   on a throwaway that teardown deletes. Measured against a stand-in repo: junction -> the sentinel
-  file read "PWNED" and a package was deleted; copy -> both byte-intact. `selfcheck-red` crux 9
-  re-runs that exact shape every time the battery runs.
+  file read "PWNED" and a package was deleted; copy -> both byte-intact.
 - **Still open, and NOT closed by the copy: a produced spec can write to an ABSOLUTE path.** The
   runner executes arbitrary model-authored code, so nothing in-process can stop
   `fs.writeFileSync('D:/.../GildedRose-Refactoring-Kata/...', ...)`; containing that needs a
@@ -583,8 +578,8 @@ and the canary uses the target's toolchain rather than the workspace's.
 - **`grade-red` creates its worktree at `<target volume root>\.tddux-red-grade-tmp`.** That parent
   directory is created on demand and left in place (empty) between runs; only the `red-wt-*`
   worktrees inside it are per-grade. An interrupted fan-out strands one of those, so if a battery or
-  a round is killed, check BOTH that directory and `os.tmpdir()` -- selfcheck-red scans both, and a
-  stranded radix worktree is ~949 MiB.
+  a round is killed, check BOTH that directory and `os.tmpdir()`; a stranded radix worktree is
+  ~949 MiB.
 - **Per-target grading cost is not flat.** GRC ~4.9 s, SRVC ~8.5 s plus a ~1.6 s prebuild, and each
   radix cell ~34.8 s plus a ~19 s double **atc** pass (re-priced 2026-07-26 from the tsc-era ~7.8 s).
   See the dedicated radix bullet below for its transient footprint and why hardlinking is not a way
@@ -888,6 +883,16 @@ and the canary uses the target's toolchain rather than the workspace's.
   **Do not "simplify" the atc predicate into a code list, and do not let the checker default to
   anything but `tsc`** -- an unknown `typecheck.checker` THROWS precisely because guessing could
   silently reduce the differential.
+- **2026-12-12 -- atc's own toolchain moved with the dependency alert fixes.**
+  The red workspace now resolves `@angular/compiler-cli` and `@angular/compiler` 22.3.3 (was 22.0.8).
+  The workspace's `overrides` block forces `nx` and `@nx/devkit` to 24.1.1 (was 23.1.0 and 23.0.1),
+  past atc's declared `^23.0.0` and `23.0.1`: only atc's builders, executors, generators and
+  schematics import nx, and its CLI path loads no nx module (measured with a module-load probe on
+  the empty-project config fault, which still reproduces `fixtures/atc/config-fault.json`). nx 24.1.1
+  is built on minimatch 11 and no longer calls `minimatch.makeRe`, so the minimatch 11 override no
+  longer breaks nx. Installs here use `--ignore-scripts`, so nx's postinstall never runs. Radix
+  grades after this date run atc on compiler 22.3.3, so the OPEN fidelity residual above now
+  compares 22.3.3 with radix's own compiler.
 
 **Optional extra (metered, NOT required):** once the fan-out is approved and the first real runs are
 captured, grading one of them is a free sanity read on real model output --
@@ -946,18 +951,20 @@ npm --prefix "<throwaway kata checkout>/TypeScript" ci
 #     checkout: the model may legitimately add a dependency during its turn.
 
 # a3) ARM THE ANCHOR -- kata only. See the sub-section below; this is not optional for GRC.
+#     RETIRED: arm-anchor.mjs is no longer in the repository; kept as the record.
 node .claude/skills/tddux-red-workspace/arm-anchor.mjs --arm    <throwaway kata checkout>
 node .claude/skills/tddux-red-workspace/arm-anchor.mjs --verify <throwaway kata checkout>
 export E2E_APPLY_BASE=<the sha those two printed>
 
 # b) drive the GRC suite (arm all = no_skill + with_skill + invoke_skill), serial, k=3:
-node .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.mjs \
+node .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.ts \
   --suite .claude/skills/tddux-red-workspace/e2e-red-gilded-rose \
   --mode apply --arm all \
   --cwd <throwaway kata checkout>/TypeScript \
   --runs 3
 
-# c) grade each captured run (D-06 gate -> red-grade.json). E2E_APPLY_BASE MUST still be exported:
+# c) grade each captured run (D-06 gate -> red-grade.json). E2E_APPLY_BASE MUST still be exported.
+#    RETIRED: grade-red.mjs is no longer in the repository; kept as the record.
 node .claude/skills/tddux-red-workspace/grade-red.mjs --run <runDir> \
   --suite .claude/skills/tddux-red-workspace/e2e-red-gilded-rose
 ```
@@ -978,7 +985,7 @@ one would land in the model's diff; `.git/info/exclude` would hide the model's t
 
 **CORRECTION to the earlier framing, and the reason this is a sub-step rather than a note: the two
 commands FAIL DIFFERENTLY.** The arming commit puts HEAD ahead of `main`, so the DRIVE refuses on its
-own -- `run-e2e.mjs` computes `rev-list APPLY_BASE..HEAD` and throws. The GRADE had no such check:
+own -- `run-e2e.ts` computes `rev-list APPLY_BASE..HEAD` and throws. The GRADE had no such check:
 `gradeRun` has no ahead-check and no protected-branch check, so a forgotten export on a later
 `grade-red --run` silently graded the armed round against the UNARMED base. Since this file
 documents driving and grading as separate commands, that is an ordinary operator slip.
@@ -1025,13 +1032,14 @@ npm --prefix "<throwaway srvx checkout>" install
 
 # b) drive the SRVC suite. NO E2E_APPLY_BASE -- this suite's base is the pin in suite.json, and an
 #    exported value would override it:
-node .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.mjs \
+node .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.ts \
   --suite .claude/skills/tddux-red-workspace/e2e-red-srvx \
   --mode apply --arm all \
   --cwd <throwaway srvx checkout> \
   --runs 3
 
-# c) grade each captured run:
+# c) grade each captured run.
+#    RETIRED: grade-red.mjs is no longer in the repository; kept as the record.
 node .claude/skills/tddux-red-workspace/grade-red.mjs --run <runDir> \
   --suite .claude/skills/tddux-red-workspace/e2e-red-srvx
 ```
@@ -1066,13 +1074,14 @@ pnpm install --dir <throwaway radix checkout>
 # b) drive the radix suite (both prompts, arm all = no_skill + with_skill + invoke_skill), k=3.
 #    NO E2E_APPLY_BASE -- this suite's base is the pin in suite.json, and an exported value would
 #    override it and grade the wrong commit:
-node .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.mjs \
+node .claude/skills/tddux-refactor-workspace/e2e-nx/run-e2e.ts \
   --suite .claude/skills/tddux-red-workspace/e2e-red-radix-ng \
   --mode apply --arm all \
   --cwd <throwaway radix checkout> \
   --runs 3
 
-# c) grade each captured run:
+# c) grade each captured run.
+#    RETIRED: grade-red.mjs is no longer in the repository; kept as the record.
 node .claude/skills/tddux-red-workspace/grade-red.mjs --run <runDir> \
   --suite .claude/skills/tddux-red-workspace/e2e-red-radix-ng
 ```
@@ -1248,7 +1257,7 @@ freshly-scoped round if the own-skill lift warrants a head-to-head.
 For the gated run (all RUN-time, not part of the build):
 
 - **Small waves.** Fan out in SMALL waves (respect the org concurrency cap; the user flagged
-  24-in-flight). run-e2e.mjs already drives arms x prompts x runs SERIALLY, so a single suite is safe;
+  24-in-flight). run-e2e.ts already drives arms x prompts x runs SERIALLY, so a single suite is safe;
   the risk is the ORCHESTRATOR spawning multiple background suites or many grading subagents at once.
   Drive ONE suite dir at a time, sequentially.
 - **Normal mode / stop ponytail.** Put an explicit "normal mode / stop ponytail" directive in EVERY

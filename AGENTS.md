@@ -74,3 +74,14 @@ security review"
 - Its code review uses `/thermos` and `/open-code-review:delegate-review`; its security review uses
   `/security-review` and `/security-audit:security-audit`.
 - Resolve or record every finding before the milestone closes.
+
+Lars, 2026-12-12: "Always exclude `.planning/` document (.md) artifacts from code review and security review", and
+then: "I mean when running for example a /lars-review, not GSD Core code/security reviews"
+
+- A `/lars-review` round and the review tools it runs (`/thermos`, `/open-code-review:delegate-review`,
+  `/security-review`, `/security-audit:security-audit`) leave out `.planning/**/*.md` with a pathspec exclude such as
+  `':(exclude).planning/**/*.md'` in the diff command; a line in the brief is not enough.
+- GSD Core's own reviews (`/gsd-code-review`, `/gsd-secure-phase`) keep their own scoping; this rule does not
+  change them.
+- Code under `.planning/` (such as a phase's `baseline/capture.ts` and its test) stays in scope. Captured output
+  there (`baseline/**/*.txt`) is recorded data, not code, and is left out as generated files are (Claude's reading).

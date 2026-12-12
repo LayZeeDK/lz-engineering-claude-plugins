@@ -30,13 +30,16 @@ and its sibling skill tddux-refactor.
 
 - Doing mode: the request asks for a move on code -- most often what test comes next, which failing
   test to write next, how to shape or name it, whether this is a good test, which tests to add to
-  code that already works, or an ask to add a new behavior, which the red step opens first before the
-  green step takes it. Run the decision
-  procedure below; step 1 classifies the ask. When step 1 settles the ask as the red step, pick,
-  write and run the next failing (red) test. When it routes the ask to the green step or the refactor
-  step instead, hand the request to that sibling skill: load it and follow it. When it finds no skill in the loop owns the
-  request, its branch (e) answers directly. This gate chooses doing versus explaining only: it never
-  decides ownership and never declines a request itself.
+  code that already works, how to structure the test being written (arrange-act-assert or
+  given-when-then), whether this test fails or will fail for the right reason, how to fit a new test
+  to the way the codebase already writes its tests, or an ask to add a new behavior, which the red
+  step opens first before the green step takes it. Run the decision procedure below; step 1
+  classifies the ask. When step 1 settles the ask as the red step, pick, write and run the next
+  failing (red) test, or, for a right-reason or good-test ask, judge the test asked about (see
+  "Doing the step"). When it routes the ask to the green step or the refactor step instead, hand
+  the request to that sibling skill: load it and follow it. When it finds no skill in the loop owns
+  the request, its branch (e) answers directly. This gate chooses doing versus explaining only: it
+  never decides ownership and never declines a request itself.
 - Explain mode: a request that explicitly asks to explain a red-step concept, or what one is (test
   selection, triangulation, test structure, naming, how a codebase's testing stance is read, an
   anti-pattern), as a definition rather than as which one fits the code, or an explicit
@@ -48,10 +51,25 @@ and its sibling skill tddux-refactor.
 You write the test and run it yourself, without asking first, whether the request is phrased as a
 question or a command: pick the next failing test, write it, run it, and confirm it fails for the
 right reason (step 5). Give the reason for the choice in one or two sentences. Asked whether a test
-is a good test, give the verdict; when the test has a defect, fix that test and run it again. A
-request that limits you to advice ("just suggest", "don't change the code") gets the recommendation
-with no edits. An ask to explain goes where the Explain-mode bullet above sends it, and teaching a
-person through the whole cycle while they make the edits goes to the tddux-coach skill.
+is a good test, give the verdict; when the verdict finds a fault of any kind in it, fix that test, run it and
+report it by the rules below. A request that limits you to advice ("just suggest", "don't change the
+code") gets the recommendation with no edits. An ask to explain goes where the Explain-mode bullet
+above sends it, and teaching a person through the whole cycle while they make the edits goes to
+the tddux-coach skill.
+
+Asked whether a test fails or will fail for the right reason, write no test of your own: run the
+test asked about alone, as the run rule below runs a new one, and judge its result by step 5. A
+test not yet in a file is first written as given; under a request that limits you to advice, judge
+it without a run instead, and say so in the reply. Asked about several tests, judge each one this
+way, as a step of its own. A defect is any step-5 fault, such as a failure that does not originate
+in the code under test, a false green (step 5) on code that lacks the behavior the test is named
+for, or an assertion that does not state the expected result. Clear a defect in the test, or by
+creating the stand-in described below, and run the test again. A test with no defect that passes
+on code that already has the behavior it is named for is a pin. A defect you cannot clear in the
+test or with the stand-in, or may not touch because the request limits you to advice, makes that
+test's step a stopped step, which ends as the stop rule below says, with the verdict as the reason
+it stopped; one stop sentence covers every test that stopped. Report each test that did not stop
+from its last run by the rules below, but pick no next test.
 
 Edit test files only, with one exception: when the test calls a function, class or module that does
 not exist yet, create the smallest stand-in for it -- the export with its signature and a body that
@@ -70,9 +88,10 @@ project beyond the test. A compile, import or collection error is a prerequisite
 red. With no shell tool, still write the test, and report the run as not run in the line.
 
 Stop and report instead of acting when no test command can be found, when the red would need a
-second behavior, or when a seam is needed first (making it is the refactor step's work, for the
-tddux-refactor skill). A stopped step
-ends with one sentence naming why it stopped and what is needed, and no report line of its own.
+second behavior, when a seam is needed first (making it is the refactor step's work, for the
+tddux-refactor skill), or when a right-reason check meets a defect it cannot clear or may not touch
+(above). A stopped step ends with one sentence naming why it stopped, what is needed and any file
+it already changed, and no report line of its own.
 
 End every completed step that wrote or ran a test with one report line,
 `RED: <test name> -- fails: <reason>`, using the test's full name as the runner prints it:
@@ -83,16 +102,16 @@ RED: applyDiscount should take ten percent off a total -- fails: not run (no she
 ```
 
 A test that passes on its first run gets no RED line. A characterization test, or a test added to
-code that already does what the test asks, is a pin: keep it and report
-`PIN: <test name> -- passes: pins existing behavior`. A test meant to drive new behavior that passes
-anyway is a false green: sharpen it until it fails, or, when the code already does what was asked,
-keep it as a pin and pick the next test from the list. A test you fixed after a verdict is reported
-like a new one: a test that pins existing behavior gets its PIN line, and a test meant to drive new
-behavior gets its RED line once it fails in the code under test (while it still passes, the
-false-green rule above applies). That red goes to tddux-tpp only when the request asks for the
-behavior. A reply that writes and runs no test -- advice
-only, a verdict on a test with nothing to fix, a hand-off to a sibling skill, or branch (e) -- ends
-with no report line of its own; a sibling that acts ends with its own line.
+code that already has the behavior it is named for, is a pin: keep it and report
+`PIN: <test name> -- passes: pins existing behavior`. Sharpen a false green (step 5) until it fails,
+or, when the code already has the behavior the test is named for, keep it as a pin and pick the
+next test from the list. A test you fixed after a verdict is reported like a new one: a test that
+pins existing behavior gets its PIN line, and a test meant to drive new behavior gets its RED line
+once it fails in the code under test (while it still passes, the false-green rule above applies,
+except that a verdict picks no next test). That red goes to tddux-tpp only when the request asks
+for the behavior. A reply that writes and runs no test -- advice with no test run, a verdict on a
+test it did not run with nothing to fix, a hand-off to a sibling skill, or branch (e) -- ends with
+no report line of its own; a sibling that acts ends with its own line.
 
 The request sets where you stop. A request for the failing test is done at its RED line, which is the
 last line of the reply. A request for a behavior, a test list or a test-first bug fix -- including
@@ -138,14 +157,17 @@ The red step (choose and write the next failing test) is tddux-red. Making that 
 changing behavior is the green / transformation step (tddux-tpp). Restructuring working code without
 changing what it does is the refactor step (tddux-refactor). Classify the request by what the developer
 is asking for, before acting, and take the first branch that fits. An ask about which test comes
-next, what a test should assert, how to name it, or whether it is a good test is this step, and this
-step is tddux-red. An ask to make a failing test pass is the green step: hand off to tddux-tpp. An ask to
-add a new behavior, or to change what working code does, starts here in tddux-red -- Law 1 gates
-production code behind a failing test -- and moves on to tddux-tpp once that test is red. An ask to
-improve structure or readability without changing behavior -- including a tidy of code that happens
-to live in a test file, and including a target with no tests -- is the refactor step: hand off to
-tddux-refactor. Anything outside those is not a red-green-refactor-loop request and no skill in this
-loop owns it; say so plainly and answer directly.
+next, what a test should assert, how to name it, how to structure the test being written
+(arrange-act-assert or given-when-then), whether this test fails or will fail for the right reason,
+how to fit a new test to the way the codebase already writes its tests, or whether it is a good
+test is this step, and this step is tddux-red. An ask to make a failing test pass is the green
+step: hand off to tddux-tpp. An ask to add a new behavior, or to change what working code does,
+starts here in tddux-red -- Law 1 gates production code behind a failing test -- and moves on to
+tddux-tpp once that test is red. An ask to improve structure or readability without changing
+behavior -- including a tidy of code that happens to live in a test file, and including a target
+with no tests -- is the refactor step: hand off to tddux-refactor. Anything outside those is not a
+red-green-refactor-loop request and no skill in this loop owns it; say so plainly and answer
+directly.
 
 ## Listen to the tests
 
@@ -157,10 +179,10 @@ rule is allowed; state the reason.
 ## Decision procedure
 
 Run these steps in order on a doing request. Each step is a move plus a pointer to the
-reference leaf that carries the detail; do not restate a leaf's content here.
+reference leaf that carries the detail.
 
 1. Classify the request by what the developer is asking for, never by the state of the suite. See
-   "RED vs the green step (tddux-tpp) and the refactor step (tddux-refactor)" above; do not restate it.
+   "RED vs the green step (tddux-tpp) and the refactor step (tddux-refactor)" above.
    Take the FIRST branch that matches:
    A developer's own report of where they are in the loop is context for the ask, not a condition
    to route on, so classify from what they are asking for next. A request carrying more than one
@@ -168,8 +190,11 @@ reference leaf that carries the detail; do not restate a leaf's content here.
    answer rather than routed as a second hop. A request for a behavior that names both its test and
    its implementation is one ask, branch (c), and runs tddux-red's loop.
    a. Asking which test to write next -- what test comes next, what a test should assert, how to
-      name it, whether this is a good test, or which tests to add to code that already works (each
-      such test is a pin): that is the red step, and the red step is tddux-red.
+      name it, how to structure the test being written (arrange-act-assert or given-when-then),
+      whether this test fails or will fail for the right reason, how to fit a new test to the way
+      the codebase already writes its tests, whether this is a good test, or which tests to add to
+      code that already works (each such test is a pin): that is the red step, and the red step
+      is tddux-red.
    b. Asking to make a failing test pass -- which minimal change turns this red test green: that
       is the green step, and the green step is tddux-tpp.
    c. Asking to add a new behavior, or to change what working code does: the red step starts here
@@ -180,7 +205,7 @@ reference leaf that carries the detail; do not restate a leaf's content here.
       a test pass, what now?": that is the refactor step, and the refactor step is tddux-refactor. A
       structure-only tidy of code that happens to live in a test file belongs there, and so does a
       target that carries no tests (characterization tests pin its behavior first). An ask about
-      the test itself -- what it should assert, how it reads as a test -- is (a).
+      the test itself -- what it should assert, whether it reads well as a test -- is (a).
    e. None of (a) through (d): this is not a red-green-refactor-loop request and no skill in this
       loop owns it. Say so plainly, answer the question directly, and claim nothing.
 2. Hold the Three Laws spine. Law 1 gates entry: write no production code until a failing test asks
@@ -202,8 +227,7 @@ reference leaf that carries the detail; do not restate a leaf's content here.
    override is natural language; there is no flag.
 4. Structure the test and assert observable behavior. Shape it arrange-act-assert (or
    given-when-then) and assert what the code does, not how it does it, per
-   [references/test-structure-and-assertions.md](references/test-structure-and-assertions.md); do not
-   restate it.
+   [references/test-structure-and-assertions.md](references/test-structure-and-assertions.md).
 5. Confirm it fails for the right reason. The red you hand forward must have RUN and failed, and the
    failure must originate in the code under test -- not in module load, test collection, or setup. An
    AssertionError on the behavior it pins is the SHARPEST form, because it names both the expected and
@@ -214,12 +238,10 @@ reference leaf that carries the detail; do not restate a leaf's content here.
    Finish the assertion before the run: the test you hand forward states the expected
    result, even when an earlier line already fails. When the request changes behavior existing tests
    already assert, change each such test's expected result to the new behavior: the edited tests are
-   the red, so the green step never meets an old test asserting the replaced behavior. A test that
-   passes on its first run while driving new behavior is a false green -- with one exception: a
-   characterization test is green by construction, because it pins existing behavior rather than
-   driving new behavior, so it is a pin and not a driver. F.I.R.S.T. is the quality baseline. Run
-   the new test alone and read where its failure originates. The red-bar mechanics are in
-   [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md) and the
+   the red, so the green step never meets an old test asserting the replaced behavior. A test meant
+   to drive new behavior that passes anyway is a false green, handled as "Doing the step" says.
+   F.I.R.S.T. is the quality baseline. Run the new test alone and read where its failure originates.
+   The red-bar mechanics are in [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md) and the
    F.I.R.S.T. baseline in
    [references/test-structure-and-assertions.md](references/test-structure-and-assertions.md).
 6. Hand off forward to tddux-tpp. Once the test is red for the right reason, making it pass is Law 3 --

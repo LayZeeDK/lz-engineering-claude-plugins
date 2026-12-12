@@ -1,0 +1,2 @@
+usage: node grade-routing.ts --run <runDir> [--out <path>] | --suite <suiteDir>
+exit: 2

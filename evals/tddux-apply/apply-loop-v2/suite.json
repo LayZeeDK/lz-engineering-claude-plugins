@@ -1,0 +1,7 @@
+{
+  "backend": "slim",
+  "heavy": true,
+  "target": "gilded-rose-ts-armed-green",
+  "allow": "Edit(app/**) Edit(test/**) Read({plugin}/**) Bash(npx vitest *) Bash(npx tsc *)",
+  "timeoutMinutes": 30
+}

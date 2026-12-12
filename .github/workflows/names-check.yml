@@ -24,5 +24,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
-      # The guard imports only node: modules, so no package install.
+          cache: npm
+          cache-dependency-path: tools/evals/package-lock.json
+      # The guard reads the manifests through Zod schemas, so tools/evals' dependencies come first.
+      - run: npm ci --ignore-scripts --prefix tools/evals
       - run: node tools/evals/check-names.ts

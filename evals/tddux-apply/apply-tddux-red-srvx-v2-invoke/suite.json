@@ -1,0 +1,8 @@
+{
+  "backend": "slim",
+  "heavy": true,
+  "target": "srvx",
+  "allow": "Edit(test/**) Read({plugin}/**) Bash(npx vitest *) Bash(npx tsc *)",
+  "timeoutMinutes": 20,
+  "skill": "tddux-red"
+}

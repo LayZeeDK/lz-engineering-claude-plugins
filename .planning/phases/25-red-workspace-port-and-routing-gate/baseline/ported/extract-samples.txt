@@ -1,0 +1,3 @@
+extract-samples: 10 module(s) extracted, 0 fence(s) skipped (ts ignore)
+SUMMARY: RED-SAMPLES GREEN -- 10 module(s) tsc --strict --noEmit clean, 0 skipped
+exit: 0

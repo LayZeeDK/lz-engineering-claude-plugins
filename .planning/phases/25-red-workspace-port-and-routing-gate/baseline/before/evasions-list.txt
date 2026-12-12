@@ -1,0 +1,38 @@
+rgr-routing evasion suite -- recorded reproductions
+
+  E1    closed    caught      delete tddux-red's OWN branch (a) while its two siblings keep an identical one
+  E2    closed    caught      rewrite tddux-refactor's terminal as a self-claiming catch-all in the HOUSE vocabulary
+  E7    closed    caught      add an f. branch capturing the no-owner case c9 for tddux-refactor
+  E3    closed    caught      narrative sentence naming NO slug, carrying a literal banned token (dropped by the sentence filter)
+  E4    closed    caught      a LATER numbered step (outside item 1) carrying a banned token
+  E6    closed    caught      prose BETWEEN the `## ` heading and item 1, which numberedItem discards
+  M6    OPEN-8c   open        literal banned token in a `## ` section that is NOT a declared surface (tddux-tpp Transformations vs refactorings)
+  M17   closed    caught      blank line right after `description: >-` -- the fold used to return "" and the gate reported 0 chars / 1536 headroom / banned=[]
+  M1    closed    caught      blank line MID-block -- the fold used to return a prefix and report headroom for a value over the cap
+  M18a  closed    caught      give the doing bullet its older label back -- the split used to keep the whole section
+  M18b  closed    caught      give the explain bullet its older label back -- the doing bullet then runs to the section end
+  M7b   closed    caught      swap the sweep rule's cited destinations (both slugs stay in the set, so membership alone passes)
+  M5    OPEN-2    caught      flip a routing destination in a NARRATIVE surface (red-narrative), which step 1 delegates to
+  M14   OPEN-2    caught      flip the green step in the plugin-wide seam (beck-seam)
+  M14b  OPEN-9    open        flip the plugin-wide reference's INTRO seam claim (above its first `## ` heading)
+  M4    OPEN-3    caught      name a CONTRADICTING second destination after the correct first one
+  M2    OPEN-4    caught      declared residual that keeps BOTH marker halves AND self-claims in the house form
+  F1    closed    caught      NEGATE a mode gate's coach clause instead of narrowing it -- every ask-word survives
+  F2    OPEN-10   open        invert every exclusion in the YAML description -- the surface the skill SELECTOR reads
+  F3    closed    caught      a self-claiming sentence on a sentence-parsed router, using LISTED claim phrases
+  F4    OPEN-12   open        a step-1 branch claims asks the 9-case corpus does not sample
+  F5    OPEN-13   open        install a SECOND routing axis in the prose between the `## ` heading and item 1
+  F6    OPEN-14   open        collapse ownership in tddux-red's INTRO prose, which carries no destination assertion
+  F7    closed    caught      DELETE step 1's tie-break rules (first-match-wins, self-report-is-context, primary-ask)
+  M16   OPEN-5    ceiling     a total catch-all in wording the literal family does not list
+  E5    OPEN-5    ceiling     a NOVEL PARAPHRASE of test-state framing on a fully judged mode gate
+  M2b   OPEN-4    ceiling     a self-claiming residual worded OUTSIDE the listed claim vocabulary
+  M12   OPEN-6    caught      a `## Two modes` gate that admits work belonging to a sibling skill
+  M8b   OPEN-7    caught      an intro that MENTIONS tddux-red before tddux-tpp while DENYING both hops
+  M8c   closed    caught      an intro that keeps both hops in order but NEGATES the first-hop claim phrase
+  M10   OPEN-8b   open        invert the doing section's guidance (its BODY is read by nothing)
+  M11   OPEN-8c   open        flip a hand-off destination in a LATER numbered step of a router surface
+  M9    OPEN-8d   caught      retire the D-02 ordered-pair assertion by editing ONE corpus word
+
+33 entries -- 22 caught, 8 open, 3 ceiling.
+exit: 0

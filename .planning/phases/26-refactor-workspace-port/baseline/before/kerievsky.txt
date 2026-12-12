@@ -1,0 +1,34 @@
+KRV-01/02/04 pattern-refactorings catalog completeness + per-leaf contract check (27-scope)
+  catalog dir: plugins\tddux\skills\tddux-refactor\references\pattern-refactorings-catalog
+  leaf files found: 27
+
+  [PASS] Replace Constructors with Creation Methods
+  [PASS] Move Creation Knowledge to Factory
+  [PASS] Encapsulate Classes with Factory
+  [PASS] Introduce Polymorphic Creation with Factory Method
+  [PASS] Encapsulate Composite with Builder
+  [PASS] Inline Singleton
+  [PASS] Compose Method
+  [PASS] Replace Conditional Logic with Strategy
+  [PASS] Move Embellishment to Decorator
+  [PASS] Replace State-Altering Conditionals with State
+  [PASS] Replace Implicit Tree with Composite
+  [PASS] Replace Conditional Dispatcher with Command
+  [PASS] Form Template Method
+  [PASS] Extract Composite
+  [PASS] Replace One/Many Distinctions with Composite
+  [PASS] Replace Hard-Coded Notifications with Observer
+  [PASS] Unify Interfaces with Adapter
+  [PASS] Extract Adapter
+  [PASS] Replace Implicit Language with Interpreter
+  [PASS] Replace Type Code with Class
+  [PASS] Limit Instantiation with Singleton
+  [PASS] Introduce Null Object
+  [PASS] Move Accumulation to Collecting Parameter
+  [PASS] Move Accumulation to Visitor
+  [PASS] Chain Constructors
+  [PASS] Unify Interfaces
+  [PASS] Extract Parameter
+
+SUMMARY: KRV GREEN -- 27/27 refactorings present with contract + Direction + Pattern + Composed refactorings fields
+exit: 0

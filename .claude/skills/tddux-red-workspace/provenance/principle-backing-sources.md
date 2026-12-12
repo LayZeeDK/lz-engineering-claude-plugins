@@ -10,8 +10,8 @@ The tables below are the shipped tables as they stood before the move, cell for 
 naming row's Recommendation cell reads `Three-part naming` here because the shipped label dropped the person's
 name. Their links are relative to the shipped `references/` folder, not to this file.
 
-Guards that read this file: the row-scoped guards in `tools/lib/row-guards.mjs`, the D-05 honesty gate in
-`tools/lib/provenance-honesty.mjs`, the tier and source checks in `tools/check-red-references.mjs` (each labelled
+Guards that read this file: the row-scoped guards in `tools/lib/row-guards.ts`, the D-05 honesty gate in
+`tools/lib/provenance-honesty.ts`, the tier and source checks in `tools/red-references/provenance.ts` (each labelled
 with this file's path). The correspondence guard that tied this file to the shipped file was deleted with that
 file in Phase 23.1.2.
 

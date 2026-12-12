@@ -9,7 +9,7 @@ await muirProteusJsMutators({ extended: true, experimental: true });
 
 export default {
   ...base,
-  mutate: ['tools/check-erasable-ts.ts', 'tools/check-no-new-js.ts', 'tools/is-main.ts', 'tools/verify-scaffold.mjs'],
+  mutate: ['*.ts', 'tools/*.ts', 'tools/lib/*.ts', 'e2e-nx/*.ts', '!**/*.test.ts', '!stryker*.ts'],
   htmlReporter: { fileName: 'reports/mutation/src.html' },
   jsonReporter: { fileName: 'reports/mutation/src.json' },
 };

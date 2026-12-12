@@ -82,7 +82,7 @@ failing test out: a green bar that hides a failing test says the code works when
 tddux-red's loop this stop ends the loop.
 
 Stop and report instead of acting when no test command can be found; when the new test already
-passes before any change (a false green, for the tddux-red skill to sharpen); when a test that passed
+passes before any change (a false green, which the tddux-red skill owns); when a test that passed
 before is now failing after an unrelated change (a regression to diagnose, never to pass with a
 special case for its input); when a test other than the new one fails before the change (the
 paragraph above says what the stop sentence names); when two candidates in turn failed, or an undo
@@ -137,13 +137,15 @@ test is the red step (tddux-red). Restructuring working code without altering wh
 refactor step (tddux-refactor). Classify the request by what the developer is asking for, before
 ranking a transformation, and take the first branch that fits. An ask to make a failing test pass --
 which minimal change turns this red test green -- is this step, and this step is tddux-tpp. An ask
-about which test comes next, what a test should assert, how to name it, or whether it is a good test
-is the red step: hand off to tddux-red. An ask to add a new behavior, or to change what working code
-does, opens the red step first: hand off to tddux-red, and it returns here to tddux-tpp once that test is
-red. An ask to improve structure or readability without changing behavior -- including a tidy of
-code that happens to live in a test file -- is the refactor step: hand off to tddux-refactor. Anything
-outside those is not a red-green-refactor-loop request and no skill in this loop owns it; say so
-plainly and answer directly.
+about which test comes next, what a test should assert, how to name it, how to structure the test
+being written (arrange-act-assert or given-when-then), whether this test fails or will fail for the
+right reason, how to fit a new test to the way the codebase already writes its tests, or whether it
+is a good test is the red step: hand off to tddux-red. An ask to add a new behavior, or to change
+what working code does, opens the red step first: hand off to tddux-red, and it returns here to
+tddux-tpp once that test is red. An ask to improve structure or readability without changing
+behavior -- including a tidy of code that happens to live in a test file -- is the refactor step:
+hand off to tddux-refactor. Anything outside those is not a red-green-refactor-loop request and no
+skill in this loop owns it; say so plainly and answer directly.
 
 ## Amended red-green-refactor
 
@@ -156,15 +158,18 @@ plainly and answer directly.
 1. Classify the request by what the developer is asking for, never by the state of the suite. A
    cleanup ask is a structure-only refactoring that belongs to tddux-refactor, so it is never
    priority-ranked here. See "The green step vs the red step (tddux-red) and the refactor step
-   (tddux-refactor)" above; do not restate it. Take the FIRST branch that matches:
+   (tddux-refactor)" above. Take the FIRST branch that matches:
    A developer's own report of where they are in the loop is context for the ask, not a condition
    to route on, so classify from what they are asking for next. A request carrying more than one
    ask is owned whole by its primary ask, and the secondary ask is named as a next step in the
    answer rather than routed as a second hop. A failing test that the tddux-red skill hands over inside
    its loop is branch (b), whatever the loop's original request asked for.
    a. Asking which test to write next -- what test comes next, what a test should assert, how to
-      name it, whether this is a good test, or which tests to add to code that already works (each
-      such test is a pin): that is the red step, and the red step is tddux-red.
+      name it, how to structure the test being written (arrange-act-assert or given-when-then),
+      whether this test fails or will fail for the right reason, how to fit a new test to the way
+      the codebase already writes its tests, whether this is a good test, or which tests to add to
+      code that already works (each such test is a pin): that is the red step, and the red step
+      is tddux-red.
    b. Asking to make a failing test pass -- which minimal change turns this red test green: that
       is the green step, and the green step is tddux-tpp.
    c. Asking to add a new behavior, or to change what working code does: hand off to tddux-red
@@ -175,7 +180,7 @@ plainly and answer directly.
       a test pass, what now?": that is the refactor step, and the refactor step is tddux-refactor. A
       structure-only tidy of code that happens to live in a test file belongs there, and so does a
       target that carries no tests (characterization tests pin its behavior first). An ask about
-      the test itself -- what it should assert, how it reads as a test -- is (a).
+      the test itself -- what it should assert, whether it reads well as a test -- is (a).
    e. None of (a) through (d): this is not a red-green-refactor-loop request and no skill in this
       loop owns it. Say so plainly, answer the question directly, and claim nothing.
 2. Once branch (b) has settled this as the green step, ASSUME the phase is sound before ranking:

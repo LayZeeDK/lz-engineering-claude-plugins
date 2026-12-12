@@ -1,0 +1,12 @@
+Hygiene check (ASCII + work-email allowlist + no-verbatim heuristic)
+  scope: the skill trees + the plugin-wide README/ATTRIBUTION/references + root README/CHANGELOG/LICENSE + both manifests
+  files: 199
+
+  [PASS] scan floor -- identity-bearing anchors present (SKILL.md + both manifests + plugin-root files + plugin-wide reference)
+  [PASS] [cls] hygiene scope floor -- plugin-wide references + README + ATTRIBUTION.md + tddux-tpp reached -- wide 199 / verbatim 196
+  [PASS] ASCII-only -- 199 files clean
+  [PASS] no non-allowlisted emails
+  [PASS] no verbatim-looking quoted runs (DST-04) -- 196 files clean
+
+SUMMARY: hygiene GREEN -- ASCII + work-email (199 files) + no-verbatim (196 files) all clean
+exit: 0

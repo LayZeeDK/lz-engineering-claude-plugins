@@ -5,7 +5,8 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync } from 'node:fs';
 import { win32 } from 'node:path';
-import { isRecord } from './guards.ts';
+import { suiteSchema } from './cases.ts';
+import { errorMessage, parseJson } from './guards.ts';
 import { stageDir } from './run-set.ts';
 
 export interface GitResult {
@@ -116,9 +117,9 @@ function committedPluginEvalSuites(repo: string): string[] {
     .split('\n')
     .filter((name) => exists(repo, `HEAD:evals/tddux/${name}/suite.json`))
     .filter((name) => {
-      const suite: unknown = JSON.parse(git(repo, ['show', `HEAD:evals/tddux/${name}/suite.json`]));
+      const path = `HEAD:evals/tddux/${name}/suite.json`;
 
-      return isRecord(suite) && suite['backend'] === 'plugin-eval';
+      return parseJson(git(repo, ['show', path]), suiteSchema, path).backend === 'plugin-eval';
     });
 }
 
@@ -139,50 +140,79 @@ function caseNames(target: string): string[] {
     : [];
 }
 
-// Copies plugin/ and every committed plugin-eval case into <target>.tmp-<pid>, then renames it into place; a target
-// another process renamed into place first is kept and this copy dropped.
-export function buildCaseTarget(repo: string, dir: string, target: string): void {
+// Builds a folder in <target>.tmp-<pid> and renames it to target, so target exists only when complete and is never
+// replaced. When the rename fails and `kept` accepts what another process put at target first, that stays and this
+// build is dropped. A failed build is removed; when it cannot be (a crashed build can hold it for a while, EPERM on
+// Windows), its own error still comes first and says which folder to delete.
+export function publishDir(target: string, build: (tmp: string) => void, kept: () => boolean): void {
   const tmp = `${target}.tmp-${String(process.pid)}`;
   rmSync(tmp, { recursive: true, force: true });
-  cpSync(`${dir}/plugin`, tmp, { recursive: true });
-  const scratch = mkdtempSync(`${dir}/suites-`);
-  const cases = new Set<string>();
+  mkdirSync(tmp, { recursive: true });
 
   try {
-    for (const suite of committedPluginEvalSuites(repo)) {
-      const unpacked = `${scratch}/${suite}`;
-      archiveInto(repo, `HEAD:evals/tddux/${suite}`, unpacked, unpacked);
-      const names = readdirSync(unpacked, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory() && existsSync(`${unpacked}/${entry.name}/prompt.md`))
-        .map((entry) => entry.name);
+    build(tmp);
 
-      for (const name of names) {
-        if (cases.has(name)) {
-          throw new Error(`two committed cases are named ${name}; case names must be unique across plugin-eval suites`);
-        }
-
-        cases.add(name);
-        mkdirSync(`${tmp}/evals`, { recursive: true });
-        renameSync(`${unpacked}/${name}`, `${tmp}/evals/${name}`);
+    try {
+      renameSync(tmp, target);
+    } catch (error) {
+      if (!kept()) {
+        throw error;
       }
+
+      rmSync(tmp, { recursive: true });
     }
   } catch (error) {
-    rmSync(tmp, { recursive: true });
+    // The folder was made before the try, so it exists here.
+    try {
+      // Stryker disable next-line MuirProteusJsNumericLiteral: one retry or 1 ms more or less only paces the cleanup of a folder another process holds; no test can make a folder free up at a set retry
+      rmSync(tmp, { recursive: true, maxRetries: 5, retryDelay: 200 });
+    } catch (cleanup) {
+      throw new Error(`${errorMessage(error)}\n(${tmp} could not be removed: ${errorMessage(cleanup)}; delete it before the next build)`, { cause: error });
+    }
 
     throw error;
-  } finally {
-    rmSync(scratch, { recursive: true });
   }
+}
 
-  try {
-    renameSync(tmp, target);
-  } catch (error) {
-    rmSync(tmp, { recursive: true });
+// Copies plugin/ and every committed plugin-eval case into a new case target; a target another process put in place
+// first is kept.
+export function buildCaseTarget(repo: string, dir: string, target: string): void {
+  publishDir(
+    target,
+    (tmp) => {
+      cpSync(`${dir}/plugin`, tmp, { recursive: true });
+      const scratch = mkdtempSync(`${dir}/suites-`);
+      const cases = new Set<string>();
 
-    if (!existsSync(target)) {
-      throw error;
-    }
-  }
+      try {
+        committedPluginEvalSuites(repo).forEach((suite) => {
+          const unpacked = `${scratch}/${suite}`;
+          archiveInto(repo, `HEAD:evals/tddux/${suite}`, unpacked, unpacked);
+          readdirSync(unpacked, { withFileTypes: true })
+            .filter((entry) => entry.isDirectory() && existsSync(`${unpacked}/${entry.name}/prompt.md`))
+            .forEach(({ name }) => {
+              if (cases.has(name)) {
+                throw new Error(`two committed cases are named ${name}; case names must be unique across plugin-eval suites`);
+              }
+
+              cases.add(name);
+              mkdirSync(`${tmp}/evals`, { recursive: true });
+              renameSync(`${unpacked}/${name}`, `${tmp}/evals/${name}`);
+            });
+        });
+      } finally {
+        rmSync(scratch, { recursive: true });
+      }
+    },
+    () => existsSync(target),
+  );
+}
+
+// Archives the commit's plugin folder into <dir>/plugin; a copy another process put in place first is kept without
+// comparing contents: <dir> is named by the first 12 hex of a full sha, so a copy of another commit needs a 48-bit
+// prefix collision.
+export function buildPlugin(repo: string, dir: string, sha: string, folder: string): void {
+  publishDir(`${dir}/plugin`, (tmp) => archiveInto(repo, `${sha}:${folder}`, tmp, tmp), () => existsSync(`${dir}/plugin`));
 }
 
 export interface StagedRef {
@@ -201,17 +231,7 @@ export function stageRef(repo: string, stageRoot: string, sha: string): StagedRe
   const plugin = git(repo, ['rev-parse', `${sha}:${folder}`]);
 
   if (!existsSync(`${dir}/plugin`)) {
-    const tmp = `${dir}.tmp-${String(process.pid)}`;
-    rmSync(tmp, { recursive: true, force: true });
-    mkdirSync(tmp, { recursive: true });
-
-    try {
-      archiveInto(repo, `${sha}:${folder}`, `${tmp}/plugin`, `${tmp}/plugin`);
-      mkdirSync(dir, { recursive: true });
-      renameSync(`${tmp}/plugin`, `${dir}/plugin`);
-    } finally {
-      rmSync(tmp, { recursive: true });
-    }
+    buildPlugin(repo, dir, sha, folder);
   }
 
   const cases = casesTree(repo);

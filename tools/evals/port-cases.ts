@@ -1,15 +1,16 @@
 // How the trigger and routing cases moved to `claude plugin eval`: this generator reads the trigger sets under
 // .claude/skills/<skill>-workspace/evals/ and the e2e-rgr-routing corpus, and writes one suite per skill
 // (evals/tddux/trigger-<skill>/) and the routing suite (evals/tddux/routing/). The old JSON sets stay as records
-// and are only read here. Later phases added cases and graders and relabelled cases in the committed suites by hand,
-// so rerunning the generator deletes that work; diff its output against the committed suites before keeping any.
-// Repository-only; nothing here ships with the plugin.
+// and are only read here. The generator writes the committed suites, with the boundary cases and coach relabels
+// below, and a test compares its output with them byte for byte. Repository-only; nothing here ships with the plugin.
 //
 //   node tools/evals/port-cases.ts      regenerates the four suites from the records
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
+import { z } from 'zod';
 import { evalRepo } from './cases.ts';
-import { isMain, isRecord, readJson } from './guards.ts';
+import { parseJson, readJson } from './guards.ts';
+import { isMain } from './is-main.ts';
 import { git } from './stage.ts';
 
 export const skills = ['tddux-red', 'tddux-tpp', 'tddux-refactor'] as const;
@@ -79,24 +80,18 @@ export function triggerSpec(repo: string, skill: string): TriggerSpec {
   throw new Error(`no trigger sets for skill ${skill}`);
 }
 
-function parseEntries(value: unknown, file: string, canaryFile: boolean): Entry[] {
-  if (!Array.isArray(value)) {
-    throw new Error(`${file} is not a list`);
-  }
+// A trigger set: queries labelled fire or quiet; a note starting CANARY marks a canary.
+const triggerSetSchema = z.array(
+  z.object({ query: z.string(), should_trigger: z.boolean(), note: z.string().optional().catch(undefined) }),
+  { error: 'must be a list' },
+);
 
-  return value.map((item: unknown, index) => {
-    if (!isRecord(item) || typeof item['query'] !== 'string' || typeof item['should_trigger'] !== 'boolean') {
-      throw new Error(`${file} entry ${String(index)} has no query or should_trigger`);
-    }
-
-    const note = item['note'];
-
-    return {
-      query: item['query'],
-      fire: item['should_trigger'],
-      canary: canaryFile || (typeof note === 'string' && note.startsWith('CANARY')),
-    };
-  });
+function triggerEntries(text: string, what: string, canaryFile: boolean): Entry[] {
+  return parseJson(text, triggerSetSchema, what).map(({ query, should_trigger: fire, note }) => ({
+    query,
+    fire,
+    canary: canaryFile || note?.startsWith('CANARY') === true,
+  }));
 }
 
 function kindTag(file: string): string {
@@ -121,8 +116,8 @@ export function triggerCases(repo: string, skill: string, spec: TriggerSpec = tr
   // By query, in the order the queries first appear.
   const facts = new Map<string, { fire: boolean; canary: boolean; kinds: Set<string> }>();
 
-  for (const file of spec.files) {
-    for (const entry of parseEntries(readJson(`${repo}/${file}`), file, basename(file).startsWith('canary'))) {
+  spec.files.forEach((file) => {
+    triggerEntries(readFileSync(`${repo}/${file}`, 'utf8'), file, basename(file).startsWith('canary')).forEach((entry) => {
       const known = facts.get(entry.query);
 
       if (known === undefined) {
@@ -133,11 +128,11 @@ export function triggerCases(repo: string, skill: string, spec: TriggerSpec = tr
         known.canary ||= entry.canary;
         known.kinds.add(kindTag(file));
       }
-    }
-  }
+    });
+  });
 
   const recorded = new Set(
-    parseEntries(JSON.parse(git(repo, ['cat-file', 'blob', spec.record.blob])), `blob ${spec.record.blob}`, false)
+    triggerEntries(git(repo, ['cat-file', 'blob', spec.record.blob]), `blob ${spec.record.blob}`, false)
       .filter((entry) => !entry.canary)
       .map((entry) => entry.query),
   );
@@ -153,8 +148,6 @@ export function triggerCases(repo: string, skill: string, spec: TriggerSpec = tr
     picks.forEach(([query]) => baseline.add(query));
   }
 
-  const siblings = skills.filter((other) => other !== skill);
-
   return [...facts].map(([query, fact], index) => {
     const tags = [
       'trigger',
@@ -165,34 +158,135 @@ export function triggerCases(repo: string, skill: string, spec: TriggerSpec = tr
       ...(recorded.has(query) ? [`rec-${spec.record.sha}`] : []),
       ...(baseline.has(query) ? ['baseline'] : []),
     ];
-    const graders = fact.fire
-      ? [{ name: 'skill-fired', skill, quiet: false }, ...siblings.map((other) => quietGrader(`sibling-quiet-${other}`, other))]
-      : [quietGrader('quiet', skill)];
+    const graders = fact.fire ? fireGraders(skill) : [quietGrader('quiet', skill)];
 
     return { name: `trigger-${skill}-${pad(index)}`, tags, body: `${query}\n`, graders };
   });
 }
 
+function fireGraders(skill: string): GraderSpec[] {
+  const siblings = skills.filter((other) => other !== skill);
+
+  return [{ name: 'skill-fired', skill, quiet: false }, ...siblings.map((other) => quietGrader(`sibling-quiet-${other}`, other))];
+}
+
+const coachFired: GraderSpec = { name: 'coach-fired', skill: 'tddux-coach', quiet: false };
+
+// Pairs of queries on one situation, one asking for the step and one for an explanation, appended in this order after
+// the cases the sets give: a fire case also grades the coach quiet, a quiet case grades the coach fired.
+const boundaryCases: Readonly<Record<string, readonly { readonly query: string; readonly fire: boolean }[]>> = {
+  'tddux-red': [
+    { query: 'this project already has a ton of tests written in one style. how should the next test for `parseAmount` look so it fits in?', fire: true },
+    {
+      query:
+        "this project already has a ton of tests written in one style. can you explain how you read a codebase's way of writing tests from the tests it already has? just the idea",
+      fire: false,
+    },
+    { query: 'about to write a `slugify` function. whats the starter test?', fire: true },
+    {
+      query: 'about to write a `slugify` function. can you explain what a starter test is and why tdd begins with the degenerate case? just the idea',
+      fire: false,
+    },
+    {
+      query:
+        "we're about to add tests to a service whose existing tests follow house conventions i haven't seen before. can you explain the idea behind making a new test match the style of the tests already there, and why it matters?",
+      fire: false,
+    },
+  ],
+  'tddux-refactor': [
+    {
+      query:
+        'tests are green. `createUser(name, email, age, role, team, active, locale)` takes seven positional args and callers keep mixing up the order. which named refactoring fits here?',
+      fire: true,
+    },
+    {
+      query:
+        'tests are green. `createUser(name, email, age, role, team, active, locale)` takes seven positional args and callers keep mixing up the order. can you explain what introduce parameter object is and why it helps here? just want to understand it',
+      fire: false,
+    },
+    { query: 'tests pass. `Order.total()` only reads fields off `Customer` and none of its own. whats the refactoring here?', fire: true },
+    {
+      query: 'tests pass. `Order.total()` only reads fields off `Customer` and none of its own. teach me what the feature envy smell is and which refactoring usually removes it',
+      fire: false,
+    },
+  ],
+};
+
+// Fire queries from the sets that ask for an explanation, so the coach fires and the skill stays quiet.
+const coachFlips: Readonly<Record<string, readonly string[]>> = {
+  'tddux-refactor': [
+    'what does Extract Function actually do, and when should i reach for it instead of inlining?',
+    'what does Replace Conditional with Polymorphism mean, and how is it different from just tidying a switch in place?',
+    "whats the 'rule of three' about - the guideline for when you should actually refactor duplicated code?",
+  ],
+};
+
+// The committed trigger suite of a skill: triggerCases with the coach flips applied by query, then the boundary cases.
+export function portedTriggerCases(repo: string, skill: string): PortedCase[] {
+  const cases = triggerCases(repo, skill);
+  const flips = coachFlips[skill] ?? [];
+  const missing = flips.find((query) => !cases.some((ported) => ported.body === `${query}\n`));
+
+  if (missing !== undefined) {
+    throw new Error(`the ${skill} sets have no query ${JSON.stringify(missing)} to flip`);
+  }
+
+  const flipped = cases.map((ported) =>
+    flips.some((query) => ported.body === `${query}\n`)
+      ? {
+          ...ported,
+          tags: ported.tags.map((tag) => (tag === 'fire' ? 'quiet' : tag)),
+          graders: [...ported.graders.map((spec) => (spec.name === 'skill-fired' ? quietGrader('quiet', skill) : spec)), coachFired],
+        }
+      : ported,
+  );
+  const boundary = (boundaryCases[skill] ?? []).map((entry, index) => ({
+    name: `trigger-${skill}-${pad(cases.length + index)}`,
+    tags: ['trigger', skill, entry.fire ? 'fire' : 'quiet', 'boundary'],
+    body: `${entry.query}\n`,
+    graders: entry.fire ? [...fireGraders(skill), quietGrader('coach-quiet', 'tddux-coach')] : [coachFired, quietGrader('quiet', skill)],
+  }));
+
+  return [...flipped, ...boundary];
+}
+
+// rgr-cases.json holds the case list; each case is read on its own, so a bad one is named as a case.
+const rgrCasesSchema = z.object({ cases: z.array(z.unknown()) });
+const noIdOrOwner = 'a routing case has no id or expectedOwner';
+
+// As the workspace's corpus parser reads it: a second hop that is not a string fails, and "" is none.
+const routingCaseSchema = z.object(
+  {
+    id: z.string({ error: noIdOrOwner }),
+    expectedOwner: z.string({ error: noIdOrOwner }),
+    expectedSecondHop: z
+      .string({ error: 'a routing case has an expectedSecondHop that is not a string' })
+      .nullish()
+      .transform((hop) => hop || null),
+  },
+  { error: noIdOrOwner },
+);
+
 // The e2e-rgr-routing corpus: each case's prompt file verbatim; the expected owner fires, and every skill that is
 // neither the owner nor its second hop stays quiet.
 export function routingCases(repo: string): PortedCase[] {
   const base = `${repo}/.claude/skills/tddux-red-workspace`;
-  const corpus = readJson(`${base}/tools/rgr-cases.json`);
-  const list = isRecord(corpus) ? corpus['cases'] : null;
+  const corpus = readJson(`${base}/tools/rgr-cases.json`, rgrCasesSchema.nullable().catch(null));
 
-  if (!Array.isArray(list)) {
+  if (corpus === null) {
     throw new Error('rgr-cases.json has no cases list');
   }
 
   const prompts = readdirSync(`${base}/e2e-rgr-routing/prompts`);
 
-  return list.map((item: unknown) => {
-    if (!isRecord(item) || typeof item['id'] !== 'string' || typeof item['expectedOwner'] !== 'string') {
-      throw new Error('a routing case has no id or expectedOwner');
+  return corpus.cases.map((item) => {
+    const parsed = routingCaseSchema.safeParse(item);
+
+    if (!parsed.success) {
+      throw new Error(parsed.error.issues[0]?.message ?? noIdOrOwner);
     }
 
-    const { id, expectedOwner: owner } = item;
-    const secondHop = typeof item['expectedSecondHop'] === 'string' ? item['expectedSecondHop'] : null;
+    const { id, expectedOwner: owner, expectedSecondHop: secondHop } = parsed.data;
     const file = prompts.filter((name) => name.startsWith(`${id}-`) && name.endsWith('.md'));
 
     if (file.length !== 1) {
@@ -274,7 +368,7 @@ if (isMain(import.meta.main, import.meta.filename)) {
   }
 
   for (const skill of skills) {
-    const cases = triggerCases(repo, skill);
+    const cases = portedTriggerCases(repo, skill);
     writeSuite(`${root}/trigger-${skill}`, { backend: 'plugin-eval', ablation: 'none', skill }, cases, triggerSettings);
     console.log(`trigger-${skill}: ${String(cases.length)} cases`);
   }

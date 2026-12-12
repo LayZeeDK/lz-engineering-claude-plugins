@@ -40,10 +40,10 @@ plugins; nx's own project settings load identically in both arms, so they do not
 ## Run
 
 ```bash
-node run-e2e.mjs --dry-run                                  # print composed prompts + commands, spend nothing
-node run-e2e.mjs --mode recommend --arm with_skill --runs 3 # recommend, with skill, k=3
-node run-e2e.mjs --mode recommend --arm no_skill --runs 3   # baseline (no --plugin-dir)
-node run-e2e.mjs --report                                   # summarize + Pass@k/Pass^k on skill-firing
+node run-e2e.ts --dry-run                                  # print composed prompts + commands, spend nothing
+node run-e2e.ts --mode recommend --arm with_skill --runs 3 # recommend, with skill, k=3
+node run-e2e.ts --mode recommend --arm no_skill --runs 3   # baseline (no --plugin-dir)
+node run-e2e.ts --report                                   # summarize + Pass@k/Pass^k on skill-firing
 ```
 
 Runs are pinned to `--effort high` (recorded in each `meta.json`); `--setting-sources project` drops
@@ -63,12 +63,33 @@ cd <nx>; git checkout -b tddux-refactor-e2e-apply         # throwaway branch
 # one-time: trust the nx workspace so tool perms aren't ignored (either accept the trust dialog by
 # running claude interactively in <nx> once, or set projects["<nx>"].hasTrustDialogAccepted: true
 # in ~/.claude.json)
-node run-e2e.mjs --mode apply --arm with_skill --cwd <nx> --runs 3
+node run-e2e.ts --mode apply --arm with_skill --cwd <nx> --runs 3
 # cleanup: cd <nx>; git checkout 23.0.x; git branch -D tddux-refactor-e2e-apply
 ```
 
 Each apply run captures `diff.patch` + `changed_files` (in meta) after a pristine reset. The agent
 also typechecks + runs the affected tests per the apply preamble (nx eslint-plugin uses Jest; heavy).
+
+## Offline checks
+
+The workspace `npm run check` runs the runner's tests, which spend nothing and never touch a clone
+outside the repository:
+
+- `arms.test.ts`: `arms.ts` is the one place an arm is defined (its plugin tree, prompt kind and
+  whether Bash stays allowed); only `no_skill` loads no tree, every group member is an arm, and the
+  command carries exactly the arm's tree after `--plugin-dir`.
+- `run-e2e.test.ts`: every argument error (an unknown arm or flag, a bad `--mode` or `--run`,
+  `code_review` without `--synthetic-base`, apply mode without `--cwd`, no prompt matched) exits 2
+  with the message and the usage line, and no session starts.
+- `command.test.ts`: the `code_review` arm composes the code-review command with the synthetic root
+  sha, loads the mattpocock tree and blocks only the edit tools; `invoke_skill` also blocks Bash and
+  loads `plugins/tddux`.
+- `synthetic-base.test.ts`: on scratch repositories (an nx-like nested target, and a kata-like suite
+  in a `TypeScript/` subfolder), the review branch's three-dot diff is exactly the target file, the
+  arm runs in the suite's folder inside the worktree, and teardown leaves the repository clean.
+- `transcript.test.ts`: token, cost and tool fields come from the stream's final result event.
+- `run-loop.test.ts`: with `CLAUDE_BIN`-style sentinel paths that do not exist, a run that is not done
+  fails to start with `ENOENT` and a done run is skipped.
 
 ## Output layout
 

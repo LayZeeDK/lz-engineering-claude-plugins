@@ -1,0 +1,136 @@
+mutation 0 -- PRISTINE target shape parses and satisfies every predicate
+  [PASS] PRISTINE router parses ok
+  [PASS] PRISTINE router yields the four lettered branches
+  [PASS] PRISTINE every branch either names a destination or IS the declared residual
+  [PASS] PRISTINE no branch is a bare catch-all
+  [PASS] PRISTINE no branch keys on test state
+  [PASS] PRISTINE the two-hop branch destinations are the ORDERED pair
+  [PASS] PRISTINE the residual terminal claims nothing
+  [PASS] PRISTINE the residual terminal carries the explicit no-owner marker
+  [PASS] PRISTINE mode gate parses ok
+  [PASS] PRISTINE mode gate keys on the ask only
+  [PASS] PRISTINE every corpus case is covered
+
+mutation 1 -- a re-introduced bare otherwise-is-this-skill terminal is caught
+  [PASS] mutation 1 still parses (the defect is in the branch, not the structure)
+  [PASS] mutation 1 the terminal is flagged as a bare catch-all
+  [PASS] mutation 1 the terminal is NOT the declared residual
+  [PASS] mutation 1 the terminal names the surface's own owner
+
+mutation 2 -- deleting the positive post-green branch loses its corpus case
+  [PASS] mutation 2 still parses
+  [PASS] mutation 2 the post-green case is no longer covered
+  [PASS] mutation 2 the OTHER cases are untouched
+
+mutation 3 -- a test-state clause in a routing condition is caught (both directions)
+  [PASS] mutation 3 exactly the mutated branch keys on test state
+  [PASS] mutation 3 the matched token is NAMED so the report can attribute it
+  [PASS] test-state POSITIVE control -- a live-shaped tests-are-green mode gate matches
+  [PASS] test-state NEGATIVE control -- an ask-only condition matches nothing
+  [PASS] test-state NEGATIVE control -- an emptied token list claims nothing
+  [PASS] test-state NEGATIVE control -- a blank token is dropped, not treated as a universal match
+
+mutation 4 -- a RENAMED heading fails closed (the F-1 closure)
+  [PASS] mutation 4 the parse reports NOT ok
+  [PASS] mutation 4 zero branches survive
+  [PASS] mutation 4 the reason names the absent heading
+
+mutation 5 -- a vanished surface file fails closed with one attributable reason
+  [PASS] mutation 5 the parse reports NOT ok
+  [PASS] mutation 5 zero branches survive
+  [PASS] mutation 5 the reason is attributable, not blank
+  [PASS] mutation 5 the reason distinguishes an empty surface from a renamed heading
+  [PASS] mutation 5 a null-ish surface text is handled the same way, never thrown on
+
+mutation 6 -- an incidental sibling mention outside any branch changes nothing
+  [PASS] mutation 6 the branch set is byte-identical to PRISTINE
+  [PASS] mutation 6 every corpus case is still covered
+  [PASS] mutation 6 no bare catch-all appears
+
+mutation 7 -- a reworded-but-correct branch keeps its case and its owner
+  [PASS] mutation 7 the wording really did change
+  [PASS] mutation 7 the post-green case is still covered
+  [PASS] mutation 7 the owner is unchanged
+  [PASS] mutation 7 no branch became a bare catch-all or a test-state key
+
+mutation 8 -- anti-vacuity: an emptied corpus and an emptied surface list both FAIL
+  [PASS] mutation 8 the corpus floor holds on the fixture corpus
+  [PASS] mutation 8 an EMPTIED corpus fails the corpus floor
+  [PASS] mutation 8 a case with no usable matchTokens fails the corpus floor
+  [PASS] mutation 8 the scan floor holds on the fixture surfaces
+  [PASS] mutation 8 an EMPTIED surface list fails the scan floor
+  [PASS] mutation 8 a surface whose text vanished fails the scan floor
+
+mutation 9 -- intro prose: the blind spot above the first heading
+  [PASS] introBody returns null when no H1 line exists
+  [PASS] introBody returns null on empty or null text
+  [PASS] introBody finds the H1 and stops before the first ## heading
+  [PASS] PRISTINE intro affirms tddux-red before tddux-tpp (the two-hop order)
+  [PASS] PRISTINE intro hop-order predicate passes
+  [PASS] PRISTINE intro keys on the ask only
+  [PASS] mutation 9a the first hop is gone from the extracted hops
+  [PASS] mutation 9a the hop-order predicate FAILS -- this is the phase's own BLOCKER shape
+  [PASS] mutation 9b both hops are still present
+  [PASS] mutation 9b the hop-order predicate FAILS -- tddux-tpp now precedes tddux-red
+  [PASS] mutation 9c reworded-but-correct still affirms the ordered pair
+  [PASS] mutation 9c the hop-order predicate still PASSES
+  [PASS] mutation 9d the smuggled test-state clause is caught
+  [PASS] mutation 9e wrap-tolerance -- RAW (non-flattened) text MISSES the wrapped phrase
+  [PASS] mutation 9e wrap-tolerance -- the SAME phrase is CAUGHT once flattened (the check's actual behavior)
+
+OLD NEEDLE -- a bare skill-name presence test PASSES fixtures the new predicates FAIL
+  [PASS] OLD NEEDLE goes GREEN on the re-introduced bare catch-all
+  [PASS] NEW predicate goes RED on the same fixture
+  [PASS] OLD NEEDLE goes GREEN on the RENAMED heading
+  [PASS] NEW predicate goes RED on the same fixture
+  [PASS] OLD NEEDLE cannot even see the deleted positive branch
+  [PASS] NEW predicate loses that case
+
+destinationsIn -- boundaries, exclusion clauses, and the deliberate self-reference gap
+  [PASS] a word-bounded slug is affirmed
+  [PASS] a longer word is NOT a slug match
+  [PASS] an exclusion clause is not a destination
+  [PASS] order is first-affirmed-occurrence order
+  [PASS] SELF-REFERENCE is deliberately NOT resolved (house form parses to zero destinations)
+  [PASS] the residual marker requires BOTH halves, so a forgotten owner is not the residual
+
+lib/routing-parse.mjs -- export roster
+  [PASS] routing-parse.mjs exports exactly these nineteen names
+  [PASS] ROUTING_SURFACES declares the eleven classifier surfaces
+  [PASS] TEST_STATE_TOKENS carries no empty or whitespace-only entry
+  [PASS] SELF_CLAIM_PHRASES carries no empty or whitespace-only entry
+  [PASS] affirmedPhrasesIn separates an ASSERTED phrase from its NEGATION
+  [PASS] affirmedPhrasesIn: an unrelated NEG word in the same clause suppresses affirmation (heuristic limit)
+  [PASS] affirmedPhrasesIn drops empty tokens rather than matching everything
+  [PASS] selfClaimsIn NAMES the affirmed claim phrases rather than returning a boolean
+  [PASS] selfClaimsIn finds no claim in the shipped terminal wording
+  [PASS] selfClaimsIn does NOT count a phrase inside a NEGATED clause -- the live laws-classify wording
+  [PASS] isDeclaredResidual rejects a marker-bearing terminal that SELF-CLAIMS, and accepts the clean one
+  [PASS] isDeclaredResidual still requires the residual MARKER, not merely the absence of a claim
+  [PASS] foldedDescription returns null rather than throwing when the key is absent
+  [PASS] foldedDescription folds a simple block on single spaces
+  [PASS] foldedDescription does NOT stop at a LEADING blank line inside the scalar
+  [PASS] foldedDescription does NOT stop at a MID-BLOCK blank line inside the scalar
+  [PASS] foldedDescription DOES stop at the next mapping key
+  [PASS] foldedDescription distinguishes an ABSENT key (null) from an empty block ("")
+  [PASS] foldedDescription returns null for a PLAIN-scalar description
+  [PASS] foldedDescription reads a quoted empty description ("" or '') as empty, not as unreadable
+  [PASS] foldedDescription reads only the FIRST description line, so a plain scalar ahead of a block is null
+  [PASS] matchesSkillName is boundary-anchored on both sides
+  [PASS] step1LeadIn returns null when the heading is absent
+  [PASS] step1LeadIn returns null when numbered item 1 is absent
+  [PASS] step1LeadIn returns empty string when item 1 has no lettered sub-items
+  [PASS] step1LeadIn returns the flattened prose BEFORE the first lettered branch, marker consumed
+  [PASS] step1LeadIn excludes the lettered branches themselves
+  [PASS] routesCase: a surface carrying the owning branch passes
+  [PASS] routesCase: E1 in miniature -- a surface MISSING its own branch fails even though a sibling has one
+  [PASS] routesCase: the two-hop rule is an ORDER claim -- reversed destinations fail
+  [PASS] owns: a single-hop case rejects a CONTRADICTING second destination after the correct first
+  [PASS] routesCase: a NONE case with a residual and no captor passes
+  [PASS] routesCase: E7 -- a NONE case CAPTURED by a positive branch fails even though the residual exists
+  [PASS] routesCase: a NONE case with NO residual on this surface fails
+  [PASS] CATCHALL_CONDITION_RE matches the house residual vocabulary but not ordinary none-of prose
+  [PASS] letteredChunks-blind lead-in: a banned token planted there IS caught via step1LeadIn
+
+SUMMARY: rgr-routing self-test GREEN -- all assertions pass
+exit: 0

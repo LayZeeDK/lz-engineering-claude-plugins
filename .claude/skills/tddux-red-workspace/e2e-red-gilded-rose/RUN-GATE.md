@@ -1,8 +1,9 @@
 # tddux-red APPLY Eval -- RUN-GATE (the gated metered-run presentation)
 
 Superseded: these runs now go through `tools/evals` (`node tools/evals/eval.ts`); the commands below are kept as the record of how the results here were made. The drive steps name the live
-`run-e2e.ts`; every `.mjs` script below (`grade-red.mjs`, `arm-anchor.mjs`, `tabulate-mechanical-red.mjs`,
-`merge-judge.mjs`, `check-evals.mjs`) is retired and no longer in the repository, so those commands no longer run.
+`run-e2e.ts`; the `.mjs` scripts below (`grade-red.mjs`, `arm-anchor.mjs`, `tabulate-mechanical-red.mjs`,
+`merge-judge.mjs`) are retired and no longer in the repository, so those commands no longer run. The eval-set lint
+was ported, not retired: `check-evals.ts` runs as the last step of the workspace's `npm run check`.
 
 This file is DOCUMENTATION. It presents the ready-to-run gated metered commands and then STOPS.
 Running any command below is out of scope for execute-phase; the metered 3-arm apply run is a
@@ -45,7 +46,7 @@ node .claude/skills/tddux-red-workspace/grade-red.mjs --selfcheck               
                                                                              # discrimination vs the pre-fix rule
 node .claude/skills/tddux-red-workspace/tabulate-mechanical-red.mjs --selfcheck # mechanical + Pass@k/Pass^k
 node .claude/skills/tddux-red-workspace/merge-judge.mjs --selfcheck             # judge merge + fail-closed verify
-node .claude/skills/tddux-red-workspace/check-evals.mjs                         # eval-set shape + ASCII/email hygiene
+node .claude/skills/tddux-red-workspace/check-evals.ts                          # eval-set shape + ASCII/email hygiene
 ```
 
 The self-check battery, retired since, took **~6.5-7 minutes**, and the radix suite was why. MEASURED 2026-07-26 on

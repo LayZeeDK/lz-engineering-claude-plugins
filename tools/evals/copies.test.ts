@@ -40,21 +40,10 @@ function region(text: string, start: string, end: string): string {
   return text.slice(begin, finish);
 }
 
-function from(text: string, start: string): string {
-  const begin = text.indexOf(start);
-
-  if (begin === -1) {
-    throw new Error(`the tail from "${start}" is missing its marker`);
-  }
-
-  return text.slice(begin);
-}
-
 const sweepBegin = '// shared e2e sweep: begin';
 const sweepEnd = '// shared e2e sweep: end';
 const checksBegin = '// shared eval checks: begin';
 const checksEnd = '// shared eval checks: end';
-const samplesTail = 'console.log(`extract-samples:';
 const testsBegin = '// shared tests: begin';
 const testsEnd = '// shared tests: end';
 const layoutBegin = '// shared layout rules: begin';
@@ -192,14 +181,6 @@ muirTestEach([
   { missing: 'end', text: `${sweepBegin}\nconst a = 1;\n` },
 ])('a region without its $missing marker throws', ({ text }) => {
   assert.throws(() => region(text, sweepBegin, sweepEnd), /shared e2e sweep: begin" to "\/\/ shared e2e sweep: end" is missing a marker/);
-});
-
-test('a tail without its start marker throws', () => {
-  assert.throws(() => from('const a = 1;\n', samplesTail), /the tail from "console.log\(`extract-samples:" is missing its marker/);
-});
-
-test('a tail runs from its start marker to the end of the text', () => {
-  assert.equal(from(`a\n${samplesTail} b\nc\n`, samplesTail), `${samplesTail} b\nc\n`);
 });
 
 interface Manifest {

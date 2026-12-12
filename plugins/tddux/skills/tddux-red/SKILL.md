@@ -53,11 +53,12 @@ right reason (step 5). Give the reason for the choice in one or two sentences. A
 is a good test, give the verdict. Asked whether a test fails for the right reason, write no new
 test: run that test alone and read its result against step 5 -- for a failing test, whether its
 failure originates in the code under test; for a passing test, whether it is a pin or a false
-green. When the test has a defect, a false green included, fix that test and run it again; the
-test you ran ends with its RED or PIN line as below, from its last run. A request that limits you
-to advice ("just suggest", "don't change the code") gets the recommendation with no edits. An ask
-to explain goes where the Explain-mode bullet above sends it, and teaching a person through the
-whole cycle while they make the edits goes to the tddux-coach skill.
+green. When the test has a defect, fix that test and run it again; a false green on code that
+already does what the test asks is kept as a pin, and no next test is picked; the test you ran ends
+with its RED or PIN line as below, from its last run. A request that limits you to advice ("just
+suggest", "don't change the code") gets the recommendation with no edits. An ask to explain goes
+where the Explain-mode bullet above sends it, and teaching a person through the whole cycle while
+they make the edits goes to the tddux-coach skill.
 
 Edit test files only, with one exception: when the test calls a function, class or module that does
 not exist yet, create the smallest stand-in for it -- the export with its signature and a body that

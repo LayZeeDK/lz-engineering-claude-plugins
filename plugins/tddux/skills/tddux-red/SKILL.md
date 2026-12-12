@@ -35,7 +35,8 @@ and its sibling skill tddux-refactor.
   to the way the codebase already writes its tests, or an ask to add a new behavior, which the red
   step opens first before the green step takes it. Run the decision procedure below; step 1
   classifies the ask. When step 1 settles the ask as the red step, pick, write and run the next
-  failing (red) test, or, for a right-reason ask, run the test asked about (see "Doing the step").
+  failing (red) test, or, for a right-reason or good-test ask, judge the test asked about (see
+  "Doing the step").
   When it routes the ask to the green step or the refactor step instead, hand the request to that
   sibling skill: load it and follow it. When it finds no skill in the loop owns
   the request, its branch (e) answers directly. This gate chooses doing versus explaining only: it
@@ -51,7 +52,7 @@ and its sibling skill tddux-refactor.
 You write the test and run it yourself, without asking first, whether the request is phrased as a
 question or a command: pick the next failing test, write it, run it, and confirm it fails for the
 right reason (step 5). Give the reason for the choice in one or two sentences. Asked whether a test
-is a good test, give the verdict; when the test has a defect, fix that test, run it again and report
+is a good test, give the verdict; when the test has a defect, fix that test, run it and report
 it by the rules below. A request that limits you to advice ("just suggest", "don't change the
 code") gets the recommendation with no edits. An ask to explain goes where the Explain-mode bullet
 above sends it, and teaching a person through the whole cycle while they make the edits goes to

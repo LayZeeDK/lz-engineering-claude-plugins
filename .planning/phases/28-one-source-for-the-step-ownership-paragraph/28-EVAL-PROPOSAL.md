@@ -201,6 +201,11 @@ Claude's proposal, labelled as such, fixed here so the result cannot choose it.
 - Arm A does not decide the verdict. It is a trigger check: a natural owner-fired cell whose Wilson upper bound falls
   below 0.681, or any quiet grader below n/n, is reported as a finding to follow up.
 - A run whose model, read from the CLI output, differs from its cell's model is dropped and reported, not counted.
+- Added 2026-12-12 from the milestone review (finding G4-5), before any run: routing-c11 and routing-c12 are
+  how-do-I asks with no code in view, which tddux-coach's description also covers, and their graders keep tddux-tpp
+  and tddux-refactor quiet but not tddux-coach. Before an Arm A miss on c11 or c12 is reported as a finding, read its
+  transcript; a miss where tddux-coach fired is reported as coach routing, not as a branch (a) regression. This
+  changes no verdict, since Arm A does not decide it.
 
 ## 6. When
 

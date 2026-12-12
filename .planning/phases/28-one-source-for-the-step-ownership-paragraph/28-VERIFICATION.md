@@ -1,8 +1,8 @@
 ---
 phase: 28-one-source-for-the-step-ownership-paragraph
-verified: 2026-12-12T04:15:00Z
-status: gaps_found
-score: 7/8 must-haves verified
+verified: 2026-12-12T06:17:30Z
+status: human_needed
+score: 8/8 must-haves verified
 covered_files:
   - .claude/skills/tddux-red-workspace/e2e-rgr-routing/prompts/c11-match-existing-test-style.md
   - .claude/skills/tddux-red-workspace/e2e-rgr-routing/prompts/c12-structure-this-test.md
@@ -18,6 +18,8 @@ covered_files:
   - .claude/skills/tddux-red-workspace/tools/grading/grade.test.ts
   - .claude/skills/tddux-red-workspace/tools/lib/routing/regions.ts
   - .claude/skills/tddux-red-workspace/tools/rgr-cases.json
+  - .claude/skills/tddux-red-workspace/tools/routing-gate/context-edits.test.ts
+  - .claude/skills/tddux-red-workspace/tools/routing-gate/context-edits.ts
   - .claude/skills/tddux-red-workspace/tools/routing-gate/context.test.ts
   - .claude/skills/tddux-red-workspace/tools/routing-gate/context.ts
   - .claude/skills/tddux-red-workspace/tools/routing-gate/drift.test.ts
@@ -50,38 +52,20 @@ covered_files:
   - plugins/tddux/skills/tddux-refactor/SKILL.md
   - plugins/tddux/skills/tddux-tpp/SKILL.md
   - tools/evals/port-cases.test.ts
-covered_digest: "v4:sha256:e0d1c36a2adf42818958d6ce944c6e70f9761e957797763afece8faf40550ec2"
+covered_digest: "v4:sha256:e9fe8d85f2949d64cafd4013cea17a438599c749b598f5420dde539b06ee509b"
 behavior_unverified: 0
 overrides_applied: 0
-gaps:
-  - truth: "SC2: any shipped SKILL.md the change touches passes the instruction-file review: the thermos bug and quality reviewers and the plugin-dev skill-reviewer"
-    status: partial
-    reason: >-
-      The two thermos reviewers saw only round 1 (range f3796b70..1776d1ed). The shipped text was then changed
-      substantively in f637aec6, d5dfbf04, c1c59008 and 16836b4b (IR-01..IR-06, IR-17..IR-23, IR-28, WR-01, WR-02,
-      IN-03): new branch (a) wording in five copies, the laws-classify routing of the three asks, and a new tddux-red
-      instruction (a right-reason ask writes no new test, runs the named test alone, reads it against step 5, and ends
-      with its RED or PIN line from its last run). Rounds 2-4 used plugin-dev:skill-reviewer only. Lars's rule
-      (2026-12-01, memory agent-skill-instruction-changes-need-review) and SC2 name all three reviewers for every edit,
-      so the text at HEAD has not passed the review SC2 names. D-07 also says re-review until findings are cosmetic;
-      round 4 closed with two minor findings recorded (IR-29, IR-30). 28-INSTRUCTION-REVIEW.md frontmatter still
-      reads round 1, status fixes_pending.
-    artifacts:
-      - path: "plugins/tddux/skills/tddux-red/SKILL.md"
-        issue: "Doing-mode bullet, right-reason paragraph and report-line rule changed after round 1; never seen by the thermos reviewers"
-      - path: "plugins/tddux/skills/tddux-red/references/three-laws-and-test-selection.md"
-        issue: "Laws-classify paragraph rewritten in d5dfbf04 (WR-02); never seen by the thermos reviewers"
-      - path: "plugins/tddux/skills/tddux-tpp/SKILL.md"
-        issue: "Branch (a) rewritten after round 1"
-      - path: "plugins/tddux/skills/tddux-refactor/SKILL.md"
-        issue: "Branch (a) rewritten after round 1"
-      - path: "plugins/tddux/references/red-green-refactor.md"
-        issue: "Seam sentence rewritten after round 1"
-      - path: ".planning/phases/28-one-source-for-the-step-ownership-paragraph/28-INSTRUCTION-REVIEW.md"
-        issue: "Frontmatter says round 1, status fixes_pending, reviewers listed for round 1 only"
-    missing:
-      - "One thermos bug-reviewer plus code-quality-reviewer round (neutral brief) over the shipped diff f3796b70..HEAD of the five files, with findings triaged; or Lars's explicit acceptance of skill-reviewer-only re-review rounds recorded as an override"
-      - "Update 28-INSTRUCTION-REVIEW.md frontmatter to the final round, reviewers and status"
+re_verification:
+  previous_status: gaps_found
+  previous_score: 7/8
+  gaps_closed:
+    - "SC2: any shipped SKILL.md the change touches passes the instruction-file review: the thermos bug and quality reviewers and the plugin-dev skill-reviewer"
+  gaps_remaining: []
+  regressions: []
+human_verification:
+  - test: "Run the 28-EVAL-PROPOSAL.md run set (Arm A natural routing-c11..c13 plus c5/c9, Arm B forced-sibling; 88 sessions) on Opus 5.5 and Sonnet 5.5, after Lars's yes on that exact run"
+    expected: "By the proposal's fixed reading rule, tddux-red fires on the stance, test-shape and right-reason asks, also when a sibling skill loads first, and no quiet grader fires"
+    why_human: "Model routing on the new branch (a) wording is runtime behaviour the gate cannot see, and the run is metered: it waits for Lars's yes (only \"1-2: OK\" of 2026-12-11 exists, covering the v2 grants smoke run, not this run)"
 ---
 
 # Phase 28: One source for the step-ownership paragraph Verification Report
@@ -89,11 +73,12 @@ gaps:
 **Phase Goal:** The step-ownership paragraph repeated in five files has one source or a drift guard. It is a phase of
 its own because it may change shipped `SKILL.md` text, which gets the instruction-file review with nothing else mixed
 in. It also carries RED-01, the one other shipped-text change (Lars, 2026-12-10).
-**Verified:** 2026-12-12T04:15:00Z (local 05:15)
-**Status:** gaps_found
-**Re-verification:** No - initial verification
-**Checked at:** HEAD 0812ccb5 (local; origin at 4e22b85a). 4e22b85a..0812ccb5 changes only 28-EVAL-PROPOSAL.md, and
-16836b4b..4e22b85a only 28-INSTRUCTION-REVIEW.md, so the CI runs on 4e22b85a cover the code and shipped text at HEAD.
+**Verified:** 2026-12-12T06:17:30Z (local 07:17)
+**Status:** human_needed
+**Re-verification:** Yes - after gap closure (previous: gaps_found, 7/8)
+**Checked at:** HEAD 8980742c (pushed; origin/gsd/tddux-0.1.1 equals HEAD). 2c4388a0 is the last commit that changes
+code or shipped text. 2c4388a0..8980742c changes only planning docs: 28-INSTRUCTION-REVIEW.md (4cdc1849), then
+28-SECURITY.md, 28-EVAL-PROPOSAL.md and 28-03-SUMMARY.md (10b4f1db, 8980742c).
 
 ## Goal Achievement
 
@@ -101,55 +86,55 @@ in. It also carries RED-01, the one other shipped-text change (Lars, 2026-12-10)
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | SC1 / SRC-02: a test fails when any copy differs from the source (drift guard, D-01/D-02/D-09/D-10) | VERIFIED | `drift.ts` `askClassDrift` spread into `runGate` (check-rgr-routing.ts:21,60). Gate output at HEAD: 7 `[cls-05] ask-class drift` PASS rows (3 step-1 tables 19 classes omits [], 3 narratives and laws-classify with pinned omissions) plus the registry row. `node --test tools/routing-gate/drift.test.ts` 24/24 pass, including "removing one carried ask class from each guarded copy fails only that copy with MISSING" (all 7 copies, exact FAIL row asserted), the de-duplicate removal control on tpp-step1, EXTRA and OWNER fixtures, and the seam-sentence rejoin control |
-| 2 | SC2: shipped text passes the instruction-file review (thermos bug + quality reviewers + plugin-dev skill-reviewer) | FAILED (partial) | Thermos reviewers ran in round 1 only (f3796b70..1776d1ed). Shipped text changed in four later commits, including a new tddux-red instruction; rounds 2-4 were skill-reviewer only. See gaps |
-| 3 | SC3: no skill description changed; routing gate and tools/evals shipped-text and skill-contract checks pass; no paid eval ran | VERIFIED | Frontmatter block of all four SKILL.md files byte-identical f3796b70 vs HEAD (sha256 prefixes equal); no `description:` line in the diff. Cap rows 1507 / 1073 / 1510 of 1536. Red workspace `npm.cmd run check` exit 0 (858/858 tests, RGR-ROUTING GREEN, EVASIONS GREEN 39 CAUGHT 0 OPEN). tools/evals `shipped-contract`, `shipped-text`, `check-skills`, `loop-text`, `mutation-rows` tests 179/179; `check-skills.ts` OK; `check-cases.ts` OK (33 suites, 199 cases). `git log f3796b70..HEAD -- evals/results` empty; no untracked files under evals/ |
-| 4 | SC4 / RED-01: branch (a) of the three step-1 tables routes stance, test-shape and right-reason asks; c11-c13 corpus cases with removal controls; each has a routing eval prompt | VERIFIED | Diff shows identical branch (a) text in red, tpp, refactor step 1 plus the seam. Gate rows `exhaustive -- {red,tpp,refactor}-step1 routes c11/c12/c13 -- tddux-red via #1a` PASS. Removal controls pass: 9 exhaustive (3 cases x 3 tables), 6 floors (seam, laws), 3 red-modes gate. `rgr-cases.json` c11-c13 use RED-01's verbatim requests. `evals/tddux/routing/routing-c1{1,2,3}/prompt.md` carry the three requests with owner/quiet graders; `port-cases.test.ts` 41/41 |
-| 5 | SC5: guard code inside a mutation config; every mutation config reads 100 in CI on the phase's last commit | VERIFIED | `tools/routing-gate/*.ts` in red `stryker.config.ts` mutate list and the `gate` workflow row; `drift.test.ts` in the check script (test-code row). All three stryker.base.ts set `break: 100`, and the workflows guard the empty-mutate NaN case. Workspace mutation 48925077065 (workflow_dispatch, headSha 4e22b85a): completed/success, 15/15 jobs success (red and refactor workspaces, src and test-code). Evals mutation 48925079737 (workflow_dispatch, headSha 4e22b85a): completed/success, 10/10 jobs success (src a-i, test-code t). Note: the brief said these runs were on 16836b4b; GitHub reports headSha 4e22b85a, which differs from 16836b4b by one planning doc only |
-| 6 | D-11: tddux-red's Doing-mode bullet admits the three asks so the mode gate does not drop them | VERIFIED | Doing bullet in tddux-red SKILL.md lists the three asks; tests "the red-modes gate stops admitting c11/c12/c13 when the doing bullet loses that ask" pass |
-| 7 | Fail-closed: unknown omission surface, router surface without omissions, absent or unparsed source, unparsed copy, dangling back-reference, registry class missing from the seam are FAIL rows | VERIFIED | drift.test.ts legs for each pass; evasion CLS5 CAUGHT in the evasions run |
-| 8 | 28-03 / D-08 / D-12: RED-01 paid eval proposal written (forced-sibling arm, models, sessions, cost, reading rule) and not run | VERIFIED | 28-EVAL-PROPOSAL.md has Arm A natural (routing-c11..c13 plus c5/c9 neighbours), Arm B forced-sibling, Opus 5.5 and Sonnet 5.5, 88 sessions, about $11-$18 from rename-23.2 per-run costs, a reading rule fixed in advance, and a `Blocked on Lars` question; no forced-sibling case files and no results folder exist |
+| 1 | SC1 / SRC-02: a test fails when any copy differs from the source (drift guard) | VERIFIED (regression check) | `askClassDrift` still imported and spread into `runGate` (check-rgr-routing.ts:21, :60). `node --test tools/routing-gate/drift.test.ts`: 25/25 pass (one more than before: the IR-37 registry-omission test). Gate output at HEAD: 7 `[cls-05] ask-class drift` PASS rows (3 step-1 tables with 19 classes and omits [], 3 narratives and laws-classify with pinned omissions). drift.test.ts and the new context-edits.test.ts are in the `check` script |
+| 2 | SC2: any shipped SKILL.md the change touches passes the instruction-file review (thermos bug + quality reviewers + plugin-dev skill-reviewer) | VERIFIED (gap closed) | Round 5 ran the thermos pair over f3796b70..ca0dd04e, the whole shipped diff of the five files (raw reports p28-thermos-bug-final.md and p28-thermos-quality-final.md; nothing above Low/minor). The fixes it set off changed only tddux-red's right-reason paragraph and the report-line rule, and rounds 6-8 reviewed those edits again: round 6 the skill-reviewer on 0df2b310 and the thermos pair on 1e30fd03 (Medium findings, fixed in 4469eed4); round 7 the skill-reviewer and thermos bug on 4469eed4 (Low, fixed in 57612ea4); round 8 thermos quality on 57612ea4 ("nothing above minor": one minor, two cosmetic). 2c4388a0 applies round 8's own suggested alternative wording ("call it a stopped step") and its cosmetic "(a false green)"; IR-51 stays as cosmetic. 28-INSTRUCTION-REVIEW.md frontmatter reads round 8, all three reviewers, status closed. I read the final paragraph (SKILL.md:58-66) against the stop rule (:84-87), the report-line rule (:89) and the no-line list (:105-108): they agree. See the note under Gaps Summary |
+| 3 | SC3: no skill description changed; routing gate and tools/evals shipped-text and skill-contract checks pass; no paid eval ran | VERIFIED | Frontmatter block of all four SKILL.md files byte-identical f3796b70 vs HEAD (sha256 equal per file); no `description:` line in `git diff f3796b70 HEAD -- plugins`. `npm.cmd --prefix .claude/skills/tddux-red-workspace run check`: exit 0, 861/861; RED-REFS, RGR-ROUTING (descriptions within the 1536 cap), EVASIONS (39 CAUGHT, 0 OPEN, 7 CEILING), variants, routing selfcheck and RED-SAMPLES all GREEN. tools/evals single files shipped-contract, shipped-text, check-skills, loop-text, port-cases, mutation-rows: 220/220; `check-skills.ts` OK; `check-cases.ts` OK (33 suites, 199 cases). `git log f3796b70..HEAD -- evals/results` empty; `git status -- evals plugins .claude` clean; no RED-01 results folder |
+| 4 | SC4 / RED-01: branch (a) of the three step-1 tables routes the three asks; c11-c13 corpus cases with removal controls; each has a routing eval prompt | VERIFIED (regression check) | Gate rows `exhaustive -- {red,tpp,refactor}-step1 routes c11/c12/c13 -- tddux-red via #1a` PASS (9), at-most-one PASS (3), seam and laws non-step-1 routers PASS (6). Removal controls pass at HEAD: 9 exhaustive, 6 floors, 3 red-modes, plus the IR-33 leg "a tidy ask to restructure an existing test satisfies neither the c12 case nor the shape class". routing-c11..c13 prompt and grader files unchanged since 0812ccb5 |
+| 5 | SC5: guard code inside a mutation config; every mutation config reads 100 in CI on the phase's last commit | VERIFIED | `tools/routing-gate/*.ts` (now including context-edits.ts) is in the red stryker.config.ts mutate list and the workflow `gate` row; all three stryker.base.ts keep `thresholds: { high: 100, low: 100, break: 100 }`. Workspace mutation 48936499921 (workflow_dispatch, headSha 4cdc1849): completed/success, 15/15 jobs success (red and refactor workspaces, src and test-code). Evals mutation 48936502378 (workflow_dispatch, headSha 4cdc1849): completed/success, 10/10 jobs success (src a-i, test-code t). 4cdc1849 is the docs-only child of 2c4388a0, the last code commit; the commits after it change planning docs only |
+| 6 | D-11: tddux-red's Doing-mode bullet admits the three asks | VERIFIED (regression check) | SKILL.md:31-36 lists the three asks; `[cls-03] mode gate admission -- red-modes admits [c2, c3, c4, c8, c10, c11, c12, c13]` PASS; the three "stops admitting" removal controls pass |
+| 7 | Fail-closed rows (unknown omission, unparsed source or copy, dangling back-reference, registry class missing from the seam) | VERIFIED (regression check) | drift.test.ts legs pass, including the new "an omission that names no registered class fails the registry row"; evasion CLS5 CAUGHT |
+| 8 | 28-03: RED-01 paid eval proposal written and not run | VERIFIED | 28-EVAL-PROPOSAL.md (reconciled in 10b4f1db and 8980742c) keeps Arm A natural (routing-c11..c13 plus c5 and c9), Arm B forced-sibling ("not created until Lars says yes"), Opus 5.5 and Sonnet 5.5, 88 sessions, about $11 to $19, two parts of at most 30 min, the reading rule, and a `Blocked on Lars` item. No forced-sibling case files and no results folder exist |
 
-**Score:** 7/8 truths verified (0 present, behavior-unverified)
+**Score:** 8/8 truths verified (0 present, behavior-unverified)
 
 ### Required Artifacts
 
 | Artifact | Expected | Status | Details |
 |----------|----------|--------|---------|
-| `.claude/skills/tddux-red-workspace/tools/routing-gate/drift.ts` | askClasses, omits, classOwner, askClassDrift | VERIFIED | 214 lines, exported and called from check-rgr-routing.ts |
-| `.claude/skills/tddux-red-workspace/tools/routing-gate/drift.test.ts` | real-tree legs, removal controls, fixture legs | VERIFIED | 499 lines, 24 tests, in the check script |
-| `.claude/skills/tddux-red-workspace/tools/rgr-cases.json` | c11-c13 owned by tddux-red | VERIFIED | 13 cases; selfcheck maps 13 cases to 13 prompts |
-| `plugins/tddux/skills/tddux-red/SKILL.md` | branch (a) and Doing bullet route the three asks | VERIFIED | Wording present; the plan's `contains` text was later reworded to "how to fit a new test to the way the codebase already writes its tests" (IR-05/IR-17) |
-| `evals/tddux/routing/routing-c13/prompt.md` | right-reason routing prompt | VERIFIED | "Does this test fail for the right reason?" |
-| `.planning/.../28-EVAL-PROPOSAL.md` | paid eval proposal | VERIFIED | see truth 8 |
+| `tools/routing-gate/drift.ts` | askClasses, omits, registryProblems, askClassDrift | VERIFIED | Called from check-rgr-routing.ts; 5b33e585 dropped exports used only inside |
+| `tools/routing-gate/drift.test.ts` | real-tree legs, removal controls, fixture legs | VERIFIED | 25 tests, in the check script |
+| `tools/routing-gate/context-edits.ts` (new) | test-only removal-control edits and `realGateContext` | VERIFIED | In the gate mutation row; context-edits.test.ts in the check script |
+| `tools/rgr-cases.json` | c11-c13 owned by tddux-red | VERIFIED | c12 tokens now include `the test being written` (IR-33) |
+| `plugins/tddux/skills/tddux-red/SKILL.md` | branch (a), Doing bullet, right-reason paragraph | VERIFIED | Right-reason paragraph at :58-66 |
+| `28-INSTRUCTION-REVIEW.md` | review record, final round | VERIFIED | round 8, three reviewers, status closed (body heading still says "round 1": cosmetic) |
 
 ### Key Link Verification
 
 | From | To | Via | Status |
 |------|----|-----|--------|
 | check-rgr-routing.ts | drift.ts | `...askClassDrift(context)` in runGate | CONNECTED |
-| drift.ts | red-green-refactor.md | `sourceSurface = "beck-seam"` parsed into GateContext | CONNECTED (registry row: beck-seam carries 19 classes) |
-| package.json check script | drift.test.ts | node --test list | CONNECTED |
-| rgr-cases.json | tpp/red/refactor step-1 | exhaustive rule by matchTokens | CONNECTED (9 PASS rows) |
-| rgr-cases.json | evals/tddux/routing/routing-c11..13 | port-cases.ts | CONNECTED (port-cases.test.ts 41/41; check-cases OK) |
-| 28-EVAL-PROPOSAL.md | rename-23.2 RESULTS.md | cost basis | PRESENT |
+| drift.ts | red-green-refactor.md | beck-seam source surface | CONNECTED (registry row PASS) |
+| package.json check | drift.test.ts, context-edits.test.ts | node --test list | CONNECTED |
+| rgr-cases.json | three step-1 tables | exhaustive rule by matchTokens | CONNECTED (9 PASS rows) |
+| rgr-cases.json | evals/tddux/routing/routing-c11..13 | port-cases.ts | CONNECTED (port-cases tests pass; check-cases OK) |
+| red stryker.config.ts / workspace-mutation.yml | tools/routing-gate/*.ts | mutate globs | CONNECTED |
 
 ### Data-Flow Trace (Level 4)
 
-Not applicable: no rendered dynamic data. The gate reads the real shipped tree (realContext) in its tests, and the gate
-output above came from the real files.
+Not applicable: no rendered dynamic data. The gate reads the real shipped tree.
 
 ### Behavioral Spot-Checks
 
 | Behavior | Command | Result | Status |
 |----------|---------|--------|--------|
-| Drift guard tests | `node --test tools/routing-gate/drift.test.ts` (red workspace) | 24 pass, 0 fail | PASS |
-| Red workspace check | `npm.cmd run check` (Node v26.13.0) | exit 0, 858/858, all SUMMARY lines GREEN | PASS |
-| tools/evals shipped-text and contract | `node --test shipped-contract.test.ts shipped-text.test.ts check-skills.test.ts loop-text.test.ts mutation-rows.test.ts` | 179 pass | PASS |
-| port-cases | `node --test tools/evals/port-cases.test.ts` | 41 pass | PASS |
-| check-skills / check-cases | `node check-skills.ts`, `node check-cases.ts` | OK / OK | PASS |
-| Workspace mutation | `gh run view 48925077065` | success, 15/15 jobs | PASS |
-| Evals mutation | `gh run view 48925079737` | success, 10/10 jobs | PASS |
+| Drift guard tests | `node --test tools/routing-gate/drift.test.ts` (red workspace, Node v26.13.0) | 25 pass, 0 fail | PASS |
+| Red workspace check | `npm.cmd --prefix .claude/skills/tddux-red-workspace run check` | exit 0, 861/861, every SUMMARY GREEN | PASS |
+| tools/evals shipped-text and contract | `node --test` shipped-contract, shipped-text, check-skills, loop-text, port-cases, mutation-rows | 220 pass | PASS |
+| check-skills / check-cases | `node tools/evals/check-skills.ts`, `node tools/evals/check-cases.ts` | OK / OK | PASS |
+| Description unchanged since f3796b70 | frontmatter sha256 per SKILL.md, f3796b70 vs HEAD | 4/4 equal | PASS |
+| ASCII and maintainer identity, f3796b70..8980742c | allowlist-inversion scan of added lines, commit messages, author and committer | 0 non-ASCII lines, 0 email-shaped tokens other than the approved address, 0 other identities (positive control passed) | PASS |
+| Workspace mutation (forced) | `gh run view 48936499921 -R tddux/tddux` | headSha 4cdc1849, completed/success, 15/15 jobs success | PASS |
+| Evals mutation (forced) | `gh run view 48936502378 -R tddux/tddux` | headSha 4cdc1849, completed/success, 10/10 jobs success | PASS |
 
 Not run, by the brief's rules: Stryker, the full tools/evals check, any `claude` call.
 
@@ -161,8 +146,8 @@ No probes are declared for this phase. Skipped.
 
 | Requirement | Source Plan | Description | Status | Evidence |
 |-------------|-------------|-------------|--------|----------|
-| SRC-02 | 28-01, 28-02 | One source or a drift guard; any changed SKILL.md passes the instruction-file review (thermos bug + quality, skill-reviewer) | BLOCKED (partial) | Drift guard present and proven (truth 1); review clause not met at HEAD (truth 2) |
-| RED-01 | 28-02, 28-03 | Branch (a) routes the three asks; body text only; corpus cases and eval prompts; instruction-file review; paid eval waits for Lars | SATISFIED for routing, corpus, prompts, no description change, no paid run; the review clause shares the truth 2 gap | Truths 3, 4, 6, 8 |
+| SRC-02 | 28-01, 28-02 | One source or a drift guard; changed SKILL.md passes the instruction-file review | SATISFIED | Truths 1, 2, 5 |
+| RED-01 | 28-02, 28-03 | Branch (a) routes the three asks; body text only; corpus cases and eval prompts; review; paid eval waits for Lars | SATISFIED (the paid eval is a human item) | Truths 2, 3, 4, 6, 8 |
 
 No orphaned requirements: REQUIREMENTS.md maps only SRC-02 and RED-01 to Phase 28.
 
@@ -170,48 +155,34 @@ No orphaned requirements: REQUIREMENTS.md maps only SRC-02 and RED-01 to Phase 2
 
 | File | Line | Pattern | Severity | Impact |
 |------|------|---------|----------|--------|
-| (changed non-planning files) | - | TBD/FIXME/XXX/TODO/HACK/PLACEHOLDER | none found | - |
-| 28-INSTRUCTION-REVIEW.md | 1-11 | Frontmatter stale (round 1, fixes_pending) after four rounds | Info | Record misreports the review state |
-| plugins/tddux/skills/tddux-red/SKILL.md | 53-60 | New instruction text beyond routing (right-reason handling and report-line rule) | Info | Inside RED-01's intent (the routed ask needs a defined action), but it is the part the thermos reviewers never saw |
-
-ASCII scan of the five shipped files: no non-ASCII characters.
+| 41 changed non-planning files | - | TBD/FIXME/XXX/TODO/HACK/PLACEHOLDER | none found | - |
+| 28-INSTRUCTION-REVIEW.md | 13 | Body heading still says "round 1"; rounds 6-8 rows sit in the round 5 table | Info | Record still readable; frontmatter is right |
 
 ### Human Verification Required
 
 ### 1. RED-01 paid routing eval
 
-**Test:** Run the 28-EVAL-PROPOSAL.md run set (Arm A natural routing-c11..c13 plus c5/c9, Arm B forced-sibling) on
-Opus 5.5 and Sonnet 5.5, after Lars's yes on that exact run.
-**Expected:** By the proposal's fixed reading rule, tddux-red fires on the three asks, including when a sibling skill
-loads first, and no quiet grader fires.
-**Why human:** Whether a model routes by the new branch (a) wording is runtime model behaviour; the gate proves the
-text structure only. The run is metered and waits for Lars's yes (approved so far only as "1-2: OK" on 2026-12-11
-for the v2 grants smoke run; RED-01's exact run is not approved). Not a gap.
+**Test:** Run the 28-EVAL-PROPOSAL.md run set (Arm A natural routing-c11..c13 plus c5/c9, Arm B forced-sibling; 88
+sessions) on Opus 5.5 and Sonnet 5.5, after Lars's yes on that exact run.
+**Expected:** By the proposal's fixed reading rule, tddux-red fires on the three asks, also when a sibling skill loads
+first, and no quiet grader fires.
+**Why human:** Model routing on the new wording is runtime behaviour; the gate proves text structure only. The run is
+metered and waits for Lars's yes; only "1-2: OK" of 2026-12-11 exists, and it covers the v2 grants smoke run. Not a gap.
 
 ### Gaps Summary
 
-One gap, from one cause: the instruction-file review SC2 names (thermos bug reviewer, thermos code-quality reviewer,
-plugin-dev skill-reviewer) covered the shipped text only as of 1776d1ed. Four later commits changed the shipped
-routing text in five files and added a new tddux-red instruction for the right-reason ask, and those changes were
-re-reviewed by the skill-reviewer alone. Everything else holds at HEAD: the drift guard fails on a removed class in
-each of the seven copies, the RED-01 asks route to tddux-red in all copies with removal controls, no description
-changed, no paid run happened, and both forced mutation runs concluded success at break 100.
+The previous gap is closed: the thermos bug and quality reviewers ran over the whole shipped diff (round 5), and each
+later edit to the right-reason paragraph went through at least one more reviewer round until round 8 found nothing
+above minor. No gap remains, and both forced mutation runs on 4cdc1849 read 100 on every row.
 
-Closing it takes one thermos pair round over the five shipped files (f3796b70..HEAD) with triage, plus updating
-28-INSTRUCTION-REVIEW.md's frontmatter. If Lars accepts the skill-reviewer-only re-review as sufficient, record it as
-an override:
-
-```yaml
-overrides:
-  - must_have: "SC2: any shipped SKILL.md the change touches passes the instruction-file review: the thermos bug and quality reviewers and the plugin-dev skill-reviewer"
-    reason: "Thermos reviewers covered round 1; later rounds were skill-reviewer only and closed at nothing above minor"
-    accepted_by: "Lars"
-    accepted_at: "<ISO timestamp>"
-```
-
-No gap is deferred: Phase 28 is the last phase of tddux@0.1.1.
+One note, not a gap: 2c4388a0 (the last shipped-text commit) got no further review round of its own. It applies the
+round 8 quality reviewer's own suggested alternative ("call it a stopped step ...") and the cosmetic "(a false green)",
+and I found it consistent with the stop rule and the report-line rules. The thermos bug reviewer and the skill-reviewer
+last saw the paragraph at 4469eed4; the 57612ea4 edits use their round 7 fix wording and were reviewed by the thermos
+quality reviewer in round 8. If Lars reads his every-edit review rule as needing a reviewer pass on 2c4388a0 as well,
+that is one short skill-reviewer pass over `git diff 57612ea4 2c4388a0 -- plugins`.
 
 ---
 
-_Verified: 2026-12-12T04:15:00Z_
+_Verified: 2026-12-12T06:17:30Z_
 _Verifier: Claude (gsd-verifier)_

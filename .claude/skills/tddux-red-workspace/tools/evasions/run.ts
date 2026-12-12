@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { countOf, type Evasion, type Mutation, parseEvasions, refusal } from "./shape.ts";
+import { type CheckedEvasion, countOf, type Evasion, type Mutation, parseEvasions, refusal } from "./shape.ts";
 
 const gatePath = join(import.meta.dirname, "..", "check-rgr-routing.ts");
 
@@ -86,6 +86,71 @@ function tallyOf(caught: number, opens: number, ceilings: number): string {
   return `${caught} CAUGHT, ${opens} OPEN, ${ceilings} unclosable CEILING`;
 }
 
+type OutcomeKind = "caught" | "open" | "ceiling" | "green" | "failure";
+
+interface Outcome {
+  readonly kind: OutcomeKind;
+  readonly lines: readonly string[];
+}
+
+function failOutcome(lines: readonly string[]): Outcome {
+  return { kind: "failure", lines };
+}
+
+function judgeEntry(ev: CheckedEvasion, result: GateRun): Outcome {
+  const failLines = failLinesOf(result.out);
+
+  if (ev.verdict === "caught") {
+    // RULE 3 -- require the expected NAMED label, not merely a red gate.
+    if (result.code !== 0 && failLines.some((l) => l.includes(ev.expect))) {
+      return { kind: "caught", lines: [`  [CAUGHT  ] ${ev.id} (${ev.tracker}) -- ${ev.expect}`] };
+    }
+
+    return failOutcome([
+      `  [EVADED  ] ${ev.id} (${ev.tracker}) -- gate exit ${result.code}, expected a FAIL line containing "${ev.expect}"${result.code !== 0 ? ` (gate WAS red, but on other checks: ${failLines.length} failure(s))` : ""}`,
+      `             claim defeated: ${ev.claim}`,
+      `             ${ev.what}`,
+    ]);
+  }
+
+  // RULES 6 + 8 -- a non-caught entry is an honest record of a hole, not a pass, and its KIND is reported: a ceiling
+  // really does evade by design, an open entry is work not yet done. If the gate now catches it, the record is stale
+  // and the entry is a failure, no longer a hole.
+  if (result.code !== 0) {
+    return failOutcome([
+      `  [VERDICT ] ${ev.id} (${ev.tracker}) -- recorded ${ev.verdict}, measured caught: the gate now catches this entry; record it as caught with its FAIL label`,
+      ...failLines.map((line) => `             ${line.trim()}`),
+    ]);
+  }
+
+  const unclosable = ev.verdict === "ceiling";
+  const note = unclosable ? " (EVADES, unclosable by construction)" : " (EVADES -- OPEN WORK, not by design)";
+
+  return {
+    kind: ev.verdict,
+    lines: [`  [${unclosable ? "CEILING " : "OPEN    "}] ${ev.id} (${ev.tracker}) -- gate exit ${result.code}${note}`, `             ${ev.ceiling}`],
+  };
+}
+
+function judgeStayGreen(ev: Mutation, result: GateRun): Outcome {
+  if (result.code === 0) {
+    return { kind: "green", lines: [`  [GREEN   ] ${ev.id} -- gate stays at exit 0`] };
+  }
+
+  return failOutcome([`  [FALSE + ] ${ev.id} -- gate exit ${result.code}; ${ev.what}`, ...failLinesOf(result.out).map((line) => `             ${line.trim()}`)]);
+}
+
+function visitOutcomes<TEntry extends Mutation>(applied: Applied, entry: TEntry, label: string, judge: (entry: TEntry, result: GateRun) => Outcome): readonly Outcome[] {
+  // RULE 1 -- a non-applying anchor is a BAD TEST, never a pass.
+  if (!applied.landed) {
+    return [failOutcome([`  [BAD TEST] ${label} -- anchor did not match ${entry.file}; this entry proves NOTHING until its anchor is repaired`])];
+  }
+
+  const restore = applied.restored ? [] : [failOutcome([`  [RESTORE ] ${entry.id} -- FILE NOT RESTORED, investigate immediately`])];
+
+  return [judge(entry, applied.result), ...restore];
+}
+
 export interface RunOptions {
   readonly entries: readonly Evasion[];
   readonly stayGreen: readonly Mutation[];
@@ -130,85 +195,18 @@ export function runEvasions(options: RunOptions): RunOutcome {
 
   print("  baseline gate: exit 0 (verified before any mutation)\n");
 
-  let failures = 0;
-  let caught = 0;
-  let ceilings = 0;
-  let opens = 0;
+  // Each visit prints its lines as soon as it is judged, so a long run shows progress.
+  const visit = <TEntry extends Mutation>(entry: TEntry, label: string, judge: (entry: TEntry, result: GateRun) => Outcome): readonly Outcome[] => {
+    const outcomes = visitOutcomes(applyMutation(copyRoot, entry, runGate), entry, label, judge);
 
-  entries.filter((ev) => visits(ev.id)).forEach((ev) => {
-    const applied = applyMutation(copyRoot, ev, runGate);
+    outcomes.forEach((outcome) => outcome.lines.forEach((line) => print(line)));
 
-    if (!applied.landed) {
-      print(`  [BAD TEST] ${ev.id} (${ev.tracker}) -- anchor did not match ${ev.file}; this entry proves NOTHING until its anchor is repaired`);
-      failures++;
-
-      return;
-    }
-
-    const { result, restored } = applied;
-    const failLines = failLinesOf(result.out);
-
-    if (ev.verdict !== "caught") {
-      // RULES 6 + 8 -- a non-caught entry is an honest record of a hole, not a pass, and its KIND is
-      // reported: a ceiling really does evade by design, an open entry is work not yet done. If the
-      // gate now catches it, the record is stale and the entry fails.
-      const unclosable = ev.verdict === "ceiling";
-
-      if (unclosable) {
-        ceilings++;
-      } else {
-        opens++;
-      }
-
-      if (result.code === 0) {
-        const note = unclosable ? " (EVADES, unclosable by construction)" : " (EVADES -- OPEN WORK, not by design)";
-        print(`  [${unclosable ? "CEILING " : "OPEN    "}] ${ev.id} (${ev.tracker}) -- gate exit ${result.code}${note}`);
-        print(`             ${ev.ceiling}`);
-      } else {
-        failures++;
-        print(`  [VERDICT ] ${ev.id} (${ev.tracker}) -- recorded ${ev.verdict}, measured caught: the gate now catches this entry; record it as caught with its FAIL label`);
-        failLines.forEach((line) => print(`             ${line.trim()}`));
-      }
-    } else if (result.code !== 0 && failLines.some((l) => l.includes(ev.expect))) {
-      // RULE 3 -- require the expected NAMED label, not merely a red gate.
-      caught++;
-      print(`  [CAUGHT  ] ${ev.id} (${ev.tracker}) -- ${ev.expect}`);
-    } else {
-      failures++;
-      print(`  [EVADED  ] ${ev.id} (${ev.tracker}) -- gate exit ${result.code}, expected a FAIL line containing "${ev.expect}"${result.code !== 0 ? ` (gate WAS red, but on other checks: ${failLines.length} failure(s))` : ""}`);
-      print(`             claim defeated: ${ev.claim}`);
-      print(`             ${ev.what}`);
-    }
-
-    if (!restored) {
-      print(`  [RESTORE ] ${ev.id} -- FILE NOT RESTORED, investigate immediately`);
-      failures++;
-    }
-  });
-
-  options.stayGreen.filter((ev) => visits(ev.id)).forEach((ev) => {
-    const applied = applyMutation(copyRoot, ev, runGate);
-
-    if (!applied.landed) {
-      print(`  [BAD TEST] ${ev.id} -- anchor did not match ${ev.file}; this entry proves NOTHING until its anchor is repaired`);
-      failures++;
-
-      return;
-    }
-
-    if (applied.result.code === 0) {
-      print(`  [GREEN   ] ${ev.id} -- gate stays at exit 0`);
-    } else {
-      failures++;
-      print(`  [FALSE + ] ${ev.id} -- gate exit ${applied.result.code}; ${ev.what}`);
-      failLinesOf(applied.result.out).forEach((line) => print(`             ${line.trim()}`));
-    }
-
-    if (!applied.restored) {
-      print(`  [RESTORE ] ${ev.id} -- FILE NOT RESTORED, investigate immediately`);
-      failures++;
-    }
-  });
+    return outcomes;
+  };
+  const visited = [
+    ...entries.filter((ev) => visits(ev.id)).flatMap((ev) => visit(ev, `${ev.id} (${ev.tracker})`, judgeEntry)),
+    ...options.stayGreen.filter((ev) => visits(ev.id)).flatMap((ev) => visit(ev, ev.id, judgeStayGreen)),
+  ];
 
   // The tree must be exactly as we found it.
   const final = runGate();
@@ -216,14 +214,15 @@ export function runEvasions(options: RunOptions): RunOutcome {
   print("");
   print(`  final gate after all restores: exit ${final.code}`);
 
-  if (final.code !== 0) {
-    print("  [ERROR   ] the gate is not GREEN after restores -- a mutation leaked");
-    failures++;
-  }
+  const leaked = final.code === 0 ? [] : [failOutcome(["  [ERROR   ] the gate is not GREEN after restores -- a mutation leaked"])];
 
+  leaked.forEach((outcome) => outcome.lines.forEach((line) => print(line)));
   print("");
 
-  const tally = tallyOf(caught, opens, ceilings);
+  const outcomes = [...visited, ...leaked];
+  const countKind = (kind: OutcomeKind): number => outcomes.filter((outcome) => outcome.kind === kind).length;
+  const failures = countKind("failure");
+  const tally = tallyOf(countKind("caught"), countKind("open"), countKind("ceiling"));
 
   if (failures === 0) {
     // GREEN means "nothing unaccounted", NOT "nothing left to do" -- the OPEN count is the backlog and

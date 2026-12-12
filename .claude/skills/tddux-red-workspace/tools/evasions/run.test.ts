@@ -267,7 +267,7 @@ test('rule 7: the summary counts several malformed entries', (t) => {
 });
 
 [openX2, ceilingX3].forEach((entry) => {
-  test(`rule 8: a ${entry.verdict} entry that the gate now catches fails as VERDICT with its FAIL lines`, (t) => {
+  test(`rule 8: a ${entry.verdict} entry that the gate now catches fails as VERDICT with its FAIL lines, counted as a failure only`, (t) => {
     const root = copyRoot(t);
     const { outcome, lines } = drive({
       entries: [entry],
@@ -279,11 +279,7 @@ test('rule 7: the summary counts several malformed entries', (t) => {
     assert.deepEqual(
       [outcome, lines.slice(4, 7)],
       [
-        {
-          exitCode: 1,
-          failures: 1,
-          tally: entry.verdict === 'open' ? '0 CAUGHT, 1 OPEN, 0 unclosable CEILING' : '0 CAUGHT, 0 OPEN, 1 unclosable CEILING',
-        },
+        { exitCode: 1, failures: 1, tally: '0 CAUGHT, 0 OPEN, 0 unclosable CEILING' },
         [
           `  [VERDICT ] ${entry.id} (${entry.tracker}) -- recorded ${entry.verdict}, measured caught: the gate now catches this entry; record it as caught with its FAIL label`,
           '             [FAIL] first',

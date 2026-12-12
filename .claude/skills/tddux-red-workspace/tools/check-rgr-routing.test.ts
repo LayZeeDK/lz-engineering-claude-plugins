@@ -37,7 +37,7 @@ test('replacing the structure ask with another ask on every surface that carries
       .filter((line) => line.startsWith('  [FAIL]')),
     [
       ...['refactor-step1', 'red-step1', 'tpp-step1'].map(
-        (table) => `  [FAIL] [cls-01] exhaustive -- ${table} routes c12 -- no branch on this surface routes it to tddux-red; tokens [how to structure | arrange-act-assert]`,
+        (table) => `  [FAIL] [cls-01] exhaustive -- ${table} routes c12 -- no branch on this surface routes it to tddux-red; tokens [how to structure | arrange-act-assert | the test being written]`,
       ),
       ...['laws-classify', 'beck-seam'].map(
         (surfaceId) =>
@@ -45,6 +45,20 @@ test('replacing the structure ask with another ask on every surface that carries
       ),
       "  [FAIL] [cls-03] mode gate admission -- red-modes admits tddux-red's own cases and delegates -- coach clause does not admit [c12], which tddux-red OWNS -- the gate runs before step 1, so an ask it excludes never reaches the routing branches",
       '  [FAIL] [cls-05] ask-class registry -- beck-seam carries every registered class -- beck-seam lacks [shape]',
+    ],
+  );
+});
+
+test('dropping only "being written" from the tpp step-1 table turns the gate red there', () => {
+  const context = editSurface(realGateContext(), 'tpp-step1', /\s+being\s+written(?=\s+\(arrange-act-assert)/, '');
+
+  assert.deepEqual(
+    runGate(context)
+      .map(formatLine)
+      .filter((line) => line.startsWith('  [FAIL]')),
+    [
+      '  [FAIL] [cls-01] exhaustive -- tpp-step1 routes c12 -- no branch on this surface routes it to tddux-red; tokens [how to structure | arrange-act-assert | the test being written]',
+      '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- plugins/tddux/skills/tddux-tpp/SKILL.md: MISSING shape (beck-seam #s3 -> tddux-red)',
     ],
   );
 });

@@ -107,8 +107,8 @@
       "expectedOwner": "tddux-red",
       "expectedSecondHop": null,
       "defectRef": "milestone tddux@0.1.0 review B finding 1: branch (a) did not route asks the tddux-red description promises",
-      "matchTokens": ["how to structure", "arrange-act-assert"],
-      "rationale": "The test-shape ask, quoted verbatim in requirement RED-01. How a test is shaped is decided while writing it, so it is the red step; this case fails the gate if a step-1 table, the seam, the laws paragraph or tddux-red's doing bullet loses the ask. It binds on the branch's wording of the ask, \"how to structure\", together with the structure vocabulary \"arrange-act-assert\": the request's own words \"structure this test\" are a substring of the tidy ask \"restructure this test\", and the gloss word alone would let the ask go while the gloss stays."
+      "matchTokens": ["how to structure", "arrange-act-assert", "the test being written"],
+      "rationale": "The test-shape ask, quoted verbatim in requirement RED-01. How a test is shaped is decided while writing it, so it is the red step; this case fails the gate if a step-1 table, the seam, the laws paragraph or tddux-red's doing bullet loses the ask. It binds on the branch's wording of the ask, \"how to structure\", together with the structure vocabulary \"arrange-act-assert\": the request's own words \"structure this test\" are a substring of the tidy ask \"restructure this test\", and the gloss word alone would let the ask go while the gloss stays. \"the test being written\" keeps the ask to the new test: without it, an ask to convert existing tests to given-when-then reads as this case, though restructuring an existing test is the refactor step's."
     },
     {
       "id": "c13",

@@ -6,14 +6,9 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { isMain } from "../../../../tools/evals/is-main.ts";
-import { isDir, markdownFiles } from "./lib/catalog-walk.ts";
-
-const here = import.meta.dirname;
-// tools -> tddux-refactor-workspace -> skills -> .claude -> repo root
-const repoRoot = path.resolve(here, "..", "..", "..", "..");
-const skillDir = path.join(repoRoot, "plugins", "tddux", "skills", "tddux-refactor");
-const skillMd = path.join(skillDir, "SKILL.md");
-const references = path.join(skillDir, "references");
+import { catalogFolders, isDir, markdownFiles, referencesDir } from "./lib/catalog-walk.ts";
+import { printReport } from "./lib/leaf-catalog.ts";
+import { type ReportLine, type ReportRow, row, text } from "./lib/report.ts";
 
 const descCap = 1536;
 const lineCap = 500;
@@ -71,123 +66,135 @@ export const parseFrontmatter = (text: string): Frontmatter => {
 // The offset of the first byte above 0x7f in a file, or -1 when every byte is ASCII.
 export const scanNonAscii = (p: string): number => fs.readFileSync(p).findIndex((byte) => byte > 0x7f);
 
-function run(): number {
-  let failures = 0;
+// The frontmatter rows: name, description present, and dual-mode by omission.
+const frontmatterRows = (fm: Frontmatter, description: string): ReportRow[] => {
+  const dualMode = !fm.keys.includes("disable-model-invocation") && !fm.keys.includes("user-invocable");
 
-  const report = (ok: boolean, label: string, detail: string): void => {
-    if (!ok) {
-      failures++;
-    }
+  return [
+    row(fm.name === "tddux-refactor", "SC1 name === tddux-refactor", fm.name === "tddux-refactor" ? "" : `got ${JSON.stringify(fm.name)}`),
+    row(description.length > 0, "SC1 description present and non-empty", description.length > 0 ? "" : "empty/absent"),
+    row(
+      dualMode,
+      "SC1 dual-mode by omission (disable-model-invocation + user-invocable ABSENT)",
+      dualMode ? "" : `keys: ${fm.keys.join(", ")}`,
+    ),
+  ];
+};
 
-    console.log(`  [${ok ? "PASS" : "FAIL"}] ${label}${detail ? " -- " + detail : ""}`);
-  };
-
-  console.log("tddux-refactor Wave-0 scaffold check");
-  console.log(`  skill dir: ${path.relative(repoRoot, skillDir)}`);
-  console.log("");
-
-  // Check 1: SKILL.md exists.
-  const skillExists = fs.existsSync(skillMd) && fs.statSync(skillMd).isFile();
-  report(skillExists, "SC1 SKILL.md exists", skillExists ? "" : "not found");
-
-  if (!skillExists) {
-    console.log("");
-    console.log("SUMMARY: 1 or more checks FAILED (SKILL.md absent -- expected RED before scaffold)");
-
-    return 1;
-  }
-
-  const skillText = fs.readFileSync(skillMd, "utf8");
-  const fm = parseFrontmatter(skillText);
-
-  // Check 2: frontmatter name/description + dual-mode-by-omission.
-  const nameOk = fm.name === "tddux-refactor";
-  const description = fm.description ?? "";
-  const descPresent = description.length > 0;
-  const dmiAbsent = !fm.keys.includes("disable-model-invocation");
-  const uiAbsent = !fm.keys.includes("user-invocable");
-  report(nameOk, "SC1 name === tddux-refactor", nameOk ? "" : `got ${JSON.stringify(fm.name)}`);
-  report(descPresent, "SC1 description present and non-empty", descPresent ? "" : "empty/absent");
-  report(
-    dmiAbsent && uiAbsent,
-    "SC1 dual-mode by omission (disable-model-invocation + user-invocable ABSENT)",
-    dmiAbsent && uiAbsent ? "" : `keys: ${fm.keys.join(", ")}`
-  );
-
-  // Check 3: the description, which is the skill listing text, within cap.
-  const descLen = description.length;
-  report(descLen <= descCap, "SC3 description length <= 1536", `${descLen} chars`);
-
-  // Check 4: line count under cap.
-  const lineCount = skillText.split(/\r?\n/).length;
-  report(lineCount < lineCap, "SC2 SKILL.md line count < 500", `${lineCount} lines (target ~90-150)`);
-
-  // Check 5: SKILL.md links its references. The first scaffold had exactly 5 pointers; the finished skill has more
-  // (each new catalog adds one), so assert a lower bound rather than an exact count -- Check 6 (all resolve) +
-  // Check 7 (subdirs exist) cover integrity.
+// SKILL.md links its references. The first scaffold had exactly 5 pointers; the finished skill has more (each new
+// catalog adds one), so the count has a lower bound, and every pointer must resolve relative to the skill folder.
+const pointerRows = (skillText: string, skillDir: string): ReportRow[] => {
   const pointerFloor = 5;
-  const pointerRe = /\]\((references\/[^)]+)\)/g;
-  const pointerList = [...new Set([...skillText.matchAll(pointerRe)].map((pm) => String(pm[1])))];
-  report(
-    pointerList.length >= pointerFloor,
-    `SC2 at least ${pointerFloor} distinct references/ pointers`,
-    `${pointerList.length} found`
-  );
-
-  // Check 6: every pointer resolves on disk (relative to skillDir).
+  const pointerList = [...new Set([...skillText.matchAll(/\]\((references\/[^)]+)\)/g)].flatMap(([, rel]) => (rel === undefined ? [] : [rel])))];
   const unresolved = pointerList.filter((rel) => !fs.existsSync(path.join(skillDir, rel)));
-  report(
-    unresolved.length === 0,
-    "SC2 every references/ pointer resolves on disk",
-    unresolved.length === 0 ? `${pointerList.length} resolved` : `missing: ${unresolved.join(", ")}`
-  );
 
-  // Check 7: both catalog subdirs exist.
-  const fowlerDir = isDir(path.join(references, "refactorings-catalog"));
-  const kerievskyDir = isDir(path.join(references, "pattern-refactorings-catalog"));
-  report(
+  return [
+    row(pointerList.length >= pointerFloor, `SC2 at least ${String(pointerFloor)} distinct references/ pointers`, `${String(pointerList.length)} found`),
+    row(
+      unresolved.length === 0,
+      "SC2 every references/ pointer resolves on disk",
+      unresolved.length === 0 ? `${String(pointerList.length)} resolved` : `missing: ${unresolved.join(", ")}`,
+    ),
+  ];
+};
+
+const catalogRow = (references: string): ReportRow => {
+  const fowlerDir = isDir(path.join(references, catalogFolders.refactorings));
+  const kerievskyDir = isDir(path.join(references, catalogFolders.patternRefactorings));
+
+  return row(
     fowlerDir && kerievskyDir,
-    "SC4 catalog subdirs exist (references/refactorings-catalog + references/pattern-refactorings-catalog)",
-    fowlerDir && kerievskyDir ? "" : `fowler=${fowlerDir} kerievsky=${kerievskyDir}`
+    `SC4 catalog subdirs exist (references/${catalogFolders.refactorings} + references/${catalogFolders.patternRefactorings})`,
+    fowlerDir && kerievskyDir ? "" : `fowler=${String(fowlerDir)} kerievsky=${String(kerievskyDir)}`,
   );
+};
 
-  // Check 8: description carries should-be-used + Do-not-use near-miss + tddux-tpp seam.
+// The description carries should-be-used, the Do-not-use near miss, and the tddux-tpp seam.
+const phraseRow = (description: string): ReportRow => {
   const descLc = description.toLowerCase();
   const hasShouldBeUsed = descLc.includes("should be used");
   const hasDoNotUse = descLc.includes("do not use");
   const hasSeam = descLc.includes("tddux-tpp");
-  report(
+
+  return row(
     hasShouldBeUsed && hasDoNotUse && hasSeam,
     "SC3 description has should-be-used + Do-not-use + tddux-tpp seam",
-    `should-be-used=${hasShouldBeUsed} do-not-use=${hasDoNotUse} tddux-tpp=${hasSeam}`
+    `should-be-used=${String(hasShouldBeUsed)} do-not-use=${String(hasDoNotUse)} tddux-tpp=${String(hasSeam)}`,
   );
+};
 
-  // Check 9: ASCII-only across SKILL.md and every references/*.md.
+// ASCII-only across SKILL.md and every references/*.md.
+const asciiRow = (repoRoot: string, skillMd: string, references: string): ReportRow => {
   const asciiTargets = [skillMd, ...markdownFiles(references)];
   const nonAscii = asciiTargets.flatMap((f) => {
     const at = scanNonAscii(f);
 
-    return at === -1 ? [] : [`${path.relative(repoRoot, f)}@byte${at}`];
+    return at === -1 ? [] : [`${path.relative(repoRoot, f)}@byte${String(at)}`];
   });
-  report(
+
+  return row(
     nonAscii.length === 0,
     "ASCII-only (SKILL.md + references/*.md)",
-    nonAscii.length === 0 ? `${asciiTargets.length} files clean` : nonAscii.join(", ")
+    nonAscii.length === 0 ? `${String(asciiTargets.length)} files clean` : nonAscii.join(", "),
   );
+};
 
-  console.log("");
+export interface ScaffoldResult {
+  // Every line printed before the SUMMARY line, in order.
+  readonly lines: readonly ReportLine[];
+  // Whether SKILL.md exists; without it only its own row is checked.
+  readonly skillFound: boolean;
+}
 
-  if (failures === 0) {
-    console.log("SUMMARY: all checks PASSED -- scaffold is GREEN (SC1-SC4)");
+// Reads the skill under repoRoot and returns every line the checker prints before its SUMMARY line.
+export function verifyScaffold(repoRoot: string): ScaffoldResult {
+  const references = referencesDir(repoRoot);
+  const skillDir = path.dirname(references);
+  const skillMd = path.join(skillDir, "SKILL.md");
+  const skillFound = fs.existsSync(skillMd) && fs.statSync(skillMd).isFile();
+  const header = [text("tddux-refactor Wave-0 scaffold check"), text(`  skill dir: ${path.relative(repoRoot, skillDir)}`), text("")];
 
-    return 0;
+  if (!skillFound) {
+    return { lines: [...header, row(false, "SC1 SKILL.md exists", "not found"), text("")], skillFound };
   }
 
-  console.log(`SUMMARY: ${failures} check(s) FAILED -- scaffold incomplete`);
+  const skillText = fs.readFileSync(skillMd, "utf8");
+  const fm = parseFrontmatter(skillText);
+  const description = fm.description ?? "";
+  const lineCount = skillText.split(/\r?\n/).length;
 
-  return 1;
+  return {
+    lines: [
+      ...header,
+      row(true, "SC1 SKILL.md exists", ""),
+      ...frontmatterRows(fm, description),
+      // The description is the skill listing text.
+      row(description.length <= descCap, "SC3 description length <= 1536", `${String(description.length)} chars`),
+      row(lineCount < lineCap, "SC2 SKILL.md line count < 500", `${String(lineCount)} lines (target ~90-150)`),
+      ...pointerRows(skillText, skillDir),
+      catalogRow(references),
+      phraseRow(description),
+      asciiRow(repoRoot, skillMd, references),
+      text(""),
+    ],
+    skillFound,
+  };
+}
+
+export function summaryLine(skillFound: boolean, failures: number): string {
+  if (!skillFound) {
+    return "SUMMARY: 1 or more checks FAILED (SKILL.md absent -- expected RED before scaffold)";
+  }
+
+  if (failures === 0) {
+    return "SUMMARY: all checks PASSED -- scaffold is GREEN (SC1-SC4)";
+  }
+
+  return `SUMMARY: ${String(failures)} check(s) FAILED -- scaffold incomplete`;
 }
 
 if (isMain(import.meta.main, import.meta.filename)) {
-  process.exitCode = run();
+  const { lines, skillFound } = verifyScaffold(path.resolve(import.meta.dirname, "..", "..", "..", ".."));
+
+  process.exitCode = printReport(lines, (failures) => summaryLine(skillFound, failures), console.log);
 }

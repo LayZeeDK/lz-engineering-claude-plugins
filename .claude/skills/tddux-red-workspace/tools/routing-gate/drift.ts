@@ -52,6 +52,18 @@ export const omits: ReadonlyMap<string, readonly string[]> = new Map<string, rea
   ["laws-classify", ["test-file-code", "no-tests"]],
 ]);
 
+// What the registry may not hold: a blank or repeated id, a class with no usable token, or an omission of a class it
+// does not register.
+export function registryProblems(classes: readonly AskClass[], omissions: ReadonlyMap<string, readonly string[]>): string[] {
+  const ids = classes.map(({ id }) => id);
+
+  return [
+    ...ids.filter((id, i) => id === "" || ids.indexOf(id) !== i).map((id) => `blank or repeated id "${id}"`),
+    ...classes.filter(({ matchTokens }) => matchTokens.length === 0 || matchTokens.some((t) => t.trim() === "")).map(({ id }) => `"${id}" has a blank token or none`),
+    ...[...omissions].flatMap(([surfaceId, omitted]) => omitted.filter((id) => !ids.includes(id)).map((id) => `${surfaceId} omits "${id}", which is not a registered class`)),
+  ];
+}
+
 export interface ClassOwner {
   readonly branchId: string;
   // The skills the class routes to, in order, joined with ">"; "" when the sentence routes nowhere.
@@ -160,8 +172,8 @@ function readSource(context: GateContext): SourceRead {
 
 // Each check that cannot run is a FAIL row with its reason, never a skip: no source to compare with, no declared
 // omission list, or a copy that does not parse.
-function copyRow(context: GateContext, source: SourceRead, surface: RoutingSurface): ReportLine {
-  const omitted = omits.get(surface.id);
+function copyRow(context: GateContext, source: SourceRead, surface: RoutingSurface, omissions: ReadonlyMap<string, readonly string[]>): ReportLine {
+  const omitted = omissions.get(surface.id);
   const parsed = parsedOf(context, surface);
   const fail = (why: string): ReportLine => row(false, label(surface.id), `${surface.file}: ${why}`);
 
@@ -187,28 +199,27 @@ const registryLabel = `[cls-05] ask-class registry -- ${sourceSurface} carries e
 
 // A class that leaves the seam and every copy in one edit drifts nowhere, so the seam itself must carry every
 // registered class.
-function registryRow(source: SourceRead): ReportLine {
+function registryRow(source: SourceRead, omissions: ReadonlyMap<string, readonly string[]>): ReportLine {
   if (!source.ok) {
     return row(false, registryLabel, source.why);
   }
 
   const lacking = askClasses.filter(({ id }) => !source.map.has(id)).map(({ id }) => id);
+  const problems = [...(lacking.length === 0 ? [] : [`${sourceSurface} lacks [${lacking.join(", ")}]`]), ...registryProblems(askClasses, omissions)];
 
-  return lacking.length === 0
-    ? row(true, registryLabel, `${String(askClasses.length)} classes`)
-    : row(false, registryLabel, `${sourceSurface} lacks [${lacking.join(", ")}]`);
+  return problems.length === 0 ? row(true, registryLabel, `${String(askClasses.length)} classes`) : row(false, registryLabel, problems.join("; "));
 }
 
-export function askClassDrift(context: GateContext): ReportLine[] {
+export function askClassDrift(context: GateContext, omissions: ReadonlyMap<string, readonly string[]> = omits): ReportLine[] {
   const source = readSource(context);
   const copies = context.routerSurfaces.filter((surface) => surface.id !== sourceSurface);
-  const undeclared = [...omits.keys()].filter((id) => !copies.some((surface) => surface.id === id));
+  const undeclared = [...omissions.keys()].filter((id) => !copies.some((surface) => surface.id === id));
 
   return [
     text(`${prefix} each copy carries the seam's ask classes, minus its declared omissions`),
-    ...copies.map((surface) => copyRow(context, source, surface)),
+    ...copies.map((surface) => copyRow(context, source, surface, omissions)),
     ...undeclared.map((id) => row(false, label(id), `the omission list for ${id} names no router copy this gate declares`)),
-    registryRow(source),
+    registryRow(source, omissions),
     text(""),
   ];
 }

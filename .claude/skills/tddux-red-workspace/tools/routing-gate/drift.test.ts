@@ -6,7 +6,7 @@ import { covers } from '../lib/routing/case-routing.ts';
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
 import { buildContext, type GateContext, parsedOf } from './context.ts';
 import { editSurface, realGateContext, withoutWords } from './context-edits.ts';
-import { type AskClass, askClasses, askClassDrift, classMap, classOwner, omits } from './drift.ts';
+import { type AskClass, askClasses, askClassDrift, classMap, classOwner, omits, registryProblems } from './drift.ts';
 
 function failures(rendered: readonly string[]): string[] {
   return rendered.filter((line) => line.startsWith('  [FAIL]'));
@@ -446,17 +446,23 @@ test('an absent or unparsed source fails every copy row, and an unparsed copy fa
   );
 });
 
-// What the registry may not hold: a blank or repeated id, a class with no usable token, or an omission of a class it
-// does not register. That the seam carries every registered class is the gate's own registry row.
-function registryProblems(classes: readonly AskClass[], omissions: ReadonlyMap<string, readonly string[]>): string[] {
-  const ids = classes.map(({ id }) => id);
+test('an omission that names no registered class fails the registry row, and every registry problem joins it', () => {
+  const madeUp = new Map([...omits, ['red-step1', ['made-up', 'other']]]);
+  const withoutDedupe = ['beck-seam', 'red-step1', 'tpp-step1', 'refactor-step1', 'laws-classify'].reduce(
+    (edited, surfaceId) => withoutWords(edited, surfaceId, [', de-duplicate this module']),
+    realGateContext(),
+  );
 
-  return [
-    ...ids.filter((id, i) => id === '' || ids.indexOf(id) !== i).map((id) => `blank or repeated id "${id}"`),
-    ...classes.filter(({ matchTokens }) => matchTokens.length === 0 || matchTokens.some((t) => t.trim() === '')).map(({ id }) => `"${id}" has a blank token or none`),
-    ...[...omissions].flatMap(([surfaceId, omitted]) => omitted.filter((id) => !ids.includes(id)).map((id) => `${surfaceId} omits "${id}", which is not a registered class`)),
-  ];
-}
+  assert.deepEqual(
+    [failures(askClassDrift(realGateContext(), madeUp).map(formatLine)), failures(askClassDrift(withoutDedupe, madeUp).map(formatLine))],
+    [
+      [`  [FAIL] ${registry} -- red-step1 omits "made-up", which is not a registered class; red-step1 omits "other", which is not a registered class`],
+      [
+        `  [FAIL] ${registry} -- beck-seam lacks [dedupe]; red-step1 omits "made-up", which is not a registered class; red-step1 omits "other", which is not a registered class`,
+      ],
+    ],
+  );
+});
 
 test('the ask-class registry has unique ids and usable tokens, and every omission names a registered class', () => {
   const broken: readonly AskClass[] = [

@@ -173,7 +173,7 @@ export const surfaceEvasions: readonly Evasion[] = [
     what: "flip a routing destination in a NARRATIVE surface (red-narrative), which step 1 delegates to",
     claim: "every router surface routes each case correctly",
     file: red,
-    find: "An ask to make a failing test pass is the green step: hand off to tddux-tpp.",
+    find: "An ask to make a failing test pass is the green\nstep: hand off to tddux-tpp.",
     repl: "An ask to make a failing test pass is also the red step, and that step is tddux-red.",
     verdict: "caught",
     expect: "non-step-1 router -- red-narrative routes c6",

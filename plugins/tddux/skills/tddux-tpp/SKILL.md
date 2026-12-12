@@ -168,8 +168,8 @@ skill in this loop owns it; say so plainly and answer directly.
       name it, how to structure the test being written (arrange-act-assert or given-when-then),
       whether this test fails or will fail for the right reason, how to fit a new test to the way
       the codebase already writes its tests, whether this is a good test, or which tests to add to
-      code that already works (each
-      such test is a pin): that is the red step, and the red step is tddux-red.
+      code that already works (each such test is a pin): that is the red step, and the red step
+      is tddux-red.
    b. Asking to make a failing test pass -- which minimal change turns this red test green: that
       is the green step, and the green step is tddux-tpp.
    c. Asking to add a new behavior, or to change what working code does: hand off to tddux-red

@@ -125,7 +125,7 @@ test('refactoring ask: the real tree passes, and the four refactorings added to 
 
   const file = skillFile('tddux-red');
   const source = result.context.texts.get(file) ?? '';
-  const find = '      such test is a pin): that is the red step, and the red step is tddux-red.';
+  const find = '(each such test is a pin): that is the red step, and the red step\n      is tddux-red.';
 
   assert.ok(source.includes(find));
 
@@ -133,7 +133,10 @@ test('refactoring ask: the real tree passes, and the four refactorings added to 
     ...result.context,
     texts: new Map(result.context.texts).set(
       file,
-      source.replace(find, '      such test is a pin), or asking to extract a method, rename a symbol, inline a variable, or\n      simplify a nested conditional in working code: that is the red step, and the red step is tddux-red.'),
+      source.replace(
+        find,
+        '(each such test is a pin), or asking to extract a method, rename a symbol, inline a variable,\n      or simplify a nested conditional in working code: that is the red step, and the red step\n      is tddux-red.',
+      ),
     ),
   });
   const failing = (context: GateContext): string[] => refactoringAskStaysWithRefactor(context).map(formatLine).filter((line) => line.startsWith('  [FAIL]'));

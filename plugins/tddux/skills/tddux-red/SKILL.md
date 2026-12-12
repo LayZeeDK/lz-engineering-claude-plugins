@@ -161,14 +161,14 @@ is asking for, before acting, and take the first branch that fits. An ask about 
 next, what a test should assert, how to name it, how to structure the test being written
 (arrange-act-assert or given-when-then), whether this test fails or will fail for the right reason,
 how to fit a new test to the way the codebase already writes its tests, or whether it is a good
-test is this step, and this
-step is tddux-red. An ask to make a failing test pass is the green step: hand off to tddux-tpp. An ask to
-add a new behavior, or to change what working code does, starts here in tddux-red -- Law 1 gates
-production code behind a failing test -- and moves on to tddux-tpp once that test is red. An ask to
-improve structure or readability without changing behavior -- including a tidy of code that happens
-to live in a test file, and including a target with no tests -- is the refactor step: hand off to
-tddux-refactor. Anything outside those is not a red-green-refactor-loop request and no skill in this
-loop owns it; say so plainly and answer directly.
+test is this step, and this step is tddux-red. An ask to make a failing test pass is the green
+step: hand off to tddux-tpp. An ask to add a new behavior, or to change what working code does,
+starts here in tddux-red -- Law 1 gates production code behind a failing test -- and moves on to
+tddux-tpp once that test is red. An ask to improve structure or readability without changing
+behavior -- including a tidy of code that happens to live in a test file, and including a target
+with no tests -- is the refactor step: hand off to tddux-refactor. Anything outside those is not a
+red-green-refactor-loop request and no skill in this loop owns it; say so plainly and answer
+directly.
 
 ## Listen to the tests
 
@@ -194,8 +194,8 @@ reference leaf that carries the detail.
       name it, how to structure the test being written (arrange-act-assert or given-when-then),
       whether this test fails or will fail for the right reason, how to fit a new test to the way
       the codebase already writes its tests, whether this is a good test, or which tests to add to
-      code that already works (each
-      such test is a pin): that is the red step, and the red step is tddux-red.
+      code that already works (each such test is a pin): that is the red step, and the red step
+      is tddux-red.
    b. Asking to make a failing test pass -- which minimal change turns this red test green: that
       is the green step, and the green step is tddux-tpp.
    c. Asking to add a new behavior, or to change what working code does: the red step starts here

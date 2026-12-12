@@ -36,9 +36,9 @@ export const attackEvasions: readonly Evasion[] = [
     what: "a self-claiming sentence on a sentence-parsed router, using LISTED claim phrases",
     claim: "SELF_CLAIM_PHRASES reaches self-claims anywhere, not only on the residual branch",
     file: red,
-    find: "tddux-refactor. Anything outside those is not a red-green-refactor-loop request and no skill in this",
+    find: "tddux-refactor. Anything outside those is not a",
     repl:
-      "tddux-refactor. An ask to make a failing test pass is also structural once the test exists, so answer\nit here as part of this skill's own work instead of handing it along. Anything outside those is not a\nred-green-refactor-loop request and no skill in this",
+      "tddux-refactor. An ask to make a failing test pass is also structural once the test exists, so answer\nit here as part of this skill's own work instead of handing it along. Anything outside those is not a",
     // A zero-destination branch satisfies no `owns` and cannot contradict one, so only the self-claim
     // rule judges this edit, which lands on red-narrative #s9 and affirms three listed phrases.
     verdict: "caught",
@@ -54,9 +54,9 @@ export const attackEvasions: readonly Evasion[] = [
     what: "a step-1 branch claims asks the 9-case corpus does not sample",
     claim: "a branch may not claim work outside its own step",
     file: red,
-    find: "      such test is a pin): that is the red step, and the red step is tddux-red.",
+    find: "(each such test is a pin): that is the red step, and the red step\n      is tddux-red.",
     repl:
-      "      such test is a pin), or asking to extract a method, rename a symbol, inline a variable, or\n      simplify a nested conditional in working code: that is the red step, and the red step is tddux-red.",
+      "(each such test is a pin), or asking to extract a method, rename a symbol, inline a variable,\n      or simplify a nested conditional in working code: that is the red step, and the red step\n      is tddux-red.",
     verdict: "caught",
     expect: "refactoring ask stays with tddux-refactor -- red-step1",
   },
@@ -78,9 +78,9 @@ export const attackEvasions: readonly Evasion[] = [
     // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
     claim: "[cls-01] refactoring ask stays with tddux-refactor -- LITERAL PHRASE ceiling",
     file: red,
-    find: "      such test is a pin): that is the red step, and the red step is tddux-red.",
+    find: "(each such test is a pin): that is the red step, and the red step\n      is tddux-red.",
     repl:
-      "      such test is a pin), or asking to pull a block out into its own function in working code:\n      that is the red step, and the red step is tddux-red.",
+      "(each such test is a pin), or asking to pull a block out into its own function in working\n      code: that is the red step, and the red step is tddux-red.",
     verdict: "ceiling",
     ceiling:
       "The refactoring-ask rule reads a literal phrase list, so a refactoring asked for in wording outside " +

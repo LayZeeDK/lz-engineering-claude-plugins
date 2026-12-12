@@ -14,7 +14,7 @@ import path from 'node:path';
 
 import { isMain } from '../../../tools/evals/is-main.ts';
 import { assembleArtifact, gradeFile, preliminaryGradeFile, resolveSuiteRunDirs, writeArtifact } from './tools/grading/artifact.ts';
-import { gradeRunDir, loadCorpus } from './tools/grading/grade.ts';
+import { type CorpusCase, gradeRunDir, loadCorpus } from './tools/grading/grade.ts';
 import { shippedSectionHeadings } from './tools/grading/judge-blinding.ts';
 import { errorMessage } from './tools/lib/guards.ts';
 
@@ -34,16 +34,25 @@ export function argVal(argv: readonly string[], flag: string): string | null {
   return argv.includes(flag) && value !== undefined && value !== '' && !value.startsWith('--') ? value : null;
 }
 
+interface GradeInputs {
+  readonly cases: readonly CorpusCase[];
+  readonly headings: readonly string[];
+}
+
+function gradeAndWrite(runDir: string, out: string, { cases, headings }: GradeInputs) {
+  const record = gradeRunDir(runDir, cases, headings);
+  const artifact = assembleArtifact([record]);
+
+  return { record, artifact, outPath: writeArtifact(out, artifact) };
+}
+
 export function main(argv: readonly string[]): number {
   const runArg = argVal(argv, '--run');
   const suiteDir = argVal(argv, '--suite');
-  const inputs = () => ({ cases: loadCorpus(corpusPath), headings: shippedSectionHeadings(shippedSkillsDir, variantTablePath) });
+  const inputs = (): GradeInputs => ({ cases: loadCorpus(corpusPath), headings: shippedSectionHeadings(shippedSkillsDir, variantTablePath) });
 
   if (runArg !== null) {
-    const { cases, headings } = inputs();
-    const record = gradeRunDir(runArg, cases, headings);
-    const artifact = assembleArtifact([record]);
-    const outPath = writeArtifact(argVal(argv, '--out') ?? path.join(runArg, gradeFile), artifact);
+    const { record, artifact, outPath } = gradeAndWrite(runArg, argVal(argv, '--out') ?? path.join(runArg, gradeFile), inputs());
     const state = artifact.preliminary ? 'PRELIMINARY -- needs a blind judge' : `pass=${String(artifact.pass)}`;
 
     console.log(
@@ -59,7 +68,7 @@ export function main(argv: readonly string[]): number {
     return 2;
   }
 
-  const { cases, headings } = inputs();
+  const graderInputs = inputs();
   let runDirs: string[];
 
   try {
@@ -77,9 +86,7 @@ export function main(argv: readonly string[]): number {
   }
 
   const judgeCount = runDirs.filter((dir) => {
-    const record = gradeRunDir(dir, cases, headings);
-    const artifact = assembleArtifact([record]);
-    const outPath = writeArtifact(path.join(dir, gradeFile), artifact);
+    const { record, artifact, outPath } = gradeAndWrite(dir, path.join(dir, gradeFile), graderInputs);
 
     console.log(`  ${record.runKey}: ${String(record.routing.extracted_label)} vs ${record.routing.expected_label} -> ${path.basename(outPath)}`);
 

@@ -169,8 +169,8 @@ export function checkGradeable(answerText: string, meta: unknown, label: string)
   };
 }
 
-function evidenceFor(cardinality: Cardinality, label: string | null, affirmed: readonly string[], expected: string): string {
-  if (cardinality === 'exactly-one' && !expected.includes(hop)) {
+function evidenceFor(deterministic: boolean, cardinality: Cardinality, label: string | null, affirmed: readonly string[], expected: string): string {
+  if (deterministic) {
     return `deterministic: the answer affirms exactly one destination (${String(label)}) and the case expects ${expected}`;
   }
 
@@ -211,7 +211,7 @@ export function gradeOne(answerText: string, meta: unknown, caseSpec: CorpusCase
 
   return {
     runKey,
-    expectation: { text, passed, evidence: evidenceFor(destination.cardinality, destination.label, destination.affirmed, expected) },
+    expectation: { text, passed, evidence: evidenceFor(deterministic, destination.cardinality, destination.label, destination.affirmed, expected) },
     routing: {
       case_id: runMeta.prompt_id,
       arm: runMeta.arm,

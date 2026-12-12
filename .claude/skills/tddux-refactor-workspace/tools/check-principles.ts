@@ -7,7 +7,8 @@ import path from "node:path";
 
 import { isMain } from "../../../../tools/evals/is-main.ts";
 import { referencesDir } from "./lib/catalog-walk.ts";
-import { failureCount, formatLine, type ReportLine, row, text } from "./lib/report.ts";
+import { printReport } from "./lib/leaf-catalog.ts";
+import { type ReportLine, row, text } from "./lib/report.ts";
 
 // Each entry: a label + a line-matching pattern (case-insensitive).
 const topics = [
@@ -61,12 +62,6 @@ export function summaryLine(present: number | null, failures: number): string {
 
 if (isMain(import.meta.main, import.meta.filename)) {
   const { lines, present } = checkPrinciples(path.resolve(import.meta.dirname, "..", "..", "..", ".."));
-  const failures = failureCount(lines);
 
-  lines.forEach((line) => console.log(formatLine(line)));
-  console.log(summaryLine(present, failures));
-
-  if (failures !== 0) {
-    process.exitCode = 1;
-  }
+  process.exitCode = printReport(lines, (failures) => summaryLine(present, failures), console.log);
 }

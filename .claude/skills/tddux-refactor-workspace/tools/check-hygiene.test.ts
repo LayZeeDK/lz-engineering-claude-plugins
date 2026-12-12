@@ -42,7 +42,7 @@ function stageScript(copy: string): string {
   mkdirSync(join(dirname(script), 'lib'), { recursive: true });
   mkdirSync(evals, { recursive: true });
   cpSync(join(import.meta.dirname, 'check-hygiene.ts'), script);
-  ['catalog-walk.ts', 'report.ts'].forEach((file) => cpSync(join(import.meta.dirname, 'lib', file), join(dirname(script), 'lib', file)));
+  ['catalog-walk.ts', 'leaf-catalog.ts', 'report.ts'].forEach((file) => cpSync(join(import.meta.dirname, 'lib', file), join(dirname(script), 'lib', file)));
   cpSync(join(repo, 'tools', 'evals', 'is-main.ts'), join(evals, 'is-main.ts'));
   writeFileSync(join(evals, 'package.json'), '{"type":"module"}\n');
 

@@ -14,7 +14,8 @@ import path from "node:path";
 
 import { isMain } from "../../../../tools/evals/is-main.ts";
 import { anchorsOf, catalogFolders, type Leaf, readLeaves, referencesDir, slugFor } from "./lib/catalog-walk.ts";
-import { failureCount, formatLine, type ReportLine, type ReportRow, row, text } from "./lib/report.ts";
+import { printReport } from "./lib/leaf-catalog.ts";
+import { type ReportLine, type ReportRow, row, text } from "./lib/report.ts";
 
 // The 24 canonical 2nd-ed Fowler bad-smell names (public facts, Ch.3).
 const smells = [
@@ -44,7 +45,7 @@ const smells = [
   "Comments",
 ] as const;
 
-const expected = 24;
+const expected = smells.length;
 
 // The four pattern-directed smells (Kerievsky Ch.4) with no counterpart among the 24 above. The other Ch.4 smells
 // are the same smells as entries in the list above and share their leaves.
@@ -218,12 +219,6 @@ export function summaryLine(present: number, failures: number): string {
 
 if (isMain(import.meta.main, import.meta.filename)) {
   const { lines, present } = checkSmells(path.resolve(import.meta.dirname, "..", "..", "..", ".."));
-  const failures = failureCount(lines);
 
-  lines.forEach((line) => console.log(formatLine(line)));
-  console.log(summaryLine(present, failures));
-
-  if (failures !== 0) {
-    process.exitCode = 1;
-  }
+  process.exitCode = printReport(lines, (failures) => summaryLine(present, failures), console.log);
 }

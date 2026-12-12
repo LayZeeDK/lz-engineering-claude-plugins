@@ -24,7 +24,8 @@ import path from "node:path";
 
 import { isMain } from "../../../../tools/evals/is-main.ts";
 import { anchoredLink, catalogFolders, githubSlug, type Leaf, leafFiles, readLeaves, readmeRowsBySlug, referencesDir } from "./lib/catalog-walk.ts";
-import { failureCount, formatLine, type ReportLine, type ReportRow, row, text } from "./lib/report.ts";
+import { checkLeafCatalog, printReport } from "./lib/leaf-catalog.ts";
+import { type ReportLine, type ReportRow, row, text } from "./lib/report.ts";
 import { scaffoldPatterns } from "./lib/scaffold-phrases.ts";
 import { sectionBody } from "./lib/section-body.ts";
 
@@ -269,31 +270,8 @@ export function checkFunctional(repoRoot: string): FunctionalResult {
   // README rows may link a leaf with a #pattern-anchor.
   const readmeRows = readmeRowsBySlug(readme, anchoredLink);
   const leaves = readLeaves(catalog, repoRoot);
-  const headingRows = leaves.flatMap((leaf) =>
-    leaf.name === null ? [row(false, `leaf ${leaf.base}.md has exactly one level-1 heading`, `found ${String(leaf.h1Count)}`)] : [],
-  );
-  const byName = (name: string): Leaf[] => leaves.filter((leaf) => leaf.name === name);
+  const { headingRows, entryRows: idiomRows, unknownRows, present } = checkLeafCatalog(leaves, idioms, (spec, leaf) => missingParts(spec, leaf, readmeRows));
   const idiomTextBySlug = new Map(leaves.map((leaf) => [leaf.base, leaf.text]));
-  const idiomRows = idioms.map((spec): ReportRow => {
-    const matches = byName(spec.name);
-    const [leaf] = matches;
-
-    if (leaf === undefined) {
-      return row(false, spec.name, "0 leaves found");
-    }
-
-    if (matches.length > 1) {
-      return row(false, spec.name, `${String(matches.length)} leaves (expected exactly 1)`);
-    }
-
-    const missing = missingParts(spec, leaf, readmeRows);
-
-    return row(missing.length === 0, spec.name, missing.length === 0 ? "" : `missing: ${missing.join("; ")}`);
-  });
-  const canonical: ReadonlySet<string> = new Set(idioms.map((idiom) => idiom.name));
-  const unknownRows = leaves.flatMap((leaf) =>
-    leaf.name !== null && !canonical.has(leaf.name) ? [row(false, `unknown leaf heading: ${leaf.name}`, leaf.file)] : [],
-  );
   const ooRows = ooLeafDirs.flatMap((dir) =>
     leafFiles(path.join(references, dir), { skipWalkthrough: true }).map((file) => ooLeafRow(dir, file, idiomTextBySlug)),
   );
@@ -333,7 +311,7 @@ export function checkFunctional(repoRoot: string): FunctionalResult {
       text(""),
       text(`  [INFO] OO leaves checked for Functional alternative: -- ${String(ooChecked)} (expected 55)`),
     ],
-    present: idioms.filter((spec) => byName(spec.name).length === 1).length,
+    present,
   };
 }
 
@@ -347,12 +325,6 @@ export function summaryLine(present: number, failures: number): string {
 
 if (isMain(import.meta.main, import.meta.filename)) {
   const { lines, present } = checkFunctional(path.resolve(import.meta.dirname, "..", "..", "..", ".."));
-  const failures = failureCount(lines);
 
-  lines.forEach((line) => console.log(formatLine(line)));
-  console.log(summaryLine(present, failures));
-
-  if (failures !== 0) {
-    process.exitCode = 1;
-  }
+  process.exitCode = printReport(lines, (failures) => summaryLine(present, failures), console.log);
 }

@@ -17,7 +17,8 @@ import path from "node:path";
 
 import { isMain } from "../../../../tools/evals/is-main.ts";
 import { anchorsOf, catalogFolders, leafFiles, referencesDir } from "./lib/catalog-walk.ts";
-import { failureCount, formatLine, type ReportLine, type ReportRow, row, text } from "./lib/report.ts";
+import { printReport } from "./lib/leaf-catalog.ts";
+import { type ReportLine, type ReportRow, row, text } from "./lib/report.ts";
 
 export interface CrossrefCounts {
   readonly links: number;
@@ -158,12 +159,6 @@ export function summaryLine(counts: CrossrefCounts, failures: number): string {
 
 if (isMain(import.meta.main, import.meta.filename)) {
   const { lines, counts } = checkCrossrefs(path.resolve(import.meta.dirname, "..", "..", "..", ".."));
-  const failures = failureCount(lines);
 
-  lines.forEach((line) => console.log(formatLine(line)));
-  console.log(summaryLine(counts, failures));
-
-  if (failures !== 0) {
-    process.exitCode = 1;
-  }
+  process.exitCode = printReport(lines, (failures) => summaryLine(counts, failures), console.log);
 }

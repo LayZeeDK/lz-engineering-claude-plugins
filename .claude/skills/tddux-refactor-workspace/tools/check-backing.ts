@@ -13,7 +13,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { isMain } from "../../../../tools/evals/is-main.ts";
-import { failureCount, formatLine, type ReportLine, type ReportRow, row, text } from "./lib/report.ts";
+import { printReport } from "./lib/leaf-catalog.ts";
+import { type ReportLine, type ReportRow, row, text } from "./lib/report.ts";
 import { scaffoldPatterns } from "./lib/scaffold-phrases.ts";
 
 interface Topic {
@@ -126,12 +127,6 @@ export function summaryLine(present: number, failures: number): string {
 
 if (isMain(import.meta.main, import.meta.filename)) {
   const { lines, present } = checkBacking(path.resolve(import.meta.dirname, "..", "..", "..", ".."));
-  const failures = failureCount(lines);
 
-  lines.forEach((line) => console.log(formatLine(line)));
-  console.log(summaryLine(present, failures));
-
-  if (failures !== 0) {
-    process.exitCode = 1;
-  }
+  process.exitCode = printReport(lines, (failures) => summaryLine(present, failures), console.log);
 }

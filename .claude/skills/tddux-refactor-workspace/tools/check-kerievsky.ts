@@ -38,7 +38,8 @@ import {
   relativeOrAnchoredLink,
   slugFor,
 } from "./lib/catalog-walk.ts";
-import { failureCount, formatLine, type ReportLine, type ReportRow, row, text } from "./lib/report.ts";
+import { checkLeafCatalog, printReport } from "./lib/leaf-catalog.ts";
+import { type ReportLine, text } from "./lib/report.ts";
 import { scaffoldPatterns } from "./lib/scaffold-phrases.ts";
 
 // The 27 canonical Kerievsky pattern-directed refactoring names (public facts, industriallogic.com
@@ -79,8 +80,6 @@ const names = [
   "Unify Interfaces",
   "Extract Parameter",
 ] as const;
-
-const expected = 27;
 
 // The 3 named de-patterning cases: present AND flagged Direction: Away + an "away from <pattern>" callout in the
 // body.
@@ -219,31 +218,12 @@ const missingParts = (name: string, leaf: Leaf, readmeRows: ReadonlyMap<string, 
 export function checkKerievsky(repoRoot: string): KerievskyResult {
   const catalog = path.join(referencesDir(repoRoot), catalogFolders.patternRefactorings);
   const leaves = readLeaves(catalog, repoRoot, { skipWalkthrough: true });
-  const headingRows = leaves.flatMap((leaf) =>
-    leaf.name === null ? [row(false, `leaf ${leaf.base}.md has exactly one level-1 heading`, `found ${String(leaf.h1Count)}`)] : [],
-  );
   // README rows may link with a leading `./` or a trailing `#anchor`.
   const readmeRows = readmeRowsBySlug(path.join(catalog, "README.md"), relativeOrAnchoredLink);
-  const byName = (name: string): Leaf[] => leaves.filter((leaf) => leaf.name === name);
-  const nameRows = names.map((name): ReportRow => {
-    const matches = byName(name);
-    const [leaf] = matches;
-
-    if (leaf === undefined) {
-      return row(false, name, "0 leaves found");
-    }
-
-    if (matches.length > 1) {
-      return row(false, name, `${String(matches.length)} leaves (expected exactly 1)`);
-    }
-
-    const missing = missingParts(name, leaf, readmeRows);
-
-    return row(missing.length === 0, name, missing.length === 0 ? "" : `missing: ${missing.join("; ")}`);
-  });
-  const canonical: ReadonlySet<string> = new Set(names);
-  const unknownRows = leaves.flatMap((leaf) =>
-    leaf.name !== null && !canonical.has(leaf.name) ? [row(false, `unknown leaf heading: ${leaf.name}`, leaf.file)] : [],
+  const { headingRows, entryRows, unknownRows, present } = checkLeafCatalog(
+    leaves,
+    names.map((name) => ({ name })),
+    ({ name }, leaf) => missingParts(name, leaf, readmeRows),
   );
 
   return {
@@ -253,30 +233,24 @@ export function checkKerievsky(repoRoot: string): KerievskyResult {
       text(`  catalog dir: ${path.relative(repoRoot, catalog)}`),
       text(`  leaf files found: ${String(leaves.length)}`),
       text(""),
-      ...nameRows,
+      ...entryRows,
       ...unknownRows,
       text(""),
     ],
-    present: names.filter((name) => byName(name).length === 1).length,
+    present,
   };
 }
 
 export function summaryLine(present: number, failures: number): string {
   if (failures === 0) {
-    return `SUMMARY: KRV GREEN -- ${String(present)}/${String(expected)} refactorings present with contract + Direction + Pattern + Composed refactorings fields`;
+    return `SUMMARY: KRV GREEN -- ${String(present)}/${String(names.length)} refactorings present with contract + Direction + Pattern + Composed refactorings fields`;
   }
 
-  return `SUMMARY: KRV RED -- ${String(present)}/${String(expected)} present, ${String(failures)} check(s) FAILED`;
+  return `SUMMARY: KRV RED -- ${String(present)}/${String(names.length)} present, ${String(failures)} check(s) FAILED`;
 }
 
 if (isMain(import.meta.main, import.meta.filename)) {
   const { lines, present } = checkKerievsky(path.resolve(import.meta.dirname, "..", "..", "..", ".."));
-  const failures = failureCount(lines);
 
-  lines.forEach((line) => console.log(formatLine(line)));
-  console.log(summaryLine(present, failures));
-
-  if (failures !== 0) {
-    process.exitCode = 1;
-  }
+  process.exitCode = printReport(lines, (failures) => summaryLine(present, failures), console.log);
 }

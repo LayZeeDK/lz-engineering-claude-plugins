@@ -14,7 +14,8 @@ import path from "node:path";
 
 import { isMain } from "../../../../tools/evals/is-main.ts";
 import { markdownFiles } from "./lib/catalog-walk.ts";
-import { failureCount, formatLine, type ReportLine, row, text } from "./lib/report.ts";
+import { printReport } from "./lib/leaf-catalog.ts";
+import { type ReportLine, row, text } from "./lib/report.ts";
 
 // Only the public contact is allowed in the public repo.
 const approvedEmails: ReadonlySet<string> = new Set(["larsbrinknielsen@gmail.com"]);
@@ -146,12 +147,6 @@ export function summaryLine(counts: HygieneCounts, failures: number): string {
 
 if (isMain(import.meta.main, import.meta.filename)) {
   const { lines, counts } = checkHygiene(path.resolve(import.meta.dirname, "..", "..", "..", ".."));
-  const failures = failureCount(lines);
 
-  lines.forEach((line) => console.log(formatLine(line)));
-  console.log(summaryLine(counts, failures));
-
-  if (failures !== 0) {
-    process.exitCode = 1;
-  }
+  process.exitCode = printReport(lines, (failures) => summaryLine(counts, failures), console.log);
 }

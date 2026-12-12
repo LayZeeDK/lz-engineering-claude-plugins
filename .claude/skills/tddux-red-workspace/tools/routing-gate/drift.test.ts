@@ -51,7 +51,7 @@ test('the real tree prints one passing ask-class drift row per guarded copy', ()
     `  [PASS] [cls-05] ask-class drift -- red-narrative matches beck-seam -- 10 ask classes, omits [${narrativeOmits}]`,
     '  [PASS] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- 19 ask classes, omits []',
     '  [PASS] [cls-05] ask-class drift -- tpp-narrative matches beck-seam -- 9 ask classes, omits [pins, clean-up, tidy-test-file, dedupe, just-finished, no-tests, test-itself, stance, shape, right-reason]',
-    '  [PASS] [cls-05] ask-class drift -- laws-classify matches beck-seam -- 14 ask classes, omits [test-file-code, no-tests, stance, shape, right-reason]',
+    '  [PASS] [cls-05] ask-class drift -- laws-classify matches beck-seam -- 17 ask classes, omits [test-file-code, no-tests]',
     `  [PASS] ${registry} -- 19 classes`,
     '',
   ]);
@@ -66,9 +66,9 @@ test('removing an ask from the seam and every copy at once fails the registry ro
   assert.deepEqual(failures(lines(context)), [`  [FAIL] ${registry} -- beck-seam lacks [dedupe]`]);
 });
 
-test('the seam and each step-1 table route the stance, shape and right-reason asks to tddux-red at branch (a)', () => {
+test('the seam, each step-1 table and the laws paragraph route the stance, shape and right-reason asks to tddux-red', () => {
   const context = realContext();
-  const owners = ['beck-seam', 'red-step1', 'tpp-step1', 'refactor-step1'].map((surfaceId) => {
+  const owners = ['beck-seam', 'red-step1', 'tpp-step1', 'refactor-step1', 'laws-classify'].map((surfaceId) => {
     const surface = context.routerSurfaces.find((s) => s.id === surfaceId);
 
     assert.ok(surface !== undefined);
@@ -83,22 +83,26 @@ test('the seam and each step-1 table route the stance, shape and right-reason as
   });
   const redAt = (branchId: string) => Array.from({ length: 3 }, () => ({ branchId, owner: 'tddux-red' }));
 
-  assert.deepEqual(owners, [redAt('s3'), redAt('1a'), redAt('1a'), redAt('1a')]);
+  assert.deepEqual(owners, [redAt('s3'), redAt('1a'), redAt('1a'), redAt('1a'), redAt('s20')]);
 });
 
-test('removing arrange-act-assert from the tpp step-1 table fails only the tpp-step1 row with MISSING shape', () => {
-  const context = editSurface(realContext(), 'tpp-step1', /arrange-act-assert\s+or\s+(?=given-when-then\),\s+whether\s+this)/, '');
+test('removing arrange-act-assert, or the structure ask while its gloss stays, from the tpp step-1 table fails only that row with MISSING shape', () => {
+  const missingShape = [`  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- ${tpp}: MISSING shape (beck-seam #s3 -> tddux-red)`];
 
-  assert.deepEqual(failures(lines(context)), [
-    `  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- ${tpp}: MISSING shape (beck-seam #s3 -> tddux-red)`,
-  ]);
+  assert.deepEqual(
+    [
+      failures(lines(editSurface(realContext(), 'tpp-step1', /arrange-act-assert\s+or\s+(?=given-when-then\),\s+whether\s+this)/, ''))),
+      failures(lines(editSurface(realContext(), 'tpp-step1', /how\s+to\s+structure\s+the\s+test\s+being\s+written/, 'which assertion library to import'))),
+    ],
+    [missingShape, missingShape],
+  );
 });
 
-test('removing the three asks from the seam fails each step-1 table with EXTRA on all three', () => {
+test('removing the three asks from the seam fails each step-1 table and the laws paragraph with EXTRA on all three', () => {
   const context = editSurface(
     realContext(),
     'beck-seam',
-    /\s+how\s+to\s+structure\s+the\s+new\s+test\s+\(arrange-act-assert\s+or\s+given-when-then\),\s+whether\s+this\s+test\s+will\s+fail\s+for\s+the\s+right\s+reason,\s+how\s+to\s+fit\s+the\s+way\s+the\s+codebase\s+already\s+writes\s+its\s+tests,(?=\s+whether\s+this\s+is\s+a\s+good\s+test)/,
+    /\s+how\s+to\s+structure\s+the\s+test\s+being\s+written\s+\(arrange-act-assert\s+or\s+given-when-then\),\s+whether\s+this\s+test\s+fails\s+or\s+will\s+fail\s+for\s+the\s+right\s+reason,\s+how\s+to\s+fit\s+a\s+new\s+test\s+to\s+the\s+way\s+the\s+codebase\s+already\s+writes\s+its\s+tests,(?=\s+whether\s+this\s+is\s+a\s+good\s+test)/,
     '',
   );
   const extras = (branchId: string): string =>
@@ -108,6 +112,7 @@ test('removing the three asks from the seam fails each step-1 table with EXTRA o
     `  [FAIL] [cls-05] ask-class drift -- refactor-step1 matches beck-seam -- ${refactor}: ${extras('1a')}`,
     `  [FAIL] [cls-05] ask-class drift -- red-step1 matches beck-seam -- ${red}: ${extras('1a')}`,
     `  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- ${tpp}: ${extras('1a')}`,
+    `  [FAIL] [cls-05] ask-class drift -- laws-classify matches beck-seam -- ${laws}: ${extras('s20')}`,
     `  [FAIL] ${registry} -- beck-seam lacks [stance, shape, right-reason]`,
   ]);
 });
@@ -155,6 +160,16 @@ const removals: readonly { readonly surface: string; readonly askClass: string; 
     surface: 'laws-classify',
     askClass: 'clean-up',
     row: `  [FAIL] [cls-05] ask-class drift -- laws-classify matches beck-seam -- ${laws}: MISSING clean-up (beck-seam #s6 -> tddux-refactor)`,
+  },
+  {
+    surface: 'laws-classify',
+    askClass: 'right-reason',
+    row: `  [FAIL] [cls-05] ask-class drift -- laws-classify matches beck-seam -- ${laws}: MISSING right-reason (beck-seam #s3 -> tddux-red)`,
+  },
+  {
+    surface: 'laws-classify',
+    askClass: 'shape',
+    row: `  [FAIL] [cls-05] ask-class drift -- laws-classify matches beck-seam -- ${laws}: MISSING shape (beck-seam #s3 -> tddux-red)`,
   },
 ];
 

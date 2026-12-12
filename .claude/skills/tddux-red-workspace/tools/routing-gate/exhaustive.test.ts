@@ -62,7 +62,7 @@ test('the real tree passes exhaustive, non-step-1 and at-most-one with one row p
 
   assert.deepEqual(
     [rendered.flatMap(failures), rendered.map((r) => r.filter((line) => line.startsWith('  [PASS]')).length)],
-    [[], [39, 37, 13]],
+    [[], [39, 40, 13]],
   );
 });
 

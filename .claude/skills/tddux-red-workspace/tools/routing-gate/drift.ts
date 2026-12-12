@@ -34,7 +34,7 @@ export const askClasses: readonly AskClass[] = [
   { id: "no-tests", matchTokens: ["no tests"] },
   { id: "test-itself", matchTokens: ["how it reads as a test"] },
   { id: "stance", matchTokens: ["already writes its tests"] },
-  { id: "shape", matchTokens: ["arrange-act-assert"] },
+  { id: "shape", matchTokens: ["how to structure", "arrange-act-assert"] },
   { id: "right-reason", matchTokens: ["fail for the right reason"] },
 ];
 
@@ -49,7 +49,7 @@ export const omits: ReadonlyMap<string, readonly string[]> = new Map<string, rea
   ["red-narrative", ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself", "stance", "shape", "right-reason"]],
   ["refactor-narrative", ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself", "stance", "shape", "right-reason"]],
   ["tpp-narrative", ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "no-tests", "test-itself", "stance", "shape", "right-reason"]],
-  ["laws-classify", ["test-file-code", "no-tests", "stance", "shape", "right-reason"]],
+  ["laws-classify", ["test-file-code", "no-tests"]],
 ]);
 
 export interface ClassOwner {

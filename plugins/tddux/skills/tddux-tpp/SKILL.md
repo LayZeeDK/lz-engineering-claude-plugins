@@ -163,9 +163,10 @@ plainly and answer directly.
    answer rather than routed as a second hop. A failing test that the tddux-red skill hands over inside
    its loop is branch (b), whatever the loop's original request asked for.
    a. Asking which test to write next -- what test comes next, what a test should assert, how to
-      name it, how to structure the new test (arrange-act-assert or given-when-then), whether this
-      test will fail for the right reason, how to fit the way the codebase already writes its tests,
-      whether this is a good test, or which tests to add to code that already works (each
+      name it, how to structure the test being written (arrange-act-assert or given-when-then),
+      whether this test fails or will fail for the right reason, how to fit a new test to the way
+      the codebase already writes its tests, whether this is a good test, or which tests to add to
+      code that already works (each
       such test is a pin): that is the red step, and the red step is tddux-red.
    b. Asking to make a failing test pass -- which minimal change turns this red test green: that
       is the green step, and the green step is tddux-tpp.

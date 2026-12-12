@@ -169,7 +169,7 @@ test('the coverage floor pins the measured cases of each free router', () => {
     'refactor-narrative': ['c3', 'c4', 'c5', 'c6'],
     'red-narrative': ['c3', 'c4', 'c5', 'c6'],
     'tpp-narrative': ['c3', 'c4', 'c5', 'c6'],
-    'laws-classify': ['c1', 'c3', 'c4', 'c5', 'c6', 'c10'],
+    'laws-classify': ['c1', 'c3', 'c4', 'c5', 'c6', 'c10', 'c11', 'c12', 'c13'],
     'beck-seam': ['c1', 'c3', 'c4', 'c5', 'c6', 'c10', 'c11', 'c12', 'c13'],
   });
 });
@@ -185,22 +185,26 @@ function seamContext(): GateContext {
   return real.context;
 }
 
-const floorRow = (context: GateContext): string | undefined =>
+const floorRow = (context: GateContext, surfaceId = 'beck-seam'): string | undefined =>
   nonStep1Routers(context)
     .map(formatLine)
-    .find((line) => line.includes('coverage floor -- beck-seam'));
+    .find((line) => line.includes(`coverage floor -- ${surfaceId} `));
 
-casesById(seamContext(), ['c11', 'c12', 'c13']).forEach(({ id, matchTokens }) => {
-  test(`the beck-seam floor fails for ${id} when the seam loses that ask`, () => {
-    const real = seamContext();
+['beck-seam', 'laws-classify'].forEach((surfaceId) => {
+  const floor = `[cls-01] coverage floor -- ${surfaceId} still claims its measured cases`;
 
-    assert.deepEqual(
-      [floorRow(real), floorRow(withoutWords(real, 'beck-seam', matchTokens))],
-      [
-        `  [PASS] ${seamFloor} -- covers ${seamCases} (floor ${seamCases})`,
-        `  [FAIL] ${seamFloor} -- ask-words for [${id}] have gone MISSING from this surface, which would silently exempt them from the routing assertion below`,
-      ],
-    );
+  casesById(seamContext(), ['c11', 'c12', 'c13']).forEach(({ id, matchTokens }) => {
+    test(`the ${surfaceId} floor fails for ${id} when that surface loses the ask`, () => {
+      const real = seamContext();
+
+      assert.deepEqual(
+        [floorRow(real, surfaceId), floorRow(withoutWords(real, surfaceId, matchTokens), surfaceId)],
+        [
+          `  [PASS] ${floor} -- covers ${seamCases} (floor ${seamCases})`,
+          `  [FAIL] ${floor} -- ask-words for [${id}] have gone MISSING from this surface, which would silently exempt them from the routing assertion below`,
+        ],
+      );
+    });
   });
 });
 

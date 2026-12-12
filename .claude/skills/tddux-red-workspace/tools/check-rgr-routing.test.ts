@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { failureCount, formatLine, rowLabels } from './lib/report.ts';
-import { readContext, repoRootFrom } from './routing-gate/context.ts';
+import { editSurface, readContext, repoRootFrom } from './routing-gate/context.ts';
 import { runGate, summaryLine } from './check-rgr-routing.ts';
 
 const entry = path.join(import.meta.dirname, 'check-rgr-routing.ts');
@@ -22,12 +22,37 @@ function realContext() {
   return result.context;
 }
 
-test('the rule families pass on the real tree with 203 rows, the header first', () => {
+test('the rule families pass on the real tree with 206 rows, the header first', () => {
   const lines = runGate(realContext());
 
   assert.deepEqual(
     [lines.map(formatLine).filter((line) => line.startsWith('  [FAIL]')), rowLabels(lines).length, formatLine(lines[0] ?? { kind: 'text', text: '' })],
-    [[], 203,'RGR routing gate (exhaustive + at-most-one + single-axis over a parsed routing table)'],
+    [[], 206, 'RGR routing gate (exhaustive + at-most-one + single-axis over a parsed routing table)'],
+  );
+});
+
+test('replacing the structure ask with another ask on every surface that carries it, keeping its gloss, turns the gate red', () => {
+  const surfaces = ['beck-seam', 'red-step1', 'tpp-step1', 'refactor-step1', 'laws-classify', 'red-modes'];
+  const context = surfaces.reduce(
+    (edited, surfaceId) => editSurface(edited, surfaceId, /how\s+to\s+structure\s+the\s+test\s+being\s+written/, 'which assertion library to import'),
+    realContext(),
+  );
+
+  assert.deepEqual(
+    runGate(context)
+      .map(formatLine)
+      .filter((line) => line.startsWith('  [FAIL]')),
+    [
+      ...['refactor-step1', 'red-step1', 'tpp-step1'].map(
+        (table) => `  [FAIL] [cls-01] exhaustive -- ${table} routes c12 -- no branch on this surface routes it to tddux-red; tokens [how to structure | arrange-act-assert]`,
+      ),
+      ...['laws-classify', 'beck-seam'].map(
+        (surfaceId) =>
+          `  [FAIL] [cls-01] coverage floor -- ${surfaceId} still claims its measured cases -- ask-words for [c12] have gone MISSING from this surface, which would silently exempt them from the routing assertion below`,
+      ),
+      "  [FAIL] [cls-03] mode gate admission -- red-modes admits tddux-red's own cases and delegates -- coach clause does not admit [c12], which tddux-red OWNS -- the gate runs before step 1, so an ask it excludes never reaches the routing branches",
+      '  [FAIL] [cls-05] ask-class registry -- beck-seam carries every registered class -- beck-seam lacks [shape]',
+    ],
   );
 });
 

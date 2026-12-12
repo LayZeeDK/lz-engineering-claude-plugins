@@ -30,14 +30,15 @@ and its sibling skill tddux-refactor.
 
 - Doing mode: the request asks for a move on code -- most often what test comes next, which failing
   test to write next, how to shape or name it, whether this is a good test, which tests to add to
-  code that already works, whether this test will fail for the right reason, how to fit the way the
-  codebase already writes its tests, or an ask to add a new behavior, which the red step opens first
-  before the green step takes it. Shape means arrange-act-assert or given-when-then. Run the decision
-  procedure below; step 1 classifies the ask. When step 1 settles the ask as the red step, pick,
-  write and run the next failing (red) test. When it routes the ask to the green step or the refactor
-  step instead, hand the request to that sibling skill: load it and follow it. When it finds no skill in the loop owns the
-  request, its branch (e) answers directly. This gate chooses doing versus explaining only: it never
-  decides ownership and never declines a request itself.
+  code that already works, how to structure the test being written (arrange-act-assert or
+  given-when-then), whether this test fails or will fail for the right reason, how to fit a new test
+  to the way the codebase already writes its tests, or an ask to add a new behavior, which the red
+  step opens first before the green step takes it. Run the decision procedure below; step 1
+  classifies the ask. When step 1 settles the ask as the red step, pick, write and run the next
+  failing (red) test. When it routes the ask to the green step or the refactor step instead, hand
+  the request to that sibling skill: load it and follow it. When it finds no skill in the loop owns
+  the request, its branch (e) answers directly. This gate chooses doing versus explaining only: it
+  never decides ownership and never declines a request itself.
 - Explain mode: a request that explicitly asks to explain a red-step concept, or what one is (test
   selection, triangulation, test structure, naming, how a codebase's testing stance is read, an
   anti-pattern), as a definition rather than as which one fits the code, or an explicit
@@ -49,12 +50,13 @@ and its sibling skill tddux-refactor.
 You write the test and run it yourself, without asking first, whether the request is phrased as a
 question or a command: pick the next failing test, write it, run it, and confirm it fails for the
 right reason (step 5). Give the reason for the choice in one or two sentences. Asked whether a test
-is a good test, give the verdict. Asked whether a test fails for the right reason, run that test and
-read its failure against step 5 rather than writing a new one. When the test has a defect, fix that
-test and run it again. A request that limits you to advice ("just suggest", "don't change the code")
-gets the recommendation with no edits. An ask to explain goes where the Explain-mode bullet above
-sends it, and teaching a person through the whole cycle while they make the edits goes to the
-tddux-coach skill.
+is a good test, give the verdict. Asked whether a test fails for the right reason, run that test
+alone and read its result against step 5 rather than writing a new one: where a failure starts,
+or, when it passes, whether it is a pin or a false green. When the test has a defect, fix that
+test and run it again. A request that limits you to advice ("just suggest", "don't change the
+code") gets the recommendation with no edits. An ask to explain goes where the Explain-mode
+bullet above sends it, and teaching a person through the whole cycle while they make the edits
+goes to the tddux-coach skill.
 
 Edit test files only, with one exception: when the test calls a function, class or module that does
 not exist yet, create the smallest stand-in for it -- the export with its signature and a body that
@@ -171,9 +173,10 @@ reference leaf that carries the detail; do not restate a leaf's content here.
    answer rather than routed as a second hop. A request for a behavior that names both its test and
    its implementation is one ask, branch (c), and runs tddux-red's loop.
    a. Asking which test to write next -- what test comes next, what a test should assert, how to
-      name it, how to structure the new test (arrange-act-assert or given-when-then), whether this
-      test will fail for the right reason, how to fit the way the codebase already writes its tests,
-      whether this is a good test, or which tests to add to code that already works (each
+      name it, how to structure the test being written (arrange-act-assert or given-when-then),
+      whether this test fails or will fail for the right reason, how to fit a new test to the way
+      the codebase already writes its tests, whether this is a good test, or which tests to add to
+      code that already works (each
       such test is a pin): that is the red step, and the red step is tddux-red.
    b. Asking to make a failing test pass -- which minimal change turns this red test green: that
       is the green step, and the green step is tddux-tpp.

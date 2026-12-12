@@ -89,12 +89,12 @@ export function corpusFloor(context: GateContext): ReportLine[] {
 }
 
 // The cases each free router covered when measured on the tracked tree, as sets, so swapping which cases a surface
-// covers fails too. A surface may cover more than its floor; never less. The narratives and the laws paragraph leave
-// out the stance, test-shape and right-reason asks (c11, c12, c13), which only the seam restates.
+// covers fails too. A surface may cover more than its floor; never less. The narratives leave out the stance,
+// test-shape and right-reason asks (c11, c12, c13), which the seam and the laws paragraph restate.
 export const coverageFloor: Readonly<Record<string, readonly string[]>> = {
   "refactor-narrative": ["c3", "c4", "c5", "c6"],
   "red-narrative": ["c3", "c4", "c5", "c6"],
   "tpp-narrative": ["c3", "c4", "c5", "c6"],
-  "laws-classify": ["c1", "c3", "c4", "c5", "c6", "c10"],
+  "laws-classify": ["c1", "c3", "c4", "c5", "c6", "c10", "c11", "c12", "c13"],
   "beck-seam": ["c1", "c3", "c4", "c5", "c6", "c10", "c11", "c12", "c13"],
 };

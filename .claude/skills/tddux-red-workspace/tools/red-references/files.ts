@@ -176,7 +176,7 @@ export const files: readonly FileSpec[] = [
     ],
     absent: [
       { label: "no stale deferral marker", re: /Phase 18/i },
-      // Measured false on the pinned toolchain (vitest 4.1.10, tsc 6.0.3): a missing named export and a bare
+      // Measured false on vitest 4.1.10 and tsc 6.0.3: a missing named export and a bare
       // undeclared identifier both throw AT THE ACT LINE, so the body did run.
       { label: "[j9m] no false never-reached-the-assertion claim", re: /never reached its assertion/i },
       // An unresolved name is not a broken harness; that verdict is reserved for collection.

@@ -2,12 +2,12 @@
 phase: 28-one-source-for-the-step-ownership-paragraph
 reviewed: 2026-12-12
 range: f3796b70..ca0dd04e
-round: 5
+round: 8
 reviewers:
   - plugin-dev:skill-reviewer
   - thermos:thermo-nuclear-reviewer
   - thermos:thermo-nuclear-code-quality-reviewer
-status: fixes_pending
+status: closed
 ---
 
 # Phase 28 instruction-file review (D-07), round 1
@@ -90,6 +90,8 @@ Both found nothing above Low/minor. Raw reports: scratchpad p28-thermos-bug-fina
 | IR-47 | round 7 skill 3 | The run rule names only "the new test" | Fixed by Claude: "as the run rule below runs a new one" |
 | IR-48 | round 7 thermos bug L2 | A passing test with a hollow assertion on working code read as a pin | Fixed by Claude: an assertion that does not state the expected result is a defect; a pin has no defect |
 | IR-49 | round 7 skill 4, 5 | No-shell-tool case; the no-next-test exception covers only the right-reason verdict | Recorded for the milestone round |
+| IR-50 | round 8 thermos quality 1, 2 | The cannot-clear ending was missing from the no-line rules; "false green" no longer named in the defect list | Fixed by Claude: the ending is a stopped step; "(a false green)" |
+| IR-51 | round 8 thermos quality 3 | "pick no next test" stated twice | Not fixed: cosmetic, both copies agree |
 | IR-38 | quality C1-C8, bug cosmetic | Template trailing space, `in` discriminant, repeated literals, drift.ts:2 "a paraphrase passes" overstates | Fix C1, C3 and the comment; rest cosmetic, not fixed |
 
 ## Recorded, not fixed in this phase

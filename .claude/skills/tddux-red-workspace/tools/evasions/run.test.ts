@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { type GateRun, gateRunOf, runEvasions } from './run.ts';
 import type { Evasion, Mutation } from './shape.ts';
 
-const base = { id: 'X1', open: 'closed', what: 'probe what', claim: 'probe claim', file: 'a.md', find: 'old', repl: 'new' };
+const base = { id: 'X1', tracker: 'closed', what: 'probe what', claim: 'probe claim', file: 'a.md', find: 'old', repl: 'new' };
 const green: GateRun = { code: 0, out: '  [PASS] all\n' };
 const header = [
   'rgr-routing EVASION suite -- each recorded evasion applied against the real gate',
@@ -16,8 +16,8 @@ const header = [
   '  baseline gate: exit 0 (verified before any mutation)\n',
 ];
 const caughtX1: Evasion = { ...base, file: 'x1.md', verdict: 'caught', expect: 'label-x1' };
-const openX2: Evasion = { ...base, id: 'X2', open: 'OPEN-2', file: 'x2.md', verdict: 'open', ceiling: 'reason two' };
-const ceilingX3: Evasion = { ...base, id: 'X3', open: 'OPEN-5', file: 'x3.md', verdict: 'ceiling', ceiling: 'reason three' };
+const openX2: Evasion = { ...base, id: 'X2', tracker: 'OPEN-2', file: 'x2.md', verdict: 'open', ceiling: 'reason two' };
+const ceilingX3: Evasion = { ...base, id: 'X3', tracker: 'OPEN-5', file: 'x3.md', verdict: 'ceiling', ceiling: 'reason three' };
 const stayS1: Mutation = { id: 'S1', what: 'stay what', file: 's1.md', find: 'old', repl: 'new' };
 const table = [caughtX1, openX2, ceilingX3];
 
@@ -283,7 +283,7 @@ for (const entry of [openX2, ceilingX3]) {
           tally: entry.verdict === 'open' ? '0 CAUGHT, 1 OPEN, 0 unclosable CEILING' : '0 CAUGHT, 0 OPEN, 1 unclosable CEILING',
         },
         [
-          `  [VERDICT ] ${entry.id} (${entry.open}) -- recorded ${entry.verdict}, measured caught: the gate now catches this entry; record it as caught with its FAIL label`,
+          `  [VERDICT ] ${entry.id} (${entry.tracker}) -- recorded ${entry.verdict}, measured caught: the gate now catches this entry; record it as caught with its FAIL label`,
           '             [FAIL] first',
           '             [FAIL] second',
         ],

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { countOf, type Evasion, listLines, parseEvasions, refusal, shapeProblems } from './shape.ts';
 
-const base = { id: 'X1', open: 'closed', what: 'probe what', claim: 'probe claim', file: 'a.md', find: 'old', repl: 'new' };
+const base = { id: 'X1', tracker: 'closed', what: 'probe what', claim: 'probe claim', file: 'a.md', find: 'old', repl: 'new' };
 
 test('a well-formed table has no shape problem', () => {
   assert.deepEqual(
@@ -80,7 +80,7 @@ test('listLines prints the header, one padded row per entry and the counts', () 
   assert.deepEqual(
     listLines([
       { ...base, verdict: 'caught', expect: 'label' },
-      { ...base, id: 'X22', open: 'OPEN-1', verdict: 'open', ceiling: 'reason' },
+      { ...base, id: 'X22', tracker: 'OPEN-1', verdict: 'open', ceiling: 'reason' },
       { ...base, id: 'X3', verdict: 'ceiling', ceiling: 'reason' },
     ]),
     [

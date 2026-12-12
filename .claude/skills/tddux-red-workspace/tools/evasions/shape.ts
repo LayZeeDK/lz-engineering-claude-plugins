@@ -16,7 +16,8 @@ export interface Mutation {
 }
 
 interface EvasionRecord extends Mutation {
-  readonly open: string;
+  // The tracker record the entry came from ("closed", "untracked" or a tracker id); the verdict is its status.
+  readonly tracker: string;
   readonly claim: string;
 }
 
@@ -114,7 +115,7 @@ export function countOf(entries: readonly { readonly verdict: string }[], verdic
 export function listLines(entries: readonly Evasion[]): string[] {
   return [
     "rgr-routing evasion suite -- recorded reproductions\n",
-    ...entries.map((ev) => `  ${ev.id.padEnd(5)} ${ev.open.padEnd(9)} ${ev.verdict.padEnd(10)}  ${ev.what}`),
+    ...entries.map((ev) => `  ${ev.id.padEnd(5)} ${ev.tracker.padEnd(9)} ${ev.verdict.padEnd(10)}  ${ev.what}`),
     `\n${entries.length} entries -- ${countOf(entries, "caught")} caught, ${countOf(entries, "open")} open, ${countOf(entries, "ceiling")} ceiling.`,
   ];
 }

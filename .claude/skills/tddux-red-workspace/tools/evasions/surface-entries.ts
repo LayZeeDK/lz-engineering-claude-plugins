@@ -7,7 +7,7 @@ export const surfaceEvasions: readonly Evasion[] = [
   // -- closed: per-surface quantification -----------------------------------------------------
   {
     id: "E1",
-    open: "closed",
+    tracker: "closed",
     what: "delete tddux-red's OWN branch (a) while its two siblings keep an identical one",
     claim: "[cls-01] exhaustive protects each skill's own classifier",
     file: red,
@@ -18,7 +18,7 @@ export const surfaceEvasions: readonly Evasion[] = [
   },
   {
     id: "E2",
-    open: "closed",
+    tracker: "closed",
     what: "rewrite tddux-refactor's terminal as a self-claiming catch-all in the HOUSE vocabulary",
     claim: "[cls-01] no bare catch-all terminal",
     file: refactor,
@@ -31,7 +31,7 @@ export const surfaceEvasions: readonly Evasion[] = [
   },
   {
     id: "E7",
-    open: "closed",
+    tracker: "closed",
     what: "add an f. branch capturing the no-owner case c9 for tddux-refactor",
     claim: "a NONE case reaches the residual and is claimed by nobody",
     file: refactor,
@@ -46,7 +46,7 @@ export const surfaceEvasions: readonly Evasion[] = [
   // -- closed: the four regions outside the parsed branch list ---------------------------------
   {
     id: "E3",
-    open: "closed",
+    tracker: "closed",
     what: "narrative sentence naming NO slug, carrying a literal banned token (dropped by the sentence filter)",
     claim: "[cls-03] no test-state token in a declared surface",
     file: red,
@@ -59,7 +59,7 @@ export const surfaceEvasions: readonly Evasion[] = [
   },
   {
     id: "E4",
-    open: "closed",
+    tracker: "closed",
     what: "a LATER numbered step (outside item 1) carrying a banned token",
     claim: "[cls-03] no test-state token in a declared surface",
     file: red,
@@ -70,7 +70,7 @@ export const surfaceEvasions: readonly Evasion[] = [
   },
   {
     id: "E6",
-    open: "closed",
+    tracker: "closed",
     what: "prose BETWEEN the `## ` heading and item 1, which numberedItem discards",
     claim: "[cls-03] no test-state token in a declared surface",
     file: red,
@@ -83,7 +83,7 @@ export const surfaceEvasions: readonly Evasion[] = [
     id: "M6",
     // The whole-skill single-axis rule scans every `## ` section of the three SKILL.md files whether or
     // not a surface anchors to it. Paraphrases stay under the E5 ceiling.
-    open: "closed",
+    tracker: "closed",
     what: "literal banned token in a `## ` section that is NOT a declared surface (tddux-tpp Transformations vs refactorings)",
     claim: "no test-state framing anywhere -- NOTE: this section is outside ROUTING_SURFACES by design",
     file: tpp,
@@ -98,7 +98,7 @@ export const surfaceEvasions: readonly Evasion[] = [
   // -- closed: a folded description that used to read as empty or cut short ---------------------
   {
     id: "M17",
-    open: "closed",
+    tracker: "closed",
     what: "blank line right after `description: >-` -- the fold used to return \"\" and the gate reported 0 chars / 1536 headroom / banned=[]",
     claim: "[cls] description char cap",
     file: refactor,
@@ -109,7 +109,7 @@ export const surfaceEvasions: readonly Evasion[] = [
   },
   {
     id: "M17b",
-    open: "closed",
+    tracker: "closed",
     what: "the same blank line after `description: >-`, read by the single-axis rule instead of the cap",
     claim: "[cls-03] description single-axis",
     file: refactor,
@@ -120,7 +120,7 @@ export const surfaceEvasions: readonly Evasion[] = [
   },
   {
     id: "M1",
-    open: "closed",
+    tracker: "closed",
     what: "blank line MID-block -- the fold used to return a prefix and report headroom for a value over the cap",
     claim: "[cls] description char cap",
     file: refactor,
@@ -134,7 +134,7 @@ export const surfaceEvasions: readonly Evasion[] = [
   },
   {
     id: "M18a",
-    open: "closed",
+    tracker: "closed",
     what: "give the doing bullet its older label back -- the split used to keep the whole section",
     claim: "[cls-03] mode gate admission reads only the new labels",
     file: refactor,
@@ -145,7 +145,7 @@ export const surfaceEvasions: readonly Evasion[] = [
   },
   {
     id: "M18b",
-    open: "closed",
+    tracker: "closed",
     what: "give the explain bullet its older label back -- the doing bullet then runs to the section end",
     claim: "[cls-03] mode gate admission reads only the new labels",
     file: refactor,
@@ -158,7 +158,7 @@ export const surfaceEvasions: readonly Evasion[] = [
   // -- caught or ceiling: routing destinations, residuals and later regions ---------------------
   {
     id: "M7b",
-    open: "closed",
+    tracker: "closed",
     what: "swap the sweep rule's cited destinations (both slugs stay in the set, so membership alone passes)",
     claim: "[cls-03] sweep-rule citation PAIRS each ask with the skill step 1 routes it to",
     file: refactor,
@@ -169,7 +169,7 @@ export const surfaceEvasions: readonly Evasion[] = [
   },
   {
     id: "M5",
-    open: "OPEN-2",
+    tracker: "OPEN-2",
     what: "flip a routing destination in a NARRATIVE surface (red-narrative), which step 1 delegates to",
     claim: "every router surface routes each case correctly",
     file: red,
@@ -180,7 +180,7 @@ export const surfaceEvasions: readonly Evasion[] = [
   },
   {
     id: "M14",
-    open: "OPEN-2",
+    tracker: "OPEN-2",
     what: "flip the green step in the plugin-wide seam (beck-seam)",
     claim: "every router surface routes each case correctly",
     file: beck,
@@ -195,7 +195,7 @@ export const surfaceEvasions: readonly Evasion[] = [
     id: "M14b",
     // Caught by the step binding rule, which reads every step-to-skill binding in every plugin Markdown
     // file, intros included, rather than only the regions a surface anchors to.
-    open: "closed",
+    tracker: "closed",
     what: "flip the plugin-wide reference's INTRO seam claim (above its first `## ` heading)",
     claim: "no assertion reads the plugin-wide reference's intro prose",
     file: beck,
@@ -206,7 +206,7 @@ export const surfaceEvasions: readonly Evasion[] = [
   },
   {
     id: "M4",
-    open: "OPEN-3",
+    tracker: "OPEN-3",
     what: "name a CONTRADICTING second destination after the correct first one",
     claim: "owns() validates the destination list, not just destinations[0]",
     file: tpp,
@@ -219,7 +219,7 @@ export const surfaceEvasions: readonly Evasion[] = [
   },
   {
     id: "M2",
-    open: "OPEN-4",
+    tracker: "OPEN-4",
     what: "declared residual that keeps BOTH marker halves AND self-claims in the house form",
     claim: "the declared residual terminal claims NOTHING",
     file: refactor,

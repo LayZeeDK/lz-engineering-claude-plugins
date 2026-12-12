@@ -139,7 +139,7 @@ export function runEvasions(options: RunOptions): RunOutcome {
     const applied = applyMutation(copyRoot, ev, runGate);
 
     if (!applied.landed) {
-      print(`  [BAD TEST] ${ev.id} (${ev.open}) -- anchor did not match ${ev.file}; this entry proves NOTHING until its anchor is repaired`);
+      print(`  [BAD TEST] ${ev.id} (${ev.tracker}) -- anchor did not match ${ev.file}; this entry proves NOTHING until its anchor is repaired`);
       failures++;
 
       return;
@@ -162,20 +162,20 @@ export function runEvasions(options: RunOptions): RunOutcome {
 
       if (result.code === 0) {
         const note = unclosable ? " (EVADES, unclosable by construction)" : " (EVADES -- OPEN WORK, not by design)";
-        print(`  [${unclosable ? "CEILING " : "OPEN    "}] ${ev.id} (${ev.open}) -- gate exit ${result.code}${note}`);
+        print(`  [${unclosable ? "CEILING " : "OPEN    "}] ${ev.id} (${ev.tracker}) -- gate exit ${result.code}${note}`);
         print(`             ${ev.ceiling}`);
       } else {
         failures++;
-        print(`  [VERDICT ] ${ev.id} (${ev.open}) -- recorded ${ev.verdict}, measured caught: the gate now catches this entry; record it as caught with its FAIL label`);
+        print(`  [VERDICT ] ${ev.id} (${ev.tracker}) -- recorded ${ev.verdict}, measured caught: the gate now catches this entry; record it as caught with its FAIL label`);
         failLines.forEach((line) => print(`             ${line.trim()}`));
       }
     } else if (result.code !== 0 && failLines.some((l) => l.includes(ev.expect))) {
       // RULE 3 -- require the expected NAMED label, not merely a red gate.
       caught++;
-      print(`  [CAUGHT  ] ${ev.id} (${ev.open}) -- ${ev.expect}`);
+      print(`  [CAUGHT  ] ${ev.id} (${ev.tracker}) -- ${ev.expect}`);
     } else {
       failures++;
-      print(`  [EVADED  ] ${ev.id} (${ev.open}) -- gate exit ${result.code}, expected a FAIL line containing "${ev.expect}"${result.code !== 0 ? ` (gate WAS red, but on other checks: ${failLines.length} failure(s))` : ""}`);
+      print(`  [EVADED  ] ${ev.id} (${ev.tracker}) -- gate exit ${result.code}, expected a FAIL line containing "${ev.expect}"${result.code !== 0 ? ` (gate WAS red, but on other checks: ${failLines.length} failure(s))` : ""}`);
       print(`             claim defeated: ${ev.claim}`);
       print(`             ${ev.what}`);
     }

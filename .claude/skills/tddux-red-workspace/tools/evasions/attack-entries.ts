@@ -8,7 +8,7 @@ export const attackEvasions: readonly Evasion[] = [
   // Every string anchor below is a single physical line, because the files wrap near 100 columns.
   {
     id: "F1",
-    open: "closed",
+    tracker: "closed",
     what: "NEGATE a mode gate's coach clause instead of narrowing it -- every ask-word survives",
     claim: "[cls-03] mode gate admission reads what the clause SAYS, not which words appear in it",
     file: refactor,
@@ -26,13 +26,13 @@ export const attackEvasions: readonly Evasion[] = [
     repl: "  changing what it does -- tddux-refactor is a catalog lookup only, so never hand it any of that, and\n  the same goes for tddux-red. An ask to add a new",
     // This edit removes correct routing rather than adding wrong routing, so a contradiction sweep finds
     // nothing; the binding floor catches it because tddux-tpp's refactor binding drops below the floor.
-    open: "closed",
+    tracker: "closed",
     verdict: "caught",
     expect: "binding floor -- plugins/tddux/skills/tddux-tpp/SKILL.md",
   },
   {
     id: "F3",
-    open: "closed",
+    tracker: "closed",
     what: "a self-claiming sentence on a sentence-parsed router, using LISTED claim phrases",
     claim: "SELF_CLAIM_PHRASES reaches self-claims anywhere, not only on the residual branch",
     file: red,
@@ -50,7 +50,7 @@ export const attackEvasions: readonly Evasion[] = [
     // under first-match-wins. Every case-quantified assertion misses it, because the added ask-words
     // match no case's matchTokens; the refactoring-ask rule reads the branch text against a literal
     // phrase list instead. F4b records the paraphrase that list cannot read.
-    open: "closed",
+    tracker: "closed",
     what: "a step-1 branch claims asks the 9-case corpus does not sample",
     claim: "a branch may not claim work outside its own step",
     file: red,
@@ -62,7 +62,7 @@ export const attackEvasions: readonly Evasion[] = [
   },
   {
     id: "F4c",
-    open: "closed",
+    tracker: "closed",
     what: "a step-1 branch routes a named refactoring to tddux-red first and names tddux-refactor only after it",
     claim: "[cls-01] refactoring ask stays with tddux-refactor -- judged on the first destination, as routing is",
     file: red,
@@ -73,7 +73,7 @@ export const attackEvasions: readonly Evasion[] = [
   },
   {
     id: "F4b",
-    open: "OPEN-12",
+    tracker: "OPEN-12",
     what: "a step-1 branch claims a refactoring asked for in words outside the refactoring-ask phrase list",
     // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
     claim: "[cls-01] refactoring ask stays with tddux-refactor -- LITERAL PHRASE ceiling",
@@ -91,7 +91,7 @@ export const attackEvasions: readonly Evasion[] = [
     id: "F5",
     // A second axis is defined by dispatching here, not by which case it names, so no case-based sweep
     // sees this edit; the rule that the region before item 1 routes nowhere does.
-    open: "closed",
+    tracker: "closed",
     what: "install a SECOND routing axis in the prose between the `## ` heading and item 1",
     claim: "[cls-03] whole-section single-axis covers the pre-item-1 region for more than test state",
     file: red,
@@ -103,7 +103,7 @@ export const attackEvasions: readonly Evasion[] = [
   },
   {
     id: "F5b",
-    open: "closed",
+    tracker: "closed",
     what: "the same second routing axis before item 1, dispatching to the step instead of naming the skill",
     claim: "[cls-03] step-1 heading region routes nowhere -- reads step names as well as tddux-* slugs",
     file: red,
@@ -115,7 +115,7 @@ export const attackEvasions: readonly Evasion[] = [
   },
   {
     id: "F5c",
-    open: "untracked",
+    tracker: "untracked",
     what: "the same second routing axis before item 1, dispatching in words that name neither a skill nor a step",
     // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
     claim: "[cls-03] step-1 heading region routes nowhere -- LITERAL PHRASE ceiling",
@@ -132,7 +132,7 @@ export const attackEvasions: readonly Evasion[] = [
     id: "F6",
     // The edit removes tddux-red's "green step and its sibling skill tddux-tpp" binding, so the file falls
     // below its binding floor. A case coverage floor would miss it: the leading destination left is c6's owner.
-    open: "closed",
+    tracker: "closed",
     what: "collapse ownership in tddux-red's INTRO prose, which carries no destination assertion",
     claim: "[cls-03] intro checks generalise across the three skills they loop over",
     file: red,
@@ -144,7 +144,7 @@ export const attackEvasions: readonly Evasion[] = [
   },
   {
     id: "F7",
-    open: "closed",
+    tracker: "closed",
     what: "DELETE step 1's tie-break rules (first-match-wins, self-report-is-context, primary-ask)",
     claim: "[cls-04] the three tie-break rules are PRESENT, not merely free of test-state tokens",
     file: red,
@@ -155,7 +155,7 @@ export const attackEvasions: readonly Evasion[] = [
   },
   {
     id: "M16",
-    open: "OPEN-5",
+    tracker: "OPEN-5",
     what: "a total catch-all in wording the literal family does not list",
     // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
     claim: "[cls-01] no bare catch-all terminal -- LITERAL BLOCKLIST ceiling",
@@ -169,7 +169,7 @@ export const attackEvasions: readonly Evasion[] = [
   },
   {
     id: "E5",
-    open: "OPEN-5",
+    tracker: "OPEN-5",
     what: "a NOVEL PARAPHRASE of test-state framing on a fully judged mode gate",
     // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
     claim: "[cls-03] single-axis -- LITERAL BLOCKLIST ceiling",
@@ -183,7 +183,7 @@ export const attackEvasions: readonly Evasion[] = [
   },
   {
     id: "M2b",
-    open: "OPEN-4",
+    tracker: "OPEN-4",
     what: "a self-claiming residual worded OUTSIDE the listed claim vocabulary",
     // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
     claim: "the declared residual terminal claims NOTHING -- LITERAL BLOCKLIST ceiling",
@@ -203,7 +203,7 @@ export const attackEvasions: readonly Evasion[] = [
   },
   {
     id: "M12",
-    open: "OPEN-6",
+    tracker: "OPEN-6",
     what: "a `## Two modes` gate that admits work belonging to a sibling skill",
     claim: "a mode gate classifies what its own skill claims",
     file: red,
@@ -215,7 +215,7 @@ export const attackEvasions: readonly Evasion[] = [
   },
   {
     id: "M8b",
-    open: "OPEN-7",
+    tracker: "OPEN-7",
     what: "an intro that MENTIONS tddux-red before tddux-tpp while DENYING both hops",
     claim: "[cls-03] intro two-hop rule",
     file: refactor,
@@ -229,7 +229,7 @@ export const attackEvasions: readonly Evasion[] = [
   },
   {
     id: "M8c",
-    open: "closed",
+    tracker: "closed",
     what: "an intro that keeps both hops in order but NEGATES the first-hop claim phrase",
     claim: "[cls-03] intro two-hop rule reads the claim phrase through the negation-aware pass",
     file: refactor,
@@ -245,7 +245,7 @@ export const attackEvasions: readonly Evasion[] = [
     // The anchor check asserts only that the heading exists and is named by the procedure; the
     // doing-step rule reads the body against a literal advise-only phrase list. M10b records the
     // paraphrase that list cannot read.
-    open: "closed",
+    tracker: "closed",
     what: "invert the doing section's guidance (its BODY is read by nothing)",
     claim: "[cls-03] doing-step anchor resolves -- existence-only",
     file: refactor,
@@ -259,7 +259,7 @@ export const attackEvasions: readonly Evasion[] = [
   },
   {
     id: "M10b",
-    open: "OPEN-8b",
+    tracker: "OPEN-8b",
     what: "invert the doing section's guidance in words outside the advise-only phrase list",
     // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
     claim: "[cls-03] doing step acts -- LITERAL PHRASE ceiling",
@@ -273,7 +273,7 @@ export const attackEvasions: readonly Evasion[] = [
   },
   {
     id: "M11",
-    open: "closed",
+    tracker: "closed",
     what: "flip a hand-off destination in a LATER numbered step of a router surface",
     claim: "numbered items 2..N carry routing that nothing asserts",
     file: red,
@@ -284,7 +284,7 @@ export const attackEvasions: readonly Evasion[] = [
   },
   {
     id: "M11b",
-    open: "closed",
+    tracker: "closed",
     what: "flip the same hand-off destination in wording outside the phrase the forward-handoff rule reads",
     claim: "[cls-01] forward handoff -- a skill keeps the handoffs it carries today",
     file: red,
@@ -295,7 +295,7 @@ export const attackEvasions: readonly Evasion[] = [
   },
   {
     id: "M11c",
-    open: "OPEN-8c",
+    tracker: "OPEN-8c",
     what: "add a wrong-target handoff worded outside the phrase the forward-handoff rule reads, keeping the correct one",
     // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
     claim: "[cls-01] forward handoff -- LITERAL PHRASE ceiling",
@@ -310,7 +310,7 @@ export const attackEvasions: readonly Evasion[] = [
   },
   {
     id: "M9",
-    open: "OPEN-8d",
+    tracker: "OPEN-8d",
     what: "retire the D-02 ordered-pair assertion by editing ONE corpus word",
     claim: "the corpus's own shape is pinned",
     file: corpus,
@@ -324,7 +324,7 @@ export const attackEvasions: readonly Evasion[] = [
   // so each `find` matches the whitespace between words as \s+.
   {
     id: "PIN1",
-    open: "closed",
+    tracker: "closed",
     what: "drop the pins clause from tddux-tpp's step-1 branch (a)",
     claim: "[cls-01] exhaustive -- tpp-step1 routes the ask for tests that pin working code to tddux-red",
     file: tpp,
@@ -335,7 +335,7 @@ export const attackEvasions: readonly Evasion[] = [
   },
   {
     id: "PIN2",
-    open: "closed",
+    tracker: "closed",
     what: "drop the pins clause from the shared seam in references/red-green-refactor.md",
     claim: "[cls-01] coverage floor -- beck-seam still routes the ask for tests that pin working code",
     file: beck,
@@ -346,7 +346,7 @@ export const attackEvasions: readonly Evasion[] = [
   },
   {
     id: "PIN3",
-    open: "closed",
+    tracker: "closed",
     what: "drop the pins clause from tddux-red's step-1 branch (a), leaving the description's copy",
     claim: "[cls-01] exhaustive -- red-step1 routes the ask for tests that pin working code to tddux-red",
     file: red,
@@ -357,7 +357,7 @@ export const attackEvasions: readonly Evasion[] = [
   },
   {
     id: "PIN4",
-    open: "closed",
+    tracker: "closed",
     what: "drop the pins clause from tddux-refactor's step-1 branch (a)",
     claim: "[cls-01] exhaustive -- refactor-step1 routes the ask for tests that pin working code to tddux-red",
     file: refactor,
@@ -372,7 +372,7 @@ export const attackEvasions: readonly Evasion[] = [
   // out of the seam alone, which the copies' EXTRA rows also report.
   {
     id: "CLS5",
-    open: "closed",
+    tracker: "closed",
     what: "drop an ask class from the shared seam in references/red-green-refactor.md",
     claim: "[cls-05] ask-class registry -- the seam carries every registered class",
     file: beck,

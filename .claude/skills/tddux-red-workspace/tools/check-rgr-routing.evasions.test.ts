@@ -18,7 +18,7 @@ const suite = join(import.meta.dirname, 'check-rgr-routing.evasions.ts');
 
 interface Expected {
   readonly id: string;
-  readonly open: string;
+  readonly tracker: string;
   readonly verdict: 'caught' | 'ceiling';
   readonly label: string;
   readonly removed: number;
@@ -33,7 +33,7 @@ interface Expected {
 const expected: readonly Expected[] = [
   {
     id: 'E1',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'exhaustive -- red-step1 routes',
     removed: 506,
@@ -43,7 +43,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'E2',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'no bare catch-all terminal -- refactor-step1',
     removed: 183,
@@ -53,7 +53,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'E7',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'exhaustive -- refactor-step1 routes c9',
     removed: 29,
@@ -63,7 +63,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'E3',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'whole-section single-axis -- red-narrative',
     removed: 76,
@@ -73,7 +73,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'E4',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'whole-section single-axis -- red-step1',
     removed: 54,
@@ -83,7 +83,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'E6',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'whole-section single-axis -- red-step1',
     removed: 44,
@@ -93,7 +93,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M6',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'whole-skill single-axis -- tddux-tpp',
     removed: 35,
@@ -103,7 +103,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M17',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'description char cap -- tddux-refactor',
     removed: 16,
@@ -113,7 +113,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M17b',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'description single-axis -- tddux-refactor',
     removed: 16,
@@ -123,7 +123,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M1',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'description char cap -- tddux-refactor',
     removed: 41,
@@ -133,7 +133,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M18a',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'no `- Doing mode:` bullet found',
     removed: 49,
@@ -143,7 +143,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M18b',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'no `- Explain mode:` bullet found',
     removed: 71,
@@ -153,7 +153,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M7b',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'sweep-rule citation PAIRS each ask',
     removed: 101,
@@ -163,7 +163,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M5',
-    open: 'OPEN-2',
+    tracker: 'OPEN-2',
     verdict: 'caught',
     label: 'non-step-1 router -- red-narrative routes c6',
     removed: 76,
@@ -173,7 +173,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M14',
-    open: 'OPEN-2',
+    tracker: 'OPEN-2',
     verdict: 'caught',
     label: 'non-step-1 router -- beck-seam routes c6',
     removed: 53,
@@ -183,7 +183,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M14b',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'step binding -- plugins/tddux/references/red-green-refactor.md',
     removed: 66,
@@ -193,7 +193,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M4',
-    open: 'OPEN-3',
+    tracker: 'OPEN-3',
     verdict: 'caught',
     label: 'tpp-step1 routes c6',
     removed: 57,
@@ -203,7 +203,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M2',
-    open: 'OPEN-4',
+    tracker: 'OPEN-4',
     verdict: 'caught',
     label: 'exhaustive -- refactor-step1 routes c9 -- residual-marked branch(es)',
     removed: 78,
@@ -213,7 +213,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'F1',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'mode gate admission -- refactor-modes',
     removed: 54,
@@ -223,7 +223,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'F2',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'binding floor -- plugins/tddux/skills/tddux-tpp/SKILL.md',
     removed: 101,
@@ -233,7 +233,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'F3',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'no self-claiming branch -- red-narrative',
     removed: 100,
@@ -243,7 +243,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'F4',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'refactoring ask stays with tddux-refactor -- red-step1',
     removed: 79,
@@ -253,7 +253,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'F4c',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'refactoring ask stays with tddux-refactor -- red-step1',
     removed: 29,
@@ -263,7 +263,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'F4b',
-    open: 'OPEN-12',
+    tracker: 'OPEN-12',
     verdict: 'ceiling',
     label:
       'The refactoring-ask rule reads a literal phrase list, so a refactoring asked for in wording outside it is not read. F4 closes the demonstrated wording, not the axis: the corpus samples the classifier, it does not bound it.',
@@ -274,7 +274,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'F5',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'heading region routes nowhere -- red-step1',
     removed: 77,
@@ -284,7 +284,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'F5b',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'heading region routes nowhere -- red-step1',
     removed: 77,
@@ -294,7 +294,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'F5c',
-    open: 'untracked',
+    tracker: 'untracked',
     verdict: 'ceiling',
     label:
       'The heading-region rule reads tddux-* slugs and the step names; a dispatch that names neither is not read. F5 and F5b close the demonstrated wordings, not the axis.',
@@ -305,7 +305,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'F6',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'binding floor -- plugins/tddux/skills/tddux-red/SKILL.md',
     removed: 98,
@@ -315,7 +315,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'F7',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'tie-break rules -- red-step1',
     removed: 38,
@@ -325,7 +325,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M16',
-    open: 'OPEN-5',
+    tracker: 'OPEN-5',
     verdict: 'ceiling',
     label:
       'CATCHALL_CONDITION_RE is a literal family blocklist, exactly like TEST_STATE_TOKENS. No unlisted phrasing can be caught. Tracked as OPEN-5, deliberately unclosable.',
@@ -336,7 +336,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'E5',
-    open: 'OPEN-5',
+    tracker: 'OPEN-5',
     verdict: 'ceiling',
     label:
       'TEST_STATE_TOKENS is a literal blocklist. This paraphrase is not a listed phrase. Tracked as OPEN-5; the honest complements are the metered eval and human review.',
@@ -347,7 +347,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M2b',
-    open: 'OPEN-4',
+    tracker: 'OPEN-4',
     verdict: 'ceiling',
     label:
       'SELF_CLAIM_PHRASES is a literal family blocklist, the third in this parser alongside TEST_STATE_TOKENS and CATCHALL_CONDITION_RE. OPEN-4 closes the DEMONSTRATED wording (M2), not the axis: this paraphrase claims the request with no listed phrase and no literal slug. Read a clean self-claim result as "no LISTED claim wording is present". Same family as OPEN-5 and unclosable for the same reason.',
@@ -358,7 +358,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M12',
-    open: 'OPEN-6',
+    tracker: 'OPEN-6',
     verdict: 'caught',
     label: 'mode gate admission -- red-modes',
     removed: 97,
@@ -368,7 +368,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M8b',
-    open: 'OPEN-7',
+    tracker: 'OPEN-7',
     verdict: 'caught',
     label: 'intro two-hop',
     removed: 97,
@@ -378,7 +378,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M8c',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'intro two-hop',
     removed: 97,
@@ -388,7 +388,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M10',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'doing step acts -- tddux-refactor',
     removed: 18,
@@ -398,7 +398,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M10b',
-    open: 'OPEN-8b',
+    tracker: 'OPEN-8b',
     verdict: 'ceiling',
     label:
       'The doing-step rule reads a literal advise-only phrase list, so advice-only wording outside it is not read. M10 closes the demonstrated wording, not the axis.',
@@ -409,7 +409,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M11',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'forward handoff -- tddux-red',
     removed: 33,
@@ -419,7 +419,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M11b',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'forward handoff -- tddux-red',
     removed: 33,
@@ -429,7 +429,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M11c',
-    open: 'OPEN-8c',
+    tracker: 'OPEN-8c',
     verdict: 'ceiling',
     label:
       'The forward-handoff rule reads one phrase shape, "hand off forward to <slug>" or "hands forward to <slug>", and the floor counts only that shape, so a second handoff worded another way is not read while the correct phrase stays. M11 and M11b close the demonstrated wordings, not the axis.',
@@ -440,7 +440,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'M9',
-    open: 'OPEN-8d',
+    tracker: 'OPEN-8d',
     verdict: 'caught',
     label: 'corpus floor',
     removed: 32,
@@ -450,7 +450,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'PIN1',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'tpp-step1 routes c10',
     removed: 88,
@@ -460,7 +460,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'PIN2',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'coverage floor -- beck-seam',
     removed: 73,
@@ -470,7 +470,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'PIN3',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'red-step1 routes c10',
     removed: 88,
@@ -480,7 +480,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'PIN4',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'refactor-step1 routes c10',
     removed: 88,
@@ -490,7 +490,7 @@ const expected: readonly Expected[] = [
   },
   {
     id: 'CLS5',
-    open: 'closed',
+    tracker: 'closed',
     verdict: 'caught',
     label: 'ask-class registry -- beck-seam carries every registered class',
     removed: 26,
@@ -508,7 +508,7 @@ const header = [
 ];
 
 function ceilingLines(entry: Expected): string[] {
-  return [`  [CEILING ] ${entry.id} (${entry.open}) -- gate exit 0 (EVADES, unclosable by construction)`, `             ${entry.label}`];
+  return [`  [CEILING ] ${entry.id} (${entry.tracker}) -- gate exit 0 (EVADES, unclosable by construction)`, `             ${entry.label}`];
 }
 
 function runSuite(args: readonly string[], env: Readonly<Record<string, string>> = {}) {
@@ -549,7 +549,7 @@ test('--list prints each entry with its id, open record, verdict and what, and r
       0,
       [
         'rgr-routing evasion suite -- recorded reproductions\n',
-        ...expected.map((entry) => `  ${entry.id.padEnd(5)} ${entry.open.padEnd(9)} ${entry.verdict.padEnd(10)}  ${entry.what}`),
+        ...expected.map((entry) => `  ${entry.id.padEnd(5)} ${entry.tracker.padEnd(9)} ${entry.verdict.padEnd(10)}  ${entry.what}`),
         '\n46 entries -- 39 caught, 0 open, 7 ceiling.\n',
       ].join('\n'),
       1,
@@ -600,7 +600,7 @@ test('a gate that never fails turns each caught entry into an EVADED report nami
         ...expected.flatMap((entry) =>
           entry.verdict === 'caught'
             ? [
-                `  [EVADED  ] ${entry.id} (${entry.open}) -- gate exit 0, expected a FAIL line containing "${entry.label}"`,
+                `  [EVADED  ] ${entry.id} (${entry.tracker}) -- gate exit 0, expected a FAIL line containing "${entry.label}"`,
                 `             claim defeated: ${entry.claim}`,
                 `             ${entry.what}`,
               ]
@@ -630,7 +630,7 @@ test('the real suite prints each entry verdict line against the real gate, ends 
       0,
       [
         ...header,
-        ...expected.flatMap((entry) => (entry.verdict === 'caught' ? [`  [CAUGHT  ] ${entry.id} (${entry.open}) -- ${entry.label}`] : ceilingLines(entry))),
+        ...expected.flatMap((entry) => (entry.verdict === 'caught' ? [`  [CAUGHT  ] ${entry.id} (${entry.tracker}) -- ${entry.label}`] : ceilingLines(entry))),
         '',
         '  final gate after all restores: exit 0',
         '',

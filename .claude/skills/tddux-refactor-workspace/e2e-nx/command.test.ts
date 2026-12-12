@@ -197,7 +197,7 @@ test('resolveClaude needs a shim on PATH before it looks for the claude.exe the 
   });
 });
 
-test('resolveClaude with PATH unset looks in the working folder', () => {
+test('resolveClaude never looks in the working folder for an unset PATH or an empty PATH entry', () => {
   const dir = tempDir();
   const before = process.cwd();
 
@@ -205,7 +205,9 @@ test('resolveClaude with PATH unset looks in the working folder', () => {
   process.chdir(dir);
 
   try {
-    assert.equal(resolveClaude({}, 'linux'), 'claude');
+    [{}, { PATH: '' }, { PATH: `${tempDir()}${delimiter}` }].forEach((env) => {
+      assert.throws(() => resolveClaude(env, 'linux'), { message: "could not resolve a native 'claude.exe'; set CLAUDE_BIN to its full path" });
+    });
   } finally {
     process.chdir(before);
   }

@@ -41,7 +41,8 @@ export function resolveClaude(env: NodeJS.ProcessEnv = process.env, platform: No
 
   const isWin = platform === 'win32';
   const names = isWin ? ['claude.exe', 'claude.CMD', 'claude.cmd', 'claude'] : ['claude'];
-  const dirs = (env['PATH'] || '').split(path.delimiter);
+  // An empty entry would look in the current folder, which spawnSync then does not start from.
+  const dirs = (env['PATH'] || '').split(path.delimiter).filter((dir) => dir !== '');
   const found = dirs
     .flatMap((dir) => names.map((name) => ({ dir, full: path.join(dir, name) })))
     .filter(({ full }) => fs.existsSync(full))

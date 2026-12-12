@@ -155,7 +155,7 @@ directly.
 ## Decision procedure
 
 1. Classify the request by what the developer is asking for, never by the state of the suite. See
-   "Refactoring vs the red step (tddux-red) and the green step (tddux-tpp)" above; do not restate it.
+   "Refactoring vs the red step (tddux-red) and the green step (tddux-tpp)" above.
    Take the FIRST branch that matches:
    A developer's own report of where they are in the loop is context for the ask, not a condition
    to route on, so classify from what they are asking for next. A request carrying more than one

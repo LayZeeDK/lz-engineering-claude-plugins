@@ -125,7 +125,7 @@ const cPointer: Readonly<Record<SkillName, { readonly from: readonly string[]; r
   'tddux-red': {
     from: [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. See',
-      '   "RED vs the green step (tddux-tpp) and the refactor step (tddux-refactor)" above; do not restate it.',
+      '   "RED vs the green step (tddux-tpp) and the refactor step (tddux-refactor)" above.',
       '   Take the FIRST branch that matches:',
     ],
     to: [
@@ -140,7 +140,7 @@ const cPointer: Readonly<Record<SkillName, { readonly from: readonly string[]; r
       '1. Classify the request by what the developer is asking for, never by the state of the suite. A',
       '   cleanup ask is a structure-only refactoring that belongs to tddux-refactor, so it is never',
       '   priority-ranked here. See "The green step vs the red step (tddux-red) and the refactor step',
-      '   (tddux-refactor)" above; do not restate it. Take the FIRST branch that matches:',
+      '   (tddux-refactor)" above. Take the FIRST branch that matches:',
     ],
     to: [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. A',
@@ -153,7 +153,7 @@ const cPointer: Readonly<Record<SkillName, { readonly from: readonly string[]; r
   'tddux-refactor': {
     from: [
       '1. Classify the request by what the developer is asking for, never by the state of the suite. See',
-      '   "Refactoring vs the red step (tddux-red) and the green step (tddux-tpp)" above; do not restate it.',
+      '   "Refactoring vs the red step (tddux-red) and the green step (tddux-tpp)" above.',
       '   Take the FIRST branch that matches:',
     ],
     to: [

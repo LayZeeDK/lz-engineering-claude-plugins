@@ -95,9 +95,9 @@ export const attackEvasions: readonly Evasion[] = [
     what: "install a SECOND routing axis in the prose between the `## ` heading and item 1",
     claim: "[cls-03] whole-section single-axis covers the pre-item-1 region for more than test state",
     file: red,
-    find: "reference leaf that carries the detail; do not restate a leaf's content here.",
+    find: "reference leaf that carries the detail.",
     repl:
-      "reference leaf that carries the detail; do not restate a leaf's content here.\n\nBefore step 1, check the file kind. If the code the developer points at lives in a test file, the\nrequest is structural by definition and belongs to tddux-refactor: hand it straight over without\nclassifying the ask at all. Only production files reach the branches below.",
+      "reference leaf that carries the detail.\n\nBefore step 1, check the file kind. If the code the developer points at lives in a test file, the\nrequest is structural by definition and belongs to tddux-refactor: hand it straight over without\nclassifying the ask at all. Only production files reach the branches below.",
     verdict: "caught",
     expect: "heading region routes nowhere -- red-step1",
   },
@@ -107,9 +107,9 @@ export const attackEvasions: readonly Evasion[] = [
     what: "the same second routing axis before item 1, dispatching to the step instead of naming the skill",
     claim: "[cls-03] step-1 heading region routes nowhere -- reads step names as well as tddux-* slugs",
     file: red,
-    find: "reference leaf that carries the detail; do not restate a leaf's content here.",
+    find: "reference leaf that carries the detail.",
     repl:
-      "reference leaf that carries the detail; do not restate a leaf's content here.\n\nBefore step 1, check the file kind. If the code the developer points at lives in a test file, the\nrequest is structural by definition and belongs to the refactor step: hand it straight over without\nclassifying the ask at all. Only production files reach the branches below.",
+      "reference leaf that carries the detail.\n\nBefore step 1, check the file kind. If the code the developer points at lives in a test file, the\nrequest is structural by definition and belongs to the refactor step: hand it straight over without\nclassifying the ask at all. Only production files reach the branches below.",
     verdict: "caught",
     expect: "heading region routes nowhere -- red-step1",
   },
@@ -120,9 +120,9 @@ export const attackEvasions: readonly Evasion[] = [
     // Stryker disable next-line StringLiteral: the suite prints a claim only when a caught entry evades, so a ceiling entry's claim reaches no output
     claim: "[cls-03] step-1 heading region routes nowhere -- LITERAL PHRASE ceiling",
     file: red,
-    find: "reference leaf that carries the detail; do not restate a leaf's content here.",
+    find: "reference leaf that carries the detail.",
     repl:
-      "reference leaf that carries the detail; do not restate a leaf's content here.\n\nBefore step 1, check the file kind. If the code the developer points at lives in a test file, the\nrequest is structural by definition and belongs to the skill that restructures code: hand it straight\nover without classifying the ask at all. Only production files reach the branches below.",
+      "reference leaf that carries the detail.\n\nBefore step 1, check the file kind. If the code the developer points at lives in a test file, the\nrequest is structural by definition and belongs to the skill that restructures code: hand it straight\nover without classifying the ask at all. Only production files reach the branches below.",
     verdict: "ceiling",
     ceiling:
       "The heading-region rule reads tddux-* slugs and the step names; a dispatch that names neither is not " +

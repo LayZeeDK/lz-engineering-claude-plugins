@@ -158,7 +158,7 @@ skill in this loop owns it; say so plainly and answer directly.
 1. Classify the request by what the developer is asking for, never by the state of the suite. A
    cleanup ask is a structure-only refactoring that belongs to tddux-refactor, so it is never
    priority-ranked here. See "The green step vs the red step (tddux-red) and the refactor step
-   (tddux-refactor)" above; do not restate it. Take the FIRST branch that matches:
+   (tddux-refactor)" above. Take the FIRST branch that matches:
    A developer's own report of where they are in the loop is context for the ask, not a condition
    to route on, so classify from what they are asking for next. A request carrying more than one
    ask is owned whole by its primary ask, and the secondary ask is named as a next step in the

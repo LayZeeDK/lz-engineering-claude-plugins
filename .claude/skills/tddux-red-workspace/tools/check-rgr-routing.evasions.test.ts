@@ -36,7 +36,7 @@ const expected: readonly Expected[] = [
     open: 'closed',
     verdict: 'caught',
     label: 'exhaustive -- red-step1 routes',
-    removed: 422,
+    removed: 467,
     added: 0,
     what: "delete tddux-red's OWN branch (a) while its two siblings keep an identical one",
     claim: "[cls-01] exhaustive protects each skill's own classifier",

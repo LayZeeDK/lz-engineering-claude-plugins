@@ -84,7 +84,7 @@ function withoutWords(context: GateContext, surfaceId: string, words: string): G
 
 const asks: readonly { readonly id: string; readonly words: string }[] = [
   { id: 'c11', words: 'already writes its tests' },
-  { id: 'c12', words: 'structure this test' },
+  { id: 'c12', words: 'arrange-act-assert' },
   { id: 'c13', words: 'fail for the right reason' },
 ];
 

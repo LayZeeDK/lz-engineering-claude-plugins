@@ -128,7 +128,7 @@ const redModes = "[cls-03] mode gate admission -- red-modes admits tddux-red's o
 
 [
   { id: 'c11', words: 'already writes its tests' },
-  { id: 'c12', words: 'structure this test' },
+  { id: 'c12', words: 'arrange-act-assert' },
   { id: 'c13', words: 'fail for the right reason' },
 ].forEach(({ id, words }) => {
   test(`the red-modes gate stops admitting ${id} when the doing bullet loses that ask`, () => {

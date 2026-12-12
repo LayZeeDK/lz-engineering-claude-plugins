@@ -179,7 +179,7 @@ const seamCases = '[c1, c3, c4, c5, c6, c10, c11, c12, c13]';
 
 [
   { id: 'c11', words: 'already writes its tests' },
-  { id: 'c12', words: 'structure this test' },
+  { id: 'c12', words: 'arrange-act-assert' },
   { id: 'c13', words: 'fail for the right reason' },
 ].forEach(({ id, words }) => {
   test(`the beck-seam floor fails for ${id} when the seam loses that ask`, () => {

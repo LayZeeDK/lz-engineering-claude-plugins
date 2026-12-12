@@ -3,6 +3,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 
 import { formatLine } from '../lib/report.ts';
+import { covers } from '../lib/routing/case-routing.ts';
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
 import { buildContext, type GateContext, parsedOf, readContext, textOf } from './context.ts';
 import { type AskClass, askClasses, askClassDrift, classMap, classOwner, omits } from './drift.ts';
@@ -97,10 +98,10 @@ test('the seam and each step-1 table route the stance, shape and right-reason as
   ]);
 });
 
-test('removing structure this test from the tpp step-1 table fails only the tpp-step1 row with MISSING shape', () => {
+test('removing arrange-act-assert from the tpp step-1 table fails only the tpp-step1 row with MISSING shape', () => {
   const context = realContext();
   const text = textOf(context, tpp);
-  const edited = text.replace(/structure\s+this\s+test,\s+(?=whether\s+this\s+test\s+will\s+fail)/, '');
+  const edited = text.replace(/arrange-act-assert\s+or\s+(?=given-when-then\),\s+whether\s+this)/, '');
 
   assert.notEqual(edited, text);
   assert.deepEqual(failures(lines(withText(context, tpp, edited))), [
@@ -112,7 +113,7 @@ test('removing the three asks from the seam fails each step-1 table with EXTRA o
   const context = editInSection(
     realContext(),
     'beck-seam',
-    /\s+how to structure this test, whether this test will fail for the right reason, how to match how the\s+codebase already writes its tests,(?=\s+whether this is a good test)/,
+    /\s+how\s+to\s+structure\s+the\s+new\s+test\s+\(arrange-act-assert\s+or\s+given-when-then\),\s+whether\s+this\s+test\s+will\s+fail\s+for\s+the\s+right\s+reason,\s+how\s+to\s+fit\s+the\s+way\s+the\s+codebase\s+already\s+writes\s+its\s+tests,(?=\s+whether\s+this\s+is\s+a\s+good\s+test)/,
     '',
   );
   const extras = (branchId: string): string =>
@@ -278,6 +279,18 @@ const testItself: AskClass = { id: 'test-itself', tokens: ['how it reads as a te
 
 const lettered = (id: string, conditionText: string, destinations: readonly string[]) => ({ branchId: id, conditionText, destinations });
 
+test('a tidy ask to restructure an existing test satisfies neither the c12 case nor the shape class', () => {
+  const c12 = realContext().cases.find((kase) => kase.id === 'c12');
+  const shape = askClasses.find((askClass) => askClass.id === 'shape');
+  const tidy = 'Asking to restructure this test, or to restructure the test file: that is tddux-refactor.';
+
+  assert.ok(c12 !== undefined && shape !== undefined);
+  assert.deepEqual(
+    [covers({ conditionText: tidy }, c12), classOwner([lettered('1d', tidy, ['tddux-refactor'])], shape)],
+    [false, null],
+  );
+});
+
 test('a sentence that names no skill but says is (x) takes lettered branch 1x as its owner', () => {
   const branches = [
     lettered('1a', 'Asking what test comes next: that is tddux-red.', ['tddux-red']),
@@ -420,7 +433,7 @@ test('the ask-class registry and the omission lists are pinned', () => {
         ['no-tests', 'no tests'],
         ['test-itself', 'how it reads as a test'],
         ['stance', 'already writes its tests'],
-        ['shape', 'structure this test'],
+        ['shape', 'arrange-act-assert'],
         ['right-reason', 'fail for the right reason'],
       ],
       {

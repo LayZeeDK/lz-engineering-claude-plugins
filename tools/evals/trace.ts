@@ -3,7 +3,7 @@
 // or the eval command echoes back. Repository-only; nothing here ships with the plugin.
 import { existsSync, readdirSync } from 'node:fs';
 import { z } from 'zod';
-import { jsonLines, matching } from './guards.ts';
+import { jsonLines, matching, parseValue } from './guards.ts';
 import type { Tokens } from './run-set.ts';
 
 // One stream-json line: a JSON object. Each reader below picks the lines of its kind out of a list of them.
@@ -187,7 +187,8 @@ const conversationSchema = z.object({
   permissionDecision: z.object({ decision: z.string().optional().catch(undefined) }).optional().catch(undefined),
 });
 
-const toolUseSchema = z.object({ type: z.literal('tool_use'), id: z.unknown().optional(), name: z.unknown().optional(), input: z.unknown().optional() });
+const toolUsePartSchema = z.looseObject({ type: z.literal('tool_use') });
+const toolUseSchema = z.object({ id: z.unknown().optional(), name: z.string({ error: 'must be a string' }), input: z.unknown().optional() });
 
 const toolResultSchema = z.object({
   type: z.literal('tool_result'),
@@ -248,15 +249,16 @@ export function toolCalls(entries: readonly unknown[]): ToolCall[] {
 
   return matching(
     all.map(({ part }) => part),
-    toolUseSchema,
-  ).map((use) => {
+    toolUsePartSchema,
+  ).map((part) => {
+    const use = parseValue(part, toolUseSchema, 'a tool_use part');
     const found = results.get(use.id);
     const isError = found?.result.is_error === true;
     const content = found?.result.content;
 
     return {
       id: String(use.id),
-      name: String(use.name),
+      name: use.name,
       input: use.input,
       isError,
       denied: found?.entry.permissionDecision?.decision === 'reject' || (isError && refusal(content)),

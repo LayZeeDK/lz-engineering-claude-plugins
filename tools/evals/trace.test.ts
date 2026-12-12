@@ -270,6 +270,12 @@ test('toolCalls skips blocks that are not objects and pairs a call only with a t
   assert.deepEqual(toolCalls(entries), [{ id: 't1', name: 'Read', input: {}, isError: true, denied: false, exitCode: null }]);
 });
 
+test('toolCalls refuses a tool_use without a string name instead of counting a call named "undefined"', () => {
+  const entries = [{ type: 'assistant', message: { content: [{ type: 'tool_use', id: 't1', input: {} }] } }];
+
+  assert.throws(() => toolCalls(entries), { message: 'a tool_use part: name must be a string' });
+});
+
 // A tool_result's content and error flag, then the denied flag and exit code the call gets.
 const results: ReadonlyArray<[string, unknown, boolean, boolean, number | null]> = [
   ['an allowed permission decision', 'x', false, false, null],

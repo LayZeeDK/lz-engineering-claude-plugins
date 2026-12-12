@@ -6,7 +6,7 @@ import { formatLine } from '../lib/report.ts';
 import { parseRoutingBranches } from '../lib/routing/branches.ts';
 import type { RoutingCase } from '../lib/routing/case-routing.ts';
 import { type RoutingSurface, routingSurfaces } from '../lib/routing/surfaces.ts';
-import { buildContext, readContext, repoRootFrom, textOf } from './context.ts';
+import { buildContext, casesById, editSurface, type GateContext, readContext, repoRootFrom, wordsPattern } from './context.ts';
 import { nonStep1Routers } from './exhaustive.ts';
 import { corpusFloor, corpusFloorOk, corpusFloorReasons, coverageFloor, scanFloor, scanFloorOk } from './floors.ts';
 
@@ -177,27 +177,25 @@ test('the coverage floor pins the measured cases of each free router', () => {
 const seamFloor = '[cls-01] coverage floor -- beck-seam still claims its measured cases';
 const seamCases = '[c1, c3, c4, c5, c6, c10, c11, c12, c13]';
 
-[
-  { id: 'c11', words: 'already writes its tests' },
-  { id: 'c12', words: 'arrange-act-assert' },
-  { id: 'c13', words: 'fail for the right reason' },
-].forEach(({ id, words }) => {
+function seamContext(): GateContext {
+  const real = readContext(repoRootFrom(undefined, path.dirname(import.meta.dirname)));
+
+  assert.ok(real.ok);
+
+  return real.context;
+}
+
+const floorRow = (context: GateContext): string | undefined =>
+  nonStep1Routers(context)
+    .map(formatLine)
+    .find((line) => line.includes('coverage floor -- beck-seam'));
+
+casesById(seamContext(), ['c11', 'c12', 'c13']).forEach(({ id, matchTokens }) => {
   test(`the beck-seam floor fails for ${id} when the seam loses that ask`, () => {
-    const real = readContext(repoRootFrom(undefined, path.dirname(import.meta.dirname)));
+    const real = seamContext();
 
-    assert.ok(real.ok);
-
-    const file = 'plugins/tddux/references/red-green-refactor.md';
-    const text = textOf(real.context, file);
-    const edited = text.replace(new RegExp(words.split(' ').join('\\s+')), '');
-    const floorRow = (texts: ReadonlyMap<string, string>) =>
-      nonStep1Routers(buildContext({ ...real.context, texts }))
-        .map(formatLine)
-        .find((line) => line.includes('coverage floor -- beck-seam'));
-
-    assert.notEqual(edited, text);
     assert.deepEqual(
-      [floorRow(real.context.texts), floorRow(new Map(real.context.texts).set(file, edited))],
+      [floorRow(real), floorRow(editSurface(real, 'beck-seam', wordsPattern(matchTokens.join(' ')), ''))],
       [
         `  [PASS] ${seamFloor} -- covers ${seamCases} (floor ${seamCases})`,
         `  [FAIL] ${seamFloor} -- ask-words for [${id}] have gone MISSING from this surface, which would silently exempt them from the routing assertion below`,
@@ -207,21 +205,11 @@ const seamCases = '[c1, c3, c4, c5, c6, c10, c11, c12, c13]';
 });
 
 test('the beck-seam floor fails for c10 when the seam loses the pins clause', () => {
-  const real = readContext(repoRootFrom(undefined, path.dirname(import.meta.dirname)));
+  const real = seamContext();
+  const edited = editSurface(real, 'beck-seam', /,\s+which\s+tests\s+to\s+add\s+to\s+code\s+that\s+already\s+works\s+\(each\s+such\s+test\s+is\s+a\s+pin\)/, '');
 
-  assert.ok(real.ok);
-
-  const file = 'plugins/tddux/references/red-green-refactor.md';
-  const text = textOf(real.context, file);
-  const edited = text.replace(/,\s+which\s+tests\s+to\s+add\s+to\s+code\s+that\s+already\s+works\s+\(each\s+such\s+test\s+is\s+a\s+pin\)/, '');
-  const floorRow = (texts: ReadonlyMap<string, string>) =>
-    nonStep1Routers(buildContext({ ...real.context, texts }))
-      .map(formatLine)
-      .find((line) => line.includes('coverage floor -- beck-seam'));
-
-  assert.notEqual(edited, text);
   assert.deepEqual(
-    [floorRow(real.context.texts), floorRow(new Map(real.context.texts).set(file, edited))],
+    [floorRow(real), floorRow(edited)],
     [
       `  [PASS] ${seamFloor} -- covers ${seamCases} (floor ${seamCases})`,
       '  [FAIL] [cls-01] coverage floor -- beck-seam still claims its measured cases -- ask-words for [c10] have gone MISSING from this surface, which would silently exempt them from the routing assertion below',

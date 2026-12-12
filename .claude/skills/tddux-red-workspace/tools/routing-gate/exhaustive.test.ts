@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { formatLine } from '../lib/report.ts';
 import type { RoutingCase } from '../lib/routing/case-routing.ts';
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
-import { buildContext, type GateContext, readContext, textOf } from './context.ts';
+import { buildContext, casesById, editSurface, type GateContext, readContext, wordsPattern } from './context.ts';
 import { atMostOne, exhaustive, nonStep1Routers } from './exhaustive.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
@@ -66,39 +66,18 @@ test('the real tree passes exhaustive, non-step-1 and at-most-one with one row p
   );
 });
 
-// Removes the words at their first place at or after the surface's own heading, so a skill's other sections keep them.
-function withoutWords(context: GateContext, surfaceId: string, words: string): GateContext {
-  const surface = context.surfaces.find((s) => s.id === surfaceId);
-
-  assert.ok(surface !== undefined);
-
-  const text = textOf(context, surface.file);
-  const at = text.indexOf(`## ${surface.heading}`);
-  const edited = text.slice(0, at) + text.slice(at).replace(new RegExp(words.split(' ').join('\\s+')), '');
-
-  assert.ok(at >= 0);
-  assert.notEqual(edited, text);
-
-  return buildContext({ ...context, texts: new Map(context.texts).set(surface.file, edited) });
-}
-
-const asks: readonly { readonly id: string; readonly words: string }[] = [
-  { id: 'c11', words: 'already writes its tests' },
-  { id: 'c12', words: 'arrange-act-assert' },
-  { id: 'c13', words: 'fail for the right reason' },
-];
-
 ['red-step1', 'tpp-step1', 'refactor-step1'].forEach((table) => {
-  asks.forEach(({ id, words }) => {
+  casesById(realContext(), ['c11', 'c12', 'c13']).forEach(({ id, matchTokens }) => {
     test(`removing the ${id} ask from ${table} fails only its exhaustive row there`, () => {
       const context = realContext();
       const rowOf = (rendered: readonly string[]): string | undefined => rendered.find((line) => line.includes(`exhaustive -- ${table} routes ${id} --`));
+      const edited = editSurface(context, table, wordsPattern(matchTokens.join(' ')), '');
 
       assert.deepEqual(
-        [rowOf(lines(context, exhaustive)), failures(lines(withoutWords(context, table, words), exhaustive))],
+        [rowOf(lines(context, exhaustive)), failures(lines(edited, exhaustive))],
         [
           `  [PASS] [cls-01] exhaustive -- ${table} routes ${id} -- tddux-red via #1a`,
-          [`  [FAIL] [cls-01] exhaustive -- ${table} routes ${id} -- no branch on this surface routes it to tddux-red; tokens [${words}]`],
+          [`  [FAIL] [cls-01] exhaustive -- ${table} routes ${id} -- no branch on this surface routes it to tddux-red; tokens [${matchTokens.join(' | ')}]`],
         ],
       );
     });
@@ -206,14 +185,10 @@ test('a pass names every branch it went through, a failure every token, and a no
 });
 
 test('the real red-step1 losing its own branch (a) fails exhaustive on that surface only', () => {
-  const context = realContext();
-  const file = 'plugins/tddux/skills/tddux-red/SKILL.md';
-  const text = textOf(context, file);
-  const edited = text.replace(/^ {3}a\. Asking which test to write next[^\n]*\n(?: {6}[^\n]*\n)*/m, '');
+  const edited = editSurface(realContext(), 'red-step1', /^ {3}a\. Asking which test to write next[^\n]*\n(?: {6}[^\n]*\n)*/m, '');
 
-  assert.notEqual(edited, text);
   assert.deepEqual(
-    failures(lines(buildContext({ ...context, texts: new Map(context.texts).set(file, edited) }), exhaustive)).map((line) => line.split(' -- ')[1]),
+    failures(lines(edited, exhaustive)).map((line) => line.split(' -- ')[1]),
     ['red-step1 routes c2', 'red-step1 routes c3', 'red-step1 routes c8', 'red-step1 routes c10', 'red-step1 routes c11', 'red-step1 routes c12', 'red-step1 routes c13'],
   );
 });

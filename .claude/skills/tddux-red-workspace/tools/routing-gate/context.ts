@@ -69,6 +69,43 @@ export function buildContext(inputs: GateInputs): GateContext {
   };
 }
 
+// The words as a pattern that matches them across any run of whitespace, so a phrase wrapped over lines still matches.
+export const wordsPattern = (words: string): RegExp => new RegExp(words.split(" ").join("\\s+"));
+
+// A copy of the context with the first match of `pattern` at or after the surface's heading replaced: the in-memory
+// edit a removal control makes. It throws when the surface is undeclared, its heading is absent or nothing there
+// matches, so a control that edits nothing cannot pass.
+export function editSurface(context: GateContext, surfaceId: string, pattern: RegExp, replacement: string): GateContext {
+  const surface = context.surfaces.find((s) => s.id === surfaceId);
+
+  if (surface === undefined) {
+    throw new Error(`surface ${surfaceId} is not declared`);
+  }
+
+  const before = textOf(context, surface.file);
+  const at = before.indexOf(`## ${surface.heading}`);
+
+  if (at < 0) {
+    throw new Error(`${surface.file}: no "## ${surface.heading}" heading`);
+  }
+
+  const after = before.slice(0, at) + before.slice(at).replace(pattern, replacement);
+
+  if (after === before) {
+    throw new Error(`${surface.file}: ${String(pattern)} changes nothing at or after "## ${surface.heading}"`);
+  }
+
+  return buildContext({ ...context, texts: new Map(context.texts).set(surface.file, after) });
+}
+
+const fail = (message: string): never => {
+  throw new Error(message);
+};
+
+// The corpus cases with these ids, in the order asked.
+export const casesById = (context: Pick<GateInputs, "cases">, ids: readonly string[]): RoutingCase[] =>
+  ids.map((id) => context.cases.find((kase) => kase.id === id) ?? fail(`the corpus has no case ${id}`));
+
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
   return typeof value === "object" && value !== null;
 }

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { formatLine } from '../lib/report.ts';
 import { covers } from '../lib/routing/case-routing.ts';
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
-import { buildContext, type GateContext, parsedOf, readContext, textOf } from './context.ts';
+import { buildContext, editSurface, type GateContext, parsedOf, readContext, wordsPattern } from './context.ts';
 import { type AskClass, askClasses, askClassDrift, classMap, classOwner, omits } from './drift.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
@@ -27,31 +27,12 @@ const lines = (context: GateContext): string[] => askClassDrift(context).map(for
 const rowOf = (context: GateContext, surfaceId: string): string | undefined =>
   lines(context).find((line) => line.includes(`ask-class drift -- ${surfaceId} matches`));
 
-const withText = (context: GateContext, file: string, edited: string): GateContext =>
-  buildContext({ ...context, texts: new Map(context.texts).set(file, edited) });
-
-// Edits the first match at or after the surface's own heading, so a word the file also carries earlier stays put.
-function editInSection(context: GateContext, surfaceId: string, pattern: RegExp, replacement: string): GateContext {
-  const surface = context.surfaces.find((s) => s.id === surfaceId);
-
-  assert.ok(surface !== undefined);
-
-  const text = textOf(context, surface.file);
-  const at = text.indexOf(`## ${surface.heading}`);
-  const edited = text.slice(0, at) + text.slice(at).replace(pattern, replacement);
-
-  assert.ok(at >= 0);
-  assert.notEqual(edited, text);
-
-  return withText(context, surface.file, edited);
-}
-
 function tokenPattern(classId: string): RegExp {
   const askClass = askClasses.find((c) => c.id === classId);
 
   assert.ok(askClass !== undefined);
 
-  return new RegExp(askClass.matchTokens.join(' ').split(' ').join('\\s+'));
+  return wordsPattern(askClass.matchTokens.join(' '));
 }
 
 const tpp = 'plugins/tddux/skills/tddux-tpp/SKILL.md';
@@ -95,18 +76,15 @@ test('the seam and each step-1 table route the stance, shape and right-reason as
 });
 
 test('removing arrange-act-assert from the tpp step-1 table fails only the tpp-step1 row with MISSING shape', () => {
-  const context = realContext();
-  const text = textOf(context, tpp);
-  const edited = text.replace(/arrange-act-assert\s+or\s+(?=given-when-then\),\s+whether\s+this)/, '');
+  const context = editSurface(realContext(), 'tpp-step1', /arrange-act-assert\s+or\s+(?=given-when-then\),\s+whether\s+this)/, '');
 
-  assert.notEqual(edited, text);
-  assert.deepEqual(failures(lines(withText(context, tpp, edited))), [
+  assert.deepEqual(failures(lines(context)), [
     `  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- ${tpp}: MISSING shape (beck-seam #s3 -> tddux-red)`,
   ]);
 });
 
 test('removing the three asks from the seam fails each step-1 table with EXTRA on all three', () => {
-  const context = editInSection(
+  const context = editSurface(
     realContext(),
     'beck-seam',
     /\s+how\s+to\s+structure\s+the\s+new\s+test\s+\(arrange-act-assert\s+or\s+given-when-then\),\s+whether\s+this\s+test\s+will\s+fail\s+for\s+the\s+right\s+reason,\s+how\s+to\s+fit\s+the\s+way\s+the\s+codebase\s+already\s+writes\s+its\s+tests,(?=\s+whether\s+this\s+is\s+a\s+good\s+test)/,
@@ -123,12 +101,9 @@ test('removing the three asks from the seam fails each step-1 table with EXTRA o
 });
 
 test('removing de-duplicate this module from the tpp step-1 table fails only the tpp-step1 row', () => {
-  const context = realContext();
-  const text = textOf(context, tpp);
-  const edited = text.replace(/,\s+de-duplicate\s+this\s+module(?=\s+--\s+or\s+saying)/, '');
+  const context = editSurface(realContext(), 'tpp-step1', /,\s+de-duplicate\s+this\s+module(?=\s+--\s+or\s+saying)/, '');
 
-  assert.notEqual(edited, text);
-  assert.deepEqual(failures(lines(withText(context, tpp, edited))), [
+  assert.deepEqual(failures(lines(context)), [
     `  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- ${tpp}: MISSING dedupe (beck-seam #s6 -> tddux-refactor)`,
   ]);
 });
@@ -175,13 +150,13 @@ test('removing one carried ask class from each guarded copy fails only that copy
   const context = realContext();
 
   assert.deepEqual(
-    removals.map(({ surface, askClass }) => failures(lines(editInSection(context, surface, tokenPattern(askClass), '')))),
+    removals.map(({ surface, askClass }) => failures(lines(editSurface(context, surface, tokenPattern(askClass), '')))),
     removals.map(({ row }) => [row]),
   );
 });
 
 test('adding tidy this test file to the tpp narrative fails only the tpp-narrative row with EXTRA', () => {
-  const context = editInSection(
+  const context = editSurface(
     realContext(),
     'tpp-narrative',
     /without\s+changing\s+behavior\s+--\s+including/,
@@ -363,7 +338,7 @@ test('the sentence holding the class decides, and the first covering branch wins
 });
 
 test('joining the seam sentence back at its semicolon fails each copy on the three classes it then routes twice', () => {
-  const context = editInSection(realContext(), 'beck-seam', /(first\))\. An(\s+ask)/, '$1; an$2');
+  const context = editSurface(realContext(), 'beck-seam', /(first\))\. An(\s+ask)/, '$1; an$2');
   const joined = 'beck-seam #s7 -> tddux-refactor>tddux-red';
 
   assert.deepEqual(failures(lines(context)), [

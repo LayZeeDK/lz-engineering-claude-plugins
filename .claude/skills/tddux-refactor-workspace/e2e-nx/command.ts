@@ -39,10 +39,16 @@ export function resolveClaude(env: NodeJS.ProcessEnv = process.env, platform: No
     return claudeBin;
   }
 
+  const searchPath = env['PATH'];
+
+  if (searchPath === undefined) {
+    throw new Error("PATH is unset, so no 'claude.exe' can be found on it; set CLAUDE_BIN to its full path");
+  }
+
   const isWin = platform === 'win32';
   const names = isWin ? ['claude.exe', 'claude.CMD', 'claude.cmd', 'claude'] : ['claude'];
   // An empty entry would look in the current folder, which spawnSync then does not start from.
-  const dirs = (env['PATH'] || '').split(path.delimiter).filter((dir) => dir !== '');
+  const dirs = searchPath.split(path.delimiter).filter((dir) => dir !== '');
   const found = dirs
     .flatMap((dir) => names.map((name) => ({ dir, full: path.join(dir, name) })))
     .filter(({ full }) => fs.existsSync(full))

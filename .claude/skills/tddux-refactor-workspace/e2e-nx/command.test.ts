@@ -182,8 +182,8 @@ test('resolveClaude follows a Windows shim to the claude.exe it wraps, and skips
   });
 });
 
-test('resolveClaude throws when nothing is found and PATH is unset', () => {
-  assert.throws(() => resolveClaude({}, 'linux'), { message: "could not resolve a native 'claude.exe'; set CLAUDE_BIN to its full path" });
+test('resolveClaude throws its own error when PATH is unset', () => {
+  assert.throws(() => resolveClaude({}, 'linux'), { message: "PATH is unset, so no 'claude.exe' can be found on it; set CLAUDE_BIN to its full path" });
 });
 
 test('resolveClaude needs a shim on PATH before it looks for the claude.exe the shim wraps', () => {
@@ -197,7 +197,7 @@ test('resolveClaude needs a shim on PATH before it looks for the claude.exe the 
   });
 });
 
-test('resolveClaude never looks in the working folder for an unset PATH or an empty PATH entry', () => {
+test('resolveClaude never looks in the working folder for an unset PATH, an empty PATH or an empty PATH entry', () => {
   const dir = tempDir();
   const before = process.cwd();
 
@@ -205,7 +205,8 @@ test('resolveClaude never looks in the working folder for an unset PATH or an em
   process.chdir(dir);
 
   try {
-    [{}, { PATH: '' }, { PATH: `${tempDir()}${delimiter}` }].forEach((env) => {
+    assert.throws(() => resolveClaude({}, 'linux'), { message: "PATH is unset, so no 'claude.exe' can be found on it; set CLAUDE_BIN to its full path" });
+    [{ PATH: '' }, { PATH: `${tempDir()}${delimiter}` }].forEach((env) => {
       assert.throws(() => resolveClaude(env, 'linux'), { message: "could not resolve a native 'claude.exe'; set CLAUDE_BIN to its full path" });
     });
   } finally {

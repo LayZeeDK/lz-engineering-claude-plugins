@@ -57,12 +57,13 @@ above sends it, and teaching a person through the whole cycle while they make th
 the tddux-coach skill.
 
 Asked whether a test fails or will fail for the right reason, write no test of your own: run the
-test asked about alone, as the run rule below runs a new one -- a test not yet in a file is first
-written as given -- and judge its result by step 5. Asked about several tests, judge each one this
+test asked about alone, as the run rule below runs a new one, and judge its result by step 5. A
+test not yet in a file is first written as given; under a request that limits you to advice, judge
+it without a run instead, and say so in the reply. Asked about several tests, judge each one this
 way, as a step of its own. A defect is any step-5 fault, such as a failure that does not originate
 in the code under test, a false green (step 5) on code that lacks the behavior the test is named
-for, or an assertion that does not state the expected result. Clear a defect in the test, or by creating the
-stand-in described below, and run the test again. A test with no defect that passes on code that
+for, or an assertion that does not state the expected result. Clear a defect in the test, or by
+creating the stand-in described below, and run the test again. A test with no defect that passes on code that
 already has the behavior it is named for is a pin. A defect you cannot clear in the test or with the
 stand-in, or may not touch because the request limits you to advice, makes that test's step a
 stopped step, which ends as the stop rule below says, with the verdict as the reason it stopped; one

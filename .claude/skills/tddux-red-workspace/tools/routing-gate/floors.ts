@@ -6,6 +6,7 @@ import type { RoutingCase } from "../lib/routing/case-routing.ts";
 import { type RoutingSurface, routingSurfaces, skillNames } from "../lib/routing/surfaces.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
 import { type GateContext, parsedOf } from "./context.ts";
+import { askClasses, omits, sourceSurface } from "./drift.ts";
 
 const ownerVocabulary: readonly string[] = [...skillNames, "NONE"];
 const skills: readonly string[] = skillNames;
@@ -88,13 +89,18 @@ export function corpusFloor(context: GateContext): ReportLine[] {
   ];
 }
 
-// The cases each free router covered when measured on the tracked tree, as sets, so swapping which cases a surface
-// covers fails too. A surface may cover more than its floor; never less. The narratives leave out the stance,
-// test-shape and right-reason asks (c11, c12, c13), which the seam and the laws paragraph restate.
-export const coverageFloor: Readonly<Record<string, readonly string[]>> = {
-  "refactor-narrative": ["c3", "c4", "c5", "c6"],
-  "red-narrative": ["c3", "c4", "c5", "c6"],
-  "tpp-narrative": ["c3", "c4", "c5", "c6"],
-  "laws-classify": ["c1", "c3", "c4", "c5", "c6", "c10", "c11", "c12", "c13"],
-  "beck-seam": ["c1", "c3", "c4", "c5", "c6", "c10", "c11", "c12", "c13"],
-};
+// The cases a free router must keep covering: the registry minus the surface's declared omissions, read through
+// each carried class's cases, so a class added to the registry is held on every surface that does not omit it. The
+// seam omits nothing; a surface with no omission list has an empty floor. A case id the corpus lacks can never be
+// covered, so its floor row fails. A surface may cover more than its floor; never less.
+export function coverageFloor(surfaceId: string): readonly string[] {
+  const omitted = surfaceId === sourceSurface ? [] : omits.get(surfaceId);
+
+  if (omitted === undefined) {
+    return [];
+  }
+
+  const ids = askClasses.filter(({ id }) => !omitted.includes(id)).flatMap(({ cases }) => cases);
+
+  return [...new Set(ids)].toSorted((a, b) => a.localeCompare(b, "en", { numeric: true }));
+}

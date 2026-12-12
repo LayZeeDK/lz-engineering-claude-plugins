@@ -164,14 +164,20 @@ test('the scan floor prints one row per surface, with the branch count or the re
   ]);
 });
 
-test('the coverage floor pins the measured cases of each free router', () => {
-  assert.deepEqual(coverageFloor, {
+test('the coverage floor of each free router is the registry minus its omissions, once per case in corpus order', () => {
+  const freeRouters = ['refactor-narrative', 'red-narrative', 'tpp-narrative', 'laws-classify', 'beck-seam'];
+
+  assert.deepEqual(Object.fromEntries(freeRouters.map((id) => [id, coverageFloor(id)])), {
     'refactor-narrative': ['c3', 'c4', 'c5', 'c6'],
     'red-narrative': ['c3', 'c4', 'c5', 'c6'],
     'tpp-narrative': ['c3', 'c4', 'c5', 'c6'],
     'laws-classify': ['c1', 'c3', 'c4', 'c5', 'c6', 'c10', 'c11', 'c12', 'c13'],
     'beck-seam': ['c1', 'c3', 'c4', 'c5', 'c6', 'c10', 'c11', 'c12', 'c13'],
   });
+});
+
+test('a surface with no omission list has an empty coverage floor', () => {
+  assert.deepEqual(coverageFloor('other-narrative'), []);
 });
 
 const seamFloor = '[cls-01] coverage floor -- beck-seam still claims its measured cases';

@@ -263,7 +263,7 @@ test('a fixture copy that routes a seam class to another skill fails with OWNER,
   );
 });
 
-const testItself: AskClass = { id: 'test-itself', matchTokens: ['how it reads as a test'] };
+const testItself: AskClass = { id: 'test-itself', matchTokens: ['how it reads as a test'], cases: [] };
 
 const lettered = (id: string, conditionText: string, destinations: readonly string[]) => ({ branchId: id, conditionText, destinations });
 
@@ -466,10 +466,10 @@ test('an omission that names no registered class fails the registry row, and eve
 
 test('the ask-class registry has unique ids and usable tokens, and every omission names a registered class', () => {
   const broken: readonly AskClass[] = [
-    { id: 'pins', matchTokens: ['code that already works'] },
-    { id: '', matchTokens: ['test comes next'] },
-    { id: 'tokenless', matchTokens: [] },
-    { id: 'blank', matchTokens: ['good test', ' '] },
+    { id: 'pins', matchTokens: ['code that already works'], cases: [] },
+    { id: '', matchTokens: ['test comes next'], cases: [] },
+    { id: 'tokenless', matchTokens: [], cases: [] },
+    { id: 'blank', matchTokens: ['good test', ' '], cases: [] },
   ];
 
   assert.deepEqual(

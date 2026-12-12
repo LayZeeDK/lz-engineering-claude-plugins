@@ -37,7 +37,7 @@ export function nonStep1Routers(context: GateContext): ReportLine[] {
     ...freeRouters.flatMap((surface) => {
       const branches = parsedOf(context, surface).branches;
       const covered = context.cases.filter((k) => branches.some((b) => covers(b, k))).map((k) => k.id);
-      const floor = coverageFloor[surface.id] ?? [];
+      const floor = coverageFloor(surface.id);
       const missing = floor.filter((id) => !covered.includes(id));
       const claimed = context.cases.filter((kase) => kase.expectedOwner === "NONE" || branches.some((b) => covers(b, kase)));
 

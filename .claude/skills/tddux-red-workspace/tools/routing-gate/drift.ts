@@ -9,36 +9,39 @@ import type { RoutingSurface } from "../lib/routing/surfaces.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
 import { type GateContext, parsedOf } from "./context.ts";
 
-// The same match-token shape as a corpus case, so `covers` reads an ask class directly.
+// The same match-token shape as a corpus case, so `covers` reads an ask class directly. `cases` names the corpus
+// cases whose ask-words a surface carries when it carries this class: the coverage floor of each free router is
+// derived from it, so the registry is the one list of asks every rule reads.
 export interface AskClass {
   readonly id: string;
   readonly matchTokens: readonly string[];
+  readonly cases: readonly string[];
 }
 
 // Tokens are the seam's own words, and each is contiguous in every copy that carries the class.
 export const askClasses: readonly AskClass[] = [
-  { id: "next-test", matchTokens: ["test comes next"] },
-  { id: "assert", matchTokens: ["what a test should assert"] },
-  { id: "name", matchTokens: ["how to name it"] },
-  { id: "good-test", matchTokens: ["good test"] },
-  { id: "pins", matchTokens: ["code that already works"] },
-  { id: "make-pass", matchTokens: ["make a failing test pass"] },
-  { id: "add-behavior", matchTokens: ["add a new behavior"] },
-  { id: "change-behavior", matchTokens: ["change what working code does"] },
-  { id: "improve-structure", matchTokens: ["improve structure or readability without changing behavior"] },
-  { id: "clean-up", matchTokens: ["clean up this function"] },
-  { id: "tidy-test-file", matchTokens: ["tidy this test file"] },
-  { id: "dedupe", matchTokens: ["de-duplicate this module"] },
-  { id: "just-finished", matchTokens: ["just finished making a test pass"] },
-  { id: "test-file-code", matchTokens: ["happens to live in a test file"] },
-  { id: "no-tests", matchTokens: ["no tests"] },
-  { id: "test-itself", matchTokens: ["how it reads as a test"] },
-  { id: "stance", matchTokens: ["already writes its tests"] },
-  { id: "shape", matchTokens: ["how to structure", "arrange-act-assert", "the test being written"] },
-  { id: "right-reason", matchTokens: ["fail for the right reason"] },
+  { id: "next-test", matchTokens: ["test comes next"], cases: [] },
+  { id: "assert", matchTokens: ["what a test should assert"], cases: [] },
+  { id: "name", matchTokens: ["how to name it"], cases: [] },
+  { id: "good-test", matchTokens: ["good test"], cases: ["c3"] },
+  { id: "pins", matchTokens: ["code that already works"], cases: ["c10"] },
+  { id: "make-pass", matchTokens: ["make a failing test pass"], cases: ["c6"] },
+  { id: "add-behavior", matchTokens: ["add a new behavior"], cases: ["c4"] },
+  { id: "change-behavior", matchTokens: ["change what working code does"], cases: [] },
+  { id: "improve-structure", matchTokens: ["improve structure or readability without changing behavior"], cases: [] },
+  { id: "clean-up", matchTokens: ["clean up this function"], cases: [] },
+  { id: "tidy-test-file", matchTokens: ["tidy this test file"], cases: ["c5"] },
+  { id: "dedupe", matchTokens: ["de-duplicate this module"], cases: [] },
+  { id: "just-finished", matchTokens: ["just finished making a test pass"], cases: ["c1"] },
+  { id: "test-file-code", matchTokens: ["happens to live in a test file"], cases: ["c5"] },
+  { id: "no-tests", matchTokens: ["no tests"], cases: [] },
+  { id: "test-itself", matchTokens: ["how it reads as a test"], cases: [] },
+  { id: "stance", matchTokens: ["already writes its tests"], cases: ["c11"] },
+  { id: "shape", matchTokens: ["how to structure", "arrange-act-assert", "the test being written"], cases: ["c12"] },
+  { id: "right-reason", matchTokens: ["fail for the right reason"], cases: ["c13"] },
 ];
 
-const sourceSurface = "beck-seam";
+export const sourceSurface = "beck-seam";
 
 const narrativeOmits = ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself", "stance", "shape", "right-reason"];
 

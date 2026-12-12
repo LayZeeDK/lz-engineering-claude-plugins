@@ -236,7 +236,7 @@ export function planRuns(runSet: RunSet, roots: readonly string[]): PlannedRun[]
       return Object.entries(entry.models).flatMap(([model, runs]) =>
         cases.flatMap(({ caseInfo, recorded }) =>
           Array.from({ length: Math.max(runs, recheck.get(`${entry.arm}/${model}/${recorded.case}`) ?? runs) }, (_, index) => ({
-            runDir: `${runSet.dir}/${entry.arm}/${model}/${recorded.case}/run-${String(index + 1)}`,
+            runDir: `${runSet.dir}/${runFolder(entry.arm, model, recorded.case, index + 1)}`,
             runSetName: runSet.name,
             arm: entry.arm,
             ref: entry.ref,
@@ -322,6 +322,14 @@ export function acquireRunSetLock(dir: string): () => void {
 export function resultPath(runDir: string): string {
   return `${runDir}/result.json`;
 }
+
+// Where planRuns puts a run below its run set.
+export function runFolder(arm: string, model: string, caseName: string, k: number): string {
+  return `${arm}/${model}/${caseName}/run-${String(k)}`;
+}
+
+// A run's result.json below its run set, as runFolder lays it out; a deeper one is a run's raw file or a set-aside run.
+export const runResultPattern = /^[^/]+\/[^/]+\/[^/]+\/run-[0-9]+\/result\.json$/;
 
 // The backend makes raw/ right before it spawns, so raw/ without a result is a run that died.
 export function runState(runDir: string): 'done' | 'died' | 'new' {

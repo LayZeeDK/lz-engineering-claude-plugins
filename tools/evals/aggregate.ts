@@ -4,7 +4,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { basename, relative, sep } from 'node:path';
 import { readRecordedGraders } from './grade.ts';
 import { readJson } from './guards.ts';
-import { recheckRuns, resultPath, resultSchema, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
+import { recheckRuns, resultPath, resultSchema, runResultPattern, type GraderVerdict, type PlannedRun, type RecordedCell } from './run-set.ts';
 
 export interface ResultFacts {
   readonly binary: string;
@@ -397,16 +397,12 @@ function sideRows(
   );
 }
 
-// A run's result as planRuns lays it out below the run set, <arm>/<model>/<case>/run-<k>/result.json; a deeper one is a
-// run's raw file or a set-aside run.
-const runResult = /^[^/]+\/[^/]+\/[^/]+\/run-[0-9]+\/result\.json$/;
-
 export function aggregate(runSetDir: string, plan: readonly PlannedRun[], options: AggregateOptions): Summary {
   const below = (path: string): string => path.replaceAll(sep, '/');
   const planned = new Set(plan.map((run) => below(relative(runSetDir, resultPath(run.runDir)))));
   const outside = readdirSync(runSetDir, { recursive: true, encoding: 'utf8' })
     .map(below)
-    .filter((path) => runResult.test(path) && !planned.has(path))
+    .filter((path) => runResultPattern.test(path) && !planned.has(path))
     .toSorted();
 
   if (outside.length > 0) {

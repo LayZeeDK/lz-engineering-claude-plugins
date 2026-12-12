@@ -22,6 +22,7 @@ import {
   readRunSet,
   resultPath,
   runAll,
+  runResultPattern,
   runState,
   setAside,
   writeResult,
@@ -142,6 +143,18 @@ test('planRuns expands cell x model x selected case x run into run folders, filt
     plan(repo, setDir).map((run) => run.caseInfo.name),
     ['demo-01'],
   );
+});
+
+test('runResultPattern matches the result.json of every planned run below its run set, and not a raw file or a set-aside run', () => {
+  const { repo, setDir } = scenario('pattern', { [sonnet]: 2 });
+  const results = plan(repo, setDir).map((run) => resultPath(run.runDir).slice(setDir.length + 1));
+
+  assert.deepEqual(
+    results.map((path) => runResultPattern.test(path)),
+    results.map(() => true),
+  );
+  assert.equal(runResultPattern.test(`head/${sonnet}/demo-01/run-1/raw/result.json`), false);
+  assert.equal(runResultPattern.test(`set-aside-1/head/${sonnet}/demo-01/run-1/result.json`), false);
 });
 
 test('planRuns refuses a selection that names a case the suite does not have', () => {

@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { readCaseYaml } from './cases.ts';
 import { z } from 'zod';
 import { errorMessage, readJson } from './guards.ts';
-import { settleRun, stageDir, type Normalized, type PlannedRun, type RunOutcome, type Trees } from './run-set.ts';
+import { runFolder, settleRun, stageDir, type Normalized, type PlannedRun, type RunOutcome, type Trees } from './run-set.ts';
 import { scriptOrBinary, spawnLogged, type Command } from './spawn.ts';
 import { gradeRun, projectFolder, readGraders, runEvidence, type GraderDef } from './grade.ts';
 import { assertBelowRuns, copyTemplate } from './run-folders.ts';
@@ -129,7 +129,7 @@ export function sessionId(runDir: string, projectsDir: string): string | null {
 // Short, so a copied node_modules stays under the Windows path limit; below the slim root, outside the home folder and
 // this repository, so no CLAUDE.md above it loads. The checkout is in the key, so two checkouts never share a folder.
 export function slimCwd(slimRoot: string, checkout: string, run: PlannedRun): string {
-  const key = `${checkout}\n${run.arm}/${run.model}/${run.recorded.case}/run-${String(run.k)}`;
+  const key = `${checkout}\n${runFolder(run.arm, run.model, run.recorded.case, run.k)}`;
 
   return `${slimRoot}/runs/${run.runSetName}-${createHash('sha256').update(key).digest('hex').slice(0, 12)}`;
 }

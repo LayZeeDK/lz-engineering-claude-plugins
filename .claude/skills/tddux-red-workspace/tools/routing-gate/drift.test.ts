@@ -87,15 +87,11 @@ test('the seam and each step-1 table route the stance, shape and right-reason as
 
     const map = classMap(parsed.branches);
 
-    return ['stance', 'shape', 'right-reason'].map((id) => map.get(id)?.owner);
+    return ['stance', 'shape', 'right-reason'].map((id) => map.get(id));
   });
+  const redAt = (branchId: string) => Array.from({ length: 3 }, () => ({ branchId, owner: 'tddux-red' }));
 
-  assert.deepEqual(owners, [
-    ['tddux-red', 'tddux-red', 'tddux-red'],
-    ['tddux-red', 'tddux-red', 'tddux-red'],
-    ['tddux-red', 'tddux-red', 'tddux-red'],
-    ['tddux-red', 'tddux-red', 'tddux-red'],
-  ]);
+  assert.deepEqual(owners, [redAt('s3'), redAt('1a'), redAt('1a'), redAt('1a')]);
 });
 
 test('removing arrange-act-assert from the tpp step-1 table fails only the tpp-step1 row with MISSING shape', () => {
@@ -311,17 +307,48 @@ test('a skill-less sentence without a branch reference takes its own branch as i
   const owners = [
     'Tidy code: that is tddux-refactor. Also how it reads as a test.',
     'Tidy code: that is tddux-refactor. How it reads as a test is what this (a) covers.',
-    'Tidy code: that is tddux-refactor. How it reads as a test is (f).',
   ].map((conditionText) => classOwner([lettered('1a', 'Asking what test comes next.', ['tddux-red']), lettered('1d', conditionText, ['tddux-refactor', 'tddux-tpp'])], testItself));
 
   assert.deepEqual(owners, [
     { branchId: '1d', owner: 'tddux-refactor>tddux-tpp' },
     { branchId: '1d', owner: 'tddux-refactor>tddux-tpp' },
-    { branchId: '1d', owner: 'tddux-refactor>tddux-tpp' },
   ]);
 });
 
-test('the sentence holding the class decides, the first covering branch wins, and an unknown back-reference routes nowhere', () => {
+test('a back-reference to a lettered branch the surface lacks is dangling, whatever its letter', () => {
+  const owners = ['(c)', '(f)'].map((ref) =>
+    classOwner([lettered('1a', 'Asking what test comes next.', ['tddux-red']), lettered('1d', `Tidy code: tddux-refactor. How it reads as a test is ${ref}.`, ['tddux-refactor'])], testItself),
+  );
+
+  assert.deepEqual(owners, [
+    { branchId: '1d', dangling: 'c' },
+    { branchId: '1d', dangling: 'f' },
+  ]);
+});
+
+test('a dangling back-reference fails the copy row, and in the source fails every copy row', () => {
+  const danglingCopy = procedure('Asking what test comes next is (f).', 'Asking to make a failing test pass: that is tddux-tpp.');
+  const letteredSeam = { ...seamSurface, parseMode: 'lettered' as const };
+  const context = buildContext({
+    corpusShown: '',
+    cases: [],
+    surfaces: [tableSurface, letteredSeam],
+    texts: new Map([
+      ['seam.md', procedure('Asking what test comes next is (f).', 'Asking to make a failing test pass: that is tddux-tpp.').replace('## Decision procedure', '## Seam')],
+      ['copy.md', procedure('Asking what test comes next: that is tddux-red.', 'Asking to make a failing test pass: that is tddux-tpp.')],
+    ]),
+  });
+
+  assert.deepEqual(
+    [rowOf(fixture(danglingCopy), 'tpp-step1'), rowOf(context, 'tpp-step1')],
+    [
+      '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- copy.md: DANGLING next-test (#1a says is (f), and no branch 1f exists)',
+      '  [FAIL] [cls-05] ask-class drift -- tpp-step1 matches beck-seam -- copy.md: DANGLING next-test (beck-seam #1a says is (f), and no branch 1f exists)',
+    ],
+  );
+});
+
+test('the sentence holding the class decides, and the first covering branch wins', () => {
   assert.deepEqual(
     [
       classOwner([lettered('1d', 'Tidy code: that is tddux-refactor. Asking how it reads as a test is tddux-red.', ['tddux-refactor', 'tddux-red'])], testItself),
@@ -329,10 +356,9 @@ test('the sentence holding the class decides, the first covering branch wins, an
         [lettered('1b', 'How it reads as a test: that is tddux-tpp.', ['tddux-tpp']), lettered('1c', 'How it reads as a test: that is tddux-red.', ['tddux-red'])],
         testItself,
       ),
-      classOwner([lettered('1d', 'Tidy code: tddux-refactor. How it reads as a test is (c).', ['tddux-refactor'])], testItself),
       classOwner([lettered('1d', 'Tidy code: that is tddux-refactor.', ['tddux-refactor'])], testItself),
     ],
-    [{ branchId: '1d', owner: 'tddux-red' }, { branchId: '1b', owner: 'tddux-tpp' }, { branchId: '1d', owner: '' }, null],
+    [{ branchId: '1d', owner: 'tddux-red' }, { branchId: '1b', owner: 'tddux-tpp' }, null],
   );
 });
 

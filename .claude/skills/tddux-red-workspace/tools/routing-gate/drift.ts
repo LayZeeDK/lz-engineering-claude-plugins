@@ -56,11 +56,22 @@ export interface ClassOwner {
   readonly owner: string;
 }
 
+// A class sentence that says "is (x)" for a lettered branch 1x the surface does not have.
+export interface DanglingRef {
+  readonly branchId: string;
+  readonly dangling: string;
+}
+
+export type ClassRoute = ClassOwner | DanglingRef;
+
+const isDangling = (route: ClassRoute | undefined): route is DanglingRef => route !== undefined && "dangling" in route;
+
 type OwnerBranch = Pick<RoutingBranch, "branchId" | "conditionText" | "destinations">;
 
 // The first sentence, in branch order, that holds the class decides its owner: the skills that sentence names; for
-// a sentence that names none but says "is (x)", lettered branch 1x's skills; otherwise its branch's skills.
-export function classOwner(branches: readonly OwnerBranch[], askClass: AskClass): ClassOwner | null {
+// a sentence that names none but says "is (x)", lettered branch 1x's skills, or a dangling reference when the surface
+// has no branch 1x; otherwise its branch's skills.
+export function classOwner(branches: readonly OwnerBranch[], askClass: AskClass): ClassRoute | null {
   const tokens = { matchTokens: askClass.tokens };
   const hit = branches
     .flatMap((branch) => sentenceChunks(branch.conditionText).map((chunk) => ({ branch, sentence: chunk.text })))
@@ -70,19 +81,25 @@ export function classOwner(branches: readonly OwnerBranch[], askClass: AskClass)
     return null;
   }
 
+  const branchId = hit.branch.branchId;
   const named = destinationsIn(hit.sentence);
-  const letter = /\bis \(([a-e])\)/.exec(hit.sentence)?.[1];
-  const skills =
-    named.length > 0
-      ? named
-      : letter === undefined
-        ? hit.branch.destinations
-        : (branches.find((branch) => branch.branchId === `1${letter}`)?.destinations ?? []);
 
-  return { branchId: hit.branch.branchId, owner: skills.join(">") };
+  if (named.length > 0) {
+    return { branchId, owner: named.join(">") };
+  }
+
+  const letter = /\bis \(([a-z])\)/.exec(hit.sentence)?.[1];
+
+  if (letter === undefined) {
+    return { branchId, owner: hit.branch.destinations.join(">") };
+  }
+
+  const target = branches.find((branch) => branch.branchId === `1${letter}`);
+
+  return target === undefined ? { branchId, dangling: letter } : { branchId, owner: target.destinations.join(">") };
 }
 
-export function classMap(branches: readonly OwnerBranch[]): ReadonlyMap<string, ClassOwner> {
+export function classMap(branches: readonly OwnerBranch[]): ReadonlyMap<string, ClassRoute> {
   return new Map(
     askClasses.flatMap((askClass) => {
       const found = classOwner(branches, askClass);
@@ -92,13 +109,21 @@ export function classMap(branches: readonly OwnerBranch[]): ReadonlyMap<string, 
   );
 }
 
-// MISSING: the seam has the class and the copy neither has nor omits it. EXTRA: the copy has a class the seam lacks
-// or one it declares it omits. OWNER: both have it and route it to different skills.
-export function driftOf(source: ReadonlyMap<string, ClassOwner>, copy: ReadonlyMap<string, ClassOwner>, omitted: readonly string[]): string[] {
+const danglingFinding = (id: string, where: string, route: ClassRoute | undefined): string[] =>
+  isDangling(route) ? [`DANGLING ${id} (${where}#${route.branchId} says is (${route.dangling}), and no branch 1${route.dangling} exists)`] : [];
+
+// DANGLING: the sentence holding the class points at a lettered branch its surface lacks, so it has no owner to
+// compare. MISSING: the seam has the class and the copy neither has nor omits it. EXTRA: the copy has a class the
+// seam lacks or one it declares it omits. OWNER: both have it and route it to different skills.
+export function driftOf(source: ReadonlyMap<string, ClassRoute>, copy: ReadonlyMap<string, ClassRoute>, omitted: readonly string[]): string[] {
   return askClasses.flatMap(({ id }) => {
     const inSource = source.get(id);
     const inCopy = copy.get(id);
     const left = omitted.includes(id);
+
+    if (isDangling(inSource) || isDangling(inCopy)) {
+      return [...danglingFinding(id, `${sourceSurface} `, inSource), ...danglingFinding(id, "", inCopy)];
+    }
 
     if (inCopy === undefined) {
       return inSource === undefined || left ? [] : [`MISSING ${id} (${sourceSurface} #${inSource.branchId} -> ${inSource.owner})`];
@@ -116,7 +141,7 @@ export function driftOf(source: ReadonlyMap<string, ClassOwner>, copy: ReadonlyM
 
 const label = (surfaceId: string): string => `[cls-05] ask-class drift -- ${surfaceId} matches ${sourceSurface}`;
 
-type SourceRead = { readonly ok: true; readonly map: ReadonlyMap<string, ClassOwner> } | { readonly ok: false; readonly why: string };
+type SourceRead = { readonly ok: true; readonly map: ReadonlyMap<string, ClassRoute> } | { readonly ok: false; readonly why: string };
 
 function readSource(context: GateContext): SourceRead {
   const source = context.routerSurfaces.find((surface) => surface.id === sourceSurface);

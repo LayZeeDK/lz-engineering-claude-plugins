@@ -58,13 +58,20 @@ export function exactObject<TShape extends z.core.$ZodLooseShape>(shape: TShape)
   });
 }
 
+// The values that match the schema, parsed, in order; every other value is dropped.
+export function matching<T>(values: readonly unknown[], schema: z.ZodType<T>): T[] {
+  return values.flatMap((value) => {
+    const parsed = schema.safeParse(value);
+
+    return parsed.success ? [parsed.data] : [];
+  });
+}
+
 // The lines of text that are JSON and match the schema, parsed, in order; every other line is dropped.
 export function jsonLines<T>(text: string, schema: z.ZodType<T>): T[] {
   return text.split('\n').flatMap((line): T[] => {
     try {
-      const parsed = schema.safeParse(JSON.parse(line));
-
-      return parsed.success ? [parsed.data] : [];
+      return matching([JSON.parse(line)], schema);
     } catch {
       return [];
     }

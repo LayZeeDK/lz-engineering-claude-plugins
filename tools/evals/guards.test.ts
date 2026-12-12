@@ -6,7 +6,7 @@ import { after, test } from 'node:test';
 
 import { z } from 'zod';
 
-import { assertName, errorMessage, exactObject, jsonLines, parseJson, parseValue, readJson } from './guards.ts';
+import { assertName, errorMessage, exactObject, jsonLines, matching, parseJson, parseValue, readJson } from './guards.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-guards-'));
 
@@ -26,6 +26,10 @@ test('assertName lets lowercase names through and stops anything that could leav
     }),
     ['refused', 'refused', 'refused', 'refused', 'refused', 'refused', 'refused'],
   );
+});
+
+test('matching keeps, in order, the parsed values that match the schema', () => {
+  assert.deepEqual(matching([{ a: 1 }, 'x', { a: 'y' }, { a: 3, b: 4 }], z.object({ a: z.number() })), [{ a: 1 }, { a: 3 }]);
 });
 
 test('jsonLines keeps, in order, the parsed lines that are JSON and match the schema', () => {

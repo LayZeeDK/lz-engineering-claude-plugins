@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { limitStopped, modelRefusal, namesModel, outFiles, slimOutput, toolCalls, traceModels, traceResult } from './trace.ts';
+import { limitStopped, modelRefusal, namesModel, outFiles, slimOutputSchema, toolCalls, traceModels, traceResult } from './trace.ts';
 
 const usage = {
   'claude-sonnet-5-5': { inputTokens: 10, outputTokens: 20, cacheReadInputTokens: 30, cacheCreationInputTokens: 40 },
@@ -170,7 +170,7 @@ test('limitStopped tells a session the usage limit ended from one that reported 
   );
 });
 
-test('slimOutput reads the run-slim --out file, whose stdout is one result object', () => {
+test('slimOutputSchema reads the run-slim --out file, whose stdout is one result object', () => {
   const out = {
     cwd: 'S:/cwd',
     args: [],
@@ -181,21 +181,21 @@ test('slimOutput reads the run-slim --out file, whose stdout is one result objec
     stderr: '',
   };
 
-  assert.deepEqual(slimOutput(out), {
+  assert.deepEqual(slimOutputSchema.parse(out), {
     cwd: 'S:/cwd',
     status: 0,
     ms: 1500,
     result: { type: 'result', session_id: 'abc', result: 'ok', modelUsage: usage },
     session: 'abc',
   });
-  assert.deepEqual(slimOutput({ status: null, stdout: '' }), { cwd: null, status: null, ms: 0, result: {}, session: null });
-  assert.deepEqual(slimOutput('not an object'), { cwd: null, status: null, ms: 0, result: {}, session: null });
+  assert.deepEqual(slimOutputSchema.parse({ status: null, stdout: '' }), { cwd: null, status: null, ms: 0, result: {}, session: null });
+  assert.deepEqual(slimOutputSchema.parse('not an object'), { cwd: null, status: null, ms: 0, result: {}, session: null });
 });
 
-test('slimOutput names the last session id any stdout line carries', () => {
+test('slimOutputSchema names the last session id any stdout line carries', () => {
   const stdout = ['{"type":"result","session_id":"a"}', '{"type":"system","session_id":"b"}', '{"type":"other"}'].join('\n');
 
-  assert.deepEqual(slimOutput({ stdout }), { cwd: null, status: null, ms: 0, result: { type: 'result', session_id: 'a' }, session: 'b' });
+  assert.deepEqual(slimOutputSchema.parse({ stdout }), { cwd: null, status: null, ms: 0, result: { type: 'result', session_id: 'a' }, session: 'b' });
 });
 
 test('traceModels reads the init line by its type and its subtype', () => {

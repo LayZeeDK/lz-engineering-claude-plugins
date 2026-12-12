@@ -3,7 +3,7 @@
 // or the eval command echoes back. Repository-only; nothing here ships with the plugin.
 import { existsSync, readdirSync } from 'node:fs';
 import { z } from 'zod';
-import { jsonLines } from './guards.ts';
+import { jsonLines, matching } from './guards.ts';
 import type { Tokens } from './run-set.ts';
 
 // One stream-json line: a JSON object. Each reader below picks the lines of its kind out of a list of them.
@@ -30,16 +30,8 @@ const resultLineSchema = z.looseObject({
 // The last result line, or no fields at all when the session printed none.
 export type ResultLine = Partial<z.infer<typeof resultLineSchema>>;
 
-function pick<T>(entries: readonly unknown[], schema: z.ZodType<T>): T[] {
-  return entries.flatMap((entry) => {
-    const parsed = schema.safeParse(entry);
-
-    return parsed.success ? [parsed.data] : [];
-  });
-}
-
 function lastResult(entries: readonly unknown[]): ResultLine | null {
-  return pick(entries, resultLineSchema).at(-1) ?? null;
+  return matching(entries, resultLineSchema).at(-1) ?? null;
 }
 
 export interface TraceModels {
@@ -50,7 +42,7 @@ export interface TraceModels {
 
 // The init line's model and every modelUsage key of the last result line.
 export function traceModels(entries: readonly unknown[]): TraceModels {
-  const [init] = pick(entries, initSchema);
+  const [init] = matching(entries, initSchema);
 
   return {
     init: init?.model ?? null,
@@ -70,7 +62,7 @@ const modelTokensSchema = z.object({
 });
 
 export function usageTokens(usage: ResultLine['modelUsage']): Tokens {
-  const perModel = pick(Object.values(usage ?? {}), modelTokensSchema);
+  const perModel = matching(Object.values(usage ?? {}), modelTokensSchema);
   const sum = (key: keyof z.infer<typeof modelTokensSchema>): number => perModel.reduce((total, model) => total + model[key], 0);
 
   return {
@@ -163,12 +155,8 @@ export const slimOutputSchema = z
     // Stryker disable next-line ArrayDeclaration: jsonLines drops a line that is not JSON, so a fallback list of strings reads as no entries, as the empty one does
     const entries = stdout === undefined ? [] : jsonLines(stdout, traceLineSchema);
 
-    return { cwd, status, ms, result: lastResult(entries) ?? {}, session: pick(entries, sessionLineSchema).at(-1)?.session_id ?? null };
+    return { cwd, status, ms, result: lastResult(entries) ?? {}, session: matching(entries, sessionLineSchema).at(-1)?.session_id ?? null };
   });
-
-export function slimOutput(raw: unknown): SlimOutput {
-  return slimOutputSchema.parse(raw);
-}
 
 // A slim run's --out files in order: result.json, then result-resume-1.json, -2 and so on.
 export function outFiles(rawDir: string): string[] {
@@ -214,7 +202,7 @@ interface Part {
 }
 
 function parts(entries: readonly unknown[]): Part[] {
-  return pick(entries, conversationSchema).flatMap((entry) => entry.message.content.map((part) => ({ part, entry })));
+  return matching(entries, conversationSchema).flatMap((entry) => entry.message.content.map((part) => ({ part, entry })));
 }
 
 // Claude Code 2.1.327 records a refused call only as an error tool_result with this text, in plugin-eval traces
@@ -258,7 +246,7 @@ export function toolCalls(entries: readonly unknown[]): ToolCall[] {
     }),
   );
 
-  return pick(
+  return matching(
     all.map(({ part }) => part),
     toolUseSchema,
   ).map((use) => {

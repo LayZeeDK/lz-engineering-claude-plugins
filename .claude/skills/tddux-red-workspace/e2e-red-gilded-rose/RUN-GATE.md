@@ -432,8 +432,8 @@ produced test's failure, and returned `genuinely_red` / `pass: true`.
 
 Crux 4 no longer SKIPs either. It used to need a real transcript, which is gitignored, so the
 trigger detector was never exercised offline -- and that is how the pilot's blind spot survived the
-whole battery. It now runs off two committed, hand-authored fixtures under `fixtures/transcripts/`
-(a slash-command shape with no `Skill` tool_use, and a genuine model-choice `Skill` call) and
+whole battery. It then ran off two committed, hand-authored fixtures under `fixtures/transcripts/`,
+removed with the battery (a slash-command shape with no `Skill` tool_use, and a genuine model-choice `Skill` call) and
 asserts the detector agrees on availability while differing on model-fired.
 
 Crux 8 is pure and offline and never SKIPs: it pins the steering and write exploits measured on

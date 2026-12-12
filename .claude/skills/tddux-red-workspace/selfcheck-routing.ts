@@ -186,13 +186,13 @@ export function frontmatterBlock(file: string): string {
   const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
 
   if (lines[0] !== '---') {
-    fail(`[crux 3] ${file}: no leading '---' frontmatter delimiter, so the description cannot be extracted`);
+    fail(`[check 3] ${file}: no leading '---' frontmatter delimiter, so the description cannot be extracted`);
   }
 
   const closeAt = lines.indexOf('---', 1);
 
   if (closeAt === -1) {
-    fail(`[crux 3] ${file}: frontmatter is never closed by a second '---', so the description cannot be extracted`);
+    fail(`[check 3] ${file}: frontmatter is never closed by a second '---', so the description cannot be extracted`);
   }
 
   return lines.slice(0, closeAt + 1).join('\n');
@@ -213,7 +213,7 @@ export function parseSuite(value: unknown): Suite {
   const prompts = record['prompts'];
 
   if (!Array.isArray(prompts) || prompts.length === 0) {
-    fail('the routing suite declares no prompts, so every crux below would be vacuous');
+    fail('the routing suite declares no prompts, so every check below would pass on nothing');
   }
 
   return {
@@ -250,7 +250,7 @@ export function checkComposition(inputs: CompositionInputs, print: Print): void 
       const argv = arms.get(name);
 
       if (argv === undefined) {
-        fail(`[crux 1] ${label}: dry-run did not compose the ${name} arm (got: ${[...arms.keys()].join(', ')})`);
+        fail(`[check 1] ${label}: dry-run did not compose the ${name} arm (got: ${[...arms.keys()].join(', ')})`);
       }
 
       return argv;
@@ -262,7 +262,7 @@ export function checkComposition(inputs: CompositionInputs, print: Print): void 
       const dir = pluginDir(argv);
 
       if (dir === '') {
-        fail(`[crux 1] ${label}: ${name} composes no --plugin-dir, so it runs without any plugin tree`);
+        fail(`[check 1] ${label}: ${name} composes no --plugin-dir, so it runs without any plugin tree`);
       }
 
       const blocked = flagValues(argv, '--disallowedTools');
@@ -270,7 +270,7 @@ export function checkComposition(inputs: CompositionInputs, print: Print): void 
 
       if (missing.length > 0) {
         fail(
-          `[crux 1] ${label}: ${name} does not block ${JSON.stringify(missing)}; recommend mode must yield coaching ` +
+          `[check 1] ${label}: ${name} does not block ${JSON.stringify(missing)}; recommend mode must yield coaching ` +
             `prose rather than an applied diff (got ${JSON.stringify(blocked)})`,
         );
       }
@@ -278,7 +278,7 @@ export function checkComposition(inputs: CompositionInputs, print: Print): void 
       const previous = seenPluginDirs.get(name);
 
       if (previous !== undefined && previous !== dir) {
-        fail(`[crux 1] ${name}: --plugin-dir changed between prompts (${JSON.stringify(previous)} then ${JSON.stringify(dir)})`);
+        fail(`[check 1] ${name}: --plugin-dir changed between prompts (${JSON.stringify(previous)} then ${JSON.stringify(dir)})`);
       }
 
       seenPluginDirs.set(name, dir);
@@ -288,7 +288,7 @@ export function checkComposition(inputs: CompositionInputs, print: Print): void 
     composed.forEach(([a, argvA], i) => {
       composed.slice(i + 1).forEach(([b, argvB]) => {
         if (samePath(pluginDir(argvA), pluginDir(argvB))) {
-          fail(`[crux 1] ${label}: ${a} and ${b} name the SAME --plugin-dir (${JSON.stringify(pluginDir(argvB))}), so those arms collapse into one`);
+          fail(`[check 1] ${label}: ${a} and ${b} name the SAME --plugin-dir (${JSON.stringify(pluginDir(argvB))}), so those arms collapse into one`);
         }
       });
     });
@@ -298,16 +298,16 @@ export function checkComposition(inputs: CompositionInputs, print: Print): void 
     const dirC = pluginDir(argvOf('variant_c'));
 
     if (!samePath(dirA, inputs.pluginUnderTest)) {
-      fail(`[crux 1] ${label}: variant_a --plugin-dir is not the shipped plugin dir (D-24): ${JSON.stringify(dirA)}`);
+      fail(`[check 1] ${label}: variant_a --plugin-dir is not the shipped plugin dir:${JSON.stringify(dirA)}`);
     }
 
     // Against the driver's own exported values, never a path recomputed here, which would agree with a drifted one.
     if (!samePath(dirB, inputs.variantBDir)) {
-      fail(`[crux 1] ${label}: variant_b --plugin-dir ${JSON.stringify(dirB)} is not the driver's VARIANT_B_DIR ${JSON.stringify(inputs.variantBDir)}`);
+      fail(`[check 1] ${label}: variant_b --plugin-dir ${JSON.stringify(dirB)} is not the driver's variantBDir ${JSON.stringify(inputs.variantBDir)}`);
     }
 
     if (!samePath(dirC, inputs.variantCDir)) {
-      fail(`[crux 1] ${label}: variant_c --plugin-dir ${JSON.stringify(dirC)} is not the driver's VARIANT_C_DIR ${JSON.stringify(inputs.variantCDir)}`);
+      fail(`[check 1] ${label}: variant_c --plugin-dir ${JSON.stringify(dirC)} is not the driver's variantCDir ${JSON.stringify(inputs.variantCDir)}`);
     }
 
     // The tree is the only variable: prompt bytes, model, effort and tool policy must all match.
@@ -316,7 +316,7 @@ export function checkComposition(inputs: CompositionInputs, print: Print): void 
     composed.forEach(([name, argv]) => {
       if (JSON.stringify(withoutPluginDir(argv)) !== base) {
         fail(
-          `[crux 1] ${label}: ${name} argv differs from variant_a OUTSIDE --plugin-dir (prompt bytes, model, effort ` +
+          `[check 1] ${label}: ${name} argv differs from variant_a OUTSIDE --plugin-dir (prompt bytes, model, effort ` +
             `or tool policy drifted): ${JSON.stringify(argv)}`,
         );
       }
@@ -327,11 +327,11 @@ export function checkComposition(inputs: CompositionInputs, print: Print): void 
 
     prompts.forEach(([name, prompt]) => {
       if (prompt === '') {
-        fail(`[crux 2] ${label}: ${name} composes an empty -p`);
+        fail(`[check 2] ${label}: ${name} composes an empty -p`);
       }
 
       if (prompt.startsWith('/')) {
-        fail(`[crux 2] ${label}: ${name} -p must be a natural prompt (no leading slash command): ${JSON.stringify(prompt.slice(0, 40))}`);
+        fail(`[check 2] ${label}: ${name} -p must be a natural prompt (no leading slash command): ${JSON.stringify(prompt.slice(0, 40))}`);
       }
     });
   });
@@ -342,16 +342,16 @@ export function checkComposition(inputs: CompositionInputs, print: Print): void 
 
     if (!samePath(driverDir, inputs.variantDest(variant.outName))) {
       fail(
-        `[crux 1] ${variant.id}: the driver reads ${JSON.stringify(driverDir)} but the builder writes ` +
+        `[check 1] ${variant.id}: the driver reads ${JSON.stringify(driverDir)} but the builder writes ` +
           `${JSON.stringify(inputs.variantDest(variant.outName))}; the arm would load a stale or absent tree`,
       );
     }
   });
 
-  print(`[crux 1] OK -- placement composed 3 arms x ${suite.prompts.length} prompt(s); 3 distinct plugin dirs; variant_a is the shipped tree`);
-  print(`[crux 1] OK -- variant_b/variant_c match the driver's exported consts; all argv identical outside --plugin-dir; ${blockedTools.length} tools blocked`);
-  print('[crux 1] OK -- builder destinations and driver consts are in SYNC for both generated trees');
-  print(`[crux 2] OK -- all ${suite.prompts.length} prompts BYTE-IDENTICAL across the 3 arms, none forced with a slash command`);
+  print(`[check 1] OK -- placement composed 3 arms x ${suite.prompts.length} prompt(s); 3 distinct plugin dirs; variant_a is the shipped tree`);
+  print(`[check 1] OK -- variant_b/variant_c match the driver's exported consts; all argv identical outside --plugin-dir; ${blockedTools.length} tools blocked`);
+  print('[check 1] OK -- builder destinations and driver consts are in SYNC for both generated trees');
+  print(`[check 2] OK -- all ${suite.prompts.length} prompts BYTE-IDENTICAL across the 3 arms, none forced with a slash command`);
 }
 
 // Check 3. `skills` pairs each skill name with its SKILL.md path inside a tree.
@@ -366,12 +366,12 @@ export function checkDescriptionIdentity(
 
     if (distinct.length !== 1) {
       fail(
-        `[crux 3] ${name}: frontmatter is NOT identical across the three trees, so the A/B would measure triggering ` +
-          `rather than placement (D-11):\n  ` + hashes.map(([id, hash]) => `${id} ${hash}`).join('\n  '),
+        `[check 3] ${name}: frontmatter is NOT identical across the three trees, so the A/B would measure triggering ` +
+          `rather than placement:\n  ` + hashes.map(([id, hash]) => `${id} ${hash}`).join('\n  '),
       );
     }
 
-    print(`[crux 3] OK -- ${name} frontmatter identical across all 3 trees (${distinct[0]?.slice(0, 16)})`);
+    print(`[check 3] OK -- ${name} frontmatter identical across all 3 trees (${distinct[0]?.slice(0, 16)})`);
   });
 }
 
@@ -386,7 +386,7 @@ export function checkDeltaDeclaration(
     const dest = destOf(variant.outName);
 
     if (!fs.existsSync(dest)) {
-      fail(`[crux 4] ${variant.id}: generated tree missing at ${dest}. Build it first: node variants/build-variants.ts`);
+      fail(`[check 4] ${variant.id}: generated tree missing at ${dest}. Build it first: node variants/build-variants.ts`);
     }
 
     const measured = deltaSet(source, dest);
@@ -394,12 +394,12 @@ export function checkDeltaDeclaration(
 
     if (measured.join('|') !== expected.join('|')) {
       fail(
-        `[crux 4] ${variant.id}: measured delta set does not equal the builder's declaration.\n  declared:\n    ` +
+        `[check 4] ${variant.id}: measured delta set does not equal the builder's declaration.\n  declared:\n    ` +
           expected.join('\n    ') + '\n  measured:\n    ' + measured.join('\n    '),
       );
     }
 
-    print(`[crux 4] OK -- ${variant.id} delta set equals its declaration exactly (${measured.length} path(s))`);
+    print(`[check 4] OK -- ${variant.id} delta set equals its declaration exactly (${measured.length} path(s))`);
   });
 }
 
@@ -409,11 +409,11 @@ export function checkCorpusDerivation(suite: Suite, cases: readonly CorpusCase[]
   const promptIds = suite.prompts.map((p) => p.id);
 
   if (caseIds.length === 0) {
-    fail('[crux 5] the corpus carries no cases, so the derivation check would be vacuous');
+    fail('[check 5] the corpus carries no cases, so the derivation check would be vacuous');
   }
 
   if (new Set(promptIds).size !== promptIds.length) {
-    fail(`[crux 5] the suite declares a duplicate prompt id: ${JSON.stringify(promptIds)}`);
+    fail(`[check 5] the suite declares a duplicate prompt id: ${JSON.stringify(promptIds)}`);
   }
 
   const missing = caseIds.filter((id) => !promptIds.includes(id));
@@ -421,7 +421,7 @@ export function checkCorpusDerivation(suite: Suite, cases: readonly CorpusCase[]
 
   if (missing.length > 0 || orphanIds.length > 0) {
     fail(
-      `[crux 5] the corpus ids and the suite prompt ids are not the same set -- the guard's corpus and the eval's ` +
+      `[check 5] the corpus ids and the suite prompt ids are not the same set -- the guard's corpus and the eval's ` +
         `prompts have diverged. cases without a prompt: ${JSON.stringify(missing)}; prompts without a case: ${JSON.stringify(orphanIds)}`,
     );
   }
@@ -429,11 +429,11 @@ export function checkCorpusDerivation(suite: Suite, cases: readonly CorpusCase[]
   const referenced = new Set(
     suite.prompts.map((entry) => {
       if (entry.file === '') {
-        fail(`[crux 5] suite prompt ${entry.id} declares no file`);
+        fail(`[check 5] suite prompt ${entry.id} declares no file`);
       }
 
       if (!fs.existsSync(join(prompts, entry.file))) {
-        fail(`[crux 5] suite prompt ${entry.id} names ${entry.file}, which does not exist in ${prompts}`);
+        fail(`[check 5] suite prompt ${entry.id} names ${entry.file}, which does not exist in ${prompts}`);
       }
 
       return entry.file;
@@ -443,10 +443,10 @@ export function checkCorpusDerivation(suite: Suite, cases: readonly CorpusCase[]
   const orphanFiles = onDisk.filter((f) => !referenced.has(f));
 
   if (orphanFiles.length > 0) {
-    fail(`[crux 5] ${JSON.stringify(orphanFiles)} exist under prompts/ but no corpus case declares them`);
+    fail(`[check 5] ${JSON.stringify(orphanFiles)} exist under prompts/ but no corpus case declares them`);
   }
 
-  print(`[crux 5] OK -- one-to-one corpus-to-prompt derivation: ${caseIds.length} cases, ${promptIds.length} prompt ids, ${onDisk.length} files, no orphan on either side`);
+  print(`[check 5] OK -- one-to-one corpus-to-prompt derivation: ${caseIds.length} cases, ${promptIds.length} prompt ids, ${onDisk.length} files, no orphan on either side`);
 }
 
 // An answer that designates the owner in ordinary coaching register: the expected label has to be one the grader's
@@ -477,7 +477,7 @@ export function checkGraderAlignment(
 
     if (got !== expected) {
       fail(
-        `[crux 6] ${caseSpec.id}: the expected label ${JSON.stringify(expected)} is NOT one the grader produces -- ` +
+        `[check 6] ${caseSpec.id}: the expected label ${JSON.stringify(expected)} is NOT one the grader produces -- ` +
           `a synthetic answer designating that owner extracted ${JSON.stringify(got)}. The corpus and the grader's ` +
           'closed label vocabulary have diverged.',
       );
@@ -488,7 +488,7 @@ export function checkGraderAlignment(
     const decoy = extract(syntheticAnswer(decoyOwner, null)).label;
 
     if (decoy === expected) {
-      fail(`[crux 6] ${caseSpec.id}: a synthetic naming ${decoyOwner} also extracted ${JSON.stringify(expected)}, so the round trip is vacuous`);
+      fail(`[check 6] ${caseSpec.id}: a synthetic naming ${decoyOwner} also extracted ${JSON.stringify(expected)}, so the round trip is vacuous`);
     }
   });
 
@@ -496,18 +496,18 @@ export function checkGraderAlignment(
   const only = twoHop.length === 1 ? twoHop[0] : undefined;
 
   if (only === undefined) {
-    fail(`[crux 6] expected exactly ONE ordered two-hop case in the corpus, found ${twoHop.length} (${twoHop.map((c) => c.id).join(', ')})`);
+    fail(`[check 6] expected exactly ONE ordered two-hop case in the corpus, found ${twoHop.length} (${twoHop.map((c) => c.id).join(', ')})`);
   }
 
   const hopLabel = expectedLabelFor(only);
   const reversed = extract(syntheticAnswer(only.secondHop, only.expectedOwner)).label;
 
   if (reversed === hopLabel) {
-    fail(`[crux 6] ${only.id}: the REVERSED pair extracts the same label ${JSON.stringify(hopLabel)}, so order is not represented and D-02's ordering claim is unmeasurable`);
+    fail(`[check 6] ${only.id}: the REVERSED pair extracts the same label ${JSON.stringify(hopLabel)}, so order is not represented and the ordering claim is unmeasurable`);
   }
 
-  print(`[crux 6] OK -- all ${cases.length} expected labels round-trip through the grader's extractor, decoys rejected`);
-  print(`[crux 6] OK -- the single ordered two-hop (${only.id}: ${hopLabel}) is representable and its reverse is a DIFFERENT label`);
+  print(`[check 6] OK -- all ${cases.length} expected labels round-trip through the grader's extractor, decoys rejected`);
+  print(`[check 6] OK -- the single ordered two-hop (${only.id}: ${hopLabel}) is representable and its reverse is a DIFFERENT label`);
 }
 
 // `node run-e2e.ts --dry-run ...` from the repo root, the suite's documented invocation folder. CLAUDE_BIN names a
@@ -614,7 +614,7 @@ export function main(
 
   print('');
   print(
-    `SUMMARY: routing selfcheck GREEN -- 6/6 cruxes PASS. 3 placement arms compose distinctly off ${suite.prompts.length} ` +
+    `SUMMARY: routing selfcheck GREEN -- 6/6 checks PASS. 3 placement arms compose distinctly off ${suite.prompts.length} ` +
       `byte-identical prompts with byte-identical descriptions across all 3 trees; both generated deltas match their ` +
       `declaration; ${cases.length} cases map one-to-one to prompts and round-trip through the grader. Zero spend.`,
   );

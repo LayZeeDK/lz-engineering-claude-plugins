@@ -16,7 +16,7 @@ export const provenanceLabel = "provenance/principle-backing-sources.md";
 const provenanceTopics = [
   { label: "owned/oracle-verified tier", re: /oracle-verified/i },
   { label: "no-oracle tier", re: /no-oracle/i },
-  { label: "named Phase-17 source (Khorikov)", re: /Khorikov/i },
+  { label: "named source (Khorikov)", re: /Khorikov/i },
 ] as const;
 
 // The honesty gate and the tier topics. The honesty gate fails any row tagged "Owned; oracle-verified ..." whose
@@ -31,7 +31,7 @@ export function provenanceTiers(context: ProvenanceContext): ReportLine[] {
     lines.push(
       row(
         bookOwnedViolations.length === 0,
-        `${provenanceLabel}: D-05 honesty gate (no Owned row cites the book)`,
+        `${provenanceLabel}: honesty gate (no Owned row cites the book)`,
         bookOwnedViolations.length === 0 ? "" : `violating rows: ${bookOwnedViolations.join(", ")}`,
       ),
     );

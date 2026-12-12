@@ -445,7 +445,7 @@ const expected: readonly Expected[] = [
     label: 'corpus floor',
     removed: 32,
     added: 25,
-    what: 'retire the D-02 ordered-pair assertion by editing ONE corpus word',
+    what: 'retire the ordered-pair assertion by editing ONE corpus word',
     claim: "the corpus's own shape is pinned",
   },
   {

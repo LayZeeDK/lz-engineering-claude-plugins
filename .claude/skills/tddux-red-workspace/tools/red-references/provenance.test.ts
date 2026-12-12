@@ -15,14 +15,14 @@ const provenance = [
   "| [Classify-first and the forward tddux-tpp handoff](three-laws-and-test-selection.md) | tddux-red orchestration | Unowned; high-confidence core only (no-oracle). |",
 ].join("\n");
 
-const honesty = `${provenanceLabel}: D-05 honesty gate (no Owned row cites the book)`;
+const honesty = `${provenanceLabel}: honesty gate (no Owned row cites the book)`;
 
 test("a fitting provenance file passes the honesty gate, the tier topics and the row guards", () => {
   assert.deepEqual([...provenanceTiers({ provenance }), ...provenanceRows({ provenance })].map(formatLine), [
     `  [PASS] ${honesty}`,
     `  [PASS] ${provenanceLabel}: owned/oracle-verified tier`,
     `  [PASS] ${provenanceLabel}: no-oracle tier`,
-    `  [PASS] ${provenanceLabel}: named Phase-17 source (Khorikov)`,
+    `  [PASS] ${provenanceLabel}: named source (Khorikov)`,
     ...rowGuards.map(({ label }) => `  [PASS] ${label}`),
   ]);
 });
@@ -50,7 +50,7 @@ test('a missing provenance file prints every topic and guard row under the file 
   assert.deepEqual([...provenanceTiers({ provenance: null }), ...provenanceRows({ provenance: null })].map(formatLine), [
     '  [FAIL] provenance/principle-backing-sources.md: owned/oracle-verified tier -- topic token absent',
     '  [FAIL] provenance/principle-backing-sources.md: no-oracle tier -- topic token absent',
-    '  [FAIL] provenance/principle-backing-sources.md: named Phase-17 source (Khorikov) -- topic token absent',
+    '  [FAIL] provenance/principle-backing-sources.md: named source (Khorikov) -- topic token absent',
     '  [FAIL] provenance/principle-backing-sources.md: [2ig] failure-versus-error boundary ROW backed -- expected exactly ONE the failure-versus-error boundary backing row, found 0',
     '  [FAIL] provenance/principle-backing-sources.md: [2ig] classify-first seam ROW backed with the canonical tier -- expected exactly ONE the classify-first / forward tddux-tpp handoff backing row, found 0',
     '  [FAIL] provenance/principle-backing-sources.md: [2ig] Three Laws spine ROW backed -- expected exactly ONE the Three Laws of TDD spine backing row, found 0',
@@ -62,7 +62,7 @@ test('a topic word on a CRLF line still counts', () => {
   assert.deepEqual(provenanceTiers({ provenance: 'x\r\noracle-verified\r\nno-oracle\r\nKhorikov\r\n' }).map(formatLine).slice(1), [
     `  [PASS] ${provenanceLabel}: owned/oracle-verified tier`,
     `  [PASS] ${provenanceLabel}: no-oracle tier`,
-    `  [PASS] ${provenanceLabel}: named Phase-17 source (Khorikov)`,
+    `  [PASS] ${provenanceLabel}: named source (Khorikov)`,
   ]);
 });
 
@@ -70,7 +70,7 @@ test("a missing provenance file emits no honesty row and fails every topic", () 
   assert.deepEqual(provenanceTiers({ provenance: null }).map(formatLine), [
     `  [FAIL] ${provenanceLabel}: owned/oracle-verified tier -- topic token absent`,
     `  [FAIL] ${provenanceLabel}: no-oracle tier -- topic token absent`,
-    `  [FAIL] ${provenanceLabel}: named Phase-17 source (Khorikov) -- topic token absent`,
+    `  [FAIL] ${provenanceLabel}: named source (Khorikov) -- topic token absent`,
   ]);
 });
 

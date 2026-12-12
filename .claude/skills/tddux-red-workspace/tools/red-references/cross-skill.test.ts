@@ -4,8 +4,8 @@ import { test } from "node:test";
 import { formatLine } from "../lib/report.ts";
 import { crossSkillPointers } from "./cross-skill.ts";
 
-const tppPointers = "tddux-tpp/SKILL.md: SEAM-02 reverse pointers (tddux-red AND tddux-refactor)";
-const refactorPointer = "tddux-refactor/SKILL.md: TD-02 return pointer to tddux-red";
+const tppPointers = "tddux-tpp/SKILL.md: reverse pointers (tddux-red AND tddux-refactor)";
+const refactorPointer = "tddux-refactor/SKILL.md: return pointer to tddux-red";
 
 test("both skills pointing at their neighbours pass both checks", () => {
   assert.deepEqual(
@@ -21,7 +21,7 @@ test("a tddux-tpp skill missing either pointer fails", () => {
       ...crossSkillPointers({ tdduxTppSkill: "see tddux-refactor only", tdduxRefactorSkill: "tddux-red" }),
     ]
       .map(formatLine)
-      .filter((line) => line.includes("SEAM-02")),
+      .filter((line) => line.includes(tppPointers)),
     [`  [FAIL] ${tppPointers} -- tddux-tpp skill missing one or both reverse pointers`, `  [FAIL] ${tppPointers} -- tddux-tpp skill missing one or both reverse pointers`],
   );
 });

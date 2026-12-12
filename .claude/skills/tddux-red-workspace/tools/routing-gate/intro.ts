@@ -60,7 +60,7 @@ export function introTwoHop(context: GateContext): ReportLine[] {
       : !ordered
         ? `${named} -- expected tddux-red before tddux-tpp`
         : claimed.length > 0
-          ? `${named} claimed via "${claimed.join('", "')}" -- D-02's two-hop rule (the surface the phase's BLOCKER lived on)`
+          ? `${named} claimed via "${claimed.join('", "')}" -- the two-hop rule`
           : `${named} are named in order but the sentence affirming tddux-red CLAIMS no first hop -- mention order is not a hop; expected one of [${firstHopClaimPhrases.join(" | ")}]`;
 
   return [

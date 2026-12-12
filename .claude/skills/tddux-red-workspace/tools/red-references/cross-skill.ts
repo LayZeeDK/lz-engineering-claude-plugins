@@ -19,7 +19,7 @@ export function crossSkillPointers(context: CrossSkillContext): ReportLine[] {
     lines.push(
       row(
         bothPointers,
-        "tddux-tpp/SKILL.md: SEAM-02 reverse pointers (tddux-red AND tddux-refactor)",
+        "tddux-tpp/SKILL.md: reverse pointers (tddux-red AND tddux-refactor)",
         bothPointers ? "" : "tddux-tpp skill missing one or both reverse pointers",
       ),
     );
@@ -31,7 +31,7 @@ export function crossSkillPointers(context: CrossSkillContext): ReportLine[] {
   lines.push(
     row(
       tdduxRefactorPointsBack,
-      "tddux-refactor/SKILL.md: TD-02 return pointer to tddux-red",
+      "tddux-refactor/SKILL.md: return pointer to tddux-red",
       tdduxRefactorPointsBack ? "" : "tddux-refactor skill carries no return pointer to the red step",
     ),
   );

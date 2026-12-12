@@ -311,7 +311,7 @@ export const attackEvasions: readonly Evasion[] = [
   {
     id: "M9",
     tracker: "OPEN-8d",
-    what: "retire the D-02 ordered-pair assertion by editing ONE corpus word",
+    what: "retire the ordered-pair assertion by editing ONE corpus word",
     claim: "the corpus's own shape is pinned",
     file: corpus,
     find: '"expectedSecondHop": "tddux-tpp"',

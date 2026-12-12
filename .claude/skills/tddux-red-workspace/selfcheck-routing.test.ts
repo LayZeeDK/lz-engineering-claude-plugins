@@ -136,7 +136,7 @@ test('parseSuite reads the name and prompts and refuses a suite without prompts'
   });
 
   for (const value of [{ prompts: [] }, { prompts: 'x' }, null, undefined]) {
-    assert.equal(failureOf(() => parseSuite(value)), 'the routing suite declares no prompts, so every crux below would be vacuous');
+    assert.equal(failureOf(() => parseSuite(value)), 'the routing suite declares no prompts, so every check below would pass on nothing');
   }
 });
 
@@ -171,10 +171,10 @@ test('checkComposition prints the four OK lines for three distinct, matching arm
   checkComposition(composition(), out.print);
 
   assert.deepEqual(out.lines, [
-    '[crux 1] OK -- placement composed 3 arms x 2 prompt(s); 3 distinct plugin dirs; variant_a is the shipped tree',
-    "[crux 1] OK -- variant_b/variant_c match the driver's exported consts; all argv identical outside --plugin-dir; 5 tools blocked",
-    '[crux 1] OK -- builder destinations and driver consts are in SYNC for both generated trees',
-    '[crux 2] OK -- all 2 prompts BYTE-IDENTICAL across the 3 arms, none forced with a slash command',
+    '[check 1] OK -- placement composed 3 arms x 2 prompt(s); 3 distinct plugin dirs; variant_a is the shipped tree',
+    "[check 1] OK -- variant_b/variant_c match the driver's exported consts; all argv identical outside --plugin-dir; 5 tools blocked",
+    '[check 1] OK -- builder destinations and driver consts are in SYNC for both generated trees',
+    '[check 2] OK -- all 2 prompts BYTE-IDENTICAL across the 3 arms, none forced with a slash command',
   ]);
 });
 
@@ -182,11 +182,11 @@ test('checkComposition names each way an arm can drift', () => {
   const check = (inputs: CompositionInputs): string => failureOf(() => checkComposition(inputs, () => undefined));
   const without = (arm: string, argv: readonly string[]) => (name: string) => (name === arm ? argv : goodArgv(name));
 
-  assert.equal(check(composition({}, (arm) => (arm === 'variant_b' ? undefined : goodArgv(arm)))), '[crux 1] s/c1: dry-run did not compose the variant_b arm (got: variant_a, variant_c)');
-  assert.equal(check(composition({}, without('variant_c', ['-p', 'prompt']))), '[crux 1] s/c1: variant_c composes no --plugin-dir, so it runs without any plugin tree');
+  assert.equal(check(composition({}, (arm) => (arm === 'variant_b' ? undefined : goodArgv(arm)))), '[check 1] s/c1: dry-run did not compose the variant_b arm (got: variant_a, variant_c)');
+  assert.equal(check(composition({}, without('variant_c', ['-p', 'prompt']))), '[check 1] s/c1: variant_c composes no --plugin-dir, so it runs without any plugin tree');
   assert.equal(
     check(composition({}, without('variant_a', ['--plugin-dir', 'variant_a', '--disallowedTools', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit']))),
-    '[crux 1] s/c1: variant_a does not block ["Bash"]; recommend mode must yield coaching prose rather than an applied diff (got ["Edit","Write","MultiEdit","NotebookEdit"])',
+    '[check 1] s/c1: variant_a does not block ["Bash"]; recommend mode must yield coaching prose rather than an applied diff (got ["Edit","Write","MultiEdit","NotebookEdit"])',
   );
 
   let call = 0;
@@ -198,24 +198,24 @@ test('checkComposition names each way an arm can drift', () => {
     },
   });
 
-  assert.equal(check(moving), '[crux 1] variant_c: --plugin-dir changed between prompts ("variant_c" then "elsewhere")');
-  assert.equal(check(composition({}, without('variant_c', goodArgv('variant_b')))), '[crux 1] s/c1: variant_b and variant_c name the SAME --plugin-dir ("variant_b"), so those arms collapse into one');
-  assert.equal(check(composition({ pluginUnderTest: 'shipped' })), '[crux 1] s/c1: variant_a --plugin-dir is not the shipped plugin dir (D-24): "variant_a"');
-  assert.equal(check(composition({ variantBDir: 'b' })), `[crux 1] s/c1: variant_b --plugin-dir "variant_b" is not the driver's VARIANT_B_DIR "b"`);
-  assert.equal(check(composition({ variantCDir: 'c' })), `[crux 1] s/c1: variant_c --plugin-dir "variant_c" is not the driver's VARIANT_C_DIR "c"`);
+  assert.equal(check(moving), '[check 1] variant_c: --plugin-dir changed between prompts ("variant_c" then "elsewhere")');
+  assert.equal(check(composition({}, without('variant_c', goodArgv('variant_b')))), '[check 1] s/c1: variant_b and variant_c name the SAME --plugin-dir ("variant_b"), so those arms collapse into one');
+  assert.equal(check(composition({ pluginUnderTest: 'shipped' })), '[check 1] s/c1: variant_a --plugin-dir is not the shipped plugin dir:"variant_a"');
+  assert.equal(check(composition({ variantBDir: 'b' })), `[check 1] s/c1: variant_b --plugin-dir "variant_b" is not the driver's variantBDir "b"`);
+  assert.equal(check(composition({ variantCDir: 'c' })), `[check 1] s/c1: variant_c --plugin-dir "variant_c" is not the driver's variantCDir "c"`);
   assert.equal(
     check(composition({}, without('variant_b', [...goodArgv('variant_b'), '--model', 'x']))),
-    `[crux 1] s/c1: variant_b argv differs from variant_a OUTSIDE --plugin-dir (prompt bytes, model, effort or tool policy drifted): ${JSON.stringify([...goodArgv('variant_b'), '--model', 'x'])}`,
+    `[check 1] s/c1: variant_b argv differs from variant_a OUTSIDE --plugin-dir (prompt bytes, model, effort or tool policy drifted): ${JSON.stringify([...goodArgv('variant_b'), '--model', 'x'])}`,
   );
-  assert.equal(check(composition({}, (arm) => ['-p', '', '--disallowedTools', ...blockedTools, '--plugin-dir', arm])), '[crux 2] s/c1: variant_a composes an empty -p');
-  assert.equal(check(composition({}, (arm) => ['-p', '/tddux:x', '--disallowedTools', ...blockedTools, '--plugin-dir', arm])), '[crux 2] s/c1: variant_a -p must be a natural prompt (no leading slash command): "/tddux:x"');
+  assert.equal(check(composition({}, (arm) => ['-p', '', '--disallowedTools', ...blockedTools, '--plugin-dir', arm])), '[check 2] s/c1: variant_a composes an empty -p');
+  assert.equal(check(composition({}, (arm) => ['-p', '/tddux:x', '--disallowedTools', ...blockedTools, '--plugin-dir', arm])), '[check 2] s/c1: variant_a -p must be a natural prompt (no leading slash command): "/tddux:x"');
   assert.equal(
     check(composition({}, (arm) => ['-p', `/${'a'.repeat(50)}`, '--disallowedTools', ...blockedTools, '--plugin-dir', arm])),
-    `[crux 2] s/c1: variant_a -p must be a natural prompt (no leading slash command): "/${'a'.repeat(39)}"`,
+    `[check 2] s/c1: variant_a -p must be a natural prompt (no leading slash command): "/${'a'.repeat(39)}"`,
   );
   assert.equal(
     check(composition({ variantDest: (outName) => outName })),
-    `[crux 1] variant-b: the driver reads "variant_b" but the builder writes "x-variant-b"; the arm would load a stale or absent tree`,
+    `[check 1] variant-b: the driver reads "variant_b" but the builder writes "x-variant-b"; the arm would load a stale or absent tree`,
   );
 });
 
@@ -226,8 +226,8 @@ test('frontmatterBlock returns the leading block and refuses a file without one'
 
   assert.equal(frontmatterBlock(put(join(dir, 'a.md'), '---\r\nname: a\r\n---\r\nbody\r\n')), '---\nname: a\n---');
   assert.equal(frontmatterBlock(put(join(dir, 'empty.md'), '---\n---\nbody\n---\n')), '---\n---');
-  assert.equal(failureOf(() => frontmatterBlock(open)), `[crux 3] ${open}: no leading '---' frontmatter delimiter, so the description cannot be extracted`);
-  assert.equal(failureOf(() => frontmatterBlock(unclosed)), `[crux 3] ${unclosed}: frontmatter is never closed by a second '---', so the description cannot be extracted`);
+  assert.equal(failureOf(() => frontmatterBlock(open)), `[check 3] ${open}: no leading '---' frontmatter delimiter, so the description cannot be extracted`);
+  assert.equal(failureOf(() => frontmatterBlock(unclosed)), `[check 3] ${unclosed}: frontmatter is never closed by a second '---', so the description cannot be extracted`);
 });
 
 test('checkDescriptionIdentity passes identical frontmatter and names the skill whose frontmatter drifted', () => {
@@ -243,10 +243,10 @@ test('checkDescriptionIdentity passes identical frontmatter and names the skill 
 
   const hashOfSkill = (tree: string, skill: string): string => hashOf(frontmatterBlock(join(tree, skill, 'SKILL.md')));
 
-  assert.deepEqual(out.lines, [`[crux 3] OK -- one frontmatter identical across all 3 trees (${hashOfSkill(join(dir, 'a'), 'one').slice(0, 16)})`]);
+  assert.deepEqual(out.lines, [`[check 3] OK -- one frontmatter identical across all 3 trees (${hashOfSkill(join(dir, 'a'), 'one').slice(0, 16)})`]);
   assert.equal(
     failureOf(() => checkDescriptionIdentity(trees, [['two', join('two', 'SKILL.md')]], () => undefined)),
-    '[crux 3] two: frontmatter is NOT identical across the three trees, so the A/B would measure triggering rather than placement (D-11):\n  ' +
+    '[check 3] two: frontmatter is NOT identical across the three trees, so the A/B would measure triggering rather than placement:\n  ' +
       trees.map(([id, tree]) => `${id} ${hashOfSkill(tree, 'two')}`).join('\n  '),
   );
 });
@@ -275,14 +275,14 @@ test('deltaSet and checkDeltaDeclaration compare a tree with its source byte for
 
   checkDeltaDeclaration([{ id: 'v', outName: 'tree', expectedDeltas: [...deltas].reverse() }], source, (name) => join(dir, name), out.print);
 
-  assert.deepEqual(out.lines, ['[crux 4] OK -- v delta set equals its declaration exactly (3 path(s))']);
+  assert.deepEqual(out.lines, ['[check 4] OK -- v delta set equals its declaration exactly (3 path(s))']);
   assert.equal(
     failureOf(() => checkDeltaDeclaration([{ id: 'v', outName: 'tree', expectedDeltas: ['removed b', 'added   a'] }], source, (name) => join(dir, name), () => undefined)),
-    `[crux 4] v: measured delta set does not equal the builder's declaration.\n  declared:\n    added   a\n    removed b\n  measured:\n    ${deltas.join('\n    ')}`,
+    `[check 4] v: measured delta set does not equal the builder's declaration.\n  declared:\n    added   a\n    removed b\n  measured:\n    ${deltas.join('\n    ')}`,
   );
   assert.equal(
     failureOf(() => checkDeltaDeclaration([{ id: 'v', outName: 'none', expectedDeltas: [] }], source, (name) => join(dir, name), () => undefined)),
-    `[crux 4] v: generated tree missing at ${join(dir, 'none')}. Build it first: node variants/build-variants.ts`,
+    `[check 4] v: generated tree missing at ${join(dir, 'none')}. Build it first: node variants/build-variants.ts`,
   );
 });
 
@@ -301,17 +301,17 @@ test('checkCorpusDerivation wants one prompt file per case and nothing else', ()
 
   checkCorpusDerivation(suite([['c1', 'c1.md'], ['c2', 'c2.md']]), corpus(['c1', 'c2']), prompts, out.print);
 
-  assert.deepEqual(out.lines, ['[crux 5] OK -- one-to-one corpus-to-prompt derivation: 2 cases, 2 prompt ids, 2 files, no orphan on either side']);
-  assert.equal(check(suite([['c1', 'c1.md']]), []), '[crux 5] the corpus carries no cases, so the derivation check would be vacuous');
-  assert.equal(check(suite([['c1', 'c1.md'], ['c1', 'c2.md']]), ['c1']), '[crux 5] the suite declares a duplicate prompt id: ["c1","c1"]');
+  assert.deepEqual(out.lines, ['[check 5] OK -- one-to-one corpus-to-prompt derivation: 2 cases, 2 prompt ids, 2 files, no orphan on either side']);
+  assert.equal(check(suite([['c1', 'c1.md']]), []), '[check 5] the corpus carries no cases, so the derivation check would be vacuous');
+  assert.equal(check(suite([['c1', 'c1.md'], ['c1', 'c2.md']]), ['c1']), '[check 5] the suite declares a duplicate prompt id: ["c1","c1"]');
   assert.equal(
     check(suite([['c1', 'c1.md']]), ['c1', 'c2']),
-    `[crux 5] the corpus ids and the suite prompt ids are not the same set -- the guard's corpus and the eval's prompts have diverged. cases without a prompt: ["c2"]; prompts without a case: []`,
+    `[check 5] the corpus ids and the suite prompt ids are not the same set -- the guard's corpus and the eval's prompts have diverged. cases without a prompt: ["c2"]; prompts without a case: []`,
   );
   assert.match(check(suite([['c1', 'c1.md'], ['c3', 'c2.md']]), ['c1']), /cases without a prompt: \[\]; prompts without a case: \["c3"\]$/);
-  assert.equal(check(suite([['c1', 'c1.md'], ['c2', '']]), ['c1', 'c2']), '[crux 5] suite prompt c2 declares no file');
-  assert.equal(check(suite([['c1', 'c1.md'], ['c2', 'c9.md']]), ['c1', 'c2']), `[crux 5] suite prompt c2 names c9.md, which does not exist in ${prompts}`);
-  assert.equal(check(suite([['c1', 'c1.md']]), ['c1']), '[crux 5] ["c2.md"] exist under prompts/ but no corpus case declares them');
+  assert.equal(check(suite([['c1', 'c1.md'], ['c2', '']]), ['c1', 'c2']), '[check 5] suite prompt c2 declares no file');
+  assert.equal(check(suite([['c1', 'c1.md'], ['c2', 'c9.md']]), ['c1', 'c2']), `[check 5] suite prompt c2 names c9.md, which does not exist in ${prompts}`);
+  assert.equal(check(suite([['c1', 'c1.md']]), ['c1']), '[check 5] ["c2.md"] exist under prompts/ but no corpus case declares them');
 });
 
 test('syntheticAnswer designates the owner, the ordered pair, or nothing for NONE', () => {
@@ -333,15 +333,15 @@ test('checkGraderAlignment round-trips every label and wants exactly one ordered
   checkGraderAlignment(cases, out.print);
 
   assert.deepEqual(out.lines, [
-    "[crux 6] OK -- all 5 expected labels round-trip through the grader's extractor, decoys rejected",
-    '[crux 6] OK -- the single ordered two-hop (c4: tddux-red -> tddux-tpp) is representable and its reverse is a DIFFERENT label',
+    "[check 6] OK -- all 5 expected labels round-trip through the grader's extractor, decoys rejected",
+    '[check 6] OK -- the single ordered two-hop (c4: tddux-red -> tddux-tpp) is representable and its reverse is a DIFFERENT label',
   ]);
 
   const stranger = extractDestination(syntheticAnswer('someone-else', null)).label;
 
   assert.equal(
     failureOf(() => checkGraderAlignment([{ id: 'cX', expectedOwner: 'someone-else', expectedSecondHop: null }], () => undefined)),
-    `[crux 6] cX: the expected label "someone-else" is NOT one the grader produces -- a synthetic answer designating that owner extracted ${JSON.stringify(stranger)}. The corpus and the grader's closed label vocabulary have diverged.`,
+    `[check 6] cX: the expected label "someone-else" is NOT one the grader produces -- a synthetic answer designating that owner extracted ${JSON.stringify(stranger)}. The corpus and the grader's closed label vocabulary have diverged.`,
   );
 
   // An extractor that gives one label for every answer makes the decoy check fail and name its decoy.
@@ -349,20 +349,20 @@ test('checkGraderAlignment round-trips every label and wants exactly one ordered
   const decoyFailure = (owner: string): string =>
     failureOf(() => checkGraderAlignment([{ id: 'd1', expectedOwner: owner, expectedSecondHop: null }], () => undefined, always(owner)));
 
-  assert.equal(decoyFailure('tddux-red'), '[crux 6] d1: a synthetic naming tddux-refactor also extracted "tddux-red", so the round trip is vacuous');
-  assert.equal(decoyFailure('tddux-refactor'), '[crux 6] d1: a synthetic naming tddux-red also extracted "tddux-refactor", so the round trip is vacuous');
-  assert.equal(decoyFailure('NONE'), '[crux 6] d1: a synthetic naming tddux-tpp also extracted "NONE", so the round trip is vacuous');
+  assert.equal(decoyFailure('tddux-red'), '[check 6] d1: a synthetic naming tddux-refactor also extracted "tddux-red", so the round trip is vacuous');
+  assert.equal(decoyFailure('tddux-refactor'), '[check 6] d1: a synthetic naming tddux-red also extracted "tddux-refactor", so the round trip is vacuous');
+  assert.equal(decoyFailure('NONE'), '[check 6] d1: a synthetic naming tddux-tpp also extracted "NONE", so the round trip is vacuous');
 
   const orderBlind = (answer: string) => (answer.startsWith('Start with') ? { label: 'tddux-red -> tddux-tpp' } : extractDestination(answer));
 
   assert.equal(
     failureOf(() => checkGraderAlignment(cases, () => undefined, orderBlind)),
-    "[crux 6] c4: the REVERSED pair extracts the same label \"tddux-red -> tddux-tpp\", so order is not represented and D-02's ordering claim is unmeasurable",
+    "[check 6] c4: the REVERSED pair extracts the same label \"tddux-red -> tddux-tpp\", so order is not represented and the ordering claim is unmeasurable",
   );
-  assert.equal(failureOf(() => checkGraderAlignment(cases.slice(0, 1), () => undefined)), '[crux 6] expected exactly ONE ordered two-hop case in the corpus, found 0 ()');
+  assert.equal(failureOf(() => checkGraderAlignment(cases.slice(0, 1), () => undefined)), '[check 6] expected exactly ONE ordered two-hop case in the corpus, found 0 ()');
   assert.equal(
     failureOf(() => checkGraderAlignment([...cases, { id: 'c5', expectedOwner: 'tddux-red', expectedSecondHop: 'tddux-tpp' }], () => undefined)),
-    '[crux 6] expected exactly ONE ordered two-hop case in the corpus, found 2 (c4, c5)',
+    '[check 6] expected exactly ONE ordered two-hop case in the corpus, found 2 (c4, c5)',
   );
 });
 
@@ -435,19 +435,19 @@ test('main proves the real suite through real dry runs, prints every check and l
     `  suite:  rgr-routing (${relative(repo, join(workspace, 'e2e-rgr-routing')).replaceAll('\\', '/')})`,
     `  corpus: ${cases.length} cases`,
     '',
-    `[crux 1] OK -- placement composed 3 arms x ${cases.length} prompt(s); 3 distinct plugin dirs; variant_a is the shipped tree`,
-    "[crux 1] OK -- variant_b/variant_c match the driver's exported consts; all argv identical outside --plugin-dir; 5 tools blocked",
-    '[crux 1] OK -- builder destinations and driver consts are in SYNC for both generated trees',
-    `[crux 2] OK -- all ${cases.length} prompts BYTE-IDENTICAL across the 3 arms, none forced with a slash command`,
+    `[check 1] OK -- placement composed 3 arms x ${cases.length} prompt(s); 3 distinct plugin dirs; variant_a is the shipped tree`,
+    "[check 1] OK -- variant_b/variant_c match the driver's exported consts; all argv identical outside --plugin-dir; 5 tools blocked",
+    '[check 1] OK -- builder destinations and driver consts are in SYNC for both generated trees',
+    `[check 2] OK -- all ${cases.length} prompts BYTE-IDENTICAL across the 3 arms, none forced with a slash command`,
     ...['tddux-red', 'tddux-tpp', 'tddux-refactor'].map(
-      (name) => `[crux 3] OK -- ${name} frontmatter identical across all 3 trees (${hashOf(frontmatterBlock(join(shipped, 'skills', name, 'SKILL.md'))).slice(0, 16)})`,
+      (name) => `[check 3] OK -- ${name} frontmatter identical across all 3 trees (${hashOf(frontmatterBlock(join(shipped, 'skills', name, 'SKILL.md'))).slice(0, 16)})`,
     ),
-    '[crux 4] OK -- variant-x delta set equals its declaration exactly (0 path(s))',
-    `[crux 5] OK -- one-to-one corpus-to-prompt derivation: ${cases.length} cases, ${cases.length} prompt ids, ${cases.length} files, no orphan on either side`,
-    `[crux 6] OK -- all ${cases.length} expected labels round-trip through the grader's extractor, decoys rejected`,
-    `[crux 6] OK -- the single ordered two-hop (${twoHop.join(', ')}) is representable and its reverse is a DIFFERENT label`,
+    '[check 4] OK -- variant-x delta set equals its declaration exactly (0 path(s))',
+    `[check 5] OK -- one-to-one corpus-to-prompt derivation: ${cases.length} cases, ${cases.length} prompt ids, ${cases.length} files, no orphan on either side`,
+    `[check 6] OK -- all ${cases.length} expected labels round-trip through the grader's extractor, decoys rejected`,
+    `[check 6] OK -- the single ordered two-hop (${twoHop.join(', ')}) is representable and its reverse is a DIFFERENT label`,
     '',
-    `SUMMARY: routing selfcheck GREEN -- 6/6 cruxes PASS. 3 placement arms compose distinctly off ${cases.length} byte-identical prompts with byte-identical descriptions across all 3 trees; both generated deltas match their declaration; ${cases.length} cases map one-to-one to prompts and round-trip through the grader. Zero spend.`,
+    `SUMMARY: routing selfcheck GREEN -- 6/6 checks PASS. 3 placement arms compose distinctly off ${cases.length} byte-identical prompts with byte-identical descriptions across all 3 trees; both generated deltas match their declaration; ${cases.length} cases map one-to-one to prompts and round-trip through the grader. Zero spend.`,
   ]);
 });
 

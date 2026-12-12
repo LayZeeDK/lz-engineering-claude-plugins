@@ -41,7 +41,7 @@ test('PRISTINE intro keys on the ask only', () => {
   assert.deepEqual(keysOnTestState(flatten(introBody(introLines))), []);
 });
 
-test("mutation 9a the first hop is gone and the hop-order predicate FAILS -- this is the phase's own BLOCKER shape", () => {
+test("mutation 9a the first hop is gone and the hop-order predicate FAILS -- the shape this rule exists to catch", () => {
   const hops = hopsOf(mutate(introLines, introHopSpan, 'reaches tddux-tpp once that test is red.'));
 
   assert.deepEqual([hops, hopsOrderedOk(hops)], [['tddux-tpp'], false]);
@@ -122,7 +122,7 @@ const label = "[cls-03] intro two-hop rule -- tddux-refactor's intro routes the 
 
 test('intro two-hop: the hops in order with the first hop claimed pass', () => {
   assert.deepEqual(introTwoHop(contextWith({ [refactorSkillFile]: skillDoc(refactorIntro) })).map(formatLine), [
-    `  [PASS] ${label} -- hops [tddux-red, tddux-tpp] claimed via "opens the red step", "red step first" -- D-02's two-hop rule (the surface the phase's BLOCKER lived on)`,
+    `  [PASS] ${label} -- hops [tddux-red, tddux-tpp] claimed via "opens the red step", "red step first" -- the two-hop rule`,
     '',
   ]);
 });
@@ -148,7 +148,7 @@ test('intro two-hop: one claim phrase is enough, and only the sentence affirming
   assert.deepEqual(
     [twoHop('An ask to add a new behavior starts in the red step with tddux-red, and then tddux-tpp.'), twoHop('This opens the red step. It goes to tddux-red then tddux-tpp.')],
     [
-      `  [PASS] ${label} -- hops [tddux-red, tddux-tpp] claimed via "starts in the red step" -- D-02's two-hop rule (the surface the phase's BLOCKER lived on)`,
+      `  [PASS] ${label} -- hops [tddux-red, tddux-tpp] claimed via "starts in the red step" -- the two-hop rule`,
       `  [FAIL] ${label} -- hops [tddux-red, tddux-tpp] are named in order but the sentence affirming tddux-red CLAIMS no first hop -- mention order is not a hop; expected one of [opens the red step | red step first | starts in the red step | starts with the red step | goes to the red step first]`,
     ],
   );

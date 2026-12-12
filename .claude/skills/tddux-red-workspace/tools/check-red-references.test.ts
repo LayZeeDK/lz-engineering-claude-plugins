@@ -34,7 +34,7 @@ test("runChecks opens with the title, the references folder and a blank line, an
     [shown.slice(0, 3), shown.at(-1)],
     [
       [
-        "tddux-red Phase-18 decision-procedure + reference completeness check (RED-on-stubs by design)",
+        "tddux-red decision-procedure + reference completeness check (RED-on-stubs by design)",
         `  references dir: ${path.join("plugins", "tddux", "skills", "tddux-red", "references")}`,
         "",
       ],
@@ -45,7 +45,7 @@ test("runChecks opens with the title, the references folder and a blank line, an
 
 test("summary is GREEN with exit 0 when every check passes and every surface is present", () => {
   assert.deepEqual(summary(realContext, realLines), [
-    `SUMMARY: RED-REFS GREEN -- ${String(files.length)}/${String(files.length)} tddux-red surfaces authored (SKILL.md decision procedure + SEL/STR/NAME/ASRT/RTR/VIT/ANTI references) with topics + required ts fences + cross-links, no scaffold leak, no stale Phase-18 markers, the red criterion consistent across every surface that restates it, no ragged pipe table and no dead relative link anywhere in the shipped tree, no per-skill copy of the development-time vocabulary map, SEAM-02 tddux-tpp reverse pointers present, TD-02 tddux-refactor return pointer to tddux-red present, D-05 honesty gate holds`,
+    `SUMMARY: RED-REFS GREEN -- ${String(files.length)}/${String(files.length)} tddux-red surfaces authored (SKILL.md decision procedure + SEL/STR/NAME/ASRT/RTR/VIT/ANTI references) with topics + required ts fences + cross-links, no scaffold leak, no stale deferral markers, the red criterion consistent across every surface that restates it, no ragged pipe table and no dead relative link anywhere in the shipped tree, no per-skill copy of the development-time vocabulary map, tddux-tpp reverse pointers present, tddux-refactor return pointer to tddux-red present, book-citation honesty gate holds`,
     0,
   ]);
 });
@@ -88,7 +88,7 @@ test("summary is RED with exit 1 and counts the surfaces present and the failed 
   const lines = runChecks(missingContext);
 
   assert.deepEqual(summary(missingContext, lines), [
-    `SUMMARY: RED-REFS RED -- 0/${String(files.length)} surfaces present, ${String(failureCount(lines))} check(s) FAILED (instrument-first Phase-18 RED baseline by design pre-content)`,
+    `SUMMARY: RED-REFS RED -- 0/${String(files.length)} surfaces present, ${String(failureCount(lines))} check(s) FAILED (RED by design until the content is written)`,
     1,
   ]);
 });

@@ -87,8 +87,8 @@ test('corpusFloorReasons names every broken claim, in order', () => {
     'corpus carries zero cases',
     'surface list is empty',
     'expected 3 step-1 router surfaces, found 0',
-    "expected exactly 1 no-owner case (D-01's declared residual), found 0",
-    'expected exactly 1 ordered two-hop case (D-02), found 0 -- the ordered-pair arm of owns() is untested without it',
+    "expected exactly 1 no-owner case (the declared residual), found 0",
+    'expected exactly 1 ordered two-hop case, found 0 -- the ordered-pair arm of owns() is untested without it',
   ]);
   assert.deepEqual(
     corpusFloorReasons(
@@ -101,8 +101,8 @@ test('corpusFloorReasons names every broken claim, in order', () => {
     ),
     [
       'case(s) with no usable matchTokens: b',
-      "expected exactly 1 no-owner case (D-01's declared residual), found 2 [a, b]",
-      'expected exactly 1 ordered two-hop case (D-02), found 2 [a, b] -- the ordered-pair arm of owns() is untested without it',
+      "expected exactly 1 no-owner case (the declared residual), found 2 [a, b]",
+      'expected exactly 1 ordered two-hop case, found 2 [a, b] -- the ordered-pair arm of owns() is untested without it',
       'expectedOwner outside [tddux-red | tddux-tpp | tddux-refactor | NONE]: c:tddux-blue',
       'expectedSecondHop outside [tddux-red | tddux-tpp | tddux-refactor]: b:nobody',
     ],
@@ -139,7 +139,7 @@ test('corpusFloorReasons lists every offending case of a reason, and a lettered 
     ),
     [
       'case(s) with no usable matchTokens: a, b',
-      'expected exactly 1 ordered two-hop case (D-02), found 3 [b, c, d] -- the ordered-pair arm of owns() is untested without it',
+      'expected exactly 1 ordered two-hop case, found 3 [b, c, d] -- the ordered-pair arm of owns() is untested without it',
       'expectedOwner outside [tddux-red | tddux-tpp | tddux-refactor | NONE]: c:tddux-blue, d:tddux-green',
       'expectedSecondHop outside [tddux-red | tddux-tpp | tddux-refactor]: c:nobody, d:nowhere',
     ],
@@ -157,7 +157,7 @@ test('a corpus parse problem fails the corpus floor row ahead of the shape reaso
 
 test('a failing corpus floor row joins its reasons', () => {
   assert.deepEqual(corpusFloor(buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(), cases: [], surfaces: [], texts: new Map() })).map(formatLine), [
-    "  [FAIL] [cls] corpus floor -- cases loaded with non-empty matchTokens, declared shape intact, over a non-empty surface list -- corpus carries zero cases; surface list is empty; expected 3 step-1 router surfaces, found 0; expected exactly 1 no-owner case (D-01's declared residual), found 0; expected exactly 1 ordered two-hop case (D-02), found 0 -- the ordered-pair arm of owns() is untested without it",
+    "  [FAIL] [cls] corpus floor -- cases loaded with non-empty matchTokens, declared shape intact, over a non-empty surface list -- corpus carries zero cases; surface list is empty; expected 3 step-1 router surfaces, found 0; expected exactly 1 no-owner case (the declared residual), found 0; expected exactly 1 ordered two-hop case, found 0 -- the ordered-pair arm of owns() is untested without it",
     '',
   ]);
 });

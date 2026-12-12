@@ -121,7 +121,7 @@ export function readContext(workspaceRoot: string): RedReferencesContext {
 // Every line the checker prints before its SUMMARY line, in order.
 export function runChecks(context: RedReferencesContext): ReportLine[] {
   const lines = [
-    text("tddux-red Phase-18 decision-procedure + reference completeness check (RED-on-stubs by design)"),
+    text("tddux-red decision-procedure + reference completeness check (RED-on-stubs by design)"),
     text(`  references dir: ${context.referencesShown}`),
     text(""),
     ...perFile(context),
@@ -141,13 +141,13 @@ export function summary(context: RedReferencesContext, lines: readonly ReportLin
 
   if (failures === 0) {
     return [
-      `SUMMARY: RED-REFS GREEN -- ${String(filesPresent)}/${String(files.length)} tddux-red surfaces authored (SKILL.md decision procedure + SEL/STR/NAME/ASRT/RTR/VIT/ANTI references) with topics + required ts fences + cross-links, no scaffold leak, no stale Phase-18 markers, the red criterion consistent across every surface that restates it, no ragged pipe table and no dead relative link anywhere in the shipped tree, no per-skill copy of the development-time vocabulary map, SEAM-02 tddux-tpp reverse pointers present, TD-02 tddux-refactor return pointer to tddux-red present, D-05 honesty gate holds`,
+      `SUMMARY: RED-REFS GREEN -- ${String(filesPresent)}/${String(files.length)} tddux-red surfaces authored (SKILL.md decision procedure + SEL/STR/NAME/ASRT/RTR/VIT/ANTI references) with topics + required ts fences + cross-links, no scaffold leak, no stale deferral markers, the red criterion consistent across every surface that restates it, no ragged pipe table and no dead relative link anywhere in the shipped tree, no per-skill copy of the development-time vocabulary map, tddux-tpp reverse pointers present, tddux-refactor return pointer to tddux-red present, book-citation honesty gate holds`,
       0,
     ];
   }
 
   return [
-    `SUMMARY: RED-REFS RED -- ${String(filesPresent)}/${String(files.length)} surfaces present, ${String(failures)} check(s) FAILED (instrument-first Phase-18 RED baseline by design pre-content)`,
+    `SUMMARY: RED-REFS RED -- ${String(filesPresent)}/${String(files.length)} surfaces present, ${String(failures)} check(s) FAILED (RED by design until the content is written)`,
     1,
   ];
 }

@@ -56,11 +56,11 @@ export function corpusFloorReasons(cases: readonly RoutingCase[], surfaces: read
     ...(step1.length !== 3 ? [`expected 3 step-1 router surfaces, found ${String(step1.length)}`] : []),
     ...(tokenless.length > 0 ? [`case(s) with no usable matchTokens: ${tokenless.join(", ")}`] : []),
     ...(noneCases.length !== 1
-      ? [`expected exactly 1 no-owner case (D-01's declared residual), found ${String(noneCases.length)}${bracketed(noneCases)}`]
+      ? [`expected exactly 1 no-owner case (the declared residual), found ${String(noneCases.length)}${bracketed(noneCases)}`]
       : []),
     ...(twoHopCases.length !== 1
       ? [
-          `expected exactly 1 ordered two-hop case (D-02), found ${String(twoHopCases.length)}${bracketed(twoHopCases)} -- the ordered-pair arm of owns() is untested without it`,
+          `expected exactly 1 ordered two-hop case, found ${String(twoHopCases.length)}${bracketed(twoHopCases)} -- the ordered-pair arm of owns() is untested without it`,
         ]
       : []),
     ...(badOwners.length > 0 ? [`expectedOwner outside [${ownerVocabulary.join(" | ")}]: ${badOwners.join(", ")}`] : []),

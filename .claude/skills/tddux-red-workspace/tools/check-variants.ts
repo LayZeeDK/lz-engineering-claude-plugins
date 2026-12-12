@@ -65,31 +65,41 @@ export function variantAdditions(sourceText: string, variantText: string): strin
   });
 }
 
+interface VariantRoot {
+  readonly id: string;
+  readonly root: string;
+}
+
 export interface VariantLayout {
-  sourceDir: string;
-  variants: readonly { id: string; root: string }[];
-  skillRels: readonly string[];
-  artifactRel: string;
-  stampFile: string;
-  currentStamp: string;
+  readonly sourceDir: string;
+  readonly variants: readonly VariantRoot[];
+  readonly skillRels: readonly string[];
+  readonly artifactRel: string;
+  readonly stampFile: string;
+  readonly currentStamp: string;
 }
 
 export interface VariantReport {
-  problems: string[];
-  variants: number;
-  linesChecked: number;
+  readonly problems: readonly string[];
+  readonly variants: number;
+  readonly linesChecked: number;
+}
+
+interface RecordedStamp {
+  readonly stamp: string | undefined;
+  readonly trees: Readonly<Record<string, unknown>>;
 }
 
 // A stamp file without a string `stamp` reads as undefined, which never equals a current stamp, so it counts as
 // stale; one without `trees` records no tree, so every tree counts as changed.
-function stampOf(parsed: unknown): { stamp: string | undefined; trees: Record<string, unknown> } {
+function stampOf(parsed: unknown): RecordedStamp {
   const stamp = isRecord(parsed) ? parsed['stamp'] : undefined;
   const trees = isRecord(parsed) ? parsed['trees'] : undefined;
 
   return { stamp: typeof stamp === 'string' ? stamp : undefined, trees: isRecord(trees) ? trees : {} };
 }
 
-function missingFrom(variant: { id: string; root: string }, rel: string): string {
+function missingFrom(variant: VariantRoot, rel: string): string {
   return `${variant.id}: ${displayPath(rel)} is missing from ${variant.root}; rebuild: node tools/check-variants.ts build`;
 }
 
@@ -97,7 +107,7 @@ export function checkVariants(layout: VariantLayout): VariantReport {
   const problems: string[] = [];
   let linesChecked = 0;
 
-  let recorded: ReturnType<typeof stampOf> | undefined;
+  let recorded: RecordedStamp | undefined;
 
   if (layout.variants.length === 0) {
     problems.push('no variants to check: build-variants.ts exports an empty variants list');

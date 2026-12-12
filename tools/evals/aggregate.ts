@@ -397,16 +397,21 @@ function sideRows(
   );
 }
 
+// A run's result as planRuns lays it out below the run set, <arm>/<model>/<case>/run-<k>/result.json; a deeper one is a
+// run's raw file or a set-aside run.
+const runResult = /^[^/]+\/[^/]+\/[^/]+\/run-[0-9]+\/result\.json$/;
+
 export function aggregate(runSetDir: string, plan: readonly PlannedRun[], options: AggregateOptions): Summary {
-  // A result folder is <arm>/<model>/<case>/run-<k>; deeper ones are a run's raw files or a set-aside run.
-  const planned = new Set(plan.map((run) => relative(runSetDir, resultPath(run.runDir))));
+  const below = (path: string): string => path.replaceAll(sep, '/');
+  const planned = new Set(plan.map((run) => below(relative(runSetDir, resultPath(run.runDir)))));
   const outside = readdirSync(runSetDir, { recursive: true, encoding: 'utf8' })
-    .filter((path) => basename(path) === 'result.json' && path.split(sep).length === 5 && !planned.has(path))
+    .map(below)
+    .filter((path) => runResult.test(path) && !planned.has(path))
     .toSorted();
 
   if (outside.length > 0) {
     throw new Error(
-      `recorded results outside the plan, whose cases' tags or names changed since they ran: ${outside.join(', ')}; aggregating would leave them out of every figure`,
+      `recorded results the plan no longer names, since the cases' tags or names, or the run set's cells, models, run counts or recheck.json changed after they ran: ${outside.join(', ')}; aggregating would leave them out of every figure`,
     );
   }
 

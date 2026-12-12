@@ -642,22 +642,30 @@ test('aggregate refuses stub results without allowStub and a cell whose results 
   assert.throws(() => aggregate(mixed.setDir, mixed.plan, { allowStub: false, record: [] }), /case trees/);
 });
 
-// Eight results, so directory order (hash order on ext4) all but never matches the sorted order by chance.
-test('aggregate refuses the recorded results its plan leaves out and names them in order, but not a died run or a file beside a result', () => {
-  const outsideRuns = Array.from({ length: 8 }, () => true);
+// Ten results, so directory order (hash order on ext4) all but never matches the sorted order by chance, and one run
+// number has two digits.
+test('aggregate refuses the recorded results its plan leaves out and names them in order, but not a died run, a set-aside run or a file beside a result', () => {
+  const outsideRuns = Array.from({ length: 10 }, () => true);
   const { setDir, plan } = runSet('outside-plan', [...runs(sonnet, 'trigger-x-01', [true]), ...runs(sonnet, 'trigger-x-02', outsideRuns)]);
   const died = `${setDir}/head/${sonnet}/trigger-x-03/run-1`;
   mkdirSync(`${died}/raw`, { recursive: true });
   writeFileSync(`${died}/started.json`, '{}');
   writeFileSync(`${died}/raw/result.json`, '{}');
+  writeFileSync(`${died}/result.json.tmp`, '{}');
+  mkdirSync(`${setDir}/head/${sonnet}/trigger-x-03/raw`, { recursive: true });
+  writeFileSync(`${setDir}/head/${sonnet}/trigger-x-03/raw/result.json`, '{}');
+  mkdirSync(`${setDir}/set-aside-1/head/${sonnet}/trigger-x-03/run-1`, { recursive: true });
+  writeFileSync(`${setDir}/set-aside-1/head/${sonnet}/trigger-x-03/run-1/result.json`, '{}');
   const planned = plan.filter(({ caseInfo }) => caseInfo.name === 'trigger-x-01');
-  const resultOf = (k: number): string => join('head', sonnet, 'trigger-x-02', `run-${String(k)}`, 'result.json');
+  const resultOf = (k: number): string => `head/${sonnet}/trigger-x-02/run-${String(k)}/result.json`;
   const refusal = (names: readonly string[]): string =>
-    `recorded results outside the plan, whose cases' tags or names changed since they ran: ${names.join(', ')}; aggregating would leave them out of every figure`;
+    `recorded results the plan no longer names, since the cases' tags or names, or the run set's cells, models, run counts or recheck.json changed after they ran: ${names.join(', ')}; aggregating would leave them out of every figure`;
 
-  assert.throws(() => aggregate(setDir, planned, { allowStub: false, record: [] }), { message: refusal(outsideRuns.map((_, index) => resultOf(index + 1))) });
-  assert.throws(() => aggregate(setDir, plan.slice(0, -1), { allowStub: false, record: [] }), { message: refusal([resultOf(8)]) });
-  assert.equal(aggregate(setDir, plan, { allowStub: false, record: [] }).rows.length, 9);
+  assert.throws(() => aggregate(setDir, planned, { allowStub: false, record: [] }), {
+    message: refusal(outsideRuns.map((_, index) => resultOf(index + 1)).toSorted()),
+  });
+  assert.throws(() => aggregate(setDir, plan.slice(0, -1), { allowStub: false, record: [] }), { message: refusal([resultOf(10)]) });
+  assert.equal(aggregate(setDir, plan, { allowStub: false, record: [] }).rows.length, 11);
 });
 
 test('a stub binary named with backslashes is refused too', () => {

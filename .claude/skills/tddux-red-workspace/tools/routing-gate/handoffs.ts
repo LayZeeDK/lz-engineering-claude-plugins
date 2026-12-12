@@ -3,9 +3,10 @@
 //
 // The rule reads one phrase shape, "hand off forward to <slug>" or "hands forward to <slug>"; a handoff worded any
 // other way is not read.
+import { flatten } from "../lib/routing/regions.ts";
 import { skillNames } from "../lib/routing/surfaces.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
-import { flatten, type GateContext, skillFile, textOf } from "./context.ts";
+import { type GateContext, skillFile, textOf } from "./context.ts";
 
 export const nextSkill: Readonly<Record<(typeof skillNames)[number], string>> = {
   "tddux-red": "tddux-tpp",

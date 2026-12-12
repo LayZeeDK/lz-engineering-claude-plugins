@@ -8,10 +8,10 @@
 import { sectionBody } from "../lib/section-body.ts";
 import { covers, type RoutingCase } from "../lib/routing/case-routing.ts";
 import { destinationsIn } from "../lib/routing/destinations.ts";
-import { foldedDescription, introBody } from "../lib/routing/regions.ts";
+import { flatten, foldedDescription, introBody } from "../lib/routing/regions.ts";
 import { skillNames } from "../lib/routing/surfaces.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
-import { beckReferenceFile, flatten, type GateContext, skillFile, textOf } from "./context.ts";
+import { beckReferenceFile, type GateContext, skillFile, textOf } from "./context.ts";
 
 export interface SweepRegion {
   readonly id: string;

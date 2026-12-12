@@ -38,6 +38,7 @@ const editSurfaces: readonly RoutingSurface[] = [
 
 const editable = buildContext({
   corpusShown: '',
+  markdown: new Map(),
   cases: [],
   surfaces: editSurfaces,
   texts: new Map([['skill.md', '# Skill\n\nwrite the test first\n\n## Steps\n\nwrite the test first, then run it\n']]),

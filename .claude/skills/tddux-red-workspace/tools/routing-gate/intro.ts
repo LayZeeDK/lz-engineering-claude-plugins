@@ -2,11 +2,11 @@
 // tddux-refactor's intro routes the first hop to tddux-red before tddux-tpp. Repository-only; nothing here ships with
 // the plugin.
 import { destinationsIn } from "../lib/routing/destinations.ts";
-import { introBody } from "../lib/routing/regions.ts";
+import { flatten, introBody } from "../lib/routing/regions.ts";
 import { skillNames } from "../lib/routing/surfaces.ts";
 import { affirmedPhrasesIn, keysOnTestState } from "../lib/routing/vocabulary.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
-import { flatten, type GateContext, refactorSkillFile, skillFile, textOf } from "./context.ts";
+import { type GateContext, refactorSkillFile, skillFile, textOf } from "./context.ts";
 
 // An allowlist, so rewording the claim fails closed until the new wording is listed.
 export const firstHopClaimPhrases: readonly string[] = [

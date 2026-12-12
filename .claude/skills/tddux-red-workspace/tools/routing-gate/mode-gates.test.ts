@@ -67,6 +67,7 @@ test('an empty doing bullet fails, and an owner with no corpus case fails', () =
 test('the family prints the admitted cases, the reasons, or the absent heading', () => {
   const context = buildContext({
     corpusShown: '',
+    markdown: new Map(),
     cases,
     surfaces: [gate, { ...gate, id: 'tpp-modes', owner: 'tddux-tpp' }, { ...gate, id: 'gone', file: 'gone.md' }],
     texts: new Map([['fixture.md', `## Two modes\n\n${doing}\n${explain}\n`]]),
@@ -98,6 +99,7 @@ test('the family lists every admitted case, every delegation, every case not adm
   const twoDelegations = '- Doing mode: asks what test comes next, or whether this is a good test; step 1 classifies the ask, and step 1 classifies the request.';
   const context = buildContext({
     corpusShown: '',
+    markdown: new Map(),
     cases,
     surfaces: [gate, { ...gate, id: 'bare', file: 'bare.md' }],
     texts: new Map([

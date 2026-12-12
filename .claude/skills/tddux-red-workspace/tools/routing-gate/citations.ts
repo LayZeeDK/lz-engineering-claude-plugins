@@ -4,10 +4,11 @@
 import { sectionBody } from "../lib/section-body.ts";
 import { destinationsIn } from "../lib/routing/destinations.ts";
 import type { RoutingBranch } from "../lib/routing/branches.ts";
+import { flatten } from "../lib/routing/regions.ts";
 import { skillNames } from "../lib/routing/surfaces.ts";
 import { adviseOnlyPhrases, phrasesIn } from "../lib/routing/vocabulary.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
-import { flatten, type GateContext, refactorSkillFile, textOf } from "./context.ts";
+import { type GateContext, refactorSkillFile, textOf } from "./context.ts";
 
 export const behaviorChangeAskTokens: readonly string[] = [
   "changing behavior",

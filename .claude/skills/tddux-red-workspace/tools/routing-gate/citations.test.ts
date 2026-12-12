@@ -32,7 +32,7 @@ const doc = (options: { readonly c?: string; readonly sweep?: string | null; rea
   ].join('\n');
 
 const run = (text: string): string[] =>
-  citations(buildContext({ corpusShown: '', cases: [], surfaces: refactorStep1, texts: new Map([[refactorSkillFile, text]]) })).map(formatLine);
+  citations(buildContext({ corpusShown: '', markdown: new Map(), cases: [], surfaces: refactorStep1, texts: new Map([[refactorSkillFile, text]]) })).map(formatLine);
 
 test('the behaviour-change ask tokens', () => {
   assert.deepEqual(behaviorChangeAskTokens, ['changing behavior', 'change behavior', 'add or change behavior', 'add a new behavior', 'failing test pass']);
@@ -152,7 +152,7 @@ test('askRouting maps each ask to the first destination of the first branch nami
 });
 
 const acts = (text: string): string[] =>
-  doingStepActs(buildContext({ corpusShown: '', cases: [], surfaces: [], texts: new Map([[refactorSkillFile, text]]) })).map(formatLine);
+  doingStepActs(buildContext({ corpusShown: '', markdown: new Map(), cases: [], surfaces: [], texts: new Map([[refactorSkillFile, text]]) })).map(formatLine);
 
 test('doing step acts: a doing section that acts passes, even when it quotes a request that limits it to advice', () => {
   assert.deepEqual(acts(doc().replace('Do it.', 'Make the change. A request "just suggest" gets the named move; do not commit.')), [

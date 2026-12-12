@@ -3,9 +3,9 @@ import { test } from 'node:test';
 
 import { formatLine } from '../lib/report.ts';
 import { destinationsIn } from '../lib/routing/destinations.ts';
-import { introBody } from '../lib/routing/regions.ts';
+import { flatten, introBody } from '../lib/routing/regions.ts';
 import { keysOnTestState } from '../lib/routing/vocabulary.ts';
-import { buildContext, flatten, type GateContext, refactorSkillFile, skillFile } from './context.ts';
+import { buildContext, type GateContext, refactorSkillFile, skillFile } from './context.ts';
 import { firstHopClaimPhrases, hopsOrderedOk, introSingleAxis, introTwoHop } from './intro.ts';
 
 const introLines = [
@@ -91,7 +91,7 @@ test('mutation 9e wrap-tolerance -- RAW text MISSES the wrapped phrase and the S
 const skillDoc = (intro: string): string => `---\nname: x\n---\n\n# Title\n\n${intro}\n\n## Two modes\n`;
 
 const contextWith = (texts: Readonly<Record<string, string>>): GateContext =>
-  buildContext({ corpusShown: '', cases: [], surfaces: [], texts: new Map(Object.entries(texts)) });
+  buildContext({ corpusShown: '', cases: [], surfaces: [], texts: new Map(Object.entries(texts)), markdown: new Map() });
 
 const refactorIntro = 'An ask to add a new behavior opens the red step first in tddux-red, and then tddux-tpp.';
 

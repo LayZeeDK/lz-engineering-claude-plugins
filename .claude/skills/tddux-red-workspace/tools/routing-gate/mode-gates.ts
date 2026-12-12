@@ -3,10 +3,11 @@
 // with the plugin.
 import { sectionBody } from "../lib/section-body.ts";
 import type { RoutingCase } from "../lib/routing/case-routing.ts";
+import { flatten } from "../lib/routing/regions.ts";
 import type { RoutingSurface } from "../lib/routing/surfaces.ts";
 import { affirmedPhrasesIn } from "../lib/routing/vocabulary.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
-import { flatten, type GateContext, textOf } from "./context.ts";
+import { type GateContext, textOf } from "./context.ts";
 
 // An allowlist, so rewording the delegation fails closed until the new wording is listed.
 export const delegationPhrases: readonly string[] = [

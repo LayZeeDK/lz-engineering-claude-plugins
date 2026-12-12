@@ -7,11 +7,11 @@
 // test-state framing exists. A surface whose parse failed has no branches and passes the branch rule; the scan floor
 // already reports it once.
 import { sectionBody } from "../lib/section-body.ts";
-import { step1LeadIn, step1Preamble } from "../lib/routing/regions.ts";
+import { flatten, step1LeadIn, step1Preamble } from "../lib/routing/regions.ts";
 import { skillNames } from "../lib/routing/surfaces.ts";
 import { keysOnTestState } from "../lib/routing/vocabulary.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
-import { flatten, type GateContext, parsedOf, skillFile, textOf } from "./context.ts";
+import { type GateContext, parsedOf, skillFile, textOf } from "./context.ts";
 
 export function branchSingleAxis(context: GateContext): ReportLine[] {
   return [

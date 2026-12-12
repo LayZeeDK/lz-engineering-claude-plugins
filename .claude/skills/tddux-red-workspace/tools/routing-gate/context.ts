@@ -8,11 +8,8 @@ import path from "node:path";
 
 import { type ParseResult, parseRoutingBranches } from "../lib/routing/branches.ts";
 import type { RoutingCase } from "../lib/routing/case-routing.ts";
-import { flatten } from "../lib/routing/regions.ts";
 import { type RoutingSurface, routingSurfaces } from "../lib/routing/surfaces.ts";
 import { text, type ReportLine } from "../lib/report.ts";
-
-export { flatten };
 
 export interface GateInputs {
   // The corpus path as the header prints it, relative to the repository root.
@@ -23,11 +20,10 @@ export interface GateInputs {
   readonly texts: ReadonlyMap<string, string>;
   // Every `.md` file under plugins/tddux, repository-relative path (forward slashes) to its text, for the rules that
   // read the whole plugin rather than the declared surfaces.
-  readonly markdown?: ReadonlyMap<string, string>;
+  readonly markdown: ReadonlyMap<string, string>;
 }
 
 export interface GateContext extends GateInputs {
-  readonly markdown: ReadonlyMap<string, string>;
   // The three step-1 decision procedures: routers whose branches are lettered sub-items.
   readonly step1Surfaces: readonly RoutingSurface[];
   readonly routerSurfaces: readonly RoutingSurface[];
@@ -55,14 +51,14 @@ export function parsedOf(context: GateContext, surface: RoutingSurface): ParseRe
 }
 
 export function buildContext(inputs: GateInputs): GateContext {
-  const { corpusShown, cases, surfaces, texts } = inputs;
+  const { corpusShown, cases, surfaces, texts, markdown } = inputs;
 
   return {
     corpusShown,
     cases,
     surfaces,
     texts,
-    markdown: inputs.markdown ?? new Map(),
+    markdown,
     step1Surfaces: surfaces.filter((s) => s.kind === "router" && s.parseMode === "lettered"),
     routerSurfaces: surfaces.filter((s) => s.kind === "router"),
     parsed: new Map(surfaces.map((s) => [s.id, parseRoutingBranches(textOf(inputs, s.file), s)] as const)),

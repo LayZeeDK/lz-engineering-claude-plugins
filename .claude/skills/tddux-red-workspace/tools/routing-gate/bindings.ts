@@ -5,8 +5,9 @@
 //
 // The binding pattern is one sentence shape; a binding worded another way is not read, which is why the floor counts
 // what the shipped text binds today instead of what it could bind.
+import { flatten } from "../lib/routing/regions.ts";
 import { type ReportLine, row, text } from "../lib/report.ts";
-import { flatten, type GateContext } from "./context.ts";
+import type { GateContext } from "./context.ts";
 
 export type Step = "red" | "green" | "refactor";
 

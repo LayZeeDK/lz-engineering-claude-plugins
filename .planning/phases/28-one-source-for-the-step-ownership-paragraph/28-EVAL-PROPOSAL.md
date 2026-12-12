@@ -1,6 +1,9 @@
 # Phase 28: RED-01 paid eval proposal
 
-**Written:** 2026-12-12 by Claude (plan 28-03). **Status:** proposal only. Nothing in this document has run, and no
+**Approved:** Lars, 2026-12-12 07:19, verbatim: "Approve RED-01 paid eval." It covers the run in `Blocked on Lars`
+below, as written at 8980742c; it runs at milestone close.
+
+**Written:** 2026-12-12 by Claude (plan 28-03). **Status:** approved, not yet run. Nothing in this document has run, and no
 case file or run folder exists for the forced-sibling arm. The run waits for Lars's yes on the exact run in
 `Blocked on Lars` below.
 

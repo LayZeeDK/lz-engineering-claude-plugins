@@ -1,8 +1,8 @@
 ---
 phase: 28-one-source-for-the-step-ownership-paragraph
 reviewed: 2026-12-12
-range: f3796b70..1776d1ed
-round: 1
+range: f3796b70..ca0dd04e
+round: 5
 reviewers:
   - plugin-dev:skill-reviewer
   - thermos:thermo-nuclear-reviewer
@@ -64,8 +64,21 @@ Verdict: nothing above minor; the two paragraphs and the RED, PIN, false-green a
 | IR-30 | minor | A wrong-reason failure that cannot be cleared from the test file has no stop route | Recorded: outside RED-01's intent; milestone round |
 | IR-31 | cosmetic | Short leftover lines at 80, 83, 99 | Not fixed: those short lines sit before anchored lines |
 
-The review loop stops here: round 4 found nothing above minor, and the remaining items are edge cases outside the
-phase.
+Round 4 found nothing above minor; the remaining items are edge cases outside the phase.
+
+## Round 5 (thermos bug and quality reviewers on f3796b70..ca0dd04e, after 28-VERIFICATION SC2)
+
+Both found nothing above Low/minor. Raw reports: scratchpad p28-thermos-bug-final.md, p28-thermos-quality-final.md.
+
+| Id | Source | Finding | Disposition |
+|----|--------|---------|-------------|
+| IR-32 | bug L1 | The narratives step 1 points to still omit the three asks; "structure" there matches the refactor clause first | Recorded: same as IR-12 (declared omission, drift.ts) |
+| IR-33 | bug L2 | Only "the test being written" keeps an existing-test restructure ("convert these tests to given-when-then") in (d), and no token guards that phrase | Fix: add `the test being written` to the `shape` class and c12 tokens with a removal control; an eval neighbour for the ask is recorded for the milestone round |
+| IR-34 | bug L3 | A right-reason false green on code that already works reaches the false-green rule's "pick the next test", which writes a new test | Fix: the right-reason sentence says a false green there is kept as a pin and no next test is picked |
+| IR-35 | quality M1 (= code review IN-05) | Test-only editing utilities live in context.ts | Fix: move to a test-support module |
+| IR-36 | quality M2 | Five copies of "load the real tree" in tests | Fix: one shared loader |
+| IR-37 | quality M3 | Registry integrity check only in drift.test.ts; driftOf ignores an omission naming an unknown class | Fix: export the check from drift.ts and make an unknown omission a FAIL row |
+| IR-38 | quality C1-C8, bug cosmetic | Template trailing space, `in` discriminant, repeated literals, drift.ts:2 "a paraphrase passes" overstates | Fix C1, C3 and the comment; rest cosmetic, not fixed |
 
 ## Recorded, not fixed in this phase
 

@@ -58,12 +58,12 @@ the edits goes to the tddux-coach skill.
 Asked whether a test fails for the right reason, write no new test: run that test alone, as the run
 rule below runs a new one, and judge its result by step 5. A defect is any step-5 fault, such as a
 failure that does not originate in the code under test, a pass although the code lacks the behavior
-the test is named for, or an assertion that does not state the expected result. Clear a defect in
-the test, or by creating the stand-in described below, and run the test again. A test with no
-defect that passes on code that already has that behavior is a pin. Report the test from its last
-run by the rules below, but pick no next test. A defect you cannot clear in the test or with the
-stand-in, or may not touch because the request limits you to advice, ends with the verdict and what
-is needed, and no report line.
+the test is named for (a false green), or an assertion that does not state the expected result.
+Clear a defect in the test, or by creating the stand-in described below, and run the test again. A
+test with no defect that passes on code that already has that behavior is a pin. Report the test
+from its last run by the rules below, but pick no next test. A defect you cannot clear in the test
+or with the stand-in, or may not touch because the request limits you to advice, makes this a
+stopped step: it ends with the verdict and what is needed, and no report line.
 
 Edit test files only, with one exception: when the test calls a function, class or module that does
 not exist yet, create the smallest stand-in for it -- the export with its signature and a body that

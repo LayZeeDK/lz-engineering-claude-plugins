@@ -241,8 +241,9 @@ reference leaf that carries the detail.
    result, even when an earlier line already fails. When the request changes behavior existing tests
    already assert, change each such test's expected result to the new behavior: the edited tests are
    the red, so the green step never meets an old test asserting the replaced behavior. A test meant
-   to drive new behavior that passes anyway is a false green. F.I.R.S.T. is the quality baseline. Run
-   the new test alone and read where its failure originates. The red-bar mechanics are in
+   to drive new behavior that passes anyway is a false green, handled as "Doing the step" says.
+   F.I.R.S.T. is the quality baseline. Run the new test alone and read where its failure originates.
+   The red-bar mechanics are in
    [references/vitest-typescript-mechanics.md](references/vitest-typescript-mechanics.md) and the
    F.I.R.S.T. baseline in
    [references/test-structure-and-assertions.md](references/test-structure-and-assertions.md).

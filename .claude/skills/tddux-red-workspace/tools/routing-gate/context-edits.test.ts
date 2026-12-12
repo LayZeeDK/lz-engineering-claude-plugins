@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { parseCorpus } from '../lib/routing/corpus.ts';
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
-import { buildContext, type GateContext, parseCorpus, textOf } from './context.ts';
+import { buildContext, type GateContext, textOf } from './context.ts';
 import { casesById, editSurface, realGateContext, withoutWords, wordsPattern } from './context-edits.ts';
 
 test('realGateContext reads the repository tree this workspace sits in', () => {
@@ -38,6 +39,7 @@ const editSurfaces: readonly RoutingSurface[] = [
 
 const editable = buildContext({
   corpusShown: '',
+  corpusProblems: [],
   markdown: new Map(),
   cases: [],
   surfaces: editSurfaces,
@@ -89,7 +91,7 @@ test('withoutWords removes each phrase on its own, so phrases apart in the text 
 });
 
 test('casesById returns the named corpus cases in the order asked, and throws on an id the corpus lacks', () => {
-  const context = buildContext({ ...editable, cases: parseCorpus({ cases: [{ id: 'c1' }, { id: 'c2' }] }) });
+  const context = buildContext({ ...editable, cases: parseCorpus({ cases: [{ id: 'c1' }, { id: 'c2' }] }).cases });
 
   assert.deepEqual(
     casesById(context, ['c2', 'c1']).map(({ id }) => id),

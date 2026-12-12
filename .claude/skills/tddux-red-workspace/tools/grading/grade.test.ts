@@ -270,12 +270,14 @@ test('loadCorpus reads the cases and fails closed on a bad corpus, naming the fi
   const corpus = (name: string, text: string): string => put(join(dir, name), text);
 
   assert.deepEqual(cases.map((c) => c.id), ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13']);
-  assert.deepEqual(caseById('c4'), { id: 'c4', expectedOwner: 'tddux-red', expectedSecondHop: 'tddux-tpp' });
+  const c4 = caseById('c4');
+
+  assert.deepEqual([c4.id, c4.expectedOwner, c4.expectedSecondHop], ['c4', 'tddux-red', 'tddux-tpp']);
   assert.deepEqual(
     loadCorpus(corpus('hop.json', '{"cases":[{"id":"a","expectedOwner":"NONE","expectedSecondHop":""},{"id":"b","expectedOwner":"x"}]}')),
     [
-      { id: 'a', expectedOwner: 'NONE', expectedSecondHop: null },
-      { id: 'b', expectedOwner: 'x', expectedSecondHop: null },
+      { id: 'a', expectedOwner: 'NONE', expectedSecondHop: null, matchTokens: [] },
+      { id: 'b', expectedOwner: 'x', expectedSecondHop: null, matchTokens: [] },
     ],
   );
 
@@ -292,10 +294,13 @@ test('loadCorpus reads the cases and fails closed on a bad corpus, naming the fi
   const noId = corpus('no-id.json', '{"cases":[{"id":"a","expectedOwner":"x"},{"expectedOwner":"x"}]}');
 
   assert.throws(() => loadCorpus(noId), { message: `grade-routing: ${noId} case 1 has no string id (fail closed)` });
-  assert.throws(() => loadCorpus(corpus('no-owner.json', '{"cases":[{"id":"cX"}]}')), {
-    message: 'grade-routing: corpus case "cX" has no expectedOwner (fail closed)',
+  const noOwner = corpus('no-owner.json', '{"cases":[{"id":"cX"}]}');
+
+  assert.throws(() => loadCorpus(noOwner), { message: `grade-routing: ${noOwner} case "cX" has no string expectedOwner (fail closed)` });
+  assert.throws(() => loadCorpus(corpus('not-object.json', '{"cases":[7]}')), { message: /case 0 has no string id; case 0 has no string expectedOwner \(fail closed\)$/ });
+  assert.throws(() => loadCorpus(corpus('hop-number.json', '{"cases":[{"id":"cY","expectedOwner":"NONE","expectedSecondHop":5}]}')), {
+    message: /case "cY" has an expectedSecondHop that is not a string \(fail closed\)$/,
   });
-  assert.throws(() => loadCorpus(corpus('not-object.json', '{"cases":[7]}')), { message: /case 0 has no string id \(fail closed\)$/ });
 });
 
 test('expectedLabelFor gives the owner, or the ordered pair when a second hop is declared', () => {

@@ -24,6 +24,7 @@ const run = (texts: Readonly<Record<string, string>>): string[] =>
   tieBreak(
     buildContext({
       corpusShown: '',
+      corpusProblems: [],
       markdown: new Map(),
       cases: [],
       surfaces: [surface, { ...surface, id: 'other-step1', file: 'other.md' }, { ...surface, id: 'narrative', heading: 'Narrative', parseMode: 'sentences' }],

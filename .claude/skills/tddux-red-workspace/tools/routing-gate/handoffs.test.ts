@@ -9,7 +9,7 @@ import { forwardHandoffs, forwardHandoffsIn, handoffFloor, nextSkill } from './h
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
 
 const fixture = (texts: Readonly<Record<string, string>>): GateContext =>
-  buildContext({ corpusShown: '', markdown: new Map(), cases: [], surfaces: [], texts: new Map(Object.entries(texts)) });
+  buildContext({ corpusShown: '', corpusProblems: [], markdown: new Map(), cases: [], surfaces: [], texts: new Map(Object.entries(texts)) });
 
 const shipped = {
   [skillFile('tddux-red')]: '6. Hand off forward to tddux-tpp. Once the test is red, making it pass is the green step.',

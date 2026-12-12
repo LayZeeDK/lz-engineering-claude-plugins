@@ -8,14 +8,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { errorMessage, isRecord, readJson } from '../lib/guards.ts';
+import type { RoutingCase } from '../lib/routing/case-routing.ts';
+import { parseCorpus } from '../lib/routing/corpus.ts';
 import { type Cardinality, extractDestination, hop, noneLabel, skillLabels } from './extract.ts';
 import { normalizeForJudge } from './judge-blinding.ts';
 
-export interface CorpusCase {
-  readonly id: string;
-  readonly expectedOwner: string;
-  readonly expectedSecondHop: string | null;
-}
+// The fields of a corpus case the grader reads.
+export type CorpusCase = Pick<RoutingCase, 'id' | 'expectedOwner' | 'expectedSecondHop'>;
 
 export interface Expectation {
   readonly text: string;
@@ -84,32 +83,15 @@ export function readJsonOrThrow(file: string, label: string): unknown {
   return read.value;
 }
 
-function parseCase(value: unknown, index: number, corpusPath: string): CorpusCase {
-  const record = isRecord(value) ? value : {};
-  const id = record['id'];
-  const owner = record['expectedOwner'];
-  const secondHop = record['expectedSecondHop'];
+// The routing gate reads the same file through the same parse and prints these problems as a FAIL row.
+export function loadCorpus(corpusPath: string): readonly RoutingCase[] {
+  const { cases, problems } = parseCorpus(readJsonOrThrow(corpusPath, 'rgr-cases.json'));
 
-  if (typeof id !== 'string') {
-    throw new Error(`grade-routing: ${corpusPath} case ${index} has no string id (fail closed)`);
+  if (problems.length > 0) {
+    throw new Error(`grade-routing: ${corpusPath} ${problems.join('; ')} (fail closed)`);
   }
 
-  if (typeof owner !== 'string') {
-    throw new Error(`grade-routing: corpus case ${JSON.stringify(id)} has no expectedOwner (fail closed)`);
-  }
-
-  return { id, expectedOwner: owner, expectedSecondHop: typeof secondHop === 'string' && secondHop !== '' ? secondHop : null };
-}
-
-export function loadCorpus(corpusPath: string): CorpusCase[] {
-  const doc = readJsonOrThrow(corpusPath, 'rgr-cases.json');
-  const cases = isRecord(doc) ? doc['cases'] : undefined;
-
-  if (!Array.isArray(cases) || cases.length === 0) {
-    throw new Error(`grade-routing: ${corpusPath} carries no cases[] (fail closed)`);
-  }
-
-  return cases.map((value: unknown, index) => parseCase(value, index, corpusPath));
+  return cases;
 }
 
 // The ordered pair when a second hop is declared, else the single owner (which may be NONE).

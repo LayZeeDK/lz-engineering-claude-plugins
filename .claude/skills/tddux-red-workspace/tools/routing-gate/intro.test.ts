@@ -91,7 +91,7 @@ test('mutation 9e wrap-tolerance -- RAW text MISSES the wrapped phrase and the S
 const skillDoc = (intro: string): string => `---\nname: x\n---\n\n# Title\n\n${intro}\n\n## Two modes\n`;
 
 const contextWith = (texts: Readonly<Record<string, string>>): GateContext =>
-  buildContext({ corpusShown: '', cases: [], surfaces: [], texts: new Map(Object.entries(texts)), markdown: new Map() });
+  buildContext({ corpusShown: '', cases: [], corpusProblems: [], surfaces: [], texts: new Map(Object.entries(texts)), markdown: new Map() });
 
 const refactorIntro = 'An ask to add a new behavior opens the red step first in tddux-red, and then tddux-tpp.';
 

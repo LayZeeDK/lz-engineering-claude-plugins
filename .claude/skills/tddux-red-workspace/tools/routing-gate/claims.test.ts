@@ -27,6 +27,7 @@ const residual = 'None of the above: not a red-green-refactor-loop request; no s
 const fixture = (procedure: string, prose: string): GateContext =>
   buildContext({
     corpusShown: '',
+    corpusProblems: [],
     markdown: new Map(),
     cases: [],
     surfaces: [step1, narrative, modes],

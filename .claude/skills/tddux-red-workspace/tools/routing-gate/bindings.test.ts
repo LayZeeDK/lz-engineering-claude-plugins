@@ -15,7 +15,7 @@ const refactor = 'plugins/tddux/skills/tddux-refactor/SKILL.md';
 const tpp = 'plugins/tddux/skills/tddux-tpp/SKILL.md';
 
 const fixture = (markdown: Readonly<Record<string, string>>): GateContext =>
-  buildContext({ corpusShown: '', cases: [], surfaces: [], texts: new Map(), markdown: new Map(Object.entries(markdown)) });
+  buildContext({ corpusShown: '', cases: [], corpusProblems: [], surfaces: [], texts: new Map(), markdown: new Map(Object.entries(markdown)) });
 
 const one = 'The red step is tddux-red. The green step is tddux-tpp. The refactor step is tddux-refactor.';
 

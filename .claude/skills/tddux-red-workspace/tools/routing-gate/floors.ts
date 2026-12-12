@@ -73,7 +73,7 @@ export function corpusFloorOk(cases: readonly RoutingCase[], surfaces: readonly 
 }
 
 export function corpusFloor(context: GateContext): ReportLine[] {
-  const reasons = corpusFloorReasons(context.cases, context.surfaces);
+  const reasons = [...context.corpusProblems, ...corpusFloorReasons(context.cases, context.surfaces)];
   const noneCase = context.cases.find((c) => c.expectedOwner === "NONE")?.id;
   const twoHopCase = context.cases.find((c) => c.expectedSecondHop)?.id;
 

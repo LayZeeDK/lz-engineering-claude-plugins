@@ -237,6 +237,7 @@ const procedure = (...branches: string[]): string =>
 const fixture = (copy: string): GateContext =>
   buildContext({
     corpusShown: '',
+    corpusProblems: [],
     markdown: new Map(),
     cases: [],
     surfaces: [tableSurface, seamSurface],
@@ -362,6 +363,7 @@ test('a dangling back-reference fails the copy row, and in the source fails ever
   const letteredSeam = { ...seamSurface, parseMode: 'lettered' as const };
   const context = buildContext({
     corpusShown: '',
+    corpusProblems: [],
     markdown: new Map(),
     cases: [],
     surfaces: [tableSurface, letteredSeam],
@@ -432,6 +434,7 @@ test('a router surface without an omission list fails', () => {
   const stray: RoutingSurface = { ...tableSurface, id: 'stray-step1' };
   const context = buildContext({
     corpusShown: '',
+    corpusProblems: [],
     markdown: new Map(),
     cases: [],
     surfaces: [stray, seamSurface],
@@ -452,6 +455,7 @@ test('an absent or unparsed source fails every copy row, and an unparsed copy fa
   const contextOf = (surfaces: readonly RoutingSurface[], seamText: string, copyText: string): GateContext =>
     buildContext({
       corpusShown: '',
+      corpusProblems: [],
       markdown: new Map(),
       cases: [],
       surfaces,

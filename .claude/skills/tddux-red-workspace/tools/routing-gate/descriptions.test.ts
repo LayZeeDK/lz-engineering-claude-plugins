@@ -12,6 +12,7 @@ const words = (length: number): string => 'a'.repeat(length);
 const fixture = (red: string, tpp: string, refactor: string): GateContext =>
   buildContext({
     corpusShown: '',
+    corpusProblems: [],
     markdown: new Map(),
     cases: [],
     surfaces: [],

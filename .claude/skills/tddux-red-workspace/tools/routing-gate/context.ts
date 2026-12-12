@@ -7,8 +7,9 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { type ParseResult, parseRoutingBranches } from "../lib/routing/branches.ts";
-import { isRecord, readJson } from "../lib/guards.ts";
+import { readJson } from "../lib/guards.ts";
 import type { RoutingCase } from "../lib/routing/case-routing.ts";
+import { parseCorpus } from "../lib/routing/corpus.ts";
 import { type RoutingSurface, routingSurfaces } from "../lib/routing/surfaces.ts";
 import { text, type ReportLine } from "../lib/report.ts";
 
@@ -16,6 +17,8 @@ export interface GateInputs {
   // The corpus path as the header prints it, relative to the repository root.
   readonly corpusShown: string;
   readonly cases: readonly RoutingCase[];
+  // What the corpus parse found malformed; the corpus floor fails on any.
+  readonly corpusProblems: readonly string[];
   readonly surfaces: readonly RoutingSurface[];
   // Repository-relative path (forward slashes) to its text; "" when the file could not be read.
   readonly texts: ReadonlyMap<string, string>;
@@ -52,11 +55,12 @@ export function parsedOf(context: GateContext, surface: RoutingSurface): ParseRe
 }
 
 export function buildContext(inputs: GateInputs): GateContext {
-  const { corpusShown, cases, surfaces, texts, markdown } = inputs;
+  const { corpusShown, cases, corpusProblems, surfaces, texts, markdown } = inputs;
 
   return {
     corpusShown,
     cases,
+    corpusProblems,
     surfaces,
     texts,
     markdown,
@@ -64,30 +68,6 @@ export function buildContext(inputs: GateInputs): GateContext {
     routerSurfaces: surfaces.filter((s) => s.kind === "router"),
     parsed: new Map(surfaces.map((s) => [s.id, parseRoutingBranches(textOf(inputs, s.file), s)] as const)),
   };
-}
-
-const shown = (value: unknown): string => (typeof value === "string" ? value : String(value));
-
-// Each case is read field by field. A malformed field keeps a value the corpus floor reports (an owner outside the
-// vocabulary, no usable match tokens) rather than stopping the gate, so a broken case is a FAIL row with its id.
-function parseCase(value: unknown): RoutingCase {
-  const record = isRecord(value) ? value : {};
-  const tokens = record["matchTokens"];
-  const secondHop = record["expectedSecondHop"];
-
-  return {
-    id: shown(record["id"]),
-    expectedOwner: shown(record["expectedOwner"]),
-    expectedSecondHop: secondHop ? shown(secondHop) : null,
-    matchTokens: Array.isArray(tokens) ? tokens.filter((t: unknown): t is string => typeof t === "string") : [],
-  };
-}
-
-// A corpus without a `cases` array has no cases, which the corpus floor reports.
-export function parseCorpus(value: unknown): RoutingCase[] {
-  const cases = isRecord(value) ? value["cases"] : undefined;
-
-  return Array.isArray(cases) ? cases.map(parseCase) : [];
 }
 
 // RGR_ROUTING_ROOT points the gate at a copy of the tree, so the evasion suite never mutates a tracked file; else the
@@ -132,7 +112,9 @@ export function readContext(repoRoot: string): ContextResult {
   const texts = new Map(files.map(read));
   const markdown = new Map(pluginMarkdownFiles(repoRoot).map(read));
 
-  return { ok: true, context: buildContext({ corpusShown, cases: parseCorpus(corpus.value), surfaces: routingSurfaces, texts, markdown }) };
+  const { cases, problems } = parseCorpus(corpus.value);
+
+  return { ok: true, context: buildContext({ corpusShown, cases, corpusProblems: problems, surfaces: routingSurfaces, texts, markdown }) };
 }
 
 export function header(context: GateContext): ReportLine[] {

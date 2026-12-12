@@ -146,7 +146,7 @@ pins existing behavior rather than driving new behavior, so it is a pin and is n
 Only when the red originates in the code under test does the failing test become a precise target for
 the green step, which is tddux-tpp's job. This procedure step is the gate between choosing the test and
 handing it off: a red that ran and failed in the code under test passes forward; a collection or build
-failure is cleared first, and a false green sends you back to sharpen the test.
+failure is cleared first, and a false green never passes forward.
 
 The skill runs the new test alone and reads the failure itself: which red it is and why -- where the
 failure originated, and whether it is the sharpest form or a blunter one. It never edits the test to

@@ -252,7 +252,20 @@ export function portedTriggerCases(repo: string, skill: string): PortedCase[] {
 
 // rgr-cases.json holds the case list; each case is read on its own, so a bad one is named as a case.
 const rgrCasesSchema = z.object({ cases: z.array(z.unknown()) });
-const routingCaseSchema = z.object({ id: z.string(), expectedOwner: z.string(), expectedSecondHop: z.string().nullable().catch(null) });
+const noIdOrOwner = 'a routing case has no id or expectedOwner';
+
+// As the workspace's corpus parser reads it: a second hop that is not a string fails, and "" is none.
+const routingCaseSchema = z.object(
+  {
+    id: z.string({ error: noIdOrOwner }),
+    expectedOwner: z.string({ error: noIdOrOwner }),
+    expectedSecondHop: z
+      .string({ error: 'a routing case has an expectedSecondHop that is not a string' })
+      .nullish()
+      .transform((hop) => hop || null),
+  },
+  { error: noIdOrOwner },
+);
 
 // The e2e-rgr-routing corpus: each case's prompt file verbatim; the expected owner fires, and every skill that is
 // neither the owner nor its second hop stays quiet.
@@ -270,7 +283,7 @@ export function routingCases(repo: string): PortedCase[] {
     const parsed = routingCaseSchema.safeParse(item);
 
     if (!parsed.success) {
-      throw new Error('a routing case has no id or expectedOwner');
+      throw new Error(parsed.error.issues[0]?.message ?? noIdOrOwner);
     }
 
     const { id, expectedOwner: owner, expectedSecondHop: secondHop } = parsed.data;

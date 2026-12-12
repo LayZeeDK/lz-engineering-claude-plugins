@@ -358,9 +358,10 @@ test('routingCases tags the owner in lower case and the second hop, and reads th
       cases: [
         { id: 'c1', expectedOwner: 'NONE' },
         { id: 'c2', expectedOwner: 'tddux-red', expectedSecondHop: 'tddux-tpp' },
+        { id: 'c3', expectedOwner: 'NONE', expectedSecondHop: '' },
       ],
     },
-    { 'c1-one.md': 'a\r\nb\r\n', 'c1-one.txt': 'decoy\n', 'c10-other.md': 'decoy\n', 'c2-two.md': 'x\n' },
+    { 'c1-one.md': 'a\r\nb\r\n', 'c1-one.txt': 'decoy\n', 'c10-other.md': 'decoy\n', 'c2-two.md': 'x\n', 'c3-three.md': 'y\n' },
   );
   const quiet = (skill: string): { name: string; skill: string; quiet: boolean } => ({ name: `quiet-${skill}`, skill, quiet: true });
 
@@ -372,6 +373,7 @@ test('routingCases tags the owner in lower case and the second hop, and reads th
       body: 'x\n',
       graders: [{ name: 'owner-fired', skill: 'tddux-red', quiet: false }, quiet('tddux-refactor')],
     },
+    { name: 'routing-c3', tags: ['routing', 'owner-none'], body: 'y\n', graders: [quiet('tddux-red'), quiet('tddux-tpp'), quiet('tddux-refactor')] },
   ]);
 });
 
@@ -381,6 +383,7 @@ muirTestEach([
   [{ cases: [{ expectedOwner: 'NONE' }] }, 'a routing case has no id or expectedOwner'],
   [{ cases: [{ id: 'c1' }] }, 'a routing case has no id or expectedOwner'],
   [{ cases: [5] }, 'a routing case has no id or expectedOwner'],
+  [{ cases: [{ id: 'c5', expectedOwner: 'NONE', expectedSecondHop: 5 }] }, 'a routing case has an expectedSecondHop that is not a string'],
   [{ cases: [{ id: 'c3', expectedOwner: 'NONE' }] }, 'routing case c3: expected one prompt file, found 0'],
   [{ cases: [{ id: 'c4', expectedOwner: 'NONE' }] }, 'routing case c4: expected one prompt file, found 2'],
 ])('a routing corpus %j throws %j', (corpus, message) => {

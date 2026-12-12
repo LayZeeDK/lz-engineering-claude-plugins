@@ -6,7 +6,7 @@
 //     unknown or misspelled heading;
 //   - each leaf file name is the kebab-case slug of its heading name (the cross-link target);
 //   - each leaf carries the Fowler contract fields: a one-line `Use when:` selector, `## Motivation`, `## Mechanics`
-//     and `## Example` sections, and a ts/js fence;
+//     and `## Example` sections, with a ts/js fence inside `## Example` (the shared lib/fowler-contract.ts);
 //   - plus the three Kerievsky field labels, in step with the leaf template:
 //       Direction:              value in {To, To/Towards, Towards, Away, n/a}, the vocabulary of the book's
 //                               Refactoring Directions table (`To/Towards` for the both-listed refactorings, `n/a`
@@ -31,16 +31,15 @@ import { names as gofNames } from "./check-gof.ts";
 import {
   catalogFolders,
   githubSlug,
-  type Leaf,
   readLeaves,
   readmeRowsBySlug,
   referencesDir,
   relativeOrAnchoredLink,
   slugFor,
 } from "./lib/catalog-walk.ts";
+import { fowlerContractMissing } from "./lib/fowler-contract.ts";
 import { checkLeafCatalog, printReport } from "./lib/leaf-catalog.ts";
 import { type ReportLine, text } from "./lib/report.ts";
-import { scaffoldPatterns } from "./lib/scaffold-phrases.ts";
 
 // The 27 canonical Kerievsky pattern-directed refactoring names (public facts, industriallogic.com
 // catalog), grouped by the book's six catalog chapters. Chapter counts: 6 + 6 + 7 + 3 + 2 + 3 = 27.
@@ -141,77 +140,23 @@ const patternProblem = (leafText: string): string | null => {
   return null;
 };
 
-// What a single leaf is missing from its contract, Kerievsky fields, scaffold and README-mirror checks.
-const missingParts = (name: string, leaf: Leaf, readmeRows: ReadonlyMap<string, readonly string[]>): string[] => {
-  const expectedSlug = slugFor(name);
-  const missing: string[] = [];
+// What a leaf's Kerievsky fields lack: Direction, Pattern, Composed refactorings, and the de-patterning flags.
+const kerievskyFieldProblems = (name: string, leafText: string): string[] => {
+  const pattern = patternProblem(leafText);
+  const isAway = away.has(name);
 
-  if (leaf.base !== expectedSlug) {
-    missing.push(`filename ${leaf.base}.md != ${expectedSlug}.md`);
-  }
-
-  if (!/^Use when:\s*\S/m.test(leaf.text)) {
-    missing.push("Use when: line");
-  }
-
-  if (!/^##\s+Motivation\s*$/m.test(leaf.text)) {
-    missing.push("## Motivation");
-  }
-
-  if (!/^##\s+Mechanics\s*$/m.test(leaf.text)) {
-    missing.push("## Mechanics");
-  }
-
-  if (!/^##\s+Example\b/m.test(leaf.text)) {
-    missing.push("## Example");
-  }
-
-  if (!/```(ts|typescript|js|javascript)\b/.test(leaf.text)) {
-    missing.push("ts/js fence");
-  }
-
-  // A leading-token match accepts `To`, the compound `To/Towards` (routes as To), `Towards`, `Away` and the `n/a`
-  // sentinel. The coach keys only on `Away`.
-  if (!/^Direction:\s*(To|Towards|Away|n\/a)\b/m.test(leaf.text)) {
-    missing.push("Direction: field (To|To/Towards|Towards|Away|n/a)");
-  }
-
-  const pattern = patternProblem(leaf.text);
-
-  if (pattern !== null) {
-    missing.push(pattern);
-  }
-
-  // Presence of at least one cross-link to a refactorings-catalog leaf H1 anchor; check-crossrefs resolves it.
-  if (!/^Composed refactorings:.*\]\(\.\.\/refactorings-catalog\/[a-z0-9-]+\.md#[a-z0-9-]+\)/m.test(leaf.text)) {
-    missing.push("Composed refactorings cross-link");
-  }
-
-  if (away.has(name)) {
-    if (!/^Direction:\s*Away\b/m.test(leaf.text)) {
-      missing.push("Direction: Away (de-patterning case)");
-    }
-
-    if (!/away from\s+\S/i.test(leaf.text)) {
-      missing.push('"away from <pattern>" callout');
-    }
-  }
-
-  scaffoldPatterns.filter((re) => re.test(leaf.text)).forEach((re) => missing.push(`scaffolding phrase ${String(re)}`));
-
-  const useWhen = /^Use when:\s*(.+?)\s*$/m.exec(leaf.text)?.[1];
-
-  if (useWhen !== undefined) {
-    const rowLines = readmeRows.get(expectedSlug) ?? [];
-
-    if (rowLines.length === 0) {
-      missing.push("no README index row");
-    } else if (!rowLines.some((line) => line.includes(useWhen))) {
-      missing.push("Use-when not mirrored in README row");
-    }
-  }
-
-  return missing;
+  return [
+    // A leading-token match accepts `To`, the compound `To/Towards` (routes as To), `Towards`, `Away` and the `n/a`
+    // sentinel. The coach keys only on `Away`.
+    ...(/^Direction:\s*(To|Towards|Away|n\/a)\b/m.test(leafText) ? [] : ["Direction: field (To|To/Towards|Towards|Away|n/a)"]),
+    ...(pattern === null ? [] : [pattern]),
+    // Presence of at least one cross-link to a refactorings-catalog leaf H1 anchor; check-crossrefs resolves it.
+    ...(/^Composed refactorings:.*\]\(\.\.\/refactorings-catalog\/[a-z0-9-]+\.md#[a-z0-9-]+\)/m.test(leafText)
+      ? []
+      : ["Composed refactorings cross-link"]),
+    ...(isAway && !/^Direction:\s*Away\b/m.test(leafText) ? ["Direction: Away (de-patterning case)"] : []),
+    ...(isAway && !/away from\s+\S/i.test(leafText) ? ['"away from <pattern>" callout'] : []),
+  ];
 };
 
 // Reads the catalog under repoRoot and returns every line the checker prints before its SUMMARY line.
@@ -223,7 +168,7 @@ export function checkKerievsky(repoRoot: string): KerievskyResult {
   const { headingRows, entryRows, unknownRows, present } = checkLeafCatalog(
     leaves,
     names.map((name) => ({ name })),
-    ({ name }, leaf) => missingParts(name, leaf, readmeRows),
+    ({ name }, leaf) => fowlerContractMissing(name, leaf, readmeRows, kerievskyFieldProblems(name, leaf.text)),
   );
 
   return {

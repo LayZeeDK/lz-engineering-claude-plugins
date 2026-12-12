@@ -15,11 +15,10 @@
 import path from "node:path";
 
 import { isMain } from "../../../../tools/evals/is-main.ts";
-import { catalogFolders, type Leaf, plainLink, readLeaves, readmeRowsBySlug, referencesDir, slugFor } from "./lib/catalog-walk.ts";
+import { catalogFolders, plainLink, readLeaves, readmeRowsBySlug, referencesDir } from "./lib/catalog-walk.ts";
+import { fowlerContractMissing } from "./lib/fowler-contract.ts";
 import { checkLeafCatalog, printReport } from "./lib/leaf-catalog.ts";
 import { type ReportLine, text } from "./lib/report.ts";
-import { scaffoldPatterns } from "./lib/scaffold-phrases.ts";
-import { sectionBody } from "./lib/section-body.ts";
 
 // The 62 canonical 2nd-ed refactoring names (public facts, refactoring-com-overview.md).
 // This is the 66-entry web catalog minus the 4 cut 1st-ed relics.
@@ -98,71 +97,15 @@ export interface CatalogResult {
   readonly present: number;
 }
 
-// What a single leaf is missing from its contract, provenance, scaffold and README-mirror checks.
-const missingParts = (name: string, leaf: Leaf, readmeRows: ReadonlyMap<string, readonly string[]>): string[] => {
-  const expectedSlug = slugFor(name);
-  const missing: string[] = [];
+// The provenance markers a leaf must or must not carry.
+const markerProblems = (name: string, leafText: string): string[] => {
+  const hasWebOnly = /\[web-only\]/.test(leafText);
 
-  if (leaf.base !== expectedSlug) {
-    missing.push(`filename ${leaf.base}.md != ${expectedSlug}.md`);
-  }
-
-  if (!/^Use when:\s*\S/m.test(leaf.text)) {
-    missing.push("Use when: line");
-  }
-
-  if (!/^##\s+Motivation\s*$/m.test(leaf.text)) {
-    missing.push("## Motivation");
-  }
-
-  if (!/^##\s+Mechanics\s*$/m.test(leaf.text)) {
-    missing.push("## Mechanics");
-  }
-
-  // Exact heading (not `\b`) so the presence check agrees with the sectionBody match below: a decorated
-  // `## Example (Before -> After)` must not pass presence while sectionBody fails to find it.
-  if (!/^##\s+Example\s*$/m.test(leaf.text)) {
-    missing.push("## Example");
-  }
-
-  // The ts/js fence must live INSIDE the ## Example section, so an empty Example with a stray fence in ## Motivation
-  // cannot pass. Fowler leaves allow JS, unlike the ts-only GoF leaves.
-  const exampleBody = sectionBody(leaf.text, "Example");
-
-  if (exampleBody === null || !/```(ts|typescript|js|javascript)\b/.test(exampleBody)) {
-    missing.push("ts/js fence in ## Example");
-  }
-
-  const hasWebOnly = /\[web-only\]/.test(leaf.text);
-  const hasWebExample = /\[web-example\]/.test(leaf.text);
-
-  if (webOnly.has(name) && !hasWebOnly) {
-    missing.push("[web-only] marker");
-  }
-
-  if (!webOnly.has(name) && hasWebOnly) {
-    missing.push("unexpected [web-only] marker");
-  }
-
-  if (hasWebExample) {
-    missing.push("unexpected [web-example] marker");
-  }
-
-  scaffoldPatterns.filter((re) => re.test(leaf.text)).forEach((re) => missing.push(`scaffolding phrase ${String(re)}`));
-
-  const useWhen = /^Use when:\s*(.+?)\s*$/m.exec(leaf.text)?.[1];
-
-  if (useWhen !== undefined) {
-    const rowLines = readmeRows.get(expectedSlug) ?? [];
-
-    if (rowLines.length === 0) {
-      missing.push("no README index row");
-    } else if (!rowLines.some((line) => line.includes(useWhen))) {
-      missing.push("Use-when not mirrored in README row");
-    }
-  }
-
-  return missing;
+  return [
+    ...(webOnly.has(name) && !hasWebOnly ? ["[web-only] marker"] : []),
+    ...(!webOnly.has(name) && hasWebOnly ? ["unexpected [web-only] marker"] : []),
+    ...(/\[web-example\]/.test(leafText) ? ["unexpected [web-example] marker"] : []),
+  ];
 };
 
 // Reads the catalog under repoRoot and returns every line the checker prints before its SUMMARY line.
@@ -173,7 +116,7 @@ export function checkCatalog(repoRoot: string): CatalogResult {
   const { headingRows, entryRows, unknownRows, present } = checkLeafCatalog(
     leaves,
     names.map((name) => ({ name })),
-    ({ name }, leaf) => missingParts(name, leaf, readmeRows),
+    ({ name }, leaf) => fowlerContractMissing(name, leaf, readmeRows, markerProblems(name, leaf.text)),
   );
 
   return {

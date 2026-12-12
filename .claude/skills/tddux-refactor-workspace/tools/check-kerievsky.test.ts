@@ -252,9 +252,23 @@ test('a wrong file name, a missing section, a missing fence and a scaffold phras
   const { lines } = checkKerievsky(copy);
 
   assert.deepEqual(failing(lines), [
-    row(false, 'Compose Method', 'missing: ## Motivation; ts/js fence'),
+    row(false, 'Compose Method', 'missing: ## Motivation; ts/js fence in ## Example'),
     row(false, 'Extract Composite', 'missing: filename extract-composites.md != extract-composite.md'),
     row(false, 'Chain Constructors', 'missing: scaffolding phrase /\\bTODO\\b/'),
+  ]);
+});
+
+test('an empty Example with its code under Motivation, and a decorated Example heading, each fail', () => {
+  const { lines } = checkKerievsky(
+    copyWith({
+      'compose-method.md': (t) => t.replace(/^## Example\r?\n[\s\S]*$/m, '## Example\n').replace(/^## Motivation\r?\n/m, '## Motivation\n\n```ts\nexport {};\n```\n'),
+      'chain-constructors.md': (t) => t.replace(/^## Example$/m, '## Example (Before -> After)'),
+    }),
+  );
+
+  assert.deepEqual(failing(lines), [
+    row(false, 'Compose Method', 'missing: ts/js fence in ## Example'),
+    row(false, 'Chain Constructors', 'missing: ## Example; ts/js fence in ## Example'),
   ]);
 });
 
@@ -279,7 +293,7 @@ test('a label or section after other text or with a longer name fails, and so do
     row(
       false,
       'Compose Method',
-      'missing: Use when: line; ## Motivation; ## Mechanics; ## Example; Direction: field (To|To/Towards|Towards|Away|n/a); Pattern: field; Composed refactorings cross-link',
+      'missing: Use when: line; ## Motivation; ## Mechanics; ## Example; ts/js fence in ## Example; Direction: field (To|To/Towards|Towards|Away|n/a); Pattern: field; Composed refactorings cross-link',
     ),
     row(false, 'Replace Conditional Logic with Strategy', 'missing: Pattern "Strategy" must link to ../patterns-catalog/strategy.md#strategy'),
     row(false, 'Move Embellishment to Decorator', 'missing: Pattern "Decorator" must link to ../patterns-catalog/decorator.md#decorator'),

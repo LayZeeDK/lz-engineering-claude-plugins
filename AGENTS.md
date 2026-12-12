@@ -74,3 +74,10 @@ security review"
 - Its code review uses `/thermos` and `/open-code-review:delegate-review`; its security review uses
   `/security-review` and `/security-audit:security-audit`.
 - Resolve or record every finding before the milestone closes.
+
+Lars, 2026-12-12: "Always exclude `.planning/` document (.md) artifacts from code review and security review"
+
+- Every code review and security review, a phase's or a milestone's, leaves out `.planning/**/*.md` with a pathspec
+  exclude such as `':(exclude).planning/**/*.md'` in the diff command; a line in the brief is not enough.
+- Code under `.planning/` (such as a phase's `baseline/capture.ts` and its test) stays in scope. Captured output
+  there (`baseline/**/*.txt`) is recorded data, not code, and is left out as generated files are (Claude's reading).

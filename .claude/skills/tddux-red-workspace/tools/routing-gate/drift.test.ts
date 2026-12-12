@@ -437,40 +437,51 @@ test('an absent or unparsed source fails every copy row, and an unparsed copy fa
   );
 });
 
-test('the ask-class registry and the omission lists are pinned', () => {
+// What the registry may not hold: a blank or repeated id, a class with no usable token, a class the seam does not
+// carry, or an omission of a class the seam does not carry.
+function registryProblems(classes: readonly AskClass[], omissions: ReadonlyMap<string, readonly string[]>, carried: ReadonlySet<string>): string[] {
+  const ids = classes.map(({ id }) => id);
+
+  return [
+    ...ids.filter((id, i) => id === '' || ids.indexOf(id) !== i).map((id) => `blank or repeated id "${id}"`),
+    ...classes.filter(({ matchTokens }) => matchTokens.length === 0 || matchTokens.some((t) => t.trim() === '')).map(({ id }) => `"${id}" has a blank token or none`),
+    ...ids.filter((id) => !carried.has(id)).map((id) => `the seam does not carry "${id}"`),
+    ...[...omissions].flatMap(([surfaceId, omitted]) => omitted.filter((id) => !carried.has(id)).map((id) => `${surfaceId} omits "${id}", which the seam does not carry`)),
+  ];
+}
+
+test('the ask-class registry has unique ids and usable tokens, and the seam carries every class and every omission', () => {
+  const context = realContext();
+  const seam = context.routerSurfaces.find((s) => s.id === 'beck-seam');
+
+  assert.ok(seam !== undefined);
+
+  const parsed = parsedOf(context, seam);
+
+  assert.ok(parsed.ok);
+
+  const carried = new Set(classMap(parsed.branches).keys());
+  const broken: readonly AskClass[] = [
+    { id: 'pins', matchTokens: ['code that already works'] },
+    { id: '', matchTokens: ['test comes next'] },
+    { id: 'tokenless', matchTokens: [] },
+    { id: 'blank', matchTokens: ['good test', ' '] },
+  ];
+
   assert.deepEqual(
-    [askClasses.map(({ id, matchTokens }) => [id, ...matchTokens]), Object.fromEntries(omits)],
+    [registryProblems(askClasses, omits, carried), registryProblems([...askClasses, ...broken], new Map([['red-step1', ['shape', 'made-up']]]), carried)],
     [
+      [],
       [
-        ['next-test', 'test comes next'],
-        ['assert', 'what a test should assert'],
-        ['name', 'how to name it'],
-        ['good-test', 'good test'],
-        ['pins', 'code that already works'],
-        ['make-pass', 'make a failing test pass'],
-        ['add-behavior', 'add a new behavior'],
-        ['change-behavior', 'change what working code does'],
-        ['improve-structure', 'improve structure or readability without changing behavior'],
-        ['clean-up', 'clean up this function'],
-        ['tidy-test-file', 'tidy this test file'],
-        ['dedupe', 'de-duplicate this module'],
-        ['just-finished', 'just finished making a test pass'],
-        ['test-file-code', 'happens to live in a test file'],
-        ['no-tests', 'no tests'],
-        ['test-itself', 'how it reads as a test'],
-        ['stance', 'already writes its tests'],
-        ['shape', 'arrange-act-assert'],
-        ['right-reason', 'fail for the right reason'],
+        'blank or repeated id "pins"',
+        'blank or repeated id ""',
+        '"tokenless" has a blank token or none',
+        '"blank" has a blank token or none',
+        'the seam does not carry ""',
+        'the seam does not carry "tokenless"',
+        'the seam does not carry "blank"',
+        'red-step1 omits "made-up", which the seam does not carry',
       ],
-      {
-        'red-step1': [],
-        'tpp-step1': [],
-        'refactor-step1': [],
-        'red-narrative': ['pins', 'clean-up', 'tidy-test-file', 'dedupe', 'just-finished', 'test-itself', 'stance', 'shape', 'right-reason'],
-        'refactor-narrative': ['pins', 'clean-up', 'tidy-test-file', 'dedupe', 'just-finished', 'test-itself', 'stance', 'shape', 'right-reason'],
-        'tpp-narrative': ['pins', 'clean-up', 'tidy-test-file', 'dedupe', 'just-finished', 'no-tests', 'test-itself', 'stance', 'shape', 'right-reason'],
-        'laws-classify': ['test-file-code', 'no-tests', 'stance', 'shape', 'right-reason'],
-      },
     ],
   );
 });

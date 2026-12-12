@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { formatLine } from '../lib/report.ts';
 import type { RoutingCase } from '../lib/routing/case-routing.ts';
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
-import { buildContext, casesById, editSurface, type GateContext, readContext, wordsPattern } from './context.ts';
+import { buildContext, casesById, type GateContext, readContext, withoutWords } from './context.ts';
 import { delegationPhrases, modeGateReasons, modeGates } from './mode-gates.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
@@ -144,7 +144,7 @@ casesById(realContext(), ['c11', 'c12', 'c13']).forEach(({ id, matchTokens }) =>
     const context = realContext();
 
     assert.deepEqual(
-      [redRow(context), redRow(editSurface(context, 'red-modes', wordsPattern(matchTokens.join(' ')), ''))],
+      [redRow(context), redRow(withoutWords(context, 'red-modes', matchTokens))],
       [
         `  [PASS] ${redModes} -- admits [c2, c3, c4, c8, c10, c11, c12, c13] and delegates via "step 1 classifies the ask"`,
         `  [FAIL] ${redModes} -- coach clause does not admit [${id}], which tddux-red OWNS -- the gate runs before step 1, so an ask it excludes never reaches the routing branches`,

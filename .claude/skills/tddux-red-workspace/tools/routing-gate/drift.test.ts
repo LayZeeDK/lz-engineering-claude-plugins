@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { formatLine } from '../lib/report.ts';
 import { covers } from '../lib/routing/case-routing.ts';
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
-import { buildContext, editSurface, type GateContext, parsedOf, readContext, wordsPattern } from './context.ts';
+import { buildContext, editSurface, type GateContext, parsedOf, readContext, withoutWords } from './context.ts';
 import { type AskClass, askClasses, askClassDrift, classMap, classOwner, omits } from './drift.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
@@ -27,12 +27,12 @@ const lines = (context: GateContext): string[] => askClassDrift(context).map(for
 const rowOf = (context: GateContext, surfaceId: string): string | undefined =>
   lines(context).find((line) => line.includes(`ask-class drift -- ${surfaceId} matches`));
 
-function tokenPattern(classId: string): RegExp {
+function withoutClass(context: GateContext, surfaceId: string, classId: string): GateContext {
   const askClass = askClasses.find((c) => c.id === classId);
 
   assert.ok(askClass !== undefined);
 
-  return wordsPattern(askClass.matchTokens.join(' '));
+  return withoutWords(context, surfaceId, askClass.matchTokens);
 }
 
 const tpp = 'plugins/tddux/skills/tddux-tpp/SKILL.md';
@@ -150,7 +150,7 @@ test('removing one carried ask class from each guarded copy fails only that copy
   const context = realContext();
 
   assert.deepEqual(
-    removals.map(({ surface, askClass }) => failures(lines(editSurface(context, surface, tokenPattern(askClass), '')))),
+    removals.map(({ surface, askClass }) => failures(lines(withoutClass(context, surface, askClass)))),
     removals.map(({ row }) => [row]),
   );
 });

@@ -20,6 +20,7 @@ import {
   repoRootFrom,
   skillFile,
   textOf,
+  withoutWords,
   wordsPattern,
 } from './context.ts';
 
@@ -190,6 +191,15 @@ test('wordsPattern matches its words across any run of whitespace, and only thos
   );
 });
 
+test('wordsPattern reads every character of its words literally and ignores surrounding whitespace', () => {
+  const pattern = wordsPattern('  what  now? (a+b) ');
+
+  assert.deepEqual(
+    ['what now? (a+b)', 'what\n now?  (a+b)', 'what no (aab)', 'what now (a+b)', 'what now? a+b'].map((s) => pattern.test(s)),
+    [true, true, false, false, false],
+  );
+});
+
 const editSurfaces: readonly RoutingSurface[] = [
   { id: 'steps', file: 'skill.md', heading: 'Steps', kind: 'router', owner: 'tddux-red', parseMode: 'sentences', variantScope: 'all' },
 ];
@@ -219,6 +229,12 @@ test('editSurface throws when the surface is undeclared, its heading is absent, 
   assert.throws(() => editSurface(editable, 'missing', /x/, ''), { message: 'surface missing is not declared' });
   assert.throws(() => editSurface(headless, 'steps', /write/, ''), { message: 'skill.md: no "## Steps" heading' });
   assert.throws(() => editSurface(editable, 'steps', /absent/, ''), { message: 'skill.md: /absent/ changes nothing at or after "## Steps"' });
+});
+
+test('withoutWords removes each phrase on its own, so phrases apart in the text all go', () => {
+  const edited = withoutWords(editable, 'steps', ['write the', 'run it']);
+
+  assert.equal(textOf(edited, 'skill.md'), '# Skill\n\nwrite the test first\n\n## Steps\n\n test first, then \n');
 });
 
 test('casesById returns the named corpus cases in the order asked, and throws on an id the corpus lacks', () => {

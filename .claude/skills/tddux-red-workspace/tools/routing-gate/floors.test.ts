@@ -6,7 +6,7 @@ import { formatLine } from '../lib/report.ts';
 import { parseRoutingBranches } from '../lib/routing/branches.ts';
 import type { RoutingCase } from '../lib/routing/case-routing.ts';
 import { type RoutingSurface, routingSurfaces } from '../lib/routing/surfaces.ts';
-import { buildContext, casesById, editSurface, type GateContext, readContext, repoRootFrom, wordsPattern } from './context.ts';
+import { buildContext, casesById, editSurface, type GateContext, readContext, repoRootFrom, withoutWords } from './context.ts';
 import { nonStep1Routers } from './exhaustive.ts';
 import { corpusFloor, corpusFloorOk, corpusFloorReasons, coverageFloor, scanFloor, scanFloorOk } from './floors.ts';
 
@@ -195,7 +195,7 @@ casesById(seamContext(), ['c11', 'c12', 'c13']).forEach(({ id, matchTokens }) =>
     const real = seamContext();
 
     assert.deepEqual(
-      [floorRow(real), floorRow(editSurface(real, 'beck-seam', wordsPattern(matchTokens.join(' ')), ''))],
+      [floorRow(real), floorRow(withoutWords(real, 'beck-seam', matchTokens))],
       [
         `  [PASS] ${seamFloor} -- covers ${seamCases} (floor ${seamCases})`,
         `  [FAIL] ${seamFloor} -- ask-words for [${id}] have gone MISSING from this surface, which would silently exempt them from the routing assertion below`,

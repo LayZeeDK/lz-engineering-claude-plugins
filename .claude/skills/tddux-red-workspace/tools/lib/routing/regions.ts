@@ -9,7 +9,7 @@ export interface Chunk {
 
 export const flatten = (s: string | null): string => (s ?? "").replace(/\s+/g, " ").trim();
 
-const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+export const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // The folded YAML block scalar under the first `<key>:` line, its lines trimmed and joined with single spaces. null
 // when the key is absent or its first line is not a block (a plain scalar there is unreadable, and a later block must

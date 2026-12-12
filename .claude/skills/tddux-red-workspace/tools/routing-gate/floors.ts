@@ -94,13 +94,14 @@ export function corpusFloor(context: GateContext): ReportLine[] {
 // seam omits nothing; a surface with no omission list has an empty floor. A case id the corpus lacks can never be
 // covered, so its floor row fails. A surface may cover more than its floor; never less.
 export function coverageFloor(surfaceId: string): readonly string[] {
-  const omitted = surfaceId === sourceSurface ? [] : omits.get(surfaceId);
+  // The seam has no omission list: it is the source every other list is measured against.
+  const omitted = omits.get(surfaceId);
 
-  if (omitted === undefined) {
+  if (surfaceId !== sourceSurface && omitted === undefined) {
     return [];
   }
 
-  const ids = askClasses.filter(({ id }) => !omitted.includes(id)).flatMap(({ cases }) => cases);
+  const ids = askClasses.filter(({ id }) => omitted?.includes(id) !== true).flatMap(({ cases }) => cases);
 
   return [...new Set(ids)].toSorted((a, b) => a.localeCompare(b, "en", { numeric: true }));
 }

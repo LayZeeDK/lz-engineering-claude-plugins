@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { attackEvasions } from './attack-entries.ts';
-import { shapeProblems } from './shape.ts';
+import { parseEvasions } from './shape.ts';
 import { beck, corpus, red, refactor, tpp } from './targets.ts';
 
 test('the attack entries, in order, each well formed and editing a target file', () => {
   assert.deepEqual(
     [
       attackEvasions.map((e) => e.id),
-      shapeProblems(attackEvasions),
+      parseEvasions(attackEvasions).problems,
       attackEvasions.filter((e) => ![red, tpp, refactor, beck, corpus].includes(e.file)).map((e) => e.id),
     ],
     [

@@ -1,18 +1,25 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { countOf, type Evasion, listLines, parseEvasions, refusal, shapeProblems } from './shape.ts';
+import { countOf, type Evasion, listLines, parseEvasions, refusal } from './shape.ts';
 
 const base = { id: 'X1', tracker: 'closed', what: 'probe what', claim: 'probe claim', file: 'a.md', find: 'old', repl: 'new' };
 
-test('a well-formed table has no shape problem', () => {
+test('a well-formed table parses every entry with its verdict field and no problem', () => {
   assert.deepEqual(
-    shapeProblems([
-      { ...base, verdict: 'caught', expect: 'label' },
-      { ...base, id: 'X2', verdict: 'open', ceiling: 'reason' },
+    parseEvasions([
+      { ...base, verdict: 'caught', expect: 'label', ceiling: 'ignored' },
+      { ...base, id: 'X2', verdict: 'open', ceiling: 'reason', find: /old/ },
       { ...base, id: 'X3', verdict: 'ceiling', ceiling: 'reason' },
     ]),
-    [],
+    {
+      checked: [
+        { ...base, verdict: 'caught', expect: 'label' },
+        { ...base, id: 'X2', verdict: 'open', ceiling: 'reason', find: /old/ },
+        { ...base, id: 'X3', verdict: 'ceiling', ceiling: 'reason' },
+      ],
+      problems: [],
+    },
   );
 });
 
@@ -32,36 +39,17 @@ const shapeCases = [
   ['an entry that is not an object', 'X1', 'undefined -- verdict undefined is not one of caught, open, ceiling'],
   ['an entry that is null', null, 'undefined -- verdict undefined is not one of caught, open, ceiling'],
   ['an entry that is undefined', undefined, 'undefined -- verdict undefined is not one of caught, open, ceiling'],
+  ['an entry whose `claim` is not a string', { ...base, verdict: 'open', ceiling: 'reason', claim: 3 }, 'X1 -- `claim` is not a string'],
+  ['an entry with no `tracker`', { id: 'X1', what: 'w', claim: 'c', file: 'a.md', find: 'old', repl: 'new', verdict: 'open', ceiling: 'reason' }, 'X1 -- `tracker` is not a string'],
+  ['an entry whose `find` is neither a string nor a RegExp', { ...base, verdict: 'caught', expect: 'label', find: 3 }, 'X1 -- `find` is neither a string nor a RegExp'],
 ] as const;
 
 shapeCases.forEach(([name, entry, problem]) => {
-  test(`${name} gives ${problem === null ? 'no' : 'one'} shape problem`, () => {
-    assert.deepEqual(shapeProblems([{ ...base, id: 'ok', verdict: 'caught', expect: 'label' }, entry]), problem === null ? [] : [problem]);
-  });
-});
+  test(`${name} gives ${problem === null ? 'no' : 'one'} shape problem and is ${problem === null ? 'kept' : 'left out'}`, () => {
+    const ok = { ...base, id: 'ok', verdict: 'caught', expect: 'label' };
+    const { checked, problems } = parseEvasions([ok, entry]);
 
-test('parseEvasions keeps each entry and its verdict field', () => {
-  const entries: Evasion[] = [
-    { ...base, verdict: 'caught', expect: 'label', ceiling: 'ignored' },
-    { ...base, id: 'X2', verdict: 'open', ceiling: 'reason' },
-    { ...base, id: 'X3', verdict: 'ceiling', ceiling: 'reason' },
-  ];
-
-  assert.deepEqual(parseEvasions(entries), [
-    { ...base, verdict: 'caught', expect: 'label' },
-    { ...base, id: 'X2', verdict: 'open', ceiling: 'reason' },
-    { ...base, id: 'X3', verdict: 'ceiling', ceiling: 'reason' },
-  ]);
-});
-
-[
-  { ...base, verdict: 'caught' },
-  { ...base, verdict: 'open' },
-  { ...base, verdict: 'ceiling' },
-  { ...base, verdict: 'closed', expect: 'label', ceiling: 'reason' },
-].forEach((entry) => {
-  test(`parseEvasions throws on a ${entry.verdict} entry that shapeProblems rejects`, () => {
-    assert.throws(() => parseEvasions([entry]), { message: 'X1 -- malformed entry; check it with shapeProblems first' });
+    assert.deepEqual([checked.length, problems], problem === null ? [2, []] : [1, [problem]]);
   });
 });
 

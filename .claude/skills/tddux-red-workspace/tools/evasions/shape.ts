@@ -23,7 +23,7 @@ interface EvasionRecord extends Mutation {
   readonly claim: string;
 }
 
-// The verdict fields are loose on purpose: an edited copy runs without a type check, so shapeProblems is what
+// The verdict fields are loose on purpose: an edited copy runs without a type check, so parseEvasions is what
 // rejects a bad entry at run time.
 export interface Evasion extends EvasionRecord {
   readonly verdict: string;
@@ -35,54 +35,63 @@ export type CheckedEvasion =
   | (EvasionRecord & { readonly verdict: "caught"; readonly expect: string })
   | (EvasionRecord & { readonly verdict: "ceiling" | "open"; readonly ceiling: string });
 
-// RULE 7 -- every entry's shape is checked before any mode runs, so no mode can skip it.
-export function shapeProblems(entries: readonly unknown[]): string[] {
-  return entries.flatMap((entry) => {
-    const fields: Readonly<Record<string, unknown>> = isRecord(entry) ? entry : {};
-    const id = String(fields["id"]);
-    const verdict = fields["verdict"];
+export interface ParsedEvasions {
+  readonly checked: readonly CheckedEvasion[];
+  readonly problems: readonly string[];
+}
 
-    if (!verdicts.some((known) => known === verdict)) {
-      return [`${id} -- verdict ${String(JSON.stringify(verdict))} is not one of ${verdicts.join(", ")}`];
-    }
+// One entry in its checked form, or the problem that rejects it.
+function parseEntry(entry: unknown): CheckedEvasion | string {
+  const fields: Readonly<Record<string, unknown>> = isRecord(entry) ? entry : {};
+  const { id, what, file, find, repl, tracker, claim, verdict, expect, ceiling } = fields;
+  const name = String(id);
 
-    const expect = fields["expect"];
-    const ceiling = fields["ceiling"];
+  if (verdict !== "caught" && verdict !== "open" && verdict !== "ceiling") {
+    return `${name} -- verdict ${String(JSON.stringify(verdict))} is not one of ${verdicts.join(", ")}`;
+  }
 
-    if (verdict === "caught" && typeof expect !== "string") {
-      return [`${id} -- a caught entry needs an \`expect\` label`];
+  const notString = Object.entries({ id, what, file, repl, tracker, claim }).find(([, value]) => typeof value !== "string");
+
+  if (notString !== undefined) {
+    return `${name} -- \`${notString[0]}\` is not a string`;
+  }
+
+  if (typeof find !== "string" && !(find instanceof RegExp)) {
+    return `${name} -- \`find\` is neither a string nor a RegExp`;
+  }
+
+  const record = { id: name, what: String(what), file: String(file), find, repl: String(repl), tracker: String(tracker), claim: String(claim) };
+
+  if (verdict === "caught") {
+    if (typeof expect !== "string") {
+      return `${name} -- a caught entry needs an \`expect\` label`;
     }
 
     // An empty label is a substring of every FAIL line, so it would read any red gate as a catch.
-    if (verdict === "caught" && String(expect).trim() === "") {
-      return [`${id} -- a caught entry needs a non-empty \`expect\` label`];
+    if (expect.trim() === "") {
+      return `${name} -- a caught entry needs a non-empty \`expect\` label`;
     }
 
-    if (verdict !== "caught" && typeof ceiling !== "string") {
-      return [`${id} -- an ${String(verdict)} entry needs a \`ceiling\` reason`];
-    }
+    return { ...record, verdict, expect };
+  }
 
-    if (verdict !== "caught" && String(ceiling).trim() === "") {
-      return [`${id} -- an ${String(verdict)} entry needs a non-empty \`ceiling\` reason`];
-    }
+  if (typeof ceiling !== "string") {
+    return `${name} -- an ${verdict} entry needs a \`ceiling\` reason`;
+  }
 
-    return [];
-  });
+  if (ceiling.trim() === "") {
+    return `${name} -- an ${verdict} entry needs a non-empty \`ceiling\` reason`;
+  }
+
+  return { ...record, verdict, ceiling };
 }
 
-// The checked form the runner reads. Call it only on entries that shapeProblems passed.
-export function parseEvasions(entries: readonly Evasion[]): CheckedEvasion[] {
-  return entries.map(({ verdict, expect, ceiling, ...record }): CheckedEvasion => {
-    if (verdict === "caught" && typeof expect === "string") {
-      return { ...record, verdict, expect };
-    }
+// RULE 7 -- every entry is parsed before any mode runs, so no mode can skip the check. The runner reads only the
+// checked entries; any problem stops the run.
+export function parseEvasions(entries: readonly unknown[]): ParsedEvasions {
+  const parsed = entries.map(parseEntry);
 
-    if ((verdict === "open" || verdict === "ceiling") && typeof ceiling === "string") {
-      return { ...record, verdict, ceiling };
-    }
-
-    throw new Error(`${record.id} -- malformed entry; check it with shapeProblems first`);
-  });
+  return { checked: parsed.filter((entry) => typeof entry !== "string"), problems: parsed.filter((entry) => typeof entry === "string") };
 }
 
 // The lines that stop a run before anything is applied, or none. `only` is null without --only and undefined
@@ -94,7 +103,7 @@ export function refusal(entries: readonly Evasion[], stayGreenEntries: readonly 
     return [`SUMMARY: EVASIONS RED -- --only ${only ?? "(no id)"} names no entry; nothing was run`];
   }
 
-  const problems = shapeProblems(entries);
+  const { problems } = parseEvasions(entries);
 
   if (problems.length === 0) {
     return [];

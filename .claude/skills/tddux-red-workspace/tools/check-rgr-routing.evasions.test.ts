@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { evasions, stayGreen } from './check-rgr-routing.evasions.ts';
 import { attackEvasions } from './evasions/attack-entries.ts';
 import { runEvasions } from './evasions/run.ts';
-import { shapeProblems } from './evasions/shape.ts';
+import { parseEvasions } from './evasions/shape.ts';
 import { surfaceEvasions } from './evasions/surface-entries.ts';
 import { corpus } from './evasions/targets.ts';
 
@@ -522,7 +522,7 @@ test('the suite runs the surface entries, then the attack entries, and no stay-g
 test('the shipped table has no shape problem and no repeated id', () => {
   const ids = evasions.map((e) => e.id);
 
-  assert.deepEqual([shapeProblems(evasions), ids.filter((id, index) => ids.indexOf(id) !== index)], [[], []]);
+  assert.deepEqual([parseEvasions(evasions).problems, ids.filter((id, index) => ids.indexOf(id) !== index)], [[], []]);
 });
 
 test('each entry takes out of its tracked file, and puts in, the characters it was written for', () => {

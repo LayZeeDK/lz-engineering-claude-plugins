@@ -177,7 +177,7 @@ export function runEvasions(options: RunOptions): RunOutcome {
     return { exitCode: 1, failures: 1, tally: tallyOf(0, 0, 0) };
   }
 
-  const entries = parseEvasions(options.entries);
+  const entries = parseEvasions(options.entries).checked;
   const visits = (id: string): boolean => !only || id === only;
 
   print("rgr-routing EVASION suite -- each recorded evasion applied against the real gate");

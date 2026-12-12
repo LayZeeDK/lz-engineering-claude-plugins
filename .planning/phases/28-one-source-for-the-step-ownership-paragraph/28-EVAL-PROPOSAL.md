@@ -7,8 +7,9 @@ case file or run folder exists for the forced-sibling arm. The run waits for Lar
 ## 1. What the run shows
 
 RED-01 added three asks to branch (a) of the step-1 tables in tddux-tpp and tddux-refactor (and in tddux-red, the seam
-in `red-green-refactor.md` and tddux-red's Doing bullet): how to structure this test, whether this test will fail for
-the right reason, and how to match how the codebase already writes its tests. Branch (a) now hands each of them to
+in `red-green-refactor.md`, the three-laws `Classify first:` paragraph and tddux-red's Doing bullet): how to fit a new
+test to the way the codebase already writes its tests, how to structure the test being written (arrange-act-assert or
+given-when-then), and whether this test fails or will fail for the right reason. Branch (a) now hands each of them to
 tddux-red.
 
 A natural prompt cannot show that. tddux-red's description already promises these asks, so a natural case such as
@@ -16,8 +17,9 @@ routing-c12 ("How should I structure this test?") can pass because tddux-red's d
 any sibling skill has loaded. A pass there says nothing about branch (a) (28-RESEARCH.md, Pitfall 6). The step-1 table
 of tddux-tpp or tddux-refactor only acts once that skill has loaded. So the run has two arms:
 
-- **Arm A, natural:** the committed cases routing-c11, routing-c12 and routing-c13. It checks that the three asks still
-  trigger tddux-red and leave the siblings quiet. This is a regression and trigger check, not the RED-01 measure.
+- **Arm A, natural:** the committed cases routing-c11, routing-c12 and routing-c13, plus the neighbours routing-c5 and
+  routing-c9. It checks that the three asks still trigger tddux-red, that the siblings stay quiet, and that the two
+  neighbours do not move to tddux-red. This is a regression and trigger check, not the RED-01 measure.
 - **Arm B, forced-sibling:** each ask starts with `/tddux:tddux-tpp ` or `/tddux:tddux-refactor `, so the sibling skill
   loads first and its step-1 table decides. The arm passes when tddux-red fires. This is the arm that measures the new
   branch (a) wording.
@@ -45,7 +47,7 @@ has `max_turns: 3`, `allowed_tools: [Read, Glob, Grep, Skill]` and tags `[routin
 routing-c5 and routing-c9 (committed, unchanged) were added by the orchestrator after the round-1 review (IR-14): they
 are the nearest neighbours the new structure wording could pull to tddux-red, so their quiet-tddux-red graders are the
 misroute check. Totals below include them: Arm A is 5 cases, 25 Sonnet and 15 Opus runs (40); the whole run is 88
-sessions, about $11 to $18 (Arm A $3.32 to $5.20 at the section 4 per-run costs), still two parts of at most 30 min.
+sessions, about $11 to $19 (section 4), still two parts of at most 30 min.
 
 ### Arm B, forced-sibling (proposed; not created until Lars says yes)
 
@@ -113,14 +115,14 @@ and 3 Opus per case. With and without arms are not run (the `with` side only, as
 
 | Arm | Cases | Sonnet runs | Opus runs | Total |
 |---|---|---|---|---|
-| A, natural | 3 | 15 | 9 | 24 |
+| A, natural | 5 | 25 | 15 | 40 |
 | B, forced-sibling | 6 | 30 | 18 | 48 |
-| Total | 9 | 45 | 27 | 72 |
+| Total | 11 | 55 | 33 | 88 |
 
 The proposed run set, in the `run-set.json` form (it lives in this document only; no file is written). `ref` is the
 commit that holds both the final shipped text and the committed forced-sibling cases; it does not exist yet, because
-the cases are created only after Lars's yes and the D-07 review may still change shipped text. The last shipped-text
-commit today is `142eb64a68ddfbcc4e7c1325293af5c8b13dce63`.
+the cases are created only after Lars's yes. The last shipped-text commit today is
+`2c4388a0`, after the D-07 review closed at round 8.
 
 ```json
 {
@@ -129,7 +131,7 @@ commit today is `142eb64a68ddfbcc4e7c1325293af5c8b13dce63`.
       "arm": "natural",
       "ref": "<40-hex sha of the commit that adds the forced-sibling cases>",
       "models": { "claude-sonnet-5-5": 5, "claude-opus-5-5": 3 },
-      "suites": [{ "suite": "routing", "cases": ["routing-c11", "routing-c12", "routing-c13"] }]
+      "suites": [{ "suite": "routing", "cases": ["routing-c11", "routing-c12", "routing-c13", "routing-c5", "routing-c9"] }]
     },
     {
       "arm": "forced-sibling",
@@ -149,23 +151,25 @@ last routing and trigger run set (same plugin, same models, `max_turns: 3` routi
 | rename-23.2 arm (RESULTS.md lines) | Runs | Cost (agent plus judge) | Per run | Wall clock (summed) | Per run |
 |---|---|---|---|---|---|
 | routing (lines 105-111) | 45 + 27 = 72 | $5.97 | $0.083 | 539 s | 7.5 s |
-| base-refactor, the dearest arm (lines 54-60) | 25 + 15 = 40 | $5.18 | $0.130 | 647 s | 16.2 s |
+| base-refactor, the slowest arm (lines 54-60) | 25 + 15 = 40 | $5.18 | $0.130 | 647 s | 16.2 s |
+| ws-refactor, the dearest arm (lines 124-130) | 16 | $2.21 | $0.138 | | |
 
-The routing arm is the low end and the dearest arm the high end. A forced session loads the sibling's whole SKILL.md
+The routing arm is the low end. The high end takes the dearest arm's cost per run (ws-refactor, found by the Phase 28
+security audit) and the slowest arm's time per run (base-refactor). A forced session loads the sibling's whole SKILL.md
 before it routes and then loads tddux-red's, where a natural routing session usually loads one skill, so Arm B carries
 a margin of 2x per run.
 
 | Arm | Runs | Per run (low to high) | Cost (low to high) | Wall clock summed (low to high) |
 |---|---|---|---|---|
-| A, natural | 24 | $0.083 to $0.130 | $1.99 to $3.11 | 180 s to 389 s |
-| B, forced-sibling (2x margin) | 48 | $0.166 to $0.259 | $7.96 to $12.43 | 720 s to 1555 s |
-| Total | 72 | | **about $10 to $16** | **about 15 to 33 min** |
+| A, natural | 40 | $0.083 to $0.138 | $3.32 to $5.52 | 300 s to 648 s |
+| B, forced-sibling (2x margin) | 48 | $0.166 to $0.276 | $7.97 to $13.25 | 720 s to 1555 s |
+| Total | 88 | | **about $11 to $19** | **about 17 to 37 min** |
 
-Arithmetic: 24 x $0.083 = $1.99 and 24 x $0.130 = $3.11; 48 x $0.166 = $7.96 and 48 x $0.259 = $12.43; wall clock
-24 x 7.5 s = 180 s, 24 x 16.2 s = 389 s, 48 x 15 s = 720 s, 48 x 32.4 s = 1555 s.
+Arithmetic: 40 x $0.083 = $3.32 and 40 x $0.138 = $5.52; 48 x $0.166 = $7.97 and 48 x $0.276 = $13.25; wall clock
+40 x 7.5 s = 300 s, 40 x 16.2 s = 648 s, 48 x 15 s = 720 s, 48 x 32.4 s = 1555 s.
 
 The run happens in parts of at most 30 minutes, each under the `lars-shared-machine` heavy lock. Split so that even the
-high estimate fits: part 1 is Arm A plus Arm B on Opus (24 + 18 = 42 runs, at most about 16 min); part 2 is Arm B on
+high estimate fits: part 1 is Arm A plus Arm B on Opus (40 + 18 = 58 runs, at most about 21 min); part 2 is Arm B on
 Sonnet (30 runs, at most about 16 min).
 
 Optional baseline arm (not proposed): Arm B's six cases at the phase base `f3796b70` would show the lift over the old
@@ -204,7 +208,7 @@ holds them.
 1. Run the RED-01 eval at milestone close, with the `-v2` grants smoke run: Arm A (routing-c11, routing-c12,
    routing-c13, plus the neighbours routing-c5 and routing-c9) and Arm B (the six `routing-forced` cases above), on
    `claude-sonnet-5-5` (5 runs per case) and `claude-opus-5-5` (3 runs per case), 88 sessions in two parts of at most
-   30 minutes under the heavy lock, estimated at about $11 to $18, read by the rule in section 5 (any quiet-tddux-red
+   30 minutes under the heavy lock, estimated at about $11 to $19, read by the rule in section 5 (any quiet-tddux-red
    grader below n/n on c5 or c9 is reported as a misroute finding). Claude recommends yes, without the baseline arm: Arm B is the
    only measure of the new branch (a) wording, and the baseline costs as much again to answer a question (the lift)
    that matters only if Arm B comes out inconclusive or failing.

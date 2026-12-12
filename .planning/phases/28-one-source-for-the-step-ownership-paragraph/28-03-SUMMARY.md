@@ -201,3 +201,10 @@ None.
 
 - FOUND: .planning/phases/28-one-source-for-the-step-ownership-paragraph/28-EVAL-PROPOSAL.md
 - FOUND: fd8c0693 (ancestor of HEAD)
+
+## Update after the review rounds (2026-12-12, orchestrator)
+
+The SC3 record above was taken before the code review fix WR-02 (d5dfbf04), which added a fifth shipped file,
+plugins/tddux/skills/tddux-red/references/three-laws-and-test-selection.md. At 4cdc1849 the shipped diff covers five
+files, every SKILL.md frontmatter block is still byte-identical to f3796b70, and no paid run happened
+(28-SECURITY.md). The eval proposal now has Arm A with five cases, 88 sessions, about $11 to $19.

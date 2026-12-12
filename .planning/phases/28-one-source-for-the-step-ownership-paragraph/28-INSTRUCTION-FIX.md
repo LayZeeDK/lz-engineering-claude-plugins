@@ -1,14 +1,16 @@
 ---
 phase: 28-one-source-for-the-step-ownership-paragraph
 review: 28-INSTRUCTION-REVIEW.md
-round: 2
+round: 5
 base: 34f2d6bb
-head: d5dfbf04
+head: 5b33e585
 shipped_range: 34f2d6bb..f637aec6
 round_2_base: 591df056
 round_2_shipped_range: b5eb9d17..d5dfbf04
-findings_in_scope: 15
-fixed: 15
+round_5_base: f2c8ec30
+round_5_range: a93b6aea..5b33e585
+findings_in_scope: 21
+fixed: 21
 skipped: 0
 status: all_fixed
 ---
@@ -189,6 +191,79 @@ One round, on d5dfbf04 (the last code commit), shared with 28-REVIEW-FIX.md.
 | 48920257496 | Evals mutation | workflow_dispatch (force) | success: 10/10 rows "Final mutation score of 100.00" |
 | 48920203934 | Evals check | push | success |
 | 48920208567 | Evals check | pull_request | success |
+
+Break stays 100 in all three stryker.base.ts files. No local Stryker run, no `claude` or `claude -p` run, and no full
+tools/evals check.
+
+# Round 5 (IR-33..IR-38)
+
+Fixer: Claude (gsd-code-fixer brief from the orchestrator), main checkout on gsd/tddux-0.1.1, no worktree; every
+local check below ran there. IR-32 stays recorded (same as IR-12). IR-38 covers C1, C3 and the drift.ts:2 comment
+only; C2 and C4..C8 stay cosmetic and unfixed, as the review table says.
+
+| Id | Finding | Commit | Test | Status |
+|----|---------|--------|------|--------|
+| IR-33 | Only "the test being written" keeps an existing-test restructure out of (a), and no token guards it | 9474a346 | red: the new control in check-rgr-routing.test.ts (drop only "being written" from tpp-step1) gave `[]` against 2 FAIL rows; green after `the test being written` joined `shape` and c12: exhaustive tpp-step1 c12 FAIL and drift MISSING shape; gate tests 196/196 | fixed |
+| IR-34 | A right-reason false green on working code reaches "pick the next test" | 0df2b310 | wording only; no gate reads the sentence; red workspace check exit 0, check-skills OK, tools/evals shipped-text set 267/267 | fixed: requires human verification |
+| IR-35 | Test-only editing utilities live in context.ts (= code review IN-05) | a93b6aea, 5b33e585 | moved tests run from context-edits.test.ts (added to `check`); touched files 117/117; tsc clean | fixed |
+| IR-36 | Five copies of "load the real tree" in tests | d4c7f9d9 | red: context-edits.test.ts failed to load (no realGateContext export); green 118/118 on the touched files | fixed |
+| IR-37 | Registry integrity check only in drift.test.ts; driftOf ignores an unknown omission | 593ed88e | red: drift.test.ts failed to load (no registryProblems export); new test: an omission list naming "made-up" and "other" gives one registry FAIL row, and joins "beck-seam lacks [dedupe]" when both hold; green 31/31 | fixed |
+| IR-38 | C1 trailing space, C3 duplicated omit lists, drift.ts:2 "a paraphrase passes" | ce3fd0c7 | both DANGLING forms (copy `#1a`, source `beck-seam #1a`) still pinned; drift rows unchanged; 31/31 | fixed |
+
+## Shipped text (0df2b310)
+
+`plugins/tddux/skills/tddux-red/SKILL.md`, "## Doing the step", first paragraph: "When the test has a defect, a
+false green included, fix that test and run it again;" became the brief's wording, "When the test has a defect, fix
+that test and run it again; a false green on code that already does what the test asks is kept as a pin, and no next
+test is picked;". The paragraph is reflowed from that line to its end, every line at most 99 columns; the lines
+before it, the step-1 lead-ins, the evasion anchors and every description are unchanged (descriptions 1507, 1073,
+1510).
+
+## Notes
+
+- IR-33: c12 and `shape` are `["how to structure", "arrange-act-assert", "the test being written"]`; the c12
+  rationale says why the third token is there. The six surfaces that carry the ask keep it on contiguous words. The
+  existing "replace the structure ask on every surface" control now prints the three tokens. The eval neighbour for
+  an existing-test restructure ask stays with the milestone round, as the review table records.
+- IR-35: `wordsPattern`, `editSurface`, `withoutWords`, `casesById` (with its `fail`) and the new `realGateContext`
+  live in `routing-gate/context-edits.ts`, which sits in the gate mutation row (`tools/routing-gate/*.ts`), so no
+  layout or mutation-row change was needed. 5b33e585 also drops the `export` keyword from `sourceSurface`, `driftOf`,
+  `ClassOwner`, `DanglingRef` and `ClassRoute`, the other half of code review IN-05.
+- IR-36: `realGateContext()` replaces the loaders in drift, exhaustive, floors (`seamContext`), mode-gates (two
+  copies) and check-rgr-routing tests. The other test files that call `readContext(repoRoot)` once inside a test were
+  not in the finding and are unchanged.
+- IR-37: `registryProblems(classes, omissions)` is exported from drift.ts beside `askClasses` and `omits`, and the
+  registry row reports its problems after "beck-seam lacks [...]", joined with "; ". `askClassDrift` takes the
+  omission lists as a second parameter that defaults to `omits`, so a test can hand it a broken list; `runGate`
+  calls it unchanged.
+- IR-38: `danglingFinding(id, route, surfaceId?)` puts the space in the template. The red and refactor narratives
+  share `narrativeOmits`; the tpp narrative keeps its own list (it also omits `no-tests`, in registry order). The
+  test file keeps its own expected string, now with the missing space.
+
+## Local checks on 5b33e585 (main checkout)
+
+- `npm.cmd --prefix .claude/skills/tddux-red-workspace run check`: exit 0, 861 pass, 0 fail; RGR-ROUTING GREEN (13
+  corpus cases), EVASIONS GREEN (39 CAUGHT, 0 OPEN, 7 CEILING, 0 unexplained; no entry changed verdict), RED-REFS,
+  variants, routing selfcheck and RED-SAMPLES GREEN.
+- tools/evals single files: port-cases, shipped-text, loop-text, leaf-read-text, shipped-contract, check-skills and
+  copies tests 267/267; `node tools/evals/check-skills.ts`: OK - 4 skills, 9 example lines, 6 grader definitions.
+- Scan of `git diff f2c8ec30..5b33e585` and its commit messages: no non-ASCII byte, and no email-shaped token other
+  than the approved public address. Author and committer on all seven commits are the approved public address.
+
+## CI (round 5)
+
+On 5b33e585 (the last code commit).
+
+| Run | Workflow | Event | Conclusion |
+|-----|----------|-------|------------|
+| 48931097810 | Workspace mutation | workflow_dispatch | success: 15/15 rows "Final mutation score of 100.00" |
+| 48931100867 | Evals mutation | workflow_dispatch (force) | success: 10/10 rows "Final mutation score of 100.00" |
+| 48931088976 | Evals check | push | success |
+| 48931095554 | Evals check | pull_request | success |
+
+One round. The first dispatch pair on 0df2b310 (48930927459, 48930929768) was cancelled by the push of 5b33e585,
+which also cancelled that push's own mutation runs; the runs above are the dispatches on 5b33e585
+(5b33e5853b3a16640396b05937872c10fcbb4a24).
 
 Break stays 100 in all three stryker.base.ts files. No local Stryker run, no `claude` or `claude -p` run, and no full
 tools/evals check.

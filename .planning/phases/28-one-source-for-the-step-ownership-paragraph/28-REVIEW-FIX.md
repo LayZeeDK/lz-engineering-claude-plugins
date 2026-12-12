@@ -10,6 +10,7 @@ findings_in_scope: 7
 fixed: 7
 skipped: 0
 status: all_fixed
+in05_fixed_in: a93b6aea, 5b33e585
 ---
 
 # Phase 28: Code Review Fix Report
@@ -120,14 +121,26 @@ no drift row sees; drift.test.ts runs that edit in memory and expects exactly th
 **Applied fix:** The registry test no longer parses the real seam (that check is the gate row now), so the
 shadowing local is removed rather than renamed.
 
-## Left open
+## Fixed later (instruction review round 5)
 
 ### IN-05: Exports used only inside their module, and test utilities in the gate module
 
-**File:** `.claude/skills/tddux-red-workspace/tools/routing-gate/drift.ts`, `context.ts`
-**Reason:** left open by the brief. Price: dropping the unused exports is small; moving `wordsPattern`,
-`editSurface`, `withoutWords` and `casesById` into a test-support module needs a workspace-layout row and a mutation
-row (or an exclusion) for the new file.
+Left open in iteration 1 by the brief; fixed with IR-35 in instruction review round 5 (28-INSTRUCTION-FIX.md,
+Round 5).
+
+**Files modified:** `.claude/skills/tddux-red-workspace/tools/routing-gate/context.ts`, `context.test.ts`, the new
+`context-edits.ts` and `context-edits.test.ts`, `drift.ts`, the five test files that imported the utilities, and
+`package.json` (`check` runs context-edits.test.ts)
+**Commits:** a93b6aea (move), 5b33e585 (exports)
+**Applied fix:** `wordsPattern`, `editSurface`, `withoutWords` and `casesById` moved from context.ts to the
+test-support module `routing-gate/context-edits.ts`, with their tests. The new file matches the gate mutation row's
+`tools/routing-gate/*.ts`, so it needed no new layout or mutation row, and its tests kill its mutants as they did in
+context.ts. `sourceSurface`, `driftOf`, `ClassOwner`, `DanglingRef` and `ClassRoute` lost their `export` keyword.
+**Test:** structure only, no behavior change: the moved tests pass from their new file (117/117 on the touched
+files), tsc clean, and the red workspace check exits 0 on 5b33e585. CI on 5b33e585: Workspace mutation 48931097810
+15/15 rows 100.00, Evals mutation (force) 48931100867 10/10 rows 100.00, Evals check 48931088976 (push) and
+48931095554 (pull_request) success.
+**Status:** fixed
 **Original issue:** `sourceSurface`, `ClassOwner`, `DanglingRef`, `ClassRoute` and `driftOf` are exported but only
 used in drift.ts; the removal-control utilities sit in the gate's context.ts.
 

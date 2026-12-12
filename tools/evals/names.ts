@@ -11,7 +11,7 @@ export const renamedSkills: Readonly<Record<string, string>> = {
 function respell(name: string, table: ReadonlyMap<string, string>): string {
   const tokens = new RegExp(`(?<=^|-)(?:${[...table.keys()].join('|')})(?=-|$)`, 'g');
 
-  return name.replaceAll(tokens, (token) => String(table.get(token)));
+  return name.replaceAll(tokens, (token) => table.get(token) ?? token);
 }
 
 const toCurrent = new Map(Object.entries(renamedSkills));

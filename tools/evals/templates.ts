@@ -98,8 +98,12 @@ function sha256(text: string | Buffer): string {
   return createHash('sha256').update(text).digest('hex');
 }
 
-export function templateDir(slimRoot: string, name: string, template: Recipe): string {
-  return `${slimRoot}/templates/${name}-${template.commit.slice(0, 12)}-${sha256(JSON.stringify(template)).slice(0, 8)}`;
+// The overlays' committed trees are part of the key, so changed overlay content builds a new folder and never replaces
+// one another run may be copying. A recipe without overlays keeps the folder name the recipe alone gave it.
+export function templateDir(slimRoot: string, name: string, template: Recipe, overlayTrees: readonly string[]): string {
+  const key = overlayTrees.length === 0 ? template : { template, overlayTrees };
+
+  return `${slimRoot}/templates/${name}-${template.commit.slice(0, 12)}-${sha256(JSON.stringify(key)).slice(0, 8)}`;
 }
 
 // Inside .git, so a copy carries it without git status or the session seeing an untracked file.
@@ -266,8 +270,6 @@ function proveRed(dir: string, template: Recipe, toolchain: Toolchain): void {
   }
 }
 
-// The overlays' committed trees are part of the key, so a folder built from older overlay content is rebuilt; a marker
-// without them is a template with no overlay.
 // The whole vitest suite passes apart from the red spec: every failed file is the red spec.
 function proveGreen(dir: string, name: string, template: Recipe, toolchain: Toolchain): void {
   if (template.green !== true) {
@@ -299,7 +301,8 @@ function proveGreen(dir: string, name: string, template: Recipe, toolchain: Tool
   }
 }
 
-// The template marker; the recipe stays as written, so it is compared as JSON text.
+// The template marker; the recipe stays as written, so it is compared as JSON text. A marker without overlay trees is
+// a template with no overlay.
 export const templateMarkerSchema = z.object({ recipe: z.unknown(), overlayTrees: z.unknown().optional() });
 
 function sameRecipe(dir: string, template: Recipe, overlayTrees: readonly string[]): boolean {
@@ -314,8 +317,8 @@ function sameRecipe(dir: string, template: Recipe, overlayTrees: readonly string
 }
 
 // Builds the template once in <dir>.tmp-<pid> and renames it into place, so a template folder exists only when
-// complete; a folder already built from the same recipe and overlay trees is reused as it is. The folder name hashes
-// only the recipe, so a changed overlay rebuilds the folder in place.
+// complete and is never replaced; a folder already built from the same recipe and overlay trees is reused as it is,
+// including one another process renamed into place during this build.
 export function buildTemplate(
   repo: string,
   slimRoot: string,
@@ -339,7 +342,7 @@ export function buildTemplate(
 
     return tree.stdout.trim();
   });
-  const dir = templateDir(slimRoot, name, template);
+  const dir = templateDir(slimRoot, name, template, overlayTrees);
 
   if (sameRecipe(dir, template, overlayTrees)) {
     return dir;
@@ -422,8 +425,16 @@ export function buildTemplate(
     git(tmp, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', `template ${name}`]);
     const tree = git(tmp, ['rev-parse', 'HEAD^{tree}']);
     writeFileSync(markerOf(tmp), `${JSON.stringify({ name, recipe: template, overlayTrees, tree }, null, 2)}\n`);
-    rmSync(dir, { recursive: true, force: true });
-    renameSync(tmp, dir);
+
+    try {
+      renameSync(tmp, dir);
+    } catch (error) {
+      if (!sameRecipe(dir, template, overlayTrees)) {
+        throw error;
+      }
+
+      rmSync(tmp, { recursive: true });
+    }
   } catch (error) {
     // A crashed build can keep the folder undeletable for a while (EPERM on Windows); its error still comes first. The
     // folder was made before the try, so it exists here.

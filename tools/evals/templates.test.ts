@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test, type TestContext } from 'node:test';
@@ -198,7 +198,7 @@ test('buildTemplate builds a committed copy of the kata with its toolchain, and 
   const dir = buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain(calls));
   const plain = readTemplates(f.repo).get('plain');
   assert.ok(plain !== undefined);
-  assert.equal(dir, templateDir(f.slimRoot, 'plain', plain));
+  assert.equal(dir, templateDir(f.slimRoot, 'plain', plain, []));
   assert.match(dir, new RegExp(`/templates/plain-${f.commit.slice(0, 12)}-[0-9a-f]{8}$`));
   assert.equal(readFileSync(`${dir}/package-lock.json`, 'utf8'), lockText);
   assert.ok(existsSync(`${dir}/node_modules/vitest/package.json`));
@@ -282,19 +282,43 @@ test('a recipe overlay may be a list of folders, copied in order before the arm,
   assert.equal(git(dir, ['status', '--porcelain']), '');
 });
 
-test('a template is rebuilt under the same folder name when a committed overlay changes, and reused while it does not', () => {
+test('a changed committed overlay builds a new template folder and leaves the old one as it was', () => {
   const f = fixture('overlay-changed', (commit) => ({ overlaid: recipe(commit, { overlay: 'overlays/o' }) }));
   put(`${f.repo}/evals/tddux-apply/overlays/o/test/o.txt`, 'one\n');
   commitAll(f.repo);
   const calls: Calls = { installs: 0, vitest: [] };
-  const dir = buildTemplate(f.repo, f.slimRoot, f.clones, 'overlaid', fakeToolchain(calls));
-  assert.equal(git(dir, ['show', 'HEAD:test/o.txt']), 'one');
+  const first = buildTemplate(f.repo, f.slimRoot, f.clones, 'overlaid', fakeToolchain(calls));
+  assert.equal(git(first, ['show', 'HEAD:test/o.txt']), 'one');
 
   put(`${f.repo}/evals/tddux-apply/overlays/o/test/o.txt`, 'two\n');
   commitAll(f.repo);
-  assert.equal(buildTemplate(f.repo, f.slimRoot, f.clones, 'overlaid', fakeToolchain(calls)), dir);
-  assert.equal(git(dir, ['show', 'HEAD:test/o.txt']), 'two');
-  assert.equal(buildTemplate(f.repo, f.slimRoot, f.clones, 'overlaid', fakeToolchain(calls)), dir);
+  const second = buildTemplate(f.repo, f.slimRoot, f.clones, 'overlaid', fakeToolchain(calls));
+  assert.notEqual(second, first);
+  assert.match(second, new RegExp(`/templates/overlaid-${f.commit.slice(0, 12)}-[0-9a-f]{8}$`));
+  assert.deepEqual([git(first, ['show', 'HEAD:test/o.txt']), git(second, ['show', 'HEAD:test/o.txt'])], ['one', 'two']);
+  assert.equal(buildTemplate(f.repo, f.slimRoot, f.clones, 'overlaid', fakeToolchain(calls)), second);
+  assert.equal(calls.installs, 2);
+});
+
+test('a build that finds the same recipe renamed into place first keeps that copy and drops its own', () => {
+  const f = fixture('race-same', (commit) => ({ plain: recipe(commit) }));
+  const calls: Calls = { installs: 0, vitest: [] };
+  const dir = buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain(calls));
+  const built = `${f.slimRoot}/other-process`;
+  writeFileSync(`${dir}/first.txt`, 'first\n');
+  renameSync(dir, built);
+  // Another process renames its finished copy into place while this build installs.
+  const raced: Toolchain = {
+    ...fakeToolchain(calls),
+    install: (at) => {
+      fakeToolchain(calls).install(at);
+      renameSync(built, dir);
+    },
+  };
+
+  assert.equal(buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', raced), dir);
+  assert.equal(readFileSync(`${dir}/first.txt`, 'utf8'), 'first\n');
+  assert.deepEqual(readdirSync(`${f.slimRoot}/templates`), [dir.split('/').at(-1)]);
   assert.equal(calls.installs, 2);
 });
 
@@ -503,7 +527,7 @@ test('the committed templates.json pins six GildedRose recipes with clone-relati
     gildedRose.map((name) => Object.keys(kata(name) ?? {})),
     Array.from({ length: 3 }, () => ['clone', 'commit', 'subdir', 'lockfile', 'arm', 'overlay', 'red']),
   );
-  assert.match(templateDir('S:', 'gilded-rose-ts-armed', kata('gilded-rose-ts-armed') ?? assert.fail()), /gilded-rose-ts-armed-3e0085bfd0da-f724b921$/);
+  assert.match(templateDir('S:', 'gilded-rose-ts-armed', kata('gilded-rose-ts-armed') ?? assert.fail(), []), /gilded-rose-ts-armed-3e0085bfd0da-f724b921$/);
   const srvxLock = readFileSync(`${repo}/evals/tddux-apply/lockfiles/srvx/package-lock.json`);
   assert.deepEqual(kata('srvx'), {
     clone: 'h3js/srvx',
@@ -717,7 +741,7 @@ test('proving green reports a suite run that wrote no report, and lists every fa
   });
 });
 
-test('a built template is rebuilt when its marker records another recipe, and reused when the marker has no overlay trees', () => {
+test('a built template is reused when its marker has no overlay trees, and never replaced when it records another recipe', () => {
   const f = fixture('marker', (commit) => ({ plain: recipe(commit) }));
   const calls: Calls = { installs: 0, vitest: [] };
   const dir = buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain(calls));
@@ -728,9 +752,11 @@ test('a built template is rebuilt when its marker records another recipe, and re
   buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain(calls));
   assert.equal(calls.installs, 1);
 
-  writeFileSync(marker, JSON.stringify({ ...written, recipe: { ...parseValue(written.recipe, recipeSchema, marker), red: { spec: 'x' } } }));
-  buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain(calls));
-  assert.equal(calls.installs, 2);
+  const other = JSON.stringify({ ...written, recipe: { ...parseValue(written.recipe, recipeSchema, marker), red: { spec: 'x' } } });
+  writeFileSync(marker, other);
+  assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain(calls)), /rename/);
+  assert.deepEqual([calls.installs, readFileSync(marker, 'utf8')], [2, other]);
+  assert.deepEqual(readdirSync(`${f.slimRoot}/templates`), [dir.split('/').at(-1)]);
 });
 
 test('buildTemplate refuses a lockfile outside the subfolder, names the clone lockfile it hashed, and clears a stale build folder', () => {
@@ -753,7 +779,7 @@ test('buildTemplate refuses a lockfile outside the subfolder, names the clone lo
   assert.equal(calls.installs, 0);
 
   const plain = readTemplates(f.repo).get('plain') ?? assert.fail();
-  const stale = `${templateDir(f.slimRoot, 'plain', plain)}.tmp-${String(process.pid)}`;
+  const stale = `${templateDir(f.slimRoot, 'plain', plain, [])}.tmp-${String(process.pid)}`;
   put(`${stale}/junk/left.txt`, 'from a crashed build\n');
   const dir = buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain(calls));
   assert.deepEqual([existsSync(stale), existsSync(`${dir}/junk`)], [false, false]);

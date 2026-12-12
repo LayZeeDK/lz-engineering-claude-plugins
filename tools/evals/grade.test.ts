@@ -178,7 +178,7 @@ const regexDef: GraderDef = {
   target: 'last_message',
 };
 
-test('a grader definition with no pattern or no tool, as a check-cases fixture may give, reads them as empty', () => {
+test('a grader definition built with no pattern or no tool reads them as empty', () => {
   const verdict = (def: GraderDef, evidence: Parameters<typeof gradeRun>[1]): boolean | undefined => gradeRun([def], evidence)[0]?.passed;
 
   assert.equal(verdict(regexDef, { calls: [], lastMessage: 'anything' }), true);

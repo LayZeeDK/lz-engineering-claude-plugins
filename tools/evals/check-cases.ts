@@ -7,7 +7,7 @@
 //   node tools/evals/check-cases.ts      prints one line per problem and exits 1, or the OK line and exits 0
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { evalRepo, listSuites, readCaseYaml, readFrontmatter, readSuite, type Suite } from './cases.ts';
-import { gradeRun, readGraders, type Evidence, type GraderDef } from './grade.ts';
+import { gradeRun, graderFieldsSchema, readGraders, type Evidence, type GraderDef } from './grade.ts';
 import { z } from 'zod';
 import { errorMessage, exactObject, parseJson, readJson } from './guards.ts';
 import { isMain } from './is-main.ts';
@@ -251,22 +251,8 @@ function checkTwins(repo: string, suites: readonly Suite[], cases: readonly Lint
   }
 }
 
-const wrongType = { error: 'has the wrong type' };
-const text = z.string(wrongType).nullable();
-const whole = z.int(wrongType).min(0, wrongType);
-
-// A fixture's grader is a GraderDef without its name; fields left out take readGrader's defaults.
-const fixtureGraderSchema = exactObject({
-  type: z.enum(['regex', 'tool_used'], wrongType),
-  pattern: text.default(null),
-  flags: z.string(wrongType).default(''),
-  tool: text.default(null),
-  inputMatch: text.default(null),
-  min: whole.default(1),
-  max: whole.nullable().default(null),
-  arm: text.default(null),
-  target: z.enum(['last_message', 'trace'], wrongType).default('last_message'),
-}).transform((grader): GraderDef => ({
+// A fixture's grader is a GraderDef without its name, read by readGrader's own schema.
+const fixtureGraderSchema = graderFieldsSchema.transform((grader): GraderDef => ({
   // Stryker disable next-line StringLiteral: graderKey leaves the name out, and checkFixtures reads only passed from the verdict that carries it
   name: 'fixture',
   ...grader,

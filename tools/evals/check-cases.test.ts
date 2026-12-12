@@ -525,6 +525,8 @@ test('each fixture is read with every grader field, and each way one can be wron
   fixture(`${dir}/e-unknown-one.json`, { type: 'regex', pattern: 'x', weight: 1 }, none, none);
   fixture(`${dir}/f-pattern-number.json`, { type: 'regex', pattern: 3 }, none, none);
   fixture(`${dir}/g-null-pattern.json`, { type: 'regex' }, said('x'), said('y'));
+  fixture(`${dir}/g-null-tool.json`, { type: 'tool_used' }, none, none);
+  fixture(`${dir}/g-min-above-max.json`, { type: 'tool_used', tool: 'Write', min: 2, max: 1 }, none, none);
   fixture(`${dir}/h-trace-default.json`, { type: 'regex', pattern: '^$', target: 'trace' }, none, { ...none, trace: 'x' });
   fixture(`${dir}/i-shape.json`, { type: 'regex', pattern: 'x' }, { toolCalls: [] }, none);
   fixture(`${dir}/j-no-name.json`, { type: 'tool_used', tool: 'Write' }, writeCall('a.ts'), { toolCalls: [{ input: {} }], lastMessage: '' });
@@ -535,13 +537,15 @@ test('each fixture is read with every grader field, and each way one can be wron
 
   assert.deepEqual(lintCases(repo), {
     problems: [
-      at('c-negative', 'grader.min has the wrong type'),
+      at('c-negative', 'grader.min must be a whole number of at least 0'),
       at('d-array', 'must be a JSON object'),
       at('d-not-object', 'grader must be a JSON object'),
       at('e-unknown-one', 'grader unknown keys weight'),
       at('e-unknown', 'grader unknown keys weight, x'),
-      at('f-pattern-number', 'grader.pattern has the wrong type'),
-      at('g-null-pattern', 'the fail evidence passes the grader'),
+      at('f-pattern-number', 'grader.pattern must be a string'),
+      at('g-min-above-max', 'grader.min 2 is above max 1, so no run can pass'),
+      at('g-null-pattern', 'grader.pattern is required for a regex grader'),
+      at('g-null-tool', 'grader.tool is required for a tool_used grader'),
       at('i-shape', 'pass.lastMessage Invalid input: expected string, received undefined'),
       at('j-no-name', 'fail.toolCalls.0.name Invalid input: expected string, received undefined'),
       at('k-bad-pattern', 'Invalid regular expression: /(/: Unterminated group'),
@@ -550,7 +554,7 @@ test('each fixture is read with every grader field, and each way one can be wron
     suites: 3,
     cases: 3,
     graders: 2,
-    fixtures: 16,
+    fixtures: 18,
   });
 });
 

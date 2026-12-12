@@ -5,7 +5,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { readFrontmatter } from './cases.ts';
-import { errorMessage, jsonLines, readJson } from './guards.ts';
+import { z } from 'zod';
+import { errorMessage, exactObject, jsonLines, parseValue, readJson } from './guards.ts';
 import { resultArmsSchema, resultPath, verdictListSchema, type GraderVerdict, type PlannedRun } from './run-set.ts';
 import { caseTarget, git } from './stage.ts';
 import { outFiles, resultFacts, slimOutputSchema, toolCalls, traceLineSchema, traceResult, type ToolCall } from './trace.ts';
@@ -39,6 +40,37 @@ export function readGrader(file: string): GraderDef {
   return parseGrader(file, readFileSync(file, 'utf8'));
 }
 
+const mustBeText = { error: 'must be a string' };
+const text = z.string(mustBeText).nullable();
+const wholeNumber = { error: 'must be a whole number of at least 0' };
+const whole = z.int(wholeNumber).min(0, wholeNumber);
+
+// A grader definition without its name, as readGrader and the check-cases fixtures read it: field types, the defaults
+// of fields left out, and the rules without which no run could pass or fail it.
+export const graderFieldsSchema = exactObject({
+  type: z.enum(['regex', 'tool_used'], { error: (issue) => `${String(issue.input)} is not one the harness models (regex, tool_used)` }),
+  pattern: text.default(null),
+  flags: z.string(mustBeText).default(''),
+  tool: text.default(null),
+  inputMatch: text.default(null),
+  min: whole.default(1),
+  max: whole.nullable().default(null),
+  arm: text.default(null),
+  target: z.enum(['last_message', 'trace'], { error: (issue) => `${String(issue.input)} is not one the harness models (last_message, trace)` }).default('last_message'),
+}).superRefine((fields, ctx) => {
+  if (fields.type === 'regex' && fields.pattern === null) {
+    ctx.addIssue({ code: 'custom', path: ['pattern'], message: 'is required for a regex grader' });
+  }
+
+  if (fields.type === 'tool_used' && fields.tool === null) {
+    ctx.addIssue({ code: 'custom', path: ['tool'], message: 'is required for a tool_used grader' });
+  }
+
+  if (fields.max !== null && fields.min > fields.max) {
+    ctx.addIssue({ code: 'custom', path: ['min'], message: `${String(fields.min)} is above max ${String(fields.max)}, so no run can pass` });
+  }
+});
+
 function parseGrader(file: string, source: string): GraderDef {
   const fail = (what: string): Error => new Error(`${file}: ${what}`);
   const { data } = readFrontmatter(source);
@@ -54,54 +86,8 @@ function parseGrader(file: string, source: string): GraderDef {
     throw fail(`unknown grader keys ${unknown.join(', ')}`);
   }
 
-  const text = (key: string): string | null => {
-    const value = data[key];
-
-    if (value !== undefined && typeof value !== 'string') {
-      throw fail(`${key} must be a string`);
-    }
-
-    return value ?? null;
-  };
-  const count = (key: string): number | null => {
-    const value = data[key];
-
-    if (value !== undefined && (typeof value !== 'number' || value < 0)) {
-      throw fail(`${key} must be a whole number of at least 0`);
-    }
-
-    return value ?? null;
-  };
-  const target = text('target') ?? 'last_message';
-
-  if (target !== 'last_message' && target !== 'trace') {
-    throw fail(`target ${target} is not one the harness models (last_message, trace)`);
-  }
-
-  const def: GraderDef = {
-    name: basename(file, '.md'),
-    type,
-    pattern: text('pattern'),
-    flags: text('flags') ?? '',
-    tool: text('tool'),
-    inputMatch: text('input_match'),
-    min: count('min') ?? 1,
-    max: count('max'),
-    arm: text('arm'),
-    target,
-  };
-
-  if (type === 'regex' && def.pattern === null) {
-    throw fail('a regex grader needs a pattern');
-  }
-
-  if (type === 'tool_used' && def.tool === null) {
-    throw fail('a tool_used grader needs a tool');
-  }
-
-  if (def.max !== null && def.min > def.max) {
-    throw fail(`min ${String(def.min)} is above max ${String(def.max)}, so no run can pass`);
-  }
+  const { input_match: inputMatch, ...fields } = data;
+  const def: GraderDef = { name: basename(file, '.md'), ...parseValue({ ...fields, inputMatch }, graderFieldsSchema, file) };
 
   // Compiled here, before any session is paid for, so a bad pattern never fails a finished run. An absent pattern
   // compiles as /null/, which is as valid as no pattern.

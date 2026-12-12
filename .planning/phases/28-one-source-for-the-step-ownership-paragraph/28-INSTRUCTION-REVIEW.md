@@ -92,6 +92,7 @@ Both found nothing above Low/minor. Raw reports: scratchpad p28-thermos-bug-fina
 | IR-49 | round 7 skill 4, 5 | No-shell-tool case; the no-next-test exception covers only the right-reason verdict | Recorded for the milestone round |
 | IR-50 | round 8 thermos quality 1, 2 | The cannot-clear ending was missing from the no-line rules; "false green" no longer named in the defect list | Fixed by Claude: the ending is a stopped step; "(a false green)" |
 | IR-51 | round 8 thermos quality 3 | "pick no next test" stated twice | Not fixed: cosmetic, both copies agree |
+| IR-52 | round 9 (skill reviewer and thermos bug on 2c4388a0) | Nothing above minor/low. Open wording points: report sentence before the stop sentence; the stop ending lacks "one sentence"; a question about several tests stops the whole step; false green labelled two ways; edits made before a stop go unmentioned; the stop list does not point to the new trigger | Recorded for the milestone review round (with IR-24, IR-29, IR-30, IR-44, IR-49), so one edit and one review cover them |
 | IR-38 | quality C1-C8, bug cosmetic | Template trailing space, `in` discriminant, repeated literals, drift.ts:2 "a paraphrase passes" overstates | Fix C1, C3 and the comment; rest cosmetic, not fixed |
 
 ## Recorded, not fixed in this phase

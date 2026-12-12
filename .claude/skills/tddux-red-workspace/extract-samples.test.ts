@@ -5,16 +5,34 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 
+import { extractSamples } from './extract-samples.ts';
+
+const repo = join(import.meta.dirname, '..', '..', '..');
+const skillDir = join('plugins', 'tddux', 'skills', 'tddux-red');
+
 interface Run {
   readonly code: number | null;
   readonly out: string;
   readonly samples: string;
 }
 
+// A repository root holding the tddux-red SKILL.md, its references folder and the given Markdown files, each path
+// relative to the skill folder.
+function skillRoot(parent: string, docs: Readonly<Record<string, string>>): string {
+  mkdirSync(join(parent, skillDir, 'references'), { recursive: true });
+  Object.entries({ 'SKILL.md': '# Skill\n', ...docs }).forEach(([rel, text]) => {
+    const file = join(parent, skillDir, rel);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, text);
+  });
+
+  return parent;
+}
+
 // The script climbs three folders to the repository root, so the copy sits at the workspace depth of a temp tree,
-// beside the real tsconfig.json and a junction to the workspace's node_modules (the compiler the script starts), with
-// a tddux-red skill folder holding the given Markdown files. setup runs on the workspace copy before the script. The
-// junction is unlinked before the temp tree is removed, so the removal never reaches the real node_modules.
+// beside the real tsconfig.json, is-main.ts and a junction to the workspace's node_modules (the compiler the script
+// starts), with a tddux-red skill folder holding the given Markdown files. setup runs on the workspace copy before the
+// script. The junction is unlinked before the temp tree is removed, so the removal never reaches the real node_modules.
 function runCopy(t: TestContext, docs: Readonly<Record<string, string>>, setup: (workspace: string) => void = () => {}): Run {
   const root = mkdtempSync(join(tmpdir(), 'extract-samples-'));
   const workspace = join(root, '.claude', 'skills', 'tddux-red-workspace');
@@ -30,11 +48,8 @@ function runCopy(t: TestContext, docs: Readonly<Record<string, string>>, setup: 
   symlinkSync(join(import.meta.dirname, 'node_modules'), modules, 'junction');
   cpSync(join(import.meta.dirname, 'extract-samples.ts'), join(workspace, 'extract-samples.ts'));
   cpSync(join(import.meta.dirname, 'tsconfig.json'), join(workspace, 'tsconfig.json'));
-  Object.entries({ 'SKILL.md': '# Skill\n', ...docs }).forEach(([rel, text]) => {
-    const file = join(root, 'plugins', 'tddux', 'skills', 'tddux-red', rel);
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, text);
-  });
+  cpSync(join(repo, 'tools', 'evals', 'is-main.ts'), join(root, 'tools', 'evals', 'is-main.ts'));
+  skillRoot(root, docs);
   setup(workspace);
   const result = spawnSync(process.execPath, [join(workspace, 'extract-samples.ts')], { encoding: 'utf8', env: { ...process.env } });
 
@@ -191,11 +206,49 @@ test('an ignore fence is counted as skipped, not compiled', (t) => {
 });
 // shared tests: end
 
-test('Markdown outside the walked folders is not read, and a missing walked folder is empty', (t) => {
+test('Markdown outside the walked folders is not read', (t) => {
   const result = runCopy(t, { 'notes/b.md': broken });
 
   assert.equal(result.code, 0, result.out);
   assert.ok(result.out.endsWith(baselineLine), result.out);
+});
+
+test('a missing references folder fails and names it', (t) => {
+  const result = runCopy(t, {}, (workspace) => {
+    rmSync(join(workspace, '..', '..', '..', skillDir, 'references'), { recursive: true });
+  });
+
+  assert.equal(result.code, 1, result.out);
+  assert.ok(result.out.endsWith(`SUMMARY: ${label} RED -- missing references folder ${join(skillDir, 'references')}\n`), result.out);
+});
+
+test('extractSamples numbers the samples of each file, counts ignore fences and reports every problem', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'extract-samples-core-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  skillRoot(root, {
+    'SKILL.md': '```ts\n// sum-of.ts -- the module\nexport const sum = 0;\n```\n',
+    'references/a.md': `\`\`\`js\nx\n\`\`\`\n\`\`\`ts IGNORE\nx\n\`\`\`\n${clean}\`\`\`tsx\nexport const two = 2;\n\`\`\`\n`,
+    'references/README.md': clean,
+    'references/sub/a.md': '```ts\nconst three = 3;\n```\n',
+    'references/c.md': '```ts\nopen\n',
+  });
+
+  const result = extractSamples(root);
+
+  assert.deepEqual(
+    [...result.samples].sort((left, right) => left.name.localeCompare(right.name)),
+    [
+      { name: 'a-1.ts', code: 'export const one: number = 1;' },
+      { name: 'a-1.ts', code: 'const three = 3;\n\nexport {};\n' },
+      { name: 'a-2.tsx', code: 'export const two = 2;' },
+      { name: 'SKILL/sum-of.ts', code: '// sum-of.ts -- the module\nexport const sum = 0;' },
+    ],
+  );
+  assert.equal(result.skipped, 1);
+  assert.deepEqual(
+    [...result.problems].sort(),
+    [`two fences in ${join(skillDir, 'references', 'sub', 'a.md')} declare a-1.ts`, `unterminated code fence in ${join(skillDir, 'references', 'c.md')}`].sort(),
+  );
 });
 
 test('two fences declaring the same file name fail and name it', (t) => {

@@ -30,7 +30,7 @@ const red = 'plugins/tddux/skills/tddux-red/SKILL.md';
 const refactor = 'plugins/tddux/skills/tddux-refactor/SKILL.md';
 const laws = 'plugins/tddux/skills/tddux-red/references/three-laws-and-test-selection.md';
 const registry = '[cls-05] ask-class registry -- beck-seam carries every registered class';
-const narrativeOmits ='pins, clean-up, tidy-test-file, dedupe, just-finished, test-itself, stance, shape, right-reason';
+const narrativeOmits = 'pins, clean-up, tidy-test-file, dedupe, just-finished, test-itself, stance, shape, right-reason';
 
 test('the real tree prints one passing ask-class drift row per guarded copy', () => {
   assert.deepEqual(lines(realGateContext()), [

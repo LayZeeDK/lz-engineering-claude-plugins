@@ -1,6 +1,6 @@
 // Ask-class drift: every restatement of the router names the ask classes the seam in red-green-refactor.md names,
-// minus the ones it declares it leaves out. Routing facts are compared, never bytes, so a paraphrase passes and a
-// dropped or added ask does not. Repository-only; nothing here ships with the plugin.
+// minus the ones it declares it leaves out. Routing facts are compared, never bytes: the words around an ask may
+// change, its tokens may not, and a dropped or added ask fails. Repository-only; nothing here ships with the plugin.
 import type { RoutingBranch } from "../lib/routing/branches.ts";
 import { covers } from "../lib/routing/case-routing.ts";
 import { destinationsIn } from "../lib/routing/destinations.ts";
@@ -40,14 +40,16 @@ export const askClasses: readonly AskClass[] = [
 
 export const sourceSurface = "beck-seam";
 
+const narrativeOmits = ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself", "stance", "shape", "right-reason"];
+
 // The classes each copy leaves out of its restatement, measured on the shipped text. A Map, so a surface id that is
 // an Object.prototype key cannot read a prototype member as its list.
 export const omits: ReadonlyMap<string, readonly string[]> = new Map<string, readonly string[]>([
   ["red-step1", []],
   ["tpp-step1", []],
   ["refactor-step1", []],
-  ["red-narrative", ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself", "stance", "shape", "right-reason"]],
-  ["refactor-narrative", ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself", "stance", "shape", "right-reason"]],
+  ["red-narrative", narrativeOmits],
+  ["refactor-narrative", narrativeOmits],
   ["tpp-narrative", ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "no-tests", "test-itself", "stance", "shape", "right-reason"]],
   ["laws-classify", ["test-file-code", "no-tests"]],
 ]);
@@ -122,8 +124,10 @@ export function classMap(branches: readonly OwnerBranch[]): ReadonlyMap<string, 
   );
 }
 
-const danglingFinding = (id: string, where: string, route: ClassRoute | undefined): string[] =>
-  isDangling(route) ? [`DANGLING ${id} (${where}#${route.branchId} says is (${route.dangling}), and no branch 1${route.dangling} exists)`] : [];
+const danglingFinding = (id: string, route: ClassRoute | undefined, surfaceId?: string): string[] =>
+  isDangling(route)
+    ? [`DANGLING ${id} (${surfaceId === undefined ? "" : `${surfaceId} `}#${route.branchId} says is (${route.dangling}), and no branch 1${route.dangling} exists)`]
+    : [];
 
 // DANGLING: the sentence holding the class points at a lettered branch its surface lacks, so it has no owner to
 // compare. MISSING: the seam has the class and the copy neither has nor omits it. EXTRA: the copy has a class the
@@ -135,7 +139,7 @@ export function driftOf(source: ReadonlyMap<string, ClassRoute>, copy: ReadonlyM
     const left = omitted.includes(id);
 
     if (isDangling(inSource) || isDangling(inCopy)) {
-      return [...danglingFinding(id, `${sourceSurface} `, inSource), ...danglingFinding(id, "", inCopy)];
+      return [...danglingFinding(id, inSource, sourceSurface), ...danglingFinding(id, inCopy)];
     }
 
     if (inCopy === undefined) {

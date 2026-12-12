@@ -47,23 +47,20 @@ export function trackedFiles(repoRoot: string): Set<string> {
 // such as a 120000 symlink or a 160000 gitlink), in listing order. Each record is `<mode> <object> <stage>TAB<path>`.
 // Throws on a non-empty record of any other shape or with an empty path.
 export function nonFileEntries(listing: string): NonFileEntry[] {
-  const entries: NonFileEntry[] = [];
+  return listing
+    .split("\0")
+    .filter((entry) => entry !== "")
+    .flatMap((record) => {
+      const tab = record.indexOf("\t");
+      const mode = tab === -1 ? undefined : /^([0-7]{6}) [0-9a-f]+ [0-9]$/.exec(record.slice(0, tab))?.[1];
+      const entryPath = record.slice(tab + 1);
 
-  for (const record of listing.split("\0").filter((entry) => entry !== "")) {
-    const tab = record.indexOf("\t");
-    const mode = tab === -1 ? undefined : /^([0-7]{6}) [0-9a-f]+ [0-9]$/.exec(record.slice(0, tab))?.[1];
-    const entryPath = record.slice(tab + 1);
+      if (mode === undefined || entryPath === "") {
+        throw new Error(`malformed git ls-files -s record: ${record}`);
+      }
 
-    if (mode === undefined || entryPath === "") {
-      throw new Error(`malformed git ls-files -s record: ${record}`);
-    }
-
-    if (mode !== "100644" && mode !== "100755") {
-      entries.push({ mode, path: entryPath });
-    }
-  }
-
-  return entries;
+      return mode === "100644" || mode === "100755" ? [] : [{ mode, path: entryPath }];
+    });
 }
 
 // The git-tracked entries under plugins/ that are not regular files. Reads the index, so a staged entry counts.
@@ -101,17 +98,21 @@ export function packageLinkProblems(
   // Backslashes count as separators here so that a `..\` escape is still caught as one.
   const sourceDir = path.posix.dirname(sourceRel);
   let depth = sourceDir.split("/").length - 2;
+  const escapes = filePart
+    .replaceAll("\\", "/")
+    .split("/")
+    .some((segment) => {
+      if (segment === "..") {
+        depth--;
+      } else if (segment !== "" && segment !== ".") {
+        depth++;
+      }
 
-  for (const segment of filePart.replaceAll("\\", "/").split("/")) {
-    if (segment === "..") {
-      depth--;
-    } else if (segment !== "" && segment !== ".") {
-      depth++;
-    }
+      return depth < 0;
+    });
 
-    if (depth < 0) {
-      return [leavesPackage];
-    }
+  if (escapes) {
+    return [leavesPackage];
   }
 
   if (filePart.includes("\\")) {
@@ -123,23 +124,26 @@ export function packageLinkProblems(
   const segments = filePart.split("/").filter((segment) => segment !== "");
   const resolved = sourceDir.split("/");
 
-  for (const [index, segment] of segments.entries()) {
+  const breaks = segments.some((segment, index) => {
     if (segment === ".") {
-      continue;
+      return false;
     }
 
     if (segment === "..") {
       resolved.pop();
-      continue;
+
+      return false;
     }
 
     resolved.push(segment);
 
     // POSIX resolves every segment before the last against a real directory, so a file or a missing directory there
     // breaks the path even when a later `..` would cancel it lexically.
-    if (index < segments.length - 1 && !isTrackedDir(resolved.join("/"))) {
-      return [dead];
-    }
+    return index < segments.length - 1 && !isTrackedDir(resolved.join("/"));
+  });
+
+  if (breaks) {
+    return [dead];
   }
 
   const resolvedPath = resolved.join("/");
@@ -166,36 +170,40 @@ export function packageLinkGate(tracked: ReadonlySet<string>, readText: (rel: st
   const hits: string[] = [];
   let resolved = 0;
 
-  for (const rel of [...tracked].filter((file) => markdownRe.test(file)).sort()) {
-    // The package boundary is plugins/<plugin>/, so a file above it has no package to resolve against.
-    if (rel.split("/").length < 3) {
-      hits.push(`${rel}: ${notInAPlugin}`);
-      continue;
-    }
+  [...tracked]
+    .filter((file) => markdownRe.test(file))
+    .sort()
+    .forEach((rel) => {
+      // The package boundary is plugins/<plugin>/, so a file above it has no package to resolve against.
+      if (rel.split("/").length < 3) {
+        hits.push(`${rel}: ${notInAPlugin}`);
 
-    let text: string;
-
-    try {
-      text = readText(rel);
-    } catch (error) {
-      hits.push(`${rel}: UNREADABLE (${errorReason(error)})`);
-      continue;
-    }
-
-    for (const { line, form } of findUnsupportedLinkForms(text)) {
-      hits.push(`${rel}:${String(line)} -> unsupported link form (${form}), not checked`);
-    }
-
-    for (const target of findLinkTargets(text)) {
-      if (target.kind !== "anchor" && target.kind !== "scheme") {
-        resolved++;
+        return;
       }
 
-      for (const problem of packageLinkProblems(target, rel, tracked)) {
-        hits.push(`${rel}:${String(target.line)} -> ${target.raw} ${problem}`);
+      let text: string;
+
+      try {
+        text = readText(rel);
+      } catch (error) {
+        hits.push(`${rel}: UNREADABLE (${errorReason(error)})`);
+
+        return;
       }
-    }
-  }
+
+      findUnsupportedLinkForms(text).forEach(({ line, form }) => {
+        hits.push(`${rel}:${String(line)} -> unsupported link form (${form}), not checked`);
+      });
+      findLinkTargets(text).forEach((target) => {
+        if (target.kind !== "anchor" && target.kind !== "scheme") {
+          resolved++;
+        }
+
+        packageLinkProblems(target, rel, tracked).forEach((problem) => {
+          hits.push(`${rel}:${String(target.line)} -> ${target.raw} ${problem}`);
+        });
+      });
+    });
 
   return { hits, resolved };
 }

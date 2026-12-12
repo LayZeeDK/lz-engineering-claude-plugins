@@ -52,9 +52,9 @@ export function treeStamp(dir: string): string {
 export function variantAdditions(sourceText: string, variantText: string): string[] {
   const left = new Map<string, number>();
 
-  for (const line of sourceText.split(/\r?\n/)) {
+  sourceText.split(/\r?\n/).forEach((line) => {
     left.set(line, (left.get(line) ?? 0) + 1);
-  }
+  });
 
   return variantText.split(/\r?\n/).filter((line) => {
     const copies = left.get(line) ?? 0;
@@ -133,39 +133,40 @@ export function checkVariants(layout: VariantLayout): VariantReport {
     );
   }
 
-  for (const variant of layout.variants) {
+  layout.variants.forEach((variant) => {
     if (recorded !== undefined && existsSync(variant.root) && recorded.trees[variant.id] !== treeStamp(variant.root)) {
       problems.push(`${variant.id}: the tree at ${variant.root} changed since the build; rebuild: node tools/check-variants.ts build`);
     }
 
-    for (const rel of layout.skillRels) {
+    layout.skillRels.forEach((rel) => {
       const variantFile = join(variant.root, rel);
 
       if (!existsSync(variantFile)) {
         problems.push(missingFrom(variant, rel));
-        continue;
+
+        return;
       }
 
       const added = variantAdditions(readFileSync(join(layout.sourceDir, rel), 'utf8'), readFileSync(variantFile, 'utf8'));
 
       linesChecked += added.length;
-
-      for (const phrase of testStatePhrases(added.join(' '))) {
+      testStatePhrases(added.join(' ')).forEach((phrase) => {
         problems.push(`${variant.id}: ${displayPath(rel)} adds a line keyed on test state: "${phrase}"`);
-      }
-    }
+      });
+    });
 
     const artifactFile = join(variant.root, layout.artifactRel);
 
     if (!existsSync(artifactFile)) {
       problems.push(missingFrom(variant, layout.artifactRel));
-      continue;
+
+      return;
     }
 
-    for (const phrase of testStatePhrases(readFileSync(artifactFile, 'utf8'))) {
+    testStatePhrases(readFileSync(artifactFile, 'utf8')).forEach((phrase) => {
       problems.push(`${variant.id}: ${displayPath(layout.artifactRel)} is keyed on test state: "${phrase}"`);
-    }
-  }
+    });
+  });
 
   return { problems, variants: layout.variants.length, linesChecked };
 }
@@ -211,9 +212,7 @@ if (isMain(import.meta.main, import.meta.filename)) {
   } else if (mode === undefined) {
     const report = checkVariants(builtLayout(stampFile, currentStamp));
 
-    for (const problem of report.problems) {
-      console.log(problem);
-    }
+    report.problems.forEach((problem) => console.log(problem));
 
     if (report.problems.length > 0) {
       process.exitCode = 1;

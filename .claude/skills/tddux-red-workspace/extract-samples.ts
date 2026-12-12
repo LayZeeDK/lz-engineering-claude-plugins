@@ -124,11 +124,11 @@ let extracted = 0;
 let skipped = 0;
 const written = new Set<string>();
 
-for (const file of [skillMd, ...walkMd(references)]) {
+[skillMd, ...walkMd(references)].forEach((file) => {
   const leaf = path.basename(file, ".md");
 
   if (leaf.toLowerCase() === "readme") {
-    continue;
+    return;
   }
 
   const { fences, unterminated } = extractFences(fs.readFileSync(file, "utf8"));
@@ -140,16 +140,17 @@ for (const file of [skillMd, ...walkMd(references)]) {
 
   let n = 0;
 
-  for (const f of fences) {
+  fences.forEach((f) => {
     const extension = sampleExtensions.get(f.lang);
 
     if (extension === undefined) {
-      continue;
+      return;
     }
 
     if (f.rest.includes("ignore")) {
       skipped++;
-      continue;
+
+      return;
     }
 
     n++;
@@ -176,8 +177,8 @@ for (const file of [skillMd, ...walkMd(references)]) {
     fs.writeFileSync(path.join(samples, outName), code, "utf8");
     written.add(outName);
     extracted++;
-  }
-}
+  });
+});
 
 console.log(`extract-samples: ${extracted} module(s) extracted, ${skipped} fence(s) skipped (ts ignore)`);
 

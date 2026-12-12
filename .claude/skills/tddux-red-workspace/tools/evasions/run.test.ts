@@ -176,10 +176,12 @@ test('rule 2: a file that does not read back to the same bytes is a RESTORE fail
   );
 });
 
-for (const [name, result, suffix] of [
-  ['red on other checks', { code: 1, out: '  [FAIL] other -- detail\n' }, ' (gate WAS red, but on other checks: 1 failure(s))'],
-  ['green', green, ''],
-] as const) {
+(
+  [
+    ['red on other checks', { code: 1, out: '  [FAIL] other -- detail\n' }, ' (gate WAS red, but on other checks: 1 failure(s))'],
+    ['green', green, ''],
+  ] as const
+).forEach(([name, result, suffix]) => {
   test(`rule 3: a caught entry whose gate is ${name} is EVADED`, (t) => {
     const root = copyRoot(t);
     const { outcome, lines } = drive({ entries: [caughtX1], stayGreen: [], root, runGate: byMutatedFile(root, { 'x1.md': result }) });
@@ -196,7 +198,7 @@ for (const [name, result, suffix] of [
       ],
     );
   });
-}
+});
 
 test('rule 3: a gate that exits 0 with the label in a FAIL line is still EVADED', (t) => {
   const root = copyRoot(t);
@@ -264,7 +266,7 @@ test('rule 7: the summary counts several malformed entries', (t) => {
   assert.equal(lines.at(-1), 'SUMMARY: EVASIONS RED -- 2 malformed entries; nothing was run');
 });
 
-for (const entry of [openX2, ceilingX3]) {
+[openX2, ceilingX3].forEach((entry) => {
   test(`rule 8: a ${entry.verdict} entry that the gate now catches fails as VERDICT with its FAIL lines`, (t) => {
     const root = copyRoot(t);
     const { outcome, lines } = drive({
@@ -290,7 +292,7 @@ for (const entry of [openX2, ceilingX3]) {
       ],
     );
   });
-}
+});
 
 test('rule 9: a stay-green entry that turns the gate red fails as FALSE + with its FAIL lines', (t) => {
   const root = copyRoot(t);
@@ -329,10 +331,12 @@ test('a gate that is red after all restores fails as ERROR', (t) => {
   );
 });
 
-for (const [only, named] of [
-  ['nope', 'nope'],
-  [undefined, '(no id)'],
-] as const) {
+(
+  [
+    ['nope', 'nope'],
+    [undefined, '(no id)'],
+  ] as const
+).forEach(([only, named]) => {
   test(`--only ${named} names no entry, and nothing runs`, (t) => {
     const root = copyRoot(t);
     const gate = fakeGate(() => green);
@@ -347,12 +351,14 @@ for (const [only, named] of [
       ],
     );
   });
-}
+});
 
-for (const [only, visited] of [
-  ['X2', ['  [OPEN    ] X2 (OPEN-2) -- gate exit 0 (EVADES -- OPEN WORK, not by design)', '             reason two']],
-  ['S1', ['  [GREEN   ] S1 -- gate stays at exit 0']],
-] as const) {
+(
+  [
+    ['X2', ['  [OPEN    ] X2 (OPEN-2) -- gate exit 0 (EVADES -- OPEN WORK, not by design)', '             reason two']],
+    ['S1', ['  [GREEN   ] S1 -- gate stays at exit 0']],
+  ] as const
+).forEach(([only, visited]) => {
   test(`--only ${only} visits that entry alone`, (t) => {
     const root = copyRoot(t);
     const gate = fakeGate(() => green);
@@ -360,7 +366,7 @@ for (const [only, visited] of [
 
     assert.deepEqual([lines.slice(4, -4), gate.calls()], [visited, 3]);
   });
-}
+});
 
 test('a gate that exits non-zero reports its status and its stdout followed by its stderr', () => {
   assert.deepEqual(gateRunOf(Object.assign(new Error('exit 3'), { status: 3, stdout: '  [FAIL] one\n', stderr: 'trace\n' })), {

@@ -90,19 +90,14 @@ function bareQualifier(context: ShippedTreeContext): ReportLine {
       return;
     }
 
-    // Each exec loop runs until exec returns null, which resets the shared regex's lastIndex to 0 for the next line.
     file.text.split(/\r?\n/).forEach((line, index) => {
-      let match: RegExpExecArray | null;
-
-      while ((match = bareWordRe.exec(line)) !== null) {
+      [...line.matchAll(bareWordRe)].forEach((match) => {
         const before = line.slice(0, match.index);
 
-        if (sideQualifiedRe.test(before) || metaMentionRe.test(before)) {
-          continue;
+        if (!sideQualifiedRe.test(before) && !metaMentionRe.test(before)) {
+          hits.push(`${file.shown}:${String(index + 1)} (${match[0]})`);
         }
-
-        hits.push(`${file.shown}:${String(index + 1)} (${match[0]})`);
-      }
+      });
     });
   });
 

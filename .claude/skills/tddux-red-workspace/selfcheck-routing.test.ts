@@ -82,9 +82,9 @@ test('parseSuite reads the name and prompts and refuses a suite without prompts'
     ],
   });
 
-  for (const value of [{ prompts: [] }, { prompts: 'x' }, null, undefined]) {
+  [{ prompts: [] }, { prompts: 'x' }, null, undefined].forEach((value) => {
     assert.equal(failureOf(() => parseSuite(value)), 'the routing suite declares no prompts, so every check below would pass on nothing');
-  }
+  });
 });
 
 test('frontmatterBlock returns the leading block and refuses a file without one', () => {

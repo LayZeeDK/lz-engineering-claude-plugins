@@ -200,19 +200,21 @@ test("scanTables: empty text -> zero tables and no offender, so the caller must 
   assert.deepEqual(scanTables(""), { tables: 0, offenders: [] });
 });
 
-for (const [label, text, kind] of [
+const linkKinds = [
   ["a same-document fragment is an anchor", "see [there](#a-heading).", "anchor"],
   ["a URI scheme is a scheme", "see [there](https://example.invalid/x).", "scheme"],
   ["a root-relative path is absolute", "see [there](/docs/x.md).", "absolute"],
   ["a bare sibling path is relative", "see [there](sibling.md).", "relative"],
-] as const) {
+] as const;
+
+linkKinds.forEach(([label, text, kind]) => {
   test(`findLinkTargets: ${label}`, () => {
     assert.deepEqual(
       findLinkTargets(text).map((target) => target.kind),
       [kind],
     );
   });
-}
+});
 
 // The caller splits off the fragment: this function reports the raw target.
 test("findLinkTargets: a file-plus-fragment target is relative and keeps its fragment in raw", () => {
@@ -237,7 +239,7 @@ const srcLine = '<img src="x.png">';
 const unsupportedLines = [referenceLine, angleLine, singleQuoteLine, hrefLine, srcLine];
 
 // Link forms findLinkTargets does not extract are reported, so the gate fails on them instead of passing them.
-for (const [label, line, form] of [
+const unsupportedForms = [
   ["U1: reference-style definition -> reported", referenceLine, "reference-style definition"],
   ["U2: angle-bracket destination -> reported", angleLine, "angle-bracket destination"],
   ["U3: single-quoted link title -> reported", singleQuoteLine, "single-quoted link title"],
@@ -249,11 +251,13 @@ for (const [label, line, form] of [
   ["X4: nested brackets in link text -> unparsed link", "[a [b] c](dead.md)", "unparsed link"],
   ["X5: escaped bracket in link text -> unparsed link", "[a\\]b](dead.md)", "unparsed link"],
   ["X6: parenthesised link title -> unparsed link", "[a](dead.md (t))", "unparsed link"],
-] as const) {
+] as const;
+
+unsupportedForms.forEach(([label, line, form]) => {
   test(label, () => {
     assert.deepEqual(formsOf(line), [form]);
   });
-}
+});
 
 test("U6: every unsupported form inside a backtick fence and a tilde fence -> nothing reported", () => {
   assert.deepEqual(findUnsupportedLinkForms(["```", ...unsupportedLines, "```", "~~~", ...unsupportedLines, "~~~"].join("\n")), []);
@@ -277,29 +281,33 @@ test("X7: link text broken across lines -> unparsed link on the second line", ()
 // A fence closes only on the opener's character, a run at least as long, and nothing else on the line; a tab indent
 // is indented code, not a fence; a backtick run whose info string holds a backtick is not a fence opener. Each
 // mistake hides every later link.
-for (const [label, text, raws] of [
+const fenceClosers = [
   ["X1: a link after a 4-backtick fence holding a 3-backtick line -> extracted", "````md\n```\n````\n[a](dead.md)", ["dead.md"]],
   ["X2: a link after the inner 3-backtick line, inside the 4-backtick fence -> not extracted", "````md\n```\n[a](dead.md)\n````", []],
   ["X3: a tab-indented backtick run is not a fence -> the link after it is extracted", "\t```\n[a](dead.md)", ["dead.md"]],
   ["X12: a closing run with trailing text does not close the fence", "```\nx\n``` foo\n[a](dead.md)\n```\n[b](dead2.md)", ["dead2.md"]],
   ["Y4: backtick info string holding a backtick -> the link after it is extracted", "```a`b\n[a](dead.md)", ["dead.md"]],
   ["Y5: backtick info string holding a backtick, then a fence line -> the link between is extracted", "```a`b\n[a](dead.md)\n```", ["dead.md"]],
-] as const) {
+] as const;
+
+fenceClosers.forEach(([label, text, raws]) => {
   test(label, () => {
     assert.deepEqual(rawTargetsOf(text), raws);
   });
-}
+});
 
 // A fence still open at the end of the file hides every later link, so it is reported at its opener.
-for (const [label, text, line] of [
+const openFences = [
   ["Y1: a fence opened on a list-marker line -> unterminated fence at the indented closer", "- ```js\n  x\n  ```\n\n[a](dead.md)", 3],
   ["Y2: a fence opened on an ordered-list line -> unterminated fence at the indented closer", "1. ```\n   code\n   ```\n[a](dead.md)", 3],
   ["Y3: a fence inside a list item left open -> unterminated fence at its opener", "- item\n  ```\n  x\n\npara\n[a](dead.md)", 2],
-] as const) {
+] as const;
+
+openFences.forEach(([label, text, line]) => {
   test(label, () => {
     assert.deepEqual(findUnsupportedLinkForms(text), [{ line, form: "unterminated fence" }]);
   });
-}
+});
 
 test("parseRows: a separator row has dashes from the start to the end of EVERY cell", () => {
   const text = ["| h | i | j |", "| x--- | x--- | x--- |", "| ---x | ---x | ---x |", "| --- | a | b |", "| :---: | --- | ---: |"].join("\n");
@@ -326,18 +334,20 @@ test("scanTables: two ragged rows in one table are both named, comma-separated",
   });
 });
 
-for (const [label, text, raws] of [
+const fenceEdges = [
   ["Z1: a backtick run followed by a line separator is not a fence", "```" + String.fromCharCode(0x2028) + "x\n[a](dead.md)", ["dead.md"]],
   ["Z2: a tilde opener's info string may hold a backtick", "~~~ x`y\n[a](dead.md)\n~~~\n[b](dead2.md)", ["dead2.md"]],
   ["Z3: a link on a backtick opener line is fenced", "```[a](dead.md)\n```\n[b](dead2.md)", ["dead2.md"]],
   ["Z4: a tilde run does not close a backtick fence", "```\n~~~\n[a](dead.md)\n```\n[b](dead2.md)", ["dead2.md"]],
   ["Z5: a closing run with trailing spaces closes the fence", "```\n[a](dead.md)\n```   \n[b](dead2.md)", ["dead2.md"]],
   ["Z6: a double-quoted title after two spaces is consumed", '[a](dead.md  "t")', ["dead.md"]],
-] as const) {
+] as const;
+
+fenceEdges.forEach(([label, text, raws]) => {
   test(label, () => {
     assert.deepEqual(rawTargetsOf(text), raws);
   });
-}
+});
 
 test("findLinkTargets: a colon after a path segment does not make a scheme", () => {
   assert.deepEqual(findLinkTargets("see [x](dir/a:b.md)."), [{ line: 1, raw: "dir/a:b.md", kind: "relative" }]);

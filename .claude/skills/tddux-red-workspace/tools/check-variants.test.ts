@@ -140,11 +140,11 @@ function variantTrees() {
   put(join(sourceDir, skillRels[0] ?? ''), 'shared\nold a\n');
   put(join(sourceDir, skillRels[1] ?? ''), 'shared\nold b\n');
 
-  for (const variant of variants) {
+  variants.forEach((variant) => {
     put(join(variant.root, skillRels[0] ?? ''), 'shared\nnew a\n');
     put(join(variant.root, skillRels[1] ?? ''), 'shared\nnew b\n');
     put(join(variant.root, artifactRel), '# table\nrow\n');
-  }
+  });
 
   // Records the trees as they are now, the way a build does after writing them.
   function stampTrees(): void {
@@ -201,7 +201,7 @@ test('checkVariants reports one problem saying the trees are stale when the stam
 });
 
 // JSON that parses but is no object records no stamp and no trees.
-for (const text of ['null', '7']) {
+['null', '7'].forEach((text) => {
   test(`checkVariants reads a stamp file holding ${text} as stale, with every tree changed`, () => {
     const trees = variantTrees();
 
@@ -217,7 +217,7 @@ for (const text of ['null', '7']) {
       ],
     );
   });
-}
+});
 
 test('checkVariants throws a stamp read error that is not a JSON syntax error instead of reporting bad JSON', () => {
   const trees = variantTrees();
@@ -413,10 +413,12 @@ test('the command line builds the trees twice, writes the stamp, and the check t
 });
 
 // A failed build removes the old stamp, so no stamp vouches for half-built trees.
-for (const [name, build, status] of [
-  ['exits 3', 'process.exitCode = 3;', 3],
-  ['exits 0 without writing the trees', '', 1],
-] as const) {
+(
+  [
+    ['exits 3', 'process.exitCode = 3;', 3],
+    ['exits 0 without writing the trees', '', 1],
+  ] as const
+).forEach(([name, build, status]) => {
   test(`the command line build removes the stamp and exits ${String(status)} when the builder ${name}`, () => {
     const copy = copyTree({ build });
 
@@ -429,7 +431,7 @@ for (const [name, build, status] of [
       [status, 'check-variants: build-variants.ts failed, so no stamp was written\n', false],
     );
   });
-}
+});
 
 test('the command line prints the usage line and exits 2 for an unknown argument', () => {
   const { status, stdout } = copyTree().run('rebuild');

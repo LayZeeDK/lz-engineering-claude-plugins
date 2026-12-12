@@ -111,24 +111,26 @@ leavesWithoutFs("F2: UNC target -> LEAVES PACKAGE with zero fs calls", "\\\\127.
 leavesWithoutFs("F2: relative escape -> LEAVES PACKAGE with zero fs calls", "../../README.md");
 leavesWithoutFs("F2: root-absolute target -> LEAVES PACKAGE with zero fs calls", "/etc/x.md");
 
-for (const raw of ["C:/Windows/win.ini", "C:\\x.md", "c:..\\..\\README.md"]) {
+["C:/Windows/win.ini", "C:\\x.md", "c:..\\..\\README.md"].forEach((raw) => {
   test(`F3: drive-letter target \`${raw}\` classifies absolute`, () => {
     assert.equal(targetOf(raw).kind, "absolute");
   });
   leavesWithoutFs(`F3: drive-letter target \`${raw}\` -> LEAVES PACKAGE with zero fs calls`, raw);
-}
+});
 
 // The installed package root is not named after the plugin, so a `..` that climbs above the root and comes back in
 // through its folder name is broken in the package even though it normalises inside.
-for (const [label, raw, source] of [
+const reEntries = [
   ["H1: `../tddux/...` re-enters through the plugin folder name -> LEAVES PACKAGE", "../tddux/skills/tddux-red/SKILL.md", readme],
   ["H1: `../../plugins/tddux/README.md` re-enters from the repo root -> LEAVES PACKAGE", "../../plugins/tddux/README.md", readme],
   ["H1: `../../../tddux/README.md` from a nested file re-enters -> LEAVES PACKAGE", "../../../tddux/README.md", tdduxRedSkill],
-] as const) {
+] as const;
+
+reEntries.forEach(([label, raw, source]) => {
   test(label, () => {
     assert.equal(shapeOf(problemsOf(raw, source)).leavesPackage, true);
   });
-}
+});
 
 test("M1: backslash-separated in-package target -> one backslash problem", () => {
   const problems = problemsOf("skills\\tddux-red\\SKILL.md", readme);
@@ -139,20 +141,22 @@ test("M1: backslash-separated in-package target -> one backslash problem", () =>
   );
 });
 
-for (const [label, raw] of [
+const fineLinks = [
   ["M3: directory link with a trailing slash -> fine", "skills/tddux-red/"],
   ["M3: directory link without a trailing slash -> fine", "skills"],
   ["M3: `.` names the plugin root -> fine", "."],
   ["K6: `..` out of a tracked directory -> fine", "skills/tddux-red/../tddux-refactor/SKILL.md"],
-] as const) {
+] as const;
+
+fineLinks.forEach(([label, raw]) => {
   test(label, () => {
     assert.deepEqual(problemsOf(raw, readme), []);
   });
-}
+});
 
 // On a POSIX install a path through a file or a missing directory fails with ENOTDIR or ENOENT, even when `..` would
 // cancel the segment lexically.
-for (const [label, raw] of [
+const deadLinks = [
   ["M3: directory that holds no tracked file -> one dead problem", "skills/no-such-dir/"],
   ["M3: a name that is only a prefix of a tracked directory -> one dead problem", "skills/tddux-re"],
   ["K1: trailing slash after a tracked file -> one dead problem", "README.md/"],
@@ -160,18 +164,20 @@ for (const [label, raw] of [
   ["K3: `..` out of a missing directory -> one dead problem", "no-such-dir/.."],
   ["K4: a path through a missing directory -> one dead problem", "no-such-dir/../skills/tddux-red/SKILL.md"],
   ["K5: a path through a file used as a directory -> one dead problem", "skills/tddux-red/SKILL.md/../SKILL.md"],
-] as const) {
+] as const;
+
+deadLinks.forEach(([label, raw]) => {
   test(label, () => {
     assert.deepEqual(shapeOf(problemsOf(raw, readme)), oneDead);
   });
-}
+});
 
-for (const raw of ["file:///C:/x.md", "file:../../README.md"]) {
+["file:///C:/x.md", "file:../../README.md"].forEach((raw) => {
   test(`L2: \`${raw}\` classifies absolute`, () => {
     assert.equal(targetOf(raw).kind, "absolute");
   });
   leavesWithoutFs(`L2: \`${raw}\` -> LEAVES PACKAGE with zero fs calls`, raw);
-}
+});
 
 // A core that switched to `import { existsSync } from "node:fs"` keeps its own binding, so the recorder must reach
 // named imports too, or the zero-fs-calls cases above could pass while the core touches disk.

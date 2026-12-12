@@ -11,22 +11,16 @@ const ownedRe = /^owned\b/i;
 // Returns the recommendation label of every table row where the Source cell cites the book AND the Access-tier cell
 // is tagged Owned. Empty array = honesty gate holds.
 export function findBookCitedAsOwned(text: string): string[] {
-  const violations: string[] = [];
-
-  for (const line of text.split(/\r?\n/)) {
+  return text.split(/\r?\n/).flatMap((line) => {
     const match = rowRe.exec(line);
 
     if (!match) {
-      continue;
+      return [];
     }
 
     // Stryker disable next-line StringLiteral: the three groups are not optional, so a match always sets them and no default is read
     const [, recommendation = "", source = "", tier = ""] = match;
 
-    if (bookRe.test(source) && ownedRe.test(tier)) {
-      violations.push(recommendation);
-    }
-  }
-
-  return violations;
+    return bookRe.test(source) && ownedRe.test(tier) ? [recommendation] : [];
+  });
 }

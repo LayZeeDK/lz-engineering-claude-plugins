@@ -156,35 +156,20 @@ const scanLines = (
 // Data rows of a GitHub pipe table, as arrays of trimmed cell strings, in document order. A row of any width other
 // than columnCount is SKIPPED; the header is dropped by the value of its first cell, not by position.
 export function parseRows(text: string, columnCount: number, headerFirstCell: string): string[][] {
-  const rows: string[][] = [];
-
-  for (const line of text.split(/\r?\n/)) {
-    if (!tableRowRe.test(line)) {
-      continue;
-    }
-
-    const cells = splitCells(line);
-
-    // Width mismatch: SKIP. Never guess at which cell is missing -- the caller's exactly-one-row rule reports the
-    // resulting absence as a failure, so this fails closed.
-    if (cells.length !== columnCount) {
-      continue;
-    }
-
-    if (cells.every((cell) => separatorCellRe.test(cell))) {
-      continue;
-    }
-
-    // Header dropped BY VALUE, so a table that gains a leading caption row does not lose a data row (and a document
-    // with two same-shaped tables drops both headers).
-    if (cells[0] === headerFirstCell) {
-      continue;
-    }
-
-    rows.push(cells);
-  }
-
-  return rows;
+  return text
+    .split(/\r?\n/)
+    .filter((line) => tableRowRe.test(line))
+    .map((line) => splitCells(line))
+    .filter(
+      (cells) =>
+        // Width mismatch: SKIP. Never guess at which cell is missing -- the caller's exactly-one-row rule reports the
+        // resulting absence as a failure, so this fails closed.
+        cells.length === columnCount &&
+        !cells.every((cell) => separatorCellRe.test(cell)) &&
+        // Header dropped BY VALUE, so a table that gains a leading caption row does not lose a data row (and a
+        // document with two same-shaped tables drops both headers).
+        cells[0] !== headerFirstCell,
+    );
 }
 
 // Every pipe table in a document, checked for a RAGGED row -- one whose cell count differs from the count set by
@@ -255,15 +240,12 @@ export function findLinkTargets(text: string): LinkTarget[] {
       return;
     }
 
-    // linkRe's lastIndex is 0 here: the loop below and replace() both leave it at 0.
-    let match: RegExpExecArray | null;
-
-    while ((match = linkRe.exec(line)) !== null) {
+    [...line.matchAll(linkRe)].forEach((match) => {
       // Stryker disable next-line StringLiteral: the group is not optional, so a match always sets it and the default is never read
       const [, raw = ""] = match;
 
       targets.push({ line: lineNumber, raw, kind: linkKind(raw) });
-    }
+    });
   });
 
   return targets;

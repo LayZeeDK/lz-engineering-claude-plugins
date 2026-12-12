@@ -17,20 +17,30 @@ import type { PromptEntry } from './suite.ts';
 ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY', 'GIT_COMMON_DIR', 'E2E_APPLY_BASE'].forEach((key) => {
   delete process.env[key];
 });
+// An empty global config and no system config, so the developer's signing, hooks and templates stay out of the commits.
+const gitConfigDir = mkdtempSync(join(tmpdir(), 'tddux-gitconfig-'));
+
+writeFileSync(join(gitConfigDir, 'config'), '');
 Object.assign(process.env, {
-  GIT_AUTHOR_NAME: 'tddux test',
-  GIT_COMMITTER_NAME: 'tddux test',
-  GIT_AUTHOR_EMAIL: 'larsbrinknielsen@gmail.com',
-  GIT_COMMITTER_EMAIL: 'larsbrinknielsen@gmail.com',
+  GIT_CONFIG_GLOBAL: join(gitConfigDir, 'config'),
+  GIT_CONFIG_NOSYSTEM: '1',
+  GIT_AUTHOR_NAME: 'Test',
+  GIT_COMMITTER_NAME: 'Test',
+  GIT_AUTHOR_EMAIL: 'test@example.invalid',
+  GIT_COMMITTER_EMAIL: 'test@example.invalid',
   GIT_AUTHOR_DATE: '2026-01-01T00:00:00Z',
   GIT_COMMITTER_DATE: '2026-01-01T00:00:00Z',
 });
 
 const runner = join(import.meta.dirname, 'run-e2e.ts');
-const temps: string[] = [];
+const temps: string[] = [gitConfigDir];
 
 after(() => {
   temps.forEach((dir) => rmSync(dir, { recursive: true, force: true }));
+});
+
+test('git in these tests reads no global or system config', () => {
+  assert.doesNotMatch(execFileSync('git', ['config', '--list', '--show-scope'], { cwd: gitConfigDir, encoding: 'utf8' }), /^(global|system)\t/m);
 });
 
 // A temp folder and a CLAUDE_BIN path inside it that is never created: a missing file can start no

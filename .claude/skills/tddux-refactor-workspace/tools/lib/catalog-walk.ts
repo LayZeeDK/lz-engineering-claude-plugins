@@ -34,7 +34,8 @@ interface FenceScan {
 function fenceOf(lines: readonly string[], { info, open }: OpenFence, close: number): Fence {
   return {
     info,
-    language: info.split(/\s/, 1).join('').toLowerCase(),
+    // A split with limit 1 always holds exactly the first word, which String gives back as it is.
+    language: String(info.split(/\s/, 1)).toLowerCase(),
     open,
     close,
     body: lines.slice(open + 1, close),
@@ -74,13 +75,13 @@ export function fences(markdown: string): Fence[] {
 // never read as a leaf's name. Every checker takes a leaf's single H1 from here.
 export const collectH1Lines = (text: string): string[] => {
   const lines = text.split(/\r?\n/);
-  // The lines before each fence's opener, from the line after the fence before it.
-  const { outside, from } = fences(text).reduce<{ readonly outside: readonly string[]; readonly from: number }>(
-    (scan, { open, close }) => ({ outside: [...scan.outside, ...lines.slice(scan.from, open)], from: close + 1 }),
-    { outside: [], from: 0 },
-  );
+  const blocks = fences(text);
+  // The stretches outside the fences: from the start or a fence's closer up to the next opener or the end. A closer
+  // line is never a heading, so a stretch may start on it.
+  const starts = [0, ...blocks.map(({ close }) => close)];
+  const ends = [...blocks.map(({ open }) => open), lines.length];
 
-  return [...outside, ...lines.slice(from)].filter((line) => /^#\s+\S/.test(line));
+  return starts.flatMap((start, index) => lines.slice(start, ends[index])).filter((line) => /^#\s+\S/.test(line));
 };
 
 // Single source of truth for GitHub-flavored heading -> anchor slugs across the checker

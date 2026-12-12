@@ -35,8 +35,9 @@ and its sibling skill tddux-refactor.
   to the way the codebase already writes its tests, or an ask to add a new behavior, which the red
   step opens first before the green step takes it. Run the decision procedure below; step 1
   classifies the ask. When step 1 settles the ask as the red step, pick, write and run the next
-  failing (red) test. When it routes the ask to the green step or the refactor step instead, hand
-  the request to that sibling skill: load it and follow it. When it finds no skill in the loop owns
+  failing (red) test, or, for a right-reason ask, run the test asked about (see "Doing the step").
+  When it routes the ask to the green step or the refactor step instead, hand the request to that
+  sibling skill: load it and follow it. When it finds no skill in the loop owns
   the request, its branch (e) answers directly. This gate chooses doing versus explaining only: it
   never decides ownership and never declines a request itself.
 - Explain mode: a request that explicitly asks to explain a red-step concept, or what one is (test

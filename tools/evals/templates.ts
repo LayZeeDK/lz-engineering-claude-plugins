@@ -17,6 +17,10 @@ const relativeError = { error: (issue: { readonly input?: unknown }) => `must be
 // A path relative to the clone or the template: forward slashes, no drive, no `.` or `..` segment.
 const relativePath = z.string(relativeError).refine((value) => value.split('/').every((part) => segment.test(part) && part !== '.' && part !== '..'), relativeError);
 
+// A list entry checked by a refine, not a type check: a failed type check would make the overlay union drop the
+// entry's path, so a non-string entry is named as overlay.<index> like any other bad entry.
+const relativePathEntry = z.unknown().refine((value) => relativePath.safeParse(value).success, relativeError).pipe(z.string());
+
 function lowercaseHex(length: number): z.ZodString {
   const error = `must be ${String(length)} lowercase hex digits`;
 
@@ -40,7 +44,7 @@ export const recipeSchema = exactObject({
   // A list is copied in order, a later folder replacing an earlier one's file at the same path. A string stays a
   // string, so an existing recipe keeps its JSON and its template folder name.
   overlay: z
-    .union([relativePath, z.array(relativePath).min(1, { error: 'must be a relative path or a non-empty list of them' })], relativeError)
+    .union([relativePath, z.array(relativePathEntry).min(1, { error: 'must be a relative path or a non-empty list of them' })], relativeError)
     .nullable()
     .default(null),
   red: exactObject({ spec: relativePath }).nullable().default(null),

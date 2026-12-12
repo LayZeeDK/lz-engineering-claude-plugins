@@ -648,7 +648,7 @@ test('readTemplates names the field and the file in each refusal', () => {
   bad({ green: false }, ': green must be true or absent');
   bad({ arm: { spec: 'a.spec.ts', snapshot: 's.snap' } }, ': arm.blob must be 40 lowercase hex digits');
   bad({ red: { spec: 'r.spec.ts', reporter: 'json' } }, ': red unknown keys reporter');
-  bad({ overlay: ['overlays/a', 1] }, ': overlay must be a relative path of plain names, not ["overlays/a",1]');
+  bad({ overlay: ['overlays/a', 1] }, ': overlay.1 must be a relative path of plain names, not 1');
   bad({ npm: 'yes' }, ': npm must be true or absent');
   refuse({ bad: committedLock(f.commit, { lockfile: { path: 'package-lock.json', sha256: rootLockSha, from: '../package-lock.json' } }) }, `${file} bad: lockfile.from must be a relative path of plain names, not "../package-lock.json"`);
   refuse({ bad: committedLock(f.commit, { lockfile: { path: 'package-lock.json', sha256: rootLockSha, from: 'D:/lock.json' } }) }, `${file} bad: lockfile.from must be a relative path of plain names, not "D:/lock.json"`);

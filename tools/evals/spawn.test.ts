@@ -37,12 +37,13 @@ test('spawnLogged stops a timed-out child that ignores a polite stop request', a
 test('spawnLogged stops the timed-out child together with the processes it started', async () => {
   const started = `${root}/spawn-tree/grandchild-started`;
   const marker = `${root}/spawn-tree/grandchild-ran`;
-  const grandchild = `const fs = require('node:fs'); fs.writeFileSync(${JSON.stringify(started)}, 'x'); setTimeout(() => fs.writeFileSync(${JSON.stringify(marker)}, 'x'), 5000)`;
-  // Detached on Windows, where Node.js would otherwise end it with its parent; claude.exe's own children need not be.
+  const grandchild = "const fs = require('node:fs'); const [started, marker] = process.argv.slice(1); fs.writeFileSync(started, 'x'); setTimeout(() => fs.writeFileSync(marker, 'x'), 5000);";
+  // The child passes the grandchild its script and paths. Detached on Windows, where Node.js would otherwise end it
+  // with its parent; claude.exe's own children need not be.
+  const child = "const [grandchild, detached, ...paths] = process.argv.slice(1); require('node:child_process').spawn(process.execPath, ['-e', grandchild, ...paths], { stdio: 'ignore', detached: detached === 'true' }); setTimeout(() => {}, 20000);";
   const detached = process.platform === 'win32';
-  const child = `require('node:child_process').spawn(process.execPath, ['-e', ${JSON.stringify(grandchild)}], { stdio: 'ignore', detached: ${String(detached)} }); setTimeout(() => {}, 20000);`;
 
-  await spawnLogged({ file: process.execPath, prefix: ['-e', child] }, [], `${root}/spawn-tree`, 'tree', 2500);
+  await spawnLogged({ file: process.execPath, prefix: ['-e', child] }, [grandchild, String(detached), started, marker], `${root}/spawn-tree`, 'tree', 2500);
   await new Promise((wait) => setTimeout(wait, 5500));
 
   assert.deepEqual([existsSync(started), existsSync(marker)], [true, false]);

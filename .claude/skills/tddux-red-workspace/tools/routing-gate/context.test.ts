@@ -207,6 +207,12 @@ test('editSurface replaces the first match at or after the surface heading and l
   assert.equal(textOf(edited, 'skill.md'), '# Skill\n\nwrite the test first\n\n## Steps\n\npick a test, then run it\n');
 });
 
+test('editSurface edits a file whose first line is the surface heading', () => {
+  const headed = buildContext({ ...editable, texts: new Map([['skill.md', '## Steps\n\nwrite the test first\n']]) });
+
+  assert.equal(textOf(editSurface(headed, 'steps', /write/, 'pick'), 'skill.md'), '## Steps\n\npick the test first\n');
+});
+
 test('editSurface throws when the surface is undeclared, its heading is absent, or nothing after it matches', () => {
   const headless = buildContext({ ...editable, texts: new Map([['skill.md', '# Skill\n\nwrite the test first\n']]) });
 

@@ -290,6 +290,13 @@ test('a skill-less sentence without a branch reference takes its own branch as i
   ]);
 });
 
+test('a back-reference takes every skill of the branch it names, in order', () => {
+  assert.deepEqual(
+    classOwner([lettered('1c', 'Asking to add a behavior.', ['tddux-red', 'tddux-tpp']), lettered('1d', 'Tidy code: tddux-refactor. How it reads as a test is (c).', ['tddux-refactor'])], testItself),
+    { branchId: '1d', owner: 'tddux-red>tddux-tpp' },
+  );
+});
+
 test('a back-reference to a lettered branch the surface lacks is dangling, whatever its letter', () => {
   const owners = ['(c)', '(f)'].map((ref) =>
     classOwner([lettered('1a', 'Asking what test comes next.', ['tddux-red']), lettered('1d', `Tidy code: tddux-refactor. How it reads as a test is ${ref}.`, ['tddux-refactor'])], testItself),

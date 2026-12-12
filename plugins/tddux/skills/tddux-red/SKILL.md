@@ -60,8 +60,8 @@ Asked whether a test fails or will fail for the right reason, write no test of y
 test asked about alone, as the run rule below runs a new one -- a test not yet in a file is first
 written as given -- and judge its result by step 5. Asked about several tests, judge each one this
 way, as a step of its own. A defect is any step-5 fault, such as a failure that does not originate
-in the code under test, a false green (a test meant to drive new behavior that passes anyway), or an
-assertion that does not state the expected result. Clear a defect in the test, or by creating the
+in the code under test, a false green (step 5) on code that lacks the behavior the test is named
+for, or an assertion that does not state the expected result. Clear a defect in the test, or by creating the
 stand-in described below, and run the test again. A test with no defect that passes on code that
 already has the behavior it is named for is a pin. A defect you cannot clear in the test or with the
 stand-in, or may not touch because the request limits you to advice, makes that test's step a

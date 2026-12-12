@@ -307,10 +307,10 @@ export function crosscheckRunSet(plan: readonly PlannedRun[], stageRoot: string)
   const finished = plan.filter((run) => run.suite.backend === 'plugin-eval' && existsSync(resultPath(run.runDir)));
 
   for (const run of finished) {
-    const { casesTree: cases, arms } = readJson(resultPath(run.runDir), resultArmsSchema);
-
     for (const side of ['with', 'without'] as const) {
       try {
+        // Read per side, so a result.json that does not parse leaves each side unchecked with the reason.
+        const { casesTree: cases, arms } = readJson(resultPath(run.runDir), resultArmsSchema);
         const cli = cliVerdicts(arms[side] ?? null);
 
         if (cli === null || cli.size === 0) {
@@ -325,6 +325,10 @@ export function crosscheckRunSet(plan: readonly PlannedRun[], stageRoot: string)
 
         if (run.ref === null) {
           throw new Error('the run has no ref, so it has no staged case');
+        }
+
+        if (cases === null) {
+          throw new Error('the result records no cases tree, so it has no staged case');
         }
 
         const target = caseTarget(stageRoot, run.ref, cases);

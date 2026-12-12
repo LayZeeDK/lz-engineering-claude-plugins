@@ -710,7 +710,9 @@ test('crosscheckRunSet skips slim runs and unfinished runs, and names why it cou
   const noRef = { ...runOf('no-ref'), ref: null };
   const noTree = runOf('no-tree');
   const slim = runOf('slim');
+  const notObject = runOf('not-object');
   const runs = [
+    finished(notObject, []),
     finished(untraced, pluginResult(untraced, { fired: true }, {}), false),
     finished(noRef, pluginResult(noRef, { fired: true }, {})),
     finished(noTree, { ...pluginResult(noTree, { fired: true }, {}), casesTree: null }),
@@ -729,12 +731,11 @@ test('crosscheckRunSet skips slim runs and unfinished runs, and names why it cou
     agree: 1,
     disagree: [],
     unchecked: [
+      { run: notObject.runDir, reason: `with: ${notObject.runDir}/result.json: Invalid input: expected object, received array` },
+      { run: notObject.runDir, reason: `without: ${notObject.runDir}/result.json: Invalid input: expected object, received array` },
       { run: untraced.runDir, reason: `with: no copied trace ${untraced.runDir}/raw/trace-with.jsonl` },
       { run: noRef.runDir, reason: 'with: the run has no ref, so it has no staged case' },
-      {
-        run: noTree.runDir,
-        reason: "with: no stage holds the cases tree  the result records; stage the run's commit with those cases",
-      },
+      { run: noTree.runDir, reason: 'with: the result records no cases tree, so it has no staged case' },
       { run: runOf('not-list').runDir, reason: 'with: arm verdicts are not a list' },
       { run: runOf('not-record').runDir, reason: 'with: an arm verdict has no name or passed' },
       { run: runOf('no-name').runDir, reason: 'with: an arm verdict has no name or passed' },

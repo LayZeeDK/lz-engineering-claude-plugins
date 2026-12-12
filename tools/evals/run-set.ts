@@ -135,8 +135,8 @@ export const resultSchema = z
 export type RunResult = z.infer<typeof resultSchema>;
 
 // crosscheck's view of a result.json: each arm is read on its own, so one arm that does not parse leaves the other
-// checked, and a cases tree that is not a string reads as none.
-export const resultArmsSchema = z.object({ casesTree: z.string().catch(''), arms: z.record(z.string(), z.unknown()).catch({}) });
+// checked.
+export const resultArmsSchema = z.object({ casesTree: z.string().nullable(), arms: z.record(z.string(), z.unknown()) });
 
 export function forwardSlashes(path: string): string {
   return resolve(path).replaceAll('\\', '/');

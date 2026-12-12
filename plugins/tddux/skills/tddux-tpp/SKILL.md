@@ -140,12 +140,12 @@ which minimal change turns this red test green -- is this step, and this step is
 about which test comes next, what a test should assert, how to name it, how to structure the test
 being written (arrange-act-assert or given-when-then), whether this test fails or will fail for the
 right reason, how to fit a new test to the way the codebase already writes its tests, or whether it
-is a good test is the red step: hand off to tddux-red. An ask to add a new behavior, or to change what working code
-does, opens the red step first: hand off to tddux-red, and it returns here to tddux-tpp once that test is
-red. An ask to improve structure or readability without changing behavior -- including a tidy of
-code that happens to live in a test file -- is the refactor step: hand off to tddux-refactor. Anything
-outside those is not a red-green-refactor-loop request and no skill in this loop owns it; say so
-plainly and answer directly.
+is a good test is the red step: hand off to tddux-red. An ask to add a new behavior, or to change
+what working code does, opens the red step first: hand off to tddux-red, and it returns here to
+tddux-tpp once that test is red. An ask to improve structure or readability without changing
+behavior -- including a tidy of code that happens to live in a test file -- is the refactor step:
+hand off to tddux-refactor. Anything outside those is not a red-green-refactor-loop request and no
+skill in this loop owns it; say so plainly and answer directly.
 
 ## Amended red-green-refactor
 

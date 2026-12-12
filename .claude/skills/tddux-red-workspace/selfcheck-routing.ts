@@ -25,7 +25,8 @@
 //
 //   node .claude/skills/tddux-red-workspace/selfcheck-routing.ts
 //
-// Exit: 0 on success, 1 on a check failure, 2 on an IO or usage error. Nothing metered runs.
+// Exit: 0 on success, 1 on a check failure or an unreadable or invalid suite.json, 2 on any other error. Nothing
+// metered runs.
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';

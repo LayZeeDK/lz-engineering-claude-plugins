@@ -55,14 +55,15 @@ change the code") gets the recommendation with no edits. An ask to explain goes 
 Explain-mode bullet above sends it, and teaching a person through the whole cycle while they make
 the edits goes to the tddux-coach skill.
 
-Asked whether a test fails for the right reason, write no new test: run that test alone and judge
-its result by step 5. A defect is any step-5 fault, such as a failure that does not originate in
-the code under test, or a pass although the code lacks the behavior the test is named for. Clear a
-defect in the test, or by creating the stand-in described below, and run the test again. A test
-that passes on code that already has that behavior is a pin. Report the test from its last run by
-the rules below, but pick no next test. A defect you cannot clear from the test file, or may not
-touch because the request limits you to advice, ends with the verdict and what is needed, and no
-report line.
+Asked whether a test fails for the right reason, write no new test: run that test alone, as the run
+rule below runs a new one, and judge its result by step 5. A defect is any step-5 fault, such as a
+failure that does not originate in the code under test, a pass although the code lacks the behavior
+the test is named for, or an assertion that does not state the expected result. Clear a defect in
+the test, or by creating the stand-in described below, and run the test again. A test with no
+defect that passes on code that already has that behavior is a pin. Report the test from its last
+run by the rules below, but pick no next test. A defect you cannot clear in the test or with the
+stand-in, or may not touch because the request limits you to advice, ends with the verdict and what
+is needed, and no report line.
 
 Edit test files only, with one exception: when the test calls a function, class or module that does
 not exist yet, create the smallest stand-in for it -- the export with its signature and a body that
@@ -101,9 +102,10 @@ keep it as a pin and pick the next test from the list. A test you fixed after a 
 like a new one: a test that pins existing behavior gets its PIN line, and a test meant to drive new
 behavior gets its RED line once it fails in the code under test (while it still passes, the
 false-green rule above applies, except that a right-reason verdict picks no next test). That red
-goes to tddux-tpp only when the request asks for the behavior. A reply that writes and runs no test -- advice
-only, a verdict on a test it did not run with nothing to fix, a hand-off to a sibling skill, or
-branch (e) -- ends with no report line of its own; a sibling that acts ends with its own line.
+goes to tddux-tpp only when the request asks for the behavior. A reply that writes and runs no
+test -- advice with no test run, a verdict on a test it did not run with nothing to fix, a hand-off
+to a sibling skill, or branch (e) -- ends with no report line of its own; a sibling that acts ends
+with its own line.
 
 The request sets where you stop. A request for the failing test is done at its RED line, which is the
 last line of the reply. A request for a behavior, a test list or a test-first bug fix -- including

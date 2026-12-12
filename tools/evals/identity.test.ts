@@ -5,8 +5,17 @@ import { test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
-import { marketplaceSchema, pluginManifestSchema } from './check-names.ts';
+import { z } from 'zod';
+
 import { parseJson } from './guards.ts';
+
+const marketplaceSchema = z.object({
+  name: z.string(),
+  description: z.string(),
+  plugins: z.array(z.object({ name: z.string(), displayName: z.string(), source: z.string() })),
+  renames: z.record(z.string(), z.string()),
+});
+const pluginManifestSchema = z.object({ name: z.string() });
 
 const repo = join(import.meta.dirname, '..', '..');
 const workflowDir = join(repo, '.github', 'workflows');
@@ -156,7 +165,7 @@ test('the marketplace carries the TDDux identity and migrates the old plugin nam
   const marketplace = parseJson(read('.claude-plugin', 'marketplace.json'), marketplaceSchema, 'marketplace.json');
 
   assert.equal(marketplace.name, 'tddux');
-  assert.match(String(marketplace.description), /If it quacks like a bug\.\.\./);
+  assert.match(marketplace.description, /If it quacks like a bug\.\.\./);
   assert.deepEqual(
     marketplace.plugins.map(({ name, displayName, source }) => ({ name, displayName, source })),
     [{ name: 'tddux', displayName: 'TDDux', source: './plugins/tddux' }],

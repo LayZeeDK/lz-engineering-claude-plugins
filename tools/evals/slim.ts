@@ -85,7 +85,7 @@ export function resumeArgs(input: SlimInput, session: string): string[] {
 }
 
 // raw/started.json, written as a slim run starts; a run reads only startedAt and cwd back.
-export const slimStartedSchema = z.object({ startedAt: z.string(), cwd: z.string(), argv: z.array(z.string()).optional().catch(undefined) });
+export const slimStartedSchema = z.object({ startedAt: z.string(), cwd: z.string() });
 
 function readStarted(runDir: string): z.infer<typeof slimStartedSchema> | null {
   const file = `${runDir}/raw/started.json`;

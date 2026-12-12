@@ -5,9 +5,13 @@ import { test } from 'node:test';
 
 import { muirTestEach } from '@muirjs/madrox-node-test';
 
+import { z } from 'zod';
+
 import { evalRepo } from './cases.ts';
-import { marketplaceSchema, pluginManifestSchema } from './check-names.ts';
 import { parseJson } from './guards.ts';
+
+const marketplaceSchema = z.object({ plugins: z.array(z.object({ name: z.string(), description: z.string() })) });
+const pluginManifestSchema = z.object({ description: z.string() });
 
 const repo = evalRepo(process.env);
 const skills = join(repo, 'plugins', 'tddux', 'skills');
@@ -59,7 +63,7 @@ test('docs and manifests name tddux-coach', () => {
     { file: pluginFile, description: parseJson(folded(pluginFile), pluginManifestSchema, pluginFile).description },
     { file: marketplaceFile, description: plugins.find(({ name }) => name === 'tddux')?.description },
   ].forEach(({ file, description }) => {
-    assert.ok(description?.includes('tddux-coach') === true, `${file} description is not a string naming tddux-coach`);
+    assert.ok(description?.includes('tddux-coach') === true, `${file} description does not name tddux-coach`);
   });
 });
 

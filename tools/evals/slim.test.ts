@@ -800,7 +800,7 @@ test('startSlimRun starts run-slim in a fresh folder, records how, and settles a
 
   assert.equal(await withStubProjects(ctx, () => startSlimRun(run, ctx)), 'done');
 
-  const started = readJson(`${rawDir}/started.json`, slimStartedSchema);
+  const started = readJson(`${rawDir}/started.json`, slimStartedSchema.extend({ argv: z.array(z.string()) }));
   const result = readJson(`${run.runDir}/result.json`, resultSchema);
   assert.deepEqual(
     [started.cwd, started.argv, readFileSync(`${rawDir}/prompt.txt`, 'utf8'), existsSync(input.cwd)],

@@ -42,24 +42,14 @@ interface Exception {
   readonly allows: (hit: Hit) => boolean;
 }
 
+// The top-level renames map of .claude-plugin/marketplace.json, the one field this check reads; a map of the wrong shape
+// reads as none.
+const renamesSchema = z.object({ renames: z.record(z.string(), z.string()).catch({}) });
+
 // The keys of the top-level renames map of a marketplace manifest; none when the file does not parse or renames is no map.
-const manifestText = z.string().nullable().catch(null);
-
-// The fields of .claude-plugin/marketplace.json that this check and the tests read. Each field falls back on its own,
-// so one bad field hides no other; a renames map of the wrong shape reads as none.
-export const marketplaceSchema = z.object({
-  name: manifestText,
-  description: manifestText,
-  plugins: z.array(z.object({ name: manifestText, displayName: manifestText, source: manifestText, description: manifestText })).catch([]),
-  renames: z.record(z.string(), z.string()).catch({}),
-});
-
-// The fields of plugins/tddux/.claude-plugin/plugin.json that the tests read.
-export const pluginManifestSchema = z.object({ name: manifestText, description: manifestText });
-
 function renamesIn(file: string, lines: readonly string[]): Readonly<Record<string, string>> {
   try {
-    return parseJson(lines.join('\n'), marketplaceSchema, file).renames;
+    return parseJson(lines.join('\n'), renamesSchema, file).renames;
   } catch {
     // Not a JSON object, so no renames map.
     return {};

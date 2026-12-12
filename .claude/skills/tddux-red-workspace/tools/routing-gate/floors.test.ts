@@ -6,7 +6,8 @@ import { formatLine } from '../lib/report.ts';
 import { parseRoutingBranches } from '../lib/routing/branches.ts';
 import type { RoutingCase } from '../lib/routing/case-routing.ts';
 import { type RoutingSurface, routingSurfaces } from '../lib/routing/surfaces.ts';
-import { buildContext, casesById, editSurface, type GateContext, readContext, repoRootFrom, withoutWords } from './context.ts';
+import { buildContext, type GateContext, readContext, repoRootFrom } from './context.ts';
+import { casesById, editSurface, withoutWords } from './context-edits.ts';
 import { nonStep1Routers } from './exhaustive.ts';
 import { corpusFloor, corpusFloorOk, corpusFloorReasons, coverageFloor, scanFloor, scanFloorOk } from './floors.ts';
 

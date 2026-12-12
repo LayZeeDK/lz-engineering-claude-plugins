@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import { formatLine } from '../lib/report.ts';
 import type { RoutingCase } from '../lib/routing/case-routing.ts';
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
-import { buildContext, casesById, editSurface, type GateContext, readContext, withoutWords } from './context.ts';
+import { buildContext, type GateContext, readContext } from './context.ts';
+import { casesById, editSurface, withoutWords } from './context-edits.ts';
 import { atMostOne, exhaustive, nonStep1Routers } from './exhaustive.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');

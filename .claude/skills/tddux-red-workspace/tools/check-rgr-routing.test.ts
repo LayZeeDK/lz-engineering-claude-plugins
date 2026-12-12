@@ -7,7 +7,8 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { failureCount, formatLine, rowLabels } from './lib/report.ts';
-import { editSurface, readContext, repoRootFrom } from './routing-gate/context.ts';
+import { readContext, repoRootFrom } from './routing-gate/context.ts';
+import { editSurface } from './routing-gate/context-edits.ts';
 import { runGate, summaryLine } from './check-rgr-routing.ts';
 
 const entry = path.join(import.meta.dirname, 'check-rgr-routing.ts');

@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import { formatLine } from '../lib/report.ts';
 import { covers } from '../lib/routing/case-routing.ts';
 import type { RoutingSurface } from '../lib/routing/surfaces.ts';
-import { buildContext, editSurface, type GateContext, parsedOf, readContext, withoutWords } from './context.ts';
+import { buildContext, type GateContext, parsedOf, readContext } from './context.ts';
+import { editSurface, withoutWords } from './context-edits.ts';
 import { type AskClass, askClasses, askClassDrift, classMap, classOwner, omits } from './drift.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');

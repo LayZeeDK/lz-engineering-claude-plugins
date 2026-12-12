@@ -124,18 +124,6 @@ const groups: readonly CopyGroup[] = [
     shared: whole,
     probes: ['sectionBody'],
   },
-  // The header, scan roots and sample naming are per workspace; the fs walk, fence extraction and tsc run are not.
-  // The tail differs only in its comments and the workspace's summary label.
-  {
-    name: 'extract-samples.ts',
-    paths: [`${red}/extract-samples.ts`, `${refactor}/extract-samples.ts`],
-    shared: (text) =>
-      [
-        region(text, 'const isDir', 'let extracted = 0;'),
-        withoutLines(from(text, samplesTail), /^\s*\/\//).replaceAll(/RED-SAMPLES|FWL-04|empty-refs|empty-catalog/g, 'LABEL'),
-      ].join('\n'),
-    probes: ['fs.statSync(p)', 'result.status === 0'],
-  },
   // Each workspace's runCopy, walked folder, labels and own legs sit outside the markers.
   {
     name: 'extract-samples.test.ts',

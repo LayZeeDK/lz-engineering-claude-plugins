@@ -297,6 +297,19 @@ test('a tidy ask to restructure an existing test satisfies neither the c12 case 
   );
 });
 
+test('the test-itself class holds a judgement of how a test reads, never a tidy of it', () => {
+  const realTestItself = askClasses.find((askClass) => askClass.id === 'test-itself');
+
+  assert.ok(realTestItself !== undefined);
+  assert.deepEqual(
+    [
+      'An ask about the test itself -- whether it reads well as a test -- is (a).',
+      'Asking to make this test easier to read, to improve how it reads as a test: that is tddux-refactor.',
+    ].map((conditionText) => covers({ conditionText }, realTestItself)),
+    [true, false],
+  );
+});
+
 test('a sentence that names no skill but says is (x) takes lettered branch 1x as its owner', () => {
   const branches = [
     lettered('1a', 'Asking what test comes next: that is tddux-red.', ['tddux-red']),

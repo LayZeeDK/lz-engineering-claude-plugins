@@ -129,8 +129,8 @@ tddux-red, because Law 1 gates production code behind a failing test, and moves 
 that test is red, which is the Law 3 handoff described above. An ask to improve structure or
 readability without changing behavior -- clean up this function, tidy this test file, de-duplicate
 this module -- or saying "I just finished making a test pass, what now?" is the refactor step, and
-the refactor step is tddux-refactor. An ask about the test itself -- what it should assert, how it
-reads as a test -- is the red step, and that step is tddux-red. Anything outside those is not a
+the refactor step is tddux-refactor. An ask about the test itself -- what it should assert, whether
+it reads well as a test -- is the red step, and that step is tddux-red. Anything outside those is not a
 red-green-refactor-loop request and no skill in this loop owns it; say so plainly and answer
 directly. This is the same red-vs-green-vs-refactor split the SKILL.md router states; it is repeated
 here as the entry gate to the selection moves, not to re-argue the seam.

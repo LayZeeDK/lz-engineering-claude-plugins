@@ -35,7 +35,7 @@ export const askClasses: readonly AskClass[] = [
   { id: "just-finished", matchTokens: ["just finished making a test pass"], cases: ["c1"] },
   { id: "test-file-code", matchTokens: ["happens to live in a test file"], cases: ["c5"] },
   { id: "no-tests", matchTokens: ["no tests"], cases: [] },
-  { id: "test-itself", matchTokens: ["how it reads as a test"], cases: [] },
+  { id: "test-itself", matchTokens: ["whether it reads well as a test"], cases: [] },
   { id: "stance", matchTokens: ["already writes its tests"], cases: ["c11"] },
   { id: "shape", matchTokens: ["how to structure", "arrange-act-assert", "the test being written"], cases: ["c12"] },
   { id: "right-reason", matchTokens: ["fail for the right reason"], cases: ["c13"] },

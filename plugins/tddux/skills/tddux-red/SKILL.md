@@ -199,7 +199,7 @@ reference leaf that carries the detail; do not restate a leaf's content here.
       a test pass, what now?": that is the refactor step, and the refactor step is tddux-refactor. A
       structure-only tidy of code that happens to live in a test file belongs there, and so does a
       target that carries no tests (characterization tests pin its behavior first). An ask about
-      the test itself -- what it should assert, how it reads as a test -- is (a).
+      the test itself -- what it should assert, whether it reads well as a test -- is (a).
    e. None of (a) through (d): this is not a red-green-refactor-loop request and no skill in this
       loop owns it. Say so plainly, answer the question directly, and claim nothing.
 2. Hold the Three Laws spine. Law 1 gates entry: write no production code until a failing test asks

@@ -179,7 +179,8 @@ directly.
       a test pass, what now?": that is the refactor step, and the refactor step is tddux-refactor. A
       structure-only tidy of code that happens to live in a test file belongs here, and so does a
       target that carries no tests (step 5 pins its behavior with characterization tests first).
-      An ask about the test itself -- what it should assert, how it reads as a test -- is (a).
+      An ask about the test itself -- what it should assert, whether it reads well as a test --
+      is (a).
    e. None of (a) through (d): this is not a red-green-refactor-loop request and no skill in this
       loop owns it. Say so plainly, answer the question directly, and claim nothing.
 2. Recognize the smell. Scan the recognize-by cues in

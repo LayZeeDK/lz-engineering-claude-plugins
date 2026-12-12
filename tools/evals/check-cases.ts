@@ -172,9 +172,8 @@ function templateNames(repo: string): Set<string> {
 
 function readSuites(repo: string, problems: string[]): Suite[] {
   const templates = templateNames(repo);
-  const suites: Suite[] = [];
 
-  for (const dir of listSuites(repo)) {
+  return listSuites(repo).flatMap((dir) => {
     try {
       const suite = readSuite(dir);
 
@@ -182,13 +181,13 @@ function readSuites(repo: string, problems: string[]): Suite[] {
         problems.push(`${shown(repo, suite.dir)}: target ${String(suite.target)} is not in templates.json`);
       }
 
-      suites.push(suite);
+      return [suite];
     } catch (error) {
       problems.push(shown(repo, errorMessage(error)));
-    }
-  }
 
-  return suites;
+      return [];
+    }
+  });
 }
 
 // Whether a tool_used Skill grader's input_match accepts a call of the skill, plain or plugin-qualified; fired and

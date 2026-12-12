@@ -116,8 +116,8 @@ export function triggerCases(repo: string, skill: string, spec: TriggerSpec = tr
   // By query, in the order the queries first appear.
   const facts = new Map<string, { fire: boolean; canary: boolean; kinds: Set<string> }>();
 
-  for (const file of spec.files) {
-    for (const entry of triggerEntries(readFileSync(`${repo}/${file}`, 'utf8'), file, basename(file).startsWith('canary'))) {
+  spec.files.forEach((file) => {
+    triggerEntries(readFileSync(`${repo}/${file}`, 'utf8'), file, basename(file).startsWith('canary')).forEach((entry) => {
       const known = facts.get(entry.query);
 
       if (known === undefined) {
@@ -128,8 +128,8 @@ export function triggerCases(repo: string, skill: string, spec: TriggerSpec = tr
         known.canary ||= entry.canary;
         known.kinds.add(kindTag(file));
       }
-    }
-  }
+    });
+  });
 
   const recorded = new Set(
     triggerEntries(git(repo, ['cat-file', 'blob', spec.record.blob]), `blob ${spec.record.blob}`, false)

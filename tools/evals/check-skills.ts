@@ -235,27 +235,29 @@ function readLineGraders(repo: string, kinds: readonly Kind[], problems: string[
   const names = new Set(kinds.map((kind) => `${kind}-line`));
   const suites = kinds.length === 0 ? [] : listSuites(repo);
 
-  for (const dir of suites) {
+  suites.forEach((dir) => {
     try {
       const suite = readSuite(dir);
 
-      for (const caseName of children(suite.dir)) {
-        for (const def of readGraders(`${suite.dir}/${caseName}`).filter((candidate) => names.has(candidate.name))) {
-          const group = `${def.name.slice(0, -'-line'.length)} ${suite.backend}`;
-          const unique = groups.get(group) ?? new Map<string, LineGrader>();
-          const key = graderKey(def);
+      children(suite.dir).forEach((caseName) => {
+        readGraders(`${suite.dir}/${caseName}`)
+          .filter((candidate) => names.has(candidate.name))
+          .forEach((def) => {
+            const group = `${def.name.slice(0, -'-line'.length)} ${suite.backend}`;
+            const unique = groups.get(group) ?? new Map<string, LineGrader>();
+            const key = graderKey(def);
 
-          if (!unique.has(key)) {
-            unique.set(key, { def, source: `${suite.name}/${caseName}` });
-          }
+            if (!unique.has(key)) {
+              unique.set(key, { def, source: `${suite.name}/${caseName}` });
+            }
 
-          groups.set(group, unique);
-        }
-      }
+            groups.set(group, unique);
+          });
+      });
     } catch (error) {
       problems.push(shown(repo, errorMessage(error)));
     }
-  }
+  });
 
   return new Map([...groups].map(([group, unique]) => [group, [...unique.values()]]));
 }

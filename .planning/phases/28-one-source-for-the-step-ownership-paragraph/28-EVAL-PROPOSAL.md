@@ -170,7 +170,11 @@ Arithmetic: 40 x $0.083 = $3.32 and 40 x $0.138 = $5.52; 48 x $0.166 = $7.97 and
 
 The run happens in parts of at most 30 minutes, each under the `lars-shared-machine` heavy lock. Split so that even the
 high estimate fits: part 1 is Arm A plus Arm B on Opus (40 + 18 = 58 runs, at most about 21 min); part 2 is Arm B on
-Sonnet (30 runs, at most about 16 min).
+Sonnet (30 runs, at most about 16 min). The run measures cost and wall clock, so each part is acquired with `--timing`
+(rule 2), booked at its own estimate plus a quarter (rule 7: about 26 and 20 minutes), one entry at a time (Book in
+parts), with a slot-end guard, and announced "starting" and "done" to every peer found by a fresh `ListAgents`,
+skipping hash-named eval rows (rule 4). The `-v2` grants smoke run approved on 2026-12-11 is booked the same way, as
+its own part. A runner worker gets rules 1, 2, 3, 5 and 7 quoted in its brief, with its own `--owner` name (rule 10).
 
 Optional baseline arm (not proposed): Arm B's six cases at the phase base `f3796b70` would show the lift over the old
 wording. It needs the cases on a commit whose plugin tree is the pre-RED-01 text, and costs another 48 runs, about $8

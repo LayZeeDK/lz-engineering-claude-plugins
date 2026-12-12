@@ -78,6 +78,13 @@ Both found nothing above Low/minor. Raw reports: scratchpad p28-thermos-bug-fina
 | IR-35 | quality M1 (= code review IN-05) | Test-only editing utilities live in context.ts | Fix: move to a test-support module |
 | IR-36 | quality M2 | Five copies of "load the real tree" in tests | Fix: one shared loader |
 | IR-37 | quality M3 | Registry integrity check only in drift.test.ts; driftOf ignores an omission naming an unknown class | Fix: export the check from drift.ts and make an unknown omission a FAIL row |
+| IR-38b | skill reviewer on 0df2b310 | Name both defect kinds, mark the no-next-test exception, let the stand-in clear a defect | Fixed by Claude in 1e30fd03 |
+| IR-39 | thermos bug M1 on 1e30fd03 | "does what the test asks" makes every false green a pin | Fixed by Claude: the behavior "the test is named for" |
+| IR-40 | thermos bug M2, quality F2 | No ending for a defect that cannot be cleared, or may not be under an advice-only request | Fixed by Claude: verdict, what is needed, no report line |
+| IR-41 | thermos quality F1, bug L2 | The fixed-after-verdict rule sends a passing test to "pick the next test" | Fixed by Claude: "except that a right-reason verdict picks no next test" |
+| IR-42 | thermos bug L1 | The closed two-item defect list drops other step-5 faults | Fixed by Claude: "any step-5 fault, such as" |
+| IR-43 | thermos quality F3, F4 | "fix" a stand-in; long sentences | Fixed by Claude: right-reason sentences in their own paragraph, "clear ... by creating the stand-in" |
+| IR-44 | thermos bug L3 | "will fail for the right reason" on a test not yet in a file | Recorded: edge case for the milestone round |
 | IR-38 | quality C1-C8, bug cosmetic | Template trailing space, `in` discriminant, repeated literals, drift.ts:2 "a paraphrase passes" overstates | Fix C1, C3 and the comment; rest cosmetic, not fixed |
 
 ## Recorded, not fixed in this phase

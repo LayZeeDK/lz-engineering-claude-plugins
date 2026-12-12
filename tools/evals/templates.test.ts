@@ -625,7 +625,7 @@ test('readTemplates names the field and the file in each refusal', () => {
   const arm = { spec: 'a.spec.ts', snapshot: 's.snap', blob: 'b'.repeat(40) };
 
   refuse([], `${file}: must be a JSON object`);
-  refuse({ 'a b': recipe(f.commit) }, 'template name "a b" must match /^[a-z0-9][a-z0-9-]*$/');
+  refuse({ 'a b': recipe(f.commit) }, `${file}: a b template name "a b" must match /^[a-z0-9][a-z0-9-]*$/`);
   bad({ extra: 1, more: 2 }, ': unknown keys extra, more');
   bad({ lockfile: 'x' }, ': lockfile must be a JSON object');
   bad({ lockfile: { ...lockfile, size: 1 } }, ': lockfile unknown keys size');

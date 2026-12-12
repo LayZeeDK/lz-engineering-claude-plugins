@@ -7,16 +7,15 @@ import { basename, dirname, relative, resolve } from 'node:path';
 import { z } from 'zod';
 
 import { findSuite, listCases, type CaseInfo, type Suite } from './cases.ts';
-import { assertName, errorMessage, exactObject, readJson } from './guards.ts';
+import { assertName, errorMessage, exactObject, nameSchema, readJson } from './guards.ts';
 import { currentName, oldName } from './names.ts';
 
 const namesError = { error: 'must be a list of names' };
-const names = z.array(z.string(namesError), namesError);
 
 const suiteSelectSchema = exactObject({
-  suite: z.string({ error: 'must be a suite name' }),
-  tags: names.optional(),
-  cases: names.optional(),
+  suite: nameSchema('suite'),
+  tags: z.array(z.string(namesError), namesError).optional(),
+  cases: z.array(nameSchema('case'), namesError).optional(),
 });
 
 export type SuiteSelect = z.infer<typeof suiteSelectSchema>;
@@ -27,9 +26,9 @@ const modelsError = { error: 'must map models to runs per model' };
 const suitesError = { error: 'needs at least one suite' };
 
 const cellSchema = exactObject({
-  arm: z.string({ error: 'must be an arm name' }),
+  arm: nameSchema('arm'),
   ref: z.string(refError).regex(/^[0-9a-f]{40}$/, refError).nullable(),
-  models: z.record(z.string(), z.int(runsError).min(1, runsError), modelsError).refine((models) => Object.keys(models).length > 0, modelsError),
+  models: z.record(nameSchema('model'), z.int(runsError).min(1, runsError), modelsError).refine((models) => Object.keys(models).length > 0, modelsError),
   suites: z.array(suiteSelectSchema, suitesError).min(1, suitesError),
 });
 
@@ -40,9 +39,9 @@ export type Cell = z.infer<typeof cellSchema>;
 // 0.5), and run counts each run.
 const recordedCellSchema = exactObject({
   label: z.string(),
-  cell: z.string(),
-  model: z.string(),
-  suite: z.string(),
+  cell: nameSchema('arm'),
+  model: nameSchema('model'),
+  suite: nameSchema('suite'),
   tags: z.array(z.string()).optional(),
   grader: z.string(),
   unit: z.enum(['case-fired', 'case-quiet', 'run']),
@@ -146,22 +145,6 @@ export function readRunSet(dir: string): RunSet {
   const root = forwardSlashes(dir);
   const file = `${root}/run-set.json`;
   const { cells, record, timing } = readJson(file, runSetSchema);
-
-  inFile(file, () => {
-    cells.forEach(({ arm, models, suites }) => {
-      Object.keys(models).forEach((model) => assertName('model', model));
-      suites.forEach(({ suite, cases }) => {
-        assertName('suite', suite);
-        cases?.forEach((name) => assertName('case', name));
-      });
-      assertName('arm', arm);
-    });
-    record.forEach(({ cell, model, suite }) => {
-      assertName('arm', cell);
-      assertName('model', model);
-      assertName('suite', suite);
-    });
-  });
   const arms = cells.map(({ arm }) => arm);
 
   if (new Set(arms).size !== arms.length) {
@@ -176,15 +159,6 @@ export function readRunSet(dir: string): RunSet {
     record,
     timing,
   };
-}
-
-// A bad name deep in a cell still names the file it came from.
-function inFile(file: string, check: () => void): void {
-  try {
-    check();
-  } catch (error) {
-    throw new Error(`${file}: ${errorMessage(error)}`);
-  }
 }
 
 // The run count `aggregate` lists a case at in recheck.json, and the most that file may hold.

@@ -7,7 +7,7 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join, posix, sep, win32 } from 'node:path';
 import { z } from 'zod';
-import { assertName, errorMessage, exactObject, parseValue, readJson } from './guards.ts';
+import { errorMessage, exactObject, nameSchema, parseValue, readJson } from './guards.ts';
 import { forwardSlashes } from './run-set.ts';
 import { archiveInto, git, gitIn } from './stage.ts';
 
@@ -90,12 +90,13 @@ export function templatesFile(repo: string): string {
 // every name readable.
 export const templatesSchema = z.record(z.string(), z.unknown(), { error: 'must be a JSON object' });
 
+// templates.json as readTemplates reads it: every name must be a template name.
+const namedTemplatesSchema = z.record(nameSchema('template'), z.unknown(), { error: 'must be a JSON object' });
+
 export function readTemplates(repo: string): Map<string, Recipe> {
   const file = templatesFile(repo);
 
-  return new Map(
-    Object.entries(readJson(file, templatesSchema)).map(([name, entry]) => [assertName('template', name), parseValue(entry, recipeSchema, `${file} ${name}`)]),
-  );
+  return new Map(Object.entries(readJson(file, namedTemplatesSchema)).map(([name, entry]) => [name, parseValue(entry, recipeSchema, `${file} ${name}`)]));
 }
 
 function sha256(text: string | Buffer): string {

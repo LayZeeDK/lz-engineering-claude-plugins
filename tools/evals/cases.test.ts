@@ -319,9 +319,9 @@ test('readSuite reads every key, and names the file and the key of each value it
       `${file('allow')}: allow has the wrong type or value`,
       `${file('timeout')}: timeoutMinutes has the wrong type or value`,
       `${file('twin')}: invokeTwin has the wrong type or value`,
-      `${file('target')}: target has the wrong type or value`,
-      `${file('skill')}: skill has the wrong type or value`,
-      'skill name "Bad" must match /^[a-z0-9][a-z0-9-]*$/',
+      `${file('target')}: target must be a string`,
+      `${file('skill')}: skill must be a string`,
+      `${file('skill-name')}: skill skill name "Bad" must match /^[a-z0-9][a-z0-9-]*$/`,
       'suite name "Bad" must match /^[a-z0-9][a-z0-9-]*$/',
     ],
   );

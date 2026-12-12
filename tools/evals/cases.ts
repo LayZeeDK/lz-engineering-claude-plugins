@@ -4,7 +4,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { z } from 'zod';
-import { assertName, errorMessage, exactObject, parseJson, readJson } from './guards.ts';
+import { assertName, errorMessage, exactObject, nameSchema, parseJson, readJson } from './guards.ts';
 
 export type FrontmatterValue = string | number | boolean | string[];
 
@@ -186,19 +186,15 @@ export const suiteSchema = exactObject({
   allow: z.string(wrongValue).nullable().default(null),
   timeoutMinutes: z.number(wrongValue).positive(wrongValue).default(15),
   invokeTwin: z.string(wrongValue).nullable().default(null),
-  target: z.string(wrongValue).nullable().default(null),
-  skill: z.string(wrongValue).nullable().default(null),
+  target: nameSchema('template').nullable().default(null),
+  skill: nameSchema('skill').nullable().default(null),
 }).refine(({ backend, target }) => target === null || backend === 'slim', { path: ['target'], error: 'has the wrong type or value' });
 
 export function readSuite(dir: string): Suite {
-  const { target, skill, ...fields } = readJson(`${dir}/suite.json`, suiteSchema);
-
   return {
     name: assertName('suite', basename(dir)),
     dir,
-    ...fields,
-    target: target === null ? null : assertName('template', target),
-    skill: skill === null ? null : assertName('skill', skill),
+    ...readJson(`${dir}/suite.json`, suiteSchema),
   };
 }
 

@@ -15,14 +15,23 @@ export function assertName(kind: string, value: string, pattern: RegExp = namePa
   return value;
 }
 
+// assertName as a schema, for names read from JSON: a bad one is reported at its path like every other field.
+export function nameSchema(kind: string): z.ZodString {
+  return z
+    .string({ error: 'must be a string' })
+    .regex(namePattern, { error: (issue) => `${kind} name ${JSON.stringify(issue.input)} must match ${String(namePattern)}` });
+}
+
 export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+// A record key that fails its schema reads as that schema's own message, not "Invalid key in record".
 function issueText(issue: z.core.$ZodIssue): string {
   const path = issue.path.map(String).join('.');
+  const message = issue.code === 'invalid_key' ? (issue.issues[0]?.message ?? issue.message) : issue.message;
 
-  return path === '' ? issue.message : `${path} ${issue.message}`;
+  return path === '' ? message : `${path} ${message}`;
 }
 
 export function parseValue<T>(value: unknown, schema: z.ZodType<T>, what: string): T {

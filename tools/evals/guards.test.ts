@@ -6,7 +6,7 @@ import { after, test } from 'node:test';
 
 import { z } from 'zod';
 
-import { assertName, errorMessage, exactObject, jsonLines, matching, parseJson, parseValue, readJson } from './guards.ts';
+import { assertName, errorMessage, exactObject, jsonLines, matching, nameSchema, parseJson, parseValue, readJson } from './guards.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'tddux-evals-guards-'));
 
@@ -26,6 +26,16 @@ test('assertName lets lowercase names through and stops anything that could leav
     }),
     ['refused', 'refused', 'refused', 'refused', 'refused', 'refused', 'refused'],
   );
+});
+
+test('nameSchema refuses a value that is no string, and a name off the pattern at its path, also as a record key', () => {
+  const schema = z.object({ arm: nameSchema('arm').optional(), models: z.record(nameSchema('model'), z.number()).optional() });
+  const pattern = '/^[a-z0-9][a-z0-9-]*$/';
+
+  assert.deepEqual(parseValue({ arm: 'head-1', models: { m: 1 } }, schema, 'f'), { arm: 'head-1', models: { m: 1 } });
+  assert.throws(() => parseValue({ arm: 1 }, schema, 'f'), { message: 'f: arm must be a string' });
+  assert.throws(() => parseValue({ arm: '-x' }, schema, 'f'), { message: `f: arm arm name "-x" must match ${pattern}` });
+  assert.throws(() => parseValue({ models: { Opus: 1 } }, schema, 'f'), { message: `f: models.Opus model name "Opus" must match ${pattern}` });
 });
 
 test('matching keeps, in order, the parsed values that match the schema', () => {

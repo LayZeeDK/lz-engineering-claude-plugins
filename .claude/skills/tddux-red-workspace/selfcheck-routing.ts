@@ -200,7 +200,7 @@ export function checkCorpusDerivation(suite: Suite, cases: readonly CorpusCase[]
   const promptIds = suite.prompts.map((p) => p.id);
 
   if (caseIds.length === 0) {
-    fail('[check 5] the corpus carries no cases, so the derivation check would be vacuous');
+    fail('[check 5] the corpus carries no cases, so the derivation check would say nothing');
   }
 
   if (new Set(promptIds).size !== promptIds.length) {
@@ -279,7 +279,7 @@ export function checkGraderAlignment(
     const decoy = extract(syntheticAnswer(decoyOwner, null)).label;
 
     if (decoy === expected) {
-      fail(`[check 6] ${caseSpec.id}: a synthetic naming ${decoyOwner} also extracted ${JSON.stringify(expected)}, so the round trip is vacuous`);
+      fail(`[check 6] ${caseSpec.id}: a synthetic naming ${decoyOwner} also extracted ${JSON.stringify(expected)}, so the round trip says nothing`);
     }
   });
 

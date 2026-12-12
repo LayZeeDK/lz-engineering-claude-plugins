@@ -59,7 +59,7 @@ test('missing doing and explain labels fail, so the admission cannot read the wh
 test('an empty doing bullet fails, and an owner with no corpus case fails', () => {
   assert.deepEqual(modeGateReasons(`- Doing mode:\n${explain}\n`, { ...gate, owner: 'tddux-refactor' }, cases).reasons, [
     'no `- Doing mode:` bullet found in this section',
-    'no corpus case is owned by tddux-refactor, so this assertion would be vacuous',
+    'no corpus case is owned by tddux-refactor, so this assertion would say nothing',
     'coach clause does not DELEGATE classification to step 1; expected one of [step 1 classifies the ask | step 1 classifies the request | step 1 decides which skill owns]',
   ]);
 });

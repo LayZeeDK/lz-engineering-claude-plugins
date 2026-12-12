@@ -20,7 +20,7 @@
 //
 // `scanTables` and `findLinkTargets`, by contrast, are GENERAL over any tree a caller hands them, so they carry no
 // per-file measurement at all and none may be added: their callers assert what they SAW each run, via an
-// anti-vacuity leg on a seen-count, which is a live assertion where a comment is not.
+// leg that fails on an empty seen-count, which is a live assertion where a comment is not.
 //
 // This is NOT a Markdown parser and must never become one. It handles exactly the shape these documents actually
 // use, and FAILS CLOSED on anything else: a row whose cell count does not match is SKIPPED rather than guessed at,
@@ -34,7 +34,7 @@
 // `scanTables` and `findLinkTargets` are pure and disk-free so their classification is fixture-testable, and both
 // are FENCE-AWARE: a fenced line is neither a table row nor a link site, and it closes any table that was open.
 // Neither can report a problem on empty text -- "no ragged tables" and "no links" are both true of an empty
-// document -- so each caller in check-red-references carries its own anti-vacuity leg on the count of things it
+// document -- so each caller in check-red-references carries its own leg that fails on a zero count of things it
 // actually saw.
 //
 // A third scanner, `findUnsupportedLinkForms`, reports the link forms `findLinkTargets` cannot extract, so the

@@ -35,7 +35,7 @@ export function modeGateReasons(body: string, surface: RoutingSurface, cases: re
   const reasons = [
     ...(!doingBulletRe.test(body) || coach === "" ? ["no `- Doing mode:` bullet found in this section"] : []),
     ...(!explainBulletRe.test(body) ? ["no `- Explain mode:` bullet found in this section, so the doing bullet runs to its end"] : []),
-    ...(ownedCases.length === 0 ? [`no corpus case is owned by ${surface.owner}, so this assertion would be vacuous`] : []),
+    ...(ownedCases.length === 0 ? [`no corpus case is owned by ${surface.owner}, so this assertion would say nothing`] : []),
     ...(notAdmitted.length > 0
       ? [
           `coach clause does not admit [${notAdmitted.join(", ")}], which ${surface.owner} OWNS -- the gate runs before step 1, so an ask it excludes never reaches the routing branches`,

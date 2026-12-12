@@ -163,7 +163,7 @@ test('taxonomyBodyLines fails closed on a missing artifact, no heading, a surviv
     message: 'treatment: the artifact\'s H1 "## A" survived the header strip; a dev-time notice must never reach a SKILL.md',
   });
   assert.throws(() => taxonomyBodyLines(put(join(dir, 'marker.md'), '# T\n## A\nbody\n')), {
-    message: 'treatment: the sliced block does not carry the marker "HARD RULE ON EMPTINESS", so the marker-count assertion would be vacuous',
+    message: 'treatment: the sliced block does not carry the marker "HARD RULE ON EMPTINESS", so the marker-count assertion would say nothing',
   });
 });
 

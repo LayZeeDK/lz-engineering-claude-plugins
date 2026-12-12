@@ -143,7 +143,7 @@ test('shippedSectionHeadings fails closed on an unreadable source or an empty se
   put(join(skills, 'a', 'SKILL.md'), 'none\n');
 
   assert.throws(() => shippedSectionHeadings(skills, table), {
-    message: `grade-routing: derived ZERO section headings from ${skills}; the judge-blinding pass would be vacuous and a leak would go unstripped (fail closed)`,
+    message: `grade-routing: derived ZERO section headings from ${skills}; the judge-blinding pass would be empty and a leak would go unstripped (fail closed)`,
   });
 });
 

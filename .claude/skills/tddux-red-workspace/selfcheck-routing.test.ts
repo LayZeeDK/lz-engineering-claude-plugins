@@ -170,7 +170,7 @@ test('checkCorpusDerivation wants one prompt file per case and nothing else', ()
   checkCorpusDerivation(suite([['c1', 'c1.md'], ['c2', 'c2.md']]), corpus(['c1', 'c2']), prompts, out.print);
 
   assert.deepEqual(out.lines, ['[check 5] OK -- one-to-one corpus-to-prompt derivation: 2 cases, 2 prompt ids, 2 files, no orphan on either side']);
-  assert.equal(check(suite([['c1', 'c1.md']]), []), '[check 5] the corpus carries no cases, so the derivation check would be vacuous');
+  assert.equal(check(suite([['c1', 'c1.md']]), []), '[check 5] the corpus carries no cases, so the derivation check would say nothing');
   assert.equal(check(suite([['c1', 'c1.md'], ['c1', 'c2.md']]), ['c1']), '[check 5] the suite declares a duplicate prompt id: ["c1","c1"]');
   assert.equal(
     check(suite([['c1', 'c1.md']]), ['c1', 'c2']),
@@ -217,9 +217,9 @@ test('checkGraderAlignment round-trips every label and wants exactly one ordered
   const decoyFailure = (owner: string): string =>
     failureOf(() => checkGraderAlignment([{ id: 'd1', expectedOwner: owner, expectedSecondHop: null }], () => undefined, always(owner)));
 
-  assert.equal(decoyFailure('tddux-red'), '[check 6] d1: a synthetic naming tddux-refactor also extracted "tddux-red", so the round trip is vacuous');
-  assert.equal(decoyFailure('tddux-refactor'), '[check 6] d1: a synthetic naming tddux-red also extracted "tddux-refactor", so the round trip is vacuous');
-  assert.equal(decoyFailure('NONE'), '[check 6] d1: a synthetic naming tddux-tpp also extracted "NONE", so the round trip is vacuous');
+  assert.equal(decoyFailure('tddux-red'), '[check 6] d1: a synthetic naming tddux-refactor also extracted "tddux-red", so the round trip says nothing');
+  assert.equal(decoyFailure('tddux-refactor'), '[check 6] d1: a synthetic naming tddux-red also extracted "tddux-refactor", so the round trip says nothing');
+  assert.equal(decoyFailure('NONE'), '[check 6] d1: a synthetic naming tddux-tpp also extracted "NONE", so the round trip says nothing');
 
   const orderBlind = (answer: string) => (answer.startsWith('Start with') ? { label: 'tddux-red -> tddux-tpp' } : extractDestination(answer));
 

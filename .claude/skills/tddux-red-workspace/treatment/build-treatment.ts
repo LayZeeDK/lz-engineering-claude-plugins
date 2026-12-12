@@ -98,7 +98,7 @@ export function taxonomyBodyLines(artifactFile: string): string[] {
   }
 
   if (!body.some((l) => l.includes(taxonomyMarker))) {
-    fail(`treatment: the sliced block does not carry the marker ${JSON.stringify(taxonomyMarker)}, so the marker-count assertion would be vacuous`);
+    fail(`treatment: the sliced block does not carry the marker ${JSON.stringify(taxonomyMarker)}, so the marker-count assertion would say nothing`);
   }
 
   // A trailing blank separates the inlined section from the reference-material heading it precedes.

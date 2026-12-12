@@ -80,7 +80,7 @@ export function shippedSectionHeadings(skillsDir: string, variantTable: string):
   if (headings.size === 0) {
     throw new Error(
       `grade-routing: derived ZERO section headings from ${skillsDir}; the judge-blinding pass would be ` +
-        'vacuous and a leak would go unstripped (fail closed)',
+        'empty and a leak would go unstripped (fail closed)',
     );
   }
 

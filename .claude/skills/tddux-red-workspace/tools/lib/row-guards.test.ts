@@ -75,7 +75,7 @@ test("failureVsErrorRowBacked: OLD file-scoped needle PASSES that same evasion",
   assert.equal(oldNeedles.failureVsErrorRowBacked(failureRowEvasion), true);
 });
 
-test("failureVsErrorRowBacked: empty text -> FAIL (anti-vacuity)", () => {
+test("failureVsErrorRowBacked: empty text -> FAIL (an empty match never passes)", () => {
   assert.equal(rowScopedGuards.failureVsErrorRowBacked("").ok, false);
 });
 
@@ -104,7 +104,7 @@ test("seamRowBacked: a NON-EMPTY but wrong tier -> FAIL (a bare non-empty check 
   assert.equal(rowScopedGuards.seamRowBacked(seamTierMutation).ok, false);
 });
 
-test("seamRowBacked: empty text -> FAIL (anti-vacuity)", () => {
+test("seamRowBacked: empty text -> FAIL (an empty match never passes)", () => {
   assert.equal(rowScopedGuards.seamRowBacked("").ok, false);
 });
 
@@ -123,7 +123,7 @@ test("threeLawsRowBacked: OLD file-scoped needle PASSES that same evasion", () =
   assert.equal(oldNeedles.threeLawsRowBacked(threeLawsRowEvasion), true);
 });
 
-test("threeLawsRowBacked: empty text -> FAIL (anti-vacuity)", () => {
+test("threeLawsRowBacked: empty text -> FAIL (an empty match never passes)", () => {
   assert.equal(rowScopedGuards.threeLawsRowBacked("").ok, false);
 });
 
@@ -152,7 +152,7 @@ test("kanbanEssayNamedInRow: row citing the BOOK instead of the essay -> FAIL", 
   assert.equal(rowScopedGuards.kanbanEssayNamedInRow(kanbanBookEvasion).ok, false);
 });
 
-test("kanbanEssayNamedInRow: empty text -> FAIL (anti-vacuity)", () => {
+test("kanbanEssayNamedInRow: empty text -> FAIL (an empty match never passes)", () => {
   assert.equal(rowScopedGuards.kanbanEssayNamedInRow("").ok, false);
 });
 

@@ -37,7 +37,7 @@ const fail = (why: string): GuardResult => ({ ok: false, why });
 // Stryker disable next-line StringLiteral: every row comes from parseRows with backingColumns cells, so the fallback is never read
 const cell = (row: Row, column: number): string => row[column] ?? "";
 
-// Exactly one matching row, or a failure naming how many were found. The anti-vacuity spine.
+// Exactly one matching row, or a failure naming how many were found, so an empty match never passes.
 const oneRow = (
   rows: readonly Row[],
   predicate: (row: Row) => boolean,

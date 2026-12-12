@@ -252,6 +252,17 @@ test('planRuns reads a run set that names no old token as old when a run folder 
   );
 });
 
+test('planRuns reads a run set as old when one model has an old run folder and another model has no folder yet', () => {
+  const { repo, setDir } = renamedRepo('renamed-one-model');
+  put(`${setDir}/run-set.json`, JSON.stringify({ cells: [{ arm: 'head', ref: zeros, models: { [opus]: 1, [sonnet]: 1 }, suites: [{ suite: 'advice-only' }] }] }));
+  mkdirSync(`${setDir}/head/${opus}/advice-only-${oldTpp}/run-1`, { recursive: true });
+
+  assert.deepEqual(
+    plan(repo, setDir).map((run) => run.recorded.case),
+    [`advice-only-${oldRed}`, `advice-only-${oldTpp}`, `advice-only-${oldRed}`, `advice-only-${oldTpp}`],
+  );
+});
+
 test('planRuns spells the cases of a suite of no one skill the old way when any cell, suite or case of its run set has an old name', () => {
   const { repo, setDir } = renamedRepo('renamed-advice');
   const caseNames = (): string[] => plan(repo, setDir).map((run) => run.recorded.case);

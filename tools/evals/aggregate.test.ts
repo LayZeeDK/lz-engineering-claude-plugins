@@ -400,6 +400,20 @@ test('a with-without suite and its invoke twin get with and without rows, Wilson
   assert.equal(text.indexOf('## With and without') > text.lastIndexOf('## Arm head'), true);
 });
 
+test('an invoke twin with a single run still takes its without side from its natural suite', () => {
+  const doing = suiteOf('doing-y', 'plugin-eval', 'with-without', 'doing-y-invoke');
+  const twin = suiteOf('doing-y-invoke', 'plugin-eval', 'none');
+  const { setDir, plan } = sideRunSet('single-twin', [
+    { arm: 'head', ref: sha, model: sonnet, suite: doing, caseName: 'doing-y-01', with: [['wrote-test', true]], without: [['wrote-test', false]] },
+    { arm: 'head', ref: sha, model: sonnet, suite: twin, caseName: 'doing-y-invoke-01', with: [['wrote-test', true]] },
+  ]);
+
+  assert.deepEqual(aggregate(setDir, plan, { allowStub: false, record: [] }).withWithout.verdicts, [
+    { suite: 'doing-y', arm: 'head', verdict: 'does not discriminate' },
+    { suite: 'doing-y-invoke', arm: 'head', verdict: 'does not discriminate' },
+  ]);
+});
+
 test('a slim suite takes its without side from the cell without a ref', () => {
   const apply = suiteOf('apply-x', 'slim', 'none');
   const { setDir, plan } = sideRunSet('slim-sides', [

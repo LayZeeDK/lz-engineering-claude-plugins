@@ -484,9 +484,11 @@ test('run refuses new plugin-eval runs of a run set recorded under the old names
   demoRepo(repo);
   put(`${repo}/evals/tddux/advice-only/suite.json`, '{"backend":"plugin-eval"}\n');
   put(`${repo}/evals/tddux/advice-only/advice-only-tddux-red/prompt.md`, 'Red.\n');
+  put(`${repo}/evals/tddux/advice-only/advice-only-tddux-tpp/prompt.md`, 'Tpp.\n');
   git(repo, ['add', '-A']);
   git(repo, ['-c', 'user.name=tddux-eval', '-c', 'user.email=larsbrinknielsen@gmail.com', 'commit', '-q', '-m', 'advice']);
   const recorded = oldName('advice-only-tddux-red');
+  const recordedTpp = oldName('advice-only-tddux-tpp');
   writeRunSet(setDir, git(repo, ['rev-parse', 'HEAD']), { 'claude-sonnet-5-5': 2 }, [{ suite: 'advice-only' }]);
   mkdirSync(`${setDir}/head/claude-sonnet-5-5/${recorded}`, { recursive: true });
   const env = {
@@ -499,7 +501,16 @@ test('run refuses new plugin-eval runs of a run set recorded under the old names
   const refused = evalCli(['run', setDir], env);
   assert.deepEqual(
     [refused.status, errorLine(refused.output), existsSync(stageRoot), existsSync(`${stubDir}/argv.jsonl`)],
-    [1, `Error: the run set was recorded under the old suite and case names and takes no new plugin-eval runs: ${recorded}`, false, false],
+    [1, `Error: the run set was recorded under the old suite and case names and takes no new plugin-eval runs: ${recorded}, ${recordedTpp}`, false, false],
+  );
+
+  // One run of one case is refused too.
+  const oneDir = `${root}/sets/renamed-one`;
+  writeRunSet(oneDir, git(repo, ['rev-parse', 'HEAD']), { 'claude-sonnet-5-5': 1 }, [{ suite: 'advice-only', cases: [recorded] }]);
+  const one = evalCli(['run', oneDir], env);
+  assert.deepEqual(
+    [one.status, errorLine(one.output), existsSync(stageRoot)],
+    [1, `Error: the run set was recorded under the old suite and case names and takes no new plugin-eval runs: ${recorded}`, false],
   );
 });
 

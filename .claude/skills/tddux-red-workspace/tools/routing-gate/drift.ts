@@ -38,7 +38,7 @@ export const askClasses: readonly AskClass[] = [
   { id: "right-reason", matchTokens: ["fail for the right reason"] },
 ];
 
-export const sourceSurface = "beck-seam";
+const sourceSurface = "beck-seam";
 
 const narrativeOmits = ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself", "stance", "shape", "right-reason"];
 
@@ -66,19 +66,19 @@ export function registryProblems(classes: readonly AskClass[], omissions: Readon
   ];
 }
 
-export interface ClassOwner {
+interface ClassOwner {
   readonly branchId: string;
   // The skills the class routes to, in order, joined with ">"; "" when the sentence routes nowhere.
   readonly owner: string;
 }
 
 // A class sentence that says "is (x)" for a lettered branch 1x the surface does not have.
-export interface DanglingRef {
+interface DanglingRef {
   readonly branchId: string;
   readonly dangling: string;
 }
 
-export type ClassRoute = ClassOwner | DanglingRef;
+type ClassRoute = ClassOwner | DanglingRef;
 
 const isDangling = (route: ClassRoute | undefined): route is DanglingRef => route !== undefined && "dangling" in route;
 
@@ -132,7 +132,7 @@ const danglingFinding = (id: string, route: ClassRoute | undefined, surfaceId?: 
 // DANGLING: the sentence holding the class points at a lettered branch its surface lacks, so it has no owner to
 // compare. MISSING: the seam has the class and the copy neither has nor omits it. EXTRA: the copy has a class the
 // seam lacks or one it declares it omits. OWNER: both have it and route it to different skills.
-export function driftOf(source: ReadonlyMap<string, ClassRoute>, copy: ReadonlyMap<string, ClassRoute>, omitted: readonly string[]): string[] {
+function driftOf(source: ReadonlyMap<string, ClassRoute>, copy: ReadonlyMap<string, ClassRoute>, omitted: readonly string[]): string[] {
   return askClasses.flatMap(({ id }) => {
     const inSource = source.get(id);
     const inCopy = copy.get(id);

@@ -131,7 +131,7 @@ test('the entry in a repository without the references prints every line and the
         '  smell leaves found: 0',
         '',
         ...smellNames.map((name) => `  [FAIL] ${name} -- 0 leaves found`),
-        ...patternDirected.map((name) => `  [FAIL] pattern-directed smell ${name} -- 0 leaves (expected exactly 1)`),
+        ...patternDirected.map((name) => `  [FAIL] pattern-directed smell ${name} -- 0 leaves found`),
         '  [FAIL] smells.md index exists -- not found',
         '',
         'SUMMARY: FWL-02 RED -- 0/24 smell leaves, 29 check(s) FAILED',
@@ -154,16 +154,16 @@ test('a renamed smell heading leaves its name without a leaf and is on neither l
 
   assert.deepEqual(
     [failing(lines), present],
-    [[row(false, 'Feature Envy', '0 leaves found'), row(false, 'unknown smell leaf heading: Feature Jealousy', `${join(smellsDir, 'feature-envy.md')} is on neither smell list`)], 23],
+    [[row(false, 'Feature Envy', '0 leaves found'), row(false, 'unknown leaf heading: Feature Jealousy', join(smellsDir, 'feature-envy.md'))], 23],
   );
 });
 
-test('a renamed pattern-directed smell heading fails its row by count', () => {
+test('a renamed pattern-directed smell heading fails its row with the same message as a smell', () => {
   const { lines } = checkSmells(copyWith({ 'smells/oddball-solution.md': (t) => t.replace('# Oddball Solution\n', '# Odd Solution\n') }));
 
   assert.deepEqual(failing(lines), [
-    row(false, 'pattern-directed smell Oddball Solution', '0 leaves (expected exactly 1)'),
-    row(false, 'unknown smell leaf heading: Odd Solution', `${join(smellsDir, 'oddball-solution.md')} is on neither smell list`),
+    row(false, 'pattern-directed smell Oddball Solution', '0 leaves found'),
+    row(false, 'unknown leaf heading: Odd Solution', join(smellsDir, 'oddball-solution.md')),
   ]);
 });
 
@@ -184,7 +184,7 @@ test('a second leaf for a smell fails both lists by count', () => {
 test('a leaf with two level-1 headings fails before the header and has no name', () => {
   const { lines } = checkSmells(copyWith({ 'smells/loops.md': (t) => `${t}\n# Extra\n` }));
 
-  assert.deepEqual(lines[0], row(false, 'smell leaf loops.md has exactly one level-1 heading', 'found 2'));
+  assert.deepEqual(lines[0], row(false, 'leaf loops.md has exactly one level-1 heading', 'found 2'));
   assert.deepEqual(failing(lines), [lines[0], row(false, 'Loops', '0 leaves found')]);
 });
 

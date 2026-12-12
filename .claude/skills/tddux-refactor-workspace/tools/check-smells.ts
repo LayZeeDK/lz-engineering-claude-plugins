@@ -14,7 +14,7 @@ import path from "node:path";
 
 import { isMain } from "../../../../tools/evals/is-main.ts";
 import { anchorsOf, catalogFolders, type Leaf, readLeaves, referencesDir, slugFor } from "./lib/catalog-walk.ts";
-import { printReport } from "./lib/leaf-catalog.ts";
+import { checkLeafCatalog, printReport } from "./lib/leaf-catalog.ts";
 import { type ReportLine, type ReportRow, row, text } from "./lib/report.ts";
 
 // The 24 canonical 2nd-ed Fowler bad-smell names (public facts, Ch.3).
@@ -50,6 +50,11 @@ const expected = smells.length;
 // The four pattern-directed smells (Kerievsky Ch.4) with no counterpart among the 24 above. The other Ch.4 smells
 // are the same smells as entries in the list above and share their leaves.
 const patternDirectedSmells = ["Conditional Complexity", "Indecent Exposure", "Combinatorial Explosion", "Oddball Solution"] as const;
+
+interface SmellEntry {
+  readonly name: string;
+  readonly patternDirected: boolean;
+}
 
 export interface SmellsResult {
   // Every line printed before the SUMMARY line, in order.
@@ -101,10 +106,6 @@ export function checkSmells(repoRoot: string): SmellsResult {
   const references = referencesDir(repoRoot);
   const smellsDir = path.join(references, catalogFolders.smells);
   const leaves = readLeaves(smellsDir, repoRoot);
-  const headingRows = leaves.flatMap((leaf) =>
-    leaf.name === null ? [row(false, `smell leaf ${leaf.base}.md has exactly one level-1 heading`, `found ${String(leaf.h1Count)}`)] : [],
-  );
-  const byName = (name: string): Leaf[] => leaves.filter((leaf) => leaf.name === name);
 
   // Every candidate link resolves against references/smells/, which also reaches ../pattern-refactorings-catalog/.
   const candidateProblems = (leaf: Leaf): { count: number; problems: string[] } => {
@@ -127,69 +128,25 @@ export function checkSmells(repoRoot: string): SmellsResult {
 
   // The smell-leaf contract both lists share: filename == slug, a `Recognize by:` selector, a `## Candidate
   // refactorings` section, and at least one resolving candidate link.
-  const contractMissing = (name: string, leaf: Leaf): string[] => {
-    const missing: string[] = [];
+  const contractMissing = ({ name }: SmellEntry, leaf: Leaf): string[] => {
     const expectedSlug = slugFor(name);
-
-    if (leaf.base !== expectedSlug) {
-      missing.push(`filename ${leaf.base}.md != ${expectedSlug}.md`);
-    }
-
-    if (!/^Recognize by:\s*\S/m.test(leaf.text)) {
-      missing.push("Recognize by: line");
-    }
-
-    if (!/^##\s+Candidate refactorings\s*$/m.test(leaf.text)) {
-      missing.push("## Candidate refactorings");
-    }
-
     const { count, problems } = candidateProblems(leaf);
 
-    if (count === 0) {
-      missing.push("no candidate-refactoring links");
-    }
-
-    if (problems.length > 0) {
-      missing.push(`unresolved candidates: ${problems.join(", ")}`);
-    }
-
-    return missing;
+    return [
+      ...(leaf.base === expectedSlug ? [] : [`filename ${leaf.base}.md != ${expectedSlug}.md`]),
+      ...(/^Recognize by:\s*\S/m.test(leaf.text) ? [] : ["Recognize by: line"]),
+      ...(/^##\s+Candidate refactorings\s*$/m.test(leaf.text) ? [] : ["## Candidate refactorings"]),
+      ...(count === 0 ? ["no candidate-refactoring links"] : []),
+      ...(problems.length === 0 ? [] : [`unresolved candidates: ${problems.join(", ")}`]),
+    ];
   };
 
-  const contractRow = (label: string, name: string, leaf: Leaf): ReportRow => {
-    const missing = contractMissing(name, leaf);
-
-    return row(missing.length === 0, label, missing.length === 0 ? "" : `missing: ${missing.join("; ")}`);
-  };
-
-  const smellRows = smells.map((name): ReportRow => {
-    const matches = byName(name);
-    const [leaf] = matches;
-
-    if (leaf === undefined) {
-      return row(false, name, "0 leaves found");
-    }
-
-    if (matches.length > 1) {
-      return row(false, name, `${String(matches.length)} leaves (expected exactly 1)`);
-    }
-
-    return contractRow(name, name, leaf);
-  });
-  const patternRows = patternDirectedSmells.map((name): ReportRow => {
-    const matches = byName(name);
-    const [leaf] = matches;
-    const label = `pattern-directed smell ${name}`;
-
-    if (leaf === undefined || matches.length !== 1) {
-      return row(false, label, `${String(matches.length)} leaves (expected exactly 1)`);
-    }
-
-    return contractRow(label, name, leaf);
-  });
-  const listed: ReadonlySet<string> = new Set([...smells, ...patternDirectedSmells]);
-  const unknownRows = leaves.flatMap((leaf) =>
-    leaf.name !== null && !listed.has(leaf.name) ? [row(false, `unknown smell leaf heading: ${leaf.name}`, `${leaf.file} is on neither smell list`)] : [],
+  const entries: readonly SmellEntry[] = [
+    ...smells.map((name) => ({ name, patternDirected: false })),
+    ...patternDirectedSmells.map((name) => ({ name, patternDirected: true })),
+  ];
+  const { headingRows, entryRows, unknownRows } = checkLeafCatalog(leaves, entries, contractMissing, ({ name, patternDirected }) =>
+    patternDirected ? `pattern-directed smell ${name}` : name,
   );
 
   return {
@@ -199,13 +156,12 @@ export function checkSmells(repoRoot: string): SmellsResult {
       text(`  smells dir: ${path.relative(repoRoot, smellsDir)}`),
       text(`  smell leaves found: ${String(leaves.length)}`),
       text(""),
-      ...smellRows,
-      ...patternRows,
+      ...entryRows,
       ...unknownRows,
       ...indexRows(path.join(references, "smells.md")),
       text(""),
     ],
-    present: smells.filter((name) => byName(name).length === 1).length,
+    present: smells.filter((name) => leaves.filter((leaf) => leaf.name === name).length === 1).length,
   };
 }
 

@@ -11,7 +11,7 @@ how to install it, and how to use its skills: `tddux-red` (`/tddux:tddux-red`), 
 
 In Claude Code, add the marketplace and install the plugin:
 
-```
+```text
 /plugin marketplace add tddux/tddux
 /plugin install tddux@tddux
 ```

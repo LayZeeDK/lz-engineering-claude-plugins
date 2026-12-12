@@ -55,6 +55,11 @@ export interface RunMeta extends Trees {
 }
 
 const oneRunPerArm = 'plugin-eval.json does not hold one run per arm';
+const notVersion1 = 'plugin-eval.json is missing or not schemaVersion 1';
+
+function notTheCase(caseName: string): string {
+  return `plugin-eval.json does not hold exactly the case ${caseName}`;
+}
 
 function failed(reason: string): Normalized {
   return { outcome: 'failed', reason };
@@ -62,38 +67,52 @@ function failed(reason: string): Normalized {
 
 // One arm run. Every field reads leniently, so only a run that is not an object makes its arm unreadable; the keys
 // the schema does not name stay, for limitStopped to read an error type from.
-const armRunSchema = z.looseObject({
-  error: z.unknown().optional(),
-  aborted: z.boolean().catch(false),
-  // A grader without a string name and a boolean passed leaves the run without readable graders; one whose `scored`
-  // is absent or not a boolean counts as scored.
-  graders: z
-    .array(z.object({ name: z.string(), passed: z.boolean(), scored: z.boolean().catch(true) }).readonly())
-    .readonly()
-    .nullable()
-    .catch(null),
-  turns: countOrZero,
-  costUsd: countOrZero,
-  judgeCostUsd: countOrZero,
-  tracePath: z.string().nullable().catch(null),
-});
+const armRunSchema = z.looseObject(
+  {
+    error: z.unknown().optional(),
+    aborted: z.boolean().catch(false),
+    // A grader without a string name and a boolean passed leaves the run without readable graders; one whose `scored`
+    // is absent or not a boolean counts as scored.
+    graders: z
+      .array(z.object({ name: z.string(), passed: z.boolean(), scored: z.boolean().catch(true) }).readonly())
+      .readonly()
+      .nullable()
+      .catch(null),
+    turns: countOrZero,
+    costUsd: countOrZero,
+    judgeCostUsd: countOrZero,
+    tracePath: z.string().nullable().catch(null),
+  },
+  { error: oneRunPerArm },
+);
 
 export type ArmRun = z.infer<typeof armRunSchema>;
 
 // An arm's runs; absent or null is none, and anything but a list of objects fails the parse.
 const armRunsSchema = z
-  .array(armRunSchema)
+  .array(armRunSchema, { error: oneRunPerArm })
   .nullish()
   .transform((runs): ArmRun[] => runs ?? []);
 
-// The `--json` output of `claude plugin eval`. A parse that fails anywhere but under cases fails the version.
-export const pluginEvalSchema = z.object({
-  schemaVersion: z.literal(1),
-  cases: z.tuple([z.object({ name: z.string().nullable().catch(null), arms: z.object({ with: armRunsSchema, without: armRunsSchema }) })]),
-  partial: z.boolean().catch(true),
-  partialReason: z.unknown().optional(),
-  durationSeconds: countOrZero,
-});
+// The `--json` output of `claude plugin eval` for one case; each part that fails the parse names the reason the run
+// refuses with.
+export function pluginEvalSchema(caseName: string) {
+  const notThisCase = { error: notTheCase(caseName) };
+
+  return z.object(
+    {
+      schemaVersion: z.literal(1, { error: notVersion1 }),
+      cases: z.tuple(
+        [z.object({ name: z.string().nullable().catch(null), arms: z.object({ with: armRunsSchema, without: armRunsSchema }, notThisCase) }, notThisCase)],
+        notThisCase,
+      ),
+      partial: z.boolean().catch(true),
+      partialReason: z.unknown().optional(),
+      durationSeconds: countOrZero,
+    },
+    { error: notVersion1 },
+  );
+}
 
 // raw/started.json, written as a plugin-eval run starts.
 export const pluginEvalStartedSchema = z.object({ startedAt: z.string(), argv: z.array(z.string()) });
@@ -101,19 +120,10 @@ export const pluginEvalStartedSchema = z.object({ startedAt: z.string(), argv: z
 // Verdicts come from each arm run's graders[], never from score or passRate: under with-without the CLI leaves
 // tool_used Skill graders out of the score.
 export function normalizePluginEval(json: unknown, traces: Traces, run: PlannedRun, meta: RunMeta): Normalized {
-  const parsed = pluginEvalSchema.safeParse(json);
-  const notTheCase = `plugin-eval.json does not hold exactly the case ${run.caseInfo.name}`;
+  const parsed = pluginEvalSchema(run.caseInfo.name).safeParse(json);
 
   if (!parsed.success) {
-    // Stryker disable next-line ArrayDeclaration: a failed parse always has an issue, so the default is never read
-    const path = parsed.error.issues[0]?.path ?? [];
-
-    // Only an arm that is not a list of runs fails below cases.0.arms; every field of a run reads leniently.
-    if (path.length > 3) {
-      return failed(oneRunPerArm);
-    }
-
-    return failed(path[0] === 'cases' ? notTheCase : 'plugin-eval.json is missing or not schemaVersion 1');
+    return failed(parsed.error.issues[0]?.message ?? notVersion1);
   }
 
   const {
@@ -121,7 +131,7 @@ export function normalizePluginEval(json: unknown, traces: Traces, run: PlannedR
   } = parsed.data;
 
   if (only.name !== run.caseInfo.name) {
-    return failed(notTheCase);
+    return failed(notTheCase(run.caseInfo.name));
   }
 
   const { with: withRuns, without: withoutRuns } = only.arms;

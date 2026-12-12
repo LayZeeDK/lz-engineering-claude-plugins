@@ -332,7 +332,7 @@ test('a CLI verdict whose scored is absent or not a boolean counts as scored, an
   const json = armsJson([{ ...armRun(null), graders }], []);
 
   assert.deepEqual(
-    pluginEvalSchema.parse(json).cases[0].arms.with[0]?.graders?.map(({ name, scored }) => [name, scored]),
+    pluginEvalSchema('demo-01').parse(json).cases[0].arms.with[0]?.graders?.map(({ name, scored }) => [name, scored]),
     [
       ['absent', true],
       ['text', true],
@@ -363,6 +363,30 @@ test('normalizePluginEval reads output that is not an object, another case, arms
       'done',
     ],
   );
+});
+
+test('the plugin-eval.json schema names the reason a run refuses for each malformed part', () => {
+  const ok = armRun(null);
+  const oneCase = (only: unknown): unknown => ({ ...armsJson([ok], []), cases: [only] });
+  const reasons = [
+    null,
+    { ...armsJson([ok], []), schemaVersion: 2 },
+    { ...armsJson([ok], []), cases: [] },
+    oneCase('x'),
+    oneCase({ name: 'demo-01', arms: [] }),
+    oneCase({ name: 'demo-01', arms: { with: 'x' } }),
+    oneCase({ name: 'demo-01', arms: { with: [7] } }),
+  ].map((json) => pluginEvalSchema('demo-01').safeParse(json).error?.issues[0]?.message);
+
+  assert.deepEqual(reasons, [
+    'plugin-eval.json is missing or not schemaVersion 1',
+    'plugin-eval.json is missing or not schemaVersion 1',
+    'plugin-eval.json does not hold exactly the case demo-01',
+    'plugin-eval.json does not hold exactly the case demo-01',
+    'plugin-eval.json does not hold exactly the case demo-01',
+    'plugin-eval.json does not hold one run per arm',
+    'plugin-eval.json does not hold one run per arm',
+  ]);
 });
 
 test('normalizePluginEval reads a partial flag that is not a boolean as partial, and missing counts and costs as 0', () => {

@@ -20,13 +20,13 @@ on:
       - '.claude/skills/tddux-red-workspace/e2e-rgr-routing/prompts/**'
       - '.claude/skills/tddux-red-workspace/stryker.base.ts'
       - '.claude/skills/tddux-refactor-workspace/stryker.base.ts'
-      - '.claude/skills/*-workspace/tools/lib/scaffold-phrases.ts'
-      - '.claude/skills/*-workspace/tools/lib/scaffold-phrases.test.ts'
-      - '.claude/skills/*-workspace/tools/lib/section-body.ts'
-      - '.claude/skills/*-workspace/tools/lib/section-body.test.ts'
-      - '.claude/skills/*-workspace/tools/workspace-layout.test.ts'
-      - '.claude/skills/*-workspace/tools/lib/report.ts'
-      - '.claude/skills/*-workspace/tools/lib/report.test.ts'
+      - '.claude/skills/tddux-refactor-workspace/tools/lib/scaffold-phrases.ts'
+      - '.claude/skills/tddux-refactor-workspace/tools/lib/scaffold-phrases.test.ts'
+      - '.claude/skills/tddux-refactor-workspace/tools/lib/section-body.ts'
+      - '.claude/skills/tddux-refactor-workspace/tools/lib/section-body.test.ts'
+      - '.claude/skills/tddux-refactor-workspace/tools/workspace-layout.test.ts'
+      - '.claude/skills/tddux-refactor-workspace/tools/lib/report.ts'
+      - '.claude/skills/tddux-refactor-workspace/tools/lib/report.test.ts'
       - '.claude/skills/*-workspace/extract-samples.ts'
       - '.claude/skills/*-workspace/check-evals.ts'
       - '.claude/skills/*-workspace/check-evals.test.ts'
@@ -121,10 +121,13 @@ jobs:
             .planning/REQUIREMENTS.md '.planning/milestones/*-REQUIREMENTS.md' '.claude/skills/*-workspace/evals/*' \
             .claude/skills/tddux-red-workspace/tools .claude/skills/tddux-red-workspace/e2e-rgr-routing/prompts \
             .claude/skills/tddux-red-workspace/stryker.base.ts .claude/skills/tddux-refactor-workspace/stryker.base.ts \
-            '.claude/skills/*-workspace/tools/lib/scaffold-phrases.ts' '.claude/skills/*-workspace/tools/lib/scaffold-phrases.test.ts' \
-            '.claude/skills/*-workspace/tools/lib/section-body.ts' '.claude/skills/*-workspace/tools/lib/section-body.test.ts' \
-            '.claude/skills/*-workspace/tools/workspace-layout.test.ts' \
-            '.claude/skills/*-workspace/tools/lib/report.ts' '.claude/skills/*-workspace/tools/lib/report.test.ts' \
+            .claude/skills/tddux-refactor-workspace/tools/lib/scaffold-phrases.ts \
+            .claude/skills/tddux-refactor-workspace/tools/lib/scaffold-phrases.test.ts \
+            .claude/skills/tddux-refactor-workspace/tools/lib/section-body.ts \
+            .claude/skills/tddux-refactor-workspace/tools/lib/section-body.test.ts \
+            .claude/skills/tddux-refactor-workspace/tools/workspace-layout.test.ts \
+            .claude/skills/tddux-refactor-workspace/tools/lib/report.ts \
+            .claude/skills/tddux-refactor-workspace/tools/lib/report.test.ts \
             '.claude/skills/*-workspace/extract-samples.ts' '.claude/skills/*-workspace/check-evals.ts' \
             '.claude/skills/*-workspace/check-evals.test.ts' '.claude/skills/*-workspace/extract-samples.test.ts' \
             '.claude/skills/*-workspace/tsconfig.json' '.claude/skills/*-workspace/tsconfig.tools.json' \

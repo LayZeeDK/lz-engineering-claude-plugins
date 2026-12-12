@@ -19,8 +19,8 @@ import {
   modelRefusal,
   namesModel,
   outFiles,
-  resultFacts,
   slimOutputSchema,
+  toTraceResult,
   usageTokens,
   type SlimOutput,
 } from './trace.ts';
@@ -158,7 +158,7 @@ export function normalizeSlim(run: PlannedRun, outs: readonly SlimOutput[], late
     return { outcome: 'failed', reason: 'run-slim wrote no --out file' };
   }
 
-  const text = resultFacts(latest.result).resultText;
+  const text = toTraceResult(latest.result).resultText;
 
   // A session the usage limit ended exits 0; its result text decides.
   if (limitStopped(text, latest.result)) {
@@ -177,7 +177,7 @@ export function normalizeSlim(run: PlannedRun, outs: readonly SlimOutput[], late
     return { outcome: 'failed', reason: refusal };
   }
 
-  const facts = outs.map((output) => resultFacts(output.result));
+  const facts = outs.map((output) => toTraceResult(output.result));
   const tokens = outs.map((output) => usageTokens(output.result.modelUsage));
   const started = readStarted(run.runDir);
 

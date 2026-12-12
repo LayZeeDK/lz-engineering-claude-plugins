@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { errorMessage, exactObject, jsonLines, parseValue, readJson } from './guards.ts';
 import { resultArmsSchema, resultPath, verdictListSchema, type GraderVerdict, type PlannedRun } from './run-set.ts';
 import { caseTarget, git } from './stage.ts';
-import { outFiles, resultFacts, slimOutputSchema, toolCalls, traceLineSchema, traceResult, type ToolCall } from './trace.ts';
+import { outFiles, slimOutputSchema, toolCalls, toTraceResult, traceLineSchema, traceResult, type ToolCall } from './trace.ts';
 
 export interface GraderDef {
   readonly name: string;
@@ -236,7 +236,7 @@ export function runEvidence(runDir: string, projectsDir: string): Evidence {
 
   return {
     calls: uniqueCalls(calls).filter(tookEffect),
-    lastMessage: (latest === undefined ? null : resultFacts(latest.result).resultText) ?? '',
+    lastMessage: (latest === undefined ? null : toTraceResult(latest.result).resultText) ?? '',
   };
 }
 

@@ -82,7 +82,7 @@ export interface TraceResult {
   readonly tokens: Tokens;
 }
 
-export function resultFacts(result: ResultLine): TraceResult {
+export function toTraceResult(result: ResultLine): TraceResult {
   return {
     sessionId: result.session_id ?? null,
     costUsd: result.total_cost_usd ?? 0,
@@ -97,7 +97,7 @@ export function resultFacts(result: ResultLine): TraceResult {
 export function traceResult(entries: readonly unknown[]): TraceResult | null {
   const result = lastResult(entries);
 
-  return result === null ? null : resultFacts(result);
+  return result === null ? null : toTraceResult(result);
 }
 
 // A usage limit ends a session at once with status 0 and is_error false; only its result text says so.

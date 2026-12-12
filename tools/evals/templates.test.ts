@@ -985,8 +985,45 @@ test('copyTemplate names an outside link by its real path, not through an inside
 });
 
 function loopMessage(k: LinkKata, link: string): string {
-  return `${link} links to ${readlinkSync(`${k.dir}/${link}`)}, a folder that holds the link; refusing to copy it`;
+  return `${link} links to ${readlinkSync(`${k.dir}/${link}`)}, a folder the copy is already inside; refusing to copy it`;
 }
+
+test('copyTemplate refuses two links that lead into each other, and copies nothing', (t) => {
+  const k = linkKata('loop-pair');
+  put(`${k.dir}/pkgs/a/index.txt`, 'a\n');
+
+  if (linkOrSkip(t, `${k.dir}/pkgs/a`, `${k.dir}/node_modules/a`, 'junction') && linkOrSkip(t, `${k.dir}/node_modules`, `${k.dir}/pkgs/a/node_modules/c`, 'junction')) {
+    assert.throws(() => copyTemplate(k.dir, k.cwd, k.slimRoot), { message: loopMessage(k, 'node_modules/a/node_modules/c') });
+    assert.equal(existsSync(k.cwd), false);
+  }
+});
+
+test('copyTemplate refuses a link back to a folder the copy entered through another link', (t) => {
+  const k = linkKata('loop-entered');
+  put(`${k.dir}/pkgs/a/index.txt`, 'a\n');
+
+  if (linkOrSkip(t, `${k.dir}/pkgs/a`, `${k.dir}/node_modules/a`, 'junction') && linkOrSkip(t, `${k.dir}/pkgs/a`, `${k.dir}/pkgs/a/up`, 'junction')) {
+    assert.throws(() => copyTemplate(k.dir, k.cwd, k.slimRoot), { message: loopMessage(k, 'node_modules/a/up') });
+  }
+});
+
+test('copyTemplate copies two links to one folder, and a link to a file, as real copies', (t) => {
+  const k = linkKata('loop-shared');
+  put(`${k.dir}/pkgs/a/index.txt`, 'a\n');
+
+  if (
+    linkOrSkip(t, `${k.dir}/pkgs/a`, `${k.dir}/node_modules/a`, 'junction') &&
+    linkOrSkip(t, `${k.dir}/pkgs/a`, `${k.dir}/node_modules/b`, 'junction') &&
+    linkOrSkip(t, `${k.dir}/src/a.txt`, `${k.dir}/pkgs/a/a.txt`, 'file')
+  ) {
+    copyTemplate(k.dir, k.cwd, k.slimRoot);
+
+    assert.deepEqual(
+      [readFileSync(`${k.cwd}/node_modules/a/index.txt`, 'utf8'), readFileSync(`${k.cwd}/node_modules/b/a.txt`, 'utf8')],
+      ['a\n', 'a\n'],
+    );
+  }
+});
 
 muirTestFor([
   { what: 'the template folder itself', link: 'root', target: '' },

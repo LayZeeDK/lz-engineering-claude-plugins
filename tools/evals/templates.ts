@@ -3,7 +3,7 @@
 // proved), committed as one git repository. Each slim run starts in a fresh copy of one. Repository-only; nothing here ships with the plugin.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix, sep, win32 } from 'node:path';
 import { z } from 'zod';
@@ -496,15 +496,40 @@ function assertLinkInside(dir: string, root: string, link: string): void {
   if (resolved !== root && !resolved.startsWith(`${root}${sep}`)) {
     throw new Error(`${link} links to ${target}, outside the template ${dir}; refusing to copy it`);
   }
-
-  // cpSync follows links, so it would copy a folder holding the link into itself until the path is too long.
-  if (`${realpathSync.native(dirname(path))}${sep}`.startsWith(`${resolved}${sep}`)) {
-    throw new Error(`${link} links to ${target}, a folder that holds the link; refusing to copy it`);
-  }
 }
 
-// Every link in the template must resolve below the template folder, outside the folders that hold it. The walk
-// enters only real folders, never a link, so a link loop cannot hold it up.
+// Walks the template as cpSync with dereference copies it, into linked folders too, once every link is known to
+// resolve inside it. No link may lead back to a folder the copy is already inside (by real path), whether that folder
+// holds the link or is reached through other links: cpSync would copy it into itself until the path is too long. A
+// loop is refused at the first link that closes it, so the walk ends.
+function assertNoLinkLoop(dir: string): void {
+  const visit = (folder: string, real: string, inside: ReadonlySet<string>): void => {
+    readdirSync(join(dir, folder), { withFileTypes: true }).forEach((entry) => {
+      const relative = posix.join(folder, entry.name);
+
+      if (entry.isSymbolicLink()) {
+        const resolved = realpathSync.native(join(dir, relative));
+
+        if (inside.has(resolved)) {
+          throw new Error(`${relative} links to ${readlinkSync(join(dir, relative))}, a folder the copy is already inside; refusing to copy it`);
+        }
+
+        if (statSync(resolved).isDirectory()) {
+          visit(relative, resolved, new Set([...inside, resolved]));
+        }
+      } else if (entry.isDirectory()) {
+        const child = `${real}${sep}${entry.name}`;
+        visit(relative, child, new Set([...inside, child]));
+      }
+    });
+  };
+  const root = realpathSync.native(dir);
+
+  visit('', root, new Set([root]));
+}
+
+// Every link in the template must resolve below the template folder, and none may make the copy loop. The first walk
+// enters only real folders, never a link, so it names each link by its real path.
 function assertLinksInside(dir: string): void {
   const root = realpathSync.native(dir);
   const visit = (folder: string): void => {
@@ -520,11 +545,12 @@ function assertLinksInside(dir: string): void {
   };
 
   visit('');
+  assertNoLinkLoop(dir);
 }
 
 // A real copy of every file, with links inside the template followed, so a run's node_modules goes with its run
-// folder. A link outside the template, to a folder that holds it, or one that does not resolve, is refused before
-// anything is copied, so the session can reach neither the template, the clone, nor anything outside them.
+// folder. A link outside the template, back to a folder the copy is already inside, or one that does not resolve, is
+// refused before anything is copied, so the session can reach neither the template, the clone, nor anything outside them.
 export function copyTemplate(dir: string, cwd: string, slimRoot: string): void {
   assertBelowRuns(slimRoot, cwd, 'fill');
 

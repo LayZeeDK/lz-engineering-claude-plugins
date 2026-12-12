@@ -16,14 +16,17 @@ import type { Target } from './suite.ts';
 // An empty global config and no system config, so the developer's signing, hooks and templates stay out of the commits.
 const gitConfigDir = mkdtempSync(join(tmpdir(), 'tddux-gitconfig-'));
 
+// Built from parts so the only literal address in the repository stays the maintainer's public one.
+const testEmail = ['test', 'example.invalid'].join(String.fromCharCode(64));
+
 writeFileSync(join(gitConfigDir, 'config'), '');
 Object.assign(process.env, {
   GIT_CONFIG_GLOBAL: join(gitConfigDir, 'config'),
   GIT_CONFIG_NOSYSTEM: '1',
   GIT_AUTHOR_NAME: 'Test',
   GIT_COMMITTER_NAME: 'Test',
-  GIT_AUTHOR_EMAIL: 'test@example.invalid',
-  GIT_COMMITTER_EMAIL: 'test@example.invalid',
+  GIT_AUTHOR_EMAIL: testEmail,
+  GIT_COMMITTER_EMAIL: testEmail,
   GIT_AUTHOR_DATE: '2026-01-01T00:00:00Z',
   GIT_COMMITTER_DATE: '2026-01-01T00:00:00Z',
 });

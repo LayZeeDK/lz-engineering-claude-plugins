@@ -39,6 +39,10 @@ interface Edge {
   readonly to: string;
 }
 
+type LinkCheck =
+  | { readonly kind: "self" | "unresolved"; readonly row: ReportRow }
+  | { readonly kind: "resolved"; readonly edge: Edge | null };
+
 // Markdown link scan: the URL part of every ](...) that points at a .md file.
 const linkRe = /\]\(([^)\s]+\.md(?:#[^)\s]+)?)\)/g;
 
@@ -70,61 +74,52 @@ export function checkCrossrefs(repoRoot: string): CrossrefResult {
   const missingRows = listed.filter((file) => !fs.existsSync(file)).map((file) => row(false, "listed source file exists", path.relative(repoRoot, file)));
   const emptyGroups = coreGroups.filter(([, files]) => files.length === 0).map(([name]) => name);
   const floorRow = row(emptyGroups.length === 0, "scan floor -- every core catalog contributes source files", emptyGroups.length === 0 ? "" : `empty: ${emptyGroups.join(", ")}`);
-  const inverseEdges: Edge[] = [];
-  let links = 0;
-  let unresolved = 0;
-  let selfRefs = 0;
-
-  const linkRows = (file: string, line: string): ReportRow[] => {
+  // One checked link: a failing row for a self-reference or an unresolved target, or a resolved link that may be an
+  // inverse-of edge.
+  const checkLink = (file: string, isInverseLine: boolean, target: string): LinkCheck => {
     const srcBase = path.basename(file, ".md");
     const srcResolved = path.resolve(file);
-    const isInverseLine = /\binverse\b/i.test(line);
+    const [rel = "", anchor] = target.split("#");
+    const targetPath = path.resolve(path.dirname(file), rel);
 
-    return [...line.matchAll(linkRe)].flatMap((match): ReportRow[] => {
-      const target = String(match[1]);
-      const [head, anchor] = target.split("#");
-      const rel = String(head);
-      const targetPath = path.resolve(path.dirname(file), rel);
+    if (targetPath === srcResolved) {
+      return { kind: "self", row: row(false, `self-referential link in ${srcBase}.md`, `-> ${target}`) };
+    }
 
-      links++;
+    if (path.basename(targetPath).toLowerCase() === "principles.md") {
+      return fs.existsSync(targetPath)
+        ? { kind: "resolved", edge: null }
+        : { kind: "unresolved", row: row(false, `${srcBase}.md -> ${rel}`, "principles hub not found") };
+    }
 
-      if (targetPath === srcResolved) {
-        selfRefs++;
+    if (!fs.existsSync(targetPath)) {
+      return { kind: "unresolved", row: row(false, `${srcBase}.md -> ${target}`, "target file not found") };
+    }
 
-        return [row(false, `self-referential link in ${srcBase}.md`, `-> ${target}`)];
-      }
+    if (anchor !== undefined && anchor !== "" && !anchorsOf(targetPath).has(anchor)) {
+      return { kind: "unresolved", row: row(false, `${srcBase}.md -> ${target}`, "anchor does not resolve") };
+    }
 
-      if (path.basename(targetPath).toLowerCase() === "principles.md") {
-        if (fs.existsSync(targetPath)) {
-          return [];
-        }
+    const isInverseEdge = isInverseLine && path.dirname(targetPath) === catalog && path.dirname(srcResolved) === catalog;
 
-        unresolved++;
-
-        return [row(false, `${srcBase}.md -> ${rel}`, "principles hub not found")];
-      }
-
-      if (!fs.existsSync(targetPath)) {
-        unresolved++;
-
-        return [row(false, `${srcBase}.md -> ${target}`, "target file not found")];
-      }
-
-      if (anchor !== undefined && anchor !== "" && !anchorsOf(targetPath).has(anchor)) {
-        unresolved++;
-
-        return [row(false, `${srcBase}.md -> ${target}`, "anchor does not resolve")];
-      }
-
-      if (isInverseLine && path.dirname(targetPath) === catalog && path.dirname(srcResolved) === catalog) {
-        inverseEdges.push({ from: srcBase, to: path.basename(targetPath, ".md") });
-      }
-
-      return [];
-    });
+    return { kind: "resolved", edge: isInverseEdge ? { from: srcBase, to: path.basename(targetPath, ".md") } : null };
   };
 
-  const sourceRows = sourceFiles.flatMap((file) => fs.readFileSync(file, "utf8").split(/\r?\n/).flatMap((line) => linkRows(file, line)));
+  const checks = sourceFiles.flatMap((file) =>
+    fs
+      .readFileSync(file, "utf8")
+      .split(/\r?\n/)
+      .flatMap((line) => {
+        const isInverseLine = /\binverse\b/i.test(line);
+
+        return [...line.matchAll(linkRe)].flatMap(([, target]) => (target === undefined ? [] : [checkLink(file, isInverseLine, target)]));
+      }),
+  );
+  const sourceRows = checks.flatMap((check) => (check.kind === "resolved" ? [] : [check.row]));
+  const inverseEdges = checks.flatMap((check) => (check.kind === "resolved" && check.edge !== null ? [check.edge] : []));
+  const links = checks.length;
+  const unresolved = checks.filter(({ kind }) => kind === "unresolved").length;
+  const selfRefs = checks.filter(({ kind }) => kind === "self").length;
   const edgeSet = new Set(inverseEdges.map((edge) => `${edge.from}=>${edge.to}`));
   const inverseRows = inverseEdges
     .filter((edge) => !edgeSet.has(`${edge.to}=>${edge.from}`))

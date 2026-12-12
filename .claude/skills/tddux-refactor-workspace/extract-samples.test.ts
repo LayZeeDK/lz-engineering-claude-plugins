@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test, type TestContext } from 'node:test';
+import { pathToFileURL } from 'node:url';
 
 import { extractSamples } from './extract-samples.ts';
 
@@ -301,4 +302,30 @@ test('the erasable line comes before the extract line on a clean tree', (t) => {
 
   assert.equal(result.code, 0, result.out);
   assert.match(result.out, /^erasable-fences: 1 fence\(s\) compiled, 0 TS1294 finding\(s\)\nextract-samples: 1 module\(s\) extracted/);
+});
+
+test('every problem is named in the red summary, separated by semicolons', (t) => {
+  const result = runCopy(t, { 'extra-patterns-catalog/c.md': '```ts\nopen\n' }, (workspace) => {
+    rmSync(join(workspace, '..', '..', '..', 'plugins', 'tddux', 'skills', 'tddux-refactor', 'references', 'functional-catalog'), { recursive: true });
+  });
+  const references = join('plugins', 'tddux', 'skills', 'tddux-refactor', 'references');
+
+  assert.equal(result.code, 1, result.out);
+  assert.ok(
+    result.out.endsWith(
+      `SUMMARY: FWL-04 RED -- missing catalog folder ${join(references, 'functional-catalog')}; unterminated code fence in ${join(references, 'extra-patterns-catalog', 'c.md')}\n`,
+    ),
+    result.out,
+  );
+});
+
+test('importing extract-samples.ts runs no check', () => {
+  const href = JSON.stringify(pathToFileURL(join(import.meta.dirname, 'extract-samples.ts')).href);
+  const { status, stdout } = spawnSync(
+    process.execPath,
+    ['--input-type=module', '--eval', `await import(${href}); console.log(String(process.exitCode));`],
+    { encoding: 'utf8' },
+  );
+
+  assert.deepEqual([status, stdout], [0, 'undefined\n']);
 });

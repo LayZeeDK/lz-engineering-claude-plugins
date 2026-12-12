@@ -82,6 +82,10 @@ test('--runs N adds the run indices 1..N after any --run', () => {
   assert.deepEqual(parseArgs(['--runs', '1']), defaults);
 });
 
+test('a number given to another value flag adds no run indices', () => {
+  assert.deepEqual(parseArgs(['--prompt', '3']), { ...defaults, prompts: ['3'] });
+});
+
 test('every arm and every group parses into a valid line', () => {
   [...armNames, ...groupNames].forEach((token) => {
     const extra = token === 'code_review' ? ['--synthetic-base'] : [];

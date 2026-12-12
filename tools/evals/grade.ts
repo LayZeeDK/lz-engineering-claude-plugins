@@ -284,6 +284,14 @@ function cliVerdicts(value: unknown): Map<string, boolean> | null {
   return new Map(parsed.data.map(({ name, passed }) => [name, passed]));
 }
 
+function resultArms(runDir: string): z.infer<typeof resultArmsSchema> | Error {
+  try {
+    return readJson(resultPath(runDir), resultArmsSchema);
+  } catch (error) {
+    return new Error(errorMessage(error));
+  }
+}
+
 // Grades every finished plugin-eval run of the plan from its copied traces with the graders of its staged case, and
 // compares each verdict with the CLI's.
 export function crosscheckRunSet(plan: readonly PlannedRun[], stageRoot: string): Crosscheck {
@@ -293,10 +301,16 @@ export function crosscheckRunSet(plan: readonly PlannedRun[], stageRoot: string)
   const finished = plan.filter((run) => run.suite.backend === 'plugin-eval' && existsSync(resultPath(run.runDir)));
 
   for (const run of finished) {
+    const result = resultArms(run.runDir);
+
     for (const side of ['with', 'without'] as const) {
       try {
-        // Read per side, so a result.json that does not parse leaves each side unchecked with the reason.
-        const { casesTree: cases, arms } = readJson(resultPath(run.runDir), resultArmsSchema);
+        // A result.json that does not parse leaves each side unchecked with the reason.
+        if (result instanceof Error) {
+          throw result;
+        }
+
+        const { casesTree: cases, arms } = result;
         const cli = cliVerdicts(arms[side] ?? null);
 
         if (cli === null || cli.size === 0) {

@@ -89,10 +89,6 @@ function shortName(runSet: RunSet, runDir: string): string {
   return runDir.slice(runSet.dir.length + 1);
 }
 
-function isSlim(run: PlannedRun): boolean {
-  return run.suite.backend === 'slim';
-}
-
 interface Context extends PluginEvalContext, SlimContext {}
 
 type Start = (run: PlannedRun) => Promise<RunOutcome>;
@@ -107,11 +103,37 @@ interface BackendEntry {
   readonly sharesWorkers: boolean;
   // Whether a suite's `heavy: true` books the heavy lock for the backend's runs when no paid run already does.
   readonly heavySuites: boolean;
+  // Whether a run reads its case from its ref's stage, which holds each case under its current name only.
+  readonly runsFromStage: boolean;
+  // Whether the harness grades the backend's runs, so their graders and scaffold script are read before any starts.
+  readonly gradedByHarness: boolean;
+  // Whether a fresh run starts in a copy of its suite's target template.
+  readonly startsInTemplate: boolean;
 }
 
 const backends = {
-  'plugin-eval': { label: 'plugin eval', command: claudeCommand, start: startPluginEvalRun, resume: null, sharesWorkers: true, heavySuites: false },
-  slim: { label: 'slim claude -p', command: runSlimCommand, start: startSlimRun, resume: resumeSlimRun, sharesWorkers: false, heavySuites: true },
+  'plugin-eval': {
+    label: 'plugin eval',
+    command: claudeCommand,
+    start: startPluginEvalRun,
+    resume: null,
+    sharesWorkers: true,
+    heavySuites: false,
+    runsFromStage: true,
+    gradedByHarness: false,
+    startsInTemplate: false,
+  },
+  slim: {
+    label: 'slim claude -p',
+    command: runSlimCommand,
+    start: startSlimRun,
+    resume: resumeSlimRun,
+    sharesWorkers: false,
+    heavySuites: true,
+    runsFromStage: false,
+    gradedByHarness: true,
+    startsInTemplate: true,
+  },
 } satisfies Record<Backend, BackendEntry>;
 
 // How a refusal or the lock task line names the backends of some runs, each once.
@@ -159,8 +181,9 @@ function refuseUncommittedCases(repo: string): void {
 // Stages every ref the runs about to start need, checks that each plugin-eval case is in its stage, and gives back
 // the trees each run's result.json records.
 function stageRuns(repo: string, runs: readonly PlannedRun[], stageRoot: string): (run: PlannedRun) => Trees {
+  const fromStage = runs.filter((run) => backends[run.suite.backend].runsFromStage);
   // A stage holds each case under its current name, which a run set recorded under the old names does not use.
-  const renamed = runs.filter((run) => !isSlim(run) && run.recorded.case !== run.caseInfo.name);
+  const renamed = fromStage.filter((run) => run.recorded.case !== run.caseInfo.name);
 
   if (renamed.length > 0) {
     throw new Error(
@@ -170,9 +193,9 @@ function stageRuns(repo: string, runs: readonly PlannedRun[], stageRoot: string)
 
   const refs = [...new Set(runs.flatMap((run) => (run.ref === null ? [] : [run.ref])))];
   const stages = new Map(refs.map((ref) => [ref, stageRef(repo, stageRoot, resolveCommit(repo, ref))]));
-  const missing = runs.filter(
+  const missing = fromStage.filter(
     // Every ref of these runs was staged just above, so stages.get finds it.
-    (run) => !isSlim(run) && run.ref !== null && stages.get(run.ref)?.cases.includes(run.caseInfo.name) !== true,
+    (run) => run.ref !== null && stages.get(run.ref)?.cases.includes(run.caseInfo.name) !== true,
   );
 
   if (missing.length > 0) {
@@ -407,12 +430,14 @@ if (isMain(import.meta.main, import.meta.filename)) {
       throw new Error(`${backendLabels(unresumable)} has no resume; rerun it: ${unresumable.map((run) => shortName(runSet, run.runDir)).join(', ')}`);
     }
 
-    // A slim run is graded by the harness after it has paid for the session, so its graders must read now; they and the
+    // A run the harness grades is graded after it has paid for the session, so its graders must read now; they and the
     // scaffold script are kept from here on, so a case edited while the runs go on changes none of them.
-    const cases = new Map([...new Set(todo.filter(isSlim).map((run) => run.caseInfo.dir))].map((dir) => [dir, readCaseInputs(dir)]));
+    const graded = todo.filter((run) => backends[run.suite.backend].gradedByHarness);
+    const cases = new Map([...new Set(graded.map((run) => run.caseInfo.dir))].map((dir) => [dir, readCaseInputs(dir)]));
     const trees = stageRuns(repo, todo, stageRoot);
     // A resumed session goes on in the folder it has; only a fresh start copies a template.
-    const targets = command === 'resume' ? [] : todo.flatMap((run) => (isSlim(run) && run.suite.target !== null ? [run.suite.target] : []));
+    const targets =
+      command === 'resume' ? [] : todo.flatMap((run) => (backends[run.suite.backend].startsInTemplate && run.suite.target !== null ? [run.suite.target] : []));
     const templates = new Map([...new Set(targets)].map((name) => [name, buildTemplate(repo, slimRoot, clonesRoot, name)]));
     const ctx: Context = {
       stageRoot,

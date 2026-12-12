@@ -137,8 +137,10 @@ test is the red step (tddux-red). Restructuring working code without altering wh
 refactor step (tddux-refactor). Classify the request by what the developer is asking for, before
 ranking a transformation, and take the first branch that fits. An ask to make a failing test pass --
 which minimal change turns this red test green -- is this step, and this step is tddux-tpp. An ask
-about which test comes next, what a test should assert, how to name it, or whether it is a good test
-is the red step: hand off to tddux-red. An ask to add a new behavior, or to change what working code
+about which test comes next, what a test should assert, how to name it, how to structure the test
+being written (arrange-act-assert or given-when-then), whether this test fails or will fail for the
+right reason, how to fit a new test to the way the codebase already writes its tests, or whether it
+is a good test is the red step: hand off to tddux-red. An ask to add a new behavior, or to change what working code
 does, opens the red step first: hand off to tddux-red, and it returns here to tddux-tpp once that test is
 red. An ask to improve structure or readability without changing behavior -- including a tidy of
 code that happens to live in a test file -- is the refactor step: hand off to tddux-refactor. Anything

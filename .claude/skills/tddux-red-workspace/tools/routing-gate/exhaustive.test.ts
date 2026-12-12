@@ -52,7 +52,7 @@ test('the real tree passes exhaustive, non-step-1 and at-most-one with one row p
 
   assert.deepEqual(
     [rendered.flatMap(failures), rendered.map((r) => r.filter((line) => line.startsWith('  [PASS]')).length)],
-    [[], [39, 40, 13]],
+    [[], [39, 49, 13]],
   );
 });
 
@@ -113,7 +113,7 @@ test('a non-step-1 router skips a case it does not cover, and its floor fails wh
 
   assert.deepEqual(lines(context, nonStep1Routers), [
     '[cls-01] non-step-1 routers -- every case a surface CLAIMS, it routes correctly',
-    '  [FAIL] [cls-01] coverage floor -- red-narrative still claims its measured cases -- ask-words for [c3, c4, c5, c6] have gone MISSING from this surface, which would silently exempt them from the routing assertion below',
+    '  [FAIL] [cls-01] coverage floor -- red-narrative still claims its measured cases -- ask-words for [c3, c4, c5, c6, c11, c12, c13] have gone MISSING from this surface, which would silently exempt them from the routing assertion below',
     '  [FAIL] [cls-01] non-step-1 router -- red-narrative routes c9 -- no declared residual terminal on this surface; tokens [argument parsing]',
     '',
   ]);

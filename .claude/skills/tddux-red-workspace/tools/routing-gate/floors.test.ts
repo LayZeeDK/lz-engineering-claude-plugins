@@ -168,9 +168,9 @@ test('the coverage floor of each free router is the registry minus its omissions
   const freeRouters = ['refactor-narrative', 'red-narrative', 'tpp-narrative', 'laws-classify', 'beck-seam'];
 
   assert.deepEqual(Object.fromEntries(freeRouters.map((id) => [id, coverageFloor(id)])), {
-    'refactor-narrative': ['c3', 'c4', 'c5', 'c6'],
-    'red-narrative': ['c3', 'c4', 'c5', 'c6'],
-    'tpp-narrative': ['c3', 'c4', 'c5', 'c6'],
+    'refactor-narrative': ['c3', 'c4', 'c5', 'c6', 'c11', 'c12', 'c13'],
+    'red-narrative': ['c3', 'c4', 'c5', 'c6', 'c11', 'c12', 'c13'],
+    'tpp-narrative': ['c3', 'c4', 'c5', 'c6', 'c11', 'c12', 'c13'],
     'laws-classify': ['c1', 'c3', 'c4', 'c5', 'c6', 'c10', 'c11', 'c12', 'c13'],
     'beck-seam': ['c1', 'c3', 'c4', 'c5', 'c6', 'c10', 'c11', 'c12', 'c13'],
   });
@@ -188,7 +188,15 @@ const floorRow = (context: GateContext, surfaceId = 'beck-seam'): string | undef
     .map(formatLine)
     .find((line) => line.includes(`coverage floor -- ${surfaceId} `));
 
-['beck-seam', 'laws-classify'].forEach((surfaceId) => {
+const narrativeCases = '[c3, c4, c5, c6, c11, c12, c13]';
+
+[
+  { surfaceId: 'beck-seam', covered: seamCases },
+  { surfaceId: 'laws-classify', covered: seamCases },
+  { surfaceId: 'red-narrative', covered: narrativeCases },
+  { surfaceId: 'tpp-narrative', covered: narrativeCases },
+  { surfaceId: 'refactor-narrative', covered: narrativeCases },
+].forEach(({ surfaceId, covered }) => {
   const floor = `[cls-01] coverage floor -- ${surfaceId} still claims its measured cases`;
 
   casesById(realGateContext(), ['c11', 'c12', 'c13']).forEach(({ id, matchTokens }) => {
@@ -198,7 +206,7 @@ const floorRow = (context: GateContext, surfaceId = 'beck-seam'): string | undef
       assert.deepEqual(
         [floorRow(real, surfaceId), floorRow(withoutWords(real, surfaceId, matchTokens), surfaceId)],
         [
-          `  [PASS] ${floor} -- covers ${seamCases} (floor ${seamCases})`,
+          `  [PASS] ${floor} -- covers ${covered} (floor ${covered})`,
           `  [FAIL] ${floor} -- ask-words for [${id}] have gone MISSING from this surface, which would silently exempt them from the routing assertion below`,
         ],
       );

@@ -43,7 +43,7 @@ export const askClasses: readonly AskClass[] = [
 
 export const sourceSurface = "beck-seam";
 
-const narrativeOmits = ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself", "stance", "shape", "right-reason"];
+const narrativeOmits = ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "test-itself"];
 
 // The classes each copy leaves out of its restatement, measured on the shipped text. A Map, so a surface id that is
 // an Object.prototype key cannot read a prototype member as its list.
@@ -53,7 +53,7 @@ export const omits: ReadonlyMap<string, readonly string[]> = new Map<string, rea
   ["refactor-step1", []],
   ["red-narrative", narrativeOmits],
   ["refactor-narrative", narrativeOmits],
-  ["tpp-narrative", ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "no-tests", "test-itself", "stance", "shape", "right-reason"]],
+  ["tpp-narrative", ["pins", "clean-up", "tidy-test-file", "dedupe", "just-finished", "no-tests", "test-itself"]],
   ["laws-classify", ["test-file-code", "no-tests"]],
 ]);
 

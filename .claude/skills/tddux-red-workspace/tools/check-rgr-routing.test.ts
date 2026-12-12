@@ -15,17 +15,17 @@ const entry = path.join(import.meta.dirname, 'check-rgr-routing.ts');
 const repoRoot = repoRootFrom(undefined, import.meta.dirname);
 const corpus = path.join('.claude', 'skills', 'tddux-red-workspace', 'tools', 'rgr-cases.json');
 
-test('the rule families pass on the real tree with 206 rows, the header first', () => {
+test('the rule families pass on the real tree with 215 rows, the header first', () => {
   const lines = runGate(realGateContext());
 
   assert.deepEqual(
     [lines.map(formatLine).filter((line) => line.startsWith('  [FAIL]')), rowLabels(lines).length, formatLine(lines[0] ?? { kind: 'text', text: '' })],
-    [[], 206, 'RGR routing gate (exhaustive + at-most-one + single-axis over a parsed routing table)'],
+    [[], 215, 'RGR routing gate (exhaustive + at-most-one + single-axis over a parsed routing table)'],
   );
 });
 
 test('replacing the structure ask with another ask on every surface that carries it, keeping its gloss, turns the gate red', () => {
-  const surfaces = ['beck-seam', 'red-step1', 'tpp-step1', 'refactor-step1', 'laws-classify', 'red-modes'];
+  const surfaces = ['beck-seam', 'red-step1', 'tpp-step1', 'refactor-step1', 'laws-classify', 'red-modes', 'red-narrative', 'tpp-narrative', 'refactor-narrative'];
   const context = surfaces.reduce(
     (edited, surfaceId) => editSurface(edited, surfaceId, /how\s+to\s+structure\s+the\s+test\s+being\s+written/, 'which assertion library to import'),
     realGateContext(),
@@ -39,7 +39,7 @@ test('replacing the structure ask with another ask on every surface that carries
       ...['refactor-step1', 'red-step1', 'tpp-step1'].map(
         (table) => `  [FAIL] [cls-01] exhaustive -- ${table} routes c12 -- no branch on this surface routes it to tddux-red; tokens [how to structure | arrange-act-assert | the test being written]`,
       ),
-      ...['laws-classify', 'beck-seam'].map(
+      ...['refactor-narrative', 'red-narrative', 'tpp-narrative', 'laws-classify', 'beck-seam'].map(
         (surfaceId) =>
           `  [FAIL] [cls-01] coverage floor -- ${surfaceId} still claims its measured cases -- ask-words for [c12] have gone MISSING from this surface, which would silently exempt them from the routing assertion below`,
       ),

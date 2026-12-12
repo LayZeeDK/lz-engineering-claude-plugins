@@ -151,7 +151,10 @@ The red step (choose and write the next failing test) is tddux-red. Making that 
 changing behavior is the green / transformation step (tddux-tpp). Restructuring working code without
 changing what it does is the refactor step (tddux-refactor). Classify the request by what the developer
 is asking for, before acting, and take the first branch that fits. An ask about which test comes
-next, what a test should assert, how to name it, or whether it is a good test is this step, and this
+next, what a test should assert, how to name it, how to structure the test being written
+(arrange-act-assert or given-when-then), whether this test fails or will fail for the right reason,
+how to fit a new test to the way the codebase already writes its tests, or whether it is a good
+test is this step, and this
 step is tddux-red. An ask to make a failing test pass is the green step: hand off to tddux-tpp. An ask to
 add a new behavior, or to change what working code does, starts here in tddux-red -- Law 1 gates
 production code behind a failing test -- and moves on to tddux-tpp once that test is red. An ask to

@@ -719,7 +719,7 @@ test('proving green reports a suite run that wrote no report, and lists every fa
   });
 });
 
-test('a built template is reused when its marker has no overlay trees, and never replaced when it records another recipe', () => {
+test('a built template is reused when its marker has no overlay trees, and never replaced when it records another recipe or other overlay trees', () => {
   const f = fixture('marker', (commit) => ({ plain: recipe(commit) }));
   const calls: Calls = { installs: 0, vitest: [] };
   const dir = buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain(calls));
@@ -735,6 +735,11 @@ test('a built template is reused when its marker has no overlay trees, and never
   assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain(calls)), /rename/);
   assert.deepEqual([calls.installs, readFileSync(marker, 'utf8')], [2, other]);
   assert.deepEqual(readdirSync(`${f.slimRoot}/templates`), [dir.split('/').at(-1)]);
+
+  const overlaid = JSON.stringify({ ...written, overlayTrees: ['f'.repeat(40)] });
+  writeFileSync(marker, overlaid);
+  assert.throws(() => buildTemplate(f.repo, f.slimRoot, f.clones, 'plain', fakeToolchain(calls)), /rename/);
+  assert.deepEqual([calls.installs, readFileSync(marker, 'utf8')], [3, overlaid]);
 });
 
 test('buildTemplate refuses a lockfile outside the subfolder, names the clone lockfile it hashed, and clears a stale build folder', () => {

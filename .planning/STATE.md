@@ -5,7 +5,7 @@ milestone_name: Debt paydown (Phases 24-28)
 current_phase: 28.1
 current_phase_name: Dependency and code scanning alerts
 status: planning
-stopped_at: Phase 28.1 inserted from the alerts audit -- next is /gsd-discuss-phase 28.1, plan and execute, beside the milestone review round
+stopped_at: Phase 28.1 context gathered (28.1-CONTEXT.md) -- next is /gsd-plan-phase 28.1; execution waits for the milestone review fix workers to merge
 last_updated: "2026-12-12T09:00:00.000Z"
 last_activity: 2026-12-12
 last_activity_desc: Phase 28.1 inserted (SEC-04..07) from Lars's alerts audit request; backlog 999.6 added

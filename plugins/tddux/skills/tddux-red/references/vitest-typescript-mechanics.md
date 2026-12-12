@@ -139,8 +139,8 @@ received Y -- is the sharpest form, because it names both what was expected and 
 not-implemented throw, or an error raised inside the test body at the point of use, is a valid but
 blunter red: it is real evidence that the behavior is missing, not a defect in the test setup. A build,
 import, module-resolution or collection failure is different in kind -- it is a prerequisite to clear
-before any red means anything. A test that passes the instant it is written while driving new behavior
-is a false green: it asserts what the code already does and drives nothing out. The one exception is
+before any red means anything. A test meant to drive new behavior that passes anyway is a false
+green: it asserts what the code already does and drives nothing out. The one exception is
 the characterization test, which is green by construction because it pins existing behavior rather than
 driving new behavior; it is a pin, not a driver, and it is not required to go red.
 

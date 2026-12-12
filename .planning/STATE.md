@@ -4,8 +4,8 @@ milestone: tddux@0.1.1
 milestone_name: Debt paydown (Phases 24-28)
 current_phase: 28.1
 current_phase_name: Dependency and code scanning alerts
-status: planned
-stopped_at: Phase 28.1 planned (4 plans, 4 waves; checker 0 blockers 0 warnings) -- execution starts after the review-fix mutation survivors are killed; plans 01-03 open with blocking-human supply-chain checkpoints for Lars
+status: executing
+stopped_at: Phase 28.1 plans 01-04 executed and pushed (84f2d4a1; nx forced to 24.1.1, npm audit 0 in all three trees) -- waiting on forced mutation runs 48990307810 and 48990310755, then CI done-check, verify, code review, secure, validate, learnings
 last_updated: "2026-12-12T09:00:00.000Z"
 last_activity: 2026-12-12
 last_activity_desc: Phase 28.1 inserted (SEC-04..07) from Lars's alerts audit request; backlog 999.6 added
